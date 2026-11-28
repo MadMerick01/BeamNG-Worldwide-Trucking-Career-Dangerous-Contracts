@@ -1433,9 +1433,9 @@
               <b style="flex:1;min-width:0;">{{tr.name}}</b>
               <span style="flex:none;font-size:12px;color:#7d8b88;">{{tr.circuit ? 'Circuit, one lap' : 'Sprint'}} &middot; {{tr.km | number:1}} km</span>
             </div>
-            <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Your best this week: <b>{{lapTime(tr.best)}}</b><span ng-if="tr.place"> &middot; {{ordinal(tr.place)}} on the board</span><span ng-if="tr.record"> &middot; your record {{lapTime(tr.record)}}</span></div>
+            <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Your best this week: <b>{{tr.best != null ? lapTime(tr.best) : 'none yet'}}</b><span ng-if="tr.place"> &middot; {{ordinal(tr.place)}} on the board</span><span ng-if="tr.record"> &middot; your record {{lapTime(tr.record)}}</span></div>
             <div ng-if="tr.medals" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:3px;font-size:12px;">
-              <span ng-repeat="m in tr.medals" ng-style="{color: m.won ? '#f2c94c' : '#7d8b88'}">{{m.won ? '&#9733;' : '&#9734;'}} {{m.name}} {{lapTime(m.seconds)}} &middot; ${{m.pay | number:0}}</span>
+              <span ng-repeat="m in tr.medals" ng-style="{color: m.won ? '#f2c94c' : '#7d8b88'}">{{m.won ? '&#9733;' : '&#9734;'}} {{m.name}} {{clock(m.seconds)}} &middot; ${{m.pay | number:0}}</span>
             </div>
             <table ng-if="tr.board && tr.board.length" style="width:100%;border-collapse:collapse;font-size:12px;margin-top:3px;">
               <tr ng-repeat="e in tr.board | limitTo:3" ng-style="e.you ? {background:'rgba(111,207,151,.1)'} : {}">
