@@ -326,6 +326,38 @@ function M.validate(s)
       runs[i] = t
     end
   end
+  -- The Time Trials tab's race car (trialRuns.lua): bought once, with the tuning and paint the player gave it.
+  local raceCar = nil
+  if s.raceCar ~= nil then
+    local r = s.raceCar
+    if type(r) ~= 'table' or type(r.model) ~= 'string' then return nil, 'invalid_identity' end
+    raceCar = plainConfig({ model = r.model, vars = r.vars, paints = r.paints })
+    if not raceCar or (r.worth ~= nil and not integer(r.worth, 0)) then return nil, 'invalid_identity' end
+    raceCar.worth = r.worth
+  end
+  -- The weekly Time Trials times (trialRuns.lua): this week's best and medals for each track, and each track's record.
+  local trialTimes = nil
+  if s.trials ~= nil then
+    local t = s.trials
+    if type(t) ~= 'table' or (t.week ~= nil and not integer(t.week, 0)) then return nil, 'invalid_identity' end
+    local function times(list, medal)
+      if list == nil then return {} end
+      if type(list) ~= 'table' then return nil end
+      local out, n = {}, 0
+      for id, v in pairs(list) do
+        n = n + 1
+        if n > 64 or type(id) ~= 'string' or not id:match('^[a-z0-9_]+$') or #id > 24 then return nil end
+        if medal then
+          if not integer(v, 1) or v > 3 then return nil end
+        elseif not location.finite(v) or v <= 0 or v > 86400 then return nil end
+        out[id] = v
+      end
+      return out
+    end
+    local best, medals, records = times(t.best), times(t.medals, true), times(t.records)
+    if not best or not medals or not records then return nil, 'invalid_identity' end
+    trialTimes = { week = t.week, best = best, medals = medals, records = records }
+  end
   local cargo = nil
   if s.load ~= nil then
     cargo = load(s.load)
@@ -397,7 +429,7 @@ function M.validate(s)
     atStart = s.atStart, load = cargo, offer = offer, playerName = s.playerName, needs = recent, beacon = found,
     trailer = trailer, spareTrailers = spareTrailers, property = home, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
     corp = member, extraCarSlot = s.extraCarSlot, noRobbers = s.noRobbers, robbersOff = s.robbersOff, thiefClock = thiefClock,
-    raiderCaught = caught, desertDone = done, specialRuns = runs,
+    raiderCaught = caught, desertDone = done, specialRuns = runs, raceCar = raceCar, trials = trialTimes,
   }
 end
 
@@ -469,6 +501,7 @@ function M.new(io, directory)
       trailer = candidate.trailer, spareTrailers = candidate.spareTrailers, property = candidate.property, storedCars = candidate.storedCars, commissionId = candidate.commissionId, rewardId = candidate.rewardId,
       corp = candidate.corp, extraCarSlot = candidate.extraCarSlot, noRobbers = candidate.noRobbers, robbersOff = candidate.robbersOff,
       thiefClock = candidate.thiefClock, raiderCaught = candidate.raiderCaught, desertDone = candidate.desertDone, specialRuns = candidate.specialRuns,
+      raceCar = candidate.raceCar, trials = candidate.trials,
     }
     local clean, why = M.validate(prepared)
     if not clean then return nil, why end

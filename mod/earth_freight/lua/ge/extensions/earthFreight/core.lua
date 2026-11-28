@@ -44,6 +44,7 @@ local heli = require('earthFreight/heli')
 local pickups = require('earthFreight/pickups')
 local pickupWorld = require('earthFreight/pickupWorld')
 local roadLengths = require('earthFreight/roadLengths')
+local trialWorld = require('earthFreight/timeTrial/world')
 local M = {}
 -- Money a new game starts with.
 local STARTING_MONEY = 6000 -- the radiator the starter car needs, fuel, and room for a few cargo boxes
@@ -197,6 +198,8 @@ function M.new(deps)
     -- The game's HUD layouts: the one that's up (current) and adding the HUD to it (add); without them the player is
     -- given the steps to add the HUD themselves.
     layouts = deps.layouts,
+    -- The game side of a time trial run (timeTrial/world.lua); without it there are no Time Trials.
+    trialWorld = deps.trialWorld,
     punctureDamage = 0, owedDamage = 0, refuelSerial = 0,
   }
   workshop.attach(c)
@@ -442,6 +445,10 @@ function M.new(deps)
       self:answerRobAsk(self.mp.robAsk)
     elseif event == 'wwtcRob' then
       self:robNews(self.mp.rob)
+    elseif event == 'wwtcTrials' then
+      self:trialsReceived()
+    elseif event == 'wwtcTrialResult' then
+      self:trialAnswered(self.mp.trialResult)
     end
     if event == 'wwtcSaveNow' then self:saveForRestart() end
     if event == 'wwtcSaved' and self.mp.saveError then
@@ -1572,7 +1579,7 @@ function M.new(deps)
     end
   end
 
-  -- Money from the server (a Mayday Rescue win): added once (by id), told in a toast, and saved, which tells the
+  -- Money from the server (a Mayday Rescue win, or Time Trials prizes): added once (by id), told in a toast, and saved, which tells the
   -- server it's paid. Waits until the career is in and the player is on the road.
   function c:watchReward()
     local r = self.mp and self.mp.reward
@@ -1583,7 +1590,14 @@ function M.new(deps)
     if r.amount > 0 then
       self:addMoney(r.amount)
       self:cashSound()
-      self:toast('info', 'Mayday Rescue', dollars(r.amount) .. ' for reaching the scene first.')
+      -- What the server says it's for: a Mayday Rescue win, last week's Time Trials prizes, or both.
+      if r.why == 'trials' then
+        self:toast('info', 'Time Trials prize', dollars(r.amount) .. ' for your places on last week\'s Time Trials.')
+      elseif r.why == 'prizes' then
+        self:toast('info', 'Server prizes', dollars(r.amount) .. ' for Mayday Rescue and last week\'s Time Trials.')
+      else
+        self:toast('info', 'Mayday Rescue', dollars(r.amount) .. ' for reaching the scene first.')
+      end
       self.diag:event('reward', string.format('#%d %d %s', r.id, r.amount, tostring(r.why)))
     end
     self:autoSaveSoon('your reward')
@@ -2935,6 +2949,7 @@ function M.new(deps)
     self:reportWhere(sample)
     self:provideVehicle()
     self:watchHire()
+    self:watchTrial()
     self:watchBeacon(dt)
     self:watchParts()
     self:watchRockets()
@@ -3410,6 +3425,7 @@ function M.new(deps)
       baseMap = self:baseMapView(),
       radio = self:radioView(),
       sightseeing = self:sightseeingView(current),
+      trials = self:trialsView(current),
       gpsAllowed = self.adapter.setDestination ~= nil and self.state == 'READY' and self.arrived and not self.hire,
       gpsFeedback = self.gpsFeedback,
       abandonAllowed = trade.abandonAllowed, abandonArmed = trade.abandonArmed, abandonFee = trade.abandonFee, giveUp = trade.giveUp,
@@ -3488,7 +3504,7 @@ function M.new(deps)
   -- and whether this game is online (some help sections are for online play only).
   function c:rulesView()
     local percent = function(share) return math.floor(share * 100 + 0.5) .. '%' end
-    return {
+    local rules = {
       online = self.mp ~= nil and self.mp.state == 'server',
       -- What robbers and thieves take is kept off the help page on purpose (MadMerick): the alerts show the amount.
       robberMinKm = math.floor(roadRobber.MIN_JOB_METRES / 1000 + 0.5),
@@ -3516,6 +3532,9 @@ function M.new(deps)
       desertCratePrice = dollars(contracts.special.unitPrice(goods.get('precursors'))),
       desertLitrePrice = string.format('$%.2f', contracts.special.unitPrice(goods.get('precursors_fluid')) / goods.get('precursors_fluid').litres),
     }
+    -- Time Trials (trialRuns.lua).
+    for k, v in pairs(self:trialRules()) do rules[k] = v end
+    return rules
   end
 
   -- On a server, while it hasn't confirmed the last save: what to tell the player, in place of the save line.
@@ -3571,7 +3590,8 @@ function M.new(deps)
       return false
     end
     if self.hire then
-      self.feedback = self.hire.sightseeing and 'Press Return to your job before saving: Save keeps your car, not the sightseeing car.'
+      self.feedback = self.hire.trial and 'Press Back to my car on the Time Trials tab before saving: Save keeps your car, not the race car.'
+        or self.hire.sightseeing and 'Press Return to your job before saving: Save keeps your car, not the sightseeing car.'
         or 'Press Back to my car on the Heli tab before saving: Save keeps your car, not the helicopter.'
       self.diag:event('manual_save_rejected', 'heli', 'W')
       return false
@@ -3626,6 +3646,10 @@ function M.new(deps)
       storedCars = self.storedCars and #self.storedCars > 0 and copy(self.storedCars) or nil,
       beacon = self.beacon and { pickup = location.copy(self.beacon.pickup), drop = location.copy(self.beacon.drop),
         line = self.beacon.line, left = math.ceil(self.beacon.left) } or nil,
+      -- The race car (with what it is worth, for a server's leaderboard) and the weekly times (trialRuns.lua).
+      raceCar = self.profile.raceCar and { model = self.profile.raceCar.model, vars = copy(self.profile.raceCar.vars),
+        paints = copy(self.profile.raceCar.paints), worth = self:raceCarPrice() } or nil,
+      trials = copy(self.profile.trials),
     })
     if not saved then
       -- Nothing is lost: the last save is untouched and the session carries on, so Save can be tried again.
@@ -3928,7 +3952,7 @@ local function ensure()
       punctures = punctures.new(), cargo = cargo.new(), fuel = fuel.new(), aircraft = aircraft.new(), thiefCar = thiefCar.new(), raiderCar = raiderCar.new(), pickupWorld = pickupWorld.new(),
       log = rawget(_G, 'log'), camera = gameCamera(),
       streetView = streetView.new(), openUrl = gameOpenUrl, multiplayer = gameMultiplayer(), nametagsOff = gameNametagsOff, layout = gameLayout,
-      layouts = gameLayouts(),
+      layouts = gameLayouts(), trialWorld = trialWorld.new(),
       paused = gamePaused, trigger = function(event, payload) if guihooks then guihooks.trigger(event, payload) end end })
   end
   return active
@@ -4117,6 +4141,18 @@ function M.refuel() return safely(function() return ensure():refuel() end) end
 function M.hireHeli() return safely(function() return ensure():hireHeli() end) end
 function M.backToCar() return safely(function() return ensure():backToCar(false) end) end
 function M.goSightseeing() return safely(function() return ensure():goSightseeing() end) end
+-- Time Trials (trialRuns.lua).
+function M.buyRaceCar() return safely(function() return ensure():buyRaceCar() end) end
+function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
+function M.trialStart() return safely(function() return ensure():trialStart() end) end
+function M.trialAbort() return safely(function() return ensure():trialAbort() end) end
+function M.trialAgain() return safely(function() return ensure():trialAgain() end) end
+function M.trialRepair() return safely(function() return ensure():trialRepair() end) end
+function M.trialBack() return safely(function() return ensure():trialBack() end) end
+-- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
+function M.onUpdate(dtReal, dtSim) return safely(function() if active and active.trial then active:trialUpdate(dtReal, dtSim) end end) end
+function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info) end end) end
+function M.onBeamNGEarthTeleported() return safely(function() if active then active:trialTeleported() end end) end
 function M.returnToJob() return safely(function() return ensure():returnToJob() end) end
 -- A heli load's answer: what it weighs once its mass is set.
 function M.pickUpBeacon() return safely(function() return ensure():pickUpBeacon() end) end
@@ -4186,7 +4222,14 @@ function M.tanksRead(vehicleId, litres)
   return safely(function() if active then active:tanksRead(vehicleId, litres) end end)
 end
 function M.onVehicleSpawned(vehicleId) return safely(function() if active then active:vehicleSpawned(vehicleId) end end) end
-function M.onVehicleResetted(vehicleId) return safely(function() if active then active:vehicleReset(vehicleId) end end) end
+function M.onVehicleResetted(vehicleId)
+  return safely(function()
+    if active then
+      active:vehicleReset(vehicleId)
+      active:trialVehicleReset(vehicleId)
+    end
+  end)
+end
 function M.reload() return safely(function() ensure():reload() end) end
 -- The game's traffic police (gameplay_police) hook this when a pursuit starts, ends or catches someone.
 function M.onPursuitAction(vehicleId, action, data)
