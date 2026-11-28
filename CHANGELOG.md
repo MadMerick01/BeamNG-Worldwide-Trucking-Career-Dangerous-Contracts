@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 304 · 28 Nov 2026
+
 - **New Time Trials tab: three tracks to race each week.** Every Monday at midnight Sydney time, three of six real-world tracks open, at least one of them a circuit: the Harry Bosch Loop in the Hollywood Hills, the Bridal Veil Descent in Colorado, Le Bushey, the Pikes Peak Highway Ascent, the Route du Col de Turini and Get to the Volcano! on Mt Vesuvius. Press **Race this track** and the game saves, parks your truck and takes you to the start. Stop in the green box, press **Start**, and drive through every checkpoint. A circuit is one lap from a standing start, and each reset adds 5 seconds. **Back to my car** puts you back in your truck where you left it.
 - **Everyone races the same car.** Buy it once on the Time Trials tab. For now it's the sightseeing Moonhawk at $56,000, until a proper race car arrives. Tuning, paint and repairs are free, but you can't change its parts.
 - **Online, the best times win big.** Each track has a board for the week, and you hold one spot on it. When the week ends, 1st on each track wins $500,000, 2nd $250,000 and 3rd $100,000. 3rd is only paid when at least three truckers raced it. A run with a reset doesn't count. New top three times show on the live server page.
