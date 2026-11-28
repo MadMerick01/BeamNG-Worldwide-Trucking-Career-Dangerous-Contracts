@@ -5,7 +5,8 @@
 //   Keep the ids as they are: the small ? buttons on the HUD open the section with that id.
 // - Every other line is one point in that section. Keep each one short.
 // - Words in {braces} are filled in by the game with its real numbers, such as {basePrice}, so they
-//   stay right when a price changes. The list of names is in rulesView in core.lua.
+//   stay right when a price changes. The list of names is in rulesView in core.lua (Time Trials' are in trialRules
+//   in trialRuns.lua).
 // - Lines starting with // are notes like these and are not shown.
 // - The Getting started points are also the steps on the start page.
 
@@ -139,6 +140,20 @@ Each HUD layout has its own apps, and a server usually shows a different layout 
 Bases grow into turf, and the first corp to cover enough of Earth's land wins the season. Then everyone starts again.
 The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
+
+# trials | Time Trials
+Each week three tracks are open on the Time Trials tab, at least one of them a circuit. They change every Monday at midnight, Sydney time.
+Everyone races the same car, the {raceCar}. Buy it once on the tab for {raceCarPrice}. Its tuning, paint and repairs are free, but its parts can't be changed.
+Press Race this track. The game saves, parks your truck and takes you to the start in the race car. Stop inside the green box and press Start.
+Drive through every checkpoint in order. A circuit is one lap from a standing start. Each reset adds {trialPenalty} seconds to your time.
+In single player, each track has Gold, Silver and Bronze times. Beat one to win {medalGold}, {medalSilver} or {medalBronze}, once a week on each track.
+Run again takes you back to the start. Back to my car puts you back in your truck where you left it.
+Timing comes from Time Trials for BeamNG.Earth by logicbox (WillTheConker), included with permission.
+
+# trialprizes | Time Trial prizes | online
+Online, every track has a board for the week. You hold one spot on it: your best time.
+When the week ends, 1st on each track wins {trialFirst}, 2nd {trialSecond} and 3rd {trialThird}, added to your wealth. 3rd is only paid when at least three truckers raced it.
+A run with a reset doesn't count for the board. New top three times show on the live server page.
 
 # extras | Street View, sightseeing and radio
 Street View and the radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.

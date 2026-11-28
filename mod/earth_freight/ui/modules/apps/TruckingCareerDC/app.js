@@ -193,7 +193,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
         { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' },
         { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'mayday', label: 'Mayday Rescue' },
-        { id: 'race', label: 'Land Race and Leaderboard' }]
+        { id: 'race', label: 'Land Race and Leaderboard' }, { id: 'trials', label: 'Time Trials' }]
       // Rows of tabs: the job on top, the extras below, each sharing its row's width, and the server's events last.
       scope.tabRows = [scope.tabs.slice(0, 4), scope.tabs.slice(4, 8), scope.tabs.slice(8)]
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
@@ -888,6 +888,31 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var m = scope.data && scope.data.mayday
         if (!m || !edge || !edge.allowed || ['n', 'e', 's', 'w'].indexOf(edge.id) < 0) return
         core('maydayEdge("' + edge.id + '")')
+      }
+      // Time Trials: buying the race car (Lua asks twice), racing a track, and the run's buttons, when Lua allows them.
+      scope.buyRaceCar = function () { var t = scope.data.trials; if (t && t.car && t.car.buyAllowed) core('buyRaceCar()') }
+      scope.raceTrack = function (track) {
+        if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
+      }
+      var trialRun = function () { return scope.data.trials && scope.data.trials.run }
+      scope.trialStart = function () { var r = trialRun(); if (r && r.startAllowed) core('trialStart()') }
+      scope.trialAbort = function () { var r = trialRun(); if (r && r.stopAllowed) core('trialAbort()') }
+      scope.trialAgain = function () { var r = trialRun(); if (r && r.againAllowed) core('trialAgain()') }
+      scope.trialRepair = function () { var r = trialRun(); if (r && r.repairAllowed) core('trialRepair()') }
+      scope.trialBack = function () { if (scope.data.trials && scope.data.trials.inCar) core('trialBack()') }
+      // A run's time: 1:12.408, or 48.020 under a minute.
+      scope.lapTime = function (seconds) {
+        if (typeof seconds !== 'number' || !isFinite(seconds) || seconds < 0) return '--'
+        var ms = Math.round(seconds * 1000)
+        var m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60, f = ('00' + (ms % 1000)).slice(-3)
+        return m > 0 ? m + ':' + ('0' + s).slice(-2) + '.' + f : s + '.' + f
+      }
+      // How long until the week's tracks change: 3 days 4 h, or 5 h 12 min.
+      scope.weekLeft = function (seconds) {
+        if (typeof seconds !== 'number' || !isFinite(seconds) || seconds < 0) return ''
+        var d = Math.floor(seconds / 86400), h = Math.floor(seconds % 86400 / 3600), m = Math.floor(seconds % 3600 / 60)
+        if (d > 0) return d + (d === 1 ? ' day ' : ' days ') + h + ' h'
+        return h > 0 ? h + ' h ' + m + ' min' : m + ' min'
       }
       // The "While you were away" card on a server: Got it closes it.
       scope.dismissAway = function () { core('dismissAway()') }

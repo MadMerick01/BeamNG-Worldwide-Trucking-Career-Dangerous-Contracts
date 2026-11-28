@@ -356,7 +356,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'mayday', 'race'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'mayday', 'race', 'trials'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -1004,7 +1004,7 @@ test('real businesses: the job card names the business, counts down the last met
 
 test('Street View has its own tab with sightseeing, and the header only shows a marker while it is on', () => {
   const a = app()
-  assert.equal(a.scope.tabs.at(-4).label, 'Street View')
+  assert.equal(a.scope.tabs.at(-5).label, 'Street View')
   const panel = html.slice(html.indexOf(`ng-if="tab === 'streetview'"`), html.indexOf(`ng-if="tab === 'radio'"`))
   for (const part of ['openStreetView()', 'stopStreetView()', 'copyStreetView()', 'goSightseeing()', 'Turn on', 'Turn off', 'Open again'])
     assert.ok(panel.includes(part), part + ' on the Street View tab')
@@ -1019,8 +1019,9 @@ test('Street View has its own tab with sightseeing, and the header only shows a 
 
 test('tabs sit in three rows: the job on top, the extras below, and the server events last', () => {
   const a = app()
-  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.tabRows.map(r => r.map(t => t.id)))), [['route', 'town', 'garage', 'relocate'], ['heli', 'home', 'streetview', 'radio'], ['mayday', 'race']])
-  assert.equal(a.scope.tabs.at(-1).label, 'Land Race and Leaderboard')
+  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.tabRows.map(r => r.map(t => t.id)))), [['route', 'town', 'garage', 'relocate'], ['heli', 'home', 'streetview', 'radio'], ['mayday', 'race', 'trials']])
+  assert.equal(a.scope.tabs.at(-2).label, 'Land Race and Leaderboard')
+  assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
   assert.ok(html.includes('ng-repeat="row in tabRows"') && html.includes('ng-repeat="t in row"'))
 })
 test('Mayday Rescue: its tab shows only while a call is out, and the edge buttons send fixed commands', () => {
@@ -1354,6 +1355,36 @@ test('every list of rows with a button keeps its rows between updates', () => {
   assert.deepEqual(missing, [])
 })
 
+test('Time Trials tab: buys the race car, races a track and runs the run buttons only when Lua allows them', () => {
+  const a = app()
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli'"`))
+  for (const part of ['buyRaceCar()', 'raceTrack(tr)', 'trialStart()', 'trialAbort()', 'trialAgain()', 'trialRepair()', 'trialBack()',
+    "help('trials')", 'logicbox', 'Last week', 'Race this track'])
+    assert.ok(panel.includes(part), part + ' on the Time Trials tab')
+  const track = { id: 'pikes', name: 'Pikes Peak', km: 19.9, raceAllowed: false }
+  const trials = { car: { name: 'Moonhawk Sightseeing', owned: false, price: 56000, buyAllowed: false }, tracks: [track] }
+  a.state({ state: 'READY', trials })
+  let count = a.commands.length
+  a.scope.buyRaceCar(); a.scope.raceTrack(track); a.scope.trialStart(); a.scope.trialAbort(); a.scope.trialAgain(); a.scope.trialRepair(); a.scope.trialBack()
+  assert.equal(a.commands.length, count, 'nothing allowed, nothing sent')
+  a.state({ state: 'READY', trials: { ...trials, car: { ...trials.car, buyAllowed: true } } })
+  a.scope.buyRaceCar(); assert.equal(a.commands.at(-1), fixed('buyRaceCar()'))
+  a.scope.raceTrack({ ...track, raceAllowed: true }); assert.equal(a.commands.at(-1), fixed('raceTrack("pikes")'))
+  count = a.commands.length
+  a.scope.raceTrack({ id: 'x") os.exit() ("', raceAllowed: true }); assert.equal(a.commands.length, count, 'only plain track ids')
+  const run = { state: 'approach', startAllowed: true, againAllowed: true, repairAllowed: true, stopAllowed: false }
+  a.state({ state: 'READY', trials: { ...trials, inCar: true, run } })
+  a.scope.trialStart(); assert.equal(a.commands.at(-1), fixed('trialStart()'))
+  a.scope.trialAgain(); assert.equal(a.commands.at(-1), fixed('trialAgain()'))
+  a.scope.trialRepair(); assert.equal(a.commands.at(-1), fixed('trialRepair()'))
+  a.scope.trialBack(); assert.equal(a.commands.at(-1), fixed('trialBack()'))
+  count = a.commands.length
+  a.scope.trialAbort(); assert.equal(a.commands.length, count, 'no stop before the run starts')
+  a.state({ state: 'READY', trials: { ...trials, inCar: true, run: { ...run, state: 'running', stopAllowed: true } } })
+  a.scope.trialAbort(); assert.equal(a.commands.at(-1), fixed('trialAbort()'))
+  assert.equal(a.scope.lapTime(48.02), '48.020'); assert.equal(a.scope.lapTime(192.408), '3:12.408'); assert.equal(a.scope.lapTime(null), '--')
+  assert.equal(a.scope.weekLeft(3 * 86400 + 4 * 3600 + 60), '3 days 4 h'); assert.equal(a.scope.weekLeft(5 * 3600 + 12 * 60), '5 h 12 min')
+})
 test('Land Race and Leaderboard tab: copies the live page address, shows the race online, and only join steps in single player', () => {
   const a = app()
   const count = a.commands.length
@@ -1526,7 +1557,7 @@ test('Help page: help.txt is read into sections, and every small ? opens a secti
   assert.equal(new Set(ids).size, ids.length, 'no two sections share an id')
   assert.ok(sections.every(s => s.title && s.lines.length), 'every section has a title and points')
   assert.ok(sections.every(s => s.lines.every(l => !l.startsWith('//'))), 'notes are not shown')
-  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online'], 'online-only sections are marked')
+  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'trialprizes'], 'online-only sections are marked')
   const used = [...html.matchAll(/help\('(\w+)'\)/g)].map(m => m[1])
   assert.ok(used.length >= 10, 'small ? buttons across the HUD')
   for (const id of used) assert.ok(ids.includes(id), "help('" + id + "') has a section")
@@ -1550,7 +1581,11 @@ test('Help page: {names} are filled in with the game\'s own numbers', () => {
   assert.equal(a.scope.helpLine('Unknown {nope}'), 'Unknown ...')
   const names = new Set([...help.split('\n').filter(l => !l.startsWith('//')).join('\n').matchAll(/\{(\w+)\}/g)].map(m => m[1]))
   const core = readFileSync(new URL('../mod/earth_freight/lua/ge/extensions/earthFreight/core.lua', import.meta.url), 'utf8')
-  const rules = core.slice(core.indexOf('function c:rulesView()'), core.indexOf('function c:serverSaveWarning()'))
+  const runs = readFileSync(new URL('../mod/earth_freight/lua/ge/extensions/earthFreight/trialRuns.lua', import.meta.url), 'utf8')
+  // Time Trials' names come from trialRules, which rulesView merges in.
+  assert.ok(core.includes('self:trialRules()'), 'rulesView adds the Time Trials names')
+  const rules = core.slice(core.indexOf('function c:rulesView()'), core.indexOf('function c:serverSaveWarning()')) +
+    runs.slice(runs.indexOf('function c:trialRules()'), runs.indexOf('function c:trialsView('))
   for (const name of names) assert.match(rules, new RegExp('\\b' + name + ' = '), name + ' is sent by the game')
 })
 test('Help page: opens from ?, its ? glows until the first time, and closes with X or a click outside, not Esc', async () => {

@@ -1379,6 +1379,86 @@
           <div style="margin-top:8px;font-size:12px;color:#7d8b88;">Single player doesn't use your internet for any of this. The race and leaderboard are on the web page above.</div>
         </div>
       </div>
+      <div ng-if="tab === 'trials'">
+        <div ng-if="!data.trials" style="color:#c9d6d2;">Time Trials open once you are in your car at your start or last save.</div>
+        <div ng-if="data.trials">
+          <div style="display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:13px;">
+            <span style="flex:1;color:#c9d6d2;"><b style="color:#f2f6f5;">This week's tracks</b><span ng-if="data.trials.endsIn != null"> &middot; new tracks in {{weekLeft(data.trials.endsIn)}}</span></span>
+            <button type="button" class="ef-q" ng-click="help('trials')" title="How this works" aria-label="How Time Trials work">?</button>
+          </div>
+          <div ng-if="!data.trials.car.owned" style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;">
+            <div style="font-size:13px;"><b>The race car: {{data.trials.car.name}}</b></div>
+            <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Everyone races the same car. Buy it once and it's yours: tuning, paint and repairs are free.</div>
+            <button type="button" ng-click="buyRaceCar()" ng-disabled="!data.trials.car.buyAllowed" ng-style="data.trials.car.armed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.trials.car.buyAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.trials.car.armed ? 'Confirm purchase' : 'Buy the race car'}}<span ng-if="!data.trials.car.armed"> &middot; ${{data.trials.car.price | number:0}}</span></button>
+            <div ng-if="data.trials.car.buyProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.trials.car.buyProblem}}</div>
+          </div>
+          <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car: {{data.trials.car.name}}. Pick a track to drive it there.</div>
+          <div ng-if="data.trials.online && data.trials.prizes" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">When the week ends, the best three times on each track win <b style="color:#f2c94c;">${{data.trials.prizes[0] | number:0}}</b>, ${{data.trials.prizes[1] | number:0}} and ${{data.trials.prizes[2] | number:0}}.</div>
+          <div ng-if="data.trials.waiting" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Waiting for the server's boards&hellip;</div>
+
+          <div ng-if="data.trials.run" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:8px;background:rgba(242,201,76,.06);">
+            <div style="display:flex;align-items:baseline;gap:6px;">
+              <b style="flex:1;color:#f2c94c;">{{data.trials.run.track}}<span ng-if="data.trials.run.circuit" style="font-weight:normal;font-size:12px;"> &middot; one lap</span></b>
+              <span style="font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums;">{{lapTime(data.trials.run.time)}}</span>
+            </div>
+            <div style="font-size:13px;margin-top:2px;" role="status">
+              <span ng-if="data.trials.run.stage !== 'ready'">Taking you to the start&hellip;</span>
+              <span ng-if="data.trials.run.stage === 'ready' && data.trials.run.state === 'approach'">At the start. Stop inside the green box and press Start.</span>
+              <span ng-if="data.trials.run.state === 'staged'">Get ready&hellip; <b ng-if="data.trials.run.countdown">{{data.trials.run.countdown}}</b></span>
+              <span ng-if="data.trials.run.state === 'running'">Checkpoint {{data.trials.run.next}} of {{data.trials.run.total}}<span ng-if="data.trials.run.nextMetres != null"> &middot; {{data.trials.run.nextMetres | number:0}} m</span><span ng-if="data.trials.run.resets"> &middot; {{data.trials.run.resets}} {{data.trials.run.resets === 1 ? 'reset' : 'resets'}}</span></span>
+              <span ng-if="data.trials.run.state === 'cancelled'">Run stopped.</span>
+            </div>
+            <div ng-if="data.trials.run.state === 'finished' && data.trials.run.result" style="margin-top:4px;font-size:13px;">
+              <div><b>Finished in {{lapTime(data.trials.run.result.time)}}</b><span ng-if="data.trials.run.result.resets"> with {{data.trials.run.result.resets}} {{data.trials.run.result.resets === 1 ? 'reset' : 'resets'}}</span>.<span ng-if="data.trials.run.result.best" style="color:#6fcf97;"> Your best this week!</span></div>
+              <div ng-if="data.trials.run.result.medals" style="color:#f2c94c;">{{data.trials.run.result.medals}}: ${{data.trials.run.result.pay | number:0}}</div>
+              <div ng-if="data.trials.run.result.place" style="color:#f2c94c;">You are {{ordinal(data.trials.run.result.place)}} on this week's board.</div>
+              <div ng-if="data.trials.run.result.sent && !data.trials.run.result.place && !data.trials.run.result.refused && !data.trials.run.result.note" style="color:#c9d6d2;">Sending your time to the server&hellip;</div>
+              <div ng-if="data.trials.run.result.note" style="color:#c9d6d2;">{{data.trials.run.result.note}}</div>
+              <div ng-if="data.trials.run.result.refused" style="color:#eb5757;">The server didn't count it: {{data.trials.run.result.refused}}.</div>
+            </div>
+            <div ng-if="data.trials.run.feedback" role="status" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.trials.run.feedback}}</div>
+            <div ng-if="data.trials.run.state === 'approach' && data.trials.run.stage === 'ready' && data.trials.run.startProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.trials.run.startProblem}}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+              <button type="button" ng-if="data.trials.run.state === 'approach'" ng-click="trialStart()" ng-disabled="!data.trials.run.startAllowed" ng-style="{opacity: data.trials.run.startAllowed ? 1 : 0.5}" style="padding:6px 14px;background:#6fcf97;color:#0c1318;font-weight:bold;border:1px solid #6fcf97;border-radius:4px;">Start</button>
+              <button type="button" ng-if="data.trials.run.stopAllowed" ng-click="trialAbort()" style="padding:6px 12px;">Stop run</button>
+              <button type="button" ng-if="data.trials.run.state === 'finished' || data.trials.run.state === 'cancelled'" ng-click="trialAgain()" ng-disabled="!data.trials.run.againAllowed" style="padding:6px 12px;">Run again</button>
+              <button type="button" ng-if="data.trials.run.repairAllowed && (data.trials.run.damaged || data.trials.run.startProblem)" ng-click="trialRepair()" style="padding:6px 12px;">Repair for free</button>
+              <button type="button" ng-if="!data.trials.run.stopAllowed" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button>
+            </div>
+          </div>
+          <div ng-if="!data.trials.run && data.trials.inCar" style="margin:0 0 8px;"><button type="button" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button></div>
+
+          <div ng-repeat="tr in data.trials.tracks track by tr.id" style="margin:0 0 6px;padding:8px 10px;border:1px solid #33423f;border-radius:6px;" ng-style="tr.here ? {borderColor:'#f2c94c'} : {}">
+            <div style="display:flex;align-items:baseline;gap:6px;font-size:13px;">
+              <b style="flex:1;min-width:0;">{{tr.name}}</b>
+              <span style="flex:none;font-size:12px;color:#7d8b88;">{{tr.circuit ? 'Circuit, one lap' : 'Sprint'}} &middot; {{tr.km | number:1}} km</span>
+            </div>
+            <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Your best this week: <b>{{tr.best != null ? lapTime(tr.best) : 'none yet'}}</b><span ng-if="tr.place"> &middot; {{ordinal(tr.place)}} on the board</span><span ng-if="tr.record"> &middot; your record {{lapTime(tr.record)}}</span></div>
+            <div ng-if="tr.medals" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:3px;font-size:12px;">
+              <span ng-repeat="m in tr.medals" ng-style="{color: m.won ? '#f2c94c' : '#7d8b88'}">{{m.won ? '&#9733;' : '&#9734;'}} {{m.name}} {{clock(m.seconds)}} &middot; ${{m.pay | number:0}}</span>
+            </div>
+            <table ng-if="tr.board && tr.board.length" style="width:100%;border-collapse:collapse;font-size:12px;margin-top:3px;">
+              <tr ng-repeat="e in tr.board | limitTo:3" ng-style="e.you ? {background:'rgba(111,207,151,.1)'} : {}">
+                <td style="padding:1px 2px;width:28px;color:#f2c94c;">{{ordinal(e.place)}}</td>
+                <td style="padding:1px 2px;">{{e.you ? 'You' : e.name}}</td>
+                <td style="padding:1px 2px;text-align:right;font-variant-numeric:tabular-nums;">{{lapTime(e.time)}}</td>
+              </tr>
+            </table>
+            <div ng-if="tr.board && !tr.board.length" style="font-size:12px;color:#7d8b88;margin-top:3px;">No times yet. Be the first.</div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:6px;" ng-if="!tr.here">
+              <button type="button" ng-click="raceTrack(tr)" ng-disabled="!tr.raceAllowed" ng-style="{opacity: tr.raceAllowed ? 1 : 0.5}" style="padding:5px 12px;">Race this track</button>
+              <span ng-if="tr.problem" style="font-size:12px;color:#7d8b88;">{{tr.problem}}</span>
+            </div>
+          </div>
+
+          <div ng-if="data.trials.lastWeek" style="margin-top:6px;font-size:12px;color:#c9d6d2;">
+            <b>Last week's winners</b>
+            <div ng-repeat="w in data.trials.lastWeek">{{w.name}}: <span ng-repeat="e in w.winners">{{$first ? '' : ', '}}{{ordinal(e.place)}} {{e.you ? 'You' : e.name}} {{lapTime(e.time)}}<span ng-if="e.prize"> (${{e.prize | number:0}})</span></span><span ng-if="!w.winners.length">nobody raced</span></div>
+          </div>
+          <div ng-if="data.trials.feedback" role="status" style="margin-top:4px;color:#c9d6d2;">{{data.trials.feedback}}</div>
+          <div style="margin-top:8px;font-size:11px;color:#7d8b88;">Timing by Time Trials for BeamNG.Earth by logicbox (WillTheConker), included with permission.</div>
+        </div>
+      </div>
       <div ng-if="tab === 'heli'">
         <div ng-if="!data.heli" style="color:#c9d6d2;">Heli flights open once you are in your car at your start or last save.</div>
         <div ng-if="data.heli && !data.heli.hired" style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;">
