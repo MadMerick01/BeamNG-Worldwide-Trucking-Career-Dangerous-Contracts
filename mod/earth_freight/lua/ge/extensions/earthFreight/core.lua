@@ -3665,7 +3665,7 @@ function M.new(deps)
       -- The race car (with what it is worth, for a server's leaderboard) and the weekly times (trialRuns.lua).
       raceCar = self.profile.raceCar and { model = self.profile.raceCar.model, tyres = self.profile.raceCar.tyres,
         vars = copy(self.profile.raceCar.vars),
-        paints = copy(self.profile.raceCar.paints), worth = self:raceCarPrice() } or nil,
+        paints = copy(self.profile.raceCar.paints) } or nil,
       trials = copy(self.profile.trials),
     })
     if not saved then
@@ -4160,7 +4160,6 @@ function M.hireHeli() return safely(function() return ensure():hireHeli() end) e
 function M.backToCar() return safely(function() return ensure():backToCar(false) end) end
 function M.goSightseeing() return safely(function() return ensure():goSightseeing() end) end
 -- Time Trials (trialRuns.lua).
-function M.buyRaceCar() return safely(function() return ensure():buyRaceCar() end) end
 function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
 function M.setRaceTyres(kind)
   if kind ~= 'road' and kind ~= 'rally' then return false end

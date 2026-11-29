@@ -1442,22 +1442,21 @@ test('every list of rows with a button keeps its rows between updates', () => {
   assert.deepEqual(missing, [])
 })
 
-test('Time Trials tab: buys the race car, races a track and runs the run buttons only when Lua allows them', () => {
+test('Time Trials tab: the free race car, races a track and runs the run buttons only when Lua allows them', () => {
   const a = app()
   const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli'"`))
-  for (const part of ['buyRaceCar()', 'raceTrack(tr)', 'trialBack()', "help('trials')", 'logicbox', 'Last week', 'Race this track'])
+  assert.ok(!html.includes('buyRaceCar'), 'nothing to buy: the race car is free')
+  for (const part of ['raceTrack(tr)', 'trialBack()', "help('trials')", 'logicbox', 'Last week', 'Race this track'])
     assert.ok(panel.includes(part), part + ' on the Time Trials tab')
   // A run's buttons hang under the dash, where the player is looking while they drive.
   const runCard = corner.slice(corner.indexOf('ng-if="data.trials.run"'))
   for (const part of ['trialStart()', 'trialAbort()', 'trialAgain()', 'trialRepair()', 'trialBack()']) assert.ok(runCard.includes(part), part + ' on the run card')
   const track = { id: 'pikes', name: 'Pikes Peak', km: 19.9, raceAllowed: false }
-  const trials = { car: { name: 'Moonhawk Sightseeing', owned: false, price: 56000, buyAllowed: false }, tracks: [track] }
+  const trials = { car: { name: 'ETK I-Series race car', owned: true }, tracks: [track] }
   a.state({ state: 'READY', trials })
   let count = a.commands.length
-  a.scope.buyRaceCar(); a.scope.raceTrack(track); a.scope.trialStart(); a.scope.trialAbort(); a.scope.trialAgain(); a.scope.trialRepair(); a.scope.trialBack()
+  a.scope.raceTrack(track); a.scope.trialStart(); a.scope.trialAbort(); a.scope.trialAgain(); a.scope.trialRepair(); a.scope.trialBack()
   assert.equal(a.commands.length, count, 'nothing allowed, nothing sent')
-  a.state({ state: 'READY', trials: { ...trials, car: { ...trials.car, buyAllowed: true } } })
-  a.scope.buyRaceCar(); assert.equal(a.commands.at(-1), fixed('buyRaceCar()'))
   a.scope.raceTrack({ ...track, raceAllowed: true }); assert.equal(a.commands.at(-1), fixed('raceTrack("pikes")'))
   count = a.commands.length
   a.scope.raceTrack({ id: 'x") os.exit() ("', raceAllowed: true }); assert.equal(a.commands.length, count, 'only plain track ids')
