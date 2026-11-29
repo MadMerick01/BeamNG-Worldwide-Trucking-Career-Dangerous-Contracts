@@ -862,6 +862,18 @@ test('the dash shows money, the job and where you are', () => {
   for (const part of ['data.balance', 'fuelStyle(data.fuel)', 'trip(data).to', 'data.where.title', 'data.where.area', 'data.where.street', 'DELIVER HERE', 'dashAlert(data)']) assert.ok(dash.includes(part), part)
 })
 
+test('the turning arrows: the dash and the cards under it point to the job, the pickup point, a beacon and a Mayday run', () => {
+  const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
+  assert.ok(dash.includes('arrowStyle(dashArrow(data))'), 'the job, on the dash')
+  assert.ok(dash.includes('arrowStyle(pickupStrip(data))'), 'the pickup point, on the dash')
+  assert.ok(corner.includes('arrowStyle(data.beacon)'), 'a heli beacon, under the dash')
+  assert.ok(corner.includes('arrowStyle(data.mayday)'), 'a Mayday run, under the dash')
+  const a = app()
+  assert.equal(a.scope.dashArrow({ load: { drop: { arrow: 35 }, contract: { name: 'Desert', started: false } } }), null, 'not before a contract starts')
+  assert.equal(a.scope.dashArrow({ load: { drop: { arrow: 35 }, contract: { name: 'Desert', started: true } } }).arrow, 35, 'then to its finish')
+  assert.equal(a.scope.dashArrow({ load: { to: 'Servoz' } }), null, 'a road job far out has no needle, just the GPS')
+})
+
 test('while on a job, the dash shows where to, how far and the pay, with a needle close to the drop-off', () => {
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   const card = dash.slice(dash.indexOf('ng-if="!atDestination(data) && data.load'))

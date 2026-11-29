@@ -9,9 +9,18 @@ Changes that are finished but not in a download yet. They move into a numbered b
 - **A new, smaller HUD: a dash in the corner and a desk in the middle.** The dash is all you see while you drive: your money, fuel and car, and while you have a job, where it goes, how far, a needle pointing the way and what it pays. Its bottom line shows the one thing waiting for you, such as a bill or a booking, and takes you there when you press it.
 - **Press Desk on the dash to open everything else** in a big window in the middle of the screen. Its pages run down the side: Jobs (Town and Route), Travel (Relocate and Heli), Garage, Base, Race (Time Trials, Land Race and Mayday Rescue) and Extras (Street View and Radio). A dot on the Desk button means a page has something for you. Close it with ✕ or a click outside it.
 - **Deliver, Pick it up and Start are now one big button in the middle of the screen** when you can use them, so you no longer look for them in a tab.
-- Robbers, Mayday calls, beacons, a stranded truck and a Time Trial run show as cards under the dash, and short news shows as a note at the top of the screen. The Minimise button is gone, since the dash is already small.
+- Robbers, Mayday calls, beacons, a stranded truck and a Time Trial run show as cards under the dash, and short news shows as a note at the top of the screen. The Minimise button is gone, since the dash is already small. The turning arrows stay: the dash points to your job and the pickup point, and the cards under it to a beacon or a Mayday run.
 - The Time Trials page shows its three tracks side by side, each with your best time this week, the medals and the top three.
 - The help page has a new part, The dash and the desk. Saves still work, and you don't need to do anything.
+
+## Build 306 · 29 Nov 2026
+
+- **The minimised HUD now shows a turning arrow.** You no longer need the full HUD open to follow the arrow to an off-road drop, the Shed in the Desert, a Mayday scene, a heli beacon, a town's drop-off point or its pickup point. The small strip turns an arrow toward the place it already names. Only one fits, so if two are live the most urgent shows: a Mayday run first, then a waiting beacon, then your job, then the pickup point. A normal road job shows its arrow once you're close to the drop-off, like the full HUD does. Saves still work. Thanks to Hobo for the idea.
+
+## Build 305 · 29 Nov 2026
+
+- **Losing your trailer through the ground no longer cancels your job.** On BeamNG.Earth your truck and trailer can drop through the ground while it loads, and the trailer falls out of the world. Before, that cancelled your job and charged the $1,000 abandon fee, even near the end of a long run. Now your job and the distance you've driven are kept, nothing is charged, and once you stop on the road the trailer comes back behind you with its load. Back up to it and it hitches itself. Any repair it needed before still shows on the Garage tab. If it can't come out behind you, bringing it out on the Garage tab is free.
+- **New Recover rig button on the Route tab.** If your truck falls through the ground or gets stuck, press it and your truck goes back to the last road it was on, for free, keeping your job, fuel and damage. Your trailer comes off and comes back behind you with its load once you're stopped. You can use it every 30 seconds. Your saves still work.
 
 ## Build 304 · 28 Nov 2026
 

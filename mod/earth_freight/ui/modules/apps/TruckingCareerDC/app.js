@@ -928,6 +928,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       scope.refuel = function () { if (scope.data.refuel && scope.data.refuel.allowed) core('refuel()') }
       scope.abandonJob = function () { if (scope.data.abandonAllowed) core('abandonJob()') }
+      scope.recoverRig = function () { if (scope.data.recover && !scope.data.recover.problem) core('recoverRig()') }
       // The special delivery: the EMP at the nearest Raider, one of the run's charges.
       scope.closeRaiderCaught = function () { if (scope.data.raiderCaught) core('closeRaiderCaught()') }
       scope.closeDesertDone = function () { if (scope.data.desertDone) core('closeDesertDone()') }

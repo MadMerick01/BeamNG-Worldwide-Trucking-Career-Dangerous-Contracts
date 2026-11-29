@@ -292,6 +292,7 @@ function M.new(deps)
       if t then self.spareTrailers[#self.spareTrailers + 1] = t end
     end
     self.trailerOut, self.trailerRestored, self.foreignTrailer, self.trailersOpen = nil, nil, nil, false
+    self.trailerReturning, self.recoveredAt, self.recoverUntil, self.recoverFeedback = nil, nil, nil, nil
     self.trailerFeedback, self.storeArmed, self.sellArmed, self.spareSellArmed = nil, false, false, nil
     -- The home owned; like money, a home bought since the last Save is not kept.
     self.property = self.profile and copy(self.profile.property) or nil
@@ -1018,8 +1019,9 @@ function M.new(deps)
       return
     end
     if jump then
-      -- The insurance claim's or tow's move back to the road is not a teleport.
-      local insured = self.insuredUntil and self.clock <= self.insuredUntil
+      -- The insurance claim's, tow's or Recover rig's move back to the road is not a teleport.
+      local insured = (self.insuredUntil and self.clock <= self.insuredUntil)
+        or (self.recoverUntil and self.clock <= self.recoverUntil)
       if jump > odometer.SHORT_HOP_METRES and not insured then self:teleported(before, sample)
       elseif jump > mayday.HOP_METRES and not insured then self:endMaydayRun('hop') end
       return
@@ -3429,6 +3431,9 @@ function M.new(deps)
       gpsAllowed = self.adapter.setDestination ~= nil and self.state == 'READY' and self.arrived and not self.hire,
       gpsFeedback = self.gpsFeedback,
       abandonAllowed = trade.abandonAllowed, abandonArmed = trade.abandonArmed, abandonFee = trade.abandonFee, giveUp = trade.giveUp,
+      -- Recover rig, on the Route tab (trailers.lua).
+      recover = (self.state == 'READY' and self.arrived and not self.hire)
+        and { problem = self:recoverProblem(), feedback = self.recoverFeedback } or nil,
       -- The special delivery's Raiders and rounds (desertRun.lua).
       desert = self:desertView(),
       raiderCaught = self:raiderCaughtView(), desertDone = self:desertDoneView(),
@@ -3514,6 +3519,7 @@ function M.new(deps)
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
+      recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2],
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE),
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
@@ -4132,6 +4138,7 @@ function M.noBusiness(key)
   return safely(function() return ensure():noBusiness(key) end)
 end
 function M.abandonJob() return safely(function() return ensure():abandonJob() end) end
+function M.recoverRig() return safely(function() return ensure():recoverRig() end) end
 function M.claimInsurance() return safely(function() return ensure():claimInsurance() end) end
 function M.towHere() return safely(function() return ensure():towHere() end) end
 function M.payTow() return safely(function() return ensure():payTow() end) end
