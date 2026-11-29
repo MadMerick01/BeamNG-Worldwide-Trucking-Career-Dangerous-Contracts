@@ -6,8 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 322 · 29 Nov 2026
+
 - The Time Trials sounds (the beep on each start light, lights out at GO, and the finish sounds) now play the same way as the Mayday Rescue alert, which you do hear in game. If one still doesn't play, the game's log file now says which one and why.
 - **Time Trials are back on.** Online, you can race this week's tracks for the weekly prizes again, and every player can make tracks with Make a track, not just admins. There are no built-in tracks: the server's admins put players' tracks on each week. The server needs its update too. Saves still work.
+
 ## Build 321 · 29 Nov 2026
 
 - **Make a track's buttons are now on screen while you drive.** Drop gate, Undo, Test run and Send to server sit at the top of the screen as you build, with the gate count and length, so you don't have to open the Time Trials tab for each gate.
