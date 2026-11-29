@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 314 · 29 Nov 2026
+
 - **The Time Trials race car is now MadMerick's ETK I-Series, with Road or Rally tyres.** Before each run, pick **Road** (sport tyres, for tarmac) or **Rally** (rally tyres, for gravel and dirt) on the Time Trials tab. Between runs you can change them at the start, and the car is set up again for free. It costs $69,000. If you already own the Moonhawk race car, it becomes the new car for free, but its old tuning and paint don't carry over. Online boards accept times from either set of tyres. Saves still work.
 
 ## Build 313 · 29 Nov 2026
