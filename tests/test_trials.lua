@@ -76,11 +76,6 @@ do
   T.check(not ok and why == 'too_fast', 'one at 720 km/h is not')
   ok, why = trials.believable(sprint, total, { 1, 2 })
   T.check(not ok and why == 'splits', 'nor one with checkpoints missing')
-  local medals = trials.medalTimes(sprint)
-  T.eq(#medals, 3, 'gold, silver and bronze')
-  T.check(medals[1].seconds < medals[2].seconds and medals[2].seconds < medals[3].seconds, 'gold is the fastest')
-  T.eq(#trials.medalsFor(sprint, medals[1].seconds), 3, 'a gold time wins all three')
-  T.eq(trials.medalsFor(sprint, medals[2].seconds + 1)[1].id, 'bronze', 'just slower than silver is bronze')
 end
 
 -- ----- The Time Trials tab while they are being rebuilt ------------------------------------------------------
@@ -120,7 +115,7 @@ do
   base.raceCar.tyres = 'snow'
   T.eq(persistence.validate(base).raceCar.tyres, nil, 'tyres that don\'t exist are forgotten')
   base.raceCar.tyres = nil
-  T.eq(clean.trials.medals.turini, 2, 'and the medals')
+  T.eq(clean.trials.medals.turini, 2, 'and the medals from when single player had Time Trials')
   base.trials.splits = { turini = { 50, 120.5, 290 }, pikes = { 10, 5 }, bushey = 'x' }
   clean = persistence.validate(base)
   T.eq(#clean.trials.splits.turini, 3, 'the record\'s checkpoint times')
@@ -255,6 +250,119 @@ do
   T.eq(sent[#sent][2].action, 'next', 'sent'); T.eq(table.concat(sent[#sent][2].tracks, ','), 'c5,pikes,bosch', 'with the tracks')
   T.eq(c:trialPool('auto'), true, 'Use the random pick'); T.eq(sent[#sent][2].action, 'auto', 'sent')
   T.eq(c:trialPool('nuke', 'c5'), false, 'nothing else')
+end
+
+-- ----- A whole run on our own timer, online, as it will be once Time Trials are back --------------------------------
+-- The game side is a stand-in world: the car's latitude and longitude, which the test moves.
+local function fakeWorld()
+  local w = { car = { lat = 0, lon = 0, alt = 100, speed = 0 }, frozen = false, placed = 0, gpsTo = {}, drawn = 0, rebasedCount = 0 }
+  local W = {}
+  function W:car() return { lat = w.car.lat, lon = w.car.lon, alt = w.car.alt, speed = w.car.speed } end
+  function W:ready() return true end
+  function W:placeAtStart(track)
+    w.placed = w.placed + 1
+    w.car.lat, w.car.lon, w.car.speed = track.checkpoints[1].lat, track.checkpoints[1].lon, 0
+    return true
+  end
+  function W:freeze(on) w.frozen = on end
+  function W:refreeze() end
+  function W:draw(run) w.drawn = w.drawn + 1; w.run = run end
+  function W:rebased() w.rebasedCount = w.rebasedCount + 1 end
+  function W:gps(cp, name) w.gpsTo[#w.gpsTo + 1] = cp or false end
+  W.state = w
+  return W
+end
+
+do
+  local was = trials.PAUSED
+  trials.PAUSED = nil
+  local world = fakeWorld()
+  local c, _, a = F.controller({ aircraft = F.aircraft(), trialWorld = world })
+  c.now = function() return MONDAY + 3600 end
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c:fuelReading(1, 30, 50)
+  T.eq(c:raceTrack('a'), false, 'single player: no Time Trials')
+  T.eq(c.trialFeedback, trialRuns.ONLINE_ONLY, 'they are online only')
+  T.eq(c:view().trials.onlineOnly, trialRuns.ONLINE_ONLY, 'and the tab says so')
+
+  local sent, body = {}, nil
+  local MPC = require('earthFreight/multiplayer')
+  local session = MPC.new({ io = F.io(), send = function(event) sent[#sent + 1] = { event, body } end,
+    encode = function(t) body = t; return 'json' end, decode = function(t) return t end })
+  session.state = 'server'
+  c.mp = session
+  local def = { id = 'c9', name = 'Our Hill', type = 'sprint', checkpoints = line(3, 0.005) }
+  session.trialsRaw = { week = 2970, left = 3600, tracks = { 'c9' }, defs = { def }, prizes = { 500000, 250000, 100000 } }
+  c:trialsReceived()
+  T.eq(c:view().trials.onlineOnly, nil, 'online the tab does not say online only')
+  T.eq(c:raceTrack('c9'), true, 'Race')
+  -- The race car turns up.
+  a.vehicle = { id = 2, model = 'etki' }
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire.stage, 'flying', 'in the race car')
+  local start = trials.BY_ID.c9.checkpoints[1]
+  a.pose = { latitude = start.lat, longitude = start.lon }
+  for _ = 1, 6 do c:tick(0.6) end
+  T.eq(c.trial.stage, 'ready', 'set down at the start')
+  T.check(world.state.placed >= 1, 'on the start line')
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:trialStartProblem(), nil, 'Start is on, stopped on the line')
+  sent = {}
+  T.eq(c:trialStart(), true, 'Start')
+  T.eq(world.state.frozen, true, 'held still for the countdown')
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  T.eq(c.trial.run.state, 'running', 'GO')
+  T.eq(world.state.frozen, false, 'let go at GO')
+  T.eq(sent[1] and sent[1][1], 'wwtcTrialGo', 'the server is told the clock started')
+  T.check(world.state.gpsTo[#world.state.gpsTo] == trials.BY_ID.c9.checkpoints[2], 'the GPS points at the next gate')
+  -- North at 30 m/s, with an origin shift on the way.
+  local metresPerDegree = 6371008.8 * math.pi / 180
+  for f = 1, 60 * 60 do
+    world.state.car.lat = start.lat + (f / 60) * 30 / metresPerDegree
+    world.state.car.speed = 30
+    if f == 900 then c:trialRebased({ purpose = 'origin' }) end
+    c:trialUpdate(1 / 60, 1 / 60)
+    if c.trial.run.state ~= 'running' then break end
+  end
+  T.eq(world.state.rebasedCount, 1, 'the world is told Earth moved')
+  T.eq(c.trial.run.state, 'finished', 'finished, through an origin shift')
+  local done
+  for _, m in ipairs(sent) do if m[1] == 'wwtcTrialDone' then done = m[2] end end
+  T.check(done ~= nil, 'the time is sent to the server')
+  T.near(done.time, trials.BY_ID.c9.length / 30, 0.03, 'the time it took')
+  T.eq(#done.splits, 2, 'with each gate\'s time')
+  T.check(trials.believable(trials.BY_ID.c9, done.time, done.splits), 'which the server believes')
+  T.eq(done.resets, 0, 'and no resets')
+  T.eq(c:view().trials.run.state, 'finished', 'the tab shows the finish')
+  T.eq(world.state.gpsTo[#world.state.gpsTo], false, 'and the GPS is the player\'s again')
+
+  -- Again, with a reset on the way: it finishes but says it won't count.
+  T.eq(c:trialAgain(), true, 'Again')
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:trialStart(), true, 'Start again')
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  c.trial.ownResetUntil = nil
+  c:trialVehicleReset(2)
+  T.eq(c.trial.run.resets, 1, 'a reset is counted')
+  T.eq(c:view().trials.run.resets, 1, 'and shown')
+  for f = 1, 60 * 60 do
+    world.state.car.lat = start.lat + (f / 60) * 30 / metresPerDegree
+    c:trialUpdate(1 / 60, 1 / 60)
+    if c.trial.run.state ~= 'running' then break end
+  end
+  T.eq(c.trial.result.note, 'A run with a reset does not count for the board.', 'finished, but not for the board')
+
+  -- A teleport during a run ends it.
+  c:trialAgain()
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  c:trialStart()
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  c:trialTeleported()
+  T.eq(c.trial.run.state, 'cancelled', 'a teleport cancels the run')
+  T.eq(c.trial.feedback, 'Run cancelled: you teleported.', 'and says why')
+  trials.PAUSED = was
 end
 
 T.done('time trials')
