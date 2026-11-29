@@ -9,7 +9,8 @@
 --   world:ready()             whether Earth has loaded the world around the car
 --   world:placeAtStart(track) sets the car down on the start line, facing the first gate (a reset); true when it did
 --   world:freeze(on)          holds the car still (the countdown), or lets it go; world:refreeze() again after a reset
---   world:draw(run)           draws the gates each frame; world:rebased() when Earth moved its world
+--   world:draw(run, dt, dtSim) draws the gates each frame; world:rebased() when Earth moved its world
+--   world:clear()             the run is over: the gates go and the car is let go
 --   world:gps(cp, name)       the GPS to a checkpoint, or the player's own again with nil
 -- The server's messages: wwtcTrials, wwtcTrialGo, wwtcTrialDone, wwtcTrialResult.
 local location = require('earthFreight/location')
@@ -265,6 +266,7 @@ function M.attach(c)
     if not self.trial then return end
     if self.trialWorld then
       self.trialWorld:freeze(false)
+      if self.trialWorld.clear then self.trialWorld:clear() end
       if self.trial.gpsSet then self.trialWorld:gps(nil) end
     end
     self.trial = nil
@@ -422,7 +424,7 @@ function M.attach(c)
     t = self.trial
     if not t then return end
     self.trialWorld:freeze(t.run.state == 'staged')
-    self.trialWorld:draw(t.run)
+    self.trialWorld:draw(t.run, tonumber(dtReal) or 0, tonumber(dtSim) or 0)
   end
 
   -- The GPS to the run's next checkpoint.

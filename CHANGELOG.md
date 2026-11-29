@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Time Trials gates now use BeamNG's own race markers**, the coloured columns its built-in races use: green for the start, red for the next gate, blue for the finish, with the gate after the next one shown too. They stay on the road when BeamNG.Earth moves the world as you drive. The car is held still on the start line for the countdown. Time Trials are still paused until the track builder is ready, so you won't see this yet. Saves still work.
+
 ## Build 318 · 29 Nov 2026
 
 - **Time Trials have a new timer of our own.** It tracks the gates by place on Earth rather than by position in the game world, so when BeamNG.Earth moves the world under you as you drive, a run carries on. Every gate's time is exact to the millisecond, at any frame rate. Time Trials are still paused while the gate markers and track builder are made, so you can't race yet.
