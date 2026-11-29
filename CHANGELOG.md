@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 316 · 29 Nov 2026
+
 - **The Time Trials race car is now free for everyone.** Every career has the ETK I-Series straight away, so you can pick a track on the Time Trials tab and race without buying anything. Its tuning, paint, repairs and tyres stay free. If you already bought it, you keep it with its tuning and paint, but the money isn't paid back. The race car no longer counts towards what your career is worth on the server leaderboard. Saves still work.
 
 ## Build 315 · 29 Nov 2026
