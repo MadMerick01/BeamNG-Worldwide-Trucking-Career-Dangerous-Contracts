@@ -67,6 +67,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   // MadMerick's Time Trials start: a beep as each start light comes on, and "lights out and away we go" at GO.
   var LIGHT_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_beep.wav'
   var GO_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_out.wav'
+  // And a funny one when a finished run is slower than the player's best.
+  var SLOWER_SOUND = '/ui/modules/apps/TruckingCareerDC/slower.wav'
   // The parts bill box. The HUD is hidden while the game's parts menu is open, so Lua sends each new
   // bill here and the box goes on the page itself, over the menu. It stays until the player closes
   // it, Lua says the bill was paid or undone, or the menu closes and the HUD is built again.
@@ -484,6 +486,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       loadSound(EMP_CHARGED_SOUND, 0.6)
       loadSound(LIGHT_SOUND, 0.8)
       loadSound(GO_SOUND, 0.9)
+      loadSound(SLOWER_SOUND, 0.9)
       var empBang = function () {
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
@@ -1057,7 +1060,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (count && count !== fx.countdown) playSound(LIGHT_SOUND, 0.8)
         fx.countdown = count
         if (state === 'running' && fx.state === 'running' && run.next !== fx.next) fx.deltaUntil = now + 400
-        if (state === 'finished' && fx.state !== 'finished') fx.finishUntil = now + 8000
+        if (state === 'finished' && fx.state !== 'finished') {
+          fx.finishUntil = now + 8000
+          var result = run.result
+          if (result && typeof result.delta === 'number' && result.delta > 0) playSound(SLOWER_SOUND, 0.9)
+        }
         fx.state = state
         fx.next = run ? run.next : null
         fx.now = now

@@ -1151,6 +1151,12 @@ test('Time Trials start sounds: a beep for each start light, then lights out at 
   assert.deepEqual(played.slice(3), ['lights_out.wav'], 'and lights out once, at GO')
   at({ state: 'staged', countdown: 3 }); at({ state: 'cancelled' }); at({ state: 'approach' })
   assert.equal(played.length, 5, 'a stopped countdown plays no GO')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 60, best: true, delta: -1 } })
+  assert.equal(played.length, 5, 'nothing at the finish when the run beat the best')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 60 } })
+  assert.equal(played.length, 5, 'or when there was no best yet')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 62, delta: 2.5 } }); at({ state: 'finished', result: { time: 62, delta: 2.5 } })
+  assert.deepEqual(played.slice(5), ['slower.wav'], 'slower than the best: the funny one, once')
 })
 test('EMP sound: plays once for each EMP the game counts, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
