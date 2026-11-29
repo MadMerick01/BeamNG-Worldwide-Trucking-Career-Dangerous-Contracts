@@ -36,6 +36,7 @@ local magnate = require('earthFreight/magnate')
 local fuelruns = require('earthFreight/fuelruns')
 local thief = require('earthFreight/thief')
 local thiefCar = require('earthFreight/thiefCar')
+local trialWorld = require('earthFreight/trialWorld')
 local raiderCar = require('earthFreight/raiderCar')
 local emp = require('earthFreight/emp')
 local roadRobber = require('earthFreight/roadRobber')
@@ -3962,7 +3963,8 @@ end
 
 local function ensure()
   if not active then
-    active = M.new({ io = gameIO(), adapter = earthAdapter.new(), garage = garage.new(),
+    local adapter = earthAdapter.new()
+    active = M.new({ io = gameIO(), adapter = adapter, garage = garage.new(), trialWorld = trialWorld.new(adapter),
       punctures = punctures.new(), cargo = cargo.new(), fuel = fuel.new(), aircraft = aircraft.new(), thiefCar = thiefCar.new(), raiderCar = raiderCar.new(), pickupWorld = pickupWorld.new(),
       log = rawget(_G, 'log'), camera = gameCamera(),
       streetView = streetView.new(), openUrl = gameOpenUrl, multiplayer = gameMultiplayer(), nametagsOff = gameNametagsOff, layout = gameLayout,
