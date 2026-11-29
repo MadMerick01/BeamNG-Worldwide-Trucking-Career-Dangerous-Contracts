@@ -1035,8 +1035,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }
-      // The race look on screen during a run: GO! when the lights go green, the gap at each checkpoint for a moment, and
-      // the finish banner for a few seconds. Timed from when each state arrives.
+      // The race look on screen during a run: GO! when the lights go green, a pop when the gap to the best changes at a
+      // checkpoint (the gap itself stays on), and the finish banner for a few seconds. Timed from when each state arrives.
       scope.raceFx = kept.raceFx = kept.raceFx || { show: true, now: 0 }
       var syncRace = function (data) {
         var run = data && data.trials && data.trials.run
@@ -1044,11 +1044,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var now = Date.now()
         var state = run ? run.state : null
         if (state === 'running' && fx.state === 'staged') fx.goUntil = now + 1500
-        if (state === 'running' && fx.state === 'running' && run.next !== fx.next && typeof run.lastDelta === 'number') {
-          fx.delta = run.lastDelta
-          fx.deltaUntil = now + 3000
-        }
-        if (state !== 'running') fx.delta = null
+        if (state === 'running' && fx.state === 'running' && run.next !== fx.next) fx.deltaUntil = now + 400
         if (state === 'finished' && fx.state !== 'finished') fx.finishUntil = now + 8000
         fx.state = state
         fx.next = run ? run.next : null

@@ -35,6 +35,7 @@ local function weekly(profile, index)
     profile.trials = t
   end
   t.records = t.records or {}
+  t.splits = t.splits or {}
   if t.week ~= index then t.week, t.best, t.medals = index, {}, {} end
   t.best, t.medals = t.best or {}, t.medals or {}
   return t
@@ -414,13 +415,20 @@ function M.attach(c)
         if e.event == 'staged' then
           gpsNext(self)
         elseif e.event == 'go' then
-          t.goAt, t.resets = self.clock, 0
+          t.goAt, t.resets, t.delta = self.clock, 0, nil
+          -- The gap shown at each checkpoint is to the record's times there (a review run's: this session's best).
+          local ref
+          if t.review then ref = self.reviewSplits and self.reviewSplits[t.track]
+          else ref = self.profile and weekly(self.profile, self:trialWeek().index).splits[t.track] end
+          t.ref = type(ref) == 'table' and #ref == #t.session.seq and ref or nil
           local week = self:trialWeek()
           if self.mp and self.mp.trialGo then
             self.mp:trialGo(t.review and { track = t.track, review = true } or { week = week.index, track = t.track })
           end
         elseif e.event == 'split' then
           gpsNext(self)
+          local was = t.ref and t.ref[e.index]
+          t.delta = (was and type(e.time) == 'number') and (e.time - was) or nil
         elseif e.event == 'reset' then
           t.resets = (t.resets or 0) + 1
         elseif e.event == 'lap' then
@@ -447,7 +455,13 @@ function M.attach(c)
     local track = trials.BY_ID[t.track]
     if t.review then
       -- A review run on a Player track: its own times on the server, no prize, and nothing kept in the save.
-      t.result = { time = time, resets = t.resets or 0, review = true, sent = true,
+      self.reviewSplits, self.reviewBest = self.reviewSplits or {}, self.reviewBest or {}
+      local had = self.reviewBest[t.track]
+      if (t.resets or 0) == 0 and (not had or time < had) then
+        self.reviewBest[t.track], self.reviewSplits[t.track] = time, splits
+      end
+      t.result = { time = time, resets = t.resets or 0, review = true, sent = true, delta = had and time - had or nil,
+        best = had ~= nil and time < had or nil,
         note = (t.resets or 0) > 0 and 'A run with a reset sets no time, but you can rate this track now.'
           or 'A review run: no prize, but you can rate this track now.' }
       if self.mp and self.mp.trialDone then
@@ -460,9 +474,12 @@ function M.attach(c)
     local week = self:trialWeek()
     local mine = weekly(self.profile, week.index)
     local before, record = mine.best[t.track], mine.records[t.track]
-    local result = { time = time, resets = t.resets or 0, best = before == nil or time < before, record = record == nil or time < record }
+    local result = { time = time, resets = t.resets or 0, best = before == nil or time < before, record = record == nil or time < record,
+      delta = record and time - record or nil }
     if result.best then mine.best[t.track] = time end
     if result.record then mine.records[t.track] = time end
+    -- The record's checkpoint times (a record from before they were kept: this run's, until it's beaten).
+    if result.record or not mine.splits[t.track] then mine.splits[t.track] = splits end
     if self:trialsOnline() then
       result.sent = true
       if self.mp.trialDone then
@@ -598,7 +615,7 @@ function M.attach(c)
       local snap = t.session:snapshot()
       local run = { track = track.name, review = t.review, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil, ready = snap.ready,
-        next = snap.next, total = snap.total, lastDelta = snap.lastDelta, resets = t.resets,
+        next = snap.next, total = snap.total, lastDelta = snap.lastDelta, resets = t.resets, delta = t.delta, vsBest = t.ref ~= nil or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
       run.startAllowed = snap.state == 'approach' and run.startProblem == nil
       run.repairAllowed = (snap.state == 'approach' or snap.state == 'finished' or snap.state == 'cancelled') and self.hire.stage == 'flying'
