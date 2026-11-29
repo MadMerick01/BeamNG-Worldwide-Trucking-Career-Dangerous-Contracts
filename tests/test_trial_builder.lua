@@ -159,6 +159,8 @@ for f = 1, 60 * 120 do
 end
 T.eq(c.trial.run.state, 'finished', 'finished the test run')
 T.eq(c:view().trials.builder.tested, true, 'tested')
+T.eq(c.trial.result.first, true, 'the first clean test: the finish says so, with the new-best sound')
+T.eq(c:view().trials.builder.sendAllowed, true, 'Send is on straight after the test run')
 T.eq(c:view().trials.run.track:sub(1, 9), 'Test run:', 'the run card says it is a test run')
 T.eq(c:builderBack(), true, 'Back to building')
 T.eq(c.trial, nil, 'the run is cleared')
@@ -175,6 +177,30 @@ local mp = c.mp
 local out = {}
 local real = mp.trackAdd
 function mp:trackAdd(t) out[#out + 1] = t; return true end
+-- A second test run, a little faster, and Send straight from it.
+local function testRun(speed)
+  T.eq(c:builderTest(), true, 'Test run again')
+  a.pose = { latitude = c.builder.gates[1].lat, longitude = c.builder.gates[1].lon }
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  c:trialStart()
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  for f = 1, 60 * 120 do
+    world.state.car.lat = start.lat + (f / 60) * speed / PER_DEG
+    world.state.car.lon = start.lon
+    c:trialUpdate(1 / 60, 1 / 60)
+    if c.trial.run.state ~= 'running' then break end
+  end
+  T.eq(c.trial.run.state, 'finished', 'finished')
+end
+testRun(32)
+T.check(c.trial.result.delta < 0 and c.trial.result.best, 'faster than the last test: a new best')
+T.eq(c:builderSend(), true, 'Send to server, straight from the test run')
+T.eq(c.trial, nil, 'the test run is put away')
+c:multiplayerEvent('wwtcTrackAdded', { ok = false, why = 'Busy.' })
+testRun(28)
+T.check(c.trial.result.delta > 0 and not c.trial.result.best, 'slower: the slower sound')
+c:builderBack()
 T.eq(c:builderSend(), true, 'Send to server')
 T.eq(out[1].name, 'Hill Climb', 'its name'); T.eq(#out[1].checkpoints, 4, 'its gates'); T.eq(#out[1].road, 3, 'and its road')
 T.eq(c:view().trials.builder.sending, true, 'waiting for the server')

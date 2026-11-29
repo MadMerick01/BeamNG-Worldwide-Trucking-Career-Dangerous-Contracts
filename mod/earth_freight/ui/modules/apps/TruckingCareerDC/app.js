@@ -1145,7 +1145,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.adminNext = kept.adminNext = kept.adminNext || { ids: [], touched: false }
       var trackIdOk = function (v) { return typeof v === 'string' && /^[a-z0-9_]{1,24}$/.test(v) }
       scope.trialPool = function (action, t) {
-        if (!trialAdmin() || ['add', 'drop', 'delete', 'auto'].indexOf(action) < 0) return
+        if (!trialAdmin() || ['add', 'drop', 'delete', 'auto', 'on', 'off'].indexOf(action) < 0) return
         if (action === 'auto') { scope.adminNext.touched = false; return core('trialPool("auto")') }
         if (t && trackIdOk(t.id)) core('trialPool("' + action + '", "' + t.id + '")')
       }

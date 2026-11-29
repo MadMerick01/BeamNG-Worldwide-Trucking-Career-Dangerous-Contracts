@@ -271,6 +271,10 @@ function M.attach(c)
     else
       b.tested = b.testing
       b.testResult = { time = time, ok = true }
+      -- Against the best clean test of the track as it is now, for the finish banner and its sound.
+      local best = b.bestTest and b.bestTest.signature == b.testing and b.bestTest.time or nil
+      if not best or time < best then b.bestTest = { signature = b.testing, time = time } end
+      return best and time - best or nil, best == nil or nil
     end
   end
 
@@ -298,8 +302,14 @@ function M.attach(c)
     return nil
   end
 
-  -- Send to server: on Player tracks for everyone.
+  -- Send to server: on Player tracks for everyone. Right after a test run too: the run is put away first.
   function c:builderSend()
+    if self.builder and self.trial and self.trial.test then
+      local state = self.trial.run and self.trial.run.state
+      if state == 'staged' or state == 'running' then self.builder.feedback = 'Finish or stop the test run first.'; return false end
+      if self:builderSendProblem() then self.builder.feedback = self:builderSendProblem(); return false end
+      self:builderBack()
+    end
     local b = ready(self)
     if not b then return false end
     local problem = self:builderSendProblem()

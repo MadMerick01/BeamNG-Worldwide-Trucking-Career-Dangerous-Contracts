@@ -175,15 +175,17 @@ Admins do this on the Track pool (admin) card on the Time Trials tab, or in chat
 
 # builder | Make a track | online
 Press Make a sprint or Make a circuit on the Time Trials tab. The race car comes out where you are, for free.
-Drive the route and press Drop gate at each point: the first is the start line. Gates snap to the road under you and face the way you're going. You can also set a key for Drop gate in Options > Controls.
+Drive the route and press Drop gate at each point: the first is the start line. Gates snap to the road under you and face the way you're going. You can also set a key for Drop gate in Options > Controls. While you drive, Drop gate, Undo, Test run and Send also sit at the top of the screen, so you don't have to open the tab.
 Every gate shows in the world as you build. Pick one to move it (drive to the new spot and press Move here), delete it, change its width or move it up or down the order. Undo takes back the last change.
 A track needs a name, 2 to {trackGates} gates (3 for a circuit), at least 20 m between gates, and 1 to 60 km in all.
-Before you can send it, finish one test run on it with no resets. It plays just like a real run. Change the track and you test it again.
+Before you can send it, finish one test run on it with no resets. It plays just like a real run, sounds and all. Send to server turns on as soon as it passes. Change the track and you test it again.
 Send to server puts it on Player tracks for everyone. You can send {trackSubmits} a week.
 While Time Trials are paused, only the server's admins can make tracks.
 
 # trialadmin | Track pool (admin) | online
-Only the server's admins see the Track pool card on the Time Trials tab. Every change starts next week, so this week's tracks never change.
+Only the server's admins see the Track pool card on the Time Trials tab. Changes to the pick start next week.
+To change this week now, press On this week on a track. It starts with no times, and its best three are paid at the week's end like the others. A week can have up to {trialWeekMax} tracks.
+Off this week takes a track off now. It asks twice, because its times are cleared and it pays no prizes. Everyone on the server is told in chat. One track always stays on.
 Every track is listed with who made it, its stars and how many raced it. Put in adds a track to the pick the weekly tracks are chosen from, and Take out removes it. At least 3 always stay in.
 Delete removes a player track for good. It asks twice, and a track that's on this week can't be deleted.
 To pick next week's tracks yourself, press Next week on three tracks, then Set next week. Leave it and next week gets the random pick. Use the random pick undoes your choice.

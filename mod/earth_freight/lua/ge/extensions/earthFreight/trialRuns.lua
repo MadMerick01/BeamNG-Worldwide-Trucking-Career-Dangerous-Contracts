@@ -481,8 +481,9 @@ function M.attach(c)
         for k = 1, #t.run.gates do splits[k] = t.run.splits[k] end
         t.resets = t.run.resets
         if t.test then
-          self:builderTested(n.time, splits, t.resets)
-          t.result = { time = n.time, resets = t.resets, test = true }
+          local delta, first = self:builderTested(n.time, splits, t.resets)
+          t.result = { time = n.time, resets = t.resets, test = true, delta = delta, first = first,
+            best = (first or (delta and delta < 0)) or nil }
         else
           self:trialFinished(n.time, splits)
         end
@@ -599,6 +600,7 @@ function M.attach(c)
       raceCar = trials.RACE_CAR.name,
       trialFirst = dollars(trials.PRIZES[1]), trialSecond = dollars(trials.PRIZES[2]), trialThird = dollars(trials.PRIZES[3]),
       trackSubmits = trials.SUBMITS_PER_WEEK, trackGates = trials.MAX_CHECKPOINTS,
+      trialWeekMax = require('earthFreight/trialAdmin').WEEK_MAX,
     }
   end
 
