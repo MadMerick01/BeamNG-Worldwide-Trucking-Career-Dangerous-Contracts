@@ -104,7 +104,7 @@ function M.attach(c)
     end
   end
 
-  -- The pickup point of the town the player is in, for the Town tab and the minimised strip, while
+  -- The pickup point of the town the player is in, for the Town tab and the dash, while
   -- they have no job: how far, which way, and the needle that points to it.
   function c:pickupView(place, current)
     if not place or not current or self.load then return nil end

@@ -3055,7 +3055,7 @@ function M.new(deps)
     return best and { good = best.good, from = place.name, to = best.to, pay = best.pay, distanceMetres = best.distanceMetres } or nil
   end
 
-  -- Where the car is, by name, for the top of the HUD and the minimised strip. Earth's names come
+  -- Where the car is, by name, for the dash and the top of the desk. Earth's names come
   -- first (its status bar's street, town, state and country); the mod's own towns fill in whatever
   -- Earth has not got. In a town, it is the town the Town tab trades in.
   function c:whereView(current, place, anchor)
@@ -3420,7 +3420,7 @@ function M.new(deps)
       turf = self.turf or nil,
       -- The land race on a server: the share of Earth's land the player's corp holds, and who leads.
       land = self:landView(),
-      -- The Land Race and Leaderboard tab's race and season leaderboard, on a server only.
+      -- The Land Race tab's race and season leaderboard, on a server only.
       standings = self:standingsView(),
       shortages = trade.shortages, fuelRuns = trade.fuelRuns,
       streetView = self:streetViewView(),
