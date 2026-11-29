@@ -407,7 +407,7 @@ function M.new(deps)
       self.race = M.cleanRace(d.race, self.now)
       return true
     elseif event == 'wwtcBoard' then
-      -- The season's leaderboard, for the Land Race and Leaderboard tab.
+      -- The season's leaderboard, for the Land Race tab.
       local d = decode(data)
       local board = M.cleanBoard(d)
       if not board then return false end
