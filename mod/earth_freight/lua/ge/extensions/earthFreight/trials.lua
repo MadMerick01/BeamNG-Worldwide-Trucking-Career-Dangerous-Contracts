@@ -1,7 +1,6 @@
 -- Weekly Time Trials: the rules. Every week (Monday 00:00 Sydney time to the next) three tracks are raced, in one
--- race car everyone buys once. Online the server keeps a board for each track and pays its top three when the week
--- ends; in single player each track has gold, silver and bronze times that pay once a week. Pure maths; no game
--- globals. The server plugin has its own copy of the week and the pick: a test checks the two agree.
+-- race car everyone has. Time Trials are online only: the server keeps a board for each track and pays its top three
+-- when the week ends. Pure maths; no game globals. The server plugin has its own copy of the week and the pick: a test checks the two agree.
 local M = {}
 
 -- Time Trials are being rebuilt with our own timing, checkpoints and track maker: until then no run can start, and the
@@ -35,14 +34,7 @@ end
 M.PER_WEEK = 3
 -- Online: what 1st, 2nd and 3rd on each track are paid when the week ends (the server's own setting is the one paid).
 M.PRIZES = { 500000, 250000, 100000 }
--- Single player: each track's medals, as an average speed over its length, and what each pays, once a week.
-M.MEDALS = {
-  { id = 'gold', name = 'Gold', kmh = 80, pay = 50000 },
-  { id = 'silver', name = 'Silver', kmh = 65, pay = 25000 },
-  { id = 'bronze', name = 'Bronze', kmh = 50, pay = 10000 },
-}
--- Online, a run with a reset doesn't count for the board. A reset still adds this to the clock, as in single player.
-M.RESET_PENALTY = 5
+-- A run with a reset doesn't count for the board.
 -- A section between checkpoints faster than this on average, in a straight line, isn't believed.
 M.MAX_KMH = 300
 -- The car must be within this of the start to stage there after a teleport, and is set down on the line.
@@ -178,24 +170,6 @@ function M.believable(track, time, splits)
   end
   if math.abs(splits[#splits] - time) > 0.5 then return false, 'splits' end
   return true
-end
-
--- A track's medal times in seconds: { { id, name, seconds, pay } } best first.
-function M.medalTimes(track)
-  local out = {}
-  for i, m in ipairs(M.MEDALS) do
-    out[i] = { id = m.id, name = m.name, pay = m.pay, seconds = math.floor(track.length / (m.kmh / 3.6) + 0.5) }
-  end
-  return out
-end
-
--- The medals a time wins: the best one and every one below it, best first.
-function M.medalsFor(track, seconds)
-  local out = {}
-  for _, m in ipairs(M.medalTimes(track)) do
-    if seconds <= m.seconds then out[#out + 1] = m end
-  end
-  return out
 end
 
 -- Tracks players made (Player tracks, playerTracks.lua): sent by the server with the week's tracks and raced online

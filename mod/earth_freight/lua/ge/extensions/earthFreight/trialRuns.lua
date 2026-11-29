@@ -1,19 +1,26 @@
 -- The Time Trials tab's side of the controller: buying the race car, taking it to this week's tracks, the runs and
 -- what a time wins. attach(c) adds these methods to a controller made by core.new; they share its state.
--- While Time Trials are being rebuilt (trials.PAUSED) no run starts: the run's timing and checkpoints come back with
--- the rebuild, as a session made by the world given to core.new (world.newSession).
+-- Time Trials are online only: the server keeps the boards and pays the prizes. The run itself (its gates and clock)
+-- is our own trialTimer.lua; while Time Trials are being rebuilt (trials.PAUSED) no run starts.
 -- The race car takes the player's car's place as the sightseeing car does (flights.lua): a hire with trial = true, so
--- teleports cost nothing, the car's job waits and nothing is saved until the player is back in their own car. The
--- game side of a run (the car's position, setting it on the start line, drawing the checkpoints) is the world given to
--- core.new (none while Time Trials are being rebuilt).
--- Online the server keeps the boards and pays the prizes (wwtcTrials, wwtcTrialGo, wwtcTrialDone, wwtcTrialResult);
--- in single player each track's medals pay once a week.
+-- teleports cost nothing, the car's job waits and nothing is saved until the player is back in their own car.
+-- The game side of a run is the world given to core.new (trialWorld), none while Time Trials are being rebuilt:
+--   world:car()               the race car now: { lat, lon, alt, speed } (speed in m/s), or nil
+--   world:ready()             whether Earth has loaded the world around the car
+--   world:placeAtStart(track) sets the car down on the start line, facing the first gate (a reset); true when it did
+--   world:freeze(on)          holds the car still (the countdown), or lets it go; world:refreeze() again after a reset
+--   world:draw(run)           draws the gates each frame; world:rebased() when Earth moved its world
+--   world:gps(cp, name)       the GPS to a checkpoint, or the player's own again with nil
+-- The server's messages: wwtcTrials, wwtcTrialGo, wwtcTrialDone, wwtcTrialResult.
 local location = require('earthFreight/location')
 local pricing = require('earthFreight/pricing')
 local trials = require('earthFreight/trials')
+local trialTimer = require('earthFreight/trialTimer')
 local M = {}
 
 local dollars = pricing.dollars
+-- What the tab says in single player.
+M.ONLINE_ONLY = 'Time Trials are online only. Join the server to race.'
 -- After asking Earth to teleport to a start: how long until the run is ready anyway, and how long the car must be
 -- near the start, with the world loaded, before it's set down on the line.
 M.TELEPORT_SECONDS, M.SETTLE_SECONDS = 30, 2
@@ -24,10 +31,10 @@ local CANCELLED = {
   reset = 'Run cancelled: the car was reset during the countdown.', vehicle = 'Run cancelled: you changed cars.',
   teleport = 'Run cancelled: you teleported.', abort = 'Run stopped.', jump = 'Run cancelled: the car jumped.',
 }
-local MEDAL_LEVEL = { gold = 1, silver = 2, bronze = 3 }
 
--- The career's weekly times, kept in the save: { week, best = { [track] = s }, medals = { [track] = level },
--- records = { [track] = s } }. A new week starts best and medals again; records are every week's best.
+-- The career's weekly times, kept in the save: { week, best = { [track] = s }, records = { [track] = s }, splits }. A new
+-- week starts best again; records are every week's best. (medals is from when single player had Time Trials: older
+-- saves keep it, and it is no longer used.)
 local function weekly(profile, index)
   local t = profile.trials
   if type(t) ~= 'table' then
@@ -153,7 +160,7 @@ function M.attach(c)
   function c:setRaceTyres(kind)
     if not trials.TYRES[kind] or not self:ownsRaceCar() then return false end
     local t = self.trial
-    local run = t and t.session
+    local run = t and t.run
     if run and (run.state == 'staged' or run.state == 'running') then
       t.feedback = 'Stop the run to change tyres.'
       return false
@@ -188,6 +195,7 @@ function M.attach(c)
   -- Why Race on a track is off, or nil. A review run (a Player track) is not on this week's.
   function c:raceProblem(id, review)
     if trials.PAUSED then return trials.PAUSED end
+    if not self:trialsOnline() then return M.ONLINE_ONLY end
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.trialWorld then
       return 'Time Trials open once you are at your start or last save.'
     end
@@ -196,7 +204,7 @@ function M.attach(c)
     if not review and (not on or not trials.BY_ID[id]) then return 'That track is not on this week.' end
     if self.hire and not self.hire.trial then return self:awayText() end
     if self.hire and self.hire.stage ~= 'flying' then return 'Wait for the race car.' end
-    local run = self.trial and self.trial.session
+    local run = self.trial and self.trial.run
     if run and (run.state == 'staged' or run.state == 'running') then return 'Finish or stop this run first.' end
     if not self.hire then return self:leaveCarProblem('race') end
     return nil
@@ -213,7 +221,7 @@ function M.attach(c)
     -- Coming from the truck, the race start screen asks for the tyres at the start (pick). Back to the start and
     -- Restart, already in the race car, don't ask again.
     self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil, pick = not self.hire or nil,
-      session = self.trialWorld:newSession(track, { resetPenalty = trials.RESET_PENALTY }) }
+      run = trialTimer.new(track) }
     self.trialFeedback = nil
     if self.hire then return true end
     if not self:manualSave() then
@@ -266,8 +274,8 @@ function M.attach(c)
   -- sightseeing (an Earth teleport back to it first when it is far away).
   function c:trialBack()
     if not self.hire or not self.hire.trial then return false end
-    local run = self.trial and self.trial.session
-    if run and (run.state == 'staged' or run.state == 'running') then run:cancel('abort') end
+    local run = self.trial and self.trial.run
+    if run then run:cancel('abort') end
     self:keepRaceCarSetup()
     self:clearTrial()
     self:autoSaveSoon('the time trials')
@@ -300,7 +308,7 @@ function M.attach(c)
   function c:trialRepair()
     local t = self.trial
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
-    local run = t.session
+    local run = t.run
     if run.state == 'staged' or run.state == 'running' then return false end
     local file = self:raceCarFile()
     local pc = self.garage.readConfig and self.garage:readConfig(file) or file
@@ -314,23 +322,23 @@ function M.attach(c)
   function c:trialStartProblem()
     local t = self.trial
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return 'Pick a track first.' end
-    local run = t.session
+    local run = t.run
     if run.state ~= 'approach' then return nil end
     if t.stage == 'teleporting' then return 'Teleporting to the start...' end
     if self:raceCarDamage() > trials.DAMAGE_OK then return 'The race car is damaged. Press Repair for free first.' end
     if self:raceCarPartsOk() == false then return 'The race car\'s parts were changed. Press Repair for free to put them back.' end
-    if not run.canStart then return 'Stop inside the green start to begin.' end
+    if not run.canStart then return 'Stop on the green start line to begin.' end
     return nil
   end
 
   -- Start: sets the car down behind the start line and counts down from 3.
   function c:trialStart()
     local t = self.trial
-    if self:trialStartProblem() or not t or t.session.state ~= 'approach' then return false end
-    if self.trialWorld:placeAtStart(t.session) then t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS end
-    if not t.session:start() then return false end
+    if self:trialStartProblem() or not t or t.run.state ~= 'approach' then return false end
+    if self.trialWorld:placeAtStart(trials.BY_ID[t.track]) then t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS end
+    if not t.run:start() then return false end
     t.result, t.feedback, t.pick = nil, nil, nil
-    self:handleTrialEvents()
+    self.trialWorld:freeze(true)
     return true
   end
 
@@ -338,8 +346,8 @@ function M.attach(c)
   function c:trialAbort()
     local t = self.trial
     if not t then return false end
-    local ok = t.session:cancel('abort')
-    self:handleTrialEvents()
+    local ok = t.run:cancel('abort')
+    self:trialNews(t.run:take())
     return ok
   end
 
@@ -348,14 +356,12 @@ function M.attach(c)
   function c:trialAgain()
     local t = self.trial
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
-    if t.session.state == 'staged' or t.session.state == 'running' then
-      t.session:cancel('abort')
-      self:handleTrialEvents()
+    if t.run:cancel('abort') then
+      self:trialNews(t.run:take())
       t = self.trial
       if not t then return false end
     end
-    if t.session.state == 'finished' then t.session:restart() end
-    self:handleTrialEvents()
+    t.run:again()
     t.stage, t.at, t.result = 'going', self.clock, nil
     return true
   end
@@ -391,10 +397,10 @@ function M.attach(c)
       return
     end
     if t.stage == 'teleporting' then
-      if away and away <= trials.START_METRES and self.trialWorld.geo.ready() then
+      if away and away <= trials.START_METRES and self.trialWorld:ready() then
         t.nearAt = t.nearAt or self.clock
         if self.clock - t.nearAt >= M.SETTLE_SECONDS then
-          if self.trialWorld:placeAtStart(t.session) then t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS end
+          if self.trialWorld:placeAtStart(track) then t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS end
           t.stage = 'ready'
         end
       elseif self.clock - t.at >= M.TELEPORT_SECONDS then
@@ -410,17 +416,19 @@ function M.attach(c)
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' or not self.trialWorld then return end
     local car = self.trialWorld:car()
     if not car then return end
-    t.session:update({ pos = car.pos, speed = car.speed, dt = math.max(0, tonumber(dtSim) or 0), dtReal = tonumber(dtReal) or 0,
-      shape = car.shape })
-    self:handleTrialEvents()
-    self.trialWorld:freeze(t.session.state == 'staged')
-    self.trialWorld:draw(t.session, car)
+    local news = t.run:update({ lat = car.lat, lon = car.lon, alt = car.alt, speed = car.speed,
+      dt = math.max(0, tonumber(dtSim) or 0) })
+    self:trialNews(news)
+    t = self.trial
+    if not t then return end
+    self.trialWorld:freeze(t.run.state == 'staged')
+    self.trialWorld:draw(t.run)
   end
 
   -- The GPS to the run's next checkpoint.
   local function gpsNext(self)
     local t = self.trial
-    local i = t.session:nextCheckpointIndex()
+    local i = t.run:nextCheckpoint()
     local cp = i and trials.BY_ID[t.track].checkpoints[i]
     if cp then
       self.trialWorld:gps(cp, trials.BY_ID[t.track].name)
@@ -428,54 +436,44 @@ function M.attach(c)
     end
   end
 
-  function c:handleTrialEvents()
+  -- What the run says happened (trialTimer's update and take), oldest first.
+  function c:trialNews(list)
     local t = self.trial
     if not t then return end
-    for _ = 1, 4 do
-      local events = t.session:popEvents()
-      if #events == 0 then return end
-      for _, e in ipairs(events) do
-        if e.event == 'staged' then
-          gpsNext(self)
-        elseif e.event == 'go' then
-          t.goAt, t.resets, t.delta, t.tyres = self.clock, 0, nil, self:raceTyres()
-          -- The gap shown at each checkpoint is to the record's times there (a review run's: this session's best).
-          local ref
-          if t.review then ref = self.reviewSplits and self.reviewSplits[t.track]
-          else ref = self.profile and weekly(self.profile, self:trialWeek().index).splits[t.track] end
-          t.ref = type(ref) == 'table' and #ref == #t.session.seq and ref or nil
-          local week = self:trialWeek()
-          if self.mp and self.mp.trialGo then
-            self.mp:trialGo(t.review and { track = t.track, review = true } or { week = week.index, track = t.track })
-          end
-        elseif e.event == 'split' then
-          gpsNext(self)
-          local was = t.ref and t.ref[e.index]
-          t.delta = (was and type(e.time) == 'number') and (e.time - was) or nil
-        elseif e.event == 'reset' then
-          t.resets = (t.resets or 0) + 1
-        elseif e.event == 'lap' then
-          -- A circuit is one lap from a standing start.
-          t.session:stop()
-        elseif e.event == 'finished' then
-          local time = e.circuit and e.fastestLap or e.total
-          local splits = {}
-          for k = 1, #t.session.seq do splits[k] = t.session.splits[k] end
-          if time then self:trialFinished(time, splits) end
-          if t.gpsSet then self.trialWorld:gps(nil); t.gpsSet = false end
-        elseif e.event == 'cancelled' then
-          t.feedback = CANCELLED[e.reason] or 'Run cancelled.'
-          if t.gpsSet then self.trialWorld:gps(nil); t.gpsSet = false end
+    for _, n in ipairs(list or {}) do
+      if n.what == 'go' then
+        t.goAt, t.delta, t.tyres = self.clock, nil, self:raceTyres()
+        gpsNext(self)
+        -- The gap shown at each gate is to the record's times there (a review run's: this session's best).
+        local ref
+        if t.review then ref = self.reviewSplits and self.reviewSplits[t.track]
+        else ref = self.profile and weekly(self.profile, self:trialWeek().index).splits[t.track] end
+        t.ref = type(ref) == 'table' and #ref == #t.run.gates and ref or nil
+        local week = self:trialWeek()
+        if self.mp and self.mp.trialGo then
+          self.mp:trialGo(t.review and { track = t.track, review = true } or { week = week.index, track = t.track })
         end
+      elseif n.what == 'gate' then
+        if t.run.state == 'running' then gpsNext(self) end
+        local was = t.ref and t.ref[n.index]
+        t.delta = was and (n.time - was) or nil
+      elseif n.what == 'finished' then
+        local splits = {}
+        for k = 1, #t.run.gates do splits[k] = t.run.splits[k] end
+        t.resets = t.run.resets
+        self:trialFinished(n.time, splits)
+        if t.gpsSet then self.trialWorld:gps(nil); t.gpsSet = false end
+      elseif n.what == 'cancelled' then
+        t.feedback = CANCELLED[n.reason] or 'Run cancelled.'
+        if t.gpsSet then self.trialWorld:gps(nil); t.gpsSet = false end
       end
     end
   end
 
-  -- A run finished in time seconds: kept as the week's best and the track's record when better; online it goes to the
-  -- server's board, offline it may win medals.
+  -- A run finished in time seconds: kept as the week's best and the track's record when better, and sent to the
+  -- server's board.
   function c:trialFinished(time, splits)
     local t = self.trial
-    local track = trials.BY_ID[t.track]
     if t.review then
       -- A review run on a Player track: its own times on the server, no prize, and nothing kept in the save.
       self.reviewSplits, self.reviewBest = self.reviewSplits or {}, self.reviewBest or {}
@@ -504,28 +502,12 @@ function M.attach(c)
     if result.record then mine.records[t.track] = time end
     -- The record's checkpoint times (a record from before they were kept: this run's, until it's beaten).
     if result.record or not mine.splits[t.track] then mine.splits[t.track] = splits end
-    if self:trialsOnline() then
-      result.sent = true
-      if self.mp.trialDone then
-        self.mp:trialDone({ week = week.index, track = t.track, time = time, splits = splits, resets = t.resets or 0,
-          car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
-      end
-      if (t.resets or 0) > 0 then result.note = 'A run with a reset does not count for the board.' end
-    else
-      local won = trials.medalsFor(track, time)
-      local had = mine.medals[t.track] or (#trials.MEDALS + 1)
-      local pay, names = 0, {}
-      for _, m in ipairs(won) do
-        if MEDAL_LEVEL[m.id] < had then pay, names[#names + 1] = pay + m.pay, m.name end
-      end
-      if won[1] and MEDAL_LEVEL[won[1].id] < had then mine.medals[t.track] = MEDAL_LEVEL[won[1].id] end
-      if pay > 0 then
-        self:addMoney(pay)
-        self:cashSound()
-        result.medals, result.pay = table.concat(names, ', '), pay
-        self:toast('info', 'Time Trials', table.concat(names, ', ') .. ' on ' .. track.name .. ': ' .. dollars(pay) .. '.')
-      end
+    result.sent = true
+    if self.mp and self.mp.trialDone then
+      self.mp:trialDone({ week = week.index, track = t.track, time = time, splits = splits, resets = t.resets or 0,
+        car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
     end
+    if (t.resets or 0) > 0 then result.note = 'A run with a reset does not count for the board.' end
     t.result = result
     self.diag:event('trial_finished', string.format('%s %.3f resets %d', t.track, time, t.resets or 0))
     self:autoSaveSoon('your time trial')
@@ -553,8 +535,8 @@ function M.attach(c)
     end
   end
 
-  -- A vehicle reset: during a run it costs the penalty (and online the run no longer counts); our own setting down
-  -- on the start line is not one.
+  -- A vehicle reset: in the countdown the run is off; while running it is counted, and a run with one is not put on
+  -- the board. Our own setting down on the start line is not one.
   function c:trialVehicleReset()
     local t = self.trial
     if not t or not self.hire or not self.hire.trial then return end
@@ -563,23 +545,23 @@ function M.attach(c)
       self.trialWorld:refreeze()
       return
     end
-    t.session:onReset()
-    self:handleTrialEvents()
+    t.run:reset()
+    self:trialNews(t.run:take())
   end
 
-  -- BeamNG.Earth moved its origin (driving on) or teleported the car.
-  function c:trialRebased(info)
-    if self.trialWorld then self.trialWorld.geo.onRebased(info) end
+  -- BeamNG.Earth moved its origin (driving on). The gates are kept in latitude and longitude, so nothing moves; the
+  -- frame it happened in is skipped.
+  function c:trialRebased()
     local t = self.trial
     if not t then return end
-    t.session:onRebased(type(info) == 'table' and info.purpose or 'rebase')
-    self:handleTrialEvents()
+    t.run:rebased()
+    if self.trialWorld and self.trialWorld.rebased then self.trialWorld:rebased() end
   end
+  -- A teleport during a run ends it (our own, to the start, comes before the run).
   function c:trialTeleported()
     local t = self.trial
     if not t then return end
-    t.session:onTeleported()
-    self:handleTrialEvents()
+    if t.run:cancel('teleport') then self:trialNews(t.run:take()) end
   end
 
   -- The server sent this week's Time Trials.
@@ -592,8 +574,7 @@ function M.attach(c)
     return {
       raceCar = trials.RACE_CAR.name,
       trialFirst = dollars(trials.PRIZES[1]), trialSecond = dollars(trials.PRIZES[2]), trialThird = dollars(trials.PRIZES[3]),
-      medalGold = dollars(trials.MEDALS[1].pay), medalSilver = dollars(trials.MEDALS[2].pay), medalBronze = dollars(trials.MEDALS[3].pay),
-      trialPenalty = trials.RESET_PENALTY, trackSubmits = trials.SUBMITS_PER_WEEK,
+      trackSubmits = trials.SUBMITS_PER_WEEK,
     }
   end
 
@@ -611,10 +592,11 @@ function M.attach(c)
       car = { name = trials.RACE_CAR.name, owned = self:ownsRaceCar() },
       tracks = {}, feedback = self.trialFeedback, inCar = (self.hire and self.hire.trial) and true or nil,
       lastWeek = server and server.lastWeek or nil, community = self:communityView(), paused = trials.PAUSED,
+      onlineOnly = not online and M.ONLINE_ONLY or nil,
       admin = self:trialAdminView(),
     }
     -- Road or Rally: what's picked, and whether it can be changed now (not during a run).
-    local run = self.trial and self.trial.session
+    local run = self.trial and self.trial.run
     local busy = run and (run.state == 'staged' or run.state == 'running') or false
     out.car.tyres = self:raceTyres()
     -- The race car's picture for the Pit prep screen: the game's own, next to the Rally config.
@@ -631,24 +613,18 @@ function M.attach(c)
         local row = { id = id, name = track.name, circuit = track.type == 'circuit' or nil, km = track.length / 1000,
           best = mine.best[id], record = mine.records[id], raceAllowed = problem == nil, problem = problem,
           here = (self.trial and self.trial.track == id) or nil }
-        if online then
-          row.board = server and server.boards and server.boards[id] or {}
-          row.place = server and server.mine and server.mine[id] or nil
-        else
-          row.medals = trials.medalTimes(track)
-          local level = mine.medals[id]
-          for _, m in ipairs(row.medals) do m.won = level ~= nil and MEDAL_LEVEL[m.id] >= level or nil end
-        end
+        row.board = server and server.boards and server.boards[id] or {}
+        row.place = server and server.mine and server.mine[id] or nil
         out.tracks[#out.tracks + 1] = row
       end
     end
     local t = self.trial
     if t and self.hire and self.hire.trial then
       local track = trials.BY_ID[t.track]
-      local snap = t.session:snapshot()
+      local snap = t.run:snapshot()
       local run = { id = t.track, track = track.name, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
-        time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil, ready = snap.ready,
-        next = snap.next, total = snap.total, lastDelta = snap.lastDelta, resets = t.resets, delta = t.delta, vsBest = t.ref ~= nil or nil,
+        time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil,
+        next = snap.next, total = snap.total, resets = snap.resets > 0 and snap.resets or nil, delta = t.delta, vsBest = t.ref ~= nil or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
       run.startAllowed = snap.state == 'approach' and run.startProblem == nil
       run.repairAllowed = (snap.state == 'approach' or snap.state == 'finished' or snap.state == 'cancelled') and self.hire.stage == 'flying'
@@ -660,10 +636,9 @@ function M.attach(c)
       run.startMetres = current and location.distance(current, start) or nil
       if snap.state == 'running' or snap.state == 'staged' then
         local car = self.trialWorld:car()
-        local i = t.session:nextCheckpointIndex()
-        local frame = car and i and t.session:checkpointFrame(i)
-        if frame then
-          local dx, dy = frame.pos.x - car.pos.x, frame.pos.y - car.pos.y
+        local gate = t.run:nextGate()
+        if car and gate then
+          local dx, dy = trialTimer.offset(gate, car.lat, car.lon)
           run.nextMetres = math.sqrt(dx * dx + dy * dy)
         end
       end

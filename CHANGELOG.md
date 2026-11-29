@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Time Trials have a new timer of our own.** It tracks the gates by place on Earth rather than by position in the game world, so when BeamNG.Earth moves the world under you as you drive, a run carries on. Every gate's time is exact to the millisecond, at any frame rate. Time Trials are still paused while the gate markers and track builder are made, so you can't race yet.
+- **Time Trials are now online only.** Single player no longer has them, and its Gold, Silver and Bronze medals are gone. The Time Trials tab says so in single player.
+- A reset during a run no longer adds 5 seconds. You can still finish the run, but that time doesn't go on the board. A reset in the countdown still stops the run.
+- Saves still work. You don't need to do anything.
+
 ## Build 317 · 29 Nov 2026
 
 - **Time Trials are paused while they're rebuilt.** The timing, checkpoints, tracks and track maker came from another mod, and they're gone from this one. Time Trials will come back with their own, all made for this mod. Until then the Time Trials tab says it's being rebuilt, no runs can start, and no weekly prizes are paid.

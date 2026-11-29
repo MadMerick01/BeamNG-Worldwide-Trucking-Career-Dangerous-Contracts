@@ -292,14 +292,13 @@
             </div>
             <div style="font-size:13px;margin-top:2px;" role="status">
               <span ng-if="data.trials.run.stage !== 'ready'">Taking you to the start&hellip;</span>
-              <span ng-if="data.trials.run.stage === 'ready' && data.trials.run.state === 'approach'">At the start. Stop inside the green box and press Start.</span>
+              <span ng-if="data.trials.run.stage === 'ready' && data.trials.run.state === 'approach'">At the start. Stop on the green start line and press Start.</span>
               <span ng-if="data.trials.run.state === 'staged'">Get ready&hellip; <b ng-if="data.trials.run.countdown">{{data.trials.run.countdown}}</b></span>
               <span ng-if="data.trials.run.state === 'running'">Checkpoint {{data.trials.run.next}} of {{data.trials.run.total}}<span ng-if="data.trials.run.nextMetres != null"> &middot; {{data.trials.run.nextMetres | number:0}} m</span><span ng-if="data.trials.run.resets"> &middot; {{data.trials.run.resets}} {{data.trials.run.resets === 1 ? 'reset' : 'resets'}}</span></span>
               <span ng-if="data.trials.run.state === 'cancelled'">Run stopped.</span>
             </div>
             <div ng-if="data.trials.run.state === 'finished' && data.trials.run.result" style="margin-top:4px;font-size:13px;">
               <div><b>Finished in {{lapTime(data.trials.run.result.time)}}</b><span ng-if="data.trials.run.result.resets"> with {{data.trials.run.result.resets}} {{data.trials.run.result.resets === 1 ? 'reset' : 'resets'}}</span>.<span ng-if="data.trials.run.result.best" style="color:#6fcf97;"> Your best this week!</span></div>
-              <div ng-if="data.trials.run.result.medals" style="color:#f2c94c;">{{data.trials.run.result.medals}}: ${{data.trials.run.result.pay | number:0}}</div>
               <div ng-if="data.trials.run.result.place" style="color:#f2c94c;">You are {{ordinal(data.trials.run.result.place)}} on {{data.trials.run.result.review ? 'this track\'s times' : 'this week\'s board'}}.</div>
               <div ng-if="data.trials.run.result.sent && !data.trials.run.result.place && !data.trials.run.result.refused && !data.trials.run.result.note" style="color:#c9d6d2;">Sending your time to the server&hellip;</div>
               <div ng-if="data.trials.run.result.note" style="color:#c9d6d2;">{{data.trials.run.result.note}}</div>
@@ -329,7 +328,7 @@
         <div style="display:flex;gap:14px;align-items:flex-start;">
           <div style="flex:1;min-width:0;">
         <div style="font-size:13px;color:#c9d6d2;"><span ng-if="raceStartTrack()">{{raceStartTrack().circuit ? 'Circuit, one lap' : 'Sprint'}} &middot; {{raceStartTrack().km | number:1}} km &middot; </span>{{data.trials.run.total}} checkpoints &middot; Your best: <b ng-style="{color: raceStartTrack().best != null ? '#f2c94c' : '#7d8b88'}">{{raceStartTrack().best != null ? lapTime(raceStartTrack().best) : 'none yet'}}</b><span ng-if="raceStartTrack().place"> ({{ordinal(raceStartTrack().place)}} this week)</span></div>
-        <div style="margin-top:8px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#a7e5c9;">{{raceStartTrack().medals ? 'MEDAL TIMES' : 'BEST TIMES THIS WEEK'}}</div>
+        <div style="margin-top:8px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#a7e5c9;">BEST TIMES THIS WEEK</div>
         <table ng-if="raceStartTrack().board && raceStartTrack().board.length" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:2px;">
           <tr ng-repeat="e in raceStartTrack().board | limitTo:5" ng-style="e.you ? {background:'rgba(111,207,151,.12)'} : {}">
             <td style="padding:2px 4px;width:40px;font-weight:900;" ng-style="{color: e.place === 1 ? '#f2c94c' : (e.place === 2 ? '#d6dde0' : (e.place === 3 ? '#d08b4a' : '#c9d6d2'))}">{{ordinal(e.place) | uppercase}}</td>
@@ -338,7 +337,6 @@
           </tr>
         </table>
         <div ng-if="raceStartTrack().board && !raceStartTrack().board.length" style="font-size:13px;color:#7d8b88;margin-top:2px;">No times yet. Be the first.</div>
-        <div ng-if="raceStartTrack().medals" style="display:flex;gap:16px;font-size:14px;margin-top:2px;"><span ng-repeat="m in raceStartTrack().medals" ng-style="{color: m.won ? '#f2c94c' : '#c9d6d2'}">{{m.won ? '&#9733;' : '&#9734;'}} {{m.name}} <b>{{clock(m.seconds)}}</b></span></div>
           </div>
           <img ng-if="data.trials.car.picture" ng-src="{{data.trials.car.picture}}" alt="" style="flex:none;display:block;width:220px;height:123px;object-fit:cover;border-radius:6px;border:1px solid #33423f;background:#1c2326;">
         </div>
@@ -398,7 +396,6 @@
             <span ng-if="data.trials.run.result.place" ng-style="{background: data.trials.run.result.place === 1 ? '#f2c94c' : (data.trials.run.result.place === 2 ? '#d6dde0' : (data.trials.run.result.place === 3 ? '#d08b4a' : '#568d7a'))}" style="padding:4px 14px;border-radius:6px;color:#0c1318;font-size:22px;font-weight:900;">{{ordinal(data.trials.run.result.place) | uppercase}}<span style="font-size:13px;font-weight:bold;"> {{data.trials.run.result.review ? 'ON THIS TRACK' : 'THIS WEEK'}}</span></span>
             <span ng-if="data.trials.run.result.best" style="padding:4px 14px;border-radius:6px;background:#3bff8a;color:#0c1318;font-size:22px;font-weight:900;">NEW BEST</span>
             <span ng-if="data.trials.run.result.delta != null" ng-style="{color: data.trials.run.result.delta <= 0 ? '#3bff8a' : '#ff5a5a'}" style="padding:4px 14px;border-radius:6px;background:rgba(255,255,255,.08);font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;">{{data.trials.run.result.delta <= 0 ? '&minus;' : '+'}}{{lapTime(data.trials.run.result.delta < 0 ? -data.trials.run.result.delta : data.trials.run.result.delta)}} <span style="font-size:12px;">VS BEST</span></span>
-            <span ng-if="data.trials.run.result.medals" style="padding:4px 14px;border-radius:6px;background:#f2c94c;color:#0c1318;font-size:18px;font-weight:900;">{{data.trials.run.result.medals | uppercase}} &middot; ${{data.trials.run.result.pay | number:0}}</span>
           </div>
           <div ng-if="data.trials.run.result.resets" style="margin-top:6px;font-size:14px;color:#eb5757;font-weight:bold;">{{data.trials.run.result.resets}} RESET{{data.trials.run.result.resets === 1 ? '' : 'S'}}</div>
         </div>
@@ -1508,6 +1505,7 @@
             <button type="button" class="ef-q" ng-click="help('trials')" title="How this works" aria-label="How Time Trials work">?</button>
           </div>
           <div ng-if="data.trials.paused" role="status" style="margin:0 0 6px;padding:8px 10px;border:1px solid #f2c94c;border-radius:6px;background:rgba(242,201,76,.08);font-size:13px;color:#f2c94c;">{{data.trials.paused}}</div>
+          <div ng-if="data.trials.onlineOnly && !data.trials.paused" role="status" style="margin:0 0 6px;padding:8px 10px;border:1px solid #f2c94c;border-radius:6px;background:rgba(242,201,76,.08);font-size:13px;color:#f2c94c;">{{data.trials.onlineOnly}}</div>
           <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car, free for everyone: {{data.trials.car.name}}. Pick its tyres, then a track to drive it there.
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div>
           </div>
@@ -1524,9 +1522,6 @@
             <div style="margin-top:6px;font-size:12px;color:#c9d6d2;">Your best this week</div>
             <div style="font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;" ng-style="{color: tr.best != null ? '#f2c94c' : '#7d8b88'}">{{tr.best != null ? lapTime(tr.best) : 'none yet'}}</div>
             <div ng-if="tr.place" style="font-size:12px;color:#c9d6d2;">{{ordinal(tr.place)}} on this week's board</div>
-            <div ng-if="tr.medals" style="margin-top:4px;font-size:12px;">
-              <div ng-repeat="m in tr.medals" ng-style="{color: m.won ? '#f2c94c' : '#c9d6d2'}" style="display:flex;gap:6px;"><span style="flex:1;">{{m.won ? '&#9733;' : '&#9734;'}} {{m.name}} {{clock(m.seconds)}}</span><span>{{m.won ? 'won' : '$' + (m.pay | number:0)}}</span></div>
-            </div>
             <table ng-if="tr.board && tr.board.length" style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;border-top:1px solid #33423f;">
               <tr ng-repeat="e in tr.board | limitTo:3" ng-style="e.you ? {background:'rgba(111,207,151,.1)'} : {}">
                 <td style="padding:1px 2px;width:28px;color:#f2c94c;">{{ordinal(e.place)}}</td>

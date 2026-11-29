@@ -1179,7 +1179,7 @@ test('the desk and the help close by themselves for the pit prep screen and the 
 })
 test('the pit prep screen: the track, the tyres and a Tune button for the game\'s tuning menu', () => {
   const a = app()
-  const track = { id: 'turini', name: 'Turini', km: 12.3, best: 400.5, medals: [{ id: 'gold', name: 'Gold', seconds: 380, pay: 5 }] }
+  const track = { id: 'turini', name: 'Turini', km: 12.3, best: 400.5 }
   const car = { owned: true, tyres: 'road', tyresAllowed: true, tyreChoices: [{ id: 'road', name: 'Road', about: 'a' }, { id: 'rally', name: 'Rally', about: 'b' }] }
   a.state({ state: 'READY', arrived: true, trials: { inCar: true, car, tracks: [track, { id: 'x' }], run: { id: 'turini', total: 9, state: 'approach', stage: 'ready', pickTyres: true } } })
   assert.equal(a.scope.raceStartTrack(), a.scope.data.trials.tracks[0], 'its row on the tab')
