@@ -14,7 +14,7 @@
 Choose where you start: open the BeamNG.Earth map, find anywhere on Earth, such as your home town, and teleport there. Then press Start here: your starter car is waiting.
 Fit a radiator first: the starter car needs one. Press Desk on the dash, then Buy parts on the Garage page, fit one and pay there.
 Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.
-Drive to a town's pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and press Open jobs board in the middle of the screen. Pick a job and press Take job: it fills your car.
+Drive to a town's pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on the desk. Pick a job and press Take job: it fills your car.
 Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
@@ -40,11 +40,12 @@ Measured roads are remembered, so the board shows the real distance next time to
 Pay only goes up when a road is measured: a job never pays less than the board showed.
 
 # depot | Pickup points and the jobs board
-Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and an Open jobs board button shows in the middle of the screen.
-A garage bill or an unpaid relocation hides the button until you settle it. A crash doesn't: you can still take a job with a damaged car.
-Press it to open the jobs board: the town's jobs, off-road drops and dangerous contracts, with a Load slider and GPS on each. Press Take job and the board closes. It never opens by itself.
-The jobs board is the only place to take a job. The Town tab still lists every town's jobs, so you can see what each one has and wants before you drive there.
-The button goes away when you drive off or take a job. Online it's all on your own screen, like the Town tab.
+Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and the desk opens on the Town page with the jobs board at the top.
+The board has the town's jobs, off-road drops and dangerous contracts, with a Load slider and GPS on each. Press Take job and the desk closes so you can drive.
+Closed it? Press the "At the pickup" line on the dash to open it again. It opens by itself once each time you stop there.
+A garage bill or an unpaid relocation hides the board until you settle it. A crash doesn't: you can still take a job with a damaged car.
+The jobs board is the only place to take a job. Away from the pickup point the Town page still lists every town's jobs, so you can see what each one has and wants before you drive there.
+Online it's all on your own screen, like the rest of the desk.
 In town, a needle on the Town tab points to the pickup point and says how far it is. Press GPS next to it for a route there. The dash shows the distance too.
 A job with no real business to go to is delivered at its town's pickup point: stop within {pickupMetres} m and press Deliver. The dash counts down the metres and shows a needle when you're close.
 Jobs that go to a real shop, yard or warehouse are delivered there, as before. Fuel runs still end at a real petrol station.
@@ -61,7 +62,7 @@ If your trailer falls out of the world with part of your job in it, the job is k
 
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
-You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and press Open jobs board to load one. The Town tab lists them so you can see where they go.
+You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on the desk to load one. The Town tab lists them so you can see where they go.
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer. A tank also lets you take water jobs.
 
 # car | Your car, parts and cargo

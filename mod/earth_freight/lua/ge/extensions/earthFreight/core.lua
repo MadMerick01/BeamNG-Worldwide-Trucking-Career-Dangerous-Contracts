@@ -3436,6 +3436,8 @@ function M.new(deps)
       radio = self:radioView(),
       sightseeing = self:sightseeingView(current),
       trials = self:trialsView(current),
+      -- Whether the truck is stopped, so the HUD can open the jobs board once the player stops at a pickup point.
+      stopped = self.odometer ~= nil and self.odometer:stopped() or false,
       gpsAllowed = self.adapter.setDestination ~= nil and self.state == 'READY' and self.arrived and not self.hire,
       gpsFeedback = self.gpsFeedback,
       abandonAllowed = trade.abandonAllowed, abandonArmed = trade.abandonArmed, abandonFee = trade.abandonFee, giveUp = trade.giveUp,
