@@ -319,6 +319,47 @@
           </div>
     </div>
   </div>
+  <div ng-if="data.trials.run.pickTyres && data.trials.inCar" class="ef-race ef-pits" style="top:96px;">
+    <div class="ef-flag-in" style="pointer-events:auto;width:560px;max-width:92vw;background:rgba(10,14,18,.95);border:2px solid #f2c94c;border-radius:12px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.85);text-shadow:none;">
+      <div style="padding:8px 18px;background:#f2c94c;color:#0c1318;display:flex;align-items:baseline;gap:10px;">
+        <span style="font-size:22px;font-weight:900;font-style:italic;letter-spacing:4px;">PIT PREP</span>
+        <span style="flex:1;min-width:0;text-align:right;font-size:13px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{data.trials.run.track}}</span>
+      </div>
+      <div style="padding:10px 18px 14px;">
+        <div style="display:flex;gap:14px;align-items:flex-start;">
+          <div style="flex:1;min-width:0;">
+        <div style="font-size:13px;color:#c9d6d2;"><span ng-if="raceStartTrack()">{{raceStartTrack().circuit ? 'Circuit, one lap' : 'Sprint'}} &middot; {{raceStartTrack().km | number:1}} km &middot; </span>{{data.trials.run.total}} checkpoints &middot; Your best: <b ng-style="{color: raceStartTrack().best != null ? '#f2c94c' : '#7d8b88'}">{{raceStartTrack().best != null ? lapTime(raceStartTrack().best) : 'none yet'}}</b><span ng-if="raceStartTrack().place"> ({{ordinal(raceStartTrack().place)}} this week)</span></div>
+        <div style="margin-top:8px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#a7e5c9;">{{raceStartTrack().medals ? 'MEDAL TIMES' : 'BEST TIMES THIS WEEK'}}</div>
+        <table ng-if="raceStartTrack().board && raceStartTrack().board.length" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:2px;">
+          <tr ng-repeat="e in raceStartTrack().board | limitTo:5" ng-style="e.you ? {background:'rgba(111,207,151,.12)'} : {}">
+            <td style="padding:2px 4px;width:40px;font-weight:900;" ng-style="{color: e.place === 1 ? '#f2c94c' : (e.place === 2 ? '#d6dde0' : (e.place === 3 ? '#d08b4a' : '#c9d6d2'))}">{{ordinal(e.place) | uppercase}}</td>
+            <td style="padding:2px 4px;">{{e.you ? 'You' : e.name}}</td>
+            <td style="padding:2px 4px;text-align:right;font-weight:bold;font-variant-numeric:tabular-nums;">{{lapTime(e.time)}}</td>
+          </tr>
+        </table>
+        <div ng-if="raceStartTrack().board && !raceStartTrack().board.length" style="font-size:13px;color:#7d8b88;margin-top:2px;">No times yet. Be the first.</div>
+        <div ng-if="raceStartTrack().medals" style="display:flex;gap:16px;font-size:14px;margin-top:2px;"><span ng-repeat="m in raceStartTrack().medals" ng-style="{color: m.won ? '#f2c94c' : '#c9d6d2'}">{{m.won ? '&#9733;' : '&#9734;'}} {{m.name}} <b>{{clock(m.seconds)}}</b></span></div>
+          </div>
+          <img ng-if="data.trials.car.picture" ng-src="{{data.trials.car.picture}}" alt="" style="flex:none;display:block;width:220px;height:123px;object-fit:cover;border-radius:6px;border:1px solid #33423f;background:#1c2326;">
+        </div>
+        <div ng-if="data.trials.run.review" style="margin-top:4px;font-size:12px;color:#f2c94c;">A review run: your time decides whether the track goes in the pool.</div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
+          <button type="button" ng-click="tuneRaceCar()" style="flex:none;padding:8px 16px;font-weight:bold;">Tune the car</button>
+          <span style="font-size:12px;color:#c9d6d2;">Free, as often as you like. Tune first, then pick your tyres to go to the line.</span>
+        </div>
+        <div style="margin-top:12px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#a7e5c9;">PICK YOUR TYRES</div>
+        <div style="display:flex;gap:10px;margin-top:6px;">
+          <button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" ng-style="data.trials.car.tyres === t.id ? {borderColor:'#f2c94c'} : {}" style="flex:1;display:flex;align-items:center;gap:10px;padding:8px;text-align:left;border:2px solid #568d7a;border-radius:8px;background:rgba(255,255,255,.04);color:#f2f6f5;cursor:pointer;">
+            <span style="flex:1;min-width:0;">
+              <span style="display:block;font-size:22px;font-weight:900;font-style:italic;letter-spacing:2px;">{{t.name | uppercase}}</span>
+              <span style="display:block;font-size:12px;color:#c9d6d2;">{{t.about}}</span>
+              <span ng-if="data.trials.car.tyres === t.id" style="display:block;font-size:11px;color:#f2c94c;margin-top:2px;">On the car now</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
   <div ng-if="data.trials.run && data.trials.inCar && raceFx.show" aria-hidden="true">
     <div ng-if="data.trials.run.state === 'running' || data.trials.run.state === 'staged'" class="ef-race" style="top:96px;">
       <div class="ef-race-clock">
@@ -340,7 +381,7 @@
       <div ng-if="data.trials.run.state === 'staged'" style="margin-top:12px;font-size:26px;font-weight:900;letter-spacing:6px;color:#fff;">{{data.trials.run.countdown ? data.trials.run.countdown : 'GET READY'}}</div>
       <div ng-if="data.trials.run.state === 'running'" class="ef-go" style="margin-top:6px;font-size:96px;font-weight:900;font-style:italic;letter-spacing:4px;color:#3bff8a;text-shadow:0 0 30px rgba(59,255,138,.8), 0 4px 8px #000;">GO!</div>
     </div>
-    <div ng-if="data.trials.run.state === 'approach' && data.trials.run.stage === 'ready'" class="ef-race" style="top:96px;">
+    <div ng-if="data.trials.run.state === 'approach' && data.trials.run.stage === 'ready' && !data.trials.run.pickTyres" class="ef-race" style="top:96px;">
       <div class="ef-race-clock" style="padding:6px 22px;">
         <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">{{data.trials.run.track}}</div>
         <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:#fff;">{{data.trials.run.startAllowed ? 'ON THE LINE: PRESS START' : 'STOP IN THE GREEN BOX'}}</div>

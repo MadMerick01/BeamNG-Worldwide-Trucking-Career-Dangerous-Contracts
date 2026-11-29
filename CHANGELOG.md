@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **A new Pit prep screen when you arrive at a time trial's start.** It shows the track, your best time, the top five times on it this week (or the medal times offline), and a picture of the race car. It has a **Tune the car** button that opens the game's tuning menu for free. Picking **Road** or **Rally** tyres closes it and sends you to the line. Back to the start and Restart don't show it again. The Desk and the help page now close by themselves when the Pit prep screen opens and when the start lights begin. You can open them again if you need to. Saves still work.
+
 - **The Time Trials race car is now MadMerick's ETK I-Series, with Road or Rally tyres.** Before each run, pick **Road** (sport tyres, for tarmac) or **Rally** (rally tyres, for gravel and dirt) on the Time Trials tab. Between runs you can change them at the start, and the car is set up again for free. It costs $69,000. If you already own the Moonhawk race car, it becomes the new car for free, but its old tuning and paint don't carry over. Online boards accept times from either set of tyres. Saves still work.
 
 ## Build 313 · 29 Nov 2026

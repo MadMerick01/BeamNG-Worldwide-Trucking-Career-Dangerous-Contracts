@@ -552,6 +552,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (!scope.boardButton(next)) kept.board.shown = false
         else if (next.stopped && !kept.board.shown && !scope.intro.open && !kept.desk.open) { kept.board.shown = true; scope.openDesk('town') }
         if (next.load && !previous.load && kept.desk.open && scope.tab === 'town') scope.closeDesk()
+        // A time trial's start lights: the desk and the help close so the lights and the road are clear.
+        // The pit prep screen at the start, and later the start lights: the desk and the help make way, so the screen,
+        // the lights and the road are clear.
+        var clear = function (d) { var r = d && d.trials && d.trials.run; return !!(r && (r.pickTyres || r.state === 'staged')) }
+        if (clear(next) && !clear(previous)) { if (kept.desk.open) scope.closeDesk(); if (kept.help.at) scope.closeHelp() }
         for (var i = 0; i < autoOpen.length; i++) {
           if (autoOpen[i][1](next) && !autoOpen[i][1](previous)) {
             scope.setTab(autoOpen[i][0])
@@ -882,7 +887,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           return action('Deliver \u00b7 ' + dollars(l.pay), drop.problem, drop.allowed, 'deliver')
         }
         if (d.town && d.town.delivery && d.town.delivery.allowed) return action('Deliver \u00b7 ' + dollars(d.town.delivery.pay), d.town.name, true, 'deliver')
-        if (run && run.state === 'approach' && run.stage === 'ready') return action('Start', run.startProblem || run.track, run.startAllowed, 'trial')
+        if (run && run.state === 'approach' && run.stage === 'ready' && !run.pickTyres) return action('Start', run.startProblem || run.track, run.startAllowed, 'trial')
         return null
       }
       // Time Trials: when every track can't be raced for the same reason, it's said once above them.
@@ -1046,6 +1051,19 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.setRaceTyres = function (t) {
         var car = scope.data.trials && scope.data.trials.car
         if (car && car.tyresAllowed && t && (t.id === 'road' || t.id === 'rally')) core('setRaceTyres("' + t.id + '")')
+      }
+      // The pit prep screen: this week's row for the track at the start, and the game's own tuning menu (free).
+      scope.raceStartTrack = function () {
+        var t = scope.data.trials, run = t && t.run
+        if (!run || !t.tracks) return null
+        for (var i = 0; i < t.tracks.length; i++) if (t.tracks[i].id === run.id) return t.tracks[i]
+        return null
+      }
+      scope.tuneRaceCar = function () {
+        var t = scope.data.trials, run = t && t.run
+        if (!run || !t.inCar || run.state !== 'approach' || run.stage !== 'ready') return
+        core('partsMenuOpening()')
+        call("if guihooks then guihooks.trigger('ChangeState', {state = 'menu.vehicleconfig.tuning'}) end")
       }
       scope.buyRaceCar = function () { var t = scope.data.trials; if (t && t.car && t.car.buyAllowed) core('buyRaceCar()') }
       scope.raceTrack = function (track) {

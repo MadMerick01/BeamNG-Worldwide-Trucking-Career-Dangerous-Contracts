@@ -263,6 +263,7 @@ do
   T.eq(c:setRaceTyres('rally'), false, 'no tyres before owning the race car')
   c:buyRaceCar(); c:buyRaceCar()
   local v = c:view().trials.car
+  T.eq(v.picture, '/vehicles/etki/earth_freight_racecar_rally.jpg', 'the race car\'s picture')
   T.eq(v.tyres, 'road', 'Road to start with'); T.eq(#v.tyreChoices, 2, 'Road or Rally'); T.eq(v.tyresAllowed, true, 'and can be changed')
   T.eq(c:setRaceTyres('snow'), false, 'only those two')
   T.eq(c:setRaceTyres('rally'), true, 'Rally picked')
@@ -275,7 +276,10 @@ do
   T.eq(g.spawns[#g.spawns].config.parts.tire_F, 'tire_rally', 'the race car comes out on rally tyres')
   T.eq(c:raceCarPartsOk(), true, 'which are its own parts')
   T.eq(c:view().trials.run.tyres, 'Rally', 'the run card says so')
+  T.eq(c:view().trials.run.pickTyres, true, 'the race start screen asks for the tyres')
+  T.eq(c:view().trials.run.id, id, 'for this track')
   T.eq(c:setRaceTyres('road'), true, 'Road, at the start')
+  T.eq(c:view().trials.run.pickTyres, nil, 'and goes once they are picked')
   T.eq(g.fitted.tire_F, 'tire_sport', 'put on straight away')
   T.eq(c:raceCarPartsOk(), true, 'and still its own parts, so Start is allowed')
   T.check(c.trial.feedback:find('Road tyres on', 1, true), 'the card says so')
@@ -283,8 +287,31 @@ do
   c:trialStart(); for _ = 1, 10 do c.clock = c.clock + 0.5; c:trialUpdate(0.5, 0.5) end
   T.eq(c.trial.tyres, 'road', 'the run is on Road tyres')
   T.eq(c:setRaceTyres('rally'), false, 'no change during a run')
+  T.eq(c:view().trials.run.pickTyres, nil, 'no race start screen during a run')
   T.eq(c:view().trials.car.tyresAllowed, nil, 'and the buttons say so')
   T.eq(g.fitted.tire_F, 'tire_sport', 'the tyres stay')
+end
+
+-- The race start screen: picking the tyres already on closes it too, and Start without picking does as well.
+do
+  for _, how in ipairs({ 'same', 'start' }) do
+    local c, a, g, io, world = game()
+    c:buyRaceCar(); c:buyRaceCar()
+    local track = trials.BY_ID[c:trialWeek().tracks[1]]
+    world = F.trialWorld(track.checkpoints[1].lat, track.checkpoints[1].lon)
+    c.trialWorld = world
+    toStart(c, a, g, world, track)
+    T.eq(c:view().trials.run.pickTyres, true, how .. ': asked at the start')
+    if how == 'same' then
+      local spawns = #g.spawns
+      T.eq(c:setRaceTyres('road'), true, 'Road again'); T.eq(#g.spawns, spawns, 'nothing to change')
+    else
+      world:at(track.checkpoints[1], 0); c:trialUpdate(0.1, 0.1); T.check(c:trialStart(), 'Start')
+      c:trialAbort(); c:trialUpdate(0.1, 0.1)
+      T.eq(c:view().trials.run.state, 'approach', 'stopped, back at the start')
+    end
+    T.eq(c:view().trials.run.pickTyres, nil, how .. ': and the screen is gone')
+  end
 end
 
 -- Back to the start sets the car down on the ground at the start, not at the height the car was at.

@@ -1162,6 +1162,36 @@ test('Time Trials start sounds: a beep for each start light, then lights out at 
   at({ state: 'running' }); at({ state: 'finished', result: { time: 62, delta: 2.5 } }); at({ state: 'finished', result: { time: 62, delta: 2.5 } })
   assert.deepEqual(played.slice(7), ['slower.wav'], 'slower than the best: the funny one, once')
 })
+test('the desk and the help close by themselves for the pit prep screen and the start lights', () => {
+  const a = app()
+  const at = run => a.state({ state: 'READY', arrived: true, trials: { inCar: true, tracks: [], run: { total: 5, next: 1, ...run } } })
+  at({ state: 'approach', stage: 'going' })
+  a.scope.openDesk('trials'); a.scope.help('trials')
+  at({ state: 'approach', stage: 'ready', pickTyres: true })
+  assert.equal(a.scope.desk.open, false, 'the pit prep screen: the desk closes'); assert.equal(a.scope.helpOpen(), false, 'and the help')
+  a.scope.openDesk('trials'); a.scope.help('trials')
+  at({ state: 'approach', stage: 'ready' })
+  assert.equal(a.scope.desk.open, true, 'opened again after picking tyres, it stays open')
+  at({ state: 'staged' })
+  assert.equal(a.scope.desk.open, false, 'closed as the lights begin'); assert.equal(a.scope.helpOpen(), false, 'and the help too')
+  a.scope.openDesk('trials'); at({ state: 'staged', countdown: 2 })
+  assert.equal(a.scope.desk.open, true, 'opened again during the lights, it stays open')
+})
+test('the pit prep screen: the track, the tyres and a Tune button for the game\'s tuning menu', () => {
+  const a = app()
+  const track = { id: 'turini', name: 'Turini', km: 12.3, best: 400.5, medals: [{ id: 'gold', name: 'Gold', seconds: 380, pay: 5 }] }
+  const car = { owned: true, tyres: 'road', tyresAllowed: true, tyreChoices: [{ id: 'road', name: 'Road', about: 'a' }, { id: 'rally', name: 'Rally', about: 'b' }] }
+  a.state({ state: 'READY', arrived: true, trials: { inCar: true, car, tracks: [track, { id: 'x' }], run: { id: 'turini', total: 9, state: 'approach', stage: 'ready', pickTyres: true } } })
+  assert.equal(a.scope.raceStartTrack(), a.scope.data.trials.tracks[0], 'its row on the tab')
+  const overlay = html.indexOf('raceFx.show" aria-hidden="true"')
+  const pits = html.slice(html.indexOf('ef-pits'), overlay)
+  for (const bit of ['PIT PREP', 'tuneRaceCar()', 'setRaceTyres(t)', 'PICK YOUR TYRES', 'raceStartTrack().best', 'raceStartTrack().board | limitTo:5', 'ng-src="{{data.trials.car.picture}}"']) assert.ok(pits.includes(bit), bit)
+  assert.ok(html.indexOf('ef-pits') > 0 && html.indexOf('ef-pits') < overlay, 'outside the click-through race overlay')
+  a.scope.tuneRaceCar()
+  assert.ok(a.commands.some(c => String(c).includes('menu.vehicleconfig.tuning')), 'Tune opens the game\'s tuning menu')
+  a.state({ state: 'READY', arrived: true, trials: { inCar: true, car, tracks: [track], run: { id: 'turini', total: 9, state: 'running', stage: 'ready' } } })
+  const n = a.commands.length; a.scope.tuneRaceCar(); assert.equal(a.commands.length, n, 'not during a run')
+})
 test('EMP sound: plays once for each EMP the game counts, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
