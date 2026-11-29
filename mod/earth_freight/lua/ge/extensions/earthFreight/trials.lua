@@ -3,9 +3,8 @@
 -- when the week ends. Pure maths; no game globals. The server plugin has its own copy of the week and the pick: a test checks the two agree.
 local M = {}
 
--- Time Trials are being rebuilt with our own timing, checkpoints and track maker: until then no run can start, and the
--- tab says why. nil once they are back.
-M.PAUSED = 'Time Trials are being rebuilt. Races and prizes are back soon.'
+-- Set to a line for the tab to pause Time Trials (no run can start, and the tab says why). nil: they're on.
+M.PAUSED = nil
 
 -- The built-in tracks: none until the new ones come with the rebuild. Tracks players made come from the server
 -- (M.register).

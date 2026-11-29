@@ -1626,7 +1626,7 @@
             <div ng-if="isOpen('trialadmin')" class="ef-sb" style="font-size:13px;">
               <div style="font-size:12px;color:#c9d6d2;">Only admins see this. The pick changes start next week. To change this week now, use This week on a track below.</div>
               <div style="margin-top:6px;"><b>This week</b> <span style="font-size:12px;color:#c9d6d2;">({{data.trials.admin.onWeek}} of at most {{data.trials.admin.weekMax}} tracks)</span></div>
-              <div style="font-size:12px;color:#c9d6d2;">Put on adds a track now, with no times yet; its best three are paid at the week's end like the others. Take off clears its times and it pays no prizes.<span ng-if="data.trials.admin.paused"> Not while Time Trials are paused.</span></div>
+              <div style="font-size:12px;color:#c9d6d2;">On this week adds a track now, with no times yet; its best three are paid at the week's end like the others. Off this week clears its times and it pays no prizes.<span ng-if="data.trials.admin.paused"> Not while Time Trials are paused.</span></div>
               <div style="margin-top:6px;"><b>Next week's tracks</b> <span style="font-size:12px;color:#c9d6d2;">({{data.trials.admin.next.chosen ? 'picked by you' : 'the random pick'}})</span></div>
               <div style="font-size:12px;color:#f2c94c;"><span ng-repeat="t in data.trials.admin.next.tracks">{{$first ? '' : ', '}}{{t.name}}</span></div>
               <div ng-if="data.trials.admin.next.chosen" style="font-size:12px;color:#7d8b88;">Random pick would be: <span ng-repeat="t in data.trials.admin.next.auto">{{$first ? '' : ', '}}{{t.name}}</span></div>

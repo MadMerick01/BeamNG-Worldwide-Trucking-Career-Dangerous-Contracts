@@ -57,7 +57,7 @@ do
   T.eq(#trials.pick(index), 0, 'no built-in tracks while Time Trials are being rebuilt')
 end
 T.eq(#trials.TRACKS, 0, 'no built-in tracks')
-T.check(type(trials.PAUSED) == 'string', 'Time Trials say they are being rebuilt')
+T.eq(trials.PAUSED, nil, 'Time Trials are on')
 T.eq(trials.clock(192.4081), '3:12.408', 'times read as minutes, seconds and milliseconds')
 T.eq(trials.clock(48.02), '48.020', 'under a minute, just seconds')
 
@@ -78,7 +78,8 @@ do
   T.check(not ok and why == 'splits', 'nor one with checkpoints missing')
 end
 
--- ----- The Time Trials tab while they are being rebuilt ------------------------------------------------------
+-- ----- The Time Trials tab while they are paused (set PAUSED to pause them) --------------------------------------
+trials.PAUSED = 'Time Trials are paused for now.'
 local function game()
   local c, io, a, g = F.controller({ aircraft = F.aircraft() })
   c.now = function() return MONDAY + 3600 end
@@ -285,6 +286,7 @@ local function fakeWorld()
   return W
 end
 
+trials.PAUSED = nil
 do
   local was = trials.PAUSED
   trials.PAUSED = nil
