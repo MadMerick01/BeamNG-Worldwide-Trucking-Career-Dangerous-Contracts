@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **New Stuck? button on the dash.** It opens Recover rig and the tow right under the dash, so you don't need to open the desk when you fall through the ground or get stuck. Once you get out, the tow card stays up with how far away your car is and the Tow car here button.
+- **Back to my car is now on the heli card under the dash**, as well as on the Heli page.
+- The dash's bottom line now also warns you about a trailer with your load that isn't hitched, a trailer on its way back, low fuel, a tow fee or insurance debt you owe, and, online, truckers asking to join your corp. Press it to go to the right page. Saves still work.
+
 ## Build 307 · 29 Nov 2026
 
 - **A new, smaller HUD: a dash in the corner and a desk in the middle.** The dash is all you see while you drive: your money, fuel and car, and while you have a job, where it goes, how far, a needle pointing the way and what it pays. Its bottom line shows the one thing waiting for you, such as a bill or a booking, and takes you there when you press it.
