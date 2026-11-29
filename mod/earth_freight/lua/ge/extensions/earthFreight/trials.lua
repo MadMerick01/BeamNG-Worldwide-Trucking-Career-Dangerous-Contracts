@@ -190,7 +190,7 @@ M.CIRCUIT_MIN = 3
 M.MIN_METRES, M.MAX_METRES = 1000, 60000
 M.NAME_MAX = 40
 -- How many tracks a player can send the server a week, unless the server says otherwise (admins have no limit).
-M.SUBMITS_PER_WEEK = 2
+M.SUBMITS_PER_WEEK = 5
 
 -- A track's name, tidied: letters, digits, spaces and a few marks, at most NAME_MAX characters. nil when nothing's left.
 function M.trackName(text)
