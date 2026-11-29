@@ -853,6 +853,29 @@ test('the minimised strip shows money, the job and where you are', () => {
   for (const part of ['data.balance', 'trip(data).to', 'data.where.title', 'data.where.area', 'data.where.street', 'DELIVER HERE']) assert.ok(strip.includes(part), part)
 })
 
+test('the minimised strip turns an arrow to the one place it points to, the most urgent first', () => {
+  const a = app()
+  assert.equal(a.scope.guide({}), null, 'nothing to point to')
+  const pickup = { distanceMetres: 120, letters: 'NE', arrow: 45, inZone: false }
+  let g = a.scope.guide({ town: { pickup } })
+  assert.equal(g.kind, 'pickup'); assert.equal(g.arrow, 45); assert.equal(g.style.transform, 'rotate(45deg)'); assert.equal(g.style.color, '#a7e5c9')
+  const load = { to: 'Servoz', distanceMetres: 4900, direction: 'west', pay: 4490 }
+  g = a.scope.guide({ town: { pickup }, load })
+  assert.equal(g.kind, 'trip', 'a job beats the pickup point'); assert.equal(g.arrow, null, 'a road job far out has no arrow, just the GPS')
+  g = a.scope.guide({ load: { ...load, point: { distanceMetres: 300, arrow: 90, inZone: false } } })
+  assert.equal(g.arrow, 90, 'near a town drop-off, its needle'); assert.equal(g.style.color, '#f2c94c')
+  g = a.scope.guide({ load: { ...load, drop: { distanceMetres: 3200, direction: 'north-east', arrow: 35 }, contract: { name: 'Desert', started: true } } })
+  assert.equal(g.arrow, 35, 'an off-road drop or contract finish'); assert.equal(g.letters, 'NE'); assert.equal(g.style.color, '#eb5757', 'red for danger')
+  assert.equal(a.scope.guide({ load: { ...load, drop: { arrow: 35 }, contract: { name: 'Desert', started: false } } }).arrow, null, 'not before the contract starts')
+  g = a.scope.guide({ beacon: { distanceMetres: 2100, direction: 'south', arrow: 180, inZone: false }, town: { pickup } })
+  assert.equal(g.kind, 'beacon', 'a waiting beacon beats the pickup point'); assert.equal(g.letters, 'S')
+  g = a.scope.guide({ mayday: { running: {}, distanceMetres: 1800, direction: 'south-east', arrow: 150 }, load: { ...load, drop: { arrow: 35 } }, town: { pickup } })
+  assert.equal(g.kind, 'mayday', 'a Mayday run beats everything'); assert.equal(g.arrow, 150); assert.equal(g.style.color, '#eb5757')
+  const strip = html.slice(html.indexOf('ng-if="hud.minimised && !intro.open"'), html.indexOf('class="ef-start"'))
+  assert.ok(strip.includes('ng-style="guide(data).style"'), 'the arrow is on the strip')
+  for (const kind of ['mayday', 'beacon', 'trip', 'pickup']) assert.ok(strip.includes(`guide(data).kind === '${kind}'`), kind)
+})
+
 test('while on a job, the distance left shows big in the job card, almost as large as the money', () => {
   const panels = html.indexOf('role="tabpanel"')
   const card = html.slice(html.indexOf('<div ng-if="data.load && !data.sightseeing.on" style="margin:8px 0 0'), panels)

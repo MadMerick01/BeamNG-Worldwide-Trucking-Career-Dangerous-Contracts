@@ -45,6 +45,7 @@ The pickup point moves onto the nearest road a few seconds after you get close t
 The GPS is set when you take a job. If it goes missing, copy the drop-off coordinates on the Route tab into the BeamNG.Earth map.
 Nearby on the Route tab lists the closest towns. Their dots show what each one pays well for, and GPS takes you there.
 Some jobs have no road at the end: follow the arrow on the Route tab and stop close to the spot.
+Minimised, the HUD keeps one arrow turning toward where it says to go. If two are live, the most urgent shows: a Mayday run, then a heli beacon, then your job, then the town's pickup point.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
 Fell through the ground, or stuck? Press Recover rig on the Route tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.

@@ -729,6 +729,31 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         trip.danger = !!(l.contract || l.beacon)
         return trip
       }
+      // What the minimised strip points to, with a turning arrow when the game has one for it. Only one fits,
+      // so the most urgent wins: a Mayday run, then a heli beacon waiting, then the job, then the town's pickup
+      // point. One object is reused, as Angular watches it by reference.
+      var guide = { style: {} }
+      scope.guide = function (d) {
+        if (!d) return null
+        var m = d.mayday, b = d.beacon, l = d.load, kind = '', target = null
+        if (m && m.running) { kind = 'mayday'; target = m }
+        else if (b && !b.inZone && !l) { kind = 'beacon'; target = b }
+        else if (l) {
+          kind = 'trip'
+          var started = !l.contract || l.contract.started
+          if (l.drop && started) target = l.drop
+          else if (l.point && !l.point.inZone) target = l.point
+        } else if (scope.pickupStrip(d)) { kind = 'pickup'; target = d.town.pickup }
+        if (!kind) return null
+        var turn = target && typeof target.arrow === 'number' && isFinite(target.arrow) ? target.arrow : null
+        guide.kind = kind
+        guide.arrow = turn
+        guide.metres = target ? target.distanceMetres : null
+        guide.letters = target ? (target.letters || LETTERS[target.direction] || '') : ''
+        guide.style.color = kind === 'pickup' ? '#a7e5c9' : kind === 'trip' && !(l.contract || l.beacon) ? '#f2c94c' : '#eb5757'
+        guide.style.transform = 'rotate(' + Math.round(turn || 0) + 'deg)'
+        return guide
+      }
       scope.flashBad = function (d) { return !!(d && d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'puncture')) }
       scope.km = function (metres) { return typeof metres === 'number' && isFinite(metres) ? (metres / 1000).toFixed(1) : '' }
       // The one message under the header: what just happened, then what to do. One object is
