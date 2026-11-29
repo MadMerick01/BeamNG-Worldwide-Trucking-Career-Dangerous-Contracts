@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 320 · 29 Nov 2026
+
 - **You can now make your own Time Trials tracks in game.** On the Time Trials tab, open **Make a track**, pick a sprint or a circuit and drive the race car along your route, pressing **Drop gate** wherever you want one. Gates snap onto the road and size to it. You can pick a gate to move it, widen it, swap its order or delete it, and **Undo** takes back the last change. Before **Send to server** turns on, you must drive one clean test run with no resets. The game also measures how far you drove between gates, so the server can tell a real time from a cheat on a winding road. Drop gate is a key you can set under Options, Controls. While Time Trials are paused, only server admins can make tracks. Saves still work.
 
 ## Build 319 · 29 Nov 2026
