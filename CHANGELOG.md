@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: Back to the start in Time Trials could put the car under the map.** When you were within 200 m of the start, for example after going off the road, the car was set down at the height it was at instead of on the road. It now always lands on the ground at the start.
+- **The Time Trials race timer sits lower on the screen**, so BeamNG.Earth's place name and messages at the top no longer cover it. Saves still work.
+
 ## Build 311 · 29 Nov 2026
 
 - **Time Trial runs now look like a race.** Start lights count down in the middle of the screen with a beep for each light, then turn green with a big **GO!** and "lights out and away we go". A large race timer sits at the top with the checkpoint you're on and the distance to the next one. Under it, the gap to your best run stays on the whole time: green when you're ahead and red when you're behind, updated at every checkpoint. The finish banner shows the gap too. When you cross the line, a chequered **FINISH** banner shows your time, your place and **NEW BEST** when you beat it. Set your first time on a track or beat your best and the pit wall cheers. Finish slower and you'll hear about that too. Saves still work.
