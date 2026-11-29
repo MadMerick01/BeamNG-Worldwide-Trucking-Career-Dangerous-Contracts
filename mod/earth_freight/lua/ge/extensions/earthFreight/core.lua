@@ -452,6 +452,10 @@ function M.new(deps)
       self:trialAnswered(self.mp.trialResult)
     elseif event == 'wwtcTrackAdded' then
       self:makerAnswered(self.mp.trackAdded)
+    elseif event == 'wwtcCommunity' then
+      self:communityReceived()
+    elseif event == 'wwtcTrackDef' then
+      self:trackDefReceived(self.mp.trackDef)
     end
     if event == 'wwtcSaveNow' then self:saveForRestart() end
     if event == 'wwtcSaved' and self.mp.saveError then
@@ -4153,7 +4157,13 @@ function M.goSightseeing() return safely(function() return ensure():goSightseein
 -- Time Trials (trialRuns.lua).
 function M.buyRaceCar() return safely(function() return ensure():buyRaceCar() end) end
 function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
--- The Time Trials track maker, for admins (trackMaker.lua): the name is tidied there.
+-- Player tracks (trackMaker.lua): a review run on one, and stars for one.
+function M.reviewTrack(track) return safely(function() return ensure():reviewTrack(id(track)) end) end
+function M.rateTrack(track, stars)
+  if type(stars) ~= 'number' then return false end
+  return safely(function() return ensure():rateTrack(id(track), stars) end)
+end
+-- The Time Trials track maker, online (trackMaker.lua): the name is tidied there.
 function M.makerAdd() return safely(function() return ensure():makerAdd() end) end
 function M.makerUndo() return safely(function() return ensure():makerUndo() end) end
 function M.makerClear() return safely(function() return ensure():makerClear() end) end

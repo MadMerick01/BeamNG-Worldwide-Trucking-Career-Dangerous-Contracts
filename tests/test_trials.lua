@@ -231,6 +231,20 @@ do
   c:trialTeleported()
   T.eq(c.trial.session.state, 'cancelled', 'a teleport cancels the run')
   T.check(c:view().trials.run.feedback:find('teleported', 1, true) ~= nil, 'and says so')
+  -- Restart during a run (off the road, say): the run stops and the car goes back to the start.
+  T.check(c:trialAgain(), 'Run again after a cancel'); F.advance(c, 3)
+  world:at(cps[1], 0); c:trialUpdate(3, 0.1); c:trialUpdate(0.1, 0.1)
+  c:trialStart(); for _ = 1, 10 do c.clock = c.clock + 0.5; c:trialUpdate(0.5, 0.5) end
+  driveTo(c, world, cps[1], cps[2])
+  T.eq(c.trial.session.state, 'running', 'racing')
+  T.check(c:view().trials.run.againAllowed, 'Restart can be pressed during a run')
+  T.check(c:trialAgain(), 'Restart')
+  T.check(c.trial.session.state ~= 'running', 'the run is stopped')
+  T.eq(c.trial.stage, 'going', 'and the car goes back to the start')
+  T.check(not c:view().trials.run.againAllowed, 'not again while it goes')
+  F.advance(c, 3)
+  world:at(cps[1], 0); c:trialUpdate(0.1, 0.1)
+  T.check(c:trialStart(), 'and a new run starts')
 end
 
 -- The save keeps the race car's tuning and paint, and refuses nonsense.
@@ -291,7 +305,8 @@ do
   T.eq(#odd.tracks, 1, 'unknown tracks are dropped'); T.eq(#odd.boards.turini, 0, 'and impossible times')
 end
 
--- Tracks the admins make: checked, sent by the server with the week, and raced like the built-in ones.
+-- Tracks players make: checked, sent to the server, raced for review on Player tracks and rated, and when the admin
+-- puts one in the weekly pick, sent by the server with the week and raced like the built-in ones.
 do
   local function line(n, step, lat0)
     local cps = {}
@@ -313,22 +328,23 @@ do
   T.eq(trials.register({ { id = 'turini', name = 'Fake', type = 'sprint', checkpoints = line(4, 0.005) } }), 0, 'a built-in track is never replaced')
   T.eq(trials.BY_ID.turini.made, nil, 'turini is still the real one')
 
-  -- Online, an admin makes one, and the next week's message brings it.
+  -- Online, any player makes one, and the next week's message brings it.
   local sent, body = {}, nil
   local MPC = require('earthFreight/multiplayer')
   local session = MPC.new({ io = F.io(), send = function(event) sent[#sent + 1] = { event, body } end,
     encode = function(t) body = t; return 'json' end, decode = function(t) return t end })
-  session.state = 'server'
   local c, a, g, io, world = game()
+  T.eq(c:view().trials.maker, nil, 'no track maker in single player')
+  T.eq(c:view().trials.community, nil, 'and no Player tracks')
+  c:makerAdd()
+  T.eq(c.maker.points[1], nil, 'and no checkpoints')
+  session.state = 'server'
   c.mp = session
   session.trialsRaw = { week = 2970, left = 3600, tracks = { 'bushey', 'turini', 'pikes' } }
   c:trialsReceived()
-  T.eq(c:view().trials.maker, nil, 'players who are not admins have no track maker')
-  c:makerAdd()
-  T.eq(#sent, 0, 'and can\'t add checkpoints')
-  session.admin = { targets = {} }
   local v = c:view().trials.maker
-  T.check(v ~= nil and v.count == 0, 'an admin has the track maker')
+  T.check(v ~= nil and v.count == 0, 'every player online has the track maker')
+  T.eq(c:view().trials.community.waiting, true, 'Player tracks wait for the server')
   T.check(not v.sendAllowed, 'nothing to send yet')
   c.trialWorld.poseNow = nil
   T.eq(c:makerAdd(), false, 'no position from BeamNG.Earth, no checkpoint')
@@ -351,7 +367,7 @@ do
   T.check(c:view().trials.maker.sendAllowed, 'ready to send')
   T.eq(c:makerSend(), true, 'sent')
   local add = sent[#sent]
-  T.eq(add[1], 'wwtcTrackAdd', 'as an admin\'s new track')
+  T.eq(add[1], 'wwtcTrackAdd', 'as a new track')
   T.eq(add[2].name, 'Admin Hill b', 'its name'); T.eq(#add[2].checkpoints, 4, 'with its checkpoints')
   T.eq(add[2].type, 'sprint', 'and its type')
   T.check(not c:view().trials.maker.sendAllowed, 'not twice while waiting')
@@ -361,7 +377,13 @@ do
   c:makerSend()
   c:multiplayerEvent('wwtcTrackAdded', { ok = true, id = 'c1', name = 'Admin Hill b' })
   T.eq(#c.maker.points, 0, 'saved on the server: the maker starts again')
-  T.check(c.maker.feedback:find('next week', 1, true) ~= nil, 'and says when it can be picked')
+  T.check(c.maker.feedback:find('Player tracks', 1, true) ~= nil, 'and says where it is')
+  c:multiplayerEvent('wwtcCommunity', { tracks = {}, left = 0, perWeek = 2 })
+  T.eq(c:view().trials.maker.left, 0, 'none left to send this week')
+  c.maker.points = line(4, 0.005); c.maker.name = 'Third'
+  T.check(c:view().trials.maker.sendProblem:find('sent 2 tracks this week', 1, true) ~= nil, 'and the maker says so')
+  T.eq(c:makerSend(), false, 'and does not send')
+  c.maker.points, c.maker.name = {}, ''
 
   -- The next week brings it, with its checkpoints, and it can be raced.
   local def = { id = 'c1', name = 'Admin Hill', type = 'sprint', checkpoints = line(4, 0.005) }
@@ -381,6 +403,56 @@ do
   for _, e in ipairs(sent) do if e[1] == 'wwtcTrialDone' then done = e end end
   T.check(done ~= nil and done[2].track == 'c1', 'a run on the made track is sent like any other')
   T.eq(#done[2].splits, 3, 'with a split at each checkpoint')
+  T.eq(done[2].review, nil, 'a prize run, not a review run')
+
+  -- Player tracks: the server's list, a review run on one (its checkpoints fetched first) and stars after.
+  local cps5 = line(4, 0.005, 44.1)
+  c:multiplayerEvent('wwtcCommunity', { left = 1, perWeek = 2, tracks = {
+    { id = 'c5', name = 'Sam Run', type = 'sprint', length = 1667, by = 'Sam', stars = 4.25, votes = 3,
+      top = { { name = 'Ann', time = 70.5 }, { name = 'Bob', time = -3 } } },
+    { id = 'c1', name = 'Admin Hill', type = 'sprint', length = 1667, by = 'You', yours = true, pick = true },
+    { id = 'turini', name = 'Not a player track', length = 1000 }, 'junk' } })
+  v = c:view().trials.community
+  T.eq(#v.tracks, 2, 'only player tracks are listed')
+  T.eq(v.tracks[1].by, 'Sam', 'who made it'); T.eq(v.tracks[1].stars, 4.3, 'its stars'); T.eq(v.tracks[1].votes, 3, 'and votes')
+  T.eq(#v.tracks[1].top, 1, 'its best times, without impossible ones'); T.eq(v.tracks[1].km, 1.7, 'and its length')
+  T.eq(v.tracks[2].pick, true, 'in the weekly pick'); T.eq(v.tracks[2].yours, true, 'and yours')
+  T.eq(v.left, 1, 'one more to send this week')
+  T.check(v.tracks[1].raceAllowed, 'it can be raced')
+  T.eq(c:rateTrack('c5', 5), false, 'no stars before finishing a run on it')
+  sent = {}
+  T.eq(c:reviewTrack('c5'), true, 'Race on Player tracks')
+  T.eq(sent[1][1], 'wwtcTrackGet', 'asks the server for its checkpoints'); T.eq(sent[1][2].id, 'c5', 'for that track')
+  T.check(not c:view().trials.community.tracks[1].raceAllowed, 'and waits for them')
+  c:multiplayerEvent('wwtcTrackDef', { id = 'c5', def = { id = 'c5', name = 'Sam Run', type = 'sprint', checkpoints = cps5 } })
+  T.eq(c.trial.track, 'c5', 'then races it'); T.eq(c.trial.review, true, 'as a review run')
+  track = trials.BY_ID.c5
+  c.clock = c.clock + 0.1; c:tick(0.1)
+  a.pose = { latitude = cps5[1].lat, longitude = cps5[1].lon }
+  world:at(cps5[1], 0)
+  F.advance(c, 3)
+  T.eq(c.trial.stage, 'ready', 'at its start')
+  T.eq(c:view().trials.run.review, true, 'the run says it is a review run')
+  local before = c.profile.trials.records.c5
+  sent = {}
+  race(c, world, track)
+  local go2, done2
+  for _, e in ipairs(sent) do if e[1] == 'wwtcTrialGo' then go2 = e elseif e[1] == 'wwtcTrialDone' then done2 = e end end
+  T.check(go2 and go2[2].review == true and go2[2].week == nil, 'GO says it is a review run')
+  T.check(done2 and done2[2].review == true and done2[2].track == 'c5', 'and so does the time')
+  T.eq(c.trial.result.review, true, 'the result is a review run')
+  T.check(c.trial.result.note:find('no prize', 1, true) ~= nil, 'with no prize')
+  T.eq(c.profile.trials.records.c5, before, 'and nothing kept in the save')
+  c:multiplayerEvent('wwtcTrialResult', { track = 'c5', ok = true, place = 1, review = true })
+  T.eq(c.trial.result.place, 1, 'its place on the review times')
+  c:multiplayerEvent('wwtcCommunity', { left = 1, perWeek = 2, tracks = {
+    { id = 'c5', name = 'Sam Run', type = 'sprint', length = 1667, by = 'Sam', canRate = true, best = 50 } } })
+  sent = {}
+  T.eq(c:rateTrack('c5', 9), false, 'stars go from 1 to 5')
+  T.eq(c:rateTrack('c5', 4), true, 'four stars')
+  T.eq(sent[1][1], 'wwtcTrackRate', 'sent to the server'); T.eq(sent[1][2].stars, 4, 'with the stars')
+  T.eq(c:view().trials.community.tracks[1].rated, 4, 'and shown at once')
+  T.eq(c:reviewTrack('nowhere'), false, 'a track not on Player tracks can\'t be raced for review')
 end
 
 T.done('time trials')

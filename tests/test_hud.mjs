@@ -1416,12 +1416,12 @@ test('Time Trials tab: buys the race car, races a track and runs the run buttons
   a.scope.trialAbort(); assert.equal(a.commands.length, count, 'no stop before the run starts')
   a.state({ state: 'READY', trials: { ...trials, inCar: true, run: { ...run, state: 'running', stopAllowed: true } } })
   a.scope.trialAbort(); assert.equal(a.commands.at(-1), fixed('trialAbort()'))
-  // The track maker, for admins: names are cleaned before they go into the call.
+  // The track maker, online: names are cleaned before they go into the call.
   for (const part of ['makerAdd()', 'makerUndo()', 'makerClear()', 'makerSend()', 'Make a track', "help('trackmaker')"])
     assert.ok(panel.includes(part), part + ' in the track maker')
   count = a.commands.length
   a.scope.makerAdd(); a.scope.makerSend()
-  assert.equal(a.commands.length, count, 'no maker for players who are not admins')
+  assert.equal(a.commands.length, count, 'no maker in single player')
   a.state({ state: 'READY', trials: { ...trials, maker: { count: 0, addAllowed: true } } })
   a.scope.makerAdd(); assert.equal(a.commands.at(-1), fixed('makerAdd()'))
   count = a.commands.length
@@ -1432,6 +1432,17 @@ test('Time Trials tab: buys the race car, races a track and runs the run buttons
   a.scope.makerSend()
   assert.equal(a.commands.at(-2), fixed('makerSet("Hill climb) os.exit() --", true, 60)'), 'a safe name, and the width kept to 60 m')
   assert.equal(a.commands.at(-1), fixed('makerSend()'))
+  // Player tracks: Race and stars only when Lua allows them, and only for a player track's id.
+  for (const part of ['Player tracks', 'reviewTrack(t)', 'rateTrack(t, n)', 'Weekly pick', 'no prize'])
+    assert.ok(panel.includes(part), part + ' on Player tracks')
+  const rows = [{ id: 'c5', raceAllowed: true, canRate: true }, { id: 'c6', raceAllowed: false }, { id: 'turini', raceAllowed: true, canRate: true }]
+  a.state({ state: 'READY', trials: { ...trials, community: { tracks: rows } } })
+  a.scope.reviewTrack(rows[0]); assert.equal(a.commands.at(-1), fixed('reviewTrack("c5")'))
+  a.scope.rateTrack(rows[0], 4); assert.equal(a.commands.at(-1), fixed('rateTrack("c5", 4)'))
+  count = a.commands.length
+  a.scope.reviewTrack(rows[1]); a.scope.reviewTrack(rows[2]); a.scope.rateTrack(rows[1], 3); a.scope.rateTrack(rows[2], 3)
+  a.scope.rateTrack(rows[0], 9); a.scope.rateTrack(rows[0], '1); os.exit(')
+  assert.equal(a.commands.length, count, 'nothing else is sent')
   assert.equal(a.scope.lapTime(48.02), '48.020'); assert.equal(a.scope.lapTime(192.408), '3:12.408'); assert.equal(a.scope.lapTime(null), '--')
   assert.equal(a.scope.weekLeft(3 * 86400 + 4 * 3600 + 60), '3 days 4 h'); assert.equal(a.scope.weekLeft(5 * 3600 + 12 * 60), '5 h 12 min')
 })

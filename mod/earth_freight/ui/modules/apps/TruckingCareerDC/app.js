@@ -1035,13 +1035,20 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }
+      // Player tracks: a review run on one, and its stars once Lua says the player can rate it.
+      scope.reviewTrack = function (t) {
+        if (t && t.raceAllowed && /^c[0-9]+$/.test(t.id)) core('reviewTrack("' + t.id + '")')
+      }
+      scope.rateTrack = function (t, n) {
+        if (t && t.canRate && /^c[0-9]+$/.test(t.id) && [1, 2, 3, 4, 5].indexOf(n) >= 0) core('rateTrack("' + t.id + '", ' + n + ')')
+      }
       var trialRun = function () { return scope.data.trials && scope.data.trials.run }
       scope.trialStart = function () { var r = trialRun(); if (r && r.startAllowed) core('trialStart()') }
       scope.trialAbort = function () { var r = trialRun(); if (r && r.stopAllowed) core('trialAbort()') }
       scope.trialAgain = function () { var r = trialRun(); if (r && r.againAllowed) core('trialAgain()') }
       scope.trialRepair = function () { var r = trialRun(); if (r && r.repairAllowed) core('trialRepair()') }
       scope.trialBack = function () { if (scope.data.trials && scope.data.trials.inCar) core('trialBack()') }
-      // The track maker, for the server's admins: the name is typed here and sent with the sprint or circuit choice and
+      // The track maker, online: the name is typed here and sent with the sprint or circuit choice and
       // the checkpoint width. Letters, digits, spaces and . , ' ! ( ) - only, at most 40, so it is safe in the call.
       var notInTrack
       try { notInTrack = new RegExp("[^\\p{L}\\p{M}\\p{N} .,'!()-]", 'gu') } catch (e) { notInTrack = /[^A-Za-z0-9\u00C0-\u024F .,'!()-]/g }

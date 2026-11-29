@@ -159,7 +159,7 @@ Everyone races the same car, the {raceCar}. Buy it once on the tab for {raceCarP
 Press Race this track. The game saves, parks your truck and takes you to the start in the race car. Stop inside the green box and press Start.
 Drive through every checkpoint in order. A circuit is one lap from a standing start. Each reset adds {trialPenalty} seconds to your time.
 In single player, each track has Gold, Silver and Bronze times. Beat one to win {medalGold}, {medalSilver} or {medalBronze}, once a week on each track.
-Run again takes you back to the start. Back to my car puts you back in your truck where you left it.
+Restart, during a run, or Run again takes you back to the start for a new go. Back to my car puts you back in your truck where you left it.
 Timing comes from Time Trials for BeamNG.Earth by logicbox (WillTheConker), included with permission.
 
 # trialprizes | Time Trial prizes | online
@@ -167,12 +167,15 @@ Online, every track has a board for the week. You hold one spot on it: your best
 When the week ends, 1st on each track wins {trialFirst}, 2nd {trialSecond} and 3rd {trialThird}, added to your wealth. 3rd is only paid when at least three truckers raced it.
 A run with a reset doesn't count for the board. New top three times show on the live server page.
 
-# trackmaker | Making Time Trials tracks | online
-The server's admins can make new tracks under Make a track on the Time Trials tab. Nobody else sees it.
+# trackmaker | Player tracks | online
+Online, anyone can make a track under Make a track on the Time Trials tab. You can send {trackSubmits} a week.
 Drive to where the track starts and face the way it goes. Press Add the start, then drive the road and press Add checkpoint at each checkpoint, and at the finish.
 Give it a name and tick Circuit for a lap that ends back at the start. Width is how wide the checkpoints are, in metres.
-A track must be at least 1 km in straight lines between its checkpoints. Press Send to the server: it checks the track and can pick it from next week.
-Admins can type !tttracks in chat to list every track, and !ttdrop with a track's id to take one out of the pick.
+A track must be at least 1 km in straight lines between its checkpoints. Press Send to the server and it goes on Player tracks.
+On Player tracks, anyone can race a track for fun. There is no prize, and the best times are shown with it.
+Once you finish a run on a track, give it 1 to 5 stars. You can change your stars, but not rate your own track.
+The server's admin decides which player tracks go in the weekly prize pick, helped by the stars. Those show Weekly pick.
+Admins type !tttracks in chat to list every track with its stars, !ttadd or !ttdrop with a track's id to put one in or take it out of the pick, and !ttdelete to remove a player track.
 Based on the route maker in Time Trials for BeamNG.Earth by logicbox (WillTheConker).
 
 # extras | Street View, sightseeing and radio
