@@ -154,17 +154,63 @@ function M.attach(c)
     return true
   end
 
-  -- The race car's config: its .pc file's parts, with the tuning and paint the player last gave it.
+  -- The tyres picked for the race car: 'road' or 'rally', kept with it (Road until the player picks).
+  function c:raceTyres()
+    local kept = self.profile and self.profile.raceCar
+    return kept and trials.TYRES[kept.tyres] and kept.tyres or 'road'
+  end
+  -- The race car's config file for those tyres.
+  function c:raceCarFile() return trials.raceConfig(self:raceTyres()) end
+
+  -- The race car's config: its .pc file's parts (for the tyres picked), with the tuning and paint the player last gave
+  -- it. Tuning and paint kept from another car (the Moonhawk the race car once was) are left out.
   function c:raceCarConfig()
-    local car = trials.RACE_CAR
-    local pc = self.garage.readConfig and self.garage:readConfig(car.config)
-    if type(pc) ~= 'table' then return car.config end
+    local car, file = trials.RACE_CAR, self:raceCarFile()
+    local pc = self.garage.readConfig and self.garage:readConfig(file)
+    if type(pc) ~= 'table' then return file end
     local kept = self.profile and self.profile.raceCar or {}
     pc.model = pc.model or car.model
-    pc.partConfigFilename = car.config
-    if type(kept.vars) == 'table' then pc.vars = kept.vars end
-    if type(kept.paints) == 'table' then pc.paints = kept.paints end
+    pc.partConfigFilename = file
+    if kept.model == car.model then
+      if type(kept.vars) == 'table' then pc.vars = kept.vars end
+      if type(kept.paints) == 'table' then pc.paints = kept.paints end
+    end
     return pc
+  end
+
+  -- Road or Rally tyres. Picked on the tab before Race, or in the race car between runs, where the car is set up again
+  -- with them straight away (free, with its tuning and paint). Not during a run.
+  function c:setRaceTyres(kind)
+    if not trials.TYRES[kind] or not self:ownsRaceCar() then return false end
+    local t = self.trial
+    local run = t and t.session
+    if run and (run.state == 'staged' or run.state == 'running') then
+      t.feedback = 'Stop the run to change tyres.'
+      return false
+    end
+    if kind == self:raceTyres() then return true end
+    local inCar = t and self.hire and self.hire.trial and self.hire.stage == 'flying'
+    if self.hire and self.hire.trial and not inCar then
+      self.trialFeedback = 'Wait for the race car.'
+      return false
+    end
+    local was = self.profile.raceCar.tyres
+    self.profile.raceCar.tyres = kind
+    if inCar then
+      self:keepRaceCarSetup()
+      if not self.garage:repair(self:raceCarConfig()) then
+        self.profile.raceCar.tyres = was
+        t.feedback = 'Could not change the tyres. Try again.'
+        return false
+      end
+      t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS
+      t.feedback = trials.TYRES[kind].name .. ' tyres on.'
+    else
+      self.trialFeedback = trials.TYRES[kind].name .. ' tyres picked for your next run.'
+    end
+    self.diag:event('race_tyres', kind)
+    self:autoSaveSoon('your race car\'s tyres')
+    return true
   end
 
   -- Why Race on a track is off, or nil. A review run (a Player track) is not on this week's.
@@ -226,6 +272,7 @@ function M.attach(c)
     local ok, snap = pcall(self.garage.parts, self.garage)
     local config = ok and type(snap) == 'table' and snap.model == trials.RACE_CAR.model and snap.config or nil
     if type(config) ~= 'table' then return end
+    self.profile.raceCar.model = trials.RACE_CAR.model
     if type(config.vars) == 'table' then self.profile.raceCar.vars = config.vars end
     if type(config.paints) == 'table' then self.profile.raceCar.paints = config.paints end
   end
@@ -257,7 +304,7 @@ function M.attach(c)
     if not self.garage or not self.garage.parts or not self.garage.stockParts then return nil end
     local ok, snap = pcall(self.garage.parts, self.garage)
     if not ok or type(snap) ~= 'table' or snap.model ~= trials.RACE_CAR.model then return false end
-    snap.configFile = trials.RACE_CAR.config
+    snap.configFile = self:raceCarFile()
     local stock = self.garage:stockParts(snap)
     if type(stock) ~= 'table' then return nil end
     for path, part in pairs(stock) do
@@ -280,7 +327,8 @@ function M.attach(c)
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
     local run = t.session
     if run.state == 'staged' or run.state == 'running' then return false end
-    local pc = self.garage.readConfig and self.garage:readConfig(trials.RACE_CAR.config) or trials.RACE_CAR.config
+    local file = self:raceCarFile()
+    local pc = self.garage.readConfig and self.garage:readConfig(file) or file
     local ok = self.garage:repair(pc)
     t.feedback = ok and 'Repaired, for free.' or 'Could not repair the race car. Try again.'
     t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS
@@ -415,7 +463,7 @@ function M.attach(c)
         if e.event == 'staged' then
           gpsNext(self)
         elseif e.event == 'go' then
-          t.goAt, t.resets, t.delta = self.clock, 0, nil
+          t.goAt, t.resets, t.delta, t.tyres = self.clock, 0, nil, self:raceTyres()
           -- The gap shown at each checkpoint is to the record's times there (a review run's: this session's best).
           local ref
           if t.review then ref = self.reviewSplits and self.reviewSplits[t.track]
@@ -467,7 +515,7 @@ function M.attach(c)
           or 'A review run: no prize, but you can rate this track now.' }
       if self.mp and self.mp.trialDone then
         self.mp:trialDone({ track = t.track, review = true, time = time, splits = splits, resets = t.resets or 0,
-          car = trials.RACE_CAR.config, parts = self:raceCarPartsOk() ~= false })
+          car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
       end
       self.diag:event('trial_review', string.format('%s %.3f resets %d', t.track, time, t.resets or 0))
       return
@@ -485,7 +533,7 @@ function M.attach(c)
       result.sent = true
       if self.mp.trialDone then
         self.mp:trialDone({ week = week.index, track = t.track, time = time, splits = splits, resets = t.resets or 0,
-          car = trials.RACE_CAR.config, parts = self:raceCarPartsOk() ~= false })
+          car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
       end
       if (t.resets or 0) > 0 then result.note = 'A run with a reset does not count for the board.' end
     else
@@ -592,6 +640,15 @@ function M.attach(c)
       admin = self:trialAdminView(),
     }
     out.car.buyAllowed = not out.car.owned and out.car.buyProblem == nil
+    -- Road or Rally: what's picked, and whether it can be changed now (not during a run).
+    local run = self.trial and self.trial.session
+    local busy = run and (run.state == 'staged' or run.state == 'running') or false
+    out.car.tyres = self:raceTyres()
+    out.car.tyreChoices = {}
+    for i, id in ipairs(trials.TYRE_ORDER) do
+      out.car.tyreChoices[i] = { id = id, name = trials.TYRES[id].name, about = trials.TYRES[id].about }
+    end
+    out.car.tyresAllowed = out.car.owned and not busy or nil
     for _, id in ipairs(week.tracks or {}) do
       local track = trials.BY_ID[id]
       if track then
@@ -614,7 +671,7 @@ function M.attach(c)
     if t and self.hire and self.hire.trial then
       local track = trials.BY_ID[t.track]
       local snap = t.session:snapshot()
-      local run = { track = track.name, review = t.review, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
+      local run = { track = track.name, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil, ready = snap.ready,
         next = snap.next, total = snap.total, lastDelta = snap.lastDelta, resets = t.resets, delta = t.delta, vsBest = t.ref ~= nil or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
