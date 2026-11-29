@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 317 · 29 Nov 2026
+
 - **Time Trials are paused while they're rebuilt.** The timing, checkpoints, tracks and track maker came from another mod, and they're gone from this one. Time Trials will come back with their own, all made for this mod. Until then the Time Trials tab says it's being rebuilt, no runs can start, and no weekly prizes are paid.
 - Your race car stays yours, with its tuning and paint, and your best times and medals stay in your save. Online, Player tracks are still listed with their stars and best times, and the server keeps them for when racing comes back. Make a track is gone until the new track maker arrives.
 - Saves still work. You don't need to do anything.
