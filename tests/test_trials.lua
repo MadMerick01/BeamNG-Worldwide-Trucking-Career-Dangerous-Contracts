@@ -255,6 +255,23 @@ do
   T.check(c:trialStart(), 'and a new run starts')
 end
 
+-- Back to the start sets the car down on the ground at the start, not at the height the car was at.
+do
+  local world = require('earthFreight/timeTrial/world')
+  local asked
+  local ground = function(x, y, top) asked = top; return 410.2 end
+  T.eq(world.startHeight(ground, 0, 0, 380, 410), 410.7, 'a car that went down the hill goes back up to the road')
+  T.eq(asked, 410 + world.NEAR, 'looking from just above the start, under any bridge or tree')
+  T.eq(world.startHeight(ground, 0, 0, 470, 410), 410.7, 'and one up the hill comes down to it')
+  local tries = {}
+  local high = function(x, y, top) tries[#tries + 1] = top; if top > 450 then return 418 end end
+  T.eq(world.startHeight(high, 0, 0, 470, 410), 418.5, 'the road a bit higher than BeamNG.Earth says: found from high up')
+  T.eq(tries[2], 470 + world.ABOVE, 'above the car')
+  T.eq(world.startHeight(function() return nil end, 0, 0, 380, 410), 410.5, 'no ground yet: the start\'s own height')
+  T.eq(world.startHeight(nil, 0, 0, 380, nil), 380, 'nothing better: where the car is')
+  T.eq(world.startHeight(ground, 0, 0, 0 / 0, 0 / 0), nil, 'and nonsense gives nothing')
+end
+
 -- The save keeps the race car's tuning and paint, and refuses nonsense.
 do
   local base = F.save(3)
