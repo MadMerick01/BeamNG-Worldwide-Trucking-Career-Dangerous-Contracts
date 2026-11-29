@@ -1152,11 +1152,13 @@ test('Time Trials start sounds: a beep for each start light, then lights out at 
   at({ state: 'staged', countdown: 3 }); at({ state: 'cancelled' }); at({ state: 'approach' })
   assert.equal(played.length, 5, 'a stopped countdown plays no GO')
   at({ state: 'running' }); at({ state: 'finished', result: { time: 60 } })
-  assert.equal(played.length, 5, 'nothing at the finish when there was no best yet')
-  at({ state: 'running' }); at({ state: 'finished', result: { time: 60, best: true, delta: -1 } })
-  assert.deepEqual(played.slice(5), ['new_best.wav'], 'a new best: the cheer')
+  assert.equal(played.length, 5, 'nothing for a run that sets no time')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 60, first: true } })
+  assert.deepEqual(played.slice(5), ['new_best.wav'], 'the first time on a track: the cheer')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 59, best: true, delta: -1 } })
+  assert.deepEqual(played.slice(6), ['new_best.wav'], 'a new best: the cheer')
   at({ state: 'running' }); at({ state: 'finished', result: { time: 62, delta: 2.5 } }); at({ state: 'finished', result: { time: 62, delta: 2.5 } })
-  assert.deepEqual(played.slice(6), ['slower.wav'], 'slower than the best: the funny one, once')
+  assert.deepEqual(played.slice(7), ['slower.wav'], 'slower than the best: the funny one, once')
 })
 test('EMP sound: plays once for each EMP the game counts, never for the count a fresh HUD first sees', () => {
   const played = [], made = []

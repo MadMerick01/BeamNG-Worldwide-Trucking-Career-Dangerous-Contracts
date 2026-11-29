@@ -180,6 +180,7 @@ do
   T.eq(c.profile.trials.best[id], result.time, 'kept as this week\'s best')
   -- The same medals don't pay again this week.
   T.eq(#c.profile.trials.splits[id], #track.checkpoints - 1, 'the record\'s checkpoint times are kept')
+  T.eq(c.trial.result.first, true, 'the first time on a track says so')
   T.check(c:trialAgain(), 'Run again'); c:tick(0.1); F.advance(c, 3)
   race(c, world, track)
   T.eq(c.profile.progression.balance, 44000 + pay, 'medals pay once a week')
@@ -187,6 +188,7 @@ do
   T.eq(type(c:view().trials.run.delta), 'number', 'with the gap to it at each checkpoint')
   T.check(math.abs(c:view().trials.run.delta) < 5, 'which is small for the same drive')
   T.eq(type(c.trial.result.delta), 'number', 'and at the finish')
+  T.eq(c.trial.result.first, nil, 'and is not the first')
   local tv = c:view().trials
   local row
   for _, r in ipairs(tv.tracks) do if r.id == id then row = r end end

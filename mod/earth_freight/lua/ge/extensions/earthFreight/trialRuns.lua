@@ -461,6 +461,7 @@ function M.attach(c)
         self.reviewBest[t.track], self.reviewSplits[t.track] = time, splits
       end
       t.result = { time = time, resets = t.resets or 0, review = true, sent = true, delta = had and time - had or nil,
+        first = (not had and (t.resets or 0) == 0) or nil,
         best = had ~= nil and time < had or nil,
         note = (t.resets or 0) > 0 and 'A run with a reset sets no time, but you can rate this track now.'
           or 'A review run: no prize, but you can rate this track now.' }
@@ -475,7 +476,7 @@ function M.attach(c)
     local mine = weekly(self.profile, week.index)
     local before, record = mine.best[t.track], mine.records[t.track]
     local result = { time = time, resets = t.resets or 0, best = before == nil or time < before, record = record == nil or time < record,
-      delta = record and time - record or nil }
+      delta = record and time - record or nil, first = record == nil or nil }
     if result.best then mine.best[t.track] = time end
     if result.record then mine.records[t.track] = time end
     -- The record's checkpoint times (a record from before they were kept: this run's, until it's beaten).

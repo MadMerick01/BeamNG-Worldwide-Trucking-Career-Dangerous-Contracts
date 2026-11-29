@@ -69,7 +69,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var GO_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_out.wav'
   // And a funny one when a finished run is slower than the player's best.
   var SLOWER_SOUND = '/ui/modules/apps/TruckingCareerDC/slower.wav'
-  // And a cheer from the pit wall when it beats the best.
+  // And a cheer from the pit wall when it beats the best, or sets the first time on a track.
   var NEW_BEST_SOUND = '/ui/modules/apps/TruckingCareerDC/new_best.wav'
   // The parts bill box. The HUD is hidden while the game's parts menu is open, so Lua sends each new
   // bill here and the box goes on the page itself, over the menu. It stays until the player closes
@@ -1067,7 +1067,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           fx.finishUntil = now + 8000
           var result = run.result
           if (result && typeof result.delta === 'number' && result.delta > 0) playSound(SLOWER_SOUND, 0.9)
-          if (result && typeof result.delta === 'number' && result.delta < 0) playSound(NEW_BEST_SOUND, 0.9)
+          if (result && ((typeof result.delta === 'number' && result.delta < 0) || result.first)) playSound(NEW_BEST_SOUND, 0.9)
         }
         fx.state = state
         fx.next = run ? run.next : null
