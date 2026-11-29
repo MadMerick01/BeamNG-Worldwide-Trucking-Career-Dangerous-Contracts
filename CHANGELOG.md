@@ -6,10 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 321 · 29 Nov 2026
+
 - **Make a track's buttons are now on screen while you drive.** Drop gate, Undo, Test run and Send to server sit at the top of the screen as you build, with the gate count and length, so you don't have to open the Time Trials tab for each gate.
 - **Send to server shows straight after a passed test run.** You no longer have to press Back to building first.
 - A test run now plays the finish sounds like a real run: the new-best sound on your first clean test or a faster one, and the slower sound when you're slower than your best test.
 - **Admins can change this week's Time Trials tracks during the week.** In the Track pool card, On this week puts a track on now. It starts with no times and pays its best three at the week's end like the others. A week can have up to 6 tracks. Off this week takes a track off now, after asking twice. Its times are cleared, it pays no prizes, and everyone on the server is told in chat. The server needs its update too. Saves still work.
+
 ## Build 320 · 29 Nov 2026
 
 - **You can now make your own Time Trials tracks in game.** On the Time Trials tab, open **Make a track**, pick a sprint or a circuit and drive the race car along your route, pressing **Drop gate** wherever you want one. Gates snap onto the road and size to it. You can pick a gate to move it, widen it, swap its order or delete it, and **Undo** takes back the last change. Before **Send to server** turns on, you must drive one clean test run with no resets. The game also measures how far you drove between gates, so the server can tell a real time from a cheat on a winding road. Drop gate is a key you can set under Options, Controls. While Time Trials are paused, only server admins can make tracks. Saves still work.
