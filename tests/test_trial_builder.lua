@@ -55,12 +55,16 @@ c:fuelReading(1, 30, 50)
 T.eq(c:view().trials.builder, nil, 'single player: no Make a track')
 T.eq(c:builderStart('sprint'), false, 'and it does nothing')
 local sent = online(c, false)
-T.check(trials.PAUSED ~= nil, 'Time Trials are paused')
+T.eq(trials.PAUSED, nil, 'Time Trials are on')
 local v = c:view().trials.builder
+T.eq(v.allowed, true, 'every player can make tracks')
+trials.PAUSED = 'Paused.'
+v = c:view().trials.builder
 T.eq(v.allowed, false, 'while paused, players can\'t make tracks')
 T.check(v.problem:find('admins', 1, true) ~= nil, 'only admins can: ' .. tostring(v.problem))
 sent = online(c, true)
 T.eq(c:view().trials.builder.allowed, true, 'admins can, to make the weekly tracks')
+trials.PAUSED = nil
 
 -- ----- Building --------------------------------------------------------------------------------------------------
 T.eq(c:builderStart('sprint'), true, 'Make a sprint')

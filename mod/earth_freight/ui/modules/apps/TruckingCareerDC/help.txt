@@ -155,10 +155,9 @@ The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
 
 # trials | Time Trials
-Time Trials are being rebuilt with our own timing, gates and track builder. Until they're back, no runs can start and no prizes are paid. The tab says so at the top.
 Time Trials are online only. In single player the tab says so.
 Your race car, the {raceCar}, stays yours, with its tuning and paint. Your best times stay in your save.
-When they're back, each week three tracks are open on the Time Trials tab, changing every Monday at midnight, Sydney time. Everyone races the same free race car, on Road or Rally tyres.
+Each week three tracks are open on the Time Trials tab, changing every Monday at midnight, Sydney time. Everyone races the same free race car, on Road or Rally tyres.
 A run starts from standing: stop on the green start line, press Start, and go at GO. Drive through the gates in order, the right way. A circuit is one lap, back through the start.
 
 # trialprizes | Time Trial prizes | online
@@ -180,7 +179,6 @@ Every gate shows in the world as you build. Pick one to move it (drive to the ne
 A track needs a name, 2 to {trackGates} gates (3 for a circuit), at least 20 m between gates, and 1 to 60 km in all.
 Before you can send it, finish one test run on it with no resets. It plays just like a real run, sounds and all. Send to server turns on as soon as it passes. Change the track and you test it again.
 Send to server puts it on Player tracks for everyone. You can send {trackSubmits} a week.
-While Time Trials are paused, only the server's admins can make tracks.
 
 # trialadmin | Track pool (admin) | online
 Only the server's admins see the Track pool card on the Time Trials tab. Changes to the pick start next week.
