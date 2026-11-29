@@ -1137,6 +1137,21 @@ test('Mayday Rescue card: shows under the dash for a new call, plays the alert o
   assert.equal(a.scope.tab, 'mayday', 'on the Mayday Rescue tab')
   assert.equal(a.scope.maydayCard(), false, 'and the card goes')
 })
+test('Time Trials start sounds: a beep for each start light, then lights out at GO', () => {
+  const played = [], made = []
+  class Audio { constructor(src) { this.src = src; made.push(this) } load() {} play() { played.push(this.src.split('/').pop()); return { catch() {} } } }
+  const a = app(undefined, undefined, { Audio })
+  assert.ok(made.some(x => x.src.endsWith('/lights_beep.wav')) && made.some(x => x.src.endsWith('/lights_out.wav')), 'loaded as the HUD starts')
+  const at = run => a.state({ state: 'READY', arrived: true, trials: { inCar: true, tracks: [], run: { total: 5, next: 1, ...run } } })
+  at({ state: 'approach' }); at({ state: 'staged' })
+  assert.equal(played.length, 0, 'nothing before the first light')
+  at({ state: 'staged', countdown: 3 }); at({ state: 'staged', countdown: 3 }); at({ state: 'staged', countdown: 2 }); at({ state: 'staged', countdown: 1 })
+  assert.deepEqual([...played], ['lights_beep.wav', 'lights_beep.wav', 'lights_beep.wav'], 'one beep for each light')
+  at({ state: 'running' }); at({ state: 'running', time: 1 })
+  assert.deepEqual(played.slice(3), ['lights_out.wav'], 'and lights out once, at GO')
+  at({ state: 'staged', countdown: 3 }); at({ state: 'cancelled' }); at({ state: 'approach' })
+  assert.equal(played.length, 5, 'a stopped countdown plays no GO')
+})
 test('EMP sound: plays once for each EMP the game counts, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }

@@ -64,6 +64,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   // MadMerick's small alerts: cha-ching for money in, and the EMP reaching full charge.
   var CASH_SOUND = '/ui/modules/apps/TruckingCareerDC/cha_ching.wav'
   var EMP_CHARGED_SOUND = '/ui/modules/apps/TruckingCareerDC/emp_charged.wav'
+  // MadMerick's Time Trials start: a beep as each start light comes on, and "lights out and away we go" at GO.
+  var LIGHT_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_beep.wav'
+  var GO_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_out.wav'
   // The parts bill box. The HUD is hidden while the game's parts menu is open, so Lua sends each new
   // bill here and the box goes on the page itself, over the menu. It stays until the player closes
   // it, Lua says the bill was paid or undone, or the menu closes and the HUD is built again.
@@ -479,6 +482,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       loadSound(EMP_SOUND, 0.8)
       loadSound(CASH_SOUND, 0.6)
       loadSound(EMP_CHARGED_SOUND, 0.6)
+      loadSound(LIGHT_SOUND, 0.8)
+      loadSound(GO_SOUND, 0.9)
       var empBang = function () {
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
@@ -1043,7 +1048,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var fx = scope.raceFx
         var now = Date.now()
         var state = run ? run.state : null
-        if (state === 'running' && fx.state === 'staged') fx.goUntil = now + 1500
+        if (state === 'running' && fx.state === 'staged') {
+          fx.goUntil = now + 1500
+          playSound(GO_SOUND, 0.9)
+        }
+        // A beep as each light comes on: the countdown's 3, 2 and 1.
+        var count = state === 'staged' && run.countdown ? run.countdown : null
+        if (count && count !== fx.countdown) playSound(LIGHT_SOUND, 0.8)
+        fx.countdown = count
         if (state === 'running' && fx.state === 'running' && run.next !== fx.next) fx.deltaUntil = now + 400
         if (state === 'finished' && fx.state !== 'finished') fx.finishUntil = now + 8000
         fx.state = state
