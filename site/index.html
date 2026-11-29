@@ -341,7 +341,7 @@ function renderMayday(now) {
 }
 
 // Time Trials: this week's three tracks with their top three times, what they pay and when the week ends, and last
-// week's winners. Timing by Time Trials for BeamNG.Earth by logicbox.
+// week's winners. While Time Trials are being rebuilt the server says so (paused).
 function lapTime(seconds) {
   var n = num(seconds)
   if (n === null || n < 0) return '–'
@@ -354,6 +354,7 @@ function renderTrials(now) {
   clear(body)
   var t = stats && stats.trials
   var tracks = t && Array.isArray(t.tracks) ? t.tracks.slice(0, 6) : []
+  if (t && t.paused) { body.className = 'empty'; body.textContent = 'Time Trials are being rebuilt. Races and prizes are back soon.'; return }
   if (!tracks.length) { body.className = 'empty'; body.textContent = 'No tracks this week yet.'; return }
   body.className = ''
   var prizes = t && Array.isArray(t.prizes) ? t.prizes : []
@@ -390,7 +391,6 @@ function renderTrials(now) {
     })
     body.appendChild(past)
   }
-  body.appendChild(el('div', 'small muted', 'Timing by Time Trials for BeamNG.Earth by logicbox.'))
 }
 
 function renderTiles() {

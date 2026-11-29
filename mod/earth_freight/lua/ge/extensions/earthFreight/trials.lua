@@ -1,11 +1,16 @@
--- Weekly Time Trials: the rules. Every week (Monday 00:00 Sydney time to the next) three of the tracks in
--- timeTrial/tracks.lua are raced, in one race car everyone buys once. Online the server keeps a board for each track
--- and pays its top three when the week ends; in single player each track has gold, silver and bronze times that pay
--- once a week. The timing is Time Trials for BeamNG.Earth's (timeTrial/session.lua, by logicbox). Pure maths; no game
+-- Weekly Time Trials: the rules. Every week (Monday 00:00 Sydney time to the next) three tracks are raced, in one
+-- race car everyone buys once. Online the server keeps a board for each track and pays its top three when the week
+-- ends; in single player each track has gold, silver and bronze times that pay once a week. Pure maths; no game
 -- globals. The server plugin has its own copy of the week and the pick: a test checks the two agree.
 local M = {}
 
-M.TRACKS = require('earthFreight/timeTrial/tracks')
+-- Time Trials are being rebuilt with our own timing, checkpoints and track maker: until then no run can start, and the
+-- tab says why. nil once they are back.
+M.PAUSED = 'Time Trials are being rebuilt. Races and prizes are back soon.'
+
+-- The built-in tracks: none until the new ones come with the rebuild. Tracks players made come from the server
+-- (M.register).
+M.TRACKS = {}
 M.BY_ID = {}
 for _, t in ipairs(M.TRACKS) do M.BY_ID[t.id] = t end
 
@@ -193,7 +198,7 @@ function M.medalsFor(track, seconds)
   return out
 end
 
--- Tracks the server's admins make in game (trackMaker.lua): sent by the server with the week's tracks and raced online
+-- Tracks players made (Player tracks, playerTracks.lua): sent by the server with the week's tracks and raced online
 -- like the built-in ones. The server checks them the same way when they're made, and keeps them.
 M.MIN_WIDTH, M.MAX_WIDTH, M.DEFAULT_WIDTH = 3, 60, 12
 M.MAX_CHECKPOINTS = 40

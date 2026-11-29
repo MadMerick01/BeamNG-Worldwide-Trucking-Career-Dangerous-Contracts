@@ -1,16 +1,16 @@
--- The Time Trials tab's side of the controller: buying the race car, taking it to this week's tracks, timing the runs
--- (Time Trials for BeamNG.Earth's timing, timeTrial/session.lua by logicbox) and what a time wins. attach(c) adds these
--- methods to a controller made by core.new; they share its state.
+-- The Time Trials tab's side of the controller: buying the race car, taking it to this week's tracks, the runs and
+-- what a time wins. attach(c) adds these methods to a controller made by core.new; they share its state.
+-- While Time Trials are being rebuilt (trials.PAUSED) no run starts: the run's timing and checkpoints come back with
+-- the rebuild, as a session made by the world given to core.new (world.newSession).
 -- The race car takes the player's car's place as the sightseeing car does (flights.lua): a hire with trial = true, so
 -- teleports cost nothing, the car's job waits and nothing is saved until the player is back in their own car. The
 -- game side of a run (the car's position, setting it on the start line, drawing the checkpoints) is the world given to
--- core.new (timeTrial/world.lua; a fake in the tests).
+-- core.new (none while Time Trials are being rebuilt).
 -- Online the server keeps the boards and pays the prizes (wwtcTrials, wwtcTrialGo, wwtcTrialDone, wwtcTrialResult);
 -- in single player each track's medals pay once a week.
 local location = require('earthFreight/location')
 local pricing = require('earthFreight/pricing')
 local trials = require('earthFreight/trials')
-local sessionMod = require('earthFreight/timeTrial/session')
 local M = {}
 
 local dollars = pricing.dollars
@@ -105,7 +105,7 @@ function M.clean(d, now)
 end
 
 function M.attach(c)
-  require('earthFreight/trackMaker').attach(c)
+  require('earthFreight/playerTracks').attach(c)
   require('earthFreight/trialAdmin').attach(c)
   -- This week: { index, starts, ends, tracks = { ids } }, the server's online, else worked out here.
   function c:trialWeek()
@@ -187,6 +187,7 @@ function M.attach(c)
 
   -- Why Race on a track is off, or nil. A review run (a Player track) is not on this week's.
   function c:raceProblem(id, review)
+    if trials.PAUSED then return trials.PAUSED end
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.trialWorld then
       return 'Time Trials open once you are at your start or last save.'
     end
@@ -212,7 +213,7 @@ function M.attach(c)
     -- Coming from the truck, the race start screen asks for the tyres at the start (pick). Back to the start and
     -- Restart, already in the race car, don't ask again.
     self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil, pick = not self.hire or nil,
-      session = sessionMod.new(track, self.trialWorld.geo, { resetPenalty = trials.RESET_PENALTY }) }
+      session = self.trialWorld:newSession(track, { resetPenalty = trials.RESET_PENALTY }) }
     self.trialFeedback = nil
     if self.hire then return true end
     if not self:manualSave() then
@@ -609,7 +610,7 @@ function M.attach(c)
       waiting = online and not server or nil,
       car = { name = trials.RACE_CAR.name, owned = self:ownsRaceCar() },
       tracks = {}, feedback = self.trialFeedback, inCar = (self.hire and self.hire.trial) and true or nil,
-      lastWeek = server and server.lastWeek or nil, maker = self:makerView(), community = self:communityView(),
+      lastWeek = server and server.lastWeek or nil, community = self:communityView(), paused = trials.PAUSED,
       admin = self:trialAdminView(),
     }
     -- Road or Rally: what's picked, and whether it can be changed now (not during a run).

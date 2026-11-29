@@ -1507,6 +1507,7 @@
             <span style="flex:1;color:#c9d6d2;"><b style="color:#f2f6f5;">This week's tracks</b><span ng-if="data.trials.endsIn != null"> &middot; new tracks in {{weekLeft(data.trials.endsIn)}}</span></span>
             <button type="button" class="ef-q" ng-click="help('trials')" title="How this works" aria-label="How Time Trials work">?</button>
           </div>
+          <div ng-if="data.trials.paused" role="status" style="margin:0 0 6px;padding:8px 10px;border:1px solid #f2c94c;border-radius:6px;background:rgba(242,201,76,.08);font-size:13px;color:#f2c94c;">{{data.trials.paused}}</div>
           <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car, free for everyone: {{data.trials.car.name}}. Pick its tyres, then a track to drive it there.
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div>
           </div>
@@ -1547,7 +1548,7 @@
             <div ng-if="isOpen('playertracks')" class="ef-sb" style="font-size:13px;">
               <div style="font-size:12px;color:#c9d6d2;">Tracks players made. Race one for fun (no prize), then give it stars. The admin picks which go in the weekly prize pick.</div>
               <div ng-if="data.trials.community.waiting" style="margin-top:4px;color:#c9d6d2;">Waiting for the server&hellip;</div>
-              <div ng-if="!data.trials.community.waiting && !data.trials.community.tracks.length" style="margin-top:4px;color:#c9d6d2;">No player tracks yet. Make the first one below.</div>
+              <div ng-if="!data.trials.community.waiting && !data.trials.community.tracks.length" style="margin-top:4px;color:#c9d6d2;">No player tracks yet.</div>
               <div ng-if="data.trials.community.tracks.length && !data.trials.community.tracks[0].raceAllowed && data.trials.community.tracks[0].problem" style="margin-top:4px;font-size:12px;color:#7d8b88;">{{data.trials.community.tracks[0].problem}}</div>
               <div ng-repeat="t in data.trials.community.tracks track by t.id" style="margin-top:6px;padding-top:6px;border-top:1px solid #2b3b3f;">
                 <div style="display:flex;align-items:center;gap:6px;">
@@ -1561,30 +1562,6 @@
             </div>
           </div>
 
-          <div ng-if="data.trials.maker" class="ef-sec" style="margin-top:6px;">
-            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trackmaker')" aria-expanded="{{isOpen('trackmaker')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trackmaker') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Make a track</div><span class="ef-sum"><span ng-if="data.trials.maker.left != null">{{data.trials.maker.left}} left this week &middot; </span>{{data.trials.maker.count}} {{data.trials.maker.count === 1 ? 'checkpoint' : 'checkpoints'}}</span></div><button type="button" class="ef-q" ng-click="help('trackmaker')" title="How this works" aria-label="How the track maker works">?</button></div>
-            <div ng-if="isOpen('trackmaker')" class="ef-sb" style="font-size:13px;">
-              <div style="font-size:12px;color:#c9d6d2;">Drive the road. Press Add checkpoint at the start, facing the way to go, then at each checkpoint and the finish. It goes on Player tracks for everyone to race and rate.</div>
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;">
-                <input aria-label="The track's name" type="text" maxlength="40" placeholder="Track name" ng-model="makerForm.name" ng-focus="typing(true)" ng-blur="typing(false); makerSet()" style="box-sizing:border-box;flex:1;min-width:140px;" />
-                <label style="font-size:12px;"><input type="checkbox" ng-model="makerForm.circuit" ng-change="makerSet()" /> Circuit (one lap)</label>
-                <label style="font-size:12px;">Width <input aria-label="Checkpoint width in metres" type="number" min="3" max="60" ng-model="makerForm.width" ng-change="makerSet()" style="width:46px;" /> m</label>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-                <button type="button" ng-click="makerAdd()" ng-disabled="!data.trials.maker.addAllowed" ng-style="{opacity: data.trials.maker.addAllowed ? 1 : 0.5}" style="padding:5px 12px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">{{data.trials.maker.count ? 'Add checkpoint' : 'Add the start'}}</button>
-                <button type="button" ng-click="makerUndo()" ng-disabled="!data.trials.maker.count" style="padding:5px 10px;">Undo</button>
-                <button type="button" ng-click="makerClear()" ng-disabled="!data.trials.maker.count" ng-style="data.trials.maker.clearArmed ? {background:'#eb5757',color:'#0c1318',borderColor:'#eb5757'} : {}" style="padding:5px 10px;">{{data.trials.maker.clearArmed ? 'Confirm start over' : 'Start over'}}</button>
-              </div>
-              <div ng-if="data.trials.maker.addProblem" style="margin-top:3px;font-size:12px;color:#7d8b88;">{{data.trials.maker.addProblem}}</div>
-              <div ng-if="data.trials.maker.count" style="margin-top:6px;font-size:12px;color:#c9d6d2;">
-                <span ng-repeat="p in data.trials.maker.points track by $index">{{$first ? 'Start' : ($last && !makerForm.circuit ? 'Finish' : p.n)}}<span ng-if="p.metres != null"> ({{p.metres | number:0}} m)</span>{{$last ? '' : ' &middot; '}}</span>
-                <div style="margin-top:2px;">About <b>{{data.trials.maker.km | number:1}} km</b> in straight lines<span ng-if="makerForm.circuit">, back to the start</span>. At least {{data.trials.maker.minKm}} km, up to {{data.trials.maker.max}} checkpoints.</div>
-              </div>
-              <button type="button" ng-click="makerSend()" ng-disabled="data.trials.maker.sending || !data.trials.maker.count" style="margin-top:6px;padding:6px 14px;">{{data.trials.maker.sending ? 'Sending...' : 'Send to the server'}}</button>
-              <div ng-if="data.trials.maker.sendProblem && !data.trials.maker.sending" style="margin-top:3px;font-size:12px;color:#7d8b88;">{{data.trials.maker.sendProblem}}</div>
-              <div ng-if="data.trials.maker.feedback" role="status" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.trials.maker.feedback}}</div>
-            </div>
-          </div>
           <div ng-if="data.trials.admin" class="ef-sec" style="margin-top:6px;">
             <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trialadmin')" aria-expanded="{{isOpen('trialadmin')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trialadmin') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Track pool (admin)</div><span class="ef-sum">{{data.trials.admin.pool}} in the pick &middot; next week {{data.trials.admin.next.chosen ? 'picked by you' : 'random'}}</span></div><button type="button" class="ef-q" ng-click="help('trialadmin')" title="How this works" aria-label="How the track pool works">?</button></div>
             <div ng-if="isOpen('trialadmin')" class="ef-sb" style="font-size:13px;">
@@ -1614,7 +1591,6 @@
             <div ng-repeat="w in data.trials.lastWeek">{{w.name}}: <span ng-repeat="e in w.winners">{{$first ? '' : ', '}}{{ordinal(e.place)}} {{e.you ? 'You' : e.name}} {{lapTime(e.time)}}<span ng-if="e.prize"> (${{e.prize | number:0}})</span></span><span ng-if="!w.winners.length">nobody raced</span></div>
           </div>
           <div ng-if="data.trials.feedback" role="status" style="margin-top:4px;color:#c9d6d2;">{{data.trials.feedback}}</div>
-          <div style="margin-top:8px;font-size:11px;color:#7d8b88;">Timing by Time Trials for BeamNG.Earth by logicbox (WillTheConker), included with permission.</div>
         </div>
       </div>
       <div ng-if="tab === 'heli'">

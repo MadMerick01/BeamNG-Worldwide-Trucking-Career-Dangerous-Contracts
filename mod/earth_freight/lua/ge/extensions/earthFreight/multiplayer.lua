@@ -380,7 +380,7 @@ function M.new(deps)
       self.trackAdded = d
       return true
     elseif event == 'wwtcCommunity' then
-      -- Player tracks (checked by trackMaker.cleanCommunity in core.lua).
+      -- Player tracks (checked by playerTracks.cleanCommunity in core.lua).
       local d = decode(data)
       if not d then return false end
       self.communityRaw = d
