@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Losing your trailer through the ground no longer cancels your job.** On BeamNG.Earth your truck and trailer can drop through the ground while it loads, and the trailer falls out of the world. Before, that cancelled your job and charged the $1,000 abandon fee, even near the end of a long run. Now your job and the distance you've driven are kept, nothing is charged, and once you stop on the road the trailer comes back behind you with its load. Back up to it and it hitches itself. Any repair it needed before still shows on the Garage tab. If it can't come out behind you, bringing it out on the Garage tab is free.
+- **New Recover rig button on the Route tab.** If your truck falls through the ground or gets stuck, press it and your truck goes back to the last road it was on, for free, keeping your job, fuel and damage. Your trailer comes off and comes back behind you with its load once you're stopped. You can use it every 30 seconds. Your saves still work.
+
 ## Build 304 · 28 Nov 2026
 
 - **New Time Trials tab: three tracks to race each week.** Every Monday at midnight Sydney time, three of six real-world tracks open, at least one of them a circuit: the Harry Bosch Loop in the Hollywood Hills, the Bridal Veil Descent in Colorado, Le Bushey, the Pikes Peak Highway Ascent, the Route du Col de Turini and Get to the Volcano! on Mt Vesuvius. Press **Race this track** and the game saves, parks your truck and takes you to the start. Stop in the green box, press **Start**, and drive through every checkpoint. A circuit is one lap from a standing start, and each reset adds 5 seconds. **Back to my car** puts you back in your truck where you left it.
