@@ -105,6 +105,7 @@ end
 
 function M.attach(c)
   require('earthFreight/trackMaker').attach(c)
+  require('earthFreight/trialAdmin').attach(c)
   -- This week: { index, starts, ends, tracks = { ids } }, the server's online, else worked out here.
   function c:trialWeek()
     local online = self.mp and self.mp.state == 'server' and self.mp.trials
@@ -570,6 +571,7 @@ function M.attach(c)
         buyProblem = not self:ownsRaceCar() and self:buyRaceCarProblem() or nil, armed = self.raceCarArmed or nil },
       tracks = {}, feedback = self.trialFeedback, inCar = (self.hire and self.hire.trial) and true or nil,
       lastWeek = server and server.lastWeek or nil, maker = self:makerView(), community = self:communityView(),
+      admin = self:trialAdminView(),
     }
     out.car.buyAllowed = not out.car.owned and out.car.buyProblem == nil
     for _, id in ipairs(week.tracks or {}) do

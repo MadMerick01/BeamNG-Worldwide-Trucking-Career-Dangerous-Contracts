@@ -385,6 +385,12 @@ function M.new(deps)
       if not d then return false end
       self.communityRaw = d
       return true
+    elseif event == 'wwtcTrialAdmin' then
+      -- Admins only: the Time Trials admin card (checked by trialAdmin.clean in core.lua).
+      local d = decode(data)
+      if not d then return false end
+      self.trialAdminRaw = d
+      return true
     elseif event == 'wwtcTrackDef' then
       -- The server's answer to trackGet: { id, def } with a Player track's checkpoints.
       local d = decode(data)
@@ -585,6 +591,8 @@ function M.new(deps)
   -- Player tracks: a track's checkpoints, to race it, and the player's stars for one ({ id, stars }).
   function s:trackGet(id) return shipEvent('wwtcTrackGet', { id = id }) end
   function s:trackRate(t) return shipEvent('wwtcTrackRate', t) end
+  -- An admin's change to the weekly prize pick: { action = add | drop | delete | next | auto, id, tracks }.
+  function s:trialAdminDo(t) return shipEvent('wwtcTrialAdminDo', t) end
   -- The server page: where the player is (a town, never exact coordinates) and what they're doing, and each delivery.
   function s:where(t) return shipEvent('wwtcWhere', t) end
   -- Whether the trucking HUD is on screen: the server reminds a player without it how to add it, in chat, to them only.
@@ -682,7 +690,7 @@ function M.game()
     for _, event in ipairs({ 'wwtcServer', 'wwtcCareer', 'wwtcSaved', 'wwtcMayday', 'wwtcMaydayWon', 'wwtcReward', 'wwtcSaveNow',
         'wwtcPlayers', 'wwtcLocate', 'wwtcFound', 'wwtcBases', 'wwtcBaseClaimed', 'wwtcCommission', 'wwtcRejoined',
         'wwtcCorpDone', 'wwtcAway', 'wwtcOutpostDone', 'wwtcBoard', 'wwtcAdmin', 'wwtcAdminSpot', 'wwtcAdminState', 'wwtcRobAsk',
-        'wwtcRob', 'wwtcTrials', 'wwtcTrialResult', 'wwtcTrackAdded', 'wwtcCommunity', 'wwtcTrackDef' }) do
+        'wwtcRob', 'wwtcTrials', 'wwtcTrialResult', 'wwtcTrackAdded', 'wwtcCommunity', 'wwtcTrackDef', 'wwtcTrialAdmin' }) do
       AddEventHandler(event, function(data) handler(event, data) end, 'earthFreight')
     end
     listening = true

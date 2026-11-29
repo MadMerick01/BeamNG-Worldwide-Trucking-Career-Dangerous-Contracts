@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Server admins get a Track pool card on the Time Trials tab.** It lists every track with its stars and how many raced it. Press **Put in** or **Take out** to change which tracks the weekly pick chooses from, or **Delete** to remove a player track. Under **Next week's tracks** an admin can choose next week's three tracks. If they don't, the tracks are picked at random as before. Other players don't see the card, and their saves still work.
+
 ## Build 309 · 29 Nov 2026
 
 - **Everyone on the server can now make Time Trials tracks.** On the Time Trials tab, open **Make a track**. Drive the road, press **Add the start**, then **Add checkpoint** at each checkpoint and at the finish. Give the track a name, tick **Circuit** for a lap, and press **Send to the server**. You can send up to 5 tracks a week. It's based on the route maker in Time Trials for BeamNG.Earth by logicbox.

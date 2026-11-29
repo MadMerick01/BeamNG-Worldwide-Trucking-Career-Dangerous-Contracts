@@ -1042,6 +1042,39 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.rateTrack = function (t, n) {
         if (t && t.canRate && /^c[0-9]+$/.test(t.id) && [1, 2, 3, 4, 5].indexOf(n) >= 0) core('rateTrack("' + t.id + '", ' + n + ')')
       }
+      // The admin card: Lua only shows it to the server's admins, and the server checks again.
+      var trialAdmin = function () { return scope.data && scope.data.trials && scope.data.trials.admin }
+      scope.adminNext = kept.adminNext = kept.adminNext || { ids: [], touched: false }
+      var trackIdOk = function (v) { return typeof v === 'string' && /^[a-z0-9_]{1,24}$/.test(v) }
+      scope.trialPool = function (action, t) {
+        if (!trialAdmin() || ['add', 'drop', 'delete', 'auto'].indexOf(action) < 0) return
+        if (action === 'auto') { scope.adminNext.touched = false; return core('trialPool("auto")') }
+        if (t && trackIdOk(t.id)) core('trialPool("' + action + '", "' + t.id + '")')
+      }
+      // Next week on a track row picks it for next week, up to three; pressed again, it's unpicked.
+      scope.adminPicked = function (t) { return !!t && scope.adminNext.ids.indexOf(t.id) >= 0 }
+      scope.adminPick = function (t) {
+        if (!t || !trackIdOk(t.id)) return
+        var ids = scope.adminNext.ids
+        var at = ids.indexOf(t.id)
+        if (!scope.adminNext.touched) ids = []
+        else ids = ids.slice()
+        if (at >= 0 && scope.adminNext.touched) ids.splice(at, 1)
+        else if (ids.length < 3) ids.push(t.id)
+        scope.adminNext.ids = ids
+        scope.adminNext.touched = true
+      }
+      scope.trialNext = function () {
+        var ids = scope.adminNext.ids.slice(0, 3)
+        if (!trialAdmin() || ids.length !== 3 || !ids.every(trackIdOk)) return
+        scope.adminNext.touched = false
+        core('trialNext("' + ids.join('", "') + '")')
+      }
+      // The three boxes show next week's tracks until the admin changes one.
+      var syncAdmin = function (data) {
+        var a = data && data.trials && data.trials.admin
+        if (a && a.next && !scope.adminNext.touched) scope.adminNext.ids = a.next.tracks.map(function (t) { return t.id })
+      }
       var trialRun = function () { return scope.data.trials && scope.data.trials.run }
       scope.trialStart = function () { var r = trialRun(); if (r && r.startAllowed) core('trialStart()') }
       scope.trialAbort = function () { var r = trialRun(); if (r && r.stopAllowed) core('trialAbort()') }
@@ -1470,6 +1503,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           kept.last = data
           scope.data = data
           syncMaker(data)
+          syncAdmin(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)
           if (data.fuelRuns && data.fuelRuns.lookup) scope.lookUpBusiness(data.fuelRuns.lookup)
         })

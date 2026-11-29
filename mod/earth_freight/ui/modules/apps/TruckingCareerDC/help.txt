@@ -175,8 +175,14 @@ A track must be at least 1 km in straight lines between its checkpoints. Press S
 On Player tracks, anyone can race a track for fun. There is no prize, and the best times are shown with it.
 Once you finish a run on a track, give it 1 to 5 stars. You can change your stars, but not rate your own track.
 The server's admin decides which player tracks go in the weekly prize pick, helped by the stars. Those show Weekly pick.
-Admins type !tttracks in chat to list every track with its stars, !ttadd or !ttdrop with a track's id to put one in or take it out of the pick, and !ttdelete to remove a player track.
+Admins do this on the Track pool (admin) card on the Time Trials tab, or in chat with !tttracks, !ttadd, !ttdrop and !ttdelete and a track's id.
 Based on the route maker in Time Trials for BeamNG.Earth by logicbox (WillTheConker).
+
+# trialadmin | Track pool (admin) | online
+Only the server's admins see the Track pool card on the Time Trials tab. Every change starts next week, so this week's tracks never change.
+Every track is listed with who made it, its stars and how many raced it. Put in adds a track to the pick the weekly tracks are chosen from, and Take out removes it. At least 3 always stay in.
+Delete removes a player track for good. It asks twice, and a track that's on this week can't be deleted.
+To pick next week's tracks yourself, press Next week on three tracks, then Set next week. Leave it and next week gets the random pick. Use the random pick undoes your choice.
 
 # extras | Street View, sightseeing and radio
 Street View and the radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.

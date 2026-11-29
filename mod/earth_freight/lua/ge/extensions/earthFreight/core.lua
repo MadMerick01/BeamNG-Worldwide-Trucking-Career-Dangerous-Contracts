@@ -456,6 +456,8 @@ function M.new(deps)
       self:communityReceived()
     elseif event == 'wwtcTrackDef' then
       self:trackDefReceived(self.mp.trackDef)
+    elseif event == 'wwtcTrialAdmin' then
+      self:trialAdminReceived()
     end
     if event == 'wwtcSaveNow' then self:saveForRestart() end
     if event == 'wwtcSaved' and self.mp.saveError then
@@ -4162,6 +4164,14 @@ function M.reviewTrack(track) return safely(function() return ensure():reviewTra
 function M.rateTrack(track, stars)
   if type(stars) ~= 'number' then return false end
   return safely(function() return ensure():rateTrack(id(track), stars) end)
+end
+-- The Time Trials admin card (trialAdmin.lua): add, drop, delete or auto, and next week's tracks by hand.
+function M.trialPool(action, track)
+  if type(action) ~= 'string' then return false end
+  return safely(function() return ensure():trialPool(action, id(track)) end)
+end
+function M.trialNext(a, b, c)
+  return safely(function() return ensure():trialNext({ id(a), id(b), id(c) }) end)
 end
 -- The Time Trials track maker, online (trackMaker.lua): the name is tidied there.
 function M.makerAdd() return safely(function() return ensure():makerAdd() end) end
