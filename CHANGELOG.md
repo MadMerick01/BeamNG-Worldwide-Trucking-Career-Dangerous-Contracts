@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 307 · 29 Nov 2026
+
 - **A new, smaller HUD: a dash in the corner and a desk in the middle.** The dash is all you see while you drive: your money, fuel and car, and while you have a job, where it goes, how far, a needle pointing the way and what it pays. Its bottom line shows the one thing waiting for you, such as a bill or a booking, and takes you there when you press it.
 - **Press Desk on the dash to open everything else** in a big window in the middle of the screen. Its pages run down the side: Jobs (Town and Route), Travel (Relocate and Heli), Garage, Base, Race (Time Trials, Land Race and Mayday Rescue) and Extras (Street View and Radio). A dot on the Desk button means a page has something for you. Close it with ✕ or a click outside it.
 - **Deliver, Pick it up and Start are now one big button in the middle of the screen** when you can use them, so you no longer look for them in a tab.
