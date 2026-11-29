@@ -117,41 +117,11 @@ function M.attach(c)
   end
   function c:trialsOnline() return self.mp ~= nil and self.mp.state == 'server' end
 
-  function c:raceCarPrice()
-    local value = self.garage and self.garage.carValue and self.garage:carValue(trials.RACE_CAR.model, trials.RACE_CAR.config)
-    return math.floor(tonumber(value) or trials.RACE_CAR_PRICE)
-  end
-  function c:ownsRaceCar() return self.profile ~= nil and type(self.profile.raceCar) == 'table' end
-
-  function c:buyRaceCarProblem()
-    if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'Time Trials open once you are at your start or last save.' end
-    if self:ownsRaceCar() then return 'You already own the race car.' end
-    if self.hire then return self:awayText() end
-    if self:insuranceOwed() > 0 then return 'Pay off your insurance debt on the Garage tab first.' end
-    local price = self:raceCarPrice()
-    if not self:canAfford(price) then
-      return 'Not enough money. The race car costs ' .. dollars(price) .. ': you need ' .. dollars(price - self.profile.progression.balance) .. ' more.'
-    end
-    return nil
-  end
-
-  -- Buy the race car: the first press asks to confirm.
-  function c:buyRaceCar()
-    local problem = self:buyRaceCarProblem()
-    if problem then self.raceCarArmed, self.trialFeedback = false, problem; return false end
-    local price = self:raceCarPrice()
-    if not self.raceCarArmed then
-      self.raceCarArmed = true
-      self.trialFeedback = 'Press Confirm to buy the ' .. trials.RACE_CAR.name .. ' for ' .. dollars(price) .. '.'
-      return false
-    end
-    self.raceCarArmed = false
-    if not self:spend(price, 'race_car') then return false end
-    self.profile.raceCar = { model = trials.RACE_CAR.model }
-    self.trialFeedback = 'You own the ' .. trials.RACE_CAR.name .. '. Pick a track below and press Race.'
-    self.diag:event('race_car_bought', tostring(price))
-    self:saveNowOrSoon('buying the race car')
-    return true
+  -- The race car is free: every career has it, with what the player keeps on it (tyres, tuning, paint) in raceCar.
+  function c:ownsRaceCar() return self.profile ~= nil end
+  function c:raceCarKept()
+    if type(self.profile.raceCar) ~= 'table' then self.profile.raceCar = { model = trials.RACE_CAR.model } end
+    return self.profile.raceCar
   end
 
   -- The tyres picked for the race car: 'road' or 'rally', kept with it (Road until the player picks).
@@ -195,12 +165,13 @@ function M.attach(c)
       self.trialFeedback = 'Wait for the race car.'
       return false
     end
-    local was = self.profile.raceCar.tyres
-    self.profile.raceCar.tyres = kind
+    local kept = self:raceCarKept()
+    local was = kept.tyres
+    kept.tyres = kind
     if inCar then
       self:keepRaceCarSetup()
       if not self.garage:repair(self:raceCarConfig()) then
-        self.profile.raceCar.tyres = was
+        kept.tyres = was
         t.feedback = 'Could not change the tyres. Try again.'
         return false
       end
@@ -219,7 +190,6 @@ function M.attach(c)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.trialWorld then
       return 'Time Trials open once you are at your start or last save.'
     end
-    if not self:ownsRaceCar() then return 'Buy the race car first.' end
     local week, on = self:trialWeek(), false
     for _, t in ipairs(week.tracks or {}) do on = on or t == id end
     if not review and (not on or not trials.BY_ID[id]) then return 'That track is not on this week.' end
@@ -275,9 +245,10 @@ function M.attach(c)
     local ok, snap = pcall(self.garage.parts, self.garage)
     local config = ok and type(snap) == 'table' and snap.model == trials.RACE_CAR.model and snap.config or nil
     if type(config) ~= 'table' then return end
-    self.profile.raceCar.model = trials.RACE_CAR.model
-    if type(config.vars) == 'table' then self.profile.raceCar.vars = config.vars end
-    if type(config.paints) == 'table' then self.profile.raceCar.paints = config.paints end
+    local kept = self:raceCarKept()
+    kept.model = trials.RACE_CAR.model
+    if type(config.vars) == 'table' then kept.vars = config.vars end
+    if type(config.paints) == 'table' then kept.paints = config.paints end
   end
 
   -- Lets go of the run: the car is no longer held, and the GPS is the player's own again.
@@ -618,7 +589,7 @@ function M.attach(c)
   -- The help page's numbers for Time Trials.
   function c:trialRules()
     return {
-      raceCar = trials.RACE_CAR.name, raceCarPrice = dollars(self:raceCarPrice()),
+      raceCar = trials.RACE_CAR.name,
       trialFirst = dollars(trials.PRIZES[1]), trialSecond = dollars(trials.PRIZES[2]), trialThird = dollars(trials.PRIZES[3]),
       medalGold = dollars(trials.MEDALS[1].pay), medalSilver = dollars(trials.MEDALS[2].pay), medalBronze = dollars(trials.MEDALS[3].pay),
       trialPenalty = trials.RESET_PENALTY, trackSubmits = trials.SUBMITS_PER_WEEK,
@@ -636,13 +607,11 @@ function M.attach(c)
       online = online or nil, week = week.index, endsIn = week.ends and math.max(0, week.ends - self.now()) or nil,
       prizes = online and (server and server.prizes or trials.PRIZES) or nil,
       waiting = online and not server or nil,
-      car = { name = trials.RACE_CAR.name, owned = self:ownsRaceCar(), price = self:raceCarPrice(),
-        buyProblem = not self:ownsRaceCar() and self:buyRaceCarProblem() or nil, armed = self.raceCarArmed or nil },
+      car = { name = trials.RACE_CAR.name, owned = self:ownsRaceCar() },
       tracks = {}, feedback = self.trialFeedback, inCar = (self.hire and self.hire.trial) and true or nil,
       lastWeek = server and server.lastWeek or nil, maker = self:makerView(), community = self:communityView(),
       admin = self:trialAdminView(),
     }
-    out.car.buyAllowed = not out.car.owned and out.car.buyProblem == nil
     -- Road or Rally: what's picked, and whether it can be changed now (not during a run).
     local run = self.trial and self.trial.session
     local busy = run and (run.state == 'staged' or run.state == 'running') or false

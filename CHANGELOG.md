@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Time Trials race car is now free for everyone.** Every career has the ETK I-Series straight away, so you can pick a track on the Time Trials tab and race without buying anything. Its tuning, paint, repairs and tyres stay free. If you already bought it, you keep it with its tuning and paint, but the money isn't paid back. The race car no longer counts towards what your career is worth on the server leaderboard. Saves still work.
+
 ## Build 315 · 29 Nov 2026
 
 - **A new Pit prep screen when you arrive at a time trial's start.** It shows the track, your best time, the top five times on it this week (or the medal times offline), and a picture of the race car. It has a **Tune the car** button that opens the game's tuning menu for free. Picking **Road** or **Rally** tyres closes it and sends you to the line. Back to the start and Restart don't show it again. The Desk and the help page now close by themselves when the Pit prep screen opens and when the start lights begin. You can open them again if you need to. Saves still work.

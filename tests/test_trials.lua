@@ -131,15 +131,10 @@ do
   local v = c:view().trials
   T.check(v ~= nil, 'the Time Trials tab')
   T.eq(#v.tracks, 3, 'three tracks this week')
-  T.check(not v.car.owned and v.car.buyAllowed, 'the race car is for sale')
-  T.eq(v.car.price, 69000, 'for the config\'s value')
-  T.check(not v.tracks[1].raceAllowed and v.tracks[1].problem:find('Buy the race car', 1, true) ~= nil, 'no racing without it')
-  T.check(not c:buyRaceCar(), 'the first press asks to confirm'); T.eq(c.profile.progression.balance, 100000, 'nothing paid yet')
-  T.check(c:buyRaceCar(), 'bought'); T.eq(c.profile.progression.balance, 31000, 'for $69,000')
-  T.check(c.profile.raceCar ~= nil, 'and kept with the career')
-  local saved = c.store:load()
-  T.check(saved and saved.raceCar ~= nil, 'saved straight away')
-  T.check(not c:buyRaceCar(), 'not twice')
+  T.eq(v.car.owned, true, 'the race car is free: every career has it')
+  T.eq(v.car.price, nil, 'with no price'); T.eq(v.car.buyAllowed, nil, 'and nothing to buy')
+  T.eq(v.tracks[1].raceAllowed, true, 'so any track can be raced straight away')
+  T.eq(c.profile.progression.balance, 100000, 'without paying anything')
   -- A track not on this week can't be raced.
   local off
   for _, t in ipairs(trials.TRACKS) do
@@ -159,7 +154,7 @@ do
   T.check(io.writes > writes, 'the game was saved before leaving the car')
   T.eq(g.spawns[#g.spawns].model, 'etki', 'the race car took the car\'s place')
   T.eq(a.teleports[#a.teleports].latitude, track.checkpoints[1].lat, 'teleported to the start for free')
-  T.eq(c.profile.progression.balance, 31000, 'nothing charged for it')
+  T.eq(c.profile.progression.balance, 100000, 'nothing charged for it')
   T.check(world.placed >= 1, 'set down on the start line')
   T.check(not c:view().saveAllowed, 'no Save in the race car')
   T.check(not c:goSightseeing(), 'no sightseeing from the race car')
@@ -167,7 +162,7 @@ do
   g.damage = 5000
   world:at(track.checkpoints[1], 0); c:trialUpdate(0.1, 0.1)
   T.check(c:trialStartProblem():find('Repair for free', 1, true) ~= nil, 'a damaged car needs the free repair')
-  T.check(c:trialRepair(), 'repaired'); T.eq(g.damage, 0, 'as new'); T.eq(c.profile.progression.balance, 31000, 'for free')
+  T.check(c:trialRepair(), 'repaired'); T.eq(g.damage, 0, 'as new'); T.eq(c.profile.progression.balance, 100000, 'for free')
   race(c, world, track)
   local snap = c.trial.session:snapshot()
   T.eq(snap.state, 'finished', 'the run finished at the last checkpoint')
@@ -178,14 +173,14 @@ do
   T.check(#medals > 0, 'fast enough for a medal')
   local pay = 0
   for _, m in ipairs(medals) do pay = pay + m.pay end
-  T.eq(c.profile.progression.balance, 31000 + pay, 'medals pay out')
+  T.eq(c.profile.progression.balance, 100000 + pay, 'medals pay out')
   T.eq(c.profile.trials.best[id], result.time, 'kept as this week\'s best')
   -- The same medals don't pay again this week.
   T.eq(#c.profile.trials.splits[id], #track.checkpoints - 1, 'the record\'s checkpoint times are kept')
   T.eq(c.trial.result.first, true, 'the first time on a track says so')
   T.check(c:trialAgain(), 'Run again'); c:tick(0.1); F.advance(c, 3)
   race(c, world, track)
-  T.eq(c.profile.progression.balance, 31000 + pay, 'medals pay once a week')
+  T.eq(c.profile.progression.balance, 100000 + pay, 'medals pay once a week')
   T.check(c.trial.ref ~= nil, 'the second run is timed against the record')
   T.eq(type(c:view().trials.run.delta), 'number', 'with the gap to it at each checkpoint')
   T.check(math.abs(c:view().trials.run.delta) < 5, 'which is small for the same drive')
@@ -207,7 +202,7 @@ do
   T.check(s2 and s2.trials and s2.trials.best[id] ~= nil, 'the week\'s best was saved')
   T.check(s2.trials.medals[id] ~= nil, 'and the medals')
   T.eq(#s2.trials.splits[id], #track.checkpoints - 1, 'and the record\'s checkpoint times')
-  T.eq(s2.raceCar.worth, 69000, 'the race car\'s worth goes in the save')
+  T.eq(s2.raceCar.worth, nil, 'the free race car adds nothing to what the career is worth')
   -- A new week starts the best and medals again; the record stays.
   c.now = function() return MONDAY + 7 * 86400 + 60 end
   local t2 = trialRuns.weekly(c.profile, trials.week(c.now()).index)
@@ -217,7 +212,6 @@ end
 -- A circuit is one lap from a standing start; a reset costs the penalty.
 do
   local c, a, g, io, world = game()
-  c:buyRaceCar(); c:buyRaceCar()
   local id
   for _, t in ipairs(c:trialWeek().tracks) do if trials.BY_ID[t].type == 'circuit' then id = t end end
   local track = trials.BY_ID[id]
@@ -260,8 +254,7 @@ end
 -- Road or Rally tyres: picked before Race, or between runs in the race car, never during one.
 do
   local c, a, g, io, world = game()
-  T.eq(c:setRaceTyres('rally'), false, 'no tyres before owning the race car')
-  c:buyRaceCar(); c:buyRaceCar()
+  T.eq(c.profile.raceCar, nil, 'a new career keeps nothing for the race car yet')
   local v = c:view().trials.car
   T.eq(v.picture, '/vehicles/etki/earth_freight_racecar_rally.jpg', 'the race car\'s picture')
   T.eq(v.tyres, 'road', 'Road to start with'); T.eq(#v.tyreChoices, 2, 'Road or Rally'); T.eq(v.tyresAllowed, true, 'and can be changed')
@@ -296,8 +289,7 @@ end
 do
   for _, how in ipairs({ 'same', 'start' }) do
     local c, a, g, io, world = game()
-    c:buyRaceCar(); c:buyRaceCar()
-    local track = trials.BY_ID[c:trialWeek().tracks[1]]
+      local track = trials.BY_ID[c:trialWeek().tracks[1]]
     world = F.trialWorld(track.checkpoints[1].lat, track.checkpoints[1].lon)
     c.trialWorld = world
     toStart(c, a, g, world, track)
@@ -370,7 +362,6 @@ do
   c:trialsReceived()
   T.eq(c:trialWeek().tracks[2], 'turini', 'the server\'s tracks')
   T.eq(c:trialWeek().ends, MONDAY + 3600 + 3600, 'and when its week ends')
-  c:buyRaceCar(); c:buyRaceCar()
   local v = c:view().trials
   T.check(v.online, 'online')
   T.eq(v.prizes[1], 500000, 'the prizes')
@@ -487,7 +478,6 @@ do
   v = c:view().trials
   T.eq(v.tracks[1].name, 'Admin Hill', 'the made track is on the tab')
   T.eq(v.lastWeek[1].name, 'Old Made Track', 'last week\'s made track keeps its name')
-  c:buyRaceCar(); c:buyRaceCar()
   local track = trials.BY_ID.c1
   world = F.trialWorld(track.checkpoints[1].lat, track.checkpoints[1].lon)
   c.trialWorld = world

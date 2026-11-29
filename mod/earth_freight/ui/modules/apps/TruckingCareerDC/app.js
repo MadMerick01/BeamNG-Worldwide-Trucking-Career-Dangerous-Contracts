@@ -1047,7 +1047,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (!m || !edge || !edge.allowed || ['n', 'e', 's', 'w'].indexOf(edge.id) < 0) return
         core('maydayEdge("' + edge.id + '")')
       }
-      // Time Trials: buying the race car (Lua asks twice), racing a track, and the run's buttons, when Lua allows them.
+      // Time Trials: the race car's tyres, racing a track, and the run's buttons, when Lua allows them.
       scope.setRaceTyres = function (t) {
         var car = scope.data.trials && scope.data.trials.car
         if (car && car.tyresAllowed && t && (t.id === 'road' || t.id === 'rally')) core('setRaceTyres("' + t.id + '")')
@@ -1065,7 +1065,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         core('partsMenuOpening()')
         call("if guihooks then guihooks.trigger('ChangeState', {state = 'menu.vehicleconfig.tuning'}) end")
       }
-      scope.buyRaceCar = function () { var t = scope.data.trials; if (t && t.car && t.car.buyAllowed) core('buyRaceCar()') }
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }

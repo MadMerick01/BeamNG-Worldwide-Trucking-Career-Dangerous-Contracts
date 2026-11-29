@@ -26,7 +26,6 @@ function M.tyresOf(config)
   for _, id in ipairs(M.TYRE_ORDER) do if M.TYRES[id].config == config then return id end end
 end
 -- Its price when the game can't read the config's Value.
-M.RACE_CAR_PRICE = 69000
 -- How many tracks each week.
 M.PER_WEEK = 3
 -- Online: what 1st, 2nd and 3rd on each track are paid when the week ends (the server's own setting is the one paid).
