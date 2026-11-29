@@ -6,7 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 313 · 29 Nov 2026
+
 - **The jobs board is now on the desk.** Stop at a town's pickup point or a fuel depot and the desk opens by itself on the Town page, with the jobs board at the top: every job with its Load slider, GPS and Take job. There is no Open jobs board button any more. Take a job and the desk closes so you can drive. If you close it, press the "At the pickup" line on the dash to open it again. Saves still work.
+
 ## Build 312 · 29 Nov 2026
 
 - **Fixed: Back to the start in Time Trials could put the car under the map.** When you were within 200 m of the start, for example after going off the road, the car was set down at the height it was at instead of on the road. It now always lands on the ground at the start.
