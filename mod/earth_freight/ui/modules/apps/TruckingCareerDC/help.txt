@@ -46,6 +46,8 @@ The GPS is set when you take a job. If it goes missing, copy the drop-off coordi
 Nearby on the Route tab lists the closest towns. Their dots show what each one pays well for, and GPS takes you there.
 Some jobs have no road at the end: follow the arrow on the Route tab and stop close to the spot.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
+Fell through the ground, or stuck? Press Recover rig on the Route tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
+If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
