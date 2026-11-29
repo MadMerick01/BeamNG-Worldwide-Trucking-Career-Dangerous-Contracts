@@ -188,6 +188,7 @@ function M.attach(c)
       t.feedback = 'Stop the run to change tyres.'
       return false
     end
+    if t then t.pick = nil end
     if kind == self:raceTyres() then return true end
     local inCar = t and self.hire and self.hire.trial and self.hire.stage == 'flying'
     if self.hire and self.hire.trial and not inCar then
@@ -238,7 +239,9 @@ function M.attach(c)
     if not problem and not track then problem = 'That track is not on this week.' end
     if problem then self.trialFeedback = problem; return false end
     self:clearTrial()
-    self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil,
+    -- Coming from the truck, the race start screen asks for the tyres at the start (pick). Back to the start and
+    -- Restart, already in the race car, don't ask again.
+    self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil, pick = not self.hire or nil,
       session = sessionMod.new(track, self.trialWorld.geo, { resetPenalty = trials.RESET_PENALTY }) }
     self.trialFeedback = nil
     if self.hire then return true end
@@ -354,7 +357,7 @@ function M.attach(c)
     if self:trialStartProblem() or not t or t.session.state ~= 'approach' then return false end
     if self.trialWorld:placeAtStart(t.session) then t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS end
     if not t.session:start() then return false end
-    t.result, t.feedback = nil, nil
+    t.result, t.feedback, t.pick = nil, nil, nil
     self:handleTrialEvents()
     return true
   end
@@ -644,6 +647,8 @@ function M.attach(c)
     local run = self.trial and self.trial.session
     local busy = run and (run.state == 'staged' or run.state == 'running') or false
     out.car.tyres = self:raceTyres()
+    -- The race car's picture for the Pit prep screen: the game's own, next to the Rally config.
+    out.car.picture = '/' .. trials.TYRES.rally.config:gsub('%.pc$', '.jpg')
     out.car.tyreChoices = {}
     for i, id in ipairs(trials.TYRE_ORDER) do
       out.car.tyreChoices[i] = { id = id, name = trials.TYRES[id].name, about = trials.TYRES[id].about }
@@ -671,7 +676,7 @@ function M.attach(c)
     if t and self.hire and self.hire.trial then
       local track = trials.BY_ID[t.track]
       local snap = t.session:snapshot()
-      local run = { track = track.name, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
+      local run = { id = t.track, track = track.name, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil, ready = snap.ready,
         next = snap.next, total = snap.total, lastDelta = snap.lastDelta, resets = t.resets, delta = t.delta, vsBest = t.ref ~= nil or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
@@ -679,6 +684,8 @@ function M.attach(c)
       run.repairAllowed = (snap.state == 'approach' or snap.state == 'finished' or snap.state == 'cancelled') and self.hire.stage == 'flying'
       run.againAllowed = self.hire.stage == 'flying' and t.stage ~= 'going' and t.stage ~= 'teleporting'
       run.stopAllowed = snap.state == 'staged' or snap.state == 'running'
+      -- The race start screen: at the start in the race car, waiting for the tyres to be picked.
+      run.pickTyres = (t.pick and t.stage == 'ready' and snap.state == 'approach' and self.hire.stage == 'flying') or nil
       local start = startOf(t.track)
       run.startMetres = current and location.distance(current, start) or nil
       if snap.state == 'running' or snap.state == 'staged' then
