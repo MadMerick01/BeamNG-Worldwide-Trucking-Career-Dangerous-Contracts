@@ -46,6 +46,38 @@ local function setFreeze(veh, on)
   pcall(function() veh:queueLuaCommand('controller.setFreeze(' .. (on and 1 or 0) .. ')') end)
 end
 
+-- The height to set the car down at x, y: on the ground found from high above both the car and the start (the
+-- start's own height from BeamNG.Earth), so a car that went off the road, below or above the start, never lands
+-- under the map or drops from the sky. ground(x, y, top) gives the ground's height under top, or nil.
+M.NEAR, M.ABOVE, M.DOWN, M.LIFT = 5, 60, 600, 0.5
+local function finite(n) return type(n) == 'number' and n == n and n > -math.huge and n < math.huge end
+function M.startHeight(ground, x, y, carZ, lineZ)
+  local top = math.max(finite(carZ) and carZ or -math.huge, finite(lineZ) and lineZ or -math.huge)
+  if top == -math.huge then return nil end
+  -- From just above the start first, so a bridge or tree over the road isn't taken for it; then from high up.
+  local g = ground and finite(lineZ) and ground(x, y, lineZ + M.NEAR) or nil
+  if not finite(g) and ground then g = ground(x, y, top + M.ABOVE) end
+  if finite(g) then return g + M.LIFT end
+  -- No ground found (the world there isn't loaded yet): the start's height, or the car's.
+  if finite(lineZ) then return lineZ + M.LIFT end
+  return carZ
+end
+local function groundBelow(x, y, top)
+  local vec3_ = rawget(_G, 'vec3')
+  if not vec3_ then return nil end
+  local cast = rawget(_G, 'castRayStatic')
+  if type(cast) == 'function' then
+    local ok, d = pcall(cast, vec3_(x, y, top), vec3_(0, 0, -1), M.DOWN)
+    if ok and type(d) == 'number' and d < M.DOWN then return top - d end
+  end
+  local be_ = rawget(_G, 'be')
+  if be_ and be_.getSurfaceHeightBelow then
+    local ok, h = pcall(function() return be_:getSurfaceHeightBelow(vec3_(x, y, top)) end)
+    if ok and type(h) == 'number' and h > -1e6 then return h end
+  end
+end
+M.groundBelow = groundBelow
+
 function M.new()
   local w = { geo = geo, frozen = nil }
 
@@ -77,7 +109,8 @@ function M.new()
     local at = checkpointDetector.startPlacement(line, shape)
     local ok = pcall(function()
       local p = veh:getPosition()
-      spawn_.safeTeleport(veh, vec3_(at.x, at.y, p.z), quatFromDir_(vec3_(line.dir.x, line.dir.y, 0), vec3_(0, 0, 1)),
+      local z = M.startHeight(groundBelow, at.x, at.y, p.z, line.center.z) or p.z
+      spawn_.safeTeleport(veh, vec3_(at.x, at.y, z), quatFromDir_(vec3_(line.dir.x, line.dir.y, 0), vec3_(0, 0, 1)),
         nil, nil, false, nil, true)
     end)
     return ok
