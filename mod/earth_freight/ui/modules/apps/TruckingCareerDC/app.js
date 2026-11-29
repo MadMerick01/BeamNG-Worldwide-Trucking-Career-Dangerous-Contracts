@@ -64,6 +64,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   // MadMerick's small alerts: cha-ching for money in, and the EMP reaching full charge.
   var CASH_SOUND = '/ui/modules/apps/TruckingCareerDC/cha_ching.wav'
   var EMP_CHARGED_SOUND = '/ui/modules/apps/TruckingCareerDC/emp_charged.wav'
+  // MadMerick's Time Trials start: a beep as each start light comes on, and "lights out and away we go" at GO.
+  var LIGHT_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_beep.wav'
+  var GO_SOUND = '/ui/modules/apps/TruckingCareerDC/lights_out.wav'
+  // And a funny one when a finished run is slower than the player's best.
+  var SLOWER_SOUND = '/ui/modules/apps/TruckingCareerDC/slower.wav'
+  // And a cheer from the pit wall when it beats the best, or sets the first time on a track.
+  var NEW_BEST_SOUND = '/ui/modules/apps/TruckingCareerDC/new_best.wav'
   // The parts bill box. The HUD is hidden while the game's parts menu is open, so Lua sends each new
   // bill here and the box goes on the page itself, over the menu. It stays until the player closes
   // it, Lua says the bill was paid or undone, or the menu closes and the HUD is built again.
@@ -479,6 +486,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       loadSound(EMP_SOUND, 0.8)
       loadSound(CASH_SOUND, 0.6)
       loadSound(EMP_CHARGED_SOUND, 0.6)
+      loadSound(LIGHT_SOUND, 0.8)
+      loadSound(GO_SOUND, 0.9)
+      loadSound(SLOWER_SOUND, 0.9)
+      loadSound(NEW_BEST_SOUND, 0.9)
       var empBang = function () {
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
@@ -1035,6 +1046,33 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }
+      // The race look on screen during a run: GO! when the lights go green, a pop when the gap to the best changes at a
+      // checkpoint (the gap itself stays on), and the finish banner for a few seconds. Timed from when each state arrives.
+      scope.raceFx = kept.raceFx = kept.raceFx || { show: true, now: 0 }
+      var syncRace = function (data) {
+        var run = data && data.trials && data.trials.run
+        var fx = scope.raceFx
+        var now = Date.now()
+        var state = run ? run.state : null
+        if (state === 'running' && fx.state === 'staged') {
+          fx.goUntil = now + 1500
+          playSound(GO_SOUND, 0.9)
+        }
+        // A beep as each light comes on: the countdown's 3, 2 and 1.
+        var count = state === 'staged' && run.countdown ? run.countdown : null
+        if (count && count !== fx.countdown) playSound(LIGHT_SOUND, 0.8)
+        fx.countdown = count
+        if (state === 'running' && fx.state === 'running' && run.next !== fx.next) fx.deltaUntil = now + 400
+        if (state === 'finished' && fx.state !== 'finished') {
+          fx.finishUntil = now + 8000
+          var result = run.result
+          if (result && typeof result.delta === 'number' && result.delta > 0) playSound(SLOWER_SOUND, 0.9)
+          if (result && ((typeof result.delta === 'number' && result.delta < 0) || result.first)) playSound(NEW_BEST_SOUND, 0.9)
+        }
+        fx.state = state
+        fx.next = run ? run.next : null
+        fx.now = now
+      }
       // Player tracks: a review run on one, and its stars once Lua says the player can rate it.
       scope.reviewTrack = function (t) {
         if (t && t.raceAllowed && /^c[0-9]+$/.test(t.id)) core('reviewTrack("' + t.id + '")')
@@ -1504,6 +1542,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           scope.data = data
           syncMaker(data)
           syncAdmin(data)
+          syncRace(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)
           if (data.fuelRuns && data.fuelRuns.lookup) scope.lookUpBusiness(data.fuelRuns.lookup)
         })

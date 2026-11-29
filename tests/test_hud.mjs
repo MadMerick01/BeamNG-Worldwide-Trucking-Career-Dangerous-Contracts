@@ -1137,6 +1137,29 @@ test('Mayday Rescue card: shows under the dash for a new call, plays the alert o
   assert.equal(a.scope.tab, 'mayday', 'on the Mayday Rescue tab')
   assert.equal(a.scope.maydayCard(), false, 'and the card goes')
 })
+test('Time Trials start sounds: a beep for each start light, then lights out at GO', () => {
+  const played = [], made = []
+  class Audio { constructor(src) { this.src = src; made.push(this) } load() {} play() { played.push(this.src.split('/').pop()); return { catch() {} } } }
+  const a = app(undefined, undefined, { Audio })
+  assert.ok(made.some(x => x.src.endsWith('/lights_beep.wav')) && made.some(x => x.src.endsWith('/lights_out.wav')), 'loaded as the HUD starts')
+  const at = run => a.state({ state: 'READY', arrived: true, trials: { inCar: true, tracks: [], run: { total: 5, next: 1, ...run } } })
+  at({ state: 'approach' }); at({ state: 'staged' })
+  assert.equal(played.length, 0, 'nothing before the first light')
+  at({ state: 'staged', countdown: 3 }); at({ state: 'staged', countdown: 3 }); at({ state: 'staged', countdown: 2 }); at({ state: 'staged', countdown: 1 })
+  assert.deepEqual([...played], ['lights_beep.wav', 'lights_beep.wav', 'lights_beep.wav'], 'one beep for each light')
+  at({ state: 'running' }); at({ state: 'running', time: 1 })
+  assert.deepEqual(played.slice(3), ['lights_out.wav'], 'and lights out once, at GO')
+  at({ state: 'staged', countdown: 3 }); at({ state: 'cancelled' }); at({ state: 'approach' })
+  assert.equal(played.length, 5, 'a stopped countdown plays no GO')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 60 } })
+  assert.equal(played.length, 5, 'nothing for a run that sets no time')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 60, first: true } })
+  assert.deepEqual(played.slice(5), ['new_best.wav'], 'the first time on a track: the cheer')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 59, best: true, delta: -1 } })
+  assert.deepEqual(played.slice(6), ['new_best.wav'], 'a new best: the cheer')
+  at({ state: 'running' }); at({ state: 'finished', result: { time: 62, delta: 2.5 } }); at({ state: 'finished', result: { time: 62, delta: 2.5 } })
+  assert.deepEqual(played.slice(7), ['slower.wav'], 'slower than the best: the funny one, once')
+})
 test('EMP sound: plays once for each EMP the game counts, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
@@ -1468,6 +1491,17 @@ test('Time Trials tab: buys the race car, races a track and runs the run buttons
   a.scope.trialPool('add', { id: 'x"); os.exit(' }); a.scope.trialPool('nuke', { id: 'c5' })
   a.scope.adminNext.ids = ['c5', 'pikes', '"); os.exit("']; a.scope.trialNext()
   assert.equal(a.commands.length, count, 'nothing else is sent')
+  // The race look: GO! when the lights go green, the gap at a checkpoint, and the finish banner, each for a moment.
+  for (const part of ['ef-light', 'GO!', 'FINISH', 'NEW BEST', 'ef-chequer', 'VS BEST', 'NO BEST YET']) assert.ok(html.includes(part), part + ' on screen')
+  const runAt = r => a.state({ state: 'READY', trials: { ...trials, inCar: true, run: { total: 10, ...r } } })
+  runAt({ state: 'staged', countdown: 1, next: 1 })
+  assert.ok(!(a.scope.raceFx.now < a.scope.raceFx.goUntil), 'no GO! during the countdown')
+  runAt({ state: 'running', next: 1 })
+  assert.ok(a.scope.raceFx.now < a.scope.raceFx.goUntil, 'GO! when it starts')
+  runAt({ state: 'running', next: 2, delta: 0.75 })
+  assert.ok(a.scope.raceFx.now < a.scope.raceFx.deltaUntil, 'the gap pops when it changes')
+  runAt({ state: 'finished', next: 10, result: { time: 99 } })
+  assert.ok(a.scope.raceFx.now < a.scope.raceFx.finishUntil, 'the finish banner')
   assert.equal(a.scope.lapTime(48.02), '48.020'); assert.equal(a.scope.lapTime(192.408), '3:12.408'); assert.equal(a.scope.lapTime(null), '--')
   assert.equal(a.scope.weekLeft(3 * 86400 + 4 * 3600 + 60), '3 days 4 h'); assert.equal(a.scope.weekLeft(5 * 3600 + 12 * 60), '5 h 12 min')
 })

@@ -1,5 +1,17 @@
 <div class="bngApp" style="width:100%;height:auto;overflow:visible;padding:0;background:none;border:none;pointer-events:none;box-sizing:border-box;color:#f2f6f5;font:14px/1.4 sans-serif;border-radius:8px;">
-  <style>@keyframes efArrive { 0%, 100% { background: rgba(12,19,24,.9); border-color: #568d7a; color: #f2f6f5 } 50% { background: #f2c94c; border-color: #f2c94c; color: #0c1318 } } .ef-arrive { animation: efArrive 1s ease-in-out infinite }
+  <style>.ef-race { position: fixed; left: 0; right: 0; pointer-events: none; z-index: 2147483640; display: flex; flex-direction: column; align-items: center; font-family: sans-serif; text-shadow: 0 2px 6px rgba(0,0,0,.8) }
+    .ef-race-clock { background: linear-gradient(180deg, rgba(10,14,18,.92), rgba(20,26,32,.88)); border: 2px solid #f2c94c; border-top: 0; border-radius: 0 0 14px 14px; padding: 6px 28px 8px; text-align: center; box-shadow: 0 6px 24px rgba(0,0,0,.6) }
+    .ef-race-time { font-size: 46px; font-weight: 900; letter-spacing: 1px; font-variant-numeric: tabular-nums; color: #fff; line-height: 1.05 }
+    .ef-race-bar { height: 5px; background: rgba(255,255,255,.15); border-radius: 3px; overflow: hidden; margin-top: 5px } .ef-race-bar > div { height: 100%; background: linear-gradient(90deg, #f2c94c, #ff8a3d) }
+    .ef-light { width: 64px; height: 64px; border-radius: 50%; background: #2a2f33; border: 5px solid #111; box-shadow: inset 0 0 12px rgba(0,0,0,.8) }
+    .ef-light.on { background: radial-gradient(circle at 40% 35%, #ff8080, #e01b1b 60%, #7a0c0c); box-shadow: 0 0 28px #ff2a2a, inset 0 0 8px rgba(0,0,0,.4) }
+    .ef-light.go { background: radial-gradient(circle at 40% 35%, #b8ffcf, #19d65b 60%, #0b6e2d); box-shadow: 0 0 32px #2bff74, inset 0 0 8px rgba(0,0,0,.4) }
+    @keyframes efGo { 0% { transform: scale(.6); opacity: 0 } 25% { transform: scale(1.15); opacity: 1 } 70% { transform: scale(1); opacity: 1 } 100% { transform: scale(1.4); opacity: 0 } } .ef-go { animation: efGo 1.5s ease-out forwards }
+    @keyframes efPop { 0% { transform: translateY(-8px); opacity: 0 } 15% { transform: none; opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } } .ef-pop { animation: efPop 3s ease-out forwards }
+    @keyframes efPopIn { 0% { transform: scale(1.25) } 100% { transform: none } } .ef-pop-in { animation: efPopIn .35s ease-out }
+    @keyframes efFlag { 0% { transform: scaleX(0) } 100% { transform: scaleX(1) } } .ef-flag-in { animation: efFlag .45s ease-out }
+    .ef-chequer { background-color: #fff; background-image: linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%), linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%); background-size: 28px 28px; background-position: 0 0, 14px 14px; height: 28px }
+    @keyframes efArrive { 0%, 100% { background: rgba(12,19,24,.9); border-color: #568d7a; color: #f2f6f5 } 50% { background: #f2c94c; border-color: #f2c94c; color: #0c1318 } } .ef-arrive { animation: efArrive 1s ease-in-out infinite }
     .ef-sec { border-top: 1px solid rgba(86,141,122,.35) } .ef-sh { display: flex; align-items: center; gap: 8px; padding: 6px 0 }
     .ef-hit { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer } .ef-ar { flex: none; width: 10px; font-size: 10px; color: #a7e5c9 }
     .ef-t { flex: none; font-weight: bold; color: #a7e5c9 } .ef-need .ef-t { color: #f2c94c } .ef-bad .ef-t { color: #eb5757 }
@@ -303,6 +315,52 @@
               <button type="button" ng-if="!data.trials.run.stopAllowed" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button>
             </div>
           </div>
+    </div>
+  </div>
+  <div ng-if="data.trials.run && data.trials.inCar && raceFx.show" aria-hidden="true">
+    <div ng-if="data.trials.run.state === 'running' || data.trials.run.state === 'staged'" class="ef-race" style="top:0;">
+      <div class="ef-race-clock">
+        <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">{{data.trials.run.track}}</div>
+        <div class="ef-race-time">{{lapTime(data.trials.run.time)}}</div>
+        <div style="font-size:14px;font-weight:bold;color:#dfe8e6;letter-spacing:1px;">CHECKPOINT {{data.trials.run.next}} / {{data.trials.run.total}}<span ng-if="data.trials.run.nextMetres != null" style="color:#f2c94c;"> &middot; {{data.trials.run.nextMetres | number:0}} m</span><span ng-if="data.trials.run.resets" style="color:#eb5757;"> &middot; {{data.trials.run.resets}} RESET{{data.trials.run.resets === 1 ? '' : 'S'}}</span></div>
+        <div class="ef-race-bar"><div ng-style="{width: (100 * ((data.trials.run.next || 1) - 1) / (data.trials.run.total || 1)) + '%'}"></div></div>
+      </div>
+      <div ng-if="data.trials.run.state === 'running'" ng-class="{'ef-pop-in': raceFx.now < raceFx.deltaUntil}" ng-style="{color: data.trials.run.delta == null ? '#c9d6d2' : (data.trials.run.delta <= 0 ? '#3bff8a' : '#ff5a5a'), borderColor: data.trials.run.delta == null ? '#3a4a4f' : (data.trials.run.delta <= 0 ? '#3bff8a' : '#ff5a5a')}" style="margin-top:8px;font-weight:900;font-variant-numeric:tabular-nums;background:rgba(10,14,18,.85);padding:2px 16px;border:2px solid;border-radius:8px;text-align:center;">
+        <span ng-if="data.trials.run.delta != null" style="font-size:30px;">{{data.trials.run.delta <= 0 ? '&minus;' : '+'}}{{lapTime(data.trials.run.delta < 0 ? -data.trials.run.delta : data.trials.run.delta)}}</span>
+        <span ng-if="data.trials.run.delta == null" style="font-size:20px;">{{data.trials.run.vsBest ? '&plusmn;0.000' : 'NO BEST YET'}}</span>
+        <span style="font-size:11px;letter-spacing:2px;color:#c9d6d2;"> VS BEST</span>
+      </div>
+    </div>
+    <div ng-if="data.trials.run.state === 'staged' || (raceFx.now < raceFx.goUntil && data.trials.run.state === 'running')" class="ef-race" style="top:30%;">
+      <div style="display:flex;gap:14px;padding:14px 18px;background:#0b0d0f;border:3px solid #333;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.8);">
+        <div ng-repeat="n in [1, 2, 3]" class="ef-light" ng-class="{on: data.trials.run.state === 'staged' && data.trials.run.countdown && n <= 4 - data.trials.run.countdown, go: data.trials.run.state === 'running'}"></div>
+      </div>
+      <div ng-if="data.trials.run.state === 'staged'" style="margin-top:12px;font-size:26px;font-weight:900;letter-spacing:6px;color:#fff;">{{data.trials.run.countdown ? data.trials.run.countdown : 'GET READY'}}</div>
+      <div ng-if="data.trials.run.state === 'running'" class="ef-go" style="margin-top:6px;font-size:96px;font-weight:900;font-style:italic;letter-spacing:4px;color:#3bff8a;text-shadow:0 0 30px rgba(59,255,138,.8), 0 4px 8px #000;">GO!</div>
+    </div>
+    <div ng-if="data.trials.run.state === 'approach' && data.trials.run.stage === 'ready'" class="ef-race" style="top:0;">
+      <div class="ef-race-clock" style="padding:6px 22px;">
+        <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">{{data.trials.run.track}}</div>
+        <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:#fff;">{{data.trials.run.startAllowed ? 'ON THE LINE: PRESS START' : 'STOP IN THE GREEN BOX'}}</div>
+      </div>
+    </div>
+    <div ng-if="data.trials.run.state === 'finished' && data.trials.run.result && raceFx.now < raceFx.finishUntil" class="ef-race" style="top:22%;">
+      <div class="ef-flag-in" style="width:640px;max-width:92vw;background:rgba(10,14,18,.94);border-radius:10px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.85);text-align:center;">
+        <div class="ef-chequer"></div>
+        <div style="padding:10px 20px 14px;">
+          <div style="font-size:52px;font-weight:900;font-style:italic;letter-spacing:10px;color:#fff;">FINISH</div>
+          <div style="font-size:15px;font-weight:bold;letter-spacing:3px;color:#c9d6d2;text-transform:uppercase;">{{data.trials.run.track}}</div>
+          <div style="font-size:58px;font-weight:900;font-variant-numeric:tabular-nums;color:#f2c94c;line-height:1.1;margin-top:4px;">{{lapTime(data.trials.run.result.time)}}</div>
+          <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:6px;">
+            <span ng-if="data.trials.run.result.place" ng-style="{background: data.trials.run.result.place === 1 ? '#f2c94c' : (data.trials.run.result.place === 2 ? '#d6dde0' : (data.trials.run.result.place === 3 ? '#d08b4a' : '#568d7a'))}" style="padding:4px 14px;border-radius:6px;color:#0c1318;font-size:22px;font-weight:900;">{{ordinal(data.trials.run.result.place) | uppercase}}<span style="font-size:13px;font-weight:bold;"> {{data.trials.run.result.review ? 'ON THIS TRACK' : 'THIS WEEK'}}</span></span>
+            <span ng-if="data.trials.run.result.best" style="padding:4px 14px;border-radius:6px;background:#3bff8a;color:#0c1318;font-size:22px;font-weight:900;">NEW BEST</span>
+            <span ng-if="data.trials.run.result.delta != null" ng-style="{color: data.trials.run.result.delta <= 0 ? '#3bff8a' : '#ff5a5a'}" style="padding:4px 14px;border-radius:6px;background:rgba(255,255,255,.08);font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;">{{data.trials.run.result.delta <= 0 ? '&minus;' : '+'}}{{lapTime(data.trials.run.result.delta < 0 ? -data.trials.run.result.delta : data.trials.run.result.delta)}} <span style="font-size:12px;">VS BEST</span></span>
+            <span ng-if="data.trials.run.result.medals" style="padding:4px 14px;border-radius:6px;background:#f2c94c;color:#0c1318;font-size:18px;font-weight:900;">{{data.trials.run.result.medals | uppercase}} &middot; ${{data.trials.run.result.pay | number:0}}</span>
+          </div>
+          <div ng-if="data.trials.run.result.resets" style="margin-top:6px;font-size:14px;color:#eb5757;font-weight:bold;">{{data.trials.run.result.resets}} RESET{{data.trials.run.result.resets === 1 ? '' : 'S'}}</div>
+        </div>
+        <div class="ef-chequer"></div>
+      </div>
     </div>
   </div>
   <div class="ef-start" ng-show="intro.open" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:rgba(4,8,10,.6);color:#f2f6f5;font:15px/1.45 sans-serif;pointer-events:auto;">

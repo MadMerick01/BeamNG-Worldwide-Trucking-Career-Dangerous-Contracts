@@ -179,9 +179,16 @@ do
   T.eq(c.profile.progression.balance, 44000 + pay, 'medals pay out')
   T.eq(c.profile.trials.best[id], result.time, 'kept as this week\'s best')
   -- The same medals don't pay again this week.
+  T.eq(#c.profile.trials.splits[id], #track.checkpoints - 1, 'the record\'s checkpoint times are kept')
+  T.eq(c.trial.result.first, true, 'the first time on a track says so')
   T.check(c:trialAgain(), 'Run again'); c:tick(0.1); F.advance(c, 3)
   race(c, world, track)
   T.eq(c.profile.progression.balance, 44000 + pay, 'medals pay once a week')
+  T.check(c.trial.ref ~= nil, 'the second run is timed against the record')
+  T.eq(type(c:view().trials.run.delta), 'number', 'with the gap to it at each checkpoint')
+  T.check(math.abs(c:view().trials.run.delta) < 5, 'which is small for the same drive')
+  T.eq(type(c.trial.result.delta), 'number', 'and at the finish')
+  T.eq(c.trial.result.first, nil, 'and is not the first')
   local tv = c:view().trials
   local row
   for _, r in ipairs(tv.tracks) do if r.id == id then row = r end end
@@ -197,6 +204,7 @@ do
   local s2 = c.store:load()
   T.check(s2 and s2.trials and s2.trials.best[id] ~= nil, 'the week\'s best was saved')
   T.check(s2.trials.medals[id] ~= nil, 'and the medals')
+  T.eq(#s2.trials.splits[id], #track.checkpoints - 1, 'and the record\'s checkpoint times')
   T.eq(s2.raceCar.worth, 56000, 'the race car\'s worth goes in the save')
   -- A new week starts the best and medals again; the record stays.
   c.now = function() return MONDAY + 7 * 86400 + 60 end
@@ -256,6 +264,11 @@ do
   T.check(clean ~= nil, 'a save with the race car and times loads')
   T.eq(clean.raceCar.vars['$tirepressure_F'], 30, 'with its tuning')
   T.eq(clean.trials.medals.turini, 2, 'and the medals')
+  base.trials.splits = { turini = { 50, 120.5, 290 }, pikes = { 10, 5 }, bushey = 'x' }
+  clean = persistence.validate(base)
+  T.eq(#clean.trials.splits.turini, 3, 'the record\'s checkpoint times')
+  T.eq(clean.trials.splits.pikes, nil, 'times without a record, or going backwards, are dropped')
+  T.eq(clean.trials.splits.bushey, nil, 'and nonsense'); base.trials.splits = nil
   base.trials.best = { ['../x'] = 1 }
   T.eq(persistence.validate(base), nil, 'a bad track id is refused')
   base.trials.best, base.trials.medals = {}, { turini = 7 }
