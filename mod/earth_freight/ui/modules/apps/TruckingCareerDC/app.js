@@ -473,6 +473,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         } catch (e) { return null }
         return preloaded[path]
       }
+      // A sound that would not play is written to the game's log (beamng.log), with why, so it can be found.
+      var soundFailed = function (path, e) {
+        var name = String(path).split('/').pop().replace(/[^a-z0-9_.]/gi, '')
+        var why = String((e && (e.name || e.message)) || e || 'unknown').replace(/[^a-z0-9 _.:-]/gi, '').slice(0, 80)
+        call("log('W', 'earthFreight', 'HUD sound " + name + " did not play: " + why + "')")
+      }
       var playSound = function (path, volume) {
         try {
           var sound = loadSound(path, volume)
@@ -480,8 +486,20 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           // From the start again, even if the last one is still playing.
           try { sound.currentTime = 0 } catch (e) {}
           var played = sound.play()
-          if (played && played.catch) played.catch(function () {})
-        } catch (e) {}
+          if (played && played.catch) played.catch(function (e) { soundFailed(path, e) })
+        } catch (e) { soundFailed(path, e) }
+      }
+      // The race sounds: a new player each time, the way the Mayday alert plays (which is heard in game), so a beep is
+      // never held up by the last one or by a player made before the race car came out. The copy loaded as the HUD
+      // starts keeps the file ready.
+      var playRaceSound = function (path, volume) {
+        if (typeof Audio === 'undefined') return
+        try {
+          var sound = new Audio(path)
+          sound.volume = volume
+          var played = sound.play()
+          if (played && played.catch) played.catch(function (e) { soundFailed(path, e) })
+        } catch (e) { soundFailed(path, e) }
       }
       loadSound(EMP_SOUND, 0.8)
       loadSound(CASH_SOUND, 0.6)
@@ -1078,18 +1096,18 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var state = run ? run.state : null
         if (state === 'running' && fx.state === 'staged') {
           fx.goUntil = now + 1500
-          playSound(GO_SOUND, 0.9)
+          playRaceSound(GO_SOUND, 0.9)
         }
         // A beep as each light comes on: the countdown's 3, 2 and 1.
         var count = state === 'staged' && run.countdown ? run.countdown : null
-        if (count && count !== fx.countdown) playSound(LIGHT_SOUND, 0.8)
+        if (count && count !== fx.countdown) playRaceSound(LIGHT_SOUND, 0.8)
         fx.countdown = count
         if (state === 'running' && fx.state === 'running' && run.next !== fx.next) fx.deltaUntil = now + 400
         if (state === 'finished' && fx.state !== 'finished') {
           fx.finishUntil = now + 8000
           var result = run.result
-          if (result && typeof result.delta === 'number' && result.delta > 0) playSound(SLOWER_SOUND, 0.9)
-          if (result && ((typeof result.delta === 'number' && result.delta < 0) || result.first)) playSound(NEW_BEST_SOUND, 0.9)
+          if (result && typeof result.delta === 'number' && result.delta > 0) playRaceSound(SLOWER_SOUND, 0.9)
+          if (result && ((typeof result.delta === 'number' && result.delta < 0) || result.first)) playRaceSound(NEW_BEST_SOUND, 0.9)
         }
         fx.state = state
         fx.next = run ? run.next : null

@@ -1161,6 +1161,18 @@ test('Time Trials start sounds: a beep for each start light, then lights out at 
   assert.deepEqual(played.slice(6), ['new_best.wav'], 'a new best: the cheer')
   at({ state: 'running' }); at({ state: 'finished', result: { time: 62, delta: 2.5 } }); at({ state: 'finished', result: { time: 62, delta: 2.5 } })
   assert.deepEqual(played.slice(7), ['slower.wav'], 'slower than the best: the funny one, once')
+  const beeps = made.filter(x => x.src.endsWith('/lights_beep.wav')).length
+  assert.ok(beeps >= 4, 'a new player for each beep, as the Mayday alert plays: ' + beeps)
+})
+test('a sound the game will not play is written to the game\'s log, with why', async () => {
+  class Audio { constructor(src) { this.src = src } load() {} play() { return Promise.reject(Object.assign(new Error('x'), { name: 'NotAllowedError' })) } }
+  const a = app(undefined, undefined, { Audio })
+  const at = run => a.state({ state: 'READY', arrived: true, trials: { inCar: true, tracks: [], run: { total: 5, next: 1, ...run } } })
+  at({ state: 'staged', countdown: 3 })
+  for (let i = 0; i < 3; i++) await new Promise(r => setImmediate(r))
+  const logged = a.commands.map(String).filter(c => c.includes('did not play'))
+  assert.equal(logged.length, 1, 'logged once')
+  assert.ok(logged[0].includes("log('W', 'earthFreight', 'HUD sound lights_beep.wav did not play: NotAllowedError')"), logged[0])
 })
 test('the desk and the help close by themselves for the pit prep screen and the start lights', () => {
   const a = app()
