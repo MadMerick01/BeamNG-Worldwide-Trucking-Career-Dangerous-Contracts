@@ -1035,12 +1035,45 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }
+      // Player tracks: a review run on one, and its stars once Lua says the player can rate it.
+      scope.reviewTrack = function (t) {
+        if (t && t.raceAllowed && /^c[0-9]+$/.test(t.id)) core('reviewTrack("' + t.id + '")')
+      }
+      scope.rateTrack = function (t, n) {
+        if (t && t.canRate && /^c[0-9]+$/.test(t.id) && [1, 2, 3, 4, 5].indexOf(n) >= 0) core('rateTrack("' + t.id + '", ' + n + ')')
+      }
       var trialRun = function () { return scope.data.trials && scope.data.trials.run }
       scope.trialStart = function () { var r = trialRun(); if (r && r.startAllowed) core('trialStart()') }
       scope.trialAbort = function () { var r = trialRun(); if (r && r.stopAllowed) core('trialAbort()') }
       scope.trialAgain = function () { var r = trialRun(); if (r && r.againAllowed) core('trialAgain()') }
       scope.trialRepair = function () { var r = trialRun(); if (r && r.repairAllowed) core('trialRepair()') }
       scope.trialBack = function () { if (scope.data.trials && scope.data.trials.inCar) core('trialBack()') }
+      // The track maker, online: the name is typed here and sent with the sprint or circuit choice and
+      // the checkpoint width. Letters, digits, spaces and . , ' ! ( ) - only, at most 40, so it is safe in the call.
+      var notInTrack
+      try { notInTrack = new RegExp("[^\\p{L}\\p{M}\\p{N} .,'!()-]", 'gu') } catch (e) { notInTrack = /[^A-Za-z0-9\u00C0-\u024F .,'!()-]/g }
+      scope.trackName = function (text) {
+        var name = String(text == null ? '' : text).replace(notInTrack, '').replace(/\s+/g, ' ').trim()
+        return Array.from(name).slice(0, 40).join('').trim()
+      }
+      scope.makerForm = kept.makerForm = kept.makerForm || { name: '', circuit: false, width: 12, saved: null }
+      var maker = function () { return scope.data && scope.data.trials && scope.data.trials.maker }
+      scope.makerSet = function () {
+        var f = scope.makerForm
+        var width = Math.max(3, Math.min(60, Math.round(Number(f.width) || 12)))
+        if (maker()) core('makerSet("' + scope.trackName(f.name) + '", ' + (f.circuit ? 'true' : 'false') + ', ' + width + ')')
+      }
+      scope.makerAdd = function () { var m = maker(); if (m && m.addAllowed) core('makerAdd()') }
+      scope.makerUndo = function () { var m = maker(); if (m && m.count > 0) core('makerUndo()') }
+      scope.makerClear = function () { var m = maker(); if (m && m.count > 0) core('makerClear()') }
+      scope.makerSend = function () { if (maker()) { scope.makerSet(); core('makerSend()') } }
+      // Once the server has saved a track, the form starts again.
+      var syncMaker = function (data) {
+        var m = data && data.trials && data.trials.maker
+        var saved = m ? m.saved : null, f = scope.makerForm
+        if (saved != null && saved !== f.saved) { f.name = ''; f.circuit = false }
+        f.saved = saved
+      }
       // A run's time: 1:12.408, or 48.020 under a minute.
       scope.lapTime = function (seconds) {
         if (typeof seconds !== 'number' || !isFinite(seconds) || seconds < 0) return '--'
@@ -1436,6 +1469,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           syncDistance(data)
           kept.last = data
           scope.data = data
+          syncMaker(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)
           if (data.fuelRuns && data.fuelRuns.lookup) scope.lookUpBusiness(data.fuelRuns.lookup)
         })

@@ -275,7 +275,7 @@
     <div ng-if="data.trials.run">
           <div ng-if="data.trials.run" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:8px;background:rgba(242,201,76,.06);">
             <div style="display:flex;align-items:baseline;gap:6px;">
-              <b style="flex:1;color:#f2c94c;">{{data.trials.run.track}}<span ng-if="data.trials.run.circuit" style="font-weight:normal;font-size:12px;"> &middot; one lap</span></b>
+              <b style="flex:1;color:#f2c94c;">{{data.trials.run.track}}<span ng-if="data.trials.run.review" style="font-weight:normal;font-size:12px;"> &middot; player track, no prize</span><span ng-if="data.trials.run.circuit" style="font-weight:normal;font-size:12px;"> &middot; one lap</span></b>
               <span style="font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums;">{{lapTime(data.trials.run.time)}}</span>
             </div>
             <div style="font-size:13px;margin-top:2px;" role="status">
@@ -288,7 +288,7 @@
             <div ng-if="data.trials.run.state === 'finished' && data.trials.run.result" style="margin-top:4px;font-size:13px;">
               <div><b>Finished in {{lapTime(data.trials.run.result.time)}}</b><span ng-if="data.trials.run.result.resets"> with {{data.trials.run.result.resets}} {{data.trials.run.result.resets === 1 ? 'reset' : 'resets'}}</span>.<span ng-if="data.trials.run.result.best" style="color:#6fcf97;"> Your best this week!</span></div>
               <div ng-if="data.trials.run.result.medals" style="color:#f2c94c;">{{data.trials.run.result.medals}}: ${{data.trials.run.result.pay | number:0}}</div>
-              <div ng-if="data.trials.run.result.place" style="color:#f2c94c;">You are {{ordinal(data.trials.run.result.place)}} on this week's board.</div>
+              <div ng-if="data.trials.run.result.place" style="color:#f2c94c;">You are {{ordinal(data.trials.run.result.place)}} on {{data.trials.run.result.review ? 'this track\'s times' : 'this week\'s board'}}.</div>
               <div ng-if="data.trials.run.result.sent && !data.trials.run.result.place && !data.trials.run.result.refused && !data.trials.run.result.note" style="color:#c9d6d2;">Sending your time to the server&hellip;</div>
               <div ng-if="data.trials.run.result.note" style="color:#c9d6d2;">{{data.trials.run.result.note}}</div>
               <div ng-if="data.trials.run.result.refused" style="color:#eb5757;">The server didn't count it: {{data.trials.run.result.refused}}.</div>
@@ -298,7 +298,7 @@
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
               <button type="button" ng-if="data.trials.run.state === 'approach'" ng-click="trialStart()" ng-disabled="!data.trials.run.startAllowed" ng-style="{opacity: data.trials.run.startAllowed ? 1 : 0.5}" style="padding:6px 14px;background:#6fcf97;color:#0c1318;font-weight:bold;border:1px solid #6fcf97;border-radius:4px;">Start</button>
               <button type="button" ng-if="data.trials.run.stopAllowed" ng-click="trialAbort()" style="padding:6px 12px;">Stop run</button>
-              <button type="button" ng-if="data.trials.run.state === 'finished' || data.trials.run.state === 'cancelled'" ng-click="trialAgain()" ng-disabled="!data.trials.run.againAllowed" style="padding:6px 12px;">Run again</button>
+              <button type="button" ng-click="trialAgain()" ng-disabled="!data.trials.run.againAllowed" ng-style="{opacity: data.trials.run.againAllowed ? 1 : 0.5}" title="Back to the start for a new run" style="padding:6px 12px;">{{data.trials.run.stopAllowed ? 'Restart' : (data.trials.run.state === 'approach' ? 'Back to the start' : 'Run again')}}</button>
               <button type="button" ng-if="data.trials.run.repairAllowed && (data.trials.run.damaged || data.trials.run.startProblem)" ng-click="trialRepair()" style="padding:6px 12px;">Repair for free</button>
               <button type="button" ng-if="!data.trials.run.stopAllowed" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button>
             </div>
@@ -1457,6 +1457,49 @@
           </div>
           </div>
 
+          <div ng-if="data.trials.community" class="ef-sec" style="margin-top:6px;">
+            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('playertracks')" aria-expanded="{{isOpen('playertracks')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('playertracks') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Player tracks</div><span class="ef-sum">{{data.trials.community.waiting ? 'waiting' : (data.trials.community.tracks.length + ' to try')}}</span></div><button type="button" class="ef-q" ng-click="help('trackmaker')" title="How this works" aria-label="How player tracks work">?</button></div>
+            <div ng-if="isOpen('playertracks')" class="ef-sb" style="font-size:13px;">
+              <div style="font-size:12px;color:#c9d6d2;">Tracks players made. Race one for fun (no prize), then give it stars. The admin picks which go in the weekly prize pick.</div>
+              <div ng-if="data.trials.community.waiting" style="margin-top:4px;color:#c9d6d2;">Waiting for the server&hellip;</div>
+              <div ng-if="!data.trials.community.waiting && !data.trials.community.tracks.length" style="margin-top:4px;color:#c9d6d2;">No player tracks yet. Make the first one below.</div>
+              <div ng-if="data.trials.community.tracks.length && !data.trials.community.tracks[0].raceAllowed && data.trials.community.tracks[0].problem" style="margin-top:4px;font-size:12px;color:#7d8b88;">{{data.trials.community.tracks[0].problem}}</div>
+              <div ng-repeat="t in data.trials.community.tracks track by t.id" style="margin-top:6px;padding-top:6px;border-top:1px solid #2b3b3f;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div style="flex:1;"><b ng-style="t.here ? {color:'#f2c94c'} : {}">{{t.name}}</b> <span style="font-size:12px;color:#c9d6d2;">by {{t.yours ? 'you' : t.by}} &middot; {{t.km | number:1}} km<span ng-if="t.circuit"> &middot; one lap</span></span></div>
+                  <span ng-if="t.pick" style="font-size:11px;font-weight:bold;color:#0c1318;background:#f2c94c;border-radius:3px;padding:1px 5px;">Weekly pick</span>
+                  <button type="button" ng-click="reviewTrack(t)" ng-disabled="!t.raceAllowed" ng-style="{opacity: t.raceAllowed ? 1 : 0.5}" style="padding:4px 10px;">Race</button>
+                </div>
+                <div style="font-size:12px;color:#c9d6d2;margin-top:2px;"><span ng-if="t.votes" style="color:#f2c94c;">&#9733; {{t.stars | number:1}}</span><span ng-if="t.votes"> ({{t.votes}} {{t.votes === 1 ? 'vote' : 'votes'}})</span><span ng-if="!t.votes">No stars yet</span><span ng-if="t.top.length"> &middot; Best: <span ng-repeat="e in t.top">{{$first ? '' : ', '}}{{e.you ? 'You' : e.name}} {{lapTime(e.time)}}</span></span><span ng-if="t.best"> &middot; Yours {{lapTime(t.best)}}</span></div>
+                <div ng-if="t.canRate" style="font-size:12px;color:#c9d6d2;">Your stars: <button type="button" ng-repeat="n in [1, 2, 3, 4, 5]" ng-click="rateTrack(t, n)" aria-label="{{n}} {{n === 1 ? 'star' : 'stars'}}" ng-style="{color: t.rated >= n ? '#f2c94c' : '#7d8b88'}" style="background:none;border:none;font-size:17px;padding:0 1px;cursor:pointer;">&#9733;</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div ng-if="data.trials.maker" class="ef-sec" style="margin-top:6px;">
+            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trackmaker')" aria-expanded="{{isOpen('trackmaker')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trackmaker') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Make a track</div><span class="ef-sum"><span ng-if="data.trials.maker.left != null">{{data.trials.maker.left}} left this week &middot; </span>{{data.trials.maker.count}} {{data.trials.maker.count === 1 ? 'checkpoint' : 'checkpoints'}}</span></div><button type="button" class="ef-q" ng-click="help('trackmaker')" title="How this works" aria-label="How the track maker works">?</button></div>
+            <div ng-if="isOpen('trackmaker')" class="ef-sb" style="font-size:13px;">
+              <div style="font-size:12px;color:#c9d6d2;">Drive the road. Press Add checkpoint at the start, facing the way to go, then at each checkpoint and the finish. It goes on Player tracks for everyone to race and rate.</div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;">
+                <input aria-label="The track's name" type="text" maxlength="40" placeholder="Track name" ng-model="makerForm.name" ng-focus="typing(true)" ng-blur="typing(false); makerSet()" style="box-sizing:border-box;flex:1;min-width:140px;" />
+                <label style="font-size:12px;"><input type="checkbox" ng-model="makerForm.circuit" ng-change="makerSet()" /> Circuit (one lap)</label>
+                <label style="font-size:12px;">Width <input aria-label="Checkpoint width in metres" type="number" min="3" max="60" ng-model="makerForm.width" ng-change="makerSet()" style="width:46px;" /> m</label>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                <button type="button" ng-click="makerAdd()" ng-disabled="!data.trials.maker.addAllowed" ng-style="{opacity: data.trials.maker.addAllowed ? 1 : 0.5}" style="padding:5px 12px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">{{data.trials.maker.count ? 'Add checkpoint' : 'Add the start'}}</button>
+                <button type="button" ng-click="makerUndo()" ng-disabled="!data.trials.maker.count" style="padding:5px 10px;">Undo</button>
+                <button type="button" ng-click="makerClear()" ng-disabled="!data.trials.maker.count" ng-style="data.trials.maker.clearArmed ? {background:'#eb5757',color:'#0c1318',borderColor:'#eb5757'} : {}" style="padding:5px 10px;">{{data.trials.maker.clearArmed ? 'Confirm start over' : 'Start over'}}</button>
+              </div>
+              <div ng-if="data.trials.maker.addProblem" style="margin-top:3px;font-size:12px;color:#7d8b88;">{{data.trials.maker.addProblem}}</div>
+              <div ng-if="data.trials.maker.count" style="margin-top:6px;font-size:12px;color:#c9d6d2;">
+                <span ng-repeat="p in data.trials.maker.points track by $index">{{$first ? 'Start' : ($last && !makerForm.circuit ? 'Finish' : p.n)}}<span ng-if="p.metres != null"> ({{p.metres | number:0}} m)</span>{{$last ? '' : ' &middot; '}}</span>
+                <div style="margin-top:2px;">About <b>{{data.trials.maker.km | number:1}} km</b> in straight lines<span ng-if="makerForm.circuit">, back to the start</span>. At least {{data.trials.maker.minKm}} km, up to {{data.trials.maker.max}} checkpoints.</div>
+              </div>
+              <button type="button" ng-click="makerSend()" ng-disabled="data.trials.maker.sending || !data.trials.maker.count" style="margin-top:6px;padding:6px 14px;">{{data.trials.maker.sending ? 'Sending...' : 'Send to the server'}}</button>
+              <div ng-if="data.trials.maker.sendProblem && !data.trials.maker.sending" style="margin-top:3px;font-size:12px;color:#7d8b88;">{{data.trials.maker.sendProblem}}</div>
+              <div ng-if="data.trials.maker.feedback" role="status" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.trials.maker.feedback}}</div>
+            </div>
+          </div>
           <div ng-if="data.trials.lastWeek" style="margin-top:6px;font-size:12px;color:#c9d6d2;">
             <b>Last week's winners</b>
             <div ng-repeat="w in data.trials.lastWeek">{{w.name}}: <span ng-repeat="e in w.winners">{{$first ? '' : ', '}}{{ordinal(e.place)}} {{e.you ? 'You' : e.name}} {{lapTime(e.time)}}<span ng-if="e.prize"> (${{e.prize | number:0}})</span></span><span ng-if="!w.winners.length">nobody raced</span></div>

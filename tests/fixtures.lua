@@ -347,6 +347,8 @@ function F.trialWorld(lat0, lon0)
   function w:refreeze() end
   function w:draw() self.draws = self.draws + 1 end
   function w:gps(point) self.gpsSet[#self.gpsSet + 1] = point or false end
+  -- BeamNG.Earth's pose for the track maker: set poseNow ({ lat, lon, alt, heading }).
+  function w:pose() return self.poseNow end
   return w
 end
 return F

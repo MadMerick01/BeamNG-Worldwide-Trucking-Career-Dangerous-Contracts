@@ -182,6 +182,77 @@ function M.medalsFor(track, seconds)
   return out
 end
 
+-- Tracks the server's admins make in game (trackMaker.lua): sent by the server with the week's tracks and raced online
+-- like the built-in ones. The server checks them the same way when they're made, and keeps them.
+M.MIN_WIDTH, M.MAX_WIDTH, M.DEFAULT_WIDTH = 3, 60, 12
+M.MAX_CHECKPOINTS = 40
+M.CIRCUIT_MIN = 3
+M.MIN_METRES, M.MAX_METRES = 1000, 60000
+M.NAME_MAX = 40
+-- How many tracks a player can send the server a week, unless the server says otherwise (admins have no limit).
+M.SUBMITS_PER_WEEK = 5
+
+-- A track's name, tidied: letters, digits, spaces and a few marks, at most NAME_MAX characters. nil when nothing's left.
+function M.trackName(text)
+  if type(text) ~= 'string' then return nil end
+  local name = text:gsub("[^%w%s%.,'!%(%)%-\128-\255]", ''):gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', '')
+  if #name > M.NAME_MAX then name = name:sub(1, M.NAME_MAX):gsub('[\128-\191]+$', ''):gsub('[\192-\255]$', ''):gsub(' $', '') end
+  return name ~= '' and name or nil
+end
+
+local function number(v, low, high)
+  return type(v) == 'number' and v == v and v >= low and v <= high
+end
+
+-- A made track checked: { id, name, type, length, checkpoints = { { lat, lon, alt, heading, width } }, made = true }, or
+-- nil and why. The length is the straight lines between its checkpoints (and back to the start on a circuit).
+function M.checkTrack(d)
+  if type(d) ~= 'table' then return nil, 'not a track' end
+  if type(d.id) ~= 'string' or not d.id:match('^[a-z0-9_]+$') or #d.id > 32 then return nil, 'id' end
+  local name = M.trackName(d.name)
+  if not name then return nil, 'Give the track a name.' end
+  local circuit = d.type == 'circuit'
+  if d.type ~= 'circuit' and d.type ~= 'sprint' then return nil, 'Pick sprint or circuit.' end
+  local cps = type(d.checkpoints) == 'table' and d.checkpoints or {}
+  if #cps < 2 then return nil, 'A track needs a start and at least one more checkpoint.' end
+  if circuit and #cps < M.CIRCUIT_MIN then return nil, 'A circuit needs at least ' .. M.CIRCUIT_MIN .. ' checkpoints.' end
+  if #cps > M.MAX_CHECKPOINTS then return nil, 'At most ' .. M.MAX_CHECKPOINTS .. ' checkpoints.' end
+  local out = {}
+  for i, c in ipairs(cps) do
+    if type(c) ~= 'table' or not number(c.lat, -90, 90) or not number(c.lon, -180, 180) or not number(c.alt, -500, 9000)
+        or not number(c.heading, 0, 360) or not number(c.width, M.MIN_WIDTH, M.MAX_WIDTH) then
+      return nil, 'Checkpoint ' .. i .. ' is not a place.'
+    end
+    out[i] = { lat = c.lat, lon = c.lon, alt = c.alt, heading = c.heading, width = c.width }
+  end
+  local track = { id = d.id, name = name, type = circuit and 'circuit' or 'sprint', checkpoints = out, made = true }
+  local length = 0
+  for i, m in ipairs(M.sections(track)) do
+    if m < 20 then return nil, 'Checkpoints ' .. i .. ' and ' .. (i % #out + 1) .. ' are too close together.' end
+    length = length + m
+  end
+  if length < M.MIN_METRES then return nil, 'Too short: a track must be at least ' .. M.MIN_METRES / 1000 .. ' km.' end
+  if length > M.MAX_METRES then return nil, 'Too long: at most ' .. M.MAX_METRES / 1000 .. ' km.' end
+  track.length = math.floor(length + 0.5)
+  return track
+end
+
+-- The server's made tracks (a list of track tables): each one that checks out is kept by its id, as long as it isn't
+-- one of the built-in ids. Returns how many.
+function M.register(defs)
+  local n = 0
+  if type(defs) ~= 'table' then return n end
+  for i = 1, math.min(#defs, 10) do
+    local d = defs[i]
+    local existing = type(d) == 'table' and M.BY_ID[d.id]
+    if not (existing and not existing.made) then
+      local t = M.checkTrack(d)
+      if t then M.BY_ID[t.id] = t; n = n + 1 end
+    end
+  end
+  return n
+end
+
 -- '3:12.408', or '48.020' under a minute.
 function M.clock(seconds)
   if type(seconds) ~= 'number' or seconds ~= seconds or seconds < 0 then return '--' end
