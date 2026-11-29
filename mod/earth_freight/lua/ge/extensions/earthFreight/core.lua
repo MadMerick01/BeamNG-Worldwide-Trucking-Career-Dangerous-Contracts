@@ -450,6 +450,8 @@ function M.new(deps)
       self:trialsReceived()
     elseif event == 'wwtcTrialResult' then
       self:trialAnswered(self.mp.trialResult)
+    elseif event == 'wwtcTrackAdded' then
+      self:makerAnswered(self.mp.trackAdded)
     end
     if event == 'wwtcSaveNow' then self:saveForRestart() end
     if event == 'wwtcSaved' and self.mp.saveError then
@@ -4151,6 +4153,15 @@ function M.goSightseeing() return safely(function() return ensure():goSightseein
 -- Time Trials (trialRuns.lua).
 function M.buyRaceCar() return safely(function() return ensure():buyRaceCar() end) end
 function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
+-- The Time Trials track maker, for admins (trackMaker.lua): the name is tidied there.
+function M.makerAdd() return safely(function() return ensure():makerAdd() end) end
+function M.makerUndo() return safely(function() return ensure():makerUndo() end) end
+function M.makerClear() return safely(function() return ensure():makerClear() end) end
+function M.makerSend() return safely(function() return ensure():makerSend() end) end
+function M.makerSet(name, circuit, width)
+  if type(name) ~= 'string' or #name > 200 or type(circuit) ~= 'boolean' or type(width) ~= 'number' then return false end
+  return safely(function() return ensure():makerSet(name, circuit, width) end)
+end
 function M.trialStart() return safely(function() return ensure():trialStart() end) end
 function M.trialAbort() return safely(function() return ensure():trialAbort() end) end
 function M.trialAgain() return safely(function() return ensure():trialAgain() end) end

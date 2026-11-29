@@ -1416,6 +1416,22 @@ test('Time Trials tab: buys the race car, races a track and runs the run buttons
   a.scope.trialAbort(); assert.equal(a.commands.length, count, 'no stop before the run starts')
   a.state({ state: 'READY', trials: { ...trials, inCar: true, run: { ...run, state: 'running', stopAllowed: true } } })
   a.scope.trialAbort(); assert.equal(a.commands.at(-1), fixed('trialAbort()'))
+  // The track maker, for admins: names are cleaned before they go into the call.
+  for (const part of ['makerAdd()', 'makerUndo()', 'makerClear()', 'makerSend()', 'Make a track', "help('trackmaker')"])
+    assert.ok(panel.includes(part), part + ' in the track maker')
+  count = a.commands.length
+  a.scope.makerAdd(); a.scope.makerSend()
+  assert.equal(a.commands.length, count, 'no maker for players who are not admins')
+  a.state({ state: 'READY', trials: { ...trials, maker: { count: 0, addAllowed: true } } })
+  a.scope.makerAdd(); assert.equal(a.commands.at(-1), fixed('makerAdd()'))
+  count = a.commands.length
+  a.scope.makerUndo(); assert.equal(a.commands.length, count, 'nothing to undo')
+  a.scope.makerForm.name = 'Hill "climb"); os.exit() --'
+  a.scope.makerForm.circuit = true
+  a.scope.makerForm.width = 99
+  a.scope.makerSend()
+  assert.equal(a.commands.at(-2), fixed('makerSet("Hill climb) os.exit() --", true, 60)'), 'a safe name, and the width kept to 60 m')
+  assert.equal(a.commands.at(-1), fixed('makerSend()'))
   assert.equal(a.scope.lapTime(48.02), '48.020'); assert.equal(a.scope.lapTime(192.408), '3:12.408'); assert.equal(a.scope.lapTime(null), '--')
   assert.equal(a.scope.weekLeft(3 * 86400 + 4 * 3600 + 60), '3 days 4 h'); assert.equal(a.scope.weekLeft(5 * 3600 + 12 * 60), '5 h 12 min')
 })
@@ -1591,7 +1607,7 @@ test('Help page: help.txt is read into sections, and every small ? opens a secti
   assert.equal(new Set(ids).size, ids.length, 'no two sections share an id')
   assert.ok(sections.every(s => s.title && s.lines.length), 'every section has a title and points')
   assert.ok(sections.every(s => s.lines.every(l => !l.startsWith('//'))), 'notes are not shown')
-  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'trialprizes'], 'online-only sections are marked')
+  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'trialprizes', 'trackmaker'], 'online-only sections are marked')
   const used = [...html.matchAll(/help\('(\w+)'\)/g)].map(m => m[1])
   assert.ok(used.length >= 10, 'small ? buttons across the HUD')
   for (const id of used) assert.ok(ids.includes(id), "help('" + id + "') has a section")

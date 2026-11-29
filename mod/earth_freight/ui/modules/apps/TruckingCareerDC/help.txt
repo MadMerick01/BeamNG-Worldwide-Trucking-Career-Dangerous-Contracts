@@ -167,6 +167,14 @@ Online, every track has a board for the week. You hold one spot on it: your best
 When the week ends, 1st on each track wins {trialFirst}, 2nd {trialSecond} and 3rd {trialThird}, added to your wealth. 3rd is only paid when at least three truckers raced it.
 A run with a reset doesn't count for the board. New top three times show on the live server page.
 
+# trackmaker | Making Time Trials tracks | online
+The server's admins can make new tracks under Make a track on the Time Trials tab. Nobody else sees it.
+Drive to where the track starts and face the way it goes. Press Add the start, then drive the road and press Add checkpoint at each checkpoint, and at the finish.
+Give it a name and tick Circuit for a lap that ends back at the start. Width is how wide the checkpoints are, in metres.
+A track must be at least 1 km in straight lines between its checkpoints. Press Send to the server: it checks the track and can pick it from next week.
+Admins can type !tttracks in chat to list every track, and !ttdrop with a track's id to take one out of the pick.
+Based on the route maker in Time Trials for BeamNG.Earth by logicbox (WillTheConker).
+
 # extras | Street View, sightseeing and radio
 Street View and the radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.
 Street View's own settings, like pop out, zoom and how often it updates, are on its page in the browser.

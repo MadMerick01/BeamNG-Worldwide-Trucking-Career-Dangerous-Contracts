@@ -291,4 +291,96 @@ do
   T.eq(#odd.tracks, 1, 'unknown tracks are dropped'); T.eq(#odd.boards.turini, 0, 'and impossible times')
 end
 
+-- Tracks the admins make: checked, sent by the server with the week, and raced like the built-in ones.
+do
+  local function line(n, step, lat0)
+    local cps = {}
+    for i = 1, n do cps[i] = { lat = (lat0 or 44) + (i - 1) * step, lon = 7.4, alt = 100, heading = 0, width = 12 } end
+    return cps
+  end
+  local made, why = trials.checkTrack({ id = 'c1', name = '  Col de "Test"  ', type = 'sprint', checkpoints = line(4, 0.005) })
+  T.check(made ~= nil, 'a made track checks out')
+  T.eq(made.name, 'Col de Test', 'its name is tidied')
+  T.check(made.length > 1600 and made.length < 1700, 'its length is the straight lines between checkpoints')
+  made, why = trials.checkTrack({ id = 'c1', name = 'Short', type = 'sprint', checkpoints = line(3, 0.001) })
+  T.check(made == nil and why:find('short', 1, true), 'a track under 1 km is refused')
+  made, why = trials.checkTrack({ id = 'c1', name = 'Loop', type = 'circuit', checkpoints = line(2, 0.01) })
+  T.check(made == nil and why:find('circuit', 1, true), 'a circuit needs three checkpoints')
+  made, why = trials.checkTrack({ id = 'c1', name = 'Close', type = 'sprint', checkpoints = { line(1, 0)[1], line(1, 0, 44.0001)[1], line(1, 0, 44.02)[1] } })
+  T.check(made == nil and why:find('too close', 1, true), 'checkpoints on top of each other are refused')
+  local bad = line(3, 0.005); bad[2].width = 500
+  T.eq(trials.checkTrack({ id = 'c1', name = 'Wide', type = 'sprint', checkpoints = bad }), nil, 'and a checkpoint too wide')
+  T.eq(trials.register({ { id = 'turini', name = 'Fake', type = 'sprint', checkpoints = line(4, 0.005) } }), 0, 'a built-in track is never replaced')
+  T.eq(trials.BY_ID.turini.made, nil, 'turini is still the real one')
+
+  -- Online, an admin makes one, and the next week's message brings it.
+  local sent, body = {}, nil
+  local MPC = require('earthFreight/multiplayer')
+  local session = MPC.new({ io = F.io(), send = function(event) sent[#sent + 1] = { event, body } end,
+    encode = function(t) body = t; return 'json' end, decode = function(t) return t end })
+  session.state = 'server'
+  local c, a, g, io, world = game()
+  c.mp = session
+  session.trialsRaw = { week = 2970, left = 3600, tracks = { 'bushey', 'turini', 'pikes' } }
+  c:trialsReceived()
+  T.eq(c:view().trials.maker, nil, 'players who are not admins have no track maker')
+  c:makerAdd()
+  T.eq(#sent, 0, 'and can\'t add checkpoints')
+  session.admin = { targets = {} }
+  local v = c:view().trials.maker
+  T.check(v ~= nil and v.count == 0, 'an admin has the track maker')
+  T.check(not v.sendAllowed, 'nothing to send yet')
+  c.trialWorld.poseNow = nil
+  T.eq(c:makerAdd(), false, 'no position from BeamNG.Earth, no checkpoint')
+  local pts = line(4, 0.005)
+  c.trialWorld.poseNow = { lat = pts[1].lat, lon = pts[1].lon, alt = 100.123, heading = 371.25 }
+  T.eq(c:makerAdd(), true, 'the start is added at the car')
+  T.eq(c.maker.points[1].heading, 11.3, 'facing the way the car does')
+  T.eq(c:makerAdd(), false, 'not twice in the same spot')
+  for i = 2, 4 do c.trialWorld.poseNow = { lat = pts[i].lat, lon = pts[i].lon, alt = 100, heading = 0 }; c:makerAdd() end
+  T.eq(c:view().trials.maker.count, 4, 'four checkpoints')
+  T.check(c:view().trials.maker.km > 1.6, 'with the length so far')
+  c:makerUndo(); T.eq(#c.maker.points, 3, 'Undo removes the last')
+  c:makerClear(); T.eq(#c.maker.points, 3, 'Start over asks first')
+  c.maker.clearArmed = nil
+  c.trialWorld.poseNow = { lat = pts[4].lat, lon = pts[4].lon, alt = 100, heading = 0 }; c:makerAdd()
+  T.check(not c:view().trials.maker.sendAllowed, 'no name, no sending')
+  c:makerSet('Admin Hill <b>', false, 20)
+  T.eq(c.maker.name, 'Admin Hill b', 'the name is tidied')
+  T.eq(c.maker.width, 20, 'the width for new checkpoints')
+  T.check(c:view().trials.maker.sendAllowed, 'ready to send')
+  T.eq(c:makerSend(), true, 'sent')
+  local add = sent[#sent]
+  T.eq(add[1], 'wwtcTrackAdd', 'as an admin\'s new track')
+  T.eq(add[2].name, 'Admin Hill b', 'its name'); T.eq(#add[2].checkpoints, 4, 'with its checkpoints')
+  T.eq(add[2].type, 'sprint', 'and its type')
+  T.check(not c:view().trials.maker.sendAllowed, 'not twice while waiting')
+  c:multiplayerEvent('wwtcTrackAdded', { ok = false, why = 'A track has that name already.' })
+  T.check(c.maker.feedback:find('name already', 1, true) ~= nil, 'the server\'s reason when it refuses')
+  T.eq(#c.maker.points, 4, 'and the checkpoints are kept')
+  c:makerSend()
+  c:multiplayerEvent('wwtcTrackAdded', { ok = true, id = 'c1', name = 'Admin Hill b' })
+  T.eq(#c.maker.points, 0, 'saved on the server: the maker starts again')
+  T.check(c.maker.feedback:find('next week', 1, true) ~= nil, 'and says when it can be picked')
+
+  -- The next week brings it, with its checkpoints, and it can be raced.
+  local def = { id = 'c1', name = 'Admin Hill', type = 'sprint', checkpoints = line(4, 0.005) }
+  session.trialsRaw = { week = 2971, left = 3600, tracks = { 'c1', 'turini', 'bushey' }, defs = { def },
+    lastWeek = { { track = 'c0', winners = { { name = 'Ann', time = 99, prize = 500000 } } } }, names = { c0 = 'Old Made Track' } }
+  c:trialsReceived()
+  v = c:view().trials
+  T.eq(v.tracks[1].name, 'Admin Hill', 'the made track is on the tab')
+  T.eq(v.lastWeek[1].name, 'Old Made Track', 'last week\'s made track keeps its name')
+  c:buyRaceCar(); c:buyRaceCar()
+  local track = trials.BY_ID.c1
+  world = F.trialWorld(track.checkpoints[1].lat, track.checkpoints[1].lon)
+  c.trialWorld = world
+  toStart(c, a, g, world, track)
+  race(c, world, track)
+  local done
+  for _, e in ipairs(sent) do if e[1] == 'wwtcTrialDone' then done = e end end
+  T.check(done ~= nil and done[2].track == 'c1', 'a run on the made track is sent like any other')
+  T.eq(#done[2].splits, 3, 'with a split at each checkpoint')
+end
+
 T.done('time trials')

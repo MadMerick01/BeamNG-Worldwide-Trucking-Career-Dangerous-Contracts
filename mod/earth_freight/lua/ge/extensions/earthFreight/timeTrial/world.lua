@@ -104,6 +104,12 @@ function M.new()
     if id then self:freeze(true) end
   end
 
+  -- Where the car is on Earth: BeamNG.Earth's pose { lat, lon, alt, heading }, or nil (for the track maker).
+  function w:pose()
+    local ok, pose = pcall(geo.pose)
+    return ok and pose or nil
+  end
+
   -- The run's checkpoints, every frame.
   function w:draw(session, car)
     if not session or not car or not geo.ready() then return end

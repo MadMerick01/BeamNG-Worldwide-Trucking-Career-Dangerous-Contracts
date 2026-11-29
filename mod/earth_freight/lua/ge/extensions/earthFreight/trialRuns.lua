@@ -63,6 +63,9 @@ local function board(list)
 end
 function M.clean(d, now)
   if type(d) ~= 'table' or type(d.week) ~= 'number' or type(d.tracks) ~= 'table' then return nil end
+  -- Tracks the admins made: the server sends this week's with it, and the names of last week's.
+  trials.register(d.defs)
+  local names = type(d.names) == 'table' and d.names or {}
   local out = { index = math.floor(d.week), tracks = {}, boards = {}, mine = {}, prizes = {} }
   local left = tonumber(d.left)
   out.ends = left and left >= 0 and left < 8 * 86400 and (now or 0) + left or nil
@@ -83,7 +86,8 @@ function M.clean(d, now)
     out.lastWeek = {}
     for i = 1, math.min(#d.lastWeek, 6) do
       local w = d.lastWeek[i]
-      local track = type(w) == 'table' and type(w.track) == 'string' and trials.BY_ID[w.track]
+      local id = type(w) == 'table' and type(w.track) == 'string' and w.track:match('^[a-z0-9_]+$') and w.track
+      local track = id and (trials.BY_ID[id] or (trials.trackName(names[id]) and { name = trials.trackName(names[id]) }))
       if track then
         local winners = {}
         for j, e in ipairs(board(w.winners)) do
@@ -100,6 +104,7 @@ function M.clean(d, now)
 end
 
 function M.attach(c)
+  require('earthFreight/trackMaker').attach(c)
   -- This week: { index, starts, ends, tracks = { ids } }, the server's online, else worked out here.
   function c:trialWeek()
     local online = self.mp and self.mp.state == 'server' and self.mp.trials
@@ -543,7 +548,7 @@ function M.attach(c)
       car = { name = trials.RACE_CAR.name, owned = self:ownsRaceCar(), price = self:raceCarPrice(),
         buyProblem = not self:ownsRaceCar() and self:buyRaceCarProblem() or nil, armed = self.raceCarArmed or nil },
       tracks = {}, feedback = self.trialFeedback, inCar = (self.hire and self.hire.trial) and true or nil,
-      lastWeek = server and server.lastWeek or nil,
+      lastWeek = server and server.lastWeek or nil, maker = self:makerView(),
     }
     out.car.buyAllowed = not out.car.owned and out.car.buyProblem == nil
     for _, id in ipairs(week.tracks or {}) do

@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Server admins can now make new Time Trials tracks in the game.** On the Time Trials tab, admins get a **Make a track** section. Drive the road, press **Add the start**, then **Add checkpoint** at each checkpoint and at the finish. Give the track a name, tick **Circuit** for a lap, and press **Send to the server**. The server checks the track and adds it to the weekly pick from the next week. Everyone races it like the built-in tracks, for the same prizes. Other players don't see the maker. It's based on the route maker in Time Trials for BeamNG.Earth by logicbox. Saves still work.
+
 ## Build 308 · 29 Nov 2026
 
 - **New Stuck? button on the dash.** It opens Recover rig and the tow right under the dash, so you don't need to open the desk when you fall through the ground or get stuck. Once you get out, the tow card stays up with how far away your car is and the Tow car here button.
