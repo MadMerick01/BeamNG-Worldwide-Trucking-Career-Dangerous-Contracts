@@ -155,13 +155,10 @@ The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
 
 # trials | Time Trials
-Each week three tracks are open on the Time Trials tab, at least one of them a circuit. They change every Monday at midnight, Sydney time.
-Everyone races the same car, the {raceCar}, and it's free: every career has one. Its tuning, paint and repairs are free too, but its parts can't be changed.
-Before a run, pick its tyres: Road (sport tyres, for tarmac) or Rally (rally tyres, for gravel and dirt). You can change them at the start between runs, but not during one. Press Race this track. The game saves, parks your truck and takes you to the start in the race car. Stop inside the green box and press Start. When you arrive at the start, the Pit prep screen shows the track, your best, the best times on it (or the medal times offline). Press Tune the car to tune it for free, then pick Road or Rally tyres to close it and go to the line. The Desk and the help close by themselves for the Pit prep screen and the start lights.
-Start lights count down on screen, then GO! The big timer at the top shows the checkpoint you're on, and under it how far ahead (green) or behind (red) your best run you are at the last checkpoint. It stays on for the whole run. Drive through every checkpoint in order. A circuit is one lap from a standing start. Each reset adds {trialPenalty} seconds to your time.
-In single player, each track has Gold, Silver and Bronze times. Beat one to win {medalGold}, {medalSilver} or {medalBronze}, once a week on each track.
-Restart, during a run, or Run again takes you back to the start for a new go. Back to my car puts you back in your truck where you left it.
-Timing comes from Time Trials for BeamNG.Earth by logicbox (WillTheConker), included with permission.
+Time Trials are being rebuilt with new tracks, new checkpoints and a new track maker. Until they're back, no runs can start and no prizes are paid. The tab says so at the top.
+Your race car, the {raceCar}, stays yours, with its tuning and paint. Your best times and medals stay in your save.
+When they're back, each week three tracks are open on the Time Trials tab, changing every Monday at midnight, Sydney time. Everyone races the same free race car, on Road or Rally tyres.
+In single player, each track will have Gold, Silver and Bronze times worth {medalGold}, {medalSilver} or {medalBronze}, once a week on each track.
 
 # trialprizes | Time Trial prizes | online
 Online, every track has a board for the week. You hold one spot on it: your best time.
@@ -169,15 +166,11 @@ When the week ends, 1st on each track wins {trialFirst}, 2nd {trialSecond} and 3
 A run with a reset doesn't count for the board. New top three times show on the live server page.
 
 # trackmaker | Player tracks | online
-Online, anyone can make a track under Make a track on the Time Trials tab. You can send {trackSubmits} a week.
-Drive to where the track starts and face the way it goes. Press Add the start, then drive the road and press Add checkpoint at each checkpoint, and at the finish.
-Give it a name and tick Circuit for a lap that ends back at the start. Width is how wide the checkpoints are, in metres.
-A track must be at least 1 km in straight lines between its checkpoints. Press Send to the server and it goes on Player tracks.
-On Player tracks, anyone can race a track for fun. There is no prize, and the best times are shown with it.
+Player tracks lists the tracks players have sent to the server, with who made each one, its stars and its best times. The server keeps them all.
+Racing them comes back with the Time Trials rebuild, along with a new way to make tracks in game.
 Once you finish a run on a track, give it 1 to 5 stars. You can change your stars, but not rate your own track.
 The server's admin decides which player tracks go in the weekly prize pick, helped by the stars. Those show Weekly pick.
 Admins do this on the Track pool (admin) card on the Time Trials tab, or in chat with !tttracks, !ttadd, !ttdrop and !ttdelete and a track's id.
-Based on the route maker in Time Trials for BeamNG.Earth by logicbox (WillTheConker).
 
 # trialadmin | Track pool (admin) | online
 Only the server's admins see the Track pool card on the Time Trials tab. Every change starts next week, so this week's tracks never change.

@@ -44,7 +44,6 @@ local heli = require('earthFreight/heli')
 local pickups = require('earthFreight/pickups')
 local pickupWorld = require('earthFreight/pickupWorld')
 local roadLengths = require('earthFreight/roadLengths')
-local trialWorld = require('earthFreight/timeTrial/world')
 local M = {}
 -- Money a new game starts with.
 local STARTING_MONEY = 6000 -- the radiator the starter car needs, fuel, and room for a few cargo boxes
@@ -198,7 +197,7 @@ function M.new(deps)
     -- The game's HUD layouts: the one that's up (current) and adding the HUD to it (add); without them the player is
     -- given the steps to add the HUD themselves.
     layouts = deps.layouts,
-    -- The game side of a time trial run (timeTrial/world.lua); without it there are no Time Trials.
+    -- The game side of a time trial run; without it there are no Time Trials (none while they are being rebuilt).
     trialWorld = deps.trialWorld,
     punctureDamage = 0, owedDamage = 0, refuelSerial = 0,
   }
@@ -450,8 +449,6 @@ function M.new(deps)
       self:trialsReceived()
     elseif event == 'wwtcTrialResult' then
       self:trialAnswered(self.mp.trialResult)
-    elseif event == 'wwtcTrackAdded' then
-      self:makerAnswered(self.mp.trackAdded)
     elseif event == 'wwtcCommunity' then
       self:communityReceived()
     elseif event == 'wwtcTrackDef' then
@@ -3969,7 +3966,7 @@ local function ensure()
       punctures = punctures.new(), cargo = cargo.new(), fuel = fuel.new(), aircraft = aircraft.new(), thiefCar = thiefCar.new(), raiderCar = raiderCar.new(), pickupWorld = pickupWorld.new(),
       log = rawget(_G, 'log'), camera = gameCamera(),
       streetView = streetView.new(), openUrl = gameOpenUrl, multiplayer = gameMultiplayer(), nametagsOff = gameNametagsOff, layout = gameLayout,
-      layouts = gameLayouts(), trialWorld = trialWorld.new(),
+      layouts = gameLayouts(),
       paused = gamePaused, trigger = function(event, payload) if guihooks then guihooks.trigger(event, payload) end end })
   end
   return active
@@ -4165,7 +4162,7 @@ function M.setRaceTyres(kind)
   if kind ~= 'road' and kind ~= 'rally' then return false end
   return safely(function() return ensure():setRaceTyres(kind) end)
 end
--- Player tracks (trackMaker.lua): a review run on one, and stars for one.
+-- Player tracks (playerTracks.lua): a review run on one, and stars for one.
 function M.reviewTrack(track) return safely(function() return ensure():reviewTrack(id(track)) end) end
 function M.rateTrack(track, stars)
   if type(stars) ~= 'number' then return false end
@@ -4178,15 +4175,6 @@ function M.trialPool(action, track)
 end
 function M.trialNext(a, b, c)
   return safely(function() return ensure():trialNext({ id(a), id(b), id(c) }) end)
-end
--- The Time Trials track maker, online (trackMaker.lua): the name is tidied there.
-function M.makerAdd() return safely(function() return ensure():makerAdd() end) end
-function M.makerUndo() return safely(function() return ensure():makerUndo() end) end
-function M.makerClear() return safely(function() return ensure():makerClear() end) end
-function M.makerSend() return safely(function() return ensure():makerSend() end) end
-function M.makerSet(name, circuit, width)
-  if type(name) ~= 'string' or #name > 200 or type(circuit) ~= 'boolean' or type(width) ~= 'number' then return false end
-  return safely(function() return ensure():makerSet(name, circuit, width) end)
 end
 function M.trialStart() return safely(function() return ensure():trialStart() end) end
 function M.trialAbort() return safely(function() return ensure():trialAbort() end) end

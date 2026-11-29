@@ -1446,8 +1446,11 @@ test('Time Trials tab: the free race car, races a track and runs the run buttons
   const a = app()
   const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli'"`))
   assert.ok(!html.includes('buyRaceCar'), 'nothing to buy: the race car is free')
-  for (const part of ['raceTrack(tr)', 'trialBack()', "help('trials')", 'logicbox', 'Last week', 'Race this track'])
+  for (const part of ['raceTrack(tr)', 'trialBack()', "help('trials')", 'Last week', 'Race this track', 'data.trials.paused'])
     assert.ok(panel.includes(part), part + ' on the Time Trials tab')
+  // Time Trials are being rebuilt: no other mod's code or credit, and no track maker until ours.
+  for (const part of ['logicbox', 'WillTheConker', 'Time Trials for BeamNG.Earth', 'makerAdd()', 'Make a track'])
+    assert.ok(!html.includes(part), part + ' is gone')
   // A run's buttons hang under the dash, where the player is looking while they drive.
   const runCard = corner.slice(corner.indexOf('ng-if="data.trials.run"'))
   for (const part of ['trialStart()', 'trialAbort()', 'trialAgain()', 'trialRepair()', 'trialBack()']) assert.ok(runCard.includes(part), part + ' on the run card')
@@ -1470,22 +1473,6 @@ test('Time Trials tab: the free race car, races a track and runs the run buttons
   a.scope.trialAbort(); assert.equal(a.commands.length, count, 'no stop before the run starts')
   a.state({ state: 'READY', trials: { ...trials, inCar: true, run: { ...run, state: 'running', stopAllowed: true } } })
   a.scope.trialAbort(); assert.equal(a.commands.at(-1), fixed('trialAbort()'))
-  // The track maker, online: names are cleaned before they go into the call.
-  for (const part of ['makerAdd()', 'makerUndo()', 'makerClear()', 'makerSend()', 'Make a track', "help('trackmaker')"])
-    assert.ok(panel.includes(part), part + ' in the track maker')
-  count = a.commands.length
-  a.scope.makerAdd(); a.scope.makerSend()
-  assert.equal(a.commands.length, count, 'no maker in single player')
-  a.state({ state: 'READY', trials: { ...trials, maker: { count: 0, addAllowed: true } } })
-  a.scope.makerAdd(); assert.equal(a.commands.at(-1), fixed('makerAdd()'))
-  count = a.commands.length
-  a.scope.makerUndo(); assert.equal(a.commands.length, count, 'nothing to undo')
-  a.scope.makerForm.name = 'Hill "climb"); os.exit() --'
-  a.scope.makerForm.circuit = true
-  a.scope.makerForm.width = 99
-  a.scope.makerSend()
-  assert.equal(a.commands.at(-2), fixed('makerSet("Hill climb) os.exit() --", true, 60)'), 'a safe name, and the width kept to 60 m')
-  assert.equal(a.commands.at(-1), fixed('makerSend()'))
   // Player tracks: Race and stars only when Lua allows them, and only for a player track's id.
   for (const part of ['Player tracks', 'reviewTrack(t)', 'rateTrack(t, n)', 'Weekly pick', 'no prize'])
     assert.ok(panel.includes(part), part + ' on Player tracks')
