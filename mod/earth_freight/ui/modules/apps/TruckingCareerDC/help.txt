@@ -20,7 +20,8 @@ The game saves itself when you stop after a delivery, a purchase, a repair or a 
 
 # hud | The dash and the desk
 The dash in the top corner shows your money, fuel and car, and while you have a job, where it goes, how far, which way and what it pays.
-Its bottom line shows the one thing waiting for you, such as a bill or a booking. Press it to go there.
+Its bottom line shows the one thing waiting for you, such as a bill, low fuel, a trailer that isn't hitched or a booking. Press it to go there.
+Stuck? on the dash opens Recover rig and the tow right under the dash, so you don't need the desk for them.
 When you can deliver, pick up a beacon or start a race, a big button shows in the middle of the screen. Press it.
 Robbers, Mayday calls, beacons and other news show as cards under the dash, and short news shows as a note at the top of the screen.
 Press Desk on the dash to open the desk: every page of the game, down its side. Jobs, Travel, Garage, Base, Race and Extras each have their tabs along the top.
@@ -55,7 +56,7 @@ Nearby on the Route tab lists the closest towns. Their dots show what each one p
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
 The dash keeps a needle turning toward your job or the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
-Fell through the ground, or stuck? Press Recover rig on the Route tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
+Fell through the ground, or stuck? Press Stuck? on the dash, then Recover rig. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
 # fuel | Fuel runs and tankers
@@ -82,7 +83,7 @@ Trailers come with their boxes or tanks fitted. For more room, buy a bigger trai
 
 # repair | Repairs, towing, insurance and fuel
 Press Get repair quote on the Garage tab, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off.
-Stuck? Press Get out, walk to a clear, flat spot within {towRange} m of your car and press Tow car here. You keep your job. Towing doesn't fix damage.
+Stuck? Press Stuck? on the dash, then Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job. Towing doesn't fix damage.
 After a serious crash you can claim insurance: your car is fixed and put back on the road, but the job is lost. A claim costs at least {insuranceMin}, and more the richer you are.
 If you're short, what you owe comes out of your next deliveries, {debtShare} of each, and buying is off until it's paid.
 Fuel is cheapest at a petrol station: drive slowly up to a pump. Refuelling anywhere else costs {townFuelTimes} times the pump price.

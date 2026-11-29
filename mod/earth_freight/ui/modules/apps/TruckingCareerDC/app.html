@@ -33,6 +33,7 @@
       <span ng-if="data.fuel" title="Fuel in the tank" style="flex:none;font-size:12px;color:#c9d6d2;"><span aria-hidden="true" style="display:inline-block;width:40px;height:7px;border-radius:4px;background:#33423f;vertical-align:middle;overflow:hidden;"><span ng-style="fuelStyle(data.fuel)" style="display:block;height:100%;"></span></span> {{data.fuel.litres | number:0}} L</span>
       <span class="ef-line" style="flex:1;min-width:0;font-size:12px;color:#c9d6d2;" title="The car you're in">{{data.vehicle.model}}</span>
       <button type="button" ng-if="unsaved(data) && data.saveAllowed" ng-click="save()" title="Keep your money and progress now. The game also saves itself after a delivery, a purchase, a repair or a relocation." class="ef-dbtn" style="background:#f2c94c;border-color:#f2c94c;color:#0c1318;">Save</button>
+      <button type="button" ng-if="stuckButton(data)" ng-click="toggleStuck()" aria-pressed="{{stuckCard(data)}}" title="Fell through the ground or stuck? Recover rig, or tow your car to you" class="ef-dbtn">Stuck?</button>
       <button type="button" ng-click="help()" ng-class="{'ef-help-new': !helpState.seen}" title="How to play: every part of the game explained" aria-label="Help: how to play" class="ef-dbtn">?</button>
       <button type="button" ng-click="openDesk()" title="Open the desk: jobs, garage, travel, your base and races" class="ef-dbtn" style="background:#a7e5c9;border-color:#a7e5c9;color:#0c1318;font-weight:bold;">Desk<span ng-if="hudAlert(data) && !atDestination(data)" ng-style="{color: hudAlert(data) === 'waiting' ? '#8a6d00' : '#b3261e'}" aria-label="needs attention"> &#9679;</span></button>
     </div>
@@ -68,6 +69,25 @@
     <div ng-if="dashAlert(data)" class="ef-dline ef-line" tabindex="0" ng-click="openDesk(dashAlert(data).tab)" ng-attr-role="{{dashAlert(data).alert ? 'alert' : 'status'}}" ng-style="{color: dashAlert(data).color}" style="font-size:13px;"><b>{{dashAlert(data).title}}</b> {{dashAlert(data).text}}</div>
   </div>
   <div ng-if="!intro.open" class="ef-corner">
+    <div ng-if="stuckCard(data)" style="margin:0 0 8px;padding:8px 10px;border:2px solid #f2c94c;border-radius:6px;font-size:13px;">
+      <div style="display:flex;align-items:baseline;gap:8px;"><b style="flex:1;color:#f2c94c;">{{data.tow.onFoot ? 'Tow your car to you' : 'Stuck?'}}</b><button type="button" ng-if="!data.tow.onFoot" ng-click="toggleStuck()" aria-label="Close" style="flex:none;padding:0 6px;">&#10005;</button></div>
+      <div ng-if="!data.tow.onFoot && data.recover" style="margin-top:4px;">
+        <button type="button" ng-click="recoverRig()" ng-disabled="data.recover.problem" style="padding:4px 10px;">Recover rig</button>
+        <span style="color:#c9d6d2;"> Back on the last road, free. You keep your job.</span>
+        <div ng-if="data.recover.problem" style="font-size:12px;color:#c9d6d2;">{{data.recover.problem}}</div>
+        <div role="status" ng-if="data.recover.feedback">{{data.recover.feedback}}</div>
+      </div>
+      <div ng-if="!data.tow.onFoot && data.tow" style="margin-top:6px;">
+        <button type="button" ng-click="getOut()" ng-disabled="!data.tow.getOutAllowed" style="padding:4px 10px;">Get out</button>
+        <span style="color:#c9d6d2;"> then walk to a flat spot within {{data.tow.range}} m and tow your car to you.</span>
+      </div>
+      <div ng-if="data.tow.onFoot">
+        <div ng-if="data.tow.distance != null" style="margin-top:2px;">Your car is {{data.tow.distance}} m away<span ng-if="data.tow.distance > data.tow.range">. Walk back to within {{data.tow.range}} m</span>.</div>
+        <div ng-if="data.tow.problem && data.tow.distance == null" style="margin-top:2px;color:#f2c94c;">{{data.tow.problem}}</div>
+        <button type="button" ng-click="towHere()" ng-disabled="!data.tow.allowed" ng-style="data.tow.armed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="margin-top:4px;padding:4px 10px;">{{data.tow.armed ? 'Confirm tow' : 'Tow car here'}}</button>
+        <span style="color:#c9d6d2;"> Your car is put down in front of you. You keep your job.</span>
+      </div>
+    </div>
   <div ng-if="thiefCard(data)" role="alert" class="ef-mayday" ng-style="robberyGood(data.thief) ? {borderColor:'#6fcf97'} : {}" style="max-width:440px;margin-top:6px;pointer-events:auto;">
     <div style="display:flex;align-items:center;gap:8px;">
       <div style="flex:1;min-width:0;font-weight:bold;letter-spacing:1px;font-size:15px;color:#eb5757;">&#9888; {{thiefTitle(data.thief)}}</div>
@@ -168,7 +188,8 @@
       </div>
     </div>
     <div ng-if="data.rockets && !data.sightseeing.on" role="alert" style="margin:8px 0 0;padding:7px 10px;border:2px solid #eb5757;border-radius:6px;font-size:13px;"><b style="color:#eb5757;">JATO rockets are not allowed online.</b> While they are fitted you can't take jobs, and a job you are on pays nothing. Remove them in the parts menu.</div>
-        <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>Heli hired.</b> Your car waits<span ng-if="data.heli.hired.car.distanceMetres != null && !data.heli.hired.car.near"> {{km(data.heli.hired.car.distanceMetres)}} km {{data.heli.hired.car.direction}}</span>. Back to my car is on the Heli tab.</div>
+        <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>Heli hired.</b> Your car waits<span ng-if="data.heli.hired.car.distanceMetres != null && !data.heli.hired.car.near"> {{km(data.heli.hired.car.distanceMetres)}} km {{data.heli.hired.car.direction}}</span>.
+          <div style="margin-top:4px;"><button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0c1318',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="padding:4px 10px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button></div></div>
         <div ng-if="data.stranded" style="margin:0 0 8px;padding:10px;border:1px solid #eb5757;border-radius:6px;">
           <div style="font-weight:bold;color:#eb5757;">Relocation not paid</div>
           <div style="font-size:13px;">Deliveries and driving do not count until you pay for this relocation in the pop-up, or go back to where you left from.</div>

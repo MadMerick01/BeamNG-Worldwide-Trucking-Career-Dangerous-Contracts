@@ -1793,3 +1793,42 @@ test('Relocate backup: pasted coordinates teleport or copy, and the on-foot pop-
   assert.ok(html.includes('ng-if="data.footAway && !data.relocateHere"') && html.includes('copyCoordinates(data.footAway)'), 'the on-foot pop-up with Copy')
   assert.ok(html.includes('copyCoordinates(data.relocateHere)'), 'the pay pop-up shows where you left, with Copy')
 })
+
+test('Stuck? on the dash: Recover rig and the tow under the dash, and the tow card stays up on foot', () => {
+  const a = app()
+  a.state({ state: 'READY', arrived: true })
+  assert.equal(a.scope.stuckButton(), false, 'nothing to offer: no button')
+  const tow = { range: 50, getOutAllowed: true, allowed: false }
+  a.state({ state: 'READY', arrived: true, recover: {}, tow })
+  assert.equal(a.scope.stuckButton(), true)
+  assert.equal(a.scope.stuckCard(), false, 'closed until pressed')
+  a.scope.toggleStuck(); assert.equal(a.scope.stuckCard(), true, 'Stuck? opens it')
+  a.scope.toggleStuck(); assert.equal(a.scope.stuckCard(), false, 'and closes it')
+  a.state({ state: 'READY', arrived: true, recover: {}, tow: { ...tow, onFoot: true, distance: 32, allowed: true } })
+  assert.equal(a.scope.stuckCard(), true, 'on foot it shows by itself')
+  let count = a.commands.length
+  a.scope.towHere(); assert.equal(a.commands.length, count + 1, 'Tow car here works from the card')
+  for (const part of ['ng-if="stuckCard(data)"', 'recoverRig()', 'getOut()', 'towHere()', 'data.tow.distance', 'Confirm tow']) assert.ok(corner.includes(part), part + ' under the dash')
+  assert.ok(html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"')).includes('ng-click="toggleStuck()"'), 'the button on the dash')
+})
+
+test('the heli card under the dash has Back to my car', () => {
+  const heli = corner.slice(corner.indexOf('ng-if="data.heli.hired"'))
+  assert.ok(heli.slice(0, 900).includes('ng-click="backToCar()"') && heli.slice(0, 900).includes('Confirm: back to my car'))
+})
+
+test('the dash line also tells of a loose trailer, low fuel, a tow fee, insurance debt and corp requests', () => {
+  const a = app()
+  const line = d => { a.state({ state: 'READY', arrived: true, ...d }); const n = a.scope.dashAlert(); return n && [n.title, n.tab] }
+  assert.deepEqual(line({ trailer: { owned: { out: true, hitched: false, loaded: true } } }), ['Trailer not hitched.', 'garage'])
+  assert.equal(line({ trailer: { owned: { out: true, hitched: false, loaded: false } } }), null, 'an empty one left behind is fine')
+  assert.deepEqual(line({ trailer: { owned: { returning: true } } }), ['Trailer coming back.', 'garage'])
+  assert.deepEqual(line({ fuel: { litres: 5, capacity: 60 } }), ['Low fuel.', 'garage'])
+  assert.equal(line({ fuel: { litres: 30, capacity: 60 } }), null)
+  assert.deepEqual(line({ tow: { owed: 250 } }), ['Tow fee owed:', 'garage'])
+  assert.deepEqual(line({ insuranceDebt: { owed: 9000 } }), ['Insurance debt:', 'garage'])
+  assert.deepEqual(line({ home: { owned: { corp: { requests: [{ id: 1 }, { id: 2 }] } } } }), ['2 truckers', 'home'])
+  assert.equal(a.scope.tabAlert('home'), true, 'and the Base page gets a dot')
+  a.state({ state: 'READY', arrived: true, tow: { owed: 250 } })
+  assert.equal(a.scope.tabAlert('garage'), true, 'a tow fee marks the Garage page')
+})

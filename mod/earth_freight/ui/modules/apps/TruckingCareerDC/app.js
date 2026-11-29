@@ -237,6 +237,18 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         streetview: 'extras', radio: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
+      // A trailer with the load in it that isn't hitched (deliveries wait for it), or one coming back after a fall.
+      var trailerStuck = function (d) {
+        var t = d && d.trailer && d.trailer.owned
+        if (!t) return ''
+        if (t.returning) return 'returning'
+        return t.out && !t.hitched && t.loaded ? 'unhitched' : ''
+      }
+      var corpAsks = function (d) {
+        var c = d && d.home && d.home.owned && d.home.owned.corp
+        return c && c.requests ? c.requests.length : 0
+      }
+      var lowFuel = function (d) { return !!(d && d.fuel && d.fuel.capacity > 0 && d.fuel.litres / d.fuel.capacity < 1 / 6) }
       var alerts = {
         route: function (d) {
           return !!d.resume || !!d.stranded || !!(d.shortages && d.shortages.length) ||
@@ -250,8 +262,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           return !d.load && (t.jobs || []).some(function (j) { return j.allowed })
         },
         garage: function (d) {
-          return !!d.partsChange || !!d.carChange || d.repairOwed > 0 || !!d.puncture || !!d.insurance
+          return !!d.partsChange || !!d.carChange || d.repairOwed > 0 || !!d.puncture || !!d.insurance ||
+            !!(d.tow && d.tow.owed > 0) || !!trailerStuck(d)
         },
+        // Truckers asking to join the player's corp, online.
+        home: function (d) { return corpAsks(d) > 0 },
         relocate: function (d) { return !!(d.shipping && d.shipping.booking) },
         heli: function (d) { return !!(d.heli && d.heli.hired && d.beacon) },
         // A new Mayday Rescue call, until the player has looked at it.
@@ -286,6 +301,17 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (scope.tab === 'mayday' && scope.data) seeMayday(scope.data.mayday)
       }
       scope.closeDesk = function () { kept.desk.open = false }
+      // Stuck? on the dash opens a card under it with Recover rig and the tow. On foot, the card stays up by itself,
+      // so Tow car here is always to hand.
+      if (!kept.stuck) kept.stuck = { open: false }
+      scope.stuck = kept.stuck
+      scope.stuckButton = function (d) { d = d || scope.data; return !!(d && (d.recover || d.tow)) }
+      scope.toggleStuck = function () { kept.stuck.open = !kept.stuck.open }
+      scope.stuckCard = function (d) {
+        d = d || scope.data
+        if (!d || !scope.stuckButton(d)) return false
+        return !!(d.tow && d.tow.onFoot) || kept.stuck.open
+      }
       scope.deskBackdrop = function (event) { if (event && event.target === event.currentTarget) scope.closeDesk() }
       scope.hudAlert = function (d) {
         d = d || scope.data || {}
@@ -804,11 +830,20 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (d.partsChange || d.carChange) return note('A bill is waiting.', 'Pay or undo it on the Garage page.', '#f2c94c', 'garage')
         if (d.puncture) return note('Puncture.', 'See Repair on the Garage page.', '#eb5757', 'garage', true)
         if (d.repairOwed > 0) return note('Repair owed:', dollars(d.repairOwed) + ' on the Garage page.', '#f2c94c', 'garage')
+        if (trailerStuck(d) === 'unhitched') return note('Trailer not hitched.', 'Back up to it to hitch it before you deliver.', '#f2c94c', 'garage', true)
+        if (trailerStuck(d) === 'returning') return note('Trailer coming back.', 'Stop on the road and it comes out behind you.', '#f2c94c', 'garage')
+        if (lowFuel(d)) return note('Low fuel.', 'Fill up at a petrol station, or press Refuel on the Garage page.', '#eb5757', 'garage', true)
+        if (d.tow && d.tow.owed > 0) return note('Tow fee owed:', dollars(d.tow.owed) + ' on the Garage page.', '#f2c94c', 'garage')
         if (d.shipping && d.shipping.booking) return note('Relocation booked.', 'Teleport on the Relocate tab.', '#f2c94c', 'relocate')
+        var asks = corpAsks(d)
+        if (asks) return note(asks === 1 ? '1 trucker' : asks + ' truckers', 'asking to join your corp, on the Base page.', '#a7e5c9', 'home')
         var s = d.shortages && d.shortages[0]
         if (s) {
           return note('Shortage:', s.town + ' pays \u00d7' + s.pays + ' for ' + String(s.good || '').toLowerCase() + ' \u00b7 ' +
             scope.clock(s.secondsLeft) + (s.distanceMetres > 0 ? ' \u00b7 \u2248 ' + scope.km(s.distanceMetres) + ' km' : ''), '#f2c94c', 'route')
+        }
+        if (d.insuranceDebt && d.insuranceDebt.owed > 0) {
+          return note('Insurance debt:', dollars(d.insuranceDebt.owed) + ', paid from your deliveries. Pay it off on the Garage page.', '#f2c94c', 'garage')
         }
         var n = scope.notice(d)
         if (n && !n.flash && n.title) return note(n.title, n.text || '', '#a7e5c9', 'route')
