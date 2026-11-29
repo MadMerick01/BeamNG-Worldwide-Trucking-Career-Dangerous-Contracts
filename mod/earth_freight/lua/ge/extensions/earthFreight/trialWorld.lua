@@ -12,12 +12,17 @@
 -- and update(dt, dtSim) every frame, and clearMarkers() at the end. Modes: start and lap (green), default (red), next,
 -- final (blue), hidden.
 local trialTimer = require('earthFreight/trialTimer')
+local trials = require('earthFreight/trials')
 local M = {}
 
 -- Which of BeamNG's race markers the gates use (scenario/raceMarkers/<name>.lua).
 M.MARKER = 'sideColumnMarker'
 -- The car is set down this far behind the start line, facing the first gate.
 M.BEHIND_START = 2
+-- A new gate snaps to a road whose middle is within this many metres of the car (or its own half width, if wider).
+M.SNAP_METRES = 8
+-- A snapped gate is the road's width plus this much, kept within the track rules' widths.
+M.SNAP_MARGIN = 2
 -- A marker is moved when its gate's place in the game changes by more than this (an origin shift, or the car moving
 -- the frame it's worked from).
 M.MOVE_METRES = 0.05
@@ -35,6 +40,8 @@ local function defaults()
       if type(h) ~= 'number' or h ~= h or h < -1e5 then return nil end
       return h
     end,
+    -- The road map, to snap a new gate to the road under the car.
+    map = function() return rawget(_G, 'map') end,
     -- BeamNG's race marker loader.
     markers = function()
       local ok, m = pcall(require, 'scenario/race_marker')
@@ -112,6 +119,51 @@ function M.new(adapter, environment)
     local ground = env.groundBelow(x, y, z)
     if ground and math.abs(ground - z) < 30 then z = ground end
     return { x = x, y = y, z = z }
+  end
+
+  -- A new gate where the car is (the track builder's Drop gate): { lat, lon, alt, heading, width, snapped }. On the
+  -- road under the car when the game's road map has one there: centred on it, facing along it the way the car points,
+  -- as wide as it plus a margin. Else where the car is, facing the way it points, the default width. nil with no car.
+  function w:snap()
+    local c = here()
+    if not c then return nil end
+    local dir = call(c.object, 'getDirectionVector')
+    local hx, hy = 0, 1
+    if dir and finite(dir.x) and finite(dir.y) and (dir.x ~= 0 or dir.y ~= 0) then
+      local len = math.sqrt(dir.x * dir.x + dir.y * dir.y)
+      hx, hy = dir.x / len, dir.y / len
+    end
+    local x, y, width, snapped = c.pos.x, c.pos.y, trials.DEFAULT_WIDTH, false
+    local map = env.map()
+    if type(map) == 'table' and type(map.findClosestRoad) == 'function' and type(map.getMap) == 'function' then
+      local ok, _, a, b, dist = pcall(map.findClosestRoad, env.point(c.pos.x, c.pos.y, c.pos.z))
+      local okMap, data = pcall(map.getMap)
+      local nodes = ok and okMap and type(data) == 'table' and data.nodes or nil
+      local na, nb = nodes and a and nodes[a], nodes and b and nodes[b]
+      if na and nb and na.pos and nb.pos then
+        local ax, ay, bx, by = na.pos.x, na.pos.y, nb.pos.x, nb.pos.y
+        local half = ((tonumber(na.radius) or 0) + (tonumber(nb.radius) or 0)) / 2
+        local sx, sy = bx - ax, by - ay
+        local len2 = sx * sx + sy * sy
+        if len2 > 0.01 then
+          local t = math.max(0, math.min(1, ((c.pos.x - ax) * sx + (c.pos.y - ay) * sy) / len2))
+          local px, py = ax + sx * t, ay + sy * t
+          local off = math.sqrt((c.pos.x - px) ^ 2 + (c.pos.y - py) ^ 2)
+          if off <= math.max(M.SNAP_METRES, half) and (not finite(dist) or dist <= math.max(M.SNAP_METRES, half) * 2) then
+            local len = math.sqrt(len2)
+            local ux, uy = sx / len, sy / len
+            -- Along the road, the way the car points.
+            if ux * hx + uy * hy < 0 then ux, uy = -ux, -uy end
+            x, y, hx, hy, snapped = px, py, ux, uy, true
+            if half > 0 then width = math.max(trials.MIN_WIDTH, math.min(trials.MAX_WIDTH, half * 2 + M.SNAP_MARGIN)) end
+          end
+        end
+      end
+    end
+    local lat, lon = trialTimer.shift({ lat = c.lat, lon = c.lon }, x - c.pos.x, y - c.pos.y)
+    local heading = (math.deg(math.atan2(hx, hy)) + 360) % 360
+    return { lat = lat, lon = lon, alt = c.alt or 0, heading = math.floor(heading * 10 + 0.5) / 10 % 360,
+      width = math.floor(width * 10 + 0.5) / 10, snapped = snapped }
   end
 
   -- Whether Earth has loaded the world around the car: there is ground under it.
@@ -206,9 +258,28 @@ function M.new(adapter, environment)
   function w:draw(run, dt, dtSim)
     local c = self.last or here()
     local plan = run and M.plan(run) or {}
-    for i = 1, 2 do
+    for i = 1, math.max(2, #(self.markers or {})) do
       local p = plan[i]
       show(i, p and p.mode and p.gate or nil, p and p.mode, c, dt or 0, dtSim or 0)
+    end
+    self.rebasedSince = nil
+  end
+
+  -- The track builder: every gate at once, numbered by place. The start green, the finish blue (a circuit's is the
+  -- start), the gate picked to move or delete yellow, the rest red.
+  function w:drawGates(gates, kind, selected, dt, dtSim)
+    local c = self.last or here()
+    local n = #(gates or {})
+    for i = 1, math.max(n, #(self.markers or {})) do
+      local g = gates and gates[i]
+      local mode
+      if g then
+        if i == selected then mode = 'recovery'
+        elseif i == 1 then mode = 'start'
+        elseif i == n and kind ~= 'circuit' then mode = 'final'
+        else mode = 'default' end
+      end
+      show(i, g, mode, c, dt or 0, dtSim or 0)
     end
     self.rebasedSince = nil
   end

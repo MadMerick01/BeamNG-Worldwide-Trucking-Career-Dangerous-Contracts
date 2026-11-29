@@ -1538,6 +1538,54 @@
           </div>
           </div>
 
+          <div ng-if="data.trials.builder" class="ef-sec" style="margin-top:6px;">
+            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('builder')" aria-expanded="{{isOpen('builder')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('builder') || data.trials.builder.open ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Make a track</div><span class="ef-sum">{{data.trials.builder.open ? (data.trials.builder.count + ' gates' + (data.trials.builder.km ? ' &middot; ' + (data.trials.builder.km | number:1) + ' km' : '')) : ''}}</span></div><button type="button" class="ef-q" ng-click="help('builder')" title="How this works" aria-label="How making a track works">?</button></div>
+            <div ng-if="isOpen('builder') || data.trials.builder.open" class="ef-sb" style="font-size:13px;">
+              <div ng-if="!data.trials.builder.open">
+                <div style="font-size:12px;color:#c9d6d2;">Drive the route in the race car and drop gates as you go. They snap to the road.</div>
+                <div ng-if="data.trials.builder.problem" style="margin-top:4px;font-size:12px;color:#7d8b88;">{{data.trials.builder.problem}}</div>
+                <div style="display:flex;gap:6px;margin-top:6px;">
+                  <button type="button" ng-click="builderStart('sprint')" ng-disabled="!data.trials.builder.allowed" ng-style="{opacity: data.trials.builder.allowed ? 1 : 0.5}" style="padding:5px 12px;">Make a sprint</button>
+                  <button type="button" ng-click="builderStart('circuit')" ng-disabled="!data.trials.builder.allowed" ng-style="{opacity: data.trials.builder.allowed ? 1 : 0.5}" style="padding:5px 12px;">Make a circuit</button>
+                </div>
+              </div>
+              <div ng-if="data.trials.builder.open">
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <input type="text" aria-label="Track name" ng-model="build.name" ng-blur="typing(false); builderName()" ng-focus="typing(true)" maxlength="40" placeholder="{{data.trials.builder.name || 'Name your track'}}" autocomplete="off" style="box-sizing:border-box;flex:1;min-width:0;" />
+                  <button type="button" ng-click="builderType('sprint')" ng-style="data.trials.builder.type === 'sprint' ? {background:'#a7e5c9',color:'#0c1318'} : {}" style="padding:4px 8px;">Sprint</button>
+                  <button type="button" ng-click="builderType('circuit')" ng-style="data.trials.builder.type === 'circuit' ? {background:'#a7e5c9',color:'#0c1318'} : {}" style="padding:4px 8px;">Circuit</button>
+                </div>
+                <div ng-if="data.trials.builder.feedback" role="status" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.trials.builder.feedback}}</div>
+                <div ng-if="!data.trials.builder.testing" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                  <button type="button" ng-click="builderDo(data.trials.builder.picked ? 'builderMoveHere' : 'builderDrop')" ng-disabled="!data.trials.builder.inCar" style="padding:6px 14px;background:#f2c94c;color:#0c1318;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">{{data.trials.builder.picked ? 'Move here' : 'Drop gate'}}</button>
+                  <button type="button" ng-click="builderDo('builderUndo')" ng-disabled="!data.trials.builder.canUndo" ng-style="{opacity: data.trials.builder.canUndo ? 1 : 0.5}" style="padding:5px 10px;">Undo</button>
+                  <button type="button" ng-click="builderDo('builderTest')" ng-disabled="data.trials.builder.problem" ng-style="{opacity: data.trials.builder.problem ? 0.5 : 1}" style="padding:5px 10px;">Test run</button>
+                  <button type="button" ng-click="builderDo('builderSend')" ng-disabled="!data.trials.builder.sendAllowed" ng-style="{opacity: data.trials.builder.sendAllowed ? 1 : 0.5}" style="padding:5px 10px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Send to server</button>
+                  <button type="button" ng-click="builderDo('builderQuit')" style="padding:5px 10px;">Throw away</button>
+                </div>
+                <div ng-if="data.trials.builder.testing" style="display:flex;gap:6px;margin-top:6px;align-items:center;">
+                  <span style="flex:1;font-size:12px;color:#c9d6d2;">Test run: race it like a real run. Your time stays here.</span>
+                  <button type="button" ng-click="builderDo('builderBack')" style="padding:5px 10px;">Back to building</button>
+                </div>
+                <div style="margin-top:4px;font-size:12px;color:#c9d6d2;">
+                  <span ng-if="data.trials.builder.problem">{{data.trials.builder.problem}}</span>
+                  <span ng-if="!data.trials.builder.problem && !data.trials.builder.tested">Ready for a test run.</span>
+                  <span ng-if="data.trials.builder.testResult && !data.trials.builder.testResult.ok" style="color:#eb5757;"> {{data.trials.builder.testResult.why}}</span>
+                  <span ng-if="data.trials.builder.tested" style="color:#6fcf97;">Tested in {{lapTime(data.trials.builder.testResult.time)}}. <span ng-if="data.trials.builder.sendProblem">{{data.trials.builder.sendProblem}}</span><span ng-if="!data.trials.builder.sendProblem">Ready to send.</span></span>
+                </div>
+                <div ng-repeat="g in data.trials.builder.gates track by g.index" style="display:flex;align-items:center;gap:4px;margin-top:4px;padding-top:4px;border-top:1px solid #2b3b3f;font-size:12px;" ng-style="g.picked ? {color:'#f2c94c'} : {}">
+                  <span style="flex:1;"><b>{{g.start ? 'Start' : (g.finish ? 'Finish' : ('Gate ' + g.index))}}</b> &middot; {{g.width}} m<span ng-if="!g.snapped" style="color:#7d8b88;"> &middot; not on a road</span></span>
+                  <button type="button" ng-click="builderWidth(g, -2)" aria-label="Narrower" style="padding:1px 6px;">&minus;</button>
+                  <button type="button" ng-click="builderWidth(g, 2)" aria-label="Wider" style="padding:1px 6px;">+</button>
+                  <button type="button" ng-click="builderReorder(g.index, -1)" ng-disabled="$first" aria-label="Earlier" style="padding:1px 6px;">&#9650;</button>
+                  <button type="button" ng-click="builderReorder(g.index, 1)" ng-disabled="$last" aria-label="Later" style="padding:1px 6px;">&#9660;</button>
+                  <button type="button" ng-click="builderSelect(g.index)" style="padding:1px 8px;">{{g.picked ? 'Unpick' : 'Pick'}}</button>
+                  <button type="button" ng-click="builderDelete(g.index)" style="padding:1px 8px;">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div ng-if="data.trials.community" class="ef-sec" style="margin-top:6px;">
             <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('playertracks')" aria-expanded="{{isOpen('playertracks')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('playertracks') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Player tracks</div><span class="ef-sum">{{data.trials.community.waiting ? 'waiting' : (data.trials.community.tracks.length + ' to try')}}</span></div><button type="button" class="ef-q" ng-click="help('trackmaker')" title="How this works" aria-label="How player tracks work">?</button></div>
             <div ng-if="isOpen('playertracks')" class="ef-sb" style="font-size:13px;">

@@ -454,6 +454,8 @@ function M.new(deps)
       self:communityReceived()
     elseif event == 'wwtcTrackDef' then
       self:trackDefReceived(self.mp.trackDef)
+    elseif event == 'wwtcTrackAdded' then
+      self:builderAnswered(self.mp.trackAdded)
     elseif event == 'wwtcTrialAdmin' then
       self:trialAdminReceived()
     end
@@ -4183,8 +4185,60 @@ function M.trialAbort() return safely(function() return ensure():trialAbort() en
 function M.trialAgain() return safely(function() return ensure():trialAgain() end) end
 function M.trialRepair() return safely(function() return ensure():trialRepair() end) end
 function M.trialBack() return safely(function() return ensure():trialBack() end) end
+-- Make a track (trialBuilder.lua).
+local function whole(v, low, high)
+  return type(v) == 'number' and v == math.floor(v) and v >= low and v <= high and v or nil
+end
+function M.builderStart(kind)
+  if kind ~= 'sprint' and kind ~= 'circuit' then kind = 'sprint' end
+  return safely(function() return ensure():builderStart(kind) end)
+end
+function M.builderDrop() return safely(function() return ensure():builderDrop() end) end
+function M.builderSelect(i)
+  if i ~= nil and not whole(i, 1, 99) then return false end
+  return safely(function() return ensure():builderSelect(i) end)
+end
+function M.builderMoveHere() return safely(function() return ensure():builderMoveHere() end) end
+function M.builderDelete(i)
+  if not whole(i, 1, 99) then return false end
+  return safely(function() return ensure():builderDelete(i) end)
+end
+function M.builderReorder(i, by)
+  if not whole(i, 1, 99) or (by ~= -1 and by ~= 1) then return false end
+  return safely(function() return ensure():builderReorder(i, by) end)
+end
+function M.builderWidth(i, metres)
+  if not whole(i, 1, 99) or type(metres) ~= 'number' then return false end
+  return safely(function() return ensure():builderWidth(i, metres) end)
+end
+function M.builderType(kind)
+  if kind ~= 'sprint' and kind ~= 'circuit' then return false end
+  return safely(function() return ensure():builderType(kind) end)
+end
+function M.builderName(text)
+  if type(text) ~= 'string' or #text > 120 then return false end
+  return safely(function() return ensure():builderName(text) end)
+end
+function M.builderUndo() return safely(function() return ensure():builderUndo() end) end
+function M.builderTest() return safely(function() return ensure():builderTest() end) end
+function M.builderBack() return safely(function() return ensure():builderBack() end) end
+function M.builderSend() return safely(function() return ensure():builderSend() end) end
+function M.builderQuit() return safely(function() return ensure():builderQuit() end) end
+-- The Drop gate key (its binding in core/input/actions/earthFreight.json).
+function M.builderDropKey()
+  return safely(function()
+    local c = ensure()
+    if c.builder then return c:builderDrop() end
+    return false
+  end)
+end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
-function M.onUpdate(dtReal, dtSim) return safely(function() if active and active.trial then active:trialUpdate(dtReal, dtSim) end end) end
+function M.onUpdate(dtReal, dtSim)
+  return safely(function()
+    if active and active.trial then active:trialUpdate(dtReal, dtSim)
+    elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end
+  end)
+end
 function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info) end end) end
 function M.onBeamNGEarthTeleported() return safely(function() if active then active:trialTeleported() end end) end
 function M.returnToJob() return safely(function() return ensure():returnToJob() end) end

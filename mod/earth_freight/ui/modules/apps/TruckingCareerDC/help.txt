@@ -168,10 +168,19 @@ A run with a reset doesn't count for the board. New top three times show on the 
 
 # trackmaker | Player tracks | online
 Player tracks lists the tracks players have sent to the server, with who made each one, its stars and its best times. The server keeps them all.
-Racing them comes back with the Time Trials rebuild, along with a new way to make tracks in game.
+Racing them comes back with the Time Trials rebuild. To make your own, use Make a track on the Time Trials tab.
 Once you finish a run on a track, give it 1 to 5 stars. You can change your stars, but not rate your own track.
 The server's admin decides which player tracks go in the weekly prize pick, helped by the stars. Those show Weekly pick.
 Admins do this on the Track pool (admin) card on the Time Trials tab, or in chat with !tttracks, !ttadd, !ttdrop and !ttdelete and a track's id.
+
+# builder | Make a track | online
+Press Make a sprint or Make a circuit on the Time Trials tab. The race car comes out where you are, for free.
+Drive the route and press Drop gate at each point: the first is the start line. Gates snap to the road under you and face the way you're going. You can also set a key for Drop gate in Options > Controls.
+Every gate shows in the world as you build. Pick one to move it (drive to the new spot and press Move here), delete it, change its width or move it up or down the order. Undo takes back the last change.
+A track needs a name, 2 to {trackGates} gates (3 for a circuit), at least 20 m between gates, and 1 to 60 km in all.
+Before you can send it, finish one test run on it with no resets. It plays just like a real run. Change the track and you test it again.
+Send to server puts it on Player tracks for everyone. You can send {trackSubmits} a week.
+While Time Trials are paused, only the server's admins can make tracks.
 
 # trialadmin | Track pool (admin) | online
 Only the server's admins see the Track pool card on the Time Trials tab. Every change starts next week, so this week's tracks never change.

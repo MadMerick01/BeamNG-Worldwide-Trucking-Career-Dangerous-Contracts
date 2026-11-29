@@ -1102,6 +1102,44 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.rateTrack = function (t, n) {
         if (t && t.canRate && /^c[0-9]+$/.test(t.id) && [1, 2, 3, 4, 5].indexOf(n) >= 0) core('rateTrack("' + t.id + '", ' + n + ')')
       }
+      // Make a track (trialBuilder.lua): Lua checks every press again.
+      scope.build = kept.build = kept.build || { name: '' }
+      var builder = function () { return scope.data && scope.data.trials && scope.data.trials.builder }
+      var gateNo = function (i) { return typeof i === 'number' && i >= 1 && i <= 99 && Math.floor(i) === i }
+      scope.cleanTrackName = function (text) {
+        var name = String(text == null ? '' : text).replace(/[^A-Za-z0-9 .,'!()\-\u00C0-\u024F]/g, '').replace(/\s+/g, ' ').trim()
+        return Array.from(name).slice(0, 40).join('').trim()
+      }
+      scope.builderStart = function (kind) {
+        var b = builder()
+        if (b && !b.open && b.allowed) core('builderStart("' + (kind === 'circuit' ? 'circuit' : 'sprint') + '")')
+      }
+      scope.builderDo = function (what) {
+        var b = builder()
+        if (!b || !b.open || ['builderDrop', 'builderMoveHere', 'builderUndo', 'builderTest', 'builderBack', 'builderSend', 'builderQuit'].indexOf(what) < 0) return
+        core(what + '()')
+      }
+      scope.builderType = function (kind) {
+        var b = builder()
+        if (b && b.open && (kind === 'sprint' || kind === 'circuit')) core('builderType("' + kind + '")')
+      }
+      scope.builderName = function () {
+        var b = builder(), name = scope.cleanTrackName(scope.build.name)
+        scope.build.name = name
+        if (b && b.open && name) core('builderName("' + name + '")')
+      }
+      scope.builderSelect = function (i) {
+        var b = builder()
+        if (!b || !b.open) return
+        if (i === null || b.picked === i) return core('builderSelect(nil)')
+        if (gateNo(i)) core('builderSelect(' + i + ')')
+      }
+      scope.builderDelete = function (i) { var b = builder(); if (b && b.open && gateNo(i)) core('builderDelete(' + i + ')') }
+      scope.builderReorder = function (i, by) { var b = builder(); if (b && b.open && gateNo(i) && (by === 1 || by === -1)) core('builderReorder(' + i + ', ' + by + ')') }
+      scope.builderWidth = function (g, by) {
+        var b = builder()
+        if (b && b.open && g && gateNo(g.index) && (by === 2 || by === -2)) core('builderWidth(' + g.index + ', ' + (g.width + by) + ')')
+      }
       // The admin card: Lua only shows it to the server's admins, and the server checks again.
       var trialAdmin = function () { return scope.data && scope.data.trials && scope.data.trials.admin }
       scope.adminNext = kept.adminNext = kept.adminNext || { ids: [], touched: false }
