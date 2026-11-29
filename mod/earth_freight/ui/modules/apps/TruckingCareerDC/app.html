@@ -1500,6 +1500,30 @@
               <div ng-if="data.trials.maker.feedback" role="status" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.trials.maker.feedback}}</div>
             </div>
           </div>
+          <div ng-if="data.trials.admin" class="ef-sec" style="margin-top:6px;">
+            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trialadmin')" aria-expanded="{{isOpen('trialadmin')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trialadmin') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Track pool (admin)</div><span class="ef-sum">{{data.trials.admin.pool}} in the pick &middot; next week {{data.trials.admin.next.chosen ? 'picked by you' : 'random'}}</span></div><button type="button" class="ef-q" ng-click="help('trialadmin')" title="How this works" aria-label="How the track pool works">?</button></div>
+            <div ng-if="isOpen('trialadmin')" class="ef-sb" style="font-size:13px;">
+              <div style="font-size:12px;color:#c9d6d2;">Only admins see this. Changes start next week: this week's tracks never change.</div>
+              <div style="margin-top:6px;"><b>Next week's tracks</b> <span style="font-size:12px;color:#c9d6d2;">({{data.trials.admin.next.chosen ? 'picked by you' : 'the random pick'}})</span></div>
+              <div style="font-size:12px;color:#f2c94c;"><span ng-repeat="t in data.trials.admin.next.tracks">{{$first ? '' : ', '}}{{t.name}}</span></div>
+              <div ng-if="data.trials.admin.next.chosen" style="font-size:12px;color:#7d8b88;">Random pick would be: <span ng-repeat="t in data.trials.admin.next.auto">{{$first ? '' : ', '}}{{t.name}}</span></div>
+              <div style="font-size:12px;color:#c9d6d2;margin-top:4px;">To choose them yourself, press Next week on three tracks below, then Set next week. Chosen: {{adminNext.ids.length}} of 3.</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                <button type="button" ng-click="trialNext()" ng-disabled="data.trials.admin.sending || adminNext.ids.length !== 3" ng-style="{opacity: adminNext.ids.length === 3 ? 1 : 0.5}" style="padding:5px 12px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Set next week</button>
+                <button type="button" ng-if="data.trials.admin.next.chosen" ng-click="trialPool('auto')" ng-disabled="data.trials.admin.sending" style="padding:5px 10px;">Use the random pick</button>
+              </div>
+              <div style="margin-top:8px;"><b>Every track</b> <span style="font-size:12px;color:#c9d6d2;">(the random pick chooses from those in the pick)</span></div>
+              <div ng-repeat="t in data.trials.admin.tracks track by t.id" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:4px;border-top:1px solid #2b3b3f;">
+                <div style="flex:1;font-size:12px;"><b style="font-size:13px;">{{t.name}}</b> <span style="color:#c9d6d2;">{{t.made ? ('by ' + (t.by || 'a trucker')) : 'built in'}} &middot; {{t.km | number:1}} km<span ng-if="t.circuit"> &middot; lap</span><span ng-if="t.made"> &middot; <span ng-if="t.votes" style="color:#f2c94c;">&#9733; {{t.stars | number:1}} ({{t.votes}})</span><span ng-if="!t.votes">no stars</span> &middot; {{t.raced}} raced</span></span>
+                  <span ng-if="t.on" style="color:#f2c94c;"> &middot; on this week</span></div>
+                <span style="font-size:11px;" ng-style="{color: t.nextWeek ? '#6fcf97' : '#7d8b88'}">{{t.nextWeek ? 'In the pick' : 'Out'}}</span>
+                <button type="button" ng-click="adminPick(t)" aria-pressed="{{adminPicked(t)}}" ng-style="adminPicked(t) ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c'} : {}" style="padding:3px 8px;">Next week</button>
+                <button type="button" ng-click="trialPool(t.nextWeek ? 'drop' : 'add', t)" ng-disabled="data.trials.admin.sending" style="padding:3px 8px;">{{t.nextWeek ? 'Take out' : 'Put in'}}</button>
+                <button type="button" ng-if="t.made && !t.on" ng-click="trialPool('delete', t)" ng-disabled="data.trials.admin.sending" ng-style="t.deleteArmed ? {background:'#eb5757',color:'#0c1318',borderColor:'#eb5757'} : {}" style="padding:3px 8px;">{{t.deleteArmed ? 'Confirm' : 'Delete'}}</button>
+              </div>
+              <div ng-if="data.trials.admin.feedback" role="status" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.trials.admin.feedback}}</div>
+            </div>
+          </div>
           <div ng-if="data.trials.lastWeek" style="margin-top:6px;font-size:12px;color:#c9d6d2;">
             <b>Last week's winners</b>
             <div ng-repeat="w in data.trials.lastWeek">{{w.name}}: <span ng-repeat="e in w.winners">{{$first ? '' : ', '}}{{ordinal(e.place)}} {{e.you ? 'You' : e.name}} {{lapTime(e.time)}}<span ng-if="e.prize"> (${{e.prize | number:0}})</span></span><span ng-if="!w.winners.length">nobody raced</span></div>

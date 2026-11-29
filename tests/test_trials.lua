@@ -453,6 +453,44 @@ do
   T.eq(sent[1][1], 'wwtcTrackRate', 'sent to the server'); T.eq(sent[1][2].stars, 4, 'with the stars')
   T.eq(c:view().trials.community.tracks[1].rated, 4, 'and shown at once')
   T.eq(c:reviewTrack('nowhere'), false, 'a track not on Player tracks can\'t be raced for review')
+
+  -- The admin card: only for admins, with what the server sent, and each change sent to it.
+  local cardMsg = { perWeek = 3, tracks = {
+    { id = 'pikes', name = 'Pikes Peak', type = 'sprint', length = 19000, nextWeek = true, now = true, on = true },
+    { id = 'c5', name = 'Sam Run', type = 'sprint', length = 1667, by = 'Sam', made = true, stars = 4.5, votes = 2, raced = 3 },
+    { id = 'bosch', name = 'Bosch Ring', type = 'circuit', length = 5000, nextWeek = true },
+    { id = 'BAD id', name = 'x', length = 100 } },
+    next = { week = 2972, tracks = { 'pikes', 'bosch', 'c5' }, auto = { 'pikes', 'bosch', 'turini' }, chosen = true } }
+  c:multiplayerEvent('wwtcTrialAdmin', cardMsg)
+  T.eq(c:view().trials.admin, nil, 'no admin card for players who are not admins')
+  T.eq(c:trialPool('add', 'c5'), false, 'and no changes')
+  session.admin = { targets = {} }
+  local card = c:view().trials.admin
+  T.eq(#card.tracks, 3, 'every track, without broken ones'); T.eq(card.pool, 2, 'two in the pick')
+  T.eq(card.tracks[2].by, 'Sam', 'who made it'); T.eq(card.tracks[2].raced, 3, 'and how many raced it')
+  T.eq(card.next.tracks[3].name, 'Sam Run', 'next week\'s tracks by name'); T.eq(card.next.chosen, true, 'picked by hand')
+  T.eq(card.next.auto[3].name, trials.BY_ID.turini.name, 'and the random pick')
+  sent = {}
+  T.eq(c:trialPool('add', 'c5'), true, 'Put in')
+  T.eq(sent[1][1], 'wwtcTrialAdminDo', 'sent to the server'); T.eq(sent[1][2].action, 'add', 'to add'); T.eq(sent[1][2].id, 'c5', 'c5')
+  T.eq(c:view().trials.admin.sending, true, 'waiting for the answer')
+  cardMsg.feedback = 'Sam Run is in the weekly prize pick from next week.'
+  cardMsg.tracks[2].nextWeek = true
+  c:multiplayerEvent('wwtcTrialAdmin', cardMsg)
+  T.eq(c:view().trials.admin.feedback, cardMsg.feedback, 'the server\'s answer')
+  T.eq(c:view().trials.admin.sending, nil, 'no longer waiting')
+  sent = {}
+  T.eq(c:trialPool('delete', 'pikes'), false, 'built-in tracks can\'t be deleted')
+  T.eq(c:trialPool('delete', 'c5'), false, 'Delete asks first')
+  T.eq(c:view().trials.admin.tracks[2].deleteArmed, true, 'and shows Confirm')
+  T.eq(c:trialPool('delete', 'c5'), true, 'Confirm deletes'); T.eq(sent[1][2].action, 'delete', 'sent')
+  T.eq(c:trialNext({ 'pikes', 'bosch' }), false, 'next week needs three tracks')
+  T.eq(c:trialNext({ 'pikes', 'bosch', 'bosch' }), false, 'three different ones')
+  T.eq(c:trialNext({ 'pikes', 'bosch', 'nowhere' }), false, 'on the card')
+  T.eq(c:trialNext({ 'c5', 'pikes', 'bosch' }), true, 'Set next week')
+  T.eq(sent[#sent][2].action, 'next', 'sent'); T.eq(table.concat(sent[#sent][2].tracks, ','), 'c5,pikes,bosch', 'with the tracks')
+  T.eq(c:trialPool('auto'), true, 'Use the random pick'); T.eq(sent[#sent][2].action, 'auto', 'sent')
+  T.eq(c:trialPool('nuke', 'c5'), false, 'nothing else')
 end
 
 T.done('time trials')
