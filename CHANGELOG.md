@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 306 · 29 Nov 2026
+
 - **The minimised HUD now shows a turning arrow.** You no longer need the full HUD open to follow the arrow to an off-road drop, the Shed in the Desert, a Mayday scene, a heli beacon, a town's drop-off point or its pickup point. The small strip turns an arrow toward the place it already names. Only one fits, so if two are live the most urgent shows: a Mayday run first, then a waiting beacon, then your job, then the pickup point. A normal road job shows its arrow once you're close to the drop-off, like the full HUD does. Saves still work. Thanks to Hobo for the idea.
 
 ## Build 305 · 29 Nov 2026
