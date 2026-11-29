@@ -1497,6 +1497,8 @@ test('Time Trials tab: the free race car, races a track and runs the run buttons
   assert.deepEqual([...a.scope.adminNext.ids], ['pikes', 'bosch', 'turini'], 'the boxes show next week\'s tracks')
   a.scope.trialPool('drop', { id: 'pikes' }); assert.equal(a.commands.at(-1), fixed('trialPool("drop", "pikes")'))
   a.scope.trialPool('auto'); assert.equal(a.commands.at(-1), fixed('trialPool("auto")'))
+  a.scope.trialPool('on', { id: 'c5' }); assert.equal(a.commands.at(-1), fixed('trialPool("on", "c5")'), 'On this week')
+  a.scope.trialPool('off', { id: 'pikes' }); assert.equal(a.commands.at(-1), fixed('trialPool("off", "pikes")'), 'Off this week')
   a.scope.adminPick({ id: 'c5' })
   assert.deepEqual([...a.scope.adminNext.ids], ['c5'], 'the first Next week press starts a new choice')
   a.scope.adminPick({ id: 'pikes' }); a.scope.adminPick({ id: 'turini' }); a.scope.adminPick({ id: 'turini' })
@@ -1723,6 +1725,13 @@ test('Make a track: buttons reach Lua only when it allows them, and a track name
   n = a.commands.length
   a.scope.builderDelete('1); os.exit(')
   assert.equal(a.commands.length, n, 'only gate numbers')
+  // On the screen while driving, outside the panel: the builder's main buttons, like the race clock.
+  const bar = html.slice(html.indexOf('ef-builder-bar'), html.indexOf('ng-if="data.trials.run && data.trials.inCar && raceFx.show"'))
+  for (const part of ["builderDo(data.trials.builder.picked ? 'builderMoveHere' : 'builderDrop')", "builderDo('builderUndo')", "builderDo('builderTest')", "builderDo('builderSend')"])
+    assert.ok(bar.includes(part), part + ' on the screen while building')
+  // Send straight after a test run, next to Back to building.
+  const testRow = html.slice(html.indexOf('Test run: race it like a real run.'), html.indexOf('Test run: race it like a real run.') + 900)
+  assert.ok(testRow.includes("builderDo('builderSend')"), 'Send on the test run row')
 })
 const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(r => setImmediate(r)) }
 test('Help page: help.txt is read into sections, and every small ? opens a section that exists', async () => {

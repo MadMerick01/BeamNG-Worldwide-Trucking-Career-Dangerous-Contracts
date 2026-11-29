@@ -215,7 +215,7 @@ do
 
   -- The admin card: only for admins, with what the server sent, and each change sent to it.
   local cardMsg = { perWeek = 3, tracks = {
-    { id = 'pikes', name = 'Pikes Peak', type = 'sprint', length = 19000, nextWeek = true, now = true, on = true },
+    { id = 'pikes', name = 'Pikes Peak', type = 'sprint', length = 19000, nextWeek = true, now = true, on = true, times = 4 },
     { id = 'c5', name = 'Sam Run', type = 'sprint', length = 1667, by = 'Sam', made = true, stars = 4.5, votes = 2, raced = 3 },
     { id = 'bosch', name = 'Bosch Ring', type = 'circuit', length = 5000, nextWeek = true },
     { id = 'BAD id', name = 'x', length = 100 } },
@@ -250,6 +250,18 @@ do
   T.eq(sent[#sent][2].action, 'next', 'sent'); T.eq(table.concat(sent[#sent][2].tracks, ','), 'c5,pikes,bosch', 'with the tracks')
   T.eq(c:trialPool('auto'), true, 'Use the random pick'); T.eq(sent[#sent][2].action, 'auto', 'sent')
   T.eq(c:trialPool('nuke', 'c5'), false, 'nothing else')
+  -- This week, now: On this week, and Off this week (asks first, saying how many times go).
+  card = c:view().trials.admin
+  T.eq(card.onWeek, 1, 'one track on this week'); T.eq(card.weekMax, 6, 'of at most six'); T.eq(card.tracks[1].times, 4, 'with its times')
+  T.eq(card.tracks[2].times, nil, 'times only for tracks on this week')
+  sent = {}
+  T.eq(c:trialPool('on', 'c5'), true, 'On this week'); T.eq(sent[1][2].action, 'on', 'sent')
+  T.eq(c:trialPool('off', 'c5'), false, 'not on this week, so nothing to take off')
+  T.eq(c:trialPool('off', 'pikes'), false, 'Off this week asks first')
+  T.check(c:view().trials.admin.feedback:find('4 times go', 1, true), 'saying the times go: ' .. tostring(c:view().trials.admin.feedback))
+  T.eq(c:view().trials.admin.tracks[1].offArmed, true, 'and shows Confirm')
+  T.eq(c:view().trials.admin.tracks[1].deleteArmed, nil, 'not Delete\'s Confirm')
+  T.eq(c:trialPool('off', 'pikes'), true, 'Confirm takes it off'); T.eq(sent[#sent][2].action, 'off', 'sent')
 end
 
 -- ----- A whole run on our own timer, online, as it will be once Time Trials are back --------------------------------

@@ -22,11 +22,15 @@ local function ids(list, max)
 end
 
 M.MAX_TRACKS = 80
+-- The most tracks a week can have (the server's TRIAL_WEEK_MAX).
+M.WEEK_MAX = 6
 -- The server's wwtcTrialAdmin, checked: { tracks = { { id, name, circuit, km, by, made, now, nextWeek, on, stars, votes,
--- raced } }, next = { week, tracks, auto, chosen }, perWeek, feedback }. nil when it doesn't add up.
+-- raced, times } }, next = { week, tracks, auto, chosen }, perWeek, weekMax, paused, feedback }. nil when it doesn't add
+-- up. times: how many times one of this week's tracks has.
 function M.clean(d)
   if type(d) ~= 'table' or type(d.tracks) ~= 'table' then return nil end
-  local out = { tracks = {}, perWeek = tonumber(d.perWeek) or 3, feedback = text(d.feedback, 200) }
+  local out = { tracks = {}, perWeek = tonumber(d.perWeek) or 3, weekMax = math.min(M.WEEK_MAX, tonumber(d.weekMax) or M.WEEK_MAX),
+    paused = d.paused == true or nil, feedback = text(d.feedback, 200) }
   for i = 1, math.min(#d.tracks, M.MAX_TRACKS) do
     local t = d.tracks[i]
     local id = type(t) == 'table' and trackId(t.id)
@@ -38,7 +42,8 @@ function M.clean(d)
         km = math.floor(length / 100 + 0.5) / 10, by = text(t.by, 32), made = t.made == true or nil,
         now = t.now == true or nil, nextWeek = t.nextWeek == true or nil, on = t.on == true or nil,
         stars = stars and stars >= 1 and stars <= 5 and stars or nil, votes = math.max(0, math.floor(tonumber(t.votes) or 0)),
-        raced = math.max(0, math.floor(tonumber(t.raced) or 0)) }
+        raced = math.max(0, math.floor(tonumber(t.raced) or 0)),
+        times = t.on == true and math.max(0, math.floor(tonumber(t.times) or 0)) or nil }
     end
   end
   local n = type(d.next) == 'table' and d.next or {}
@@ -63,17 +68,28 @@ function M.attach(c)
     return nil
   end
 
-  -- add, drop or delete a track (delete asks twice), or auto: next week back to the random pick.
+  -- add, drop or delete a track (delete asks twice), auto: next week back to the random pick, on: on this week from
+  -- now, off: off this week now (asks twice, as its times go).
   function c:trialPool(action, id)
     if not self:trialAdminAllowed() then return false end
-    if action ~= 'add' and action ~= 'drop' and action ~= 'delete' and action ~= 'auto' then return false end
+    if action ~= 'add' and action ~= 'drop' and action ~= 'delete' and action ~= 'auto' and action ~= 'on' and action ~= 'off' then
+      return false
+    end
     local t = action ~= 'auto' and find(self, id) or nil
     if action ~= 'auto' and not t then return false end
-    if action == 'delete' then
-      if not t.made then return false end
-      if self.trialDeleteArmed ~= id then
-        self.trialDeleteArmed = id
-        self.trialAdminFeedback = 'Press Confirm to delete ' .. t.name .. ' for good.'
+    if action == 'delete' or action == 'off' then
+      if action == 'delete' and not t.made then return false end
+      if action == 'off' and not t.on then return false end
+      local armed = action .. ':' .. id
+      if self.trialDeleteArmed ~= armed then
+        self.trialDeleteArmed = armed
+        if action == 'delete' then
+          self.trialAdminFeedback = 'Press Confirm to delete ' .. t.name .. ' for good.'
+        else
+          local n = t.times or 0
+          self.trialAdminFeedback = 'Press Confirm to take ' .. t.name .. ' off this week now. ' .. (n > 0 and
+            (n .. (n == 1 and ' time goes' or ' times go') .. ' with it, and it pays no prizes.') or 'Nobody has a time on it yet.')
+        end
         return false
       end
     end
@@ -117,12 +133,14 @@ function M.attach(c)
     end
     local card = self.mp.trialAdmin
     local names = {}
-    local rows, pool = {}, 0
+    local rows, pool, onWeek = {}, 0, 0
     for i, t in ipairs(card.tracks) do
       names[t.id] = t.name
       local copy = {}
       for k, v in pairs(t) do copy[k] = v end
-      copy.deleteArmed = self.trialDeleteArmed == t.id or nil
+      copy.deleteArmed = self.trialDeleteArmed == 'delete:' .. t.id or nil
+      copy.offArmed = self.trialDeleteArmed == 'off:' .. t.id or nil
+      if t.on then onWeek = onWeek + 1 end
       rows[i] = copy
       if t.nextWeek then pool = pool + 1 end
     end
@@ -131,7 +149,8 @@ function M.attach(c)
       for i, id in ipairs(list) do out[i] = { id = id, name = names[id] or (trials.BY_ID[id] and trials.BY_ID[id].name) or id } end
       return out
     end
-    return { tracks = rows, pool = pool, perWeek = card.perWeek, sending = self.trialAdminSending ~= nil or nil,
+    return { tracks = rows, pool = pool, perWeek = card.perWeek, onWeek = onWeek, weekMax = card.weekMax,
+      weekFull = onWeek >= card.weekMax or nil, paused = card.paused, sending = self.trialAdminSending ~= nil or nil,
       feedback = self.trialAdminFeedback,
       next = { week = card.next.week, tracks = named(card.next.tracks), auto = named(card.next.auto), chosen = card.next.chosen } }
   end

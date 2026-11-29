@@ -358,6 +358,21 @@
       </div>
     </div>
   </div>
+  <div ng-if="data.trials.builder.open && !data.trials.builder.testing && data.trials.inCar && raceFx.show" class="ef-race" style="top:96px;">
+    <div class="ef-race-clock ef-builder-bar" style="pointer-events:auto;padding:6px 16px 8px;text-shadow:none;max-width:92vw;">
+      <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">Making {{data.trials.builder.type === 'circuit' ? 'a circuit' : 'a sprint'}}<span ng-if="data.trials.builder.name">: {{data.trials.builder.name}}</span></div>
+      <div style="font-size:16px;font-weight:900;color:#fff;">{{data.trials.builder.count}} {{data.trials.builder.count === 1 ? 'gate' : 'gates'}}<span ng-if="data.trials.builder.km"> &middot; {{data.trials.builder.km | number:1}} km</span><span ng-if="data.trials.builder.picked" style="color:#f2c94c;"> &middot; gate {{data.trials.builder.picked}} picked</span></div>
+      <div ng-if="data.trials.builder.feedback" role="status" style="font-size:12px;color:#f2c94c;margin-top:2px;">{{data.trials.builder.feedback}}</div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px;">
+        <button type="button" ng-click="builderDo(data.trials.builder.picked ? 'builderMoveHere' : 'builderDrop')" style="padding:6px 14px;background:#f2c94c;color:#0c1318;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">{{data.trials.builder.picked ? 'Move here' : 'Drop gate'}}</button>
+        <button type="button" ng-if="data.trials.builder.picked" ng-click="builderSelect(null)" style="padding:5px 10px;">Unpick</button>
+        <button type="button" ng-click="builderDo('builderUndo')" ng-disabled="!data.trials.builder.canUndo" ng-style="{opacity: data.trials.builder.canUndo ? 1 : 0.5}" style="padding:5px 10px;">Undo</button>
+        <button type="button" ng-click="builderDo('builderTest')" ng-disabled="data.trials.builder.problem" ng-style="{opacity: data.trials.builder.problem ? 0.5 : 1}" style="padding:5px 10px;">Test run</button>
+        <button type="button" ng-click="builderDo('builderSend')" ng-disabled="!data.trials.builder.sendAllowed" ng-style="{opacity: data.trials.builder.sendAllowed ? 1 : 0.5}" style="padding:5px 10px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Send to server</button>
+      </div>
+      <div style="font-size:11px;color:#c9d6d2;margin-top:4px;">{{data.trials.builder.problem || (data.trials.builder.tested ? 'Tested. Ready to send.' : 'Ready for a test run.')}} Width, order and delete are on the Time Trials tab.</div>
+    </div>
+  </div>
   <div ng-if="data.trials.run && data.trials.inCar && raceFx.show" aria-hidden="true">
     <div ng-if="data.trials.run.state === 'running' || data.trials.run.state === 'staged'" class="ef-race" style="top:96px;">
       <div class="ef-race-clock">
@@ -1566,6 +1581,7 @@
                 <div ng-if="data.trials.builder.testing" style="display:flex;gap:6px;margin-top:6px;align-items:center;">
                   <span style="flex:1;font-size:12px;color:#c9d6d2;">Test run: race it like a real run. Your time stays here.</span>
                   <button type="button" ng-click="builderDo('builderBack')" style="padding:5px 10px;">Back to building</button>
+                  <button type="button" ng-if="data.trials.builder.sendAllowed" ng-click="builderDo('builderSend')" style="padding:5px 10px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Send to server</button>
                 </div>
                 <div style="margin-top:4px;font-size:12px;color:#c9d6d2;">
                   <span ng-if="data.trials.builder.problem">{{data.trials.builder.problem}}</span>
@@ -1608,7 +1624,9 @@
           <div ng-if="data.trials.admin" class="ef-sec" style="margin-top:6px;">
             <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trialadmin')" aria-expanded="{{isOpen('trialadmin')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trialadmin') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Track pool (admin)</div><span class="ef-sum">{{data.trials.admin.pool}} in the pick &middot; next week {{data.trials.admin.next.chosen ? 'picked by you' : 'random'}}</span></div><button type="button" class="ef-q" ng-click="help('trialadmin')" title="How this works" aria-label="How the track pool works">?</button></div>
             <div ng-if="isOpen('trialadmin')" class="ef-sb" style="font-size:13px;">
-              <div style="font-size:12px;color:#c9d6d2;">Only admins see this. Changes start next week: this week's tracks never change.</div>
+              <div style="font-size:12px;color:#c9d6d2;">Only admins see this. The pick changes start next week. To change this week now, use This week on a track below.</div>
+              <div style="margin-top:6px;"><b>This week</b> <span style="font-size:12px;color:#c9d6d2;">({{data.trials.admin.onWeek}} of at most {{data.trials.admin.weekMax}} tracks)</span></div>
+              <div style="font-size:12px;color:#c9d6d2;">Put on adds a track now, with no times yet; its best three are paid at the week's end like the others. Take off clears its times and it pays no prizes.<span ng-if="data.trials.admin.paused"> Not while Time Trials are paused.</span></div>
               <div style="margin-top:6px;"><b>Next week's tracks</b> <span style="font-size:12px;color:#c9d6d2;">({{data.trials.admin.next.chosen ? 'picked by you' : 'the random pick'}})</span></div>
               <div style="font-size:12px;color:#f2c94c;"><span ng-repeat="t in data.trials.admin.next.tracks">{{$first ? '' : ', '}}{{t.name}}</span></div>
               <div ng-if="data.trials.admin.next.chosen" style="font-size:12px;color:#7d8b88;">Random pick would be: <span ng-repeat="t in data.trials.admin.next.auto">{{$first ? '' : ', '}}{{t.name}}</span></div>
@@ -1620,9 +1638,11 @@
               <div style="margin-top:8px;"><b>Every track</b> <span style="font-size:12px;color:#c9d6d2;">(the random pick chooses from those in the pick)</span></div>
               <div ng-repeat="t in data.trials.admin.tracks track by t.id" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:4px;border-top:1px solid #2b3b3f;">
                 <div style="flex:1;font-size:12px;"><b style="font-size:13px;">{{t.name}}</b> <span style="color:#c9d6d2;">{{t.made ? ('by ' + (t.by || 'a trucker')) : 'built in'}} &middot; {{t.km | number:1}} km<span ng-if="t.circuit"> &middot; lap</span><span ng-if="t.made"> &middot; <span ng-if="t.votes" style="color:#f2c94c;">&#9733; {{t.stars | number:1}} ({{t.votes}})</span><span ng-if="!t.votes">no stars</span> &middot; {{t.raced}} raced</span></span>
-                  <span ng-if="t.on" style="color:#f2c94c;"> &middot; on this week</span></div>
+                  <span ng-if="t.on" style="color:#f2c94c;"> &middot; on this week ({{t.times}} {{t.times === 1 ? 'time' : 'times'}})</span></div>
                 <span style="font-size:11px;" ng-style="{color: t.nextWeek ? '#6fcf97' : '#7d8b88'}">{{t.nextWeek ? 'In the pick' : 'Out'}}</span>
                 <button type="button" ng-click="adminPick(t)" aria-pressed="{{adminPicked(t)}}" ng-style="adminPicked(t) ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c'} : {}" style="padding:3px 8px;">Next week</button>
+                <button type="button" ng-if="t.on" ng-click="trialPool('off', t)" ng-disabled="data.trials.admin.sending" ng-style="t.offArmed ? {background:'#eb5757',color:'#0c1318',borderColor:'#eb5757'} : {}" title="Take it off this week now" style="padding:3px 8px;">{{t.offArmed ? 'Confirm' : 'Off this week'}}</button>
+                <button type="button" ng-if="!t.on" ng-click="trialPool('on', t)" ng-disabled="data.trials.admin.sending || data.trials.admin.paused || data.trials.admin.weekFull" ng-style="{opacity: (data.trials.admin.paused || data.trials.admin.weekFull) ? 0.5 : 1}" title="Put it on this week now" style="padding:3px 8px;">On this week</button>
                 <button type="button" ng-click="trialPool(t.nextWeek ? 'drop' : 'add', t)" ng-disabled="data.trials.admin.sending" style="padding:3px 8px;">{{t.nextWeek ? 'Take out' : 'Put in'}}</button>
                 <button type="button" ng-if="t.made && !t.on" ng-click="trialPool('delete', t)" ng-disabled="data.trials.admin.sending" ng-style="t.deleteArmed ? {background:'#eb5757',color:'#0c1318',borderColor:'#eb5757'} : {}" style="padding:3px 8px;">{{t.deleteArmed ? 'Confirm' : 'Delete'}}</button>
               </div>
