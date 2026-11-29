@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The jobs board is now on the desk.** Stop at a town's pickup point or a fuel depot and the desk opens by itself on the Town page, with the jobs board at the top: every job with its Load slider, GPS and Take job. There is no Open jobs board button any more. Take a job and the desk closes so you can drive. If you close it, press the "At the pickup" line on the dash to open it again. Saves still work.
+
 ## Build 311 · 29 Nov 2026
 
 - **Time Trial runs now look like a race.** Start lights count down in the middle of the screen with a beep for each light, then turn green with a big **GO!** and "lights out and away we go". A large race timer sits at the top with the checkpoint you're on and the distance to the next one. Under it, the gap to your best run stays on the whole time: green when you're ahead and red when you're behind, updated at every checkpoint. The finish banner shows the gap too. When you cross the line, a chequered **FINISH** banner shows your time, your place and **NEW BEST** when you beat it. Set your first time on a track or beat your best and the pit wall cheers. Finish slower and you'll hear about that too. Saves still work.

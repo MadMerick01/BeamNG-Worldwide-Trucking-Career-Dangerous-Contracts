@@ -11,6 +11,9 @@ const help = readFileSync(new URL(APP + 'help.txt', import.meta.url), 'utf8')
 const corner = html.slice(html.indexOf('class="ef-corner"'), html.indexOf('class="ef-start"'))
 // The desk: the big window in the middle of the screen, with every page.
 const desk = html.slice(html.indexOf('class="ef-desk"'))
+// The jobs board, at the top of the desk's Town page, and the rest of that page, which only lists jobs.
+const jobsBoard = html.slice(html.indexOf('class="ef-jobsboard"'), html.indexOf('<div ng-if="data.town">', html.indexOf('class="ef-jobsboard"')))
+const townList = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'")).replace(jobsBoard, '')
 const fixed = body => 'if earthFreight_core then earthFreight_core.' + body + ' end'
 // Just enough of a page for the parts bill box: elements with text, style, children and a click.
 function page() {
@@ -473,7 +476,7 @@ test('a changed name lights up Save', () => {
 })
 test('With only the boot, the Town tab and the start steps say to fit cargo boxes', () => {
   const a = app()
-  const town = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
+  const town = townList
   const hint = town.slice(town.indexOf('ng-if="data.space.boot"'), town.indexOf('aria-label="Distance"'))
   assert.ok(hint.includes('rear seat slot') && hint.includes('ng-click="openPartsMenu()"'), 'a boot-only hint with Buy parts')
   const radiator = a.scope.introSteps.findIndex(s => s.includes('radiator'))
@@ -840,9 +843,8 @@ test('one town job at a time opens to show its details and GPS', () => {
   a.scope.toggleJob('bricks_gn1'); assert.equal(a.scope.jobOpen('bricks_gn1'), true)
   a.scope.toggleJob('parts_gn1'); assert.equal(a.scope.jobOpen('bricks_gn1'), false, 'opening another closes it')
   a.scope.toggleJob('parts_gn1'); assert.equal(a.scope.jobOpen('parts_gn1'), false, 'a second press closes it')
-  const town = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
-  assert.ok(town.includes('ng-if="jobOpen(j.id)"'), 'a job opens on the Town tab')
-  assert.ok(!town.includes('takeJob(') && !town.includes('type="range"'), 'but is taken on the jobs board, not here')
+  assert.ok(townList.includes('ng-if="jobOpen(j.id)"'), 'a job opens on the Town tab')
+  assert.ok(!townList.includes('takeJob(') && !townList.includes('type="range"'), 'but is taken on the jobs board, not in the list')
 })
 test('the dash shows money, the job and where you are', () => {
   const a = app()
@@ -1756,46 +1758,52 @@ test('Help page: cannot be read, says so and tries again next time', async () =>
 })
 test('Fuel runs sit on the Town tab, not the Route tab', () => {
   const route = html.slice(html.indexOf("tab === 'route'"), html.indexOf("tab === 'town'"))
-  const town = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
   assert.ok(!route.includes('data.fuelRuns'), 'not on Route')
-  for (const part of ['ng-click="teleportToDepot()"', 'ng-click="gpsToDepot()"', 'ng-click="gpsToRun(r)"']) assert.ok(town.includes(part), part + ' on Town')
-  assert.ok(!town.includes('takeFuelRun('), 'loaded on the jobs board, not the Town tab')
+  for (const part of ['ng-click="teleportToDepot()"', 'ng-click="gpsToDepot()"', 'ng-click="gpsToRun(r)"']) assert.ok(townList.includes(part), part + ' on Town')
+  assert.ok(!townList.includes('takeFuelRun('), 'loaded on the jobs board, not from the list')
 })
 
-test('Open jobs board shows on the screen at a pickup point or fuel depot, and opens the big jobs board only when pressed', () => {
-  const board = html.slice(html.indexOf('class="ef-board"'), html.indexOf('class="ef-help"'))
-  for (const part of ['ng-click="openBoard()"', 'Open jobs board', 'ng-click="takeJob(j)"', 'ng-click="takeFuelRun(r)"', 'ng-click="closeBoard()"',
-    'type="range"', 'gpsToContract(j.contract.id)', 'ng-click="gpsToRun(r)"', 'data.town.takeProblem', 'data.fuelRuns.problem']) {
-    assert.ok(board.includes(part), part + ' on the jobs board')
+test('the jobs board is on the desk\'s Town page, and opens there by itself once each time the player stops at a pickup point', () => {
+  assert.ok(html.indexOf("tab === 'town'") < html.indexOf('class="ef-jobsboard"') && html.indexOf('class="ef-jobsboard"') < html.indexOf("tab === 'garage'"), 'on the Town page')
+  assert.ok(html.includes('<div ng-if="boardButton(data)" class="ef-jobsboard"'), 'only at a pickup point or depot, with nothing in the way')
+  for (const part of ['ng-click="takeJob(j)"', 'ng-click="takeFuelRun(r)"', 'type="range"', 'gpsToContract(j.contract.id)',
+    'ng-click="gpsToRun(r)"', 'data.town.takeProblem', 'data.fuelRuns.problem', "help('depot')"]) {
+    assert.ok(jobsBoard.includes(part), part + ' on the jobs board')
   }
+  assert.ok(!html.includes('Open jobs board') && !html.includes('closeBoard()'), 'no separate button or window')
+  assert.ok(html.includes('ng-click="openBoard()"'), 'the dash\'s pickup line opens it again')
   const a = app()
   const town = { id: 'gn1', name: 'Penrith', jobs: [{ id: 'food_gn1', allowed: true }], pickup: { inZone: false, distanceMetres: 120 } }
-  a.state({ state: 'READY', arrived: true, town })
+  a.state({ state: 'READY', arrived: true, town, stopped: true })
   assert.equal(a.scope.boardButton(a.scope.data), false, 'not away from the pickup point')
-  a.scope.openBoard(); assert.equal(a.scope.board.open, false, 'and it does not open')
+  a.scope.openBoard(); assert.equal(a.scope.desk.open, false, 'and it does not open')
   const at = { ...town, pickup: { inZone: true, distanceMetres: 10 } }
-  a.state({ state: 'READY', arrived: true, town: at })
+  a.state({ state: 'READY', arrived: true, town: at, stopped: false })
   assert.equal(a.scope.boardButton(a.scope.data), true, 'at the pickup point')
-  assert.equal(a.scope.board.open, false, 'it never opens by itself')
+  assert.equal(a.scope.desk.open, false, 'not while still rolling')
+  a.state({ state: 'READY', arrived: true, town: at, stopped: true })
+  assert.equal(a.scope.desk.open, true, 'stopped: the desk opens')
+  assert.equal(a.scope.tab, 'town', 'on the Town page')
   assert.equal(a.scope.boardName(a.scope.data), 'Penrith')
-  a.scope.openBoard(); assert.equal(a.scope.board.open, true, 'pressed: the board opens')
-  a.scope.closeBoard(); assert.equal(a.scope.board.open, false, 'and closes')
-  a.scope.openBoard()
-  a.state({ state: 'READY', arrived: true, town: at, load: { to: 'Blaxland' } })
-  assert.equal(a.scope.board.open, false, 'taking a job closes it')
-  assert.equal(a.scope.boardButton(a.scope.data), false, 'and the button goes while on a job')
-  a.state({ state: 'READY', arrived: true, town: at }); a.scope.openBoard()
-  a.state({ state: 'READY', arrived: true, town })
-  assert.equal(a.scope.board.open, false, 'driving off closes it')
+  a.scope.closeDesk()
+  a.state({ state: 'READY', arrived: true, town: at, stopped: true })
+  assert.equal(a.scope.desk.open, false, 'closed, it stays closed for this stop')
+  a.scope.openBoard(); assert.equal(a.scope.desk.open, true, 'the dash line opens it again')
+  a.state({ state: 'READY', arrived: true, town: at, stopped: true, load: { to: 'Blaxland' } })
+  assert.equal(a.scope.desk.open, false, 'taking a job closes the desk')
+  assert.equal(a.scope.boardButton(a.scope.data), false, 'and no board while on a job')
+  a.state({ state: 'READY', arrived: true, town, stopped: false })
+  a.state({ state: 'READY', arrived: true, town: at, stopped: true })
+  assert.equal(a.scope.desk.open, true, 'driving off and back: it opens again')
+  a.scope.closeDesk()
   a.state({ state: 'READY', arrived: true, town: at, partsChange: {} })
   assert.equal(a.scope.boardButton(a.scope.data), false, 'not over a bill')
   a.state({ state: 'READY', arrived: true, town: at, stranded: { distanceMetres: 900 } })
   assert.equal(a.scope.boardButton(a.scope.data), false, 'or while stranded')
   a.state({ state: 'READY', arrived: true, town: at, insurance: { fee: 1000, allowed: true } })
   assert.equal(a.scope.boardButton(a.scope.data), true, 'but an insurance offer after a crash leaves it: jobs can still be taken')
-  const inZone = html.slice(html.indexOf('ng-if="data.town.pickup.inZone"'))
-  assert.ok(inZone.slice(0, 700).includes('ng-if="boardButton(data)"') && inZone.slice(0, 700).includes('data.town.takeProblem'),
-    'the Town tab only says to press Open jobs board while the button shows, and says why not otherwise')
+  const inZone = townList.slice(townList.indexOf('ng-if="data.town.pickup.inZone"'))
+  assert.ok(inZone.slice(0, 700).includes('data.town.takeProblem'), 'the Town list says why no board when it is hidden')
   // A fuel depot: its runs on the same board, with the same button.
   const fuelRuns = { hub: { id: 'gn2', name: 'Orange' }, depot: { name: 'Caltex Terminal' }, atDepot: true, runs: [{ id: 'fuel_gn2_1', allowed: true }] }
   a.state({ state: 'READY', arrived: true, town, fuelRuns })
@@ -1804,7 +1812,10 @@ test('Open jobs board shows on the screen at a pickup point or fuel depot, and o
   assert.equal(a.scope.boardName(a.scope.data), 'Caltex Terminal, Orange')
   a.state({ state: 'READY', arrived: true, town, fuelRuns: { ...fuelRuns, atDepot: false } })
   assert.equal(a.scope.boardButton(a.scope.data), false, 'not away from it')
-  // Moved onto the page body like the help page, and taken off again when the HUD goes.
+  const b0 = app()
+  b0.state({ state: 'READY', arrived: true, fuelRuns })
+  assert.deepEqual([...b0.scope.pageTabs('jobs').map(t => t.id)], ['town', 'route'], 'a depot with no town still gets the Town page for its board')
+  // The big button and pop-ups are moved onto the page body like the help page, and taken off again when the HUD goes.
   const holder = { querySelector: sel => (sel === '.ef-board' ? { tag: 'board', parentNode: null } : null) }
   const b = app(undefined, [holder])
   assert.ok(b.document.body.children.some(c => c.tag === 'board'), 'on the page body')
