@@ -157,10 +157,21 @@ function M.sections(track)
   return out
 end
 
+-- Each section's metres for the speed check: along the road the track's maker drove (track.road) where the track has
+-- it, else the straight line.
+function M.checkMetres(track)
+  local out = M.sections(track)
+  local road = type(track.road) == 'table' and #track.road == #out and track.road or nil
+  if road then
+    for i, m in ipairs(out) do out[i] = math.max(m, road[i]) end
+  end
+  return out
+end
+
 -- Whether a run's time and splits (since GO, one per checkpoint after the start, the last being the finish) could
 -- have been driven: true, or false and why ('splits' or 'too_fast').
 function M.believable(track, time, splits)
-  local sections = M.sections(track)
+  local sections = M.checkMetres(track)
   if type(time) ~= 'number' or time <= 0 or type(splits) ~= 'table' or #splits ~= #sections then return false, 'splits' end
   local before = 0
   for i, s in ipairs(splits) do
@@ -178,6 +189,8 @@ M.MIN_WIDTH, M.MAX_WIDTH, M.DEFAULT_WIDTH = 3, 60, 12
 M.MAX_CHECKPOINTS = 40
 M.CIRCUIT_MIN = 3
 M.MIN_METRES, M.MAX_METRES = 1000, 60000
+-- A section's road can be at most this many times its straight line (plus 500 m).
+M.ROAD_TIMES = 5
 M.NAME_MAX = 40
 -- How many tracks a player can send the server a week, unless the server says otherwise (admins have no limit).
 M.SUBMITS_PER_WEEK = 5
@@ -194,8 +207,10 @@ local function number(v, low, high)
   return type(v) == 'number' and v == v and v >= low and v <= high
 end
 
--- A made track checked: { id, name, type, length, checkpoints = { { lat, lon, alt, heading, width } }, made = true }, or
--- nil and why. The length is the straight lines between its checkpoints (and back to the start on a circuit).
+-- A made track checked: { id, name, type, length, checkpoints = { { lat, lon, alt, heading, width } }, road, made = true },
+-- or nil and why. The length is the straight lines between its checkpoints (and back to the start on a circuit). road
+-- (optional, from the track builder) is the metres driven along each section when it was made: kept when each is at
+-- least its straight line, and at most ROAD_TIMES that plus 500 m.
 function M.checkTrack(d)
   if type(d) ~= 'table' then return nil, 'not a track' end
   if type(d.id) ~= 'string' or not d.id:match('^[a-z0-9_]+$') or #d.id > 32 then return nil, 'id' end
@@ -224,6 +239,16 @@ function M.checkTrack(d)
   if length < M.MIN_METRES then return nil, 'Too short: a track must be at least ' .. M.MIN_METRES / 1000 .. ' km.' end
   if length > M.MAX_METRES then return nil, 'Too long: at most ' .. M.MAX_METRES / 1000 .. ' km.' end
   track.length = math.floor(length + 0.5)
+  local straight = M.sections(track)
+  if type(d.road) == 'table' and #d.road == #straight then
+    local road = {}
+    for i, m in ipairs(straight) do
+      local r = d.road[i]
+      if not number(r, m * 0.98, m * M.ROAD_TIMES + 500) then road = nil; break end
+      road[i] = math.floor(math.max(r, m) + 0.5)
+    end
+    track.road = road
+  end
   return track
 end
 

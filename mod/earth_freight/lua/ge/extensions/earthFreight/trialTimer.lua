@@ -39,6 +39,13 @@ local function offset(from, lat, lon)
   return rad(dlon) * R * cos(rad(from.lat)), rad(lat - from.lat) * R
 end
 M.offset = offset
+-- The point this many metres east and north of a point (lat, lon): the other way from offset.
+function M.shift(from, east, north)
+  local lat = from.lat + math.deg(north / R)
+  local lon = from.lon + math.deg(east / (R * cos(rad(from.lat))))
+  if lon > 180 then lon = lon - 360 elseif lon < -180 then lon = lon + 360 end
+  return lat, lon
+end
 
 -- Where along the step from a to b (each { x, y } in metres around the gate) the car crossed the gate's line, 0 to 1,
 -- or nil. The gate's line runs through (0, 0) across the heading, half its width each side.

@@ -1448,9 +1448,11 @@ test('Time Trials tab: the free race car, races a track and runs the run buttons
   assert.ok(!html.includes('buyRaceCar'), 'nothing to buy: the race car is free')
   for (const part of ['raceTrack(tr)', 'trialBack()', "help('trials')", 'Last week', 'Race this track', 'data.trials.paused'])
     assert.ok(panel.includes(part), part + ' on the Time Trials tab')
-  // Time Trials are being rebuilt: no other mod's code or credit, and no track maker until ours.
-  for (const part of ['logicbox', 'WillTheConker', 'Time Trials for BeamNG.Earth', 'makerAdd()', 'Make a track'])
+  // No other mod's code or credit, and none of its track maker: Make a track is our own builder.
+  for (const part of ['logicbox', 'WillTheConker', 'Time Trials for BeamNG.Earth', 'makerAdd()'])
     assert.ok(!html.includes(part), part + ' is gone')
+  for (const part of ['Make a track', "builderStart('sprint')", "builderDo('builderTest')", "builderDo('builderSend')"])
+    assert.ok(panel.includes(part), part + ' on the Time Trials tab')
   // A run's buttons hang under the dash, where the player is looking while they drive.
   const runCard = corner.slice(corner.indexOf('ng-if="data.trials.run"'))
   for (const part of ['trialStart()', 'trialAbort()', 'trialAgain()', 'trialRepair()', 'trialBack()']) assert.ok(runCard.includes(part), part + ' on the run card')
@@ -1697,6 +1699,31 @@ test('Base thief: the card shows while a theft is on, and Chase and EMP send fix
 
 // The help page: one big window with every part of the game, its text in help.txt.
 const helpApp = (storage) => app(storage || null, null, { fetch: url => Promise.resolve({ ok: true, text: () => Promise.resolve(help) }), Promise })
+test('Make a track: buttons reach Lua only when it allows them, and a track name never breaks out of its quotes', () => {
+  const a = app()
+  a.state({ state: 'READY', trials: { car: { owned: true }, tracks: [], builder: { open: false, allowed: false, problem: 'No' } } })
+  let n = a.commands.length
+  a.scope.builderStart('sprint')
+  assert.equal(a.commands.length, n, 'Make a sprint does nothing when Lua says no')
+  a.state({ state: 'READY', trials: { car: { owned: true }, tracks: [], builder: { open: false, allowed: true } } })
+  a.scope.builderStart('circuit')
+  assert.ok(String(a.commands[a.commands.length - 1]).includes('builderStart("circuit")'), 'Make a circuit')
+  a.state({ state: 'READY', trials: { car: { owned: true }, tracks: [], builder: { open: true, type: 'sprint', gates: [{ index: 1, width: 12 }], count: 1, inCar: true } } })
+  n = a.commands.length
+  a.scope.builderDo('builderDrop'); a.scope.builderDo('os.exit')
+  assert.equal(a.commands.length, n + 1, 'Drop gate, and nothing that is not a builder button')
+  assert.ok(String(a.commands[a.commands.length - 1]).includes('builderDrop()'), 'Drop gate')
+  assert.equal(a.scope.cleanTrackName('Col "de" Turini\\ end') , 'Col de Turini end', 'quotes and backslashes are dropped')
+  a.scope.build.name = 'My "Hill") os.exit() --'
+  a.scope.builderName()
+  const sent = String(a.commands[a.commands.length - 1])
+  assert.ok(sent.includes('builderName("My Hill) os.exit() --")'), 'the name goes as one string: ' + sent)
+  a.scope.builderWidth({ index: 1, width: 12 }, 2)
+  assert.ok(String(a.commands[a.commands.length - 1]).includes('builderWidth(1, 14)'), 'wider')
+  n = a.commands.length
+  a.scope.builderDelete('1); os.exit(')
+  assert.equal(a.commands.length, n, 'only gate numbers')
+})
 const settle = async () => { for (let i = 0; i < 3; i++) await new Promise(r => setImmediate(r)) }
 test('Help page: help.txt is read into sections, and every small ? opens a section that exists', async () => {
   const a = helpApp()
@@ -1706,7 +1733,7 @@ test('Help page: help.txt is read into sections, and every small ? opens a secti
   assert.equal(new Set(ids).size, ids.length, 'no two sections share an id')
   assert.ok(sections.every(s => s.title && s.lines.length), 'every section has a title and points')
   assert.ok(sections.every(s => s.lines.every(l => !l.startsWith('//'))), 'notes are not shown')
-  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'trialprizes', 'trackmaker', 'trialadmin'], 'online-only sections are marked')
+  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'trialprizes', 'trackmaker', 'builder', 'trialadmin'], 'online-only sections are marked')
   const used = [...html.matchAll(/help\('(\w+)'\)/g)].map(m => m[1])
   assert.ok(used.length >= 10, 'small ? buttons across the HUD')
   for (const id of used) assert.ok(ids.includes(id), "help('" + id + "') has a section")
