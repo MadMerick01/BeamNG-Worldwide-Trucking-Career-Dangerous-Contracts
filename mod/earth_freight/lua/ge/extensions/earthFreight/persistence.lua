@@ -334,6 +334,8 @@ function M.validate(s)
     raceCar = plainConfig({ model = r.model, vars = r.vars, paints = r.paints })
     if not raceCar or (r.worth ~= nil and not integer(r.worth, 0)) then return nil, 'invalid_identity' end
     raceCar.worth = r.worth
+    -- Road or Rally tyres (trials.TYRES); anything else is forgotten, and Road is used.
+    raceCar.tyres = (r.tyres == 'road' or r.tyres == 'rally') and r.tyres or nil
   end
   -- The weekly Time Trials times (trialRuns.lua): this week's best and medals for each track, and each track's record.
   local trialTimes = nil

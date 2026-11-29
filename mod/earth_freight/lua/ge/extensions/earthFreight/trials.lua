@@ -9,12 +9,24 @@ M.TRACKS = require('earthFreight/timeTrial/tracks')
 M.BY_ID = {}
 for _, t in ipairs(M.TRACKS) do M.BY_ID[t.id] = t end
 
--- The race car: one config for everyone, bought once on the Time Trials tab for the game's Value of it. Its tuning and
--- paint are free and kept with it; its parts are the config's and can't be changed. For now the sightseeing Moonhawk
--- (MadMerick, 29 Nov 2026), until a race car of his own.
-M.RACE_CAR = { model = 'moonhawk', config = 'vehicles/moonhawk/earth_freight_sightseeing.pc', name = 'Moonhawk Sightseeing' }
+-- The race car: MadMerick's ETK I-Series, the same for everyone, bought once on the Time Trials tab for the game's Value
+-- of it. Before each run the player picks its tyres: Road (sport tyres, race swaybars) or Rally (rally tyres, sport
+-- swaybars), each its own config. Its tuning and paint are free and kept with it; its parts are the config's and can't
+-- be changed. config is the Road one, for its price.
+M.RACE_CAR = { model = 'etki', config = 'vehicles/etki/earth_freight_racecar_road.pc', name = 'ETK I-Series race car' }
+M.TYRES = {
+  road = { id = 'road', name = 'Road', about = 'sport tyres, for tarmac', config = 'vehicles/etki/earth_freight_racecar_road.pc' },
+  rally = { id = 'rally', name = 'Rally', about = 'rally tyres, for gravel and dirt', config = 'vehicles/etki/earth_freight_racecar_rally.pc' },
+}
+M.TYRE_ORDER = { 'road', 'rally' }
+-- The config for a tyre choice (Road when it isn't one).
+function M.raceConfig(tyres) return (M.TYRES[tyres] or M.TYRES.road).config end
+-- The tyre choice a config is, or nil.
+function M.tyresOf(config)
+  for _, id in ipairs(M.TYRE_ORDER) do if M.TYRES[id].config == config then return id end end
+end
 -- Its price when the game can't read the config's Value.
-M.RACE_CAR_PRICE = 56000
+M.RACE_CAR_PRICE = 69000
 -- How many tracks each week.
 M.PER_WEEK = 3
 -- Online: what 1st, 2nd and 3rd on each track are paid when the week ends (the server's own setting is the one paid).

@@ -73,10 +73,12 @@ local function game(options)
   local start = track.checkpoints[1]
   local world = F.trialWorld(start.lat, start.lon)
   local c, io, a, g = F.controller({ aircraft = F.aircraft(), trialWorld = world, multiplayer = options.multiplayer })
-  g.configParts[RACE.config] = { body = 'moonhawk_body' }
-  g.carValues.moonhawk = 56000
-  function g:readConfig(path) if path == RACE.config then return { model = 'moonhawk', parts = { body = 'moonhawk_body' } } end end
-  function g:stockParts() return { body = 'moonhawk_body' } end
+  -- The race car's two configs: the same car, Road or Rally tyres.
+  local tyreOf = { [trials.TYRES.road.config] = 'tire_sport', [trials.TYRES.rally.config] = 'tire_rally' }
+  for file, tire in pairs(tyreOf) do g.configParts[file] = { body = 'etki_body', tire_F = tire } end
+  g.carValues.etki = 69000
+  function g:readConfig(path) if tyreOf[path] then return { model = 'etki', parts = { body = 'etki_body', tire_F = tyreOf[path] } } end end
+  function g:stockParts(snap) return { body = 'etki_body', tire_F = tyreOf[snap.configFile] } end
   local tick = c.tick
   c.tick = function(self, dt)
     a.vehicle = { id = g.vehicleId, model = g.model }
@@ -130,10 +132,10 @@ do
   T.check(v ~= nil, 'the Time Trials tab')
   T.eq(#v.tracks, 3, 'three tracks this week')
   T.check(not v.car.owned and v.car.buyAllowed, 'the race car is for sale')
-  T.eq(v.car.price, 56000, 'for the config\'s value')
+  T.eq(v.car.price, 69000, 'for the config\'s value')
   T.check(not v.tracks[1].raceAllowed and v.tracks[1].problem:find('Buy the race car', 1, true) ~= nil, 'no racing without it')
   T.check(not c:buyRaceCar(), 'the first press asks to confirm'); T.eq(c.profile.progression.balance, 100000, 'nothing paid yet')
-  T.check(c:buyRaceCar(), 'bought'); T.eq(c.profile.progression.balance, 44000, 'for $56,000')
+  T.check(c:buyRaceCar(), 'bought'); T.eq(c.profile.progression.balance, 31000, 'for $69,000')
   T.check(c.profile.raceCar ~= nil, 'and kept with the career')
   local saved = c.store:load()
   T.check(saved and saved.raceCar ~= nil, 'saved straight away')
@@ -155,9 +157,9 @@ do
   local writes = io.writes
   toStart(c, a, g, world, track)
   T.check(io.writes > writes, 'the game was saved before leaving the car')
-  T.eq(g.spawns[#g.spawns].model, 'moonhawk', 'the race car took the car\'s place')
+  T.eq(g.spawns[#g.spawns].model, 'etki', 'the race car took the car\'s place')
   T.eq(a.teleports[#a.teleports].latitude, track.checkpoints[1].lat, 'teleported to the start for free')
-  T.eq(c.profile.progression.balance, 44000, 'nothing charged for it')
+  T.eq(c.profile.progression.balance, 31000, 'nothing charged for it')
   T.check(world.placed >= 1, 'set down on the start line')
   T.check(not c:view().saveAllowed, 'no Save in the race car')
   T.check(not c:goSightseeing(), 'no sightseeing from the race car')
@@ -165,7 +167,7 @@ do
   g.damage = 5000
   world:at(track.checkpoints[1], 0); c:trialUpdate(0.1, 0.1)
   T.check(c:trialStartProblem():find('Repair for free', 1, true) ~= nil, 'a damaged car needs the free repair')
-  T.check(c:trialRepair(), 'repaired'); T.eq(g.damage, 0, 'as new'); T.eq(c.profile.progression.balance, 44000, 'for free')
+  T.check(c:trialRepair(), 'repaired'); T.eq(g.damage, 0, 'as new'); T.eq(c.profile.progression.balance, 31000, 'for free')
   race(c, world, track)
   local snap = c.trial.session:snapshot()
   T.eq(snap.state, 'finished', 'the run finished at the last checkpoint')
@@ -176,14 +178,14 @@ do
   T.check(#medals > 0, 'fast enough for a medal')
   local pay = 0
   for _, m in ipairs(medals) do pay = pay + m.pay end
-  T.eq(c.profile.progression.balance, 44000 + pay, 'medals pay out')
+  T.eq(c.profile.progression.balance, 31000 + pay, 'medals pay out')
   T.eq(c.profile.trials.best[id], result.time, 'kept as this week\'s best')
   -- The same medals don't pay again this week.
   T.eq(#c.profile.trials.splits[id], #track.checkpoints - 1, 'the record\'s checkpoint times are kept')
   T.eq(c.trial.result.first, true, 'the first time on a track says so')
   T.check(c:trialAgain(), 'Run again'); c:tick(0.1); F.advance(c, 3)
   race(c, world, track)
-  T.eq(c.profile.progression.balance, 44000 + pay, 'medals pay once a week')
+  T.eq(c.profile.progression.balance, 31000 + pay, 'medals pay once a week')
   T.check(c.trial.ref ~= nil, 'the second run is timed against the record')
   T.eq(type(c:view().trials.run.delta), 'number', 'with the gap to it at each checkpoint')
   T.check(math.abs(c:view().trials.run.delta) < 5, 'which is small for the same drive')
@@ -205,7 +207,7 @@ do
   T.check(s2 and s2.trials and s2.trials.best[id] ~= nil, 'the week\'s best was saved')
   T.check(s2.trials.medals[id] ~= nil, 'and the medals')
   T.eq(#s2.trials.splits[id], #track.checkpoints - 1, 'and the record\'s checkpoint times')
-  T.eq(s2.raceCar.worth, 56000, 'the race car\'s worth goes in the save')
+  T.eq(s2.raceCar.worth, 69000, 'the race car\'s worth goes in the save')
   -- A new week starts the best and medals again; the record stays.
   c.now = function() return MONDAY + 7 * 86400 + 60 end
   local t2 = trialRuns.weekly(c.profile, trials.week(c.now()).index)
@@ -255,6 +257,36 @@ do
   T.check(c:trialStart(), 'and a new run starts')
 end
 
+-- Road or Rally tyres: picked before Race, or between runs in the race car, never during one.
+do
+  local c, a, g, io, world = game()
+  T.eq(c:setRaceTyres('rally'), false, 'no tyres before owning the race car')
+  c:buyRaceCar(); c:buyRaceCar()
+  local v = c:view().trials.car
+  T.eq(v.tyres, 'road', 'Road to start with'); T.eq(#v.tyreChoices, 2, 'Road or Rally'); T.eq(v.tyresAllowed, true, 'and can be changed')
+  T.eq(c:setRaceTyres('snow'), false, 'only those two')
+  T.eq(c:setRaceTyres('rally'), true, 'Rally picked')
+  T.eq(c.profile.raceCar.tyres, 'rally', 'kept with the car')
+  local id = c:trialWeek().tracks[1]
+  local track = trials.BY_ID[id]
+  world = F.trialWorld(track.checkpoints[1].lat, track.checkpoints[1].lon)
+  c.trialWorld = world
+  toStart(c, a, g, world, track)
+  T.eq(g.spawns[#g.spawns].config.parts.tire_F, 'tire_rally', 'the race car comes out on rally tyres')
+  T.eq(c:raceCarPartsOk(), true, 'which are its own parts')
+  T.eq(c:view().trials.run.tyres, 'Rally', 'the run card says so')
+  T.eq(c:setRaceTyres('road'), true, 'Road, at the start')
+  T.eq(g.fitted.tire_F, 'tire_sport', 'put on straight away')
+  T.eq(c:raceCarPartsOk(), true, 'and still its own parts, so Start is allowed')
+  T.check(c.trial.feedback:find('Road tyres on', 1, true), 'the card says so')
+  world:at(track.checkpoints[1], 0); c:trialUpdate(0.1, 0.1)
+  c:trialStart(); for _ = 1, 10 do c.clock = c.clock + 0.5; c:trialUpdate(0.5, 0.5) end
+  T.eq(c.trial.tyres, 'road', 'the run is on Road tyres')
+  T.eq(c:setRaceTyres('rally'), false, 'no change during a run')
+  T.eq(c:view().trials.car.tyresAllowed, nil, 'and the buttons say so')
+  T.eq(g.fitted.tire_F, 'tire_sport', 'the tyres stay')
+end
+
 -- Back to the start sets the car down on the ground at the start, not at the height the car was at.
 do
   local world = require('earthFreight/timeTrial/world')
@@ -280,6 +312,11 @@ do
   local clean = persistence.validate(base)
   T.check(clean ~= nil, 'a save with the race car and times loads')
   T.eq(clean.raceCar.vars['$tirepressure_F'], 30, 'with its tuning')
+  base.raceCar.tyres = 'rally'
+  T.eq(persistence.validate(base).raceCar.tyres, 'rally', 'and its tyres')
+  base.raceCar.tyres = 'snow'
+  T.eq(persistence.validate(base).raceCar.tyres, nil, 'tyres that don\'t exist are forgotten')
+  base.raceCar.tyres = nil
   T.eq(clean.trials.medals.turini, 2, 'and the medals')
   base.trials.splits = { turini = { 50, 120.5, 290 }, pikes = { 10, 5 }, bushey = 'x' }
   clean = persistence.validate(base)

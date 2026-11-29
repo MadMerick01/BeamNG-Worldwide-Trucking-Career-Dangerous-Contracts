@@ -314,6 +314,8 @@
               <button type="button" ng-if="data.trials.run.repairAllowed && (data.trials.run.damaged || data.trials.run.startProblem)" ng-click="trialRepair()" style="padding:6px 12px;">Repair for free</button>
               <button type="button" ng-if="!data.trials.run.stopAllowed" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button>
             </div>
+            <div ng-if="data.trials.car.owned && !data.trials.run.stopAllowed"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div></div>
+            <div ng-if="data.trials.run.stopAllowed" style="margin-top:4px;font-size:12px;color:#c9d6d2;">On {{data.trials.run.tyres}} tyres.</div>
           </div>
     </div>
   </div>
@@ -1469,7 +1471,9 @@
             <button type="button" ng-click="buyRaceCar()" ng-disabled="!data.trials.car.buyAllowed" ng-style="data.trials.car.armed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.trials.car.buyAllowed ? 1 : 0.5}" style="flex:none;padding:6px 12px;">{{data.trials.car.armed ? 'Confirm purchase' : 'Buy the race car'}}<span ng-if="!data.trials.car.armed"> &middot; ${{data.trials.car.price | number:0}}</span></button>
             <div ng-if="data.trials.car.buyProblem" style="flex-basis:100%;font-size:12px;color:#c9d6d2;">{{data.trials.car.buyProblem}}</div>
           </div>
-          <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car: {{data.trials.car.name}}. Pick a track to drive it there.</div>
+          <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car: {{data.trials.car.name}}. Pick its tyres, then a track to drive it there.
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div>
+          </div>
           <div ng-if="data.trials.online && data.trials.prizes" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">When the week ends, the best three times on each track win <b style="color:#f2c94c;">${{data.trials.prizes[0] | number:0}}</b>, ${{data.trials.prizes[1] | number:0}} and ${{data.trials.prizes[2] | number:0}}.</div>
           <div ng-if="data.trials.waiting" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Waiting for the server's boards&hellip;</div>
 

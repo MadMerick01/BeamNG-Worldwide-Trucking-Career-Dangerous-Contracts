@@ -3663,7 +3663,8 @@ function M.new(deps)
       beacon = self.beacon and { pickup = location.copy(self.beacon.pickup), drop = location.copy(self.beacon.drop),
         line = self.beacon.line, left = math.ceil(self.beacon.left) } or nil,
       -- The race car (with what it is worth, for a server's leaderboard) and the weekly times (trialRuns.lua).
-      raceCar = self.profile.raceCar and { model = self.profile.raceCar.model, vars = copy(self.profile.raceCar.vars),
+      raceCar = self.profile.raceCar and { model = self.profile.raceCar.model, tyres = self.profile.raceCar.tyres,
+        vars = copy(self.profile.raceCar.vars),
         paints = copy(self.profile.raceCar.paints), worth = self:raceCarPrice() } or nil,
       trials = copy(self.profile.trials),
     })
@@ -4161,6 +4162,10 @@ function M.goSightseeing() return safely(function() return ensure():goSightseein
 -- Time Trials (trialRuns.lua).
 function M.buyRaceCar() return safely(function() return ensure():buyRaceCar() end) end
 function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
+function M.setRaceTyres(kind)
+  if kind ~= 'road' and kind ~= 'rally' then return false end
+  return safely(function() return ensure():setRaceTyres(kind) end)
+end
 -- Player tracks (trackMaker.lua): a review run on one, and stars for one.
 function M.reviewTrack(track) return safely(function() return ensure():reviewTrack(id(track)) end) end
 function M.rateTrack(track, stars)

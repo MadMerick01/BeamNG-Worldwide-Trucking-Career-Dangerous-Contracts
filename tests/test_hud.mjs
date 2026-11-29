@@ -1493,6 +1493,17 @@ test('Time Trials tab: buys the race car, races a track and runs the run buttons
   a.scope.trialPool('add', { id: 'x"); os.exit(' }); a.scope.trialPool('nuke', { id: 'c5' })
   a.scope.adminNext.ids = ['c5', 'pikes', '"); os.exit("']; a.scope.trialNext()
   assert.equal(a.commands.length, count, 'nothing else is sent')
+  // Road or Rally tyres, only when Lua allows them.
+  assert.ok(html.includes('setRaceTyres(t)'), 'tyre buttons')
+  count = a.commands.length
+  a.state({ state: 'READY', trials: { ...trials, car: { owned: true, tyres: 'road' } } })
+  a.scope.setRaceTyres({ id: 'rally' })
+  assert.equal(a.commands.length, count, 'not while Lua says no')
+  a.state({ state: 'READY', trials: { ...trials, car: { owned: true, tyres: 'road', tyresAllowed: true } } })
+  a.scope.setRaceTyres({ id: 'rally' }); assert.equal(a.commands.at(-1), fixed('setRaceTyres("rally")'))
+  count = a.commands.length
+  a.scope.setRaceTyres({ id: '"); os.exit("' })
+  assert.equal(a.commands.length, count, 'only Road or Rally')
   // The race look: GO! when the lights go green, the gap at a checkpoint, and the finish banner, each for a moment.
   for (const part of ['ef-light', 'GO!', 'FINISH', 'NEW BEST', 'ef-chequer', 'VS BEST', 'NO BEST YET']) assert.ok(html.includes(part), part + ' on screen')
   const runAt = r => a.state({ state: 'READY', trials: { ...trials, inCar: true, run: { total: 10, ...r } } })
