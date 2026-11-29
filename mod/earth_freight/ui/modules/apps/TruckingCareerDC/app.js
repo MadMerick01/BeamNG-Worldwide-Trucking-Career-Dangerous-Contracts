@@ -1035,6 +1035,25 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }
+      // The race look on screen during a run: GO! when the lights go green, the gap at each checkpoint for a moment, and
+      // the finish banner for a few seconds. Timed from when each state arrives.
+      scope.raceFx = kept.raceFx = kept.raceFx || { show: true, now: 0 }
+      var syncRace = function (data) {
+        var run = data && data.trials && data.trials.run
+        var fx = scope.raceFx
+        var now = Date.now()
+        var state = run ? run.state : null
+        if (state === 'running' && fx.state === 'staged') fx.goUntil = now + 1500
+        if (state === 'running' && fx.state === 'running' && run.next !== fx.next && typeof run.lastDelta === 'number') {
+          fx.delta = run.lastDelta
+          fx.deltaUntil = now + 3000
+        }
+        if (state !== 'running') fx.delta = null
+        if (state === 'finished' && fx.state !== 'finished') fx.finishUntil = now + 8000
+        fx.state = state
+        fx.next = run ? run.next : null
+        fx.now = now
+      }
       // Player tracks: a review run on one, and its stars once Lua says the player can rate it.
       scope.reviewTrack = function (t) {
         if (t && t.raceAllowed && /^c[0-9]+$/.test(t.id)) core('reviewTrack("' + t.id + '")')
@@ -1504,6 +1523,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           scope.data = data
           syncMaker(data)
           syncAdmin(data)
+          syncRace(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)
           if (data.fuelRuns && data.fuelRuns.lookup) scope.lookUpBusiness(data.fuelRuns.lookup)
         })

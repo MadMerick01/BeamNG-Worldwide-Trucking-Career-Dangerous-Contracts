@@ -157,7 +157,7 @@ Follow the race on the live server page, on your phone or a second screen. Its a
 Each week three tracks are open on the Time Trials tab, at least one of them a circuit. They change every Monday at midnight, Sydney time.
 Everyone races the same car, the {raceCar}. Buy it once on the tab for {raceCarPrice}. Its tuning, paint and repairs are free, but its parts can't be changed.
 Press Race this track. The game saves, parks your truck and takes you to the start in the race car. Stop inside the green box and press Start.
-Drive through every checkpoint in order. A circuit is one lap from a standing start. Each reset adds {trialPenalty} seconds to your time.
+Start lights count down on screen, then GO! The big timer at the top shows the checkpoint you're on, and at each one how far ahead (green) or behind (red) your best run you are. Drive through every checkpoint in order. A circuit is one lap from a standing start. Each reset adds {trialPenalty} seconds to your time.
 In single player, each track has Gold, Silver and Bronze times. Beat one to win {medalGold}, {medalSilver} or {medalBronze}, once a week on each track.
 Restart, during a run, or Run again takes you back to the start for a new go. Back to my car puts you back in your truck where you left it.
 Timing comes from Time Trials for BeamNG.Earth by logicbox (WillTheConker), included with permission.

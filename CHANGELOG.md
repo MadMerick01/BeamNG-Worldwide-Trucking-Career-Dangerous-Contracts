@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Time Trial runs now look like a race.** Start lights count down in the middle of the screen and turn green with a big **GO!**. A large race timer sits at the top with the checkpoint you're on and the distance to the next one. At each checkpoint it flashes how far ahead (green) or behind (red) your best run you are. When you cross the line, a chequered **FINISH** banner shows your time, your place and **NEW BEST** when you beat it. Saves still work.
+
 ## Build 310 · 29 Nov 2026
 
 - **Server admins get a Track pool card on the Time Trials tab.** It lists every track with its stars and how many raced it. Press **Put in** or **Take out** to change which tracks the weekly pick chooses from, or **Delete** to remove a player track. Under **Next week's tracks** an admin can choose next week's three tracks. If they don't, the tracks are picked at random as before. Other players don't see the card, and their saves still work.
