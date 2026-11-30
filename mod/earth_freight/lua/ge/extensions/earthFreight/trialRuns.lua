@@ -249,9 +249,8 @@ function M.attach(c)
     if not problem and not track then problem = 'That track is not on this week.' end
     if problem then self.trialFeedback = problem; return false end
     self:clearTrial()
-    -- Coming from the truck, the race start screen asks for the tyres at the start (pick). Back to the start and
-    -- Restart, already in the race car, don't ask again.
-    self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil, pick = not self.hire or nil,
+    -- Every way to the start opens the pit prep screen (pick) for the tyres, the ghost and the tune.
+    self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil, pick = true,
       run = trialTimer.new(track) }
     self.trialFeedback = nil
     if self.hire then return true end
@@ -365,6 +364,8 @@ function M.attach(c)
     if not t then return false end
     local ok = t.run:cancel('abort')
     self:trialNews(t.run:take())
+    -- Back at the start's approach: the pit prep screen opens again before the next Start.
+    if ok and self.trial then self.trial.pick = true end
     return ok
   end
 
@@ -379,7 +380,7 @@ function M.attach(c)
       if not t then return false end
     end
     t.run:again()
-    t.stage, t.at, t.result = 'going', self.clock, nil
+    t.stage, t.at, t.result, t.pick = 'going', self.clock, nil, true
     return true
   end
 

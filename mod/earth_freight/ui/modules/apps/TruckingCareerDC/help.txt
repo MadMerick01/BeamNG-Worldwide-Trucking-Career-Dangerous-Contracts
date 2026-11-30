@@ -158,6 +158,7 @@ Follow the race on the live server page, on your phone or a second screen. Its a
 Time Trials are online only. In single player the tab says so.
 Your race car, the {raceCar}, stays yours, with its tuning and paint. Your best times stay in your save.
 Each week three tracks are open on the Time Trials tab, changing every Monday at midnight, Sydney time. Everyone races the same free race car, on Road or Rally tyres.
+The pit prep screen opens every time you go to a start: from the track list, Run again, Restart or Stop. Pick your tyres there to close it.
 A run starts from standing: stop on the green start line, get ready (engine on), press Start, and go at GO. Start holds the car where it is for the countdown without resetting it. Drive through the gates in order, the right way. A circuit is one lap, back through the start.
 Race a ghost: a see-through blue ball that drives the route. Pick it on the pit prep screen or the run card before you start: My best (your fastest clean run on this PC) or Week's best (the fastest time on this week's board). Off shows no ball.
 With a ghost, the gap at the top of the screen is live all the way round, not only at the gates: green when you're ahead of it, red when you're behind.
