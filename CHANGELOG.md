@@ -6,7 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 324 · 30 Nov 2026
+
 - **Race a ghost in Time Trials.** A see-through blue ball drives the route as your best run did, or as the week's fastest did. Pick Off, My best or Week's best on the pit prep screen or the run card. With a ghost, the gap to it at the top of the screen updates all the way round instead of only at the gates. Your best runs are kept on your PC, and the server keeps the week's fastest. The server needs its update too. Saves still work.
+
 ## Build 323 · 30 Nov 2026
 
 - **Pressing Start in Time Trials no longer resets your car.** It's held where you stopped on the green start line for the countdown, so your engine, ignition and anything else you set up stay as they are.
