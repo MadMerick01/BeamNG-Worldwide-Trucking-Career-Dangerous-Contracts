@@ -17,7 +17,11 @@ local location = require('earthFreight/location')
 local pricing = require('earthFreight/pricing')
 local trials = require('earthFreight/trials')
 local trialTimer = require('earthFreight/trialTimer')
+local trialGhost = require('earthFreight/trialGhost')
 local M = {}
+-- Ghosts: how many tracks' best paths this PC keeps, and how often to ask the server for the week's fastest again.
+M.GHOSTS_KEPT = 12
+M.GHOST_ASK_SECONDS = 10
 
 local dollars = pricing.dollars
 -- What the tab says in single player.
@@ -425,6 +429,129 @@ function M.attach(c)
     end
   end
 
+  -- ----- Ghosts: a ball racing your best run or the week's fastest, and the live gap to it -----
+  -- The ghosts file: { choice = 'off' | 'mine' | 'week', tracks = { [track] = path } }, read once.
+  local function ghosts(self)
+    if not self.ghosts then
+      local saved = self.ghostFile and self:ghostFile() or nil
+      local g = { choice = 'mine', tracks = {} }
+      if type(saved) == 'table' then
+        if saved.choice == 'off' or saved.choice == 'mine' or saved.choice == 'week' then g.choice = saved.choice end
+        local n = 0
+        for id, path in pairs(type(saved.tracks) == 'table' and saved.tracks or {}) do
+          local clean = type(id) == 'string' and id:match('^[a-z0-9_]+$') and #id <= 24 and trialGhost.clean(path)
+          if clean and n < M.GHOSTS_KEPT then
+            clean.at = tonumber(path.at) or 0
+            g.tracks[id], n = clean, n + 1
+          end
+        end
+      end
+      self.ghosts = g
+    end
+    return self.ghosts
+  end
+  local function saveGhosts(self)
+    if self.ghostFile then self:ghostFile({ choice = self.ghosts.choice, tracks = self.ghosts.tracks }) end
+  end
+
+  -- The ghost to race from now on: 'off', 'mine' or 'week'. Not during a run.
+  function c:trialGhost(choice)
+    if choice ~= 'off' and choice ~= 'mine' and choice ~= 'week' then return false end
+    local t = self.trial
+    if t and t.run and (t.run.state == 'staged' or t.run.state == 'running') then return false end
+    local g = ghosts(self)
+    if g.choice ~= choice then
+      g.choice = choice
+      saveGhosts(self)
+    end
+    if t then t.ghost, t.ghostFrom = nil, nil end
+    return true
+  end
+
+  -- The week's fastest on track as the board shows it ({ name, time }), or nil.
+  local function leader(self, id)
+    local server = self.mp and self.mp.trials
+    local list = server and server.boards and server.boards[id]
+    return list and list[1] or nil
+  end
+
+  -- The path the run races now, or nil: { path, kind = 'mine' | 'week', name }.
+  local function ghostSource(self, t)
+    if t.test or t.review then return nil end
+    local g = ghosts(self)
+    local start = trials.BY_ID[t.track] and trials.BY_ID[t.track].checkpoints[1]
+    if g.choice == 'mine' then
+      local path = g.tracks[t.track]
+      if path and start and trialGhost.clean(path, start) then return { path = path, kind = 'mine' } end
+    elseif g.choice == 'week' then
+      local week = self.weekGhosts and self.weekGhosts[t.track]
+      local top = leader(self, t.track)
+      if week and top and math.abs(week.time - top.time) < 0.001 then return { path = week.path, kind = 'week', name = week.name } end
+    end
+    return nil
+  end
+
+  -- Asks the server for the week's fastest path on the run's track, when the board has a time newer than the one here.
+  local function askWeekGhost(self, t)
+    if ghosts(self).choice ~= 'week' or t.test or t.review or not (self.mp and self.mp.trialGhostGet) then return end
+    local top = leader(self, t.track)
+    local have = self.weekGhosts and self.weekGhosts[t.track]
+    if not top or (have and math.abs(have.time - top.time) < 0.001) then return end
+    if t.ghostAsked and self.clock - t.ghostAsked < M.GHOST_ASK_SECONDS then return end
+    t.ghostAsked = self.clock
+    self.mp:trialGhostGet({ week = self:trialWeek().index, track = t.track })
+  end
+
+  -- The server's answer: { track, week, name, time, path }, kept for this session.
+  function c:trialGhostReceived(d)
+    if type(d) ~= 'table' or type(d.track) ~= 'string' or not trials.BY_ID[d.track] then return end
+    local start = trials.BY_ID[d.track].checkpoints[1]
+    local path = trialGhost.clean(d.path, start)
+    local time = tonumber(d.time)
+    if not path or not time or math.abs(path.time - time) > 0.01 then return end
+    self.weekGhosts = self.weekGhosts or {}
+    self.weekGhosts[d.track] = { path = path, time = time, name = type(d.name) == 'string' and d.name:sub(1, 32) or nil }
+    if self.trial and self.trial.track == d.track then self.trial.ghostFrom = nil end
+  end
+
+  -- Keeps a finished run's path as this PC's best on its track when it's faster than the one kept (and clean).
+  local function keepPath(self, id, path)
+    if not path then return end
+    local g = ghosts(self)
+    local had = g.tracks[id]
+    if had and had.time <= path.time then return end
+    path.at = self.now()
+    g.tracks[id] = path
+    local n, oldest = 0, nil
+    for k, p in pairs(g.tracks) do
+      n = n + 1
+      if not oldest or (p.at or 0) < (g.tracks[oldest].at or 0) then oldest = k end
+    end
+    if n > M.GHOSTS_KEPT and oldest then g.tracks[oldest] = nil end
+    saveGhosts(self)
+  end
+
+  -- Every frame of a run: the path recorded, the ghost drawn, and the live gap to it.
+  local function ghostFrame(self, t, car)
+    local run = t.run
+    if run.state == 'approach' then askWeekGhost(self, t) end
+    if run.state == 'approach' or run.state == 'staged' then
+      local source = ghostSource(self, t)
+      local from = source and source.path or false
+      if from ~= t.ghostFrom then
+        t.ghostFrom = from
+        t.ghost = source and trialGhost.load(source.path) or nil
+        t.ghostKind, t.ghostName = source and source.kind or nil, source and source.name or nil
+      end
+    end
+    if run.state == 'running' and t.rec then t.rec:add(run.clock, car.lat, car.lon) end
+    if t.ghost and (run.state == 'staged' or run.state == 'running') then
+      local lat, lon = trialGhost.latLon(t.ghost, run.state == 'running' and run.clock or 0)
+      if self.trialWorld.drawGhost then self.trialWorld:drawGhost(lat, lon) end
+      if run.state == 'running' then t.liveGap = trialGhost.gap(t.ghost, car.lat, car.lon, run.clock) end
+    end
+  end
+
   -- Called every frame from the game's update, with the simulation's time step: the run's timing.
   function c:trialUpdate(dtReal, dtSim)
     local t = self.trial
@@ -437,6 +564,7 @@ function M.attach(c)
     t = self.trial
     if not t then return end
     self.trialWorld:freeze(t.run.state == 'staged')
+    ghostFrame(self, t, car)
     self.trialWorld:draw(t.run, tonumber(dtReal) or 0, tonumber(dtSim) or 0)
   end
 
@@ -461,7 +589,9 @@ function M.attach(c)
         t.goAt, t.delta, t.tyres, t.ref = self.clock, nil, self:raceTyres(), nil
         gpsNext(self)
       elseif n.what == 'go' then
-        t.goAt, t.delta, t.tyres = self.clock, nil, self:raceTyres()
+        t.goAt, t.delta, t.tyres, t.liveGap = self.clock, nil, self:raceTyres(), nil
+        if not t.review then t.rec = trialGhost.recorder(trials.BY_ID[t.track].checkpoints[1]) end
+        if t.ghost then t.ghost.hint = 1 end
         gpsNext(self)
         -- The gap shown at each gate is to the record's times there (a review run's: this session's best).
         local ref
@@ -528,9 +658,14 @@ function M.attach(c)
     -- The record's checkpoint times (a record from before they were kept: this run's, until it's beaten).
     if result.record or not mine.splits[t.track] then mine.splits[t.track] = splits end
     result.sent = true
+    -- The run's path: kept as this PC's ghost when it's the best here, and sent so the server can keep the week's
+    -- fastest. A run with a reset sets no time, so its path isn't kept or sent.
+    local path = (t.resets or 0) == 0 and t.rec and t.rec:finish(time) or nil
+    t.rec = nil
+    if path then keepPath(self, t.track, path) end
     if self.mp and self.mp.trialDone then
       self.mp:trialDone({ week = week.index, track = t.track, time = time, splits = splits, resets = t.resets or 0,
-        car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
+        car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false, path = path })
     end
     if (t.resets or 0) > 0 then result.note = 'A run with a reset does not count for the board.' end
     t.result = result
@@ -651,9 +786,20 @@ function M.attach(c)
       local run = { id = t.track, track = t.test and ('Test run: ' .. (self.builder and self.builder.name or 'your track')) or track.name,
         test = t.test, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil,
-        next = snap.next, total = snap.total, resets = snap.resets > 0 and snap.resets or nil, delta = t.delta, vsBest = t.ref ~= nil or nil,
+        next = snap.next, total = snap.total, resets = snap.resets > 0 and snap.resets or nil,
+        delta = t.ghost and t.liveGap or (not t.ghost and t.delta) or nil, vsBest = (t.ref ~= nil or t.ghost ~= nil) or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
       run.startAllowed = snap.state == 'approach' and run.startProblem == nil
+      -- The ghost: which one is picked, and which one the run races (none: there's no path for it yet).
+      if not t.test and not t.review then
+        local g = ghosts(self)
+        local top = leader(self, t.track)
+        run.ghost = { choice = g.choice, racing = t.ghostKind, name = t.ghostName,
+          changeAllowed = snap.state ~= 'staged' and snap.state ~= 'running',
+          mine = g.tracks[t.track] ~= nil or nil, week = top ~= nil or nil,
+          weekName = top and top.name or nil, weekTime = top and top.time or nil,
+          mineTime = g.tracks[t.track] and g.tracks[t.track].time or nil }
+      end
       run.repairAllowed = (snap.state == 'approach' or snap.state == 'finished' or snap.state == 'cancelled') and self.hire.stage == 'flying'
       run.againAllowed = self.hire.stage == 'flying' and t.stage ~= 'going' and t.stage ~= 'teleporting'
       run.stopAllowed = snap.state == 'staged' or snap.state == 'running'

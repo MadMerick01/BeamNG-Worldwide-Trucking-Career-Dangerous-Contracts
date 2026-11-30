@@ -85,6 +85,9 @@ local STREET_VIEW_FILE = '/settings/earthFreight/streetview.json'
 local BUSINESS_FILE = '/settings/earthFreight/businesses.json'
 -- The road lengths measured between towns by Earth's GPS (see roadLengths.lua).
 local ROADS_FILE = '/settings/earthFreight/roads.json'
+-- Time Trials ghosts kept on this PC: the player's fastest path on each track, and which ghost they race.
+local GHOSTS_FILE = '/settings/earthFreight/ghosts.json'
+M.GHOSTS_FILE = GHOSTS_FILE
 M.ROADS_FILE = ROADS_FILE
 M.AUTOSAVE_SECONDS, M.TIMED_SAVE_SECONDS = AUTOSAVE_SECONDS, TIMED_SAVE_SECONDS
 -- A puncture's tyre repair, as damage points, so every repair quote and bill includes it. Like
@@ -458,6 +461,8 @@ function M.new(deps)
       self:builderAnswered(self.mp.trackAdded)
     elseif event == 'wwtcTrialAdmin' then
       self:trialAdminReceived()
+    elseif event == 'wwtcTrialGhost' then
+      self:trialGhostReceived(self.mp.trialGhost)
     end
     if event == 'wwtcSaveNow' then self:saveForRestart() end
     if event == 'wwtcSaved' and self.mp.saveError then
@@ -2089,6 +2094,19 @@ function M.new(deps)
     if not ok then self.tradeFeedback = 'Set the GPS yourself: copy the drop-off coordinates on the Route tab.' end
     self.diag:event('gps', ok and (load.business and ('business:' .. town.id) or town.id) or tostring(why), ok and 'I' or 'W')
     return ok == true
+  end
+
+  -- The Time Trials ghosts file (trialRuns.lua): read once, written when a new best path is kept or the choice changes.
+  function c:ghostFile(write)
+    if not deps.io then return nil end
+    if write then
+      return pcall(function()
+        deps.io.mkdir('/settings/earthFreight')
+        deps.io.write(GHOSTS_FILE, write)
+      end)
+    end
+    local ok, value = pcall(function() return deps.io.exists(GHOSTS_FILE) and deps.io.read(GHOSTS_FILE) end)
+    return ok and type(value) == 'table' and value or nil
   end
 
   -- The road lengths measured so far, read from their file the first time.
@@ -4181,6 +4199,11 @@ function M.trialNext(a, b, c)
   return safely(function() return ensure():trialNext({ id(a), id(b), id(c) }) end)
 end
 function M.trialStart() return safely(function() return ensure():trialStart() end) end
+-- The ghost to race: 'off', 'mine' (your best) or 'week' (this week's fastest).
+function M.trialGhost(choice)
+  if choice ~= 'off' and choice ~= 'mine' and choice ~= 'week' then return false end
+  return safely(function() return ensure():trialGhost(choice) end)
+end
 function M.trialAbort() return safely(function() return ensure():trialAbort() end) end
 function M.trialAgain() return safely(function() return ensure():trialAgain() end) end
 function M.trialRepair() return safely(function() return ensure():trialRepair() end) end
