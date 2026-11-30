@@ -46,7 +46,7 @@ local function game()
     spawn = function() return { safeTeleport = function(_, pos, rot) g.teleports[#g.teleports + 1] = { pos = pos, rot = rot } end } end,
     groundBelow = function() return g.ground end,
     markers = function() if g.noMarkers then return nil end return loader end,
-    sphere = function(pos, radius, r, gg, b, a) g.spheres = g.spheres or {}; g.spheres[#g.spheres + 1] = { pos = pos, radius = radius, a = a }; return true end,
+    sphere = function(pos, radius, r, gg, b, a) g.spheres = g.spheres or {}; g.spheres[#g.spheres + 1] = { pos = pos, radius = radius, r = r, g = gg, a = a }; return true end,
   }
   return world.new(adapter, env), g, adapter
 end
@@ -166,6 +166,14 @@ do
   T.near(s.pos.x, 5000 + 30, 0.01, '30 m east of the car'); T.near(s.pos.y, -300 + 40, 0.05, '40 m north')
   T.near(s.pos.z, 40 + world.GHOST_HEIGHT, 0.001, 'above the ground')
   T.eq(s.radius, world.GHOST_RADIUS, 'its size'); T.check(s.a < 1, 'see-through')
+  T.eq(s.a, world.GHOST_COLOR[4], 'fully there 50 m away'); T.eq(s.r, world.GHOST_COLOR[1], 'blue with no trend')
+  w:drawGhost(lat, lon, 'gain'); T.eq(g.spheres[2].g, world.GHOST_GAIN_COLOR[2], 'green while gaining')
+  w:drawGhost(lat, lon, 'lose'); T.eq(g.spheres[3].r, world.GHOST_LOSE_COLOR[1], 'red while losing')
+  local nlat, nlon = at(12, 0)
+  T.eq(w:drawGhost(nlat, nlon), true, 'closer')
+  T.check(g.spheres[4].a > 0 and g.spheres[4].a < world.GHOST_COLOR[4], 'it fades as the car gets close')
+  local clat, clon = at(2, 0)
+  T.eq(w:drawGhost(clat, clon), false, 'right next to the car it isn\'t drawn')
   g.noCar = true; w.last = nil
   T.eq(w:drawGhost(lat, lon), false, 'no car: nothing drawn')
 end

@@ -283,7 +283,7 @@ local function fakeWorld()
   function W:draw(run) w.drawn = w.drawn + 1; w.run = run end
   function W:rebased() w.rebasedCount = w.rebasedCount + 1 end
   function W:gps(cp, name) w.gpsTo[#w.gpsTo + 1] = cp or false end
-  function W:drawGhost(lat, lon) w.ghosts = (w.ghosts or 0) + 1; w.ghostAt = { lat = lat, lon = lon }; return true end
+  function W:drawGhost(lat, lon, trend) w.ghosts = (w.ghosts or 0) + 1; w.ghostAt = { lat = lat, lon = lon }; w.ghostTrend = trend; return true end
   W.state = w
   return W
 end
@@ -379,6 +379,8 @@ do
     c:trialUpdate(1 / 60, 1 / 60)
     if c.trial.run.state ~= 'running' then break end
     if f == 60 * 5 or f == 60 * 20 then gaps[#gaps + 1] = c:view().trials.run.delta end
+    if f == 15 then T.eq(world.state.ghostTrend, nil, 'the ball keeps its colour for the first half second') end
+    if f == 60 * 5 then T.eq(world.state.ghostTrend, 'lose', 'and goes red while you lose time to it') end
   end
   T.near(gaps[1], 0.5, 0.15, 'the gap is live between gates: half a second behind after 5 s at 90%')
   T.near(gaps[2], 2, 0.2, 'and 2 s behind after 20 s')

@@ -22,6 +22,8 @@ local M = {}
 -- Ghosts: how many tracks' best paths this PC keeps, and how often to ask the server for the week's fastest again.
 M.GHOSTS_KEPT = 12
 M.GHOST_ASK_SECONDS = 10
+-- The ghost ball turns green or red by how the gap changed over this many seconds (by more than TREND_MIN seconds).
+M.TREND_SECONDS, M.TREND_MIN = 0.5, 0.01
 
 local dollars = pricing.dollars
 -- What the tab says in single player.
@@ -548,8 +550,22 @@ function M.attach(c)
     if run.state == 'running' and t.rec then t.rec:add(run.clock, car.lat, car.lon) end
     if t.ghost and (run.state == 'staged' or run.state == 'running') then
       local lat, lon = trialGhost.latLon(t.ghost, run.state == 'running' and run.clock or 0)
-      if self.trialWorld.drawGhost then self.trialWorld:drawGhost(lat, lon) end
-      if run.state == 'running' then t.liveGap = trialGhost.gap(t.ghost, car.lat, car.lon, run.clock) end
+      if run.state == 'running' then
+        t.liveGap = trialGhost.gap(t.ghost, car.lat, car.lon, run.clock)
+        -- Gaining or losing: the gap now against TREND_SECONDS ago, so the colour holds steady instead of flickering.
+        if not t.liveGap then
+          t.trend, t.trendGap = nil, nil
+        elseif not t.trendGap then
+          t.trendGap, t.trendAt = t.liveGap, run.clock
+        elseif run.clock - t.trendAt >= M.TREND_SECONDS then
+          local change = t.liveGap - t.trendGap
+          if change < -M.TREND_MIN then t.trend = 'gain' elseif change > M.TREND_MIN then t.trend = 'lose' end
+          t.trendGap, t.trendAt = t.liveGap, run.clock
+        end
+      else
+        t.trend, t.trendGap = nil, nil
+      end
+      if self.trialWorld.drawGhost then self.trialWorld:drawGhost(lat, lon, t.trend) end
     end
   end
 
@@ -590,7 +606,7 @@ function M.attach(c)
         t.goAt, t.delta, t.tyres, t.ref = self.clock, nil, self:raceTyres(), nil
         gpsNext(self)
       elseif n.what == 'go' then
-        t.goAt, t.delta, t.tyres, t.liveGap = self.clock, nil, self:raceTyres(), nil
+        t.goAt, t.delta, t.tyres, t.liveGap, t.trend, t.trendGap = self.clock, nil, self:raceTyres(), nil, nil, nil
         if not t.review then t.rec = trialGhost.recorder(trials.BY_ID[t.track].checkpoints[1]) end
         if t.ghost then t.ghost.hint = 1 end
         gpsNext(self)
