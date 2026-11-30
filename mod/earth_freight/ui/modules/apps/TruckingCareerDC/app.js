@@ -1070,6 +1070,26 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var car = scope.data.trials && scope.data.trials.car
         if (car && car.tyresAllowed && t && (t.id === 'road' || t.id === 'rally')) core('setRaceTyres("' + t.id + '")')
       }
+      // The ghost to race: Off, your best, or this week's fastest (a ball on the road, and the live gap to it).
+      scope.ghostChoices = [{ id: 'off', name: 'Off' }, { id: 'mine', name: 'My best' }, { id: 'week', name: 'Week\'s best' }]
+      scope.trialGhost = function (id) {
+        var g = scope.data.trials && scope.data.trials.run && scope.data.trials.run.ghost
+        if (g && g.changeAllowed && ['off', 'mine', 'week'].indexOf(id) >= 0) core('trialGhost("' + id + '")')
+      }
+      scope.ghostNote = function (g) {
+        if (!g) return ''
+        if (g.choice === 'mine') return g.mine ? 'Your best, ' + scope.lapTime(g.mineTime) : 'No run of yours here yet: finish one clean.'
+        if (g.choice === 'week') {
+          if (!g.week) return 'Nobody has a time this week yet.'
+          return (g.racing === 'week' ? '' : 'Loading ') + (g.weekName || 'The leader') + ', ' + scope.lapTime(g.weekTime)
+        }
+        return 'Gap at each gate to your best.'
+      }
+      scope.vsLabel = function (run) {
+        var g = run && run.ghost
+        if (g && g.racing === 'week') return 'VS ' + String(g.name || 'WEEK\'S BEST').toUpperCase()
+        return 'VS BEST'
+      }
       // The pit prep screen: this week's row for the track at the start, and the game's own tuning menu (free).
       scope.raceStartTrack = function () {
         var t = scope.data.trials, run = t && t.run

@@ -1,6 +1,7 @@
 local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
 local F = require('fixtures')
 local trials = require('earthFreight/trials')
+local trialGhost = require('earthFreight/trialGhost')
 local trialRuns = require('earthFreight/trialRuns')
 local persistence = require('earthFreight/persistence')
 local location = require('earthFreight/location')
@@ -282,6 +283,7 @@ local function fakeWorld()
   function W:draw(run) w.drawn = w.drawn + 1; w.run = run end
   function W:rebased() w.rebasedCount = w.rebasedCount + 1 end
   function W:gps(cp, name) w.gpsTo[#w.gpsTo + 1] = cp or false end
+  function W:drawGhost(lat, lon) w.ghosts = (w.ghosts or 0) + 1; w.ghostAt = { lat = lat, lon = lon }; return true end
   W.state = w
   return W
 end
@@ -351,6 +353,64 @@ do
   T.eq(done.resets, 0, 'and no resets')
   T.eq(c:view().trials.run.state, 'finished', 'the tab shows the finish')
   T.eq(world.state.gpsTo[#world.state.gpsTo], false, 'and the GPS is the player\'s again')
+  -- The run's path goes with the time, and is kept on this PC as the ghost of your best.
+  T.check(type(done.path) == 'table' and #done.path.e > 100, 'the run\'s path is sent with its time')
+  T.near(done.path.time, done.time, 0.001, 'with the run\'s time')
+  T.check(c.ghosts.tracks.c9 ~= nil, 'and kept as your best path')
+  T.eq(world.state.ghosts, nil, 'no ghost on the first run: there was no path yet')
+
+  -- Again, racing your own ghost: the ball is drawn and the gap is live between gates.
+  T.eq(c:trialAgain(), true, 'Again')
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  local gv = c:view().trials.run.ghost
+  T.eq(gv.choice, 'mine', 'your best is the ghost to start with'); T.eq(gv.racing, 'mine', 'and it is raced')
+  T.eq(c:trialStart(), true, 'Start')
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  T.check((world.state.ghosts or 0) > 0, 'the ghost waits on the start line during the countdown')
+  T.eq(c:trialGhost('off'), false, 'the ghost can\'t be changed during a run')
+  local gaps = {}
+  for f = 1, 60 * 60 do
+    -- 10% slower than the best for the first 20 s, then as fast.
+    local speed = f <= 60 * 20 and 27 or 30
+    world.state.car.lat = world.state.car.lat + (speed / 60) / metresPerDegree
+    c:trialUpdate(1 / 60, 1 / 60)
+    if c.trial.run.state ~= 'running' then break end
+    if f == 60 * 5 or f == 60 * 20 then gaps[#gaps + 1] = c:view().trials.run.delta end
+  end
+  T.near(gaps[1], 0.5, 0.15, 'the gap is live between gates: half a second behind after 5 s at 90%')
+  T.near(gaps[2], 2, 0.2, 'and 2 s behind after 20 s')
+  T.near(world.state.ghostAt.lat, start.lat + trials.BY_ID.c9.length / metresPerDegree, 1e-4,
+    'the ghost waits at the finish')
+  T.check(c.trial.result.delta > 0, 'slower than the best')
+  local keptTime = c.ghosts.tracks.c9.time
+  T.check(keptTime < c.trial.result.time, 'a slower run doesn\'t replace your best path')
+
+  -- The week's fastest: asked for from the server, raced once it's here.
+  session.trialsRaw.boards = { c9 = { { name = 'Ann', time = 40 } } }
+  c:trialsReceived()
+  T.eq(c:trialGhost('week'), true, 'Week\'s best')
+  T.eq(c.ghosts.choice, 'week', 'picked'); T.eq(c:view().trials.run.ghost.week, true, 'the board has one')
+  sent = {}
+  c:trialAgain()
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  local ask
+  for _, m in ipairs(sent) do if m[1] == 'wwtcTrialGhostGet' then ask = m[2] end end
+  T.eq(ask and ask.track, 'c9', 'the game asks the server for it')
+  T.eq(c:view().trials.run.ghost.racing, nil, 'nothing to race until it comes')
+  local annPath = trialGhost.recorder(start)
+  for f = 0, 40 * 4 do annPath:add(f / 4, start.lat + (f / 4) * (trials.BY_ID.c9.length / 40) / metresPerDegree, start.lon) end
+  local annSent = annPath:finish(40)
+  c:multiplayerEvent('wwtcTrialGhost', { track = 'c9', week = 2970, name = 'Ann', time = 40, path = annSent })
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:view().trials.run.ghost.racing, 'week', 'the week\'s fastest is raced'); T.eq(c:view().trials.run.ghost.name, 'Ann', 'Ann\'s')
+  c:multiplayerEvent('wwtcTrialGhost', { track = 'c9', week = 2970, name = 'Bob', time = 39, path = annSent })
+  T.eq(c.weekGhosts.c9.name, 'Ann', 'a path whose time doesn\'t match is ignored')
+  T.eq(c:trialGhost('off'), true, 'Off')
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:view().trials.run.ghost.racing, nil, 'no ghost')
+  T.eq(c:trialGhost('mine'), true, 'back to your best')
 
   -- Again, with a reset on the way: it finishes but says it won't count.
   T.eq(c:trialAgain(), true, 'Again')

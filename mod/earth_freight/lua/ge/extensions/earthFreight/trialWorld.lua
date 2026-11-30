@@ -26,6 +26,10 @@ M.SNAP_MARGIN = 2
 -- A marker is moved when its gate's place in the game changes by more than this (an origin shift, or the car moving
 -- the frame it's worked from).
 M.MOVE_METRES = 0.05
+-- The ghost ball: how big, how high above the road, and its colour (a see-through light blue).
+M.GHOST_RADIUS = 0.8
+M.GHOST_HEIGHT = 1.0
+M.GHOST_COLOR = { 0.35, 0.8, 1, 0.55 }
 
 local function defaults()
   return {
@@ -42,6 +46,12 @@ local function defaults()
     end,
     -- The road map, to snap a new gate to the road under the car.
     map = function() return rawget(_G, 'map') end,
+    -- The ghost ball: a sphere drawn for this frame.
+    sphere = function(pos, radius, r, g, b, a)
+      if not debugDrawer or type(debugDrawer.drawSphere) ~= 'function' then return false end
+      debugDrawer:drawSphere(pos, radius, ColorF(r, g, b, a))
+      return true
+    end,
     -- BeamNG's race marker loader.
     markers = function()
       local ok, m = pcall(require, 'scenario/race_marker')
@@ -282,6 +292,19 @@ function M.new(adapter, environment)
       show(i, g, mode, c, dt or 0, dtSim or 0)
     end
     self.rebasedSince = nil
+  end
+
+  -- The ghost ball at lat, lon this frame, a little above the road under it. Drawn every frame while it shows.
+  function w:drawGhost(lat, lon)
+    local c = self.last or here()
+    if not c or not finite(lat) or not finite(lon) or not env.sphere then return false end
+    local east, north = trialTimer.offset({ lat = c.lat, lon = c.lon }, lat, lon)
+    local x, y = c.pos.x + east, c.pos.y + north
+    local ground = env.groundBelow(x, y, c.pos.z)
+    local z = (ground and math.abs(ground - c.pos.z) < 60 and ground or c.pos.z) + M.GHOST_HEIGHT
+    local col = M.GHOST_COLOR
+    local ok, drawn = pcall(env.sphere, env.point(x, y, z), M.GHOST_RADIUS, col[1], col[2], col[3], col[4])
+    return ok and drawn == true
   end
 
   -- BeamNG.Earth moved its world: every marker is put back on its gate next frame.

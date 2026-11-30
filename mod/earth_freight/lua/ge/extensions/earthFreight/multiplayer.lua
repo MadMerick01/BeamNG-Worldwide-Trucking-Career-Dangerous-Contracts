@@ -397,6 +397,12 @@ function M.new(deps)
       if not d then return false end
       self.trackDef = d
       return true
+    elseif event == 'wwtcTrialGhost' then
+      -- The server's answer to trialGhostGet: { track, week, name, time, path } (checked by trialRuns in core.lua).
+      local d = decode(data)
+      if not d then return false end
+      self.trialGhost = d
+      return true
     elseif event == 'wwtcTrialResult' then
       -- The server's answer to trialDone: { track, ok, why, place }.
       local d = decode(data)
@@ -586,6 +592,8 @@ function M.new(deps)
   -- parts }), for the week's board.
   function s:trialGo(t) return shipEvent('wwtcTrialGo', t) end
   function s:trialDone(t) return shipEvent('wwtcTrialDone', t) end
+  -- This week's fastest path on a track, for its ghost ({ week, track }); answered with wwtcTrialGhost.
+  function s:trialGhostGet(t) return shipEvent('wwtcTrialGhostGet', t) end
   -- A player's new Time Trials track: { name, type, checkpoints = { { lat, lon, alt, heading, width } } }.
   function s:trackAdd(t) return shipEvent('wwtcTrackAdd', t) end
   -- Player tracks: a track's checkpoints, to race it, and the player's stars for one ({ id, stars }).
@@ -690,7 +698,7 @@ function M.game()
     for _, event in ipairs({ 'wwtcServer', 'wwtcCareer', 'wwtcSaved', 'wwtcMayday', 'wwtcMaydayWon', 'wwtcReward', 'wwtcSaveNow',
         'wwtcPlayers', 'wwtcLocate', 'wwtcFound', 'wwtcBases', 'wwtcBaseClaimed', 'wwtcCommission', 'wwtcRejoined',
         'wwtcCorpDone', 'wwtcAway', 'wwtcOutpostDone', 'wwtcBoard', 'wwtcAdmin', 'wwtcAdminSpot', 'wwtcAdminState', 'wwtcRobAsk',
-        'wwtcRob', 'wwtcTrials', 'wwtcTrialResult', 'wwtcTrackAdded', 'wwtcCommunity', 'wwtcTrackDef', 'wwtcTrialAdmin' }) do
+        'wwtcRob', 'wwtcTrials', 'wwtcTrialResult', 'wwtcTrackAdded', 'wwtcCommunity', 'wwtcTrackDef', 'wwtcTrialAdmin', 'wwtcTrialGhost' }) do
       AddEventHandler(event, function(data) handler(event, data) end, 'earthFreight')
     end
     listening = true

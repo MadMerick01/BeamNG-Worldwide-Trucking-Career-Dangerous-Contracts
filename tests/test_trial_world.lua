@@ -46,6 +46,7 @@ local function game()
     spawn = function() return { safeTeleport = function(_, pos, rot) g.teleports[#g.teleports + 1] = { pos = pos, rot = rot } end } end,
     groundBelow = function() return g.ground end,
     markers = function() if g.noMarkers then return nil end return loader end,
+    sphere = function(pos, radius, r, gg, b, a) g.spheres = g.spheres or {}; g.spheres[#g.spheres + 1] = { pos = pos, radius = radius, a = a }; return true end,
   }
   return world.new(adapter, env), g, adapter
 end
@@ -153,6 +154,20 @@ do
   T.eq(#g.made, 0, 'no markers made')
   w:clear()
   T.check(true, 'and nothing breaks')
+end
+
+-- The ghost ball: where the ghost is, worked out from the car like a gate, a little above the ground.
+do
+  local w, g = game()
+  w:car()
+  local lat, lon = at(30, 40)
+  T.eq(w:drawGhost(lat, lon), true, 'drawn')
+  local s = g.spheres[1]
+  T.near(s.pos.x, 5000 + 30, 0.01, '30 m east of the car'); T.near(s.pos.y, -300 + 40, 0.05, '40 m north')
+  T.near(s.pos.z, 40 + world.GHOST_HEIGHT, 0.001, 'above the ground')
+  T.eq(s.radius, world.GHOST_RADIUS, 'its size'); T.check(s.a < 1, 'see-through')
+  g.noCar = true; w.last = nil
+  T.eq(w:drawGhost(lat, lon), false, 'no car: nothing drawn')
 end
 
 T.done('trial world')
