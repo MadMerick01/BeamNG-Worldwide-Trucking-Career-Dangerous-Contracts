@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The server's live page now has the same look as the HUD.** Its title panel is the HUD's black panel with the gold slanted "A TRUCKING CAREER by MM", a "Buy MadMerick a coffee" button and a mint "How to join" button, and the whole page uses the HUD's lettering. The banner behind it is now a real in-game shot of a tanker on a desert road at sunset. Nothing changes in the game itself, and saves still work.
+
 ## Build 327 · 30 Nov 2026
 
 - **The Time Trials ghost ball is smaller and shows how you're doing.** It turns green while you're gaining on it and red while you're losing time, and fades out as you catch up to it so it never blocks your view. It waits half a second before changing colour, so it doesn't flicker. Saves still work.
