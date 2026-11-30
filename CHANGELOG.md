@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The pit prep screen now opens before every Time Trials run**, not only the first one. Run again, Restart and Stop all bring it back, so you can change tyres, ghost or tune before each go. Saves still work.
+
 ## Build 324 · 30 Nov 2026
 
 - **Race a ghost in Time Trials.** A see-through blue ball drives the route as your best run did, or as the week's fastest did. Pick Off, My best or Week's best on the pit prep screen or the run card. With a ghost, the gap to it at the top of the screen updates all the way round instead of only at the gates. Your best runs are kept on your PC, and the server keeps the week's fastest. The server needs its update too. Saves still work.

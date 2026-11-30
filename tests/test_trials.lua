@@ -365,7 +365,9 @@ do
   c:trialUpdate(1 / 60, 1 / 60)
   local gv = c:view().trials.run.ghost
   T.eq(gv.choice, 'mine', 'your best is the ghost to start with'); T.eq(gv.racing, 'mine', 'and it is raced')
+  T.eq(c:view().trials.run.pickTyres, true, 'Run again opens the pit prep screen')
   T.eq(c:trialStart(), true, 'Start')
+  T.eq(c:view().trials.run.pickTyres, nil, 'which Start closes')
   for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
   T.check((world.state.ghosts or 0) > 0, 'the ghost waits on the start line during the countdown')
   T.eq(c:trialGhost('off'), false, 'the ghost can\'t be changed during a run')
