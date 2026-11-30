@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 330 · 30 Nov 2026
+
 - **Starting a Mayday Rescue run from an edge no longer ends it straight away.** While the terrain loaded, the game could read your car a few hundred metres off for a split second and say "Your car jumped ahead, so your Mayday Rescue run is over", which also took the guide arrow and your place in the standings off the Route tab. Landing on an edge now always starts the run properly. A real jump later in the run still ends it. Saves still work.
 
 ## Build 329 · 30 Nov 2026
