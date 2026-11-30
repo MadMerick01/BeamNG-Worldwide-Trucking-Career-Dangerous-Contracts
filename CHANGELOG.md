@@ -7,6 +7,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **New race cars for Time Trials.** MadMerick built new Road and Rally versions of the ETK race car. Road now has a race body kit, roll cage and race suspension, and Rally has an off-road body kit, rally suspension, a skid plate and hood lights. Picking Road or Rally on the pit prep screen now changes the whole car, not just the tyres. You get the new versions automatically. Saves still work.
+- **The Time Trials start lights and finish banner look more like real racing.** The start lights are smaller and flatter, GO is a plain panel instead of a big green cartoon word, the clock has square corners, and the finish banner has a finer chequered flag with the time in white. Saves still work.
 
 ## Build 327 · 30 Nov 2026
 
