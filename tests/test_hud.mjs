@@ -1044,10 +1044,11 @@ test('Street View has its own tab with sightseeing, and the header only shows a 
   a.scope.setTab('streetview'); assert.equal(a.scope.tab, 'streetview')
 })
 
-test('the desk has six pages down its side, each with its tabs along the top', () => {
+test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race and Mayday Rescue have their own', () => {
   const a = app()
-  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Travel', ['relocate', 'heli']],
-    ['Garage', ['garage']], ['Base', ['home']], ['Race', ['trials', 'race', 'mayday']], ['Extras', ['streetview', 'radio']]])
+  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Relocate', ['relocate', 'heli']],
+    ['Garage', ['garage']], ['Base', ['home']], ['Time Trials', ['trials']], ['Land Race', ['race']], ['Mayday Rescue', ['mayday']],
+    ['Extras', ['streetview', 'radio']]])
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
   assert.ok(desk.includes('ng-repeat="p in pages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))
@@ -1055,9 +1056,17 @@ test('the desk has six pages down its side, each with its tabs along the top', (
   assert.deepEqual([...a.scope.pageTabs('jobs').map(t => t.id)], ['route'], 'out of town: no Town tab')
   a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
   assert.deepEqual([...a.scope.pageTabs('jobs').map(t => t.id)], ['town', 'route'], 'in a town: Town first')
-  a.scope.setPage(a.scope.pages[4]); assert.equal(a.scope.tab, 'trials', 'a page opens on its first tab')
-  a.scope.setTab('race'); a.scope.setPage(a.scope.pages[2]); a.scope.setPage(a.scope.pages[4])
-  assert.equal(a.scope.tab, 'race', 'or the one the player last had there')
+  a.scope.setPage(a.scope.pages[1]); assert.equal(a.scope.tab, 'relocate', 'a page opens on its first tab')
+  a.scope.setTab('heli'); a.scope.setPage(a.scope.pages[2]); a.scope.setPage(a.scope.pages[1])
+  assert.equal(a.scope.tab, 'heli', 'or the one the player last had there')
+  a.scope.setPage(a.scope.pages[4]); assert.equal(a.scope.tab, 'trials', 'Time Trials is its own page')
+  a.scope.setPage(a.scope.pages[5]); assert.equal(a.scope.tab, 'race', 'and so is Land Race')
+  assert.equal(a.scope.pageShown(a.scope.pages[6]), false, 'no Mayday call: no Mayday Rescue page')
+  a.state({ state: 'READY', arrived: true, town: { jobs: [] }, mayday: { open: true, round: 3 } })
+  assert.equal(a.scope.pageShown(a.scope.pages[6]), true, 'a call out: the Mayday Rescue page shows')
+  assert.equal(a.scope.pageAlert(a.scope.pages[6]), true, 'marked until the player looks')
+  a.scope.setPage(a.scope.pages[6]); assert.equal(a.scope.tab, 'mayday')
+  a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
   assert.equal(a.scope.pageOf('heli'), 'travel')
   assert.equal(a.scope.pageAlert(a.scope.pages[0]), false, 'no jobs: no mark')
   a.state({ state: 'READY', arrived: true, town: { jobs: [{ allowed: true }] } })
