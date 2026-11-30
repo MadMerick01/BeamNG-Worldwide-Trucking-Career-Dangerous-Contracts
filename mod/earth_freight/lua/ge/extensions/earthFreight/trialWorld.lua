@@ -26,10 +26,15 @@ M.SNAP_MARGIN = 2
 -- A marker is moved when its gate's place in the game changes by more than this (an origin shift, or the car moving
 -- the frame it's worked from).
 M.MOVE_METRES = 0.05
--- The ghost ball: how big, how high above the road, and its colour (a see-through light blue).
-M.GHOST_RADIUS = 0.8
+-- The ghost ball: how big, how high above the road, and its colours: light blue on the start line, green while the
+-- player is gaining on it, red while losing time to it (see-through).
+M.GHOST_RADIUS = 0.2
 M.GHOST_HEIGHT = 1.0
-M.GHOST_COLOR = { 0.35, 0.8, 1, 0.55 }
+M.GHOST_COLOR = { 0.35, 0.8, 1, 0.6 }
+M.GHOST_GAIN_COLOR = { 0.2, 0.95, 0.35, 0.6 }
+M.GHOST_LOSE_COLOR = { 1, 0.25, 0.2, 0.6 }
+-- It fades as the car gets close, so it never blocks the view: fully there from FADE_FAR metres, gone by FADE_NEAR.
+M.GHOST_FADE_FAR, M.GHOST_FADE_NEAR = 30, 5
 
 local function defaults()
   return {
@@ -295,15 +300,21 @@ function M.new(adapter, environment)
   end
 
   -- The ghost ball at lat, lon this frame, a little above the road under it. Drawn every frame while it shows.
-  function w:drawGhost(lat, lon)
+  -- trend: 'gain' (green), 'lose' (red) or nil (blue). Returns true when drawn (not when faded out, close to the car).
+  function w:drawGhost(lat, lon, trend)
     local c = self.last or here()
     if not c or not finite(lat) or not finite(lon) or not env.sphere then return false end
     local east, north = trialTimer.offset({ lat = c.lat, lon = c.lon }, lat, lon)
     local x, y = c.pos.x + east, c.pos.y + north
     local ground = env.groundBelow(x, y, c.pos.z)
     local z = (ground and math.abs(ground - c.pos.z) < 60 and ground or c.pos.z) + M.GHOST_HEIGHT
-    local col = M.GHOST_COLOR
-    local ok, drawn = pcall(env.sphere, env.point(x, y, z), M.GHOST_RADIUS, col[1], col[2], col[3], col[4])
+    local col = trend == 'gain' and M.GHOST_GAIN_COLOR or trend == 'lose' and M.GHOST_LOSE_COLOR or M.GHOST_COLOR
+    local dz = z - c.pos.z
+    local d = math.sqrt(east * east + north * north + dz * dz)
+    local fade = (d - M.GHOST_FADE_NEAR) / (M.GHOST_FADE_FAR - M.GHOST_FADE_NEAR)
+    if fade > 1 then fade = 1 end
+    if fade <= 0.02 then return false end
+    local ok, drawn = pcall(env.sphere, env.point(x, y, z), M.GHOST_RADIUS, col[1], col[2], col[3], col[4] * fade)
     return ok and drawn == true
   end
 

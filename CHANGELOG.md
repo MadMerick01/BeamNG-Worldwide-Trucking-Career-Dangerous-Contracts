@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Time Trials ghost ball is smaller and shows how you're doing.** It turns green while you're gaining on it and red while you're losing time, and fades out as you catch up to it so it never blocks your view. It waits half a second before changing colour, so it doesn't flicker. Saves still work.
+
 ## Build 326 · 30 Nov 2026
 
 - **The small HUD no longer cuts off text or buttons at its right edge.** Long place names, the road you're on, the next-town hint and job details now wrap onto a second line instead of ending in "...", and when the top row is full the Save, Stuck?, ? and Desk buttons move down to their own line on the right, so you can always see and press all of them. Saves still work.
