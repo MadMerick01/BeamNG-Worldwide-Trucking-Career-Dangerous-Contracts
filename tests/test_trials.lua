@@ -322,7 +322,9 @@ do
   c:trialUpdate(1 / 60, 1 / 60)
   T.eq(c:trialStartProblem(), nil, 'Start is on, stopped on the line')
   sent = {}
+  local placedBefore = world.state.placed
   T.eq(c:trialStart(), true, 'Start')
+  T.eq(world.state.placed, placedBefore, 'Start leaves the car where it is: no teleport, so no reset (the engine stays on)')
   T.eq(world.state.frozen, true, 'held still for the countdown')
   for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
   T.eq(c.trial.run.state, 'running', 'GO')
