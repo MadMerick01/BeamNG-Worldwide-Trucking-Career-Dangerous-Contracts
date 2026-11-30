@@ -7,6 +7,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **The small HUD no longer cuts off text or buttons at its right edge.** Long place names, the road you're on, the next-town hint and job details now wrap onto a second line instead of ending in "...", and when the top row is full the Save, Stuck?, ? and Desk buttons move down to their own line on the right, so you can always see and press all of them. Saves still work.
+- **The HUD has its title bar back.** A gold WORLDWIDE TRUCKING bar, in the same bold slanted lettering as the Time Trials pit prep screen, now sits across the top of the HUD, with the **Buy MadMerick a coffee** button beside it. Pressing the button copies MadMerick's Ko-fi link for you to paste into your web browser. It doesn't open anything, and the mod stays free.
 
 ## Build 325 · 30 Nov 2026
 
