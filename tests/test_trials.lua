@@ -273,6 +273,7 @@ local function fakeWorld()
   local W = {}
   function W:car() return { lat = w.car.lat, lon = w.car.lon, alt = w.car.alt, speed = w.car.speed } end
   function W:ready() return true end
+  function W:carId() return 2 end
   function W:placeAtStart(track)
     w.placed = w.placed + 1
     w.car.lat, w.car.lon, w.car.speed = track.checkpoints[1].lat, track.checkpoints[1].lon, 0
@@ -429,6 +430,8 @@ do
   T.eq(c:trialStart(), true, 'Start again')
   for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
   c.trial.ownResetUntil = nil
+  c:trialVehicleReset(7)
+  T.eq(c.trial.run.resets, 0, 'another car\'s reset (another player\'s, or traffic) isn\'t yours')
   c:trialVehicleReset(2)
   T.eq(c.trial.run.resets, 1, 'a reset is counted')
   T.eq(c:view().trials.run.resets, 1, 'and shown')

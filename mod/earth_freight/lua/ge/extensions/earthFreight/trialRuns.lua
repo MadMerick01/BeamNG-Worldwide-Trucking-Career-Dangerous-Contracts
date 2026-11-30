@@ -717,9 +717,12 @@ function M.attach(c)
 
   -- A vehicle reset: in the countdown the run is off; while running it is counted, and a run with one is not put on
   -- the board. Our own setting down on the start line is not one.
-  function c:trialVehicleReset()
+  function c:trialVehicleReset(vehicleId)
     local t = self.trial
     if not t or not self.hire or not self.hire.trial then return end
+    -- Only the race car's own reset: the game tells us about every car's, other players' and traffic's too.
+    local mine = self.trialWorld and self.trialWorld.carId and self.trialWorld:carId()
+    if vehicleId ~= nil and mine ~= nil and vehicleId ~= mine then return end
     if t.ownResetUntil and self.clock <= t.ownResetUntil then
       t.ownResetUntil = nil
       self.trialWorld:refreeze()
