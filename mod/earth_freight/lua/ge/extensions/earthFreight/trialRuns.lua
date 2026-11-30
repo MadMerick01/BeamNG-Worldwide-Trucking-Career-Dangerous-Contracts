@@ -668,12 +668,15 @@ function M.attach(c)
     local week = self:trialWeek()
     local mine = weekly(self.profile, week.index)
     local before, record = mine.best[t.track], mine.records[t.track]
-    local result = { time = time, resets = t.resets or 0, best = before == nil or time < before, record = record == nil or time < record,
-      delta = record and time - record or nil, first = record == nil or nil }
+    -- A run with a reset sets no time: it isn't your best or your record here either, as it isn't on the board.
+    local clean = (t.resets or 0) == 0
+    local result = { time = time, resets = t.resets or 0, best = clean and (before == nil or time < before),
+      record = clean and (record == nil or time < record), delta = record and time - record or nil,
+      first = (clean and record == nil) or nil }
     if result.best then mine.best[t.track] = time end
     if result.record then mine.records[t.track] = time end
     -- The record's checkpoint times (a record from before they were kept: this run's, until it's beaten).
-    if result.record or not mine.splits[t.track] then mine.splits[t.track] = splits end
+    if result.record or (clean and not mine.splits[t.track]) then mine.splits[t.track] = splits end
     result.sent = true
     -- The run's path: kept as this PC's ghost when it's the best here, and sent so the server can keep the week's
     -- fastest. A run with a reset sets no time, so its path isn't kept or sent.
@@ -714,9 +717,12 @@ function M.attach(c)
 
   -- A vehicle reset: in the countdown the run is off; while running it is counted, and a run with one is not put on
   -- the board. Our own setting down on the start line is not one.
-  function c:trialVehicleReset()
+  function c:trialVehicleReset(vehicleId)
     local t = self.trial
     if not t or not self.hire or not self.hire.trial then return end
+    -- Only the race car's own reset: the game tells us about every car's, other players' and traffic's too.
+    local mine = self.trialWorld and self.trialWorld.carId and self.trialWorld:carId()
+    if vehicleId ~= nil and mine ~= nil and vehicleId ~= mine then return end
     if t.ownResetUntil and self.clock <= t.ownResetUntil then
       t.ownResetUntil = nil
       self.trialWorld:refreeze()
@@ -793,6 +799,13 @@ function M.attach(c)
           here = (self.trial and self.trial.track == id) or nil }
         row.board = server and server.boards and server.boards[id] or {}
         row.place = server and server.mine and server.mine[id] or nil
+        -- Online, your best this week is your time on the server's board: the one that counts (a run the server
+        -- didn't take isn't on it, and a time set in another game is). Placed below the rows sent, this game's.
+        if server and server.boards then
+          local onBoard
+          for _, e in ipairs(row.board) do if e.you then onBoard = e.time end end
+          if onBoard or not row.place then row.best = onBoard end
+        end
         out.tracks[#out.tracks + 1] = row
       end
     end

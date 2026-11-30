@@ -115,6 +115,12 @@ function M.new(adapter, environment)
       object = car }
   end
 
+  -- The race car's vehicle id, or nil.
+  function w:carId()
+    local car = env.vehicle()
+    return car and call(car, 'getID') or nil
+  end
+
   function w:car()
     local c = here()
     self.last = c

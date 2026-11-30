@@ -24,6 +24,7 @@ local function game()
   local car = {}
   function car:getPosition() return { x = g.pos.x, y = g.pos.y, z = g.pos.z } end
   function car:getVelocity() return g.vel end
+  function car:getID() return 42 end
   function car:queueLuaCommand(text) g.commands[#g.commands + 1] = text end
   function car:setPositionRotation() end
   local adapter = { gps = {} }
@@ -174,8 +175,10 @@ do
   T.check(g.spheres[4].a > 0 and g.spheres[4].a < world.GHOST_COLOR[4], 'it fades as the car gets close')
   local clat, clon = at(2, 0)
   T.eq(w:drawGhost(clat, clon), false, 'right next to the car it isn\'t drawn')
+  T.eq(w:carId(), 42, 'the race car\'s id')
   g.noCar = true; w.last = nil
   T.eq(w:drawGhost(lat, lon), false, 'no car: nothing drawn')
+  T.eq(w:carId(), nil, 'and none with no car')
 end
 
 T.done('trial world')

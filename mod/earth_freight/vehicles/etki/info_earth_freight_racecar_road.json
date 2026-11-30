@@ -1,6 +1,6 @@
 {
   "Config Type":"Factory",
-  "Configuration":"RaceCarRoad",
+  "Configuration":"Race2ndKit",
   "Population":150,
   "Value":69000,
   "Years":{
@@ -8,7 +8,7 @@
     "min":1987
   },
   "defaultMultiPaintSetup":{
-    "name":"racecarroad Multi Paint Setup",
+    "name":"race2ndkit Multi Paint Setup",
     "paint1":"Black",
     "paint2":"Black",
     "paint3":"Black"

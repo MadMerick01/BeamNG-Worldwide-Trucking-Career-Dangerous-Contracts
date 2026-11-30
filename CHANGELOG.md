@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: clean Time Trials runs being refused for a reset you never did.** Another player's car or traffic resetting during your run was counted as your reset, so the server didn't put the time on the board. Now only your own race car's resets count.
+- **Fixed: "Your best this week" on the Time Trials tab could disagree with the board.** A run with a reset was shown as your best, even though it doesn't count for the board. Online, the tab now shows your time on the server's board, so it always matches where you stand. Saves still work.
+- **New race cars for Time Trials.** MadMerick built new Road and Rally versions of the ETK race car. Road now has a race body kit, roll cage and race suspension, and Rally has an off-road body kit, rally suspension, a skid plate and hood lights. Picking Road or Rally on the pit prep screen now changes the whole car, not just the tyres. You get the new versions automatically. Saves still work.
+- **The Time Trials start lights and finish banner look more like real racing.** The start lights are smaller and flatter, GO is a plain panel instead of a big green cartoon word, the clock has square corners, and the finish banner has a finer chequered flag with the time in white. Saves still work.
 ## Build 330 · 30 Nov 2026
 
 - **Starting a Mayday Rescue run from an edge no longer ends it straight away.** While the terrain loaded, the game could read your car a few hundred metres off for a split second and say "Your car jumped ahead, so your Mayday Rescue run is over", which also took the guide arrow and your place in the standings off the Route tab. Landing on an edge now always starts the run properly. A real jump later in the run still ends it. Saves still work.
