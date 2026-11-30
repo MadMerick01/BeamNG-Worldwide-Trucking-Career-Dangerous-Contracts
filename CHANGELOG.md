@@ -6,7 +6,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
-- **The server's live page now has the same look as the HUD.** Its title panel is the HUD's black panel with the gold slanted "A TRUCKING CAREER by MM", a "Buy MadMerick a coffee" button and a mint "How to join" button, and the whole page uses the HUD's lettering. Nothing changes in the game itself, and saves still work.
+- **The server's live page now has the same look as the HUD.** Its title panel is the HUD's black panel with the gold slanted "A TRUCKING CAREER by MM", a "Buy MadMerick a coffee" button and a mint "How to join" button, and the whole page uses the HUD's lettering. The banner behind it is now a real in-game shot of a tanker on a desert road at sunset. Nothing changes in the game itself, and saves still work.
 
 ## Build 327 · 30 Nov 2026
 

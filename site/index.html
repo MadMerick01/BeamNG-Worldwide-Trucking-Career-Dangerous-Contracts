@@ -19,30 +19,34 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
   a { color: var(--accent); }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
-  /* The Magnate update banner: the hillside shot with the update's title, and the HUD's own title panel over it
+  /* The Magnate update banner: MadMerick's in-game shot of a tanker at sunset with the update's title, and the HUD's own title panel over it
      (black panel, gold slanted "A TRUCKING CAREER by MM", the coffee button and a mint button like Dispatch). */
-  .hero { position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 14px; padding-bottom: 18px; background: #10181d url(magnate.jpg) center 62% / cover no-repeat; }
-  .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 10, 14, .55) 0%, rgba(6, 10, 14, .15) 45%, rgba(6, 10, 14, .55) 100%); }
+  .hero { position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 14px; padding-bottom: 18px; min-height: 430px; background: #10181d url(tanker.jpg) 30% 60% / cover no-repeat; }
+  .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(6, 10, 14, .7) 0%, rgba(6, 10, 14, .25) 45%, rgba(6, 10, 14, 0) 70%), linear-gradient(180deg, rgba(6, 10, 14, .35) 0%, rgba(6, 10, 14, 0) 40%, rgba(6, 10, 14, .35) 100%); }
   .hero > * { position: relative; }
-  .magnate { padding: 22px 24px 96px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .4), 0 0 18px rgba(0, 0, 0, .5); }
+  .magnate { padding: 22px 24px 40px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .4), 0 0 18px rgba(0, 0, 0, .5); }
   .kicker { font: 700 14px/1.2 var(--head); letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
   .magnate h2 { margin: 4px 0 6px; font: italic 900 clamp(34px, 7vw, 66px)/1 var(--head); letter-spacing: 1px; text-transform: uppercase; }
   .magnate h2 span, .gold { color: var(--gold); }
   .magnate p { margin: 0; font-weight: 700; font-size: 16px; max-width: 640px; }
-  .card { margin: 0 18px 0 auto; width: min(calc(100% - 36px), 680px); padding: 10px 16px 14px; background: var(--hud); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
+  .card { margin: 0 18px 0 auto; width: min(calc(100% - 36px), 400px); padding: 10px 16px 14px; background: var(--hud); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
   .card .head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(86, 141, 122, .35); }
-  .card h1 { flex: 1 1 auto; margin: 0; font: italic 900 clamp(23px, 3.6vw, 34px)/1.1 var(--head); letter-spacing: 1px; color: var(--gold); }
+  .card h1 { flex: 1 1 auto; margin: 0; font: italic 900 clamp(23px, 3vw, 27px)/1.1 var(--head); letter-spacing: 1px; color: var(--gold); }
   .card h1 small { font-size: .42em; letter-spacing: 0; color: var(--coffee); white-space: nowrap; }
   .coffee { flex: none; padding: 3px 10px; font-size: 13px; color: var(--coffee); text-decoration: none; border: 1px solid rgba(201, 173, 95, .55); border-radius: 4px; white-space: nowrap; }
   .coffee:hover { color: var(--gold); border-color: var(--gold); }
-  .card .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; }
+  .card .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+  .card .grow { flex-basis: 100%; }
   .road { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; font: 700 12px/1 var(--head); letter-spacing: 2px; color: var(--gold); }
   .road i { flex: 1; border-top: 2px dashed rgba(242, 201, 76, .55); position: relative; }
   .road i::after { content: ''; position: absolute; right: -2px; top: -6px; border: 5px solid transparent; border-left: 8px solid var(--gold); }
   .card .sub { color: #c9d6d2; font-size: 13px; }
   .go { flex: none; padding: 4px 20px; font: 900 17px/1.3 var(--head); letter-spacing: 1px; color: #0c1318; text-decoration: none; background: var(--accent); border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 10px rgba(167, 229, 201, .45); }
   .go:hover { background: #c4f0dc; border-color: #c4f0dc; }
-  @media (max-width: 560px) { .magnate { padding: 18px 16px 56px; } .kicker { letter-spacing: 3px; } .card { margin: 0 10px; width: auto; padding: 10px 12px 12px; } .hero { padding-bottom: 10px; } }
+  /* On a phone the shot is a band at the top, so the tanker shows above the panel. */
+  @media (max-width: 560px) { .hero { min-height: 0; background-position: 47% 0; background-size: auto 340px; }
+    .hero::before { background: linear-gradient(180deg, rgba(6, 10, 14, .5) 0%, rgba(6, 10, 14, .1) 30%, rgba(6, 10, 14, 0) 75%, #10181d 340px); } }
+  @media (max-width: 560px) { .magnate { padding: 18px 16px 150px; } .kicker { letter-spacing: 3px; } .card { margin: 0 10px; width: auto; padding: 10px 12px 12px; } .hero { padding-bottom: 10px; } }
   .grow { flex: 1; min-width: 200px; }
   .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
@@ -138,7 +142,7 @@
       </div>
       <div class="row">
         <div class="grow"><b id="server-name">A WW Trucking Career | MadMerick</b><div class="sub">MadMerick's BeamNG.Earth multiplayer trucking server</div></div>
-        <span class="pill" id="status"><span class="dot"></span><span id="status-text">Loading&hellip;</span></span>
+        <span class="pill" id="status" style="margin-right:auto"><span class="dot"></span><span id="status-text">Loading&hellip;</span></span>
         <a class="go" href="#join">How to join</a>
       </div>
     </div>
