@@ -6,6 +6,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Pressing Start in Time Trials no longer resets your car.** It's held where you stopped on the green start line for the countdown, so your engine, ignition and anything else you set up stay as they are.
 ## Build 322 · 29 Nov 2026
 
 - The Time Trials sounds (the beep on each start light, lights out at GO, and the finish sounds) now play the same way as the Mayday Rescue alert, which you do hear in game. If one still doesn't play, the game's log file now says which one and why.

@@ -344,11 +344,11 @@ function M.attach(c)
     return nil
   end
 
-  -- Start: sets the car down behind the start line and counts down from 3.
+  -- Start: holds the car where it stopped on the green start line and counts down from 3. The car isn't moved or reset,
+  -- so the engine, ignition and anything else the player set up stay as they are.
   function c:trialStart()
     local t = self.trial
     if self:trialStartProblem() or not t or t.run.state ~= 'approach' then return false end
-    if self.trialWorld:placeAtStart(trials.BY_ID[t.track]) then t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS end
     if not t.run:start() then return false end
     t.result, t.feedback, t.pick = nil, nil, nil
     self.trialWorld:freeze(true)
