@@ -8,6 +8,13 @@ Changes that are finished but not in a download yet. They move into a numbered b
 
 - **New race cars for Time Trials.** MadMerick built new Road and Rally versions of the ETK race car. Road now has a race body kit, roll cage and race suspension, and Rally has an off-road body kit, rally suspension, a skid plate and hood lights. Picking Road or Rally on the pit prep screen now changes the whole car, not just the tyres. You get the new versions automatically. Saves still work.
 - **The Time Trials start lights and finish banner look more like real racing.** The start lights are smaller and flatter, GO is a plain panel instead of a big green cartoon word, the clock has square corners, and the finish banner has a finer chequered flag with the time in white. Saves still work.
+## Build 329 · 30 Nov 2026
+
+- **The server's live page now shows that the career is worldwide.** Its title panel has a big "WORLDWIDE" line and the game's world map with every player's base glowing on it, from the Americas to Australia. Nothing changes in the game itself, and saves still work.
+
+## Build 328 · 30 Nov 2026
+
+- **The server's live page now has the same look as the HUD.** Its title panel is the HUD's black panel with the gold slanted "A TRUCKING CAREER by MM", a "Buy MadMerick a coffee" button and a mint "How to join" button, and the whole page uses the HUD's lettering. The banner behind it is now a real in-game shot of a tanker on a desert road at sunset. Nothing changes in the game itself, and saves still work.
 
 ## Build 327 · 30 Nov 2026
 
