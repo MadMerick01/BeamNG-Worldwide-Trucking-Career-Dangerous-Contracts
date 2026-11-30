@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 325 · 30 Nov 2026
+
 - **The pit prep screen now opens before every Time Trials run**, not only the first one. Run again, Restart and Stop all bring it back, so you can change tyres, ghost or tune before each go. Saves still work.
 
 ## Build 324 · 30 Nov 2026
