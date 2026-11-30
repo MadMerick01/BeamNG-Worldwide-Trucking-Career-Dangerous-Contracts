@@ -166,7 +166,7 @@ With a ghost, the gap at the top of the screen is live all the way round, not on
 # trialprizes | Time Trial prizes | online
 Online, every track has a board for the week. You hold one spot on it: your best time.
 When the week ends, 1st on each track wins {trialFirst}, 2nd {trialSecond} and 3rd {trialThird}, added to your wealth. 3rd is only paid when at least three truckers raced it.
-A run with a reset doesn't count for the board. New top three times show on the live server page.
+A run with a reset doesn't count for the board or as your best. Your best this week is your time on the board. New top three times show on the live server page.
 
 # trackmaker | Player tracks | online
 Player tracks lists the tracks players have sent to the server, with who made each one, its stars and its best times. The server keeps them all.

@@ -391,8 +391,14 @@ do
   T.check(keptTime < c.trial.result.time, 'a slower run doesn\'t replace your best path')
 
   -- The week's fastest: asked for from the server, raced once it's here.
+  -- Online, your best this week is your time on the board, not this game's.
+  local function rowOf(id) for _, r in ipairs(c:view().trials.tracks) do if r.id == id then return r end end end
+  session.trialsRaw.boards = { c9 = { { name = 'You', time = 55.5, you = true } } }
+  c:trialsReceived()
+  T.eq(rowOf('c9').best, 55.5, 'your best this week is your time on the board')
   session.trialsRaw.boards = { c9 = { { name = 'Ann', time = 40 } } }
   c:trialsReceived()
+  T.eq(rowOf('c9').best, nil, 'and none when the server has no time from you')
   T.eq(c:trialGhost('week'), true, 'Week\'s best')
   T.eq(c.ghosts.choice, 'week', 'picked'); T.eq(c:view().trials.run.ghost.week, true, 'the board has one')
   sent = {}
@@ -426,12 +432,17 @@ do
   c:trialVehicleReset(2)
   T.eq(c.trial.run.resets, 1, 'a reset is counted')
   T.eq(c:view().trials.run.resets, 1, 'and shown')
+  local bestBefore = trialRuns.weekly(c.profile, c:trialWeek().index).best.c9
   for f = 1, 60 * 60 do
-    world.state.car.lat = start.lat + (f / 60) * 30 / metresPerDegree
+    -- Faster than any run so far.
+    world.state.car.lat = start.lat + (f / 60) * 36 / metresPerDegree
     c:trialUpdate(1 / 60, 1 / 60)
     if c.trial.run.state ~= 'running' then break end
   end
   T.eq(c.trial.result.note, 'A run with a reset does not count for the board.', 'finished, but not for the board')
+  T.check(c.trial.result.time < bestBefore, 'faster than your best')
+  T.check(not c.trial.result.best, 'but not your best this week: a reset sets no time')
+  T.eq(trialRuns.weekly(c.profile, c:trialWeek().index).best.c9, bestBefore, 'so the best kept is the clean one')
 
   -- A teleport during a run ends it.
   c:trialAgain()
