@@ -1408,7 +1408,10 @@ test('the coffee line sits under the title and its Buy MadMerick a coffee button
   assert.equal(a.scope.hud.supportCopied, true)
   const rail = desk.slice(desk.indexOf('ng-repeat="p in pages"'), desk.indexOf('class="ef-panel"'))
   assert.ok(rail.indexOf('openIntro()') < rail.indexOf('ng-click="copySupport()"'), 'at the foot of the desk\'s side, under the profile')
-  assert.equal(html.split('copySupport()').length, 2, 'once')
+  const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
+  const head = dash.slice(dash.indexOf('class="ef-dhead"'), dash.indexOf('</div>', dash.indexOf('class="ef-dhead"')))
+  assert.ok(head.includes('A TRUCKING CAREER') && head.includes('ng-click="copySupport()"'), 'in the HUD\'s title bar, beside the mod\'s name')
+  assert.equal(html.split('copySupport()').length, 3, 'on the HUD and the desk, nowhere else')
   for (const part of ['This mod will always be free to play', 'Buy MadMerick a coffee', 'Ko-fi link copied', 'Paste it into your web browser. Thank you!']) assert.ok(html.includes(part), part)
 })
 test('Radio tab: opens the radio page in the browser, shows what it plays, and copies only its address', () => {

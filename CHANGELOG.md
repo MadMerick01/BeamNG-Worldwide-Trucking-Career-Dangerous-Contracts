@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The small HUD no longer cuts off text or buttons at its right edge.** Long place names, the road you're on, the next-town hint and job details now wrap onto a second line instead of ending in "...", and when the top row is full the Save, Stuck?, ? and Desk buttons move down to their own line on the right, so you can always see and press all of them. Saves still work.
+- **The HUD has its title back.** **A TRUCKING CAREER by MM** now sits across the top of the HUD in gold, in the same bold slanted lettering as the Time Trials pit prep screen, with the **Buy MadMerick a coffee** button beside it. Pressing the button copies MadMerick's Ko-fi link for you to paste into your web browser. It doesn't open anything, and the mod stays free.
+- **The Desk button is now called Dispatch, and it's the biggest button on the HUD**, since it opens everything else: jobs, the garage, travel, your base and races. Save is now a gold outline instead of a solid gold button, so Dispatch stands out. The help page now says Dispatch too.
+
 ## Build 325 · 30 Nov 2026
 
 - **The pit prep screen now opens before every Time Trials run**, not only the first one. Run again, Restart and Stop all bring it back, so you can change tyres, ghost or tune before each go. Saves still work.

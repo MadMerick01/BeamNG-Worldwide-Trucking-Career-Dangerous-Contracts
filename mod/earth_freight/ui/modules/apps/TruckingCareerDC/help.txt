@@ -12,20 +12,20 @@
 
 # start | Getting started
 Choose where you start: open the BeamNG.Earth map, find anywhere on Earth, such as your home town, and teleport there. Then press Start here: your starter car is waiting.
-Fit a radiator first: the starter car needs one. Press Desk on the dash, then Buy parts on the Garage page, fit one and pay there.
+Fit a radiator first: the starter car needs one. Press Dispatch on the dash, then Buy parts on the Garage page, fit one and pay there.
 Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.
-Drive to a town's pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on the desk. Pick a job and press Take job: it fills your car.
+Drive to a town's pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on Dispatch. Pick a job and press Take job: it fills your car.
 Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
-# hud | The dash and the desk
+# hud | The dash and Dispatch
 The dash in the top corner shows your money, fuel and car, and while you have a job, where it goes, how far, which way and what it pays.
 Its bottom line shows the one thing waiting for you, such as a bill, low fuel, a trailer that isn't hitched or a booking. Press it to go there.
-Stuck? on the dash opens Recover rig and the tow right under the dash, so you don't need the desk for them.
+Stuck? on the dash opens Recover rig and the tow right under the dash, so you don't need Dispatch for them.
 When you can deliver, pick up a beacon or start a race, a big button shows in the middle of the screen. Press it.
 Robbers, Mayday calls, beacons and other news show as cards under the dash, and short news shows as a note at the top of the screen.
-Press Desk on the dash to open the desk: every page of the game, down its side. Jobs, Travel, Garage, Base, Race and Extras each have their tabs along the top.
-A dot on the Desk button means a page has something for you. Close the desk with ✕ or a click outside it.
+Press Dispatch on the dash to open it: every page of the game, down its side. Jobs, Travel, Garage, Base, Race and Extras each have their tabs along the top.
+A dot on the Dispatch button means a page has something for you. Close Dispatch with ✕ or a click outside it.
 
 # jobs | Jobs and pay
 Every town's jobs are listed on its Town tab, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, how far and what it pays.
@@ -40,12 +40,12 @@ Measured roads are remembered, so the board shows the real distance next time to
 Pay only goes up when a road is measured: a job never pays less than the board showed.
 
 # depot | Pickup points and the jobs board
-Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and the desk opens on the Town page with the jobs board at the top.
-The board has the town's jobs, off-road drops and dangerous contracts, with a Load slider and GPS on each. Press Take job and the desk closes so you can drive.
+Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Town page with the jobs board at the top.
+The board has the town's jobs, off-road drops and dangerous contracts, with a Load slider and GPS on each. Press Take job and Dispatch closes so you can drive.
 Closed it? Press the "At the pickup" line on the dash to open it again. It opens by itself once each time you stop there.
 A garage bill or an unpaid relocation hides the board until you settle it. A crash doesn't: you can still take a job with a damaged car.
 The jobs board is the only place to take a job. Away from the pickup point the Town page still lists every town's jobs, so you can see what each one has and wants before you drive there.
-Online it's all on your own screen, like the rest of the desk.
+Online it's all on your own screen, like the rest of Dispatch.
 In town, a needle on the Town tab points to the pickup point and says how far it is. Press GPS next to it for a route there. The dash shows the distance too.
 A job with no real business to go to is delivered at its town's pickup point: stop within {pickupMetres} m and press Deliver. The dash counts down the metres and shows a needle when you're close.
 Jobs that go to a real shop, yard or warehouse are delivered there, as before. Fuel runs still end at a real petrol station.
@@ -62,7 +62,7 @@ If your trailer falls out of the world with part of your job in it, the job is k
 
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
-You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on the desk to load one. The Town tab lists them so you can see where they go.
+You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Town tab lists them so you can see where they go.
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer. A tank also lets you take water jobs.
 
 # car | Your car, parts and cargo

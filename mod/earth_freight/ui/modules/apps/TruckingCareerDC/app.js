@@ -682,9 +682,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // only shown if help.txt can't be read; edit help.txt, not these.
       var FALLBACK_STEPS = [
         'Choose where you start: open the BeamNG.Earth map, find anywhere on Earth, such as your home town, and teleport there. Then press Start here: your starter car is waiting.',
-        'Fit a radiator first: the starter car needs one. Press Desk on the dash, then Buy parts on the Garage page, fit one and pay there.',
+        'Fit a radiator first: the starter car needs one. Press Dispatch on the dash, then Buy parts on the Garage page, fit one and pay there.',
         'Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.',
-        'Drive to a town\'s pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on the desk. Pick a job and press Take job: it fills your car.',
+        'Drive to a town\'s pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on Dispatch. Pick a job and press Take job: it fills your car.',
         'Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.',
         'The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.'
       ]
