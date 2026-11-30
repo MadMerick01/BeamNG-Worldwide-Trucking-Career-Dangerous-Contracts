@@ -13,13 +13,13 @@ M.BY_ID = {}
 for _, t in ipairs(M.TRACKS) do M.BY_ID[t.id] = t end
 
 -- The race car: MadMerick's ETK I-Series, the same for everyone, bought once on the Time Trials tab for the game's Value
--- of it. Before each run the player picks its tyres: Road (sport tyres, race swaybars) or Rally (rally tyres, sport
--- swaybars), each its own config. Its tuning and paint are free and kept with it; its parts are the config's and can't
+-- of it. Before each run the player picks its tyres: Road (MadMerick's race kit on sport tyres) or Rally (his rally
+-- kit on rally tyres, with rally suspension and lights), each its own config. Its tuning and paint are free and kept with it; its parts are the config's and can't
 -- be changed. config is the Road one, for its price.
 M.RACE_CAR = { model = 'etki', config = 'vehicles/etki/earth_freight_racecar_road.pc', name = 'ETK I-Series race car' }
 M.TYRES = {
-  road = { id = 'road', name = 'Road', about = 'sport tyres, for tarmac', config = 'vehicles/etki/earth_freight_racecar_road.pc' },
-  rally = { id = 'rally', name = 'Rally', about = 'rally tyres, for gravel and dirt', config = 'vehicles/etki/earth_freight_racecar_rally.pc' },
+  road = { id = 'road', name = 'Road', about = 'race kit on sport tyres, for tarmac', config = 'vehicles/etki/earth_freight_racecar_road.pc' },
+  rally = { id = 'rally', name = 'Rally', about = 'rally kit on rally tyres, for gravel and dirt', config = 'vehicles/etki/earth_freight_racecar_rally.pc' },
 }
 M.TYRE_ORDER = { 'road', 'rally' }
 -- The config for a tyre choice (Road when it isn't one).
