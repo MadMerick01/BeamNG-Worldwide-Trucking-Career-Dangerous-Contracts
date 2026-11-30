@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 329 · 30 Nov 2026
+
 - **The server's live page now shows that the career is worldwide.** Its title panel has a big "WORLDWIDE" line and the game's world map with every player's base glowing on it, from the Americas to Australia. Nothing changes in the game itself, and saves still work.
 
 ## Build 328 · 30 Nov 2026
