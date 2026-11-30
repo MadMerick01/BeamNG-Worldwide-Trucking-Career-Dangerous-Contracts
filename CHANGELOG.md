@@ -8,6 +8,8 @@ Changes that are finished but not in a download yet. They move into a numbered b
 
 - **The Time Trials start lights and finish banner look more like real racing.** The start lights are smaller and flatter, GO is a plain panel instead of a big green cartoon word, the clock has square corners, and the finish banner has a finer chequered flag with the time in white. Saves still work.
 
+## Build 327 · 30 Nov 2026
+
 - **The Time Trials ghost ball is smaller and shows how you're doing.** It turns green while you're gaining on it and red while you're losing time, and fades out as you catch up to it so it never blocks your view. It waits half a second before changing colour, so it doesn't flicker. Saves still work.
 
 ## Build 326 · 30 Nov 2026
