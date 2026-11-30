@@ -1036,7 +1036,7 @@ function M.new(deps)
       local insured = (self.insuredUntil and self.clock <= self.insuredUntil)
         or (self.recoverUntil and self.clock <= self.recoverUntil)
       if jump > odometer.SHORT_HOP_METRES and not insured then self:teleported(before, sample)
-      elseif jump > mayday.HOP_METRES and not insured then self:endMaydayRun('hop') end
+      elseif jump > mayday.HOP_METRES and not insured and not self:maydaySettling(before, sample) then self:endMaydayRun('hop') end
       return
     end
     -- Landing at a booking is seen from where the car is, not only from a jump: while Earth loads the
@@ -1175,6 +1175,7 @@ function M.new(deps)
       return
     end
     if b.mayday then
+      self.landing.mayday = true
       local call = self:maydayCall()
       if call and call.state == 'open' and call.round == b.mayday.round then
         self:startMaydayRun(call, b.mayday.edge)
@@ -1451,6 +1452,16 @@ function M.new(deps)
     if not destination or destination.id == 'mayday' or not mayday.inside(call, destination) then return nil end
     return 'Mayday Rescue is on near ' .. call.spot.name .. ': nobody can relocate inside its circle. Use the edge'
       .. ' buttons on the Mayday Rescue tab, or pick somewhere outside it.'
+  end
+
+  -- Earth still putting the car down on the edge it just landed on: the terrain loads and the car can be read a few
+  -- hundred metres off for a moment, then back. Not a hop, as long as it stays by the landing spot (within twice the
+  -- landing's reach: a landing can count from up to LAND_METRES out, and the odd reading lands on the other side).
+  function c:maydaySettling(from, to)
+    local l = self.landing
+    if not (l and l.mayday and self.clock - l.at <= mayday.SETTLE_SECONDS) then return false end
+    local near = function(p) local d = p and location.distance(p, l); return d ~= nil and d <= 2 * mayday.LAND_METRES end
+    return near(from) and near(to)
   end
 
   -- A run starts: on an edge of the circle, now. The server hears of it, which starts its clock.
