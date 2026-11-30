@@ -6,7 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 332 · 30 Nov 2026
+
 - **Time Trials, Land Race and Mayday Rescue now have their own pages down the side of Dispatch**, so you no longer have to open Race and pick them from the buttons along the top. The Mayday Rescue page shows up, with a gold dot, while a call is out. The Travel page is now called Relocate. Saves still work.
+
 ## Build 331 · 30 Nov 2026
 
 - **Fixed: clean Time Trials runs being refused for a reset you never did.** Another player's car or traffic resetting during your run was counted as your reset, so the server didn't put the time on the board. Now only your own race car's resets count.
