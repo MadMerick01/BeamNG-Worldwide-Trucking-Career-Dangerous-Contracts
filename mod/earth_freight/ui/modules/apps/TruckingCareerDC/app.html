@@ -18,7 +18,7 @@
     .ef-sum { flex: 1; min-width: 0; text-align: right; font-size: 12px; color: #c9d6d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
     .ef-sb { padding: 0 0 8px 18px } .ef-link { padding: 0; background: none; border: none; color: #a7e5c9; font-size: 12px; text-decoration: underline; cursor: pointer }
     .ef-strip { display: block; max-width: 440px; pointer-events: auto; padding: 5px 12px; background: rgba(12,19,24,.9); color: #f2f6f5; text-align: left; font: 14px/1.35 sans-serif; border: 1px solid #568d7a; border-radius: 8px; cursor: pointer }
-    .ef-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+    .ef-line { overflow-wrap: anywhere }
     .ef-coffee { flex: none; white-space: nowrap; padding: 1px 8px; font-size: 12px; color: #c9ad5f; background: none; border: 1px solid rgba(201,173,95,.55); border-radius: 4px; cursor: pointer }
     .ef-coffee:hover { color: #f2c94c; border-color: #f2c94c }
     .ef-q { flex: none; display: inline-block; width: 17px; height: 17px; padding: 0; margin-left: 2px; border-radius: 50%; border: 1px solid #a7e5c9; background: none; color: #a7e5c9; font: bold 11px/15px sans-serif; text-align: center; vertical-align: middle; cursor: pointer }
@@ -39,15 +39,17 @@
     .ef-p-garage > div, .ef-p-route > div { column-count: 2; column-gap: 24px } .ef-p-garage .ef-sec, .ef-p-route .ef-sec, .ef-p-garage > div > div, .ef-p-route > div > div { break-inside: avoid }
     .ef-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }</style>
   <div ng-if="!intro.open" class="ef-dash" ng-class="{'ef-arrive': atDestination(data)}" ng-style="hudAlert(data) === 'bad' ? {borderColor:'#eb5757'} : {}">
-    <div class="ef-line" style="display:flex;align-items:center;gap:8px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;">
       <span ng-if="data.balance != null" title="Your money" style="flex:none;font-size:22px;font-weight:900;">${{data.balance | number:0}}</span>
       <span ng-if="data.balance == null" style="flex:none;font-weight:bold;letter-spacing:1px;">Worldwide Trucking</span>
       <span ng-if="data.fuel" title="Fuel in the tank" style="flex:none;font-size:12px;color:#c9d6d2;"><span aria-hidden="true" style="display:inline-block;width:40px;height:7px;border-radius:4px;background:#33423f;vertical-align:middle;overflow:hidden;"><span ng-style="fuelStyle(data.fuel)" style="display:block;height:100%;"></span></span> {{data.fuel.litres | number:0}} L</span>
-      <span class="ef-line" style="flex:1;min-width:0;font-size:12px;color:#c9d6d2;" title="The car you're in">{{data.vehicle.model}}</span>
+      <span ng-if="data.vehicle.model" class="ef-line" style="flex:1 1 90px;min-width:0;font-size:12px;color:#c9d6d2;" title="The car you're in">{{data.vehicle.model}}</span>
+      <span style="flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;">
       <button type="button" ng-if="unsaved(data) && data.saveAllowed" ng-click="save()" title="Keep your money and progress now. The game also saves itself after a delivery, a purchase, a repair or a relocation." class="ef-dbtn" style="background:#f2c94c;border-color:#f2c94c;color:#0c1318;">Save</button>
       <button type="button" ng-if="stuckButton(data)" ng-click="toggleStuck()" aria-pressed="{{stuckCard(data)}}" title="Fell through the ground or stuck? Recover rig, or tow your car to you" class="ef-dbtn">Stuck?</button>
       <button type="button" ng-click="help()" ng-class="{'ef-help-new': !helpState.seen}" title="How to play: every part of the game explained" aria-label="Help: how to play" class="ef-dbtn">?</button>
       <button type="button" ng-click="openDesk()" title="Open the desk: jobs, garage, travel, your base and races" class="ef-dbtn" style="background:#a7e5c9;border-color:#a7e5c9;color:#0c1318;font-weight:bold;">Desk<span ng-if="hudAlert(data) && !atDestination(data)" ng-style="{color: hudAlert(data) === 'waiting' ? '#8a6d00' : '#b3261e'}" aria-label="needs attention"> &#9679;</span></button>
+      </span>
     </div>
     <div ng-if="atDestination(data)" class="ef-dline ef-line" style="font-weight:bold;font-size:15px;">{{data.beacon && data.beacon.pickUpAllowed ? 'PICK IT UP' : 'DELIVER HERE'}}<span ng-if="trip(data)"> &middot; ${{trip(data).pay | number:0}}</span> <span style="font-weight:normal;font-size:12px;">&middot; press the button in the middle of the screen</span></div>
     <div ng-if="!atDestination(data) && data.load && !data.sightseeing.on" class="ef-dline" role="button" tabindex="0" ng-click="openDesk('route')" title="Your job: open the Route page for the drop-off, nearby towns and Abandon">
