@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 335 · 1 Dec 2026
+
 - **Street View and Radio now have their own pages** down the side of Dispatch, instead of sharing the Extras page. Extras is gone. Go sightseeing is still on the Street View page. Saves still work.
 
 ## Build 334 · 1 Dec 2026
