@@ -1163,6 +1163,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var b = builder()
         if (b && b.open && (kind === 'sprint' || kind === 'circuit')) core('builderType("' + kind + '")')
       }
+      // A circuit's laps: one more or one fewer, 1 to the most the game allows.
+      scope.builderLaps = function (step) {
+        var b = builder()
+        if (!b || !b.open || b.type !== 'circuit') return
+        var n = (b.laps || 1) + step
+        if (n >= 1 && n <= (b.maxLaps || 10)) core('builderLaps(' + n + ')')
+      }
       scope.builderName = function () {
         var b = builder(), name = scope.cleanTrackName(scope.build.name)
         scope.build.name = name
