@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 334 · 1 Dec 2026
+
 - **Make a track now has Edit on map.** It opens the track you're making in your web browser, on a street map or satellite pictures. Drag a gate's pin to move it, click the route to add a gate in between, and pick a gate to widen it, turn it, flip it or delete it. You can change the laps, the name and Undo there too. Every change shows in the game straight away. A changed track still needs a test run in the game before you send it. Saves still work.
 
 ## Build 333 · 1 Dec 2026
