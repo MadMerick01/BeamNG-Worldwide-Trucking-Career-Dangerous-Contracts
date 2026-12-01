@@ -1044,11 +1044,11 @@ test('Street View has its own tab with sightseeing, and the header only shows a 
   a.scope.setTab('streetview'); assert.equal(a.scope.tab, 'streetview')
 })
 
-test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race and Mayday Rescue have their own', () => {
+test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race, Mayday Rescue, Street View and Radio have their own', () => {
   const a = app()
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Relocate', ['relocate', 'heli']],
     ['Garage', ['garage']], ['Base', ['home']], ['Time Trials', ['trials']], ['Land Race', ['race']], ['Mayday Rescue', ['mayday']],
-    ['Extras', ['streetview', 'radio']]])
+    ['Street View', ['streetview']], ['Radio', ['radio']]])
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
   assert.ok(desk.includes('ng-repeat="p in pages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))
@@ -1066,6 +1066,8 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   assert.equal(a.scope.pageShown(a.scope.pages[6]), true, 'a call out: the Mayday Rescue page shows')
   assert.equal(a.scope.pageAlert(a.scope.pages[6]), true, 'marked until the player looks')
   a.scope.setPage(a.scope.pages[6]); assert.equal(a.scope.tab, 'mayday')
+  a.scope.setPage(a.scope.pages[7]); assert.equal(a.scope.tab, 'streetview', 'Street View is its own page')
+  a.scope.setPage(a.scope.pages[8]); assert.equal(a.scope.tab, 'radio', 'and so is Radio')
   a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
   assert.equal(a.scope.pageOf('heli'), 'travel')
   assert.equal(a.scope.pageAlert(a.scope.pages[0]), false, 'no jobs: no mark')

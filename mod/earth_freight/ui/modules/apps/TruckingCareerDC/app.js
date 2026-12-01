@@ -204,7 +204,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         { id: 'garage', label: 'Garage', tabs: ['garage'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'trials', label: 'Time Trials', tabs: ['trials'] }, { id: 'race', label: 'Land Race', tabs: ['race'] },
         // Mayday Rescue's page only shows while the server has a call out.
-        { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] }, { id: 'extras', label: 'Extras', tabs: ['streetview', 'radio'] }]
+        { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
+        { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] }]
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
