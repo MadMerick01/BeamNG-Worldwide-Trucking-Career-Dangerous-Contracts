@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **You can now watch a player live on the server page.** Press Watch live next to someone in Driving now, and the page shows Google Street View of where their truck is, updated every 6 seconds, with their speed. Every player can be watched. Saves still work.
+
 ## Build 336 · 1 Dec 2026
 
 - **Street View, Radio, the Base map and the Track maker now share one browser window**, styled like the big board in the game, with a tab for each down its left side and the town your truck is in at the top. Once it's open, pressing Street View, Open radio, Open base map or Edit on map in the game switches that window's tab instead of opening another browser tab. The switch takes a couple of seconds, and you still click over to your browser yourself. The radio keeps playing while you look at another tab, with a small "playing" marker on its tab, and the maps stay where you left them. The Track maker tab only shows when you're online. The old addresses for each page still work on their own. Saves still work.

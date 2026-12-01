@@ -154,6 +154,11 @@ Bases grow into turf, and the first corp to cover enough of Earth's land wins th
 The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
 
+# watchlive | Watch a player live | online
+On the live server page, anyone can press Watch live next to a player under Driving now and see Google Street View of where their truck is, updated every few seconds.
+Every player on the server can be watched this way.
+Your spot is only sent while someone is watching, and it's never kept.
+
 # trials | Time Trials
 Time Trials are online only. In single player the tab says so.
 Your race car, the {raceCar}, stays yours, with its tuning and paint. Your best times stay in your save.
