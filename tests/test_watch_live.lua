@@ -42,7 +42,6 @@ do
   for _ = 1, 20 do c:tick(1) end
   T.eq(s.count('wwtcLive'), 0, 'no spot while nobody watches')
   c:multiplayerEvent('wwtcWatch', { on = true, viewers = 1 })
-  T.eq(c:view().liveViewers, 1, 'the dash shows LIVE 1')
   c:tick(0.1)
   local spot = s.last('wwtcLive')
   T.check(spot and spot.latitude and spot.longitude, 'the spot goes to the server')
@@ -52,6 +51,5 @@ do
   c:multiplayerEvent('wwtcWatch', { on = false, viewers = 0 })
   for _ = 1, 12 do c:tick(1) end
   T.eq(s.count('wwtcLive'), 3, 'nothing once nobody watches')
-  T.eq(c:view().liveViewers, nil, 'and LIVE goes from the dash')
 end
 T.done('watch live')

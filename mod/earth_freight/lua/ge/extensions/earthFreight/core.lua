@@ -699,13 +699,10 @@ function M.new(deps)
       heading = location.finite(heading) and math.floor(heading + 0.5) % 360 or nil, kmh = kmh })
   end
 
-  -- Someone started or stopped watching this player live: say so once when it starts.
+  -- Someone started or stopped watching this player live. Nothing shows in the game (MadMerick: not needed).
   function c:watchChanged(watch)
     local on = type(watch) == 'table' and watch.on == true
-    if on and not self.watchedLive and self.mp and self.mp:watchable() then
-      self:toast('info', 'You are live on the server page', 'Someone is watching where you drive, on Street View.', 8)
-      self.diag:event('watched_live', tostring(watch.viewers))
-    end
+    if on and not self.watchedLive then self.diag:event('watched_live', tostring(watch.viewers)) end
     self.watchedLive = on or nil
     if not on then self.liveAt, self.liveLast = nil, nil end
   end
@@ -1814,9 +1811,7 @@ function M.new(deps)
         distanceMetres = p.near and location.distance(current, p.near) or nil,
         allowed = problem == nil and not self.finding and (fee == nil or self:canAfford(fee)) }
     end
-    local watch = self.mp.watch
-    return { list = rows, findable = self.mp:findable(), finding = self.finding and self.finding.name or nil,
-      watchers = watch and watch.on and watch.viewers or nil }
+    return { list = rows, findable = self.mp:findable(), finding = self.finding and self.finding.name or nil }
   end
 
   -- Asks Earth to take the car to the booked destination, as pasting its coordinates into Earth's
@@ -3513,8 +3508,6 @@ function M.new(deps)
       startingMoney = STARTING_MONEY,
       -- On a BeamMP server: the start page then calls the career the server's, not the offline one on this PC.
       online = self.mp ~= nil or nil,
-      -- How many are watching this player live on the server page, for the dash's LIVE mark.
-      liveViewers = self.watchedLive and self.mp and self.mp:watchable() and self.mp.watch and self.mp.watch.viewers or nil,
       playerName = self.playerName,
       nameUnsaved = self.playerName ~= self.savedName,
       newGameAllowed = self:newGameAllowed(),

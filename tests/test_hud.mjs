@@ -1341,7 +1341,6 @@ test('Relocate to a player: a Join button for each player, sent by number only, 
   a.scope.setFindable(false)
   assert.deepEqual(a.commands.map(c => c.replace(/^if earthFreight_core then earthFreight_core\.| end$/g, '')),
     ['findPlayer(0)', 'setFindable(false)'])
-  assert.ok(html.includes('ng-if="data.liveViewers"'), 'the dash shows LIVE while someone watches')
 })
 test('Admin robber: the Route tab list sends Rob by number only, and his EMP and Stop only while they are allowed', () => {
   const a = app()
