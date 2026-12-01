@@ -1378,7 +1378,7 @@
           <div style="margin-top:2px;font-size:13px;">Google Street View of where you are, in your web browser. It follows your truck. <button type="button" class="ef-q" ng-click="help('extras')" title="How this works" aria-label="How this works">?</button></div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
             <button type="button" ng-if="!data.streetView.on" ng-click="openStreetView()" style="padding:7px 12px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Turn on</button>
-            <button type="button" ng-if="data.streetView.on" ng-click="openStreetView()" title="Opens the Street View page in your web browser again, if you closed it" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Open again</button>
+            <button type="button" ng-if="data.streetView.on" ng-click="openStreetView()" title="Shows Street View in your browser window, or opens the window again if you closed it" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Open again</button>
             <button type="button" ng-if="data.streetView.on" ng-click="stopStreetView()" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Turn off</button>
           </div>
           <div ng-if="data.streetView.feedback" role="status" style="margin-top:6px;color:#c9d6d2;font-size:12px;overflow-wrap:anywhere;">{{data.streetView.feedback}}</div>

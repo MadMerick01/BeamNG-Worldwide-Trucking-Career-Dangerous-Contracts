@@ -184,7 +184,7 @@ M.html = [==[<!doctype html>
   }
   $('follow').onclick = function () { setFollow(!state.follow) }
   $('popout').onclick = function () {
-    var w = window.open(location.href, 'wwtBaseMap', 'popup,width=560,height=560')
+    var w = window.open(location.pathname, 'wwtBaseMap', 'popup,width=560,height=560')
     if (w) w.focus()
   }
 
@@ -234,8 +234,9 @@ M.html = [==[<!doctype html>
   }
 
   var busy = false
+  // In the browser window, a tab not shown is paused (window.wwtPaused) and catches up when shown again.
   function update () {
-    if (busy) return
+    if (busy || window.wwtPaused) return
     busy = true
     fetch('/basemap', { cache: 'no-store' }).then(function (r) { return r.json() }).then(function (d) {
       busy = false
@@ -248,6 +249,7 @@ M.html = [==[<!doctype html>
       status('down', 'Can’t reach the game. Is BeamNG running?')
     })
   }
+  window.wwtResume = function () { map.invalidateSize(); update() }
   update()
   setInterval(update, EVERY)
 })()

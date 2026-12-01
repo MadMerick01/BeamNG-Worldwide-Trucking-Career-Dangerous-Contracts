@@ -3006,7 +3006,10 @@ function M.new(deps)
     self:watchAutoSave()
     if self.streetView then
       self.streetView:poll(self.clock, function() return self:streetViewPosition() end, function() return self:baseMapData() end,
-        self.trackMakerPage)
+        self.trackMakerPage, function()
+          local p = self:streetViewPosition() or {}
+          return { tracks = self:trialsOnline() == true, place = p.ok and p.place or nil, country = p.ok and p.country or nil }
+        end)
     end
     -- A refuel the car never answered is given up, uncharged.
     if self.refuelPending and self.clock - self.refuelPending.at > fuel.STALE_SECONDS then
@@ -3137,6 +3140,18 @@ function M.new(deps)
     }
   end
 
+  -- The browser window (hubPage.lua) at one of its tabs: when it is already open, its tab is switched; otherwise
+  -- it is opened in the player's browser. 'switched', 'opened', or 'copy' when no browser came up.
+  function c:showInWindow(tab)
+    if self.streetView:windowOpen(self.clock) then
+      self.streetView:show(tab)
+      return 'switched'
+    end
+    local okOpen, opened = false, false
+    if self.openUrl then okOpen, opened = pcall(self.openUrl, self.streetView:windowUrl(tab)) end
+    return (okOpen and opened ~= false) and 'opened' or 'copy'
+  end
+
   -- Street View: starts the web server if it is not running yet and opens its page in the
   -- player's browser. Once used, it starts by itself next time, so an open tab carries on.
   function c:openStreetView()
@@ -3150,12 +3165,10 @@ function M.new(deps)
       return false
     end
     self:rememberStreetView(true)
-    local url = self.streetView:url()
-    local okOpen, opened = false, false
-    if self.openUrl then okOpen, opened = pcall(self.openUrl, url) end
     -- The HUD shows the address with a Copy button, in case the browser does not come up.
-    self.streetViewFeedback = (okOpen and opened ~= false)
-      and 'Street View is opening in your web browser. If it does not, copy the address below into your browser.'
+    local how = self:showInWindow('street-view')
+    self.streetViewFeedback = how == 'switched' and 'Street View is showing in your browser window.'
+      or how == 'opened' and 'Street View is opening in your web browser. If it does not, copy the address below into your browser.'
       or 'To see Street View, copy the address below into your web browser.'
     self.diag:event('street_view', 'started')
     return true
@@ -3173,11 +3186,9 @@ function M.new(deps)
       return false
     end
     self:rememberStreetView(true)
-    local url = self.streetView:url() .. 'bases'
-    local okOpen, opened = false, false
-    if self.openUrl then okOpen, opened = pcall(self.openUrl, url) end
-    self.baseMapFeedback = (okOpen and opened ~= false)
-      and 'The base map is opening in your web browser. If it does not, copy the address below into your browser.'
+    local how = self:showInWindow('base-map')
+    self.baseMapFeedback = how == 'switched' and 'The base map is showing in your browser window.'
+      or how == 'opened' and 'The base map is opening in your web browser. If it does not, copy the address below into your browser.'
       or 'To see the base map, copy the address below into your web browser.'
     self.diag:event('base_map', 'started')
     return true
@@ -3196,11 +3207,9 @@ function M.new(deps)
       return false
     end
     self:rememberStreetView(true)
-    local url = self.streetView:url() .. 'radio'
-    local okOpen, opened = false, false
-    if self.openUrl then okOpen, opened = pcall(self.openUrl, url) end
-    self.radioFeedback = (okOpen and opened ~= false)
-      and 'The radio is opening in your web browser. If it does not, copy the address below into your browser.'
+    local how = self:showInWindow('radio')
+    self.radioFeedback = how == 'switched' and 'The radio is showing in your browser window.'
+      or how == 'opened' and 'The radio is opening in your web browser. If it does not, copy the address below into your browser.'
       or 'To listen, copy the address below into your web browser.'
     self.diag:event('radio', 'started')
     return true
@@ -3209,7 +3218,7 @@ function M.new(deps)
   function c:radioView()
     if not self.streetView then return nil end
     local live = self.streetView.radio and self.streetView:radio(self.clock) or nil
-    return { on = self.streetView.on, url = self.streetView:url() .. 'radio', feedback = self.streetView.on and self.radioFeedback or nil,
+    return { on = self.streetView.on, url = self.streetView:windowUrl('radio'), feedback = self.streetView.on and self.radioFeedback or nil,
       open = live ~= nil, playing = live and live.playing or nil }
   end
 
@@ -3233,12 +3242,10 @@ function M.new(deps)
       return false
     end
     self:rememberStreetView(true)
-    local url = self.streetView:url() .. 'track-maker'
-    local okOpen, opened = false, false
-    if self.openUrl then okOpen, opened = pcall(self.openUrl, url) end
+    local how = self:showInWindow('track-maker')
     if b then
-      b.feedback = (okOpen and opened ~= false)
-        and 'The map is opening in your web browser. If it does not, copy the address below into your browser.'
+      b.feedback = how == 'switched' and 'The map is showing in your browser window.'
+        or how == 'opened' and 'The map is opening in your web browser. If it does not, copy the address below into your browser.'
         or 'To edit on the map, copy the address below into your web browser.'
     end
     self.diag:event('track_maker', 'started')
@@ -3247,7 +3254,7 @@ function M.new(deps)
 
   function c:baseMapView()
     if not self.streetView then return nil end
-    return { on = self.streetView.on, url = self.streetView:url() .. 'bases', feedback = self.streetView.on and self.baseMapFeedback or nil }
+    return { on = self.streetView.on, url = self.streetView:windowUrl('base-map'), feedback = self.streetView.on and self.baseMapFeedback or nil }
   end
 
   function c:stopStreetView()
@@ -3268,7 +3275,7 @@ function M.new(deps)
 
   function c:streetViewView()
     if not self.streetView then return nil end
-    return { on = self.streetView.on, url = self.streetView:url(), feedback = self.streetViewFeedback }
+    return { on = self.streetView.on, url = self.streetView:windowUrl('street-view'), feedback = self.streetViewFeedback }
   end
 
   function c:tradeView(current)
