@@ -24,7 +24,7 @@ Its bottom line shows the one thing waiting for you, such as a bill, low fuel, a
 Stuck? on the dash opens Recover rig and the tow right under the dash, so you don't need Dispatch for them.
 When you can deliver, pick up a beacon or start a race, a big button shows in the middle of the screen. Press it.
 Robbers, Mayday calls, beacons and other news show as cards under the dash, and short news shows as a note at the top of the screen.
-Press Dispatch on the dash to open it: every page of the game, down its side. Jobs, Relocate and Extras have tabs along the top. Time Trials and Land Race have their own pages, and Mayday Rescue gets one while a call is out.
+Press Dispatch on the dash to open it: every page of the game, down its side. Jobs and Relocate have tabs along the top. Time Trials, Land Race, Street View and Radio have their own pages, and Mayday Rescue gets one while a call is out.
 A dot on the Dispatch button means a page has something for you. Close Dispatch with ✕ or a click outside it.
 
 # jobs | Jobs and pay
