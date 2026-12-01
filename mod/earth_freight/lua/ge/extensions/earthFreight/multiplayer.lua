@@ -477,6 +477,13 @@ function M.new(deps)
       if not d then return false end
       self.away = M.cleanAway(d)
       return true
+    elseif event == 'wwtcWatch' then
+      -- How many are watching this player live on the server page: { on, viewers }.
+      local d = decode(data)
+      if not d then return false end
+      local viewers = math.floor(tonumber(d.viewers) or 0)
+      self.watch = { on = d.on == true and viewers > 0, viewers = math.max(0, math.min(999, viewers)) }
+      return true
     elseif event == 'wwtcFound' then
       -- The answer to find(): the other player's spot, or why not.
       local d = decode(data)
@@ -601,7 +608,8 @@ function M.new(deps)
   function s:trackRate(t) return shipEvent('wwtcTrackRate', t) end
   -- An admin's change to the weekly prize pick: { action = add | drop | delete | next | auto, id, tracks }.
   function s:trialAdminDo(t) return shipEvent('wwtcTrialAdminDo', t) end
-  -- The server page: where the player is (a town, never exact coordinates) and what they're doing, and each delivery.
+  -- The server page: where the player is (a town, never exact coordinates), what they're doing and whether they let
+  -- people watch them live, and each delivery.
   function s:where(t) return shipEvent('wwtcWhere', t) end
   -- Whether the trucking HUD is on screen: the server reminds a player without it how to add it, in chat, to them only.
   function s:hud(on) return shipEvent('wwtcHud', { on = on == true }) end
@@ -609,21 +617,32 @@ function M.new(deps)
   -- Relocate to a player: asks where player id is, and answers the same question about this player.
   function s:find(id) return shipEvent('wwtcFind', { to = id }) end
   function s:here(t) return shipEvent('wwtcHere', t) end
-  -- Whether other players may relocate to this one: yes unless turned off, kept on this PC for every server.
-  function s:findable()
-    if self.findableKept == nil then
+  -- This PC's choices for every server (prefs.json): findable, whether other players may relocate to this one (yes
+  -- unless turned off), and watchable, whether people may watch this player live on the server page (no unless
+  -- turned on).
+  local function prefs(self)
+    if self.prefsKept == nil then
       local ok, present = pcall(io.exists, M.PREFS)
-      local prefs = ok and present and select(2, pcall(io.read, M.PREFS)) or nil
-      self.findableKept = not (type(prefs) == 'table' and prefs.findable == false)
+      local kept = ok and present and select(2, pcall(io.read, M.PREFS)) or nil
+      kept = type(kept) == 'table' and kept or {}
+      self.prefsKept = { findable = kept.findable ~= false, watchable = kept.watchable == true }
     end
-    return self.findableKept
+    return self.prefsKept
   end
-  function s:setFindable(on)
-    self.findableKept = on == true
+  local function setPref(self, name, on)
+    local kept = prefs(self)
+    kept[name] = on == true
     pcall(io.mkdir, M.ROOT)
-    pcall(io.write, M.PREFS, { findable = self.findableKept })
-    return self.findableKept
+    pcall(io.write, M.PREFS, { findable = kept.findable, watchable = kept.watchable })
+    return kept[name]
   end
+  function s:findable() return prefs(self).findable end
+  function s:setFindable(on) return setPref(self, 'findable', on) end
+  function s:watchable() return prefs(self).watchable end
+  function s:setWatchable(on) return setPref(self, 'watchable', on) end
+  -- Watch a player live: where the car is, every few seconds while someone watches ({ latitude, longitude, heading,
+  -- kmh }, or { away = true } out of the car).
+  function s:live(t) return shipEvent('wwtcLive', t) end
   -- The admin robber: the admin starts ('start', to), is in place ('ready', car), fires his EMP ('emp') or stops
   -- ('stop'); the player robbed answers where the drop-in spot is, and tells how it went (with how far a miss was).
   function s:adminRob(what, t)
@@ -696,7 +715,7 @@ function M.game()
   function g.listen(handler)
     if listening or type(rawget(_G, 'AddEventHandler')) ~= 'function' then return listening end
     for _, event in ipairs({ 'wwtcServer', 'wwtcCareer', 'wwtcSaved', 'wwtcMayday', 'wwtcMaydayWon', 'wwtcReward', 'wwtcSaveNow',
-        'wwtcPlayers', 'wwtcLocate', 'wwtcFound', 'wwtcBases', 'wwtcBaseClaimed', 'wwtcCommission', 'wwtcRejoined',
+        'wwtcPlayers', 'wwtcLocate', 'wwtcFound', 'wwtcWatch', 'wwtcBases', 'wwtcBaseClaimed', 'wwtcCommission', 'wwtcRejoined',
         'wwtcCorpDone', 'wwtcAway', 'wwtcOutpostDone', 'wwtcBoard', 'wwtcAdmin', 'wwtcAdminSpot', 'wwtcAdminState', 'wwtcRobAsk',
         'wwtcRob', 'wwtcTrials', 'wwtcTrialResult', 'wwtcTrackAdded', 'wwtcCommunity', 'wwtcTrackDef', 'wwtcTrialAdmin', 'wwtcTrialGhost' }) do
       AddEventHandler(event, function(data) handler(event, data) end, 'earthFreight')

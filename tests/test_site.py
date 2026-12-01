@@ -62,6 +62,16 @@ class SiteTest(unittest.TestCase):
         last = [e for e in self.stats.get('feed', []) if e.get('kind') == 'delivery'][0]
         self.assertTrue('latitude' in last and 'longitude' in last and last.get('name'), 'the latest delivery says who and where')
 
+    def test_watch_live_uses_the_relay_and_the_free_embed(self):
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertIn('id="watch-card"', self.html)
+        self.assertIn("stats.live && text(stats.live.url)", script, 'the relay address comes from the server, in the stats')
+        self.assertIn("'/watch?id='", script)
+        self.assertIn("replace(/^https:/, 'wss:')", script, 'the page is https, so the socket is wss')
+        self.assertIn('output=svembed', script, "Google's plain Street View embed, which needs no key")
+        self.assertNotIn('maps.googleapis.com', script, 'no Google key on a public page')
+        self.assertIn('WATCH_ID.test(text(p.watch))', script, 'only players with a watch id get the button')
+
     def test_pages_workflow_publishes_the_site(self):
         workflow = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text(encoding='utf-8')
         self.assertIn('path: site', workflow)

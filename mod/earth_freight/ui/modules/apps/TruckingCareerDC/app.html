@@ -53,6 +53,7 @@
     <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;">
       <span ng-if="data.balance != null" title="Your money" style="flex:none;font-size:22px;font-weight:900;">${{data.balance | number:0}}</span>
       <span ng-if="data.fuel" title="Fuel in the tank" style="flex:none;font-size:12px;color:#c9d6d2;"><span aria-hidden="true" style="display:inline-block;width:40px;height:7px;border-radius:4px;background:#33423f;vertical-align:middle;overflow:hidden;"><span ng-style="fuelStyle(data.fuel)" style="display:block;height:100%;"></span></span> {{data.fuel.litres | number:0}} L</span>
+      <span ng-if="data.liveViewers" title="People are watching you live on the server page. Turn it off on the Relocate tab." style="flex:none;padding:0 5px;border:1px solid #eb5757;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:1px;color:#eb5757;">LIVE {{data.liveViewers}}</span>
       <span ng-if="data.vehicle.model" class="ef-line" style="flex:1 1 90px;min-width:0;font-size:12px;color:#c9d6d2;" title="The car you're in">{{data.vehicle.model}}</span>
       <span style="flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;">
       <button type="button" ng-if="unsaved(data) && data.saveAllowed" ng-click="save()" title="Keep your money and progress now. The game also saves itself after a delivery, a purchase, a repair or a relocation." class="ef-dbtn" style="background:none;border-color:#f2c94c;color:#f2c94c;font-weight:bold;">Save</button>
@@ -1216,6 +1217,11 @@
           <label style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:#c9d6d2;">
             <input type="checkbox" ng-checked="data.shipping.players.findable" ng-click="setFindable(!data.shipping.players.findable)" aria-label="Let other players relocate to me" />
             Let other players relocate to me
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:#c9d6d2;">
+            <input type="checkbox" ng-checked="data.shipping.players.watchable" ng-click="setWatchable(!data.shipping.players.watchable)" aria-label="Let people watch me live on the server page" />
+            Let people watch me live on the server page
+            <span ng-if="data.shipping.players.watchers" style="color:#eb5757;font-weight:bold;">&middot; {{data.shipping.players.watchers}} watching</span>
           </label>
         </div>
         <div ng-if="data.shipping.offer && !data.shipping.booking" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">

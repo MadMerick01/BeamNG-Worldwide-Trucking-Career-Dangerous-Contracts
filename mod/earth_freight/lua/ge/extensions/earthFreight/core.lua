@@ -437,6 +437,8 @@ function M.new(deps)
       self:answerLocate(self.mp.locate)
     elseif event == 'wwtcFound' then
       self:playerFound(self.mp.found)
+    elseif event == 'wwtcWatch' then
+      self:watchChanged(self.mp.watch)
     elseif event == 'wwtcBaseClaimed' then
       self:baseClaimAnswered(self.mp.baseClaimed)
     elseif event == 'wwtcOutpostDone' then
@@ -665,11 +667,55 @@ function M.new(deps)
     local place, doing = near.place, self:doingText()
     -- Whether an admin could rob this player now (adminRobber.lua): only the server's admins are shown it.
     local robbable = self:adminRobProblem() == nil
-    local key = place.id .. '|' .. doing .. '|' .. tostring(robbable)
+    local watchable = self.mp:watchable()
+    local key = place.id .. '|' .. doing .. '|' .. tostring(robbable) .. '|' .. tostring(watchable)
     if key == self.whereSent and self.clock - (self.whereAt or -math.huge) < M.WHERE_SECONDS then return end
     self.whereSent, self.whereAt = key, self.clock
     self.mp:where({ town = place.name, region = place.region, latitude = place.latitude, longitude = place.longitude,
-      doing = doing, robbable = robbable or nil })
+      doing = doing, robbable = robbable or nil, watchable = watchable or nil })
+  end
+
+  -- Watch a player live: while someone watches this player on the server page (and they let people), where the car
+  -- is every LIVE_SECONDS, with its heading and speed; or that they're out of it. Nothing is sent otherwise.
+  M.LIVE_SECONDS = 6
+  function c:reportLive(sample)
+    local watch = self.mp and self.mp.state == 'server' and self.mp.watch
+    if not (watch and watch.on) or not self.mp:watchable() then self.liveLast = nil; return end
+    if self.liveAt and self.clock - self.liveAt < M.LIVE_SECONDS then return end
+    self.liveAt = self.clock
+    if self.state ~= 'READY' or not self.arrived or self.hire or self.onFoot or type(sample) ~= 'table' or not sample.valid
+        or not location.valid(sample) then
+      self.liveLast = nil
+      self.mp:live({ away = true })
+      return
+    end
+    local last, kmh = self.liveLast, nil
+    if last and self.clock > last.at then
+      kmh = math.floor(location.distance(last, sample) / (self.clock - last.at) * 3.6 + 0.5)
+    end
+    self.liveLast = { latitude = sample.latitude, longitude = sample.longitude, at = self.clock }
+    local heading = location.finite(sample.heading) and sample.heading or self.heading
+    self.mp:live({ latitude = sample.latitude, longitude = sample.longitude,
+      heading = location.finite(heading) and math.floor(heading + 0.5) % 360 or nil, kmh = kmh })
+  end
+
+  -- Someone started or stopped watching this player live: say so once when it starts.
+  function c:watchChanged(watch)
+    local on = type(watch) == 'table' and watch.on == true
+    if on and not self.watchedLive and self.mp and self.mp:watchable() then
+      self:toast('info', 'You are live on the server page', 'Someone is watching where you drive. Turn it off on the Relocate tab.', 8)
+      self.diag:event('watched_live', tostring(watch.viewers))
+    end
+    self.watchedLive = on or nil
+    if not on then self.liveAt, self.liveLast = nil, nil end
+  end
+
+  function c:setWatchable(on)
+    if not self.mp or self.mp.state ~= 'server' then return false end
+    self.mp:setWatchable(on == true)
+    self.shippingFeedback = on and 'People can now watch you live on the server page.'
+      or 'People can no longer watch you live on the server page.'
+    return true
   end
 
   -- The two ends of a delivery for the server's commission (magnate.lua): the town centres only, never a spot.
@@ -1774,7 +1820,9 @@ function M.new(deps)
         distanceMetres = p.near and location.distance(current, p.near) or nil,
         allowed = problem == nil and not self.finding and (fee == nil or self:canAfford(fee)) }
     end
-    return { list = rows, findable = self.mp:findable(), finding = self.finding and self.finding.name or nil }
+    local watch = self.mp.watch
+    return { list = rows, findable = self.mp:findable(), finding = self.finding and self.finding.name or nil,
+      watchable = self.mp:watchable(), watchers = self.mp:watchable() and watch and watch.on and watch.viewers or nil }
   end
 
   -- Asks Earth to take the car to the booked destination, as pasting its coordinates into Earth's
@@ -2986,6 +3034,7 @@ function M.new(deps)
     self:watchCorp()
     self:watchTurf()
     self:reportWhere(sample)
+    self:reportLive(sample)
     self:provideVehicle()
     self:watchHire()
     self:watchTrial()
@@ -3463,6 +3512,8 @@ function M.new(deps)
       startingMoney = STARTING_MONEY,
       -- On a BeamMP server: the start page then calls the career the server's, not the offline one on this PC.
       online = self.mp ~= nil or nil,
+      -- How many are watching this player live on the server page, for the dash's LIVE mark.
+      liveViewers = self.watchedLive and self.mp and self.mp:watchable() and self.mp.watch and self.mp.watch.viewers or nil,
       playerName = self.playerName,
       nameUnsaved = self.playerName ~= self.savedName,
       newGameAllowed = self:newGameAllowed(),
@@ -4368,6 +4419,7 @@ function M.findPlayer(player)
   return safely(function() return ensure():findPlayer(player) end)
 end
 function M.setFindable(on) return safely(function() return ensure():setFindable(on == true) end) end
+function M.setWatchable(on) return safely(function() return ensure():setWatchable(on == true) end) end
 function M.cancelShipping() return safely(function() return ensure():cancelShipping() end) end
 function M.setPlayerName(name) return safely(function() return ensure():setPlayerName(name) end) end
 -- The player car's answers to fuel.lua's commands.

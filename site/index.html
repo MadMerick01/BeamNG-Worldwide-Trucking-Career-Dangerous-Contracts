@@ -115,6 +115,22 @@
   .bar { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--gold); }
   .empty { color: var(--faint); font-style: italic; }
+  /* Watch a player live: Street View of where a player's truck is, from the live relay. */
+  .watch { border: 2px solid var(--red); }
+  .watch h2 { display: flex; align-items: center; gap: 8px; color: var(--text); }
+  .watch h2 .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .live-tag { flex: none; padding: 1px 7px; border-radius: 4px; font-size: 12px; letter-spacing: 1px; color: #fff; background: var(--faint); }
+  .live-tag.on { background: var(--red); }
+  .watch .frame { position: relative; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #0a1014; }
+  .watch iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .watch .cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center; color: var(--muted); background: rgba(10, 16, 20, .88); }
+  .watch .cover[hidden] { display: none; }
+  .watch .bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 14px; }
+  .watch .speed { font: 800 20px/1 var(--head); font-variant-numeric: tabular-nums; }
+  .btn { padding: 4px 12px; font: 600 13px/1.4 var(--font); color: var(--accent); background: none; border: 1px solid var(--edge); border-radius: 4px; cursor: pointer; }
+  .btn:hover, .btn[aria-pressed="true"] { color: #0c1318; background: var(--accent); border-color: var(--accent); }
+  .btn.watch-btn { flex: none; align-self: center; color: var(--red); border-color: var(--red); }
+  .btn.watch-btn:hover, .btn.watch-btn[aria-pressed="true"] { color: #fff; background: var(--red); }
   ol.steps { margin: 0; padding-left: 20px; }
   ol.steps li { margin-bottom: 6px; }
   footer { color: var(--faint); font-size: 13px; text-align: center; margin-top: 10px; }
@@ -173,6 +189,20 @@
 
   <div class="grid">
     <div>
+      <section class="watch" id="watch-card" hidden aria-live="polite">
+        <h2><span class="live-tag" id="watch-tag">LIVE</span><span class="grow" id="watch-name">Watching</span><button type="button" class="btn" id="watch-stop">Stop watching</button></h2>
+        <div class="frame">
+          <iframe id="watch-frame" title="Google Street View of where the player's truck is" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <div class="cover" id="watch-cover">Connecting&hellip;</div>
+        </div>
+        <div class="bar-row">
+          <span class="speed" id="watch-speed"></span>
+          <span class="grow small muted" id="watch-where"></span>
+          <button type="button" class="btn" id="watch-map" aria-pressed="false">Map</button>
+          <a class="small" id="watch-google" target="_blank" rel="noopener">Open in Google Maps</a>
+        </div>
+        <div class="note">Updates every 6 seconds while they drive. Only players who turn it on in the game can be watched.</div>
+      </section>
       <section class="mayday" id="mayday-card">
         <h2>Mayday Rescue</h2>
         <div id="mayday-body" class="empty">No call out right now.</div>
@@ -184,7 +214,7 @@
       <section>
         <h2>Where everyone is</h2>
         <div id="map" role="img" aria-label="World map of the towns where players are driving, and the Mayday Rescue circle"></div>
-        <div class="small muted" style="margin-top:6px;">Towns only, never exact positions.</div>
+        <div class="small muted" style="margin-top:6px;">Towns only, never exact positions. Press Watch live under Driving now to follow a player who allows it.</div>
       </section>
       <section>
         <h2>Live feed</h2>
@@ -440,9 +470,145 @@ function renderOnline() {
     box.appendChild(el('div', 'small muted', [p.town, p.region].filter(Boolean).join(', ') || 'Somewhere on Earth'))
     if (p.doing) box.appendChild(el('div', 'small', p.doing))
     li.appendChild(box)
+    if (liveUrl() && WATCH_ID.test(text(p.watch))) {
+      var on = watching.id === p.watch && !watching.ended
+      var b = el('button', 'btn watch-btn', on ? 'Watching' : 'Watch live')
+      b.type = 'button'
+      b.setAttribute('aria-pressed', on ? 'true' : 'false')
+      b.setAttribute('aria-label', 'Watch ' + text(p.name) + ' live')
+      b.addEventListener('click', function () { if (on) stopWatching(); else startWatching(p) })
+      li.appendChild(b)
+    }
     list.appendChild(li)
   })
 }
+
+// ----- Watch a player live ------------------------------------------------------------------------------------------
+// The server posts the spots of players being watched to its relay on Cloudflare (stats.live.url) every 6 seconds; the
+// page opens a WebSocket there for the one player it watches and points Google's free Street View embed at each spot.
+// Only players who turned it on in their game have a watch id. No Google key is needed or used.
+var WATCH_ID = /^[0-9a-f]{6,24}$/
+var WATCH_MOVED = 20      // metres the truck must move before the picture changes
+var WATCH_TURNED = 15     // degrees it must turn
+var WATCH_STALE_MS = 30000
+var watching = { id: null, name: '', socket: null, shown: null, last: null, at: 0, map: false, tries: 0, timer: null, ended: false }
+
+function liveUrl() {
+  var u = stats && stats.live && text(stats.live.url)
+  return /^https:\/\/[\w.-]+(\/[\w.~-]*)*$/.test(u || '') ? u.replace(/\/+$/, '') : null
+}
+function watchMetres(a, b) {
+  var r = 6371000, rad = Math.PI / 180
+  var dLat = (b.latitude - a.latitude) * rad, dLon = (b.longitude - a.longitude) * rad
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.latitude * rad) * Math.cos(b.latitude * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
+  return 2 * r * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+function watchTurned(a, b) {
+  if (num(a) === null || num(b) === null) return 0
+  var d = Math.abs(a - b) % 360
+  return d > 180 ? 360 - d : d
+}
+function watchCover(message) { var c = $('watch-cover'); c.textContent = message || ''; c.hidden = !message }
+function watchTag(on) { $('watch-tag').className = 'live-tag' + (on ? ' on' : '') }
+function watchFrameUrl(p) {
+  var at = p.latitude.toFixed(6) + ',' + p.longitude.toFixed(6)
+  if (watching.map) return 'https://maps.google.com/maps?q=' + at + '&t=k&z=17&output=embed'
+  return 'https://maps.google.com/maps?layer=c&cbll=' + at + '&cbp=12,' + Math.round(num(p.heading) || 0) + ',,0,0&source=embed&output=svembed'
+}
+function watchShow(p, force) {
+  var s = watching.shown
+  if (!force && s && watchMetres(s, p) < WATCH_MOVED && watchTurned(s.heading, p.heading) < WATCH_TURNED) return
+  watching.shown = { latitude: p.latitude, longitude: p.longitude, heading: p.heading }
+  $('watch-frame').src = watchFrameUrl(p)
+  $('watch-google').href = 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' + p.latitude.toFixed(6) + ',' + p.longitude.toFixed(6) +
+    (num(p.heading) !== null ? '&heading=' + Math.round(p.heading) : '')
+}
+function watchMessage(m) {
+  if (!m || typeof m !== 'object') return
+  if (m.type === 'hello') {
+    if (m.name) { watching.name = text(m.name); $('watch-name').textContent = watching.name }
+    if (!watching.last) watchCover('Waiting for ' + (watching.name || 'them') + '’s truck…')
+  } else if (m.type === 'spot') {
+    watching.tries = 0
+    watching.at = Date.now()
+    if (m.away === true) { watchTag(false); watchCover((watching.name || 'They') + ' is out of their truck right now.'); return }
+    if (!validPoint(m)) return
+    watching.last = m
+    watchTag(true)
+    watchCover('')
+    watchShow(m, false)
+    $('watch-speed').textContent = num(m.kmh) !== null ? Math.round(m.kmh) + ' km/h' : ''
+    $('watch-where').textContent = (watching.town ? 'Near ' + watching.town + ' · ' : '') + m.latitude.toFixed(5) + ', ' + m.longitude.toFixed(5)
+  } else if (m.type === 'gone') {
+    watchEnd((watching.name || 'This player') + ' has stopped sharing, or left the server.')
+  } else if (m.type === 'full') {
+    watchEnd('Too many people are watching right now. Try again in a while.')
+  }
+}
+function watchEnd(message) {
+  watching.ended = true
+  watchTag(false)
+  watchCover(message)
+  if (watching.socket) { try { watching.socket.close() } catch (e) {} }
+  watching.socket = null
+  renderOnline()
+}
+function watchConnect() {
+  var url = liveUrl()
+  if (!url || !watching.id) return
+  var socket
+  try { socket = new WebSocket(url.replace(/^https:/, 'wss:') + '/watch?id=' + encodeURIComponent(watching.id)) } catch (e) { return watchEnd('The live view could not connect.') }
+  watching.socket = socket
+  socket.onmessage = function (event) {
+    if (socket !== watching.socket) return
+    try { watchMessage(JSON.parse(event.data)) } catch (e) {}
+  }
+  socket.onclose = function () {
+    if (socket !== watching.socket || watching.ended) return
+    watching.socket = null
+    watchTag(false)
+    if (++watching.tries > 5) return watchEnd('The live view lost its connection. Press Watch live to try again.')
+    watchCover('Reconnecting…')
+    watching.timer = setTimeout(watchConnect, 3000 * watching.tries)
+  }
+}
+function startWatching(p) {
+  stopWatching()
+  watching.id = text(p.watch)
+  watching.name = text(p.name)
+  watching.town = text(p.town)
+  watching.ended = false
+  watching.tries = 0
+  $('watch-name').textContent = watching.name
+  $('watch-speed').textContent = ''
+  $('watch-where').textContent = [p.town, p.region].filter(Boolean).join(', ')
+  $('watch-frame').removeAttribute('src')
+  watchCover('Connecting…')
+  $('watch-card').hidden = false
+  watchConnect()
+  renderOnline()
+  $('watch-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+function stopWatching() {
+  var socket = watching.socket
+  if (watching.timer) clearTimeout(watching.timer)
+  watching = { id: null, name: '', socket: null, shown: null, last: null, at: 0, map: watching.map, tries: 0, timer: null, ended: true }
+  if (socket) { try { socket.close() } catch (e) {} }
+  $('watch-card').hidden = true
+  $('watch-frame').removeAttribute('src')
+  renderOnline()
+}
+// No spot for a while: the server, or the player's game, has gone quiet.
+function watchTick(now) {
+  if (!watching.id || watching.ended || !watching.last || !watching.at) return
+  if (now - watching.at > WATCH_STALE_MS) { watchTag(false); watchCover('No news from ' + (watching.name || 'them') + ' for a while. Waiting…') }
+}
+$('watch-stop').addEventListener('click', stopWatching)
+$('watch-map').addEventListener('click', function () {
+  watching.map = !watching.map
+  this.setAttribute('aria-pressed', watching.map ? 'true' : 'false')
+  if (watching.last) watchShow(watching.last, true)
+})
 
 function renderFeed(now) {
   var list = $('feed')
@@ -848,6 +1014,7 @@ setInterval(function () {
   renderStatus(now)
   turnRadio(now)
   showTurn(now)
+  watchTick(now)
 }, 1000)
 </script>
 </body>
