@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Circuits can now have more than one lap.** When you make a circuit, pick 1 to 10 laps with the new Laps buttons. The top of the screen shows which lap you're on, the finish shows your best lap, and the weekly board shows each driver's best lap next to their total time. Your test run is still one lap.
+- **Each weekly track's card on the Time Trials tab now shows a small map of the track and a strip showing how its height rises and falls**, with its lowest and highest points and how much it climbs.
+- **Player tracks in the weekly pick now show who made them and their stars** on their Time Trials card. Once you've raced one, you can give it stars right there. Saves still work. This needs the server's update too.
+
 ## Build 332 · 30 Nov 2026
 
 - **Time Trials, Land Race and Mayday Rescue now have their own pages down the side of Dispatch**, so you no longer have to open Race and pick them from the buttons along the top. The Mayday Rescue page shows up, with a gold dot, while a call is out. The Travel page is now called Relocate. Saves still work.

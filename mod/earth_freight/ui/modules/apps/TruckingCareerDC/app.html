@@ -310,7 +310,7 @@
               <span ng-if="data.trials.run.state === 'cancelled'">Run stopped.</span>
             </div>
             <div ng-if="data.trials.run.state === 'finished' && data.trials.run.result" style="margin-top:4px;font-size:13px;">
-              <div><b>Finished in {{lapTime(data.trials.run.result.time)}}</b><span ng-if="data.trials.run.result.resets"> with {{data.trials.run.result.resets}} {{data.trials.run.result.resets === 1 ? 'reset' : 'resets'}}</span>.<span ng-if="data.trials.run.result.best" style="color:#6fcf97;"> Your best this week!</span></div>
+              <div><b>Finished in {{lapTime(data.trials.run.result.time)}}</b><span ng-if="data.trials.run.result.resets"> with {{data.trials.run.result.resets}} {{data.trials.run.result.resets === 1 ? 'reset' : 'resets'}}</span>.<span ng-if="data.trials.run.result.best" style="color:#6fcf97;"> Your best this week!</span><span ng-if="data.trials.run.result.bestLap"> Best lap {{lapTime(data.trials.run.result.bestLap)}}.</span></div>
               <div ng-if="data.trials.run.result.place" style="color:#f2c94c;">You are {{ordinal(data.trials.run.result.place)}} on {{data.trials.run.result.review ? 'this track\'s times' : 'this week\'s board'}}.</div>
               <div ng-if="data.trials.run.result.sent && !data.trials.run.result.place && !data.trials.run.result.refused && !data.trials.run.result.note" style="color:#c9d6d2;">Sending your time to the server&hellip;</div>
               <div ng-if="data.trials.run.result.note" style="color:#c9d6d2;">{{data.trials.run.result.note}}</div>
@@ -392,7 +392,7 @@
       <div class="ef-race-clock">
         <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">{{data.trials.run.track}}</div>
         <div class="ef-race-time">{{lapTime(data.trials.run.time)}}</div>
-        <div style="font-size:14px;font-weight:bold;color:#dfe8e6;letter-spacing:1px;">CHECKPOINT {{data.trials.run.next}} / {{data.trials.run.total}}<span ng-if="data.trials.run.nextMetres != null" style="color:#f2c94c;"> &middot; {{data.trials.run.nextMetres | number:0}} m</span><span ng-if="data.trials.run.resets" style="color:#eb5757;"> &middot; {{data.trials.run.resets}} RESET{{data.trials.run.resets === 1 ? '' : 'S'}}</span></div>
+        <div style="font-size:14px;font-weight:bold;color:#dfe8e6;letter-spacing:1px;"><span ng-if="data.trials.run.laps" style="color:#f2c94c;">LAP {{data.trials.run.lap}} / {{data.trials.run.laps}} &middot; </span>CHECKPOINT {{data.trials.run.next}} / {{data.trials.run.total}}<span ng-if="data.trials.run.nextMetres != null" style="color:#f2c94c;"> &middot; {{data.trials.run.nextMetres | number:0}} m</span><span ng-if="data.trials.run.resets" style="color:#eb5757;"> &middot; {{data.trials.run.resets}} RESET{{data.trials.run.resets === 1 ? '' : 'S'}}</span></div>
         <div class="ef-race-bar"><div ng-style="{width: (100 * ((data.trials.run.next || 1) - 1) / (data.trials.run.total || 1)) + '%'}"></div></div>
       </div>
       <div ng-if="data.trials.run.state === 'running'" ng-class="{'ef-pop-in': raceFx.now < raceFx.deltaUntil}" ng-style="{color: data.trials.run.delta == null ? '#c9d6d2' : (data.trials.run.delta <= 0 ? '#3bff8a' : '#ff5a5a'), borderColor: data.trials.run.delta == null ? '#3a4a4f' : (data.trials.run.delta <= 0 ? '#3bff8a' : '#ff5a5a')}" style="margin-top:8px;font-weight:900;font-variant-numeric:tabular-nums;background:rgba(10,14,18,.85);padding:2px 16px;border:2px solid;border-radius:8px;text-align:center;">
@@ -421,6 +421,7 @@
           <div style="font-size:28px;font-weight:800;letter-spacing:14px;color:#fff;padding-left:14px;">FINISH</div>
           <div style="font-size:12px;font-weight:600;letter-spacing:3px;color:#9aa6a3;text-transform:uppercase;">{{data.trials.run.track}}</div>
           <div style="font-size:48px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;line-height:1.1;margin-top:6px;">{{lapTime(data.trials.run.result.time)}}</div>
+          <div ng-if="data.trials.run.result.bestLap" style="font-size:12px;font-weight:600;letter-spacing:2px;color:#9aa6a3;">BEST LAP {{lapTime(data.trials.run.result.bestLap)}}</div>
           <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:6px;">
             <span ng-if="data.trials.run.result.place" ng-style="{background: data.trials.run.result.place === 1 ? '#f2c94c' : (data.trials.run.result.place === 2 ? '#d6dde0' : (data.trials.run.result.place === 3 ? '#d08b4a' : '#568d7a'))}" style="padding:3px 10px;border-radius:2px;color:#0c1318;font-size:16px;font-weight:800;">{{ordinal(data.trials.run.result.place) | uppercase}}<span style="font-size:11px;font-weight:700;letter-spacing:1px;"> {{data.trials.run.result.review ? 'ON THIS TRACK' : 'THIS WEEK'}}</span></span>
             <span ng-if="data.trials.run.result.best" style="padding:3px 10px;border-radius:2px;background:#00b74a;color:#fff;font-size:16px;font-weight:800;letter-spacing:1px;">NEW BEST</span>
@@ -1547,7 +1548,16 @@
           <div class="ef-tracks">
           <div ng-repeat="tr in data.trials.tracks track by tr.id" style="display:flex;flex-direction:column;padding:8px 10px;border:1px solid #33423f;border-radius:6px;" ng-style="tr.here ? {borderColor:'#f2c94c'} : {}">
             <b style="font-size:14px;">{{tr.name}}</b>
-            <span style="font-size:12px;color:#7d8b88;">{{tr.circuit ? 'Circuit, one lap' : 'Sprint'}} &middot; {{tr.km | number:1}} km</span>
+            <span style="font-size:12px;color:#7d8b88;">{{tr.circuit ? ('Circuit, ' + (tr.laps ? tr.laps + ' laps' : 'one lap')) : 'Sprint'}} &middot; {{tr.km | number:1}} km{{tr.laps ? ' a lap' : ''}}</span>
+            <span ng-if="tr.by" style="font-size:12px;color:#7d8b88;">by {{tr.yours ? 'you' : tr.by}}<span ng-if="tr.stars" style="color:#f2c94c;"> &middot; &#9733; {{tr.stars | number:1}}</span><span ng-if="tr.stars"> ({{tr.votes}})</span><span ng-if="!tr.stars"> &middot; no stars yet</span></span>
+            <svg ng-if="tr.preview" class="ef-track-map" ng-attr-view-box="0 0 {{tr.preview.w}} {{tr.preview.h}}" role="img" aria-label="Map of {{tr.name}}" style="display:block;width:100%;height:auto;margin-top:6px;background:#0d1417;border-radius:4px;">
+              <polyline ng-attr-points="{{tr.preview.line}}" fill="none" stroke="#f2c94c" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" />
+              <circle ng-attr-cx="{{tr.preview.start.x}}" ng-attr-cy="{{tr.preview.start.y}}" r="2.4" fill="#2fdc7a" stroke="#0d1417" stroke-width="0.8" />
+            </svg>
+            <svg ng-if="tr.preview" ng-attr-view-box="0 0 {{tr.preview.ew}} {{tr.preview.eh}}" preserveAspectRatio="none" role="img" aria-label="Height along the track" style="display:block;width:100%;height:22px;margin-top:2px;background:#0d1417;border-radius:3px;">
+              <polyline ng-attr-points="{{tr.preview.elev}}" fill="none" stroke="#a7e5c9" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+            </svg>
+            <span ng-if="tr.preview" style="font-size:11px;color:#7d8b88;">Height {{tr.preview.low | number:0}} to {{tr.preview.high | number:0}} m &middot; climbs {{tr.preview.climb | number:0}} m</span>
             <div style="margin-top:6px;font-size:12px;color:#c9d6d2;">Your best this week</div>
             <div style="font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;" ng-style="{color: tr.best != null ? '#f2c94c' : '#7d8b88'}">{{tr.best != null ? lapTime(tr.best) : 'none yet'}}</div>
             <div ng-if="tr.place" style="font-size:12px;color:#c9d6d2;">{{ordinal(tr.place)}} on this week's board</div>
@@ -1555,9 +1565,10 @@
               <tr ng-repeat="e in tr.board | limitTo:3" ng-style="e.you ? {background:'rgba(111,207,151,.1)'} : {}">
                 <td style="padding:1px 2px;width:28px;color:#f2c94c;">{{ordinal(e.place)}}</td>
                 <td style="padding:1px 2px;">{{e.you ? 'You' : e.name}}</td>
-                <td style="padding:1px 2px;text-align:right;font-variant-numeric:tabular-nums;">{{lapTime(e.time)}}</td>
+                <td style="padding:1px 2px;text-align:right;font-variant-numeric:tabular-nums;">{{lapTime(e.time)}}<span ng-if="e.lap" style="color:#7d8b88;font-size:11px;" title="Best lap"> ({{lapTime(e.lap)}})</span></td>
               </tr>
             </table>
+            <div ng-if="tr.canRate" style="font-size:12px;color:#c9d6d2;margin-top:4px;">Your stars: <button type="button" ng-repeat="n in [1, 2, 3, 4, 5]" ng-click="rateTrack(tr, n)" aria-label="{{n}} {{n === 1 ? 'star' : 'stars'}}" ng-style="{color: tr.rated >= n ? '#f2c94c' : '#7d8b88'}" style="background:none;border:none;font-size:17px;padding:0 1px;cursor:pointer;">&#9733;</button></div>
             <div ng-if="tr.board && !tr.board.length" style="font-size:12px;color:#7d8b88;margin-top:6px;">No times yet. Be the first.</div>
             <div style="flex:1;"></div>
             <div style="margin-top:8px;" ng-if="!tr.here">
@@ -1583,6 +1594,12 @@
                   <input type="text" aria-label="Track name" ng-model="build.name" ng-blur="typing(false); builderName()" ng-focus="typing(true)" maxlength="40" placeholder="{{data.trials.builder.name || 'Name your track'}}" autocomplete="off" style="box-sizing:border-box;flex:1;min-width:0;" />
                   <button type="button" ng-click="builderType('sprint')" ng-style="data.trials.builder.type === 'sprint' ? {background:'#a7e5c9',color:'#0c1318'} : {}" style="padding:4px 8px;">Sprint</button>
                   <button type="button" ng-click="builderType('circuit')" ng-style="data.trials.builder.type === 'circuit' ? {background:'#a7e5c9',color:'#0c1318'} : {}" style="padding:4px 8px;">Circuit</button>
+                </div>
+                <div ng-if="data.trials.builder.type === 'circuit'" style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:#c9d6d2;">Laps:
+                  <button type="button" aria-label="One lap fewer" ng-click="builderLaps(-1)" ng-disabled="data.trials.builder.laps <= 1" style="padding:2px 8px;">&minus;</button>
+                  <b style="min-width:18px;text-align:center;color:#f2f6f5;">{{data.trials.builder.laps}}</b>
+                  <button type="button" aria-label="One lap more" ng-click="builderLaps(1)" ng-disabled="data.trials.builder.laps >= data.trials.builder.maxLaps" style="padding:2px 8px;">+</button>
+                  <span style="color:#7d8b88;">The test run is one lap.</span>
                 </div>
                 <div ng-if="data.trials.builder.feedback" role="status" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.trials.builder.feedback}}</div>
                 <div ng-if="!data.trials.builder.testing" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">

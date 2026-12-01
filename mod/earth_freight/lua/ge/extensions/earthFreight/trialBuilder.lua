@@ -28,7 +28,8 @@ end
 function M.def(b)
   local cps = {}
   for i, g in ipairs(b.gates) do cps[i] = copyGate(g) end
-  local d = { id = 'test', name = b.name, type = b.type, checkpoints = cps }
+  local d = { id = 'test', name = b.name, type = b.type, checkpoints = cps,
+    laps = b.type == 'circuit' and (b.laps or 1) > 1 and b.laps or nil }
   local straight = #cps >= 2 and trials.sections(d) or {}
   if #straight > 0 then
     d.road = {}
@@ -212,7 +213,17 @@ function M.attach(c)
     b.type = kind
     -- The section back to the start: not driven yet.
     b.road[#b.gates] = nil
-    changed(b, kind == 'circuit' and 'A circuit: one lap, back through the start.' or 'A sprint: start to finish.')
+    changed(b, kind == 'circuit' and 'A circuit: laps back through the start. Pick how many.' or 'A sprint: start to finish.')
+    return true
+  end
+
+  -- A circuit's laps, 1 to MAX_LAPS. The test run is one lap, so changing them needs no new test.
+  function c:builderLaps(n)
+    local b = self.builder
+    n = tonumber(n)
+    if not b or b.type ~= 'circuit' or not n or n ~= math.floor(n) or n < 1 or n > trials.MAX_LAPS then return false end
+    b.laps = n
+    b.feedback = n == 1 and 'One lap.' or (n .. ' laps.')
     return true
   end
 
@@ -249,6 +260,8 @@ function M.attach(c)
     if not b then return false end
     local track, why = self:builderCheck()
     if not track then b.feedback = why; return false end
+    -- A test is one lap, however many the track has: it checks the gates.
+    track.laps = nil
     self:clearTrial()
     b.selected = nil
     b.testing = M.signature(b)
@@ -315,7 +328,7 @@ function M.attach(c)
     local problem = self:builderSendProblem()
     if problem then b.feedback = problem; return false end
     local d = M.def(b)
-    if not (self.mp and self.mp.trackAdd and self.mp:trackAdd({ name = d.name, type = d.type, checkpoints = d.checkpoints, road = d.road })) then
+    if not (self.mp and self.mp.trackAdd and self.mp:trackAdd({ name = d.name, type = d.type, laps = d.laps, checkpoints = d.checkpoints, road = d.road })) then
       b.feedback = 'Not connected to the server.'
       return false
     end
@@ -388,7 +401,8 @@ function M.attach(c)
         start = i == 1 or nil, finish = (i == #b.gates and b.type ~= 'circuit' and i > 1) or nil }
     end
     local sendProblem = self:builderSendProblem()
-    return { open = true, name = b.name, type = b.type, gates = gates, count = #b.gates, max = trials.MAX_CHECKPOINTS,
+    return { open = true, name = b.name, type = b.type, laps = b.type == 'circuit' and (b.laps or 1) or nil,
+      maxLaps = trials.MAX_LAPS, gates = gates, count = #b.gates, max = trials.MAX_CHECKPOINTS,
       km = track and track.length / 1000 or nil, problem = why, picked = b.selected, feedback = b.feedback,
       inCar = ready(self) ~= nil or nil, testing = (self.trial and self.trial.test) and true or nil,
       tested = (b.tested == M.signature(b)) or nil, testResult = b.testResult, sendAllowed = sendProblem == nil,

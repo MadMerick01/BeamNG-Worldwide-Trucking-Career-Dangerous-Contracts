@@ -71,7 +71,8 @@ local function board(list)
   for i = 1, math.min(#list, 10) do
     local e = list[i]
     if type(e) == 'table' and seconds(e.time) then
-      out[#out + 1] = { place = #out + 1, name = text(e.name, 32) or 'A trucker', time = e.time, you = e.you == true or nil }
+      out[#out + 1] = { place = #out + 1, name = text(e.name, 32) or 'A trucker', time = e.time, you = e.you == true or nil,
+        lap = seconds(e.lap) }
     end
   end
   return out
@@ -91,6 +92,19 @@ function M.clean(d, now)
   for i = 1, 3 do
     local p = type(d.prizes) == 'table' and tonumber(d.prizes[i])
     out.prizes[i] = p and p >= 0 and p < 1e9 and math.floor(p) or trials.PRIZES[i]
+  end
+  -- Who made each of this week's tracks and its stars: { by, stars, votes, rated (yours), canRate, yours }.
+  out.meta = {}
+  for _, def in ipairs(type(d.defs) == 'table' and d.defs or {}) do
+    local id = type(def) == 'table' and type(def.id) == 'string' and trials.BY_ID[def.id] and def.id
+    if id then
+      local stars, votes, rated = tonumber(def.stars), tonumber(def.votes), tonumber(def.rated)
+      out.meta[id] = { by = text(def.by, 32),
+        stars = stars and stars >= 1 and stars <= 5 and math.floor(stars * 10 + 0.5) / 10 or nil,
+        votes = votes and votes >= 0 and votes < 1e6 and math.floor(votes) or 0,
+        rated = rated and rated >= 1 and rated <= 5 and math.floor(rated) or nil,
+        canRate = def.canRate == true or nil, yours = def.yours == true or nil }
+    end
   end
   for _, id in ipairs(out.tracks) do
     out.boards[id] = board(type(d.boards) == 'table' and d.boards[id])
@@ -670,7 +684,8 @@ function M.attach(c)
     local before, record = mine.best[t.track], mine.records[t.track]
     -- A run with a reset sets no time: it isn't your best or your record here either, as it isn't on the board.
     local clean = (t.resets or 0) == 0
-    local result = { time = time, resets = t.resets or 0, best = clean and (before == nil or time < before),
+    local result = { time = time, bestLap = trials.bestLap(trials.BY_ID[t.track], splits),
+      resets = t.resets or 0, best = clean and (before == nil or time < before),
       record = clean and (record == nil or time < record), delta = record and time - record or nil,
       first = (clean and record == nil) or nil }
     if result.best then mine.best[t.track] = time end
@@ -757,7 +772,7 @@ function M.attach(c)
     return {
       raceCar = trials.RACE_CAR.name,
       trialFirst = dollars(trials.PRIZES[1]), trialSecond = dollars(trials.PRIZES[2]), trialThird = dollars(trials.PRIZES[3]),
-      trackSubmits = trials.SUBMITS_PER_WEEK, trackGates = trials.MAX_CHECKPOINTS,
+      trackSubmits = trials.SUBMITS_PER_WEEK, trackGates = trials.MAX_CHECKPOINTS, trackLaps = trials.MAX_LAPS,
       trialWeekMax = require('earthFreight/trialAdmin').WEEK_MAX,
     }
   end
@@ -798,6 +813,14 @@ function M.attach(c)
           best = mine.best[id], record = mine.records[id], raceAllowed = problem == nil, problem = problem,
           here = (self.trial and self.trial.track == id) or nil }
         row.board = server and server.boards and server.boards[id] or {}
+        -- Laps, the layout and height for the card, and who made it with its stars.
+        row.laps = trials.laps(track) > 1 and trials.laps(track) or nil
+        row.preview = trials.preview(track)
+        local meta = server and server.meta and server.meta[id]
+        if meta then
+          row.by, row.stars, row.votes, row.rated, row.canRate, row.yours = meta.by, meta.stars, meta.votes, meta.rated,
+            meta.canRate, meta.yours
+        end
         row.place = server and server.mine and server.mine[id] or nil
         -- Online, your best this week is your time on the server's board: the one that counts (a run the server
         -- didn't take isn't on it, and a time set in another game is). Placed below the rows sent, this game's.
@@ -816,7 +839,7 @@ function M.attach(c)
       local run = { id = t.track, track = t.test and ('Test run: ' .. (self.builder and self.builder.name or 'your track')) or track.name,
         test = t.test, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil,
-        next = snap.next, total = snap.total, resets = snap.resets > 0 and snap.resets or nil,
+        next = snap.next, total = snap.total, lap = snap.lap, laps = snap.laps, resets = snap.resets > 0 and snap.resets or nil,
         delta = t.ghost and t.liveGap or (not t.ghost and t.delta) or nil, vsBest = (t.ref ~= nil or t.ghost ~= nil) or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
       run.startAllowed = snap.state == 'approach' and run.startProblem == nil

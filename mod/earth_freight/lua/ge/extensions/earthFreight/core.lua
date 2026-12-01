@@ -4249,6 +4249,10 @@ function M.builderType(kind)
   if kind ~= 'sprint' and kind ~= 'circuit' then return false end
   return safely(function() return ensure():builderType(kind) end)
 end
+function M.builderLaps(n)
+  if type(n) ~= 'number' then return false end
+  return safely(function() return ensure():builderLaps(n) end)
+end
 function M.builderName(text)
   if type(text) ~= 'string' or #text > 120 then return false end
   return safely(function() return ensure():builderName(text) end)

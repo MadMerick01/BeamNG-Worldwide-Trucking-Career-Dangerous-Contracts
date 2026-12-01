@@ -95,7 +95,10 @@ function M.attach(c)
 
   -- Stars for a track the player has finished, not their own: 1 to 5, and the server keeps their last.
   function c:rateTrack(id, stars)
-    local t = row(self, id)
+    -- On Player tracks, or one of this week's (made by a player) on the Time Trials tab.
+    local week = self.mp and self.mp.trials and self.mp.trials.meta
+    local t = row(self, id) or (week and week[id] and { name = trials.BY_ID[id] and trials.BY_ID[id].name or 'the track',
+      canRate = week[id].canRate })
     stars = whole(stars, 1, 5)
     if not t or not t.canRate or not stars then return false end
     if not (self.mp.trackRate and self.mp:trackRate({ id = id, stars = stars })) then
@@ -103,6 +106,7 @@ function M.attach(c)
       return false
     end
     t.rated = stars
+    if week and week[id] then week[id].rated = stars end
     self.trialFeedback = 'You gave ' .. t.name .. ' ' .. stars .. (stars == 1 and ' star.' or ' stars.')
     return true
   end

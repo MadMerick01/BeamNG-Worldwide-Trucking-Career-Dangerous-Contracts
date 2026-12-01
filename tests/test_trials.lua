@@ -138,9 +138,10 @@ do
   session.state = 'server'
   local c = game()
   c.mp = session
-  local def = { id = 'c1', name = 'Admin Hill', type = 'sprint', checkpoints = line(4, 0.005) }
+  local def = { id = 'c1', name = 'Admin Hill', type = 'sprint', checkpoints = line(4, 0.005), by = 'Sam', stars = 4.25,
+    votes = 3, canRate = true, rated = 2 }
   session.trialsRaw = { week = 2970, left = 3600, tracks = { 'c1', 'nowhere' }, defs = { def }, prizes = { 500000, 250000, 100000 },
-    boards = { c1 = { { name = 'Ann', time = 400.25 }, { name = 'Bob', time = 410 } } }, mine = { c1 = 2 },
+    boards = { c1 = { { name = 'Ann', time = 400.25, lap = 99.5 }, { name = 'Bob', time = 410 } } }, mine = { c1 = 2 },
     lastWeek = { { track = 'c0', winners = { { name = 'Ann', time = 99, prize = 500000 } } } }, names = { c0 = 'Old Made Track' } }
   c:trialsReceived()
   T.eq(#c:trialWeek().tracks, 1, 'the server\'s tracks, without unknown ones')
@@ -152,6 +153,16 @@ do
   local row = v.tracks[1]
   T.eq(row.name, 'Admin Hill', 'a made track is on the tab')
   T.eq(row.board[1].name, 'Ann', 'the board'); T.eq(row.place, 2, 'and your place')
+  T.eq(row.board[1].lap, 99.5, 'with a best lap when the server keeps one')
+  -- Who made it and its stars, a picture of it, and stars from you once you've raced it.
+  T.eq(row.by, 'Sam', 'who made it'); T.eq(row.stars, 4.3, 'its stars'); T.eq(row.votes, 3, 'and votes')
+  T.eq(row.canRate, true, 'you can rate it'); T.eq(row.rated, 2, 'and see your stars')
+  T.check(row.preview and row.preview.line:find(',') ~= nil, 'a map of it on the card')
+  T.eq(row.laps, nil, 'a sprint has no laps')
+  sent = {}
+  session.trackRate = function(_, t) sent[#sent + 1] = { 'rate', t }; return true end
+  T.eq(c:rateTrack('c1', 5), true, 'five stars from the week\'s card')
+  T.eq(sent[1][2].stars, 5, 'sent'); T.eq(c:view().trials.tracks[1].rated, 5, 'and shown')
   T.eq(row.raceAllowed, false, 'but it can\'t be raced'); T.eq(row.problem, trials.PAUSED, 'and says why')
   T.eq(v.lastWeek[1].name, 'Old Made Track', 'last week\'s made track keeps its name')
   sent = {}

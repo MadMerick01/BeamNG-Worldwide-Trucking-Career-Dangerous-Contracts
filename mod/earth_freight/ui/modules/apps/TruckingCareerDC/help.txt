@@ -159,19 +159,20 @@ Time Trials are online only. In single player the tab says so.
 Your race car, the {raceCar}, stays yours, with its tuning and paint. Your best times stay in your save.
 Each week three tracks are open on the Time Trials tab, changing every Monday at midnight, Sydney time. Everyone races the same free race car, as a Road car (race kit on sport tyres) or a Rally car (rally kit on rally tyres).
 The pit prep screen opens every time you go to a start: from the track list, Run again, Restart or Stop. Pick your tyres there to close it.
-A run starts from standing: stop on the green start line, get ready (engine on), press Start, and go at GO. Start holds the car where it is for the countdown without resetting it. Drive through the gates in order, the right way. A circuit is one lap, back through the start.
+A run starts from standing: stop on the green start line, get ready (engine on), press Start, and go at GO. Start holds the car where it is for the countdown without resetting it. Drive through the gates in order, the right way. A circuit goes back through the start, and its maker picks how many laps: 1 to {trackLaps}. The top of the screen shows which lap you're on, and the finish shows your best lap.
 Race a ghost: a small see-through ball that drives the route. It turns green while you're gaining on it and red while you're losing time, and fades out as you get close so it never blocks your view. Pick it on the pit prep screen or the run card before you start: My best (your fastest clean run on this PC) or Week's best (the fastest time on this week's board). Off shows no ball.
+Each weekly track's card shows a small map of its shape and its height along the way, and, for a player's track, who made it and its stars.
 With a ghost, the gap at the top of the screen is live all the way round, not only at the gates: green when you're ahead of it, red when you're behind.
 
 # trialprizes | Time Trial prizes | online
 Online, every track has a board for the week. You hold one spot on it: your best time.
 When the week ends, 1st on each track wins {trialFirst}, 2nd {trialSecond} and 3rd {trialThird}, added to your wealth. 3rd is only paid when at least three truckers raced it.
-A run with a reset doesn't count for the board or as your best. Your best this week is your time on the board. New top three times show on the live server page.
+A run with a reset doesn't count for the board or as your best. Your best this week is your time on the board. On a circuit of more than one lap, the board also shows each driver's best lap. New top three times show on the live server page.
 
 # trackmaker | Player tracks | online
 Player tracks lists the tracks players have sent to the server, with who made each one, its stars and its best times. The server keeps them all.
 Racing them comes back with the Time Trials rebuild. To make your own, use Make a track on the Time Trials tab.
-Once you finish a run on a track, give it 1 to 5 stars. You can change your stars, but not rate your own track.
+Once you finish a run on a track, give it 1 to 5 stars, here or on its card on the Time Trials tab when it's one of the week's tracks. You can change your stars, but not rate your own track.
 The server's admin decides which player tracks go in the weekly prize pick, helped by the stars. Those show Weekly pick.
 Admins do this on the Track pool (admin) card on the Time Trials tab, or in chat with !tttracks, !ttadd, !ttdrop and !ttdelete and a track's id.
 
@@ -179,8 +180,8 @@ Admins do this on the Track pool (admin) card on the Time Trials tab, or in chat
 Press Make a sprint or Make a circuit on the Time Trials tab. The race car comes out where you are, for free.
 Drive the route and press Drop gate at each point: the first is the start line. Gates snap to the road under you and face the way you're going. You can also set a key for Drop gate in Options > Controls. While you drive, Drop gate, Undo, Test run and Send also sit at the top of the screen, so you don't have to open the tab.
 Every gate shows in the world as you build. Pick one to move it (drive to the new spot and press Move here), delete it, change its width or move it up or down the order. Undo takes back the last change.
-A track needs a name, 2 to {trackGates} gates (3 for a circuit), at least 20 m between gates, and 1 to 60 km in all.
-Before you can send it, finish one test run on it with no resets. It plays just like a real run, sounds and all. Send to server turns on as soon as it passes. Change the track and you test it again.
+A track needs a name, 2 to {trackGates} gates (3 for a circuit, plus 1 to {trackLaps} laps, set with Laps − and +), at least 20 m between gates, and 1 to 60 km in all.
+Before you can send it, finish one test run on it with no resets. It plays just like a real run, sounds and all. Send to server turns on as soon as it passes. Change the track and you test it again. On a circuit, the test run is one lap.
 Send to server puts it on Player tracks for everyone. You can send {trackSubmits} a week.
 
 # trialadmin | Track pool (admin) | online
