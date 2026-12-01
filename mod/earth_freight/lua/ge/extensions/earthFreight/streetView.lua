@@ -172,7 +172,9 @@ function M.new(env)
     local live = s:radio(s.clock)
     local info = type(hub) == 'function' and hub() or {}
     return { ok = true, n = s.windowAsks, show = s.windowShow, radio = live and live.playing or nil,
-      tracks = type(info) == 'table' and info.tracks == true or false }
+      tracks = type(info) == 'table' and info.tracks == true or false,
+      place = type(info) == 'table' and type(info.place) == 'string' and info.place or nil,
+      country = type(info) == 'table' and type(info.country) == 'string' and info.country or nil }
   end
 
   local function answer(head, position, baseMap, trackMaker, hub)
@@ -216,7 +218,8 @@ function M.new(env)
 
   -- Called every frame. position() and baseMap() build the JSON bodies; each is only called when a page asks.
   -- trackMaker is { view = function, edit = function(query) } for the Track maker page. hub() says what the
-  -- browser window needs from the game: { tracks = true } when its Track maker tab is offered.
+  -- browser window needs from the game: { tracks = true } when its Track maker tab is offered, and the truck's
+  -- place and country for its title.
   function s:poll(now, position, baseMap, trackMaker, hub)
     self.clock = now
     if not server then return end

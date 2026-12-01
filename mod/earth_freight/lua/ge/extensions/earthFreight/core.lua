@@ -3006,7 +3006,10 @@ function M.new(deps)
     self:watchAutoSave()
     if self.streetView then
       self.streetView:poll(self.clock, function() return self:streetViewPosition() end, function() return self:baseMapData() end,
-        self.trackMakerPage, function() return { tracks = self:trialsOnline() == true } end)
+        self.trackMakerPage, function()
+          local p = self:streetViewPosition() or {}
+          return { tracks = self:trialsOnline() == true, place = p.ok and p.place or nil, country = p.ok and p.country or nil }
+        end)
     end
     -- A refuel the car never answered is given up, uncharged.
     if self.refuelPending and self.clock - self.refuelPending.at > fuel.STALE_SECONDS then

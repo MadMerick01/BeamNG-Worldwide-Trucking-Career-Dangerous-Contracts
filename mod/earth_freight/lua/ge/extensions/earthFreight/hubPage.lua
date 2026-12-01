@@ -39,7 +39,8 @@ M.html = [==[<!doctype html>
   .brand { padding: 0 20px 18px; }
   .brand .small { font-size: 11px; font-weight: bold; letter-spacing: .3em; color: var(--mint); }
   .brand .big { font-size: 19px; font-weight: bold; margin-top: 4px; }
-  .brand .red { font-size: 10px; font-weight: bold; letter-spacing: .3em; color: var(--red); margin-top: 3px; }
+  .brand .big { overflow-wrap: anywhere; }
+  .brand .country { font-size: 13px; color: var(--dim); margin-top: 2px; }
   .tabs { display: flex; flex-direction: column; }
   .tab { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px 20px; font: inherit; font-size: 16px; font-weight: bold; text-align: left;
     color: var(--dim); background: transparent; border: 0; border-left: 4px solid transparent; cursor: pointer; }
@@ -78,7 +79,7 @@ M.html = [==[<!doctype html>
 <body>
 <div class="board">
   <nav aria-label="Pages">
-    <div class="brand"><div class="small">WORLDWIDE TRUCKING</div><div class="big">Browser window</div><div class="red">DANGEROUS CONTRACTS</div></div>
+    <div class="brand"><div class="small">WORLDWIDE TRUCKING</div><div class="big" id="place">Waiting for your truck</div><div class="country" id="country"></div></div>
     <div class="tabs" id="tabs" role="tablist"></div>
     <div class="grow"></div>
     <div class="foot">
@@ -189,6 +190,8 @@ M.html = [==[<!doctype html>
       if (!d || !d.ok) return
       st.tracks = d.tracks === true
       st.radio = d.radio || null
+      $('place').textContent = d.place || 'Waiting for your truck'
+      $('country').textContent = d.country || ''
       var n = typeof d.n === 'number' ? d.n : 0
       // The first answer only says where the game's count is; a later, higher count is a HUD button pressed.
       if (st.n !== null && n > st.n && d.show) { var t = find(d.show); if (t) show(t, true) }

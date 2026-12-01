@@ -336,6 +336,7 @@ do
     T.check(hub.html:find("id: '" .. t.id .. "', name: '" .. t.name .. "', page: '" .. t.page .. "'", 1, true) ~= nil, 'the page lists the ' .. t.name .. ' tab')
     T.check(require('earthFreight/browser').safe(s:windowUrl(t.id)), t.name .. ': an address the browser opener takes')
   end
+  T.check(hub.html:find('DANGEROUS', 1, true) == nil, 'the top left says where the truck is, not the mod\'s full title')
   for _, part in ipairs({ "fetch('/windowstate'", 'new Worker', 'wwtPaused', 'wwtResume', 'textContent', 'history.replaceState' }) do
     T.check(hub.html:find(part, 1, true) ~= nil, 'browser window page has ' .. part)
   end
@@ -352,8 +353,8 @@ do
   T.check(not s:windowOpen(1), 'not open before it asks')
   local st = lib.client(get('/windowstate'))
   lib.queue = { st }
-  for i = 1, 10 do s:poll(1 + i * 0.01, nil, nil, nil, function() return { tracks = true } end) end
-  T.eq(body(st), '{"n":0,"ok":true,"tracks":true}', 'its state')
+  for i = 1, 10 do s:poll(1 + i * 0.01, nil, nil, nil, function() return { tracks = true, place = 'Penrith', country = 'Australia' } end) end
+  T.eq(body(st), '{"country":"Australia","n":0,"ok":true,"place":"Penrith","tracks":true}', 'its state, with where the truck is')
   T.check(s:windowOpen(5), 'open while it keeps asking')
   T.check(not s:windowOpen(1.1 + SV.WINDOW_SECONDS + 1), 'closed once it stops')
   T.check(not s:show('nope'), 'no such tab')
