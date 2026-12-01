@@ -1273,6 +1273,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.returnToJob = function () { if (scope.data.sightseeing && scope.data.sightseeing.returnAllowed) core('returnToJob()') }
       // Opens the Base map (circles, borders and the truck, from the same little web server) in the browser.
       scope.openBaseMap = function () { if (scope.data.baseMap) core('openBaseMap()') }
+      scope.openTrackMaker = function () { core('openTrackMaker()') }
       scope.openRadio = function () { if (scope.data.radio) core('openRadio()') }
       scope.stopStreetView = function () { if (scope.data.streetView && scope.data.streetView.on) core('stopStreetView()') }
       scope.requestRepairQuote = function () { if (scope.data.repairQuoteAllowed) core('requestRepairQuote()') }
@@ -1409,6 +1410,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.copyBaseMap = function () {
         var url = scope.data && scope.data.baseMap && scope.data.baseMap.url
         if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/bases$/.test(url)) call('setClipboard("' + url + '")')
+      }
+      scope.copyTrackMaker = function () {
+        var b = scope.data && scope.data.trials && scope.data.trials.builder
+        var url = b && b.mapUrl
+        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/track-maker$/.test(url)) call('setClipboard("' + url + '")')
       }
       scope.copyRadio = function () {
         var url = scope.data && scope.data.radio && scope.data.radio.url

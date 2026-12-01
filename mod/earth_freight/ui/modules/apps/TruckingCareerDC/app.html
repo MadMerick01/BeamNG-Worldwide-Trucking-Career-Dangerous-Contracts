@@ -1608,6 +1608,11 @@
                   <button type="button" ng-click="builderDo('builderTest')" ng-disabled="data.trials.builder.problem" ng-style="{opacity: data.trials.builder.problem ? 0.5 : 1}" style="padding:5px 10px;">Test run</button>
                   <button type="button" ng-click="builderDo('builderSend')" ng-disabled="!data.trials.builder.sendAllowed" ng-style="{opacity: data.trials.builder.sendAllowed ? 1 : 0.5}" style="padding:5px 10px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Send to server</button>
                   <button type="button" ng-click="builderDo('builderQuit')" style="padding:5px 10px;">Throw away</button>
+                  <button type="button" ng-click="openTrackMaker()" title="Open the track on a map in your web browser: drag gates, add them and change them there" style="padding:5px 10px;">Edit on map</button>
+                </div>
+                <div ng-if="data.trials.builder.mapUrl" style="display:flex;gap:6px;margin-top:4px;font-size:12px;">
+                  <input aria-label="Track maker address" type="text" readonly ng-value="data.trials.builder.mapUrl" style="box-sizing:border-box;width:100%;min-width:0;flex:1;user-select:text;font-size:12px;" />
+                  <button type="button" ng-click="copyTrackMaker()" style="padding:2px 8px;">Copy</button>
                 </div>
                 <div ng-if="data.trials.builder.testing" style="display:flex;gap:6px;margin-top:6px;align-items:center;">
                   <span style="flex:1;font-size:12px;color:#c9d6d2;">Test run: race it like a real run. Your time stays here.</span>

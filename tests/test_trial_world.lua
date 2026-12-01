@@ -28,7 +28,7 @@ local function game()
   function car:queueLuaCommand(text) g.commands[#g.commands + 1] = text end
   function car:setPositionRotation() end
   local adapter = { gps = {} }
-  function adapter:sample() return { valid = true, latitude = g.lat, longitude = g.lon } end
+  function adapter:sample() return { valid = true, latitude = g.lat, longitude = g.lon, altitude = g.alt } end
   function adapter:setDestination(point, name) self.gps[#self.gps + 1] = { point = point, name = name }; return true end
   local loader = {}
   function loader.createRaceMarker(detached, kind)
@@ -46,6 +46,7 @@ local function game()
     upright = function(dir) return { x = dir.x, y = dir.y, z = 0, w = 1 } end,
     spawn = function() return { safeTeleport = function(_, pos, rot) g.teleports[#g.teleports + 1] = { pos = pos, rot = rot } end } end,
     groundBelow = function() return g.ground end,
+    map = function() return g.map end,
     markers = function() if g.noMarkers then return nil end return loader end,
     sphere = function(pos, radius, r, gg, b, a) g.spheres = g.spheres or {}; g.spheres[#g.spheres + 1] = { pos = pos, radius = radius, r = r, g = gg, a = a }; return true end,
   }
@@ -179,6 +180,37 @@ do
   g.noCar = true; w.last = nil
   T.eq(w:drawGhost(lat, lon), false, 'no car: nothing drawn')
   T.eq(w:carId(), nil, 'and none with no car')
+end
+
+-- A gate placed on the Track maker's map: onto the road there when the game has it, else just where it was put.
+do
+  local w, g = game()
+  -- A road running north, 30 m east of the car, 8 m wide.
+  local nodes = { a = { pos = { x = 5030, y = -1300 }, radius = 4 }, b = { pos = { x = 5030, y = 700 }, radius = 4 } }
+  g.map = {
+    findClosestRoad = function(p) return true, 'a', 'b', math.abs(p.x - 5030) end,
+    getMap = function() return { nodes = nodes } end,
+  }
+  local lat, lon = at(33, 100)
+  local p = w:snapAt(lat, lon, 170, 14, 120)
+  T.eq(p.snapped, true, 'onto the road')
+  local e, n = timer.offset({ lat = LAT0, lon = LON0 }, p.lat, p.lon)
+  T.near(e, 30, 0.05, 'in its middle'); T.near(n, 100, 0.05, 'level with where it was put')
+  T.eq(p.heading, 180, 'along the road, the way it was asked to face')
+  T.eq(p.width, 14, 'keeping its width')
+  T.eq(p.alt, 120, 'no height from Earth here: the one it had')
+  T.eq(w:snapAt(lat, lon, 10).width, 10, 'with no width, as wide as the road')
+  g.alt = 300
+  T.eq(w:snapAt(lat, lon, 10).alt, 300, 'with Earth\'s heights: the ground\'s there, the car\'s ground being 300 m up')
+  g.ground = 52
+  T.eq(w:snapAt(lat, lon, 10).alt, 312, 'ground 12 m higher there')
+  local flat, flon = at(400, 100)
+  local q = w:snapAt(flat, flon, 45, 12, 100)
+  T.eq(q.snapped, false, 'no road near: not snapped')
+  T.eq(q.lat, flat, 'just where it was put'); T.eq(q.heading, 45, 'facing the way asked')
+  T.eq(w:snapAt(0 / 0, flon, 45), nil, 'not a place')
+  g.noCar = true
+  T.eq(w:snapAt(flat, flon, 45), nil, 'no car: nothing')
 end
 
 T.done('trial world')

@@ -6,27 +6,54 @@
 -- and the truck, whose data (/basemap) the page asks for every few seconds.
 -- And the Radio (/radio, radioPage.lua): live stations near the truck, played by the browser. It asks
 -- /position?radio=<station> every few seconds, so the HUD can show what is playing.
+-- And the Track maker (/track-maker, trackMakerPage.lua): the track being made in Time Trials on a map, whose gates
+-- can be dragged, added and changed there. It reads /trackmaker and sends each change to /trackmaker/edit. A change
+-- needs the page's own key (made fresh each time the game starts), which only the page served here has: another web
+-- site can make the browser ask this address, but can't read the page, so it can't change the track.
 -- Driven from the game's frame: every call is non-blocking (timeouts of 0), so a slow or stuck
 -- browser never holds the game up. The socket library is injected so tests can fake it.
 local page = require('earthFreight/streetViewPage')
 local baseMapPage = require('earthFreight/baseMapPage')
 local radioPage = require('earthFreight/radioPage')
+local trackMakerPage = require('earthFreight/trackMakerPage')
 local M = { HOST = '127.0.0.1', PORT = 47170, MAX_CLIENTS = 8, MAX_REQUEST = 8192, CLIENT_SECONDS = 5, RADIO_SECONDS = 20 }
+
+-- An address's ?a=b&c=d part: each value decoded, plain text (no control characters or < >), at most `most`
+-- characters. The first of each name counts. nil with no ? part.
+function M.query(path, most)
+  local query = path:match('%?([^#]*)')
+  if not query then return nil end
+  most = most or 80
+  local out = {}
+  for pair in query:gmatch('[^&]+') do
+    local k, v = pair:match('^([^=]*)=?(.*)$')
+    if k and k ~= '' and out[k] == nil then
+      v = v:gsub('%+', ' '):gsub('%%(%x%x)', function(h) return string.char(tonumber(h, 16)) end)
+      v = v:gsub('[%c<>]', ''):gsub('^%s+', ''):gsub('%s+$', '')
+      if #v > most then v = v:sub(1, most):gsub('[\128-\191]+$', ''):gsub('[\192-\255]$', '') end
+      out[k] = v
+    end
+  end
+  return out
+end
 
 -- The station the Radio page says it is playing: decoded from the address, plain text, at most 60 characters.
 function M.radioParam(path)
-  local query = path:match('%?([^#]*)')
-  if not query then return nil end
-  for pair in query:gmatch('[^&]+') do
-    local k, v = pair:match('^([^=]*)=?(.*)$')
-    if k == 'radio' then
-      v = v:gsub('%+', ' '):gsub('%%(%x%x)', function(h) return string.char(tonumber(h, 16)) end)
-      v = v:gsub('[%c<>]', ''):gsub('^%s+', ''):gsub('%s+$', '')
-      if #v > 60 then v = v:sub(1, 60):gsub('[\128-\191]+$', ''):gsub('[\192-\255]$', '') end
-      return v
-    end
+  local q = M.query(path, 60)
+  return q and q.radio or nil
+end
+
+-- A fresh key for the Track maker page: 24 hex digits, from the clock and a new table's address.
+function M.newKey(seedText)
+  local seed = tostring(seedText or '') .. tostring({}) .. tostring(os.time()) .. tostring(os.clock())
+  local h1, h2, h3 = 2166136261, 5381, 7
+  for i = 1, #seed do
+    local b = seed:byte(i)
+    h1 = (h1 * 16777619 + b) % 4294967296
+    h2 = (h2 * 33 + b) % 4294967296
+    h3 = (h3 * 131 + b * 7 + i) % 4294967296
   end
-  return nil
+  return string.format('%08x%08x%08x', h1, h2, h3)
 end
 
 local function encode(value)
@@ -82,7 +109,7 @@ end
 
 function M.new(env)
   env = env or {}
-  local s = { on = false, error = nil, port = env.port or M.PORT, clients = {} }
+  local s = { on = false, error = nil, port = env.port or M.PORT, clients = {}, key = env.key or M.newKey() }
   local server
 
   function s:url() return 'http://' .. M.HOST .. ':' .. self.port .. '/' end
@@ -135,7 +162,7 @@ function M.new(env)
     return response('200 OK', 'application/json; charset=utf-8', encode(value))
   end
 
-  local function answer(head, position, baseMap)
+  local function answer(head, position, baseMap, trackMaker)
     local method, path = head:match('^(%u+) (%S+) HTTP/1%.%d\r\n')
     if not method then return response('400 Bad Request', 'text/plain', 'Bad request') end
     if not allowedHost(head) then return response('403 Forbidden', 'text/plain', 'Forbidden') end
@@ -153,6 +180,14 @@ function M.new(env)
       return json(baseMap)
     elseif path == '/radio' then
       return response('200 OK', 'text/html; charset=utf-8', radioPage.html)
+    elseif path == '/track-maker' then
+      return response('200 OK', 'text/html; charset=utf-8', (trackMakerPage.html:gsub('__KEY__', s.key)))
+    elseif path == '/trackmaker' then
+      return json(trackMaker and trackMaker.view)
+    elseif path == '/trackmaker/edit' then
+      local q = M.query(head:match('^%u+ (%S+)'), 60) or {}
+      if q.k ~= s.key then return response('403 Forbidden', 'text/plain', 'Forbidden') end
+      return json(trackMaker and trackMaker.edit and function() return trackMaker.edit(q) end)
     end
     return response('404 Not Found', 'text/plain', 'Not found')
   end
@@ -163,7 +198,8 @@ function M.new(env)
   end
 
   -- Called every frame. position() and baseMap() build the JSON bodies; each is only called when a page asks.
-  function s:poll(now, position, baseMap)
+  -- trackMaker is { view = function, edit = function(query) } for the Track maker page.
+  function s:poll(now, position, baseMap, trackMaker)
     self.clock = now
     if not server then return end
     for _ = 1, M.MAX_CLIENTS do
@@ -181,7 +217,7 @@ function M.new(env)
         local got = ok and (data or partial) or nil
         if got and got ~= '' then c.buffer = c.buffer .. got end
         if not ok or why == 'closed' then finished = true
-        elseif c.buffer:find('\r\n\r\n', 1, true) then c.reply, c.sent = answer(c.buffer, position, baseMap), 0
+        elseif c.buffer:find('\r\n\r\n', 1, true) then c.reply, c.sent = answer(c.buffer, position, baseMap, trackMaker), 0
         elseif #c.buffer >= M.MAX_REQUEST then c.reply, c.sent = response('431 Request Header Fields Too Large', 'text/plain', 'Too large'), 0 end
       end
       if c.reply and not finished then
