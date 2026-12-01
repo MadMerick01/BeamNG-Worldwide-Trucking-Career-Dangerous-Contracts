@@ -293,8 +293,9 @@ M.html = [==[<!doctype html>
     map.fitBounds(L.latLngBounds(t.gates.map(function (x) { return [x.lat, x.lon] })), { padding: [40, 40] })
   }
 
+  // In the browser window, a tab not shown is paused (window.wwtPaused) and catches up when shown again.
   function update (force) {
-    if ((st.dragging || st.busy) && !force) return
+    if ((st.dragging || st.busy || window.wwtPaused) && !force) return
     fetch('/trackmaker', { cache: 'no-store' }).then(function (r) { return r.json() }).then(function (t) {
       st.lastOk = Date.now(); status('live', 'Live')
       if (t && t.ok && !st.dragging) render(t)
@@ -340,6 +341,7 @@ M.html = [==[<!doctype html>
   $('del').addEventListener('click', function () { if (picked()) edit({ a: 'delete', i: st.t.selected }) })
   $('unpick').addEventListener('click', function () { edit({ a: 'select', i: 0 }) })
 
+  window.wwtResume = function () { map.invalidateSize(); update(true) }
   update(true)
   setInterval(update, EVERY)
 })()

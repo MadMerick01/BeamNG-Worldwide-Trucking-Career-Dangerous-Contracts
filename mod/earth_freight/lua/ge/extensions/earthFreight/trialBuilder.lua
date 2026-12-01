@@ -550,7 +550,7 @@ function M.attach(c)
       inCar = ready(self) ~= nil or nil, testing = (self.trial and self.trial.test) and true or nil,
       tested = (b.tested == M.signature(b)) or nil, testResult = b.testResult, sendAllowed = sendProblem == nil,
       sendProblem = sendProblem, sending = b.sending ~= nil or nil, canUndo = #b.undo > 0 or nil,
-      mapUrl = self.streetView and self.streetView.on and (self.streetView:url() .. 'track-maker') or nil }
+      mapUrl = self.streetView and self.streetView.on and self.streetView:windowUrl('track-maker') or nil }
   end
 end
 
