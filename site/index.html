@@ -21,7 +21,7 @@
   .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
   /* The Magnate update banner: MadMerick's in-game shot of a tanker at sunset with the update's title, and below it the
      HUD's own title panel (black panel, gold slanted "A TRUCKING CAREER by MM", the coffee button and a mint button like
-     Dispatch) with the world map of everyone's bases, to show the career is worldwide. */
+     Dispatch). */
   .hero { --shot: calc((min(100vw, 1100px) - 32px) / 2.478); position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 14px; padding-bottom: 18px; background: #10181d url(tanker.jpg) center top / 100% auto no-repeat; }
   .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(6, 10, 14, .7) 0%, rgba(6, 10, 14, .25) 45%, rgba(6, 10, 14, 0) 70%) top / 100% var(--shot) no-repeat, linear-gradient(180deg, rgba(6, 10, 14, .35) 0%, rgba(6, 10, 14, 0) 40%, rgba(6, 10, 14, .4) 85%, #10181d 100%) top / 100% var(--shot) no-repeat; }
   .hero > * { position: relative; }
@@ -39,9 +39,6 @@
   .coffee:hover { color: var(--gold); border-color: var(--gold); }
   .card .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
   .card .grow { flex-basis: 100%; }
-  .world { flex: 0 1 300px; margin: 0; }
-  .world img { display: block; width: 100%; height: auto; aspect-ratio: 675 / 430; border: 1px solid var(--edge); border-radius: 6px; }
-  .world figcaption { margin-top: 4px; font-size: 13px; color: #c9d6d2; }
   .ww { margin-top: 10px; font-size: 14px; color: #c9d6d2; }
   .ww b { display: block; font: italic 900 22px/1.1 var(--head); letter-spacing: 2px; color: var(--accent); }
   .road { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; font: 700 12px/1 var(--head); letter-spacing: 2px; color: var(--gold); }
@@ -52,7 +49,7 @@
   .go:hover { background: #c4f0dc; border-color: #c4f0dc; }
   /* On a phone the shot is a taller band, cropped to the tanker. */
   @media (max-width: 560px) { .hero { --shot: 340px; background-position: 47% 0; background-size: auto 340px; }
-    .magnate { padding: 18px 16px 20px; } .kicker { letter-spacing: 3px; } .card { margin: 0 10px; padding: 10px 12px 12px; } .world { flex-basis: 100%; } .hero { padding-bottom: 10px; } }
+    .magnate { padding: 18px 16px 20px; } .kicker { letter-spacing: 3px; } .card { margin: 0 10px; padding: 10px 12px 12px; } .hero { padding-bottom: 10px; } }
   .grow { flex: 1; min-width: 200px; }
   .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; white-space: nowrap; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--faint); }
@@ -169,10 +166,6 @@
         <a class="go" href="#join">How to join</a>
       </div>
       </div>
-      <figure class="world">
-        <img src="world.jpg" alt="The world map in the game, with every player's base glowing on it, from the Americas and Europe to Asia and Australia" width="675" height="430">
-        <figcaption>Every circle is a player's base.</figcaption>
-      </figure>
     </div>
   </div>
 

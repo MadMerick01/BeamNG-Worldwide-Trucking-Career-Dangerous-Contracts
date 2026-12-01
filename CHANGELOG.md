@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The server page's header no longer shows the world map of player bases**, which was only an example picture. The tanker photo above it now has more natural daylight colours instead of the heavy orange tint. Nothing changes in the game, and saves still work.
+
 ## Build 338 · 1 Dec 2026
 
 - **Watch live on the server page is now called Player Street View.** The button next to each player under Driving now says Street View, and the card it opens is calmer to look at. It works the same way. Nothing changes in the game, and saves still work.
