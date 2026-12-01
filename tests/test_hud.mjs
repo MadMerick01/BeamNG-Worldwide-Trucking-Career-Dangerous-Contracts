@@ -1339,10 +1339,8 @@ test('Relocate to a player: a Join button for each player, sent by number only, 
   a.scope.findPlayer({ id: 2, allowed: false })
   a.scope.findPlayer({ id: '1); evil(', allowed: true })
   a.scope.setFindable(false)
-  a.scope.setWatchable(true)
   assert.deepEqual(a.commands.map(c => c.replace(/^if earthFreight_core then earthFreight_core\.| end$/g, '')),
-    ['findPlayer(0)', 'setFindable(false)', 'setWatchable(true)'])
-  assert.ok(relocate.includes('Let people watch me live on the server page'), 'the live opt-in sits next to the relocate one')
+    ['findPlayer(0)', 'setFindable(false)'])
   assert.ok(html.includes('ng-if="data.liveViewers"'), 'the dash shows LIVE while someone watches')
 })
 test('Admin robber: the Route tab list sends Rob by number only, and his EMP and Stop only while they are allowed', () => {

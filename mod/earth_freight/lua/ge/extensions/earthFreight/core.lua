@@ -703,20 +703,14 @@ function M.new(deps)
   function c:watchChanged(watch)
     local on = type(watch) == 'table' and watch.on == true
     if on and not self.watchedLive and self.mp and self.mp:watchable() then
-      self:toast('info', 'You are live on the server page', 'Someone is watching where you drive. Turn it off on the Relocate tab.', 8)
+      self:toast('info', 'You are live on the server page', 'Someone is watching where you drive, on Street View.', 8)
       self.diag:event('watched_live', tostring(watch.viewers))
     end
     self.watchedLive = on or nil
     if not on then self.liveAt, self.liveLast = nil, nil end
   end
 
-  function c:setWatchable(on)
-    if not self.mp or self.mp.state ~= 'server' then return false end
-    self.mp:setWatchable(on == true)
-    self.shippingFeedback = on and 'People can now watch you live on the server page.'
-      or 'People can no longer watch you live on the server page.'
-    return true
-  end
+
 
   -- The two ends of a delivery for the server's commission (magnate.lua): the town centres only, never a spot.
   local function townEnds(a, b)
@@ -1822,7 +1816,7 @@ function M.new(deps)
     end
     local watch = self.mp.watch
     return { list = rows, findable = self.mp:findable(), finding = self.finding and self.finding.name or nil,
-      watchable = self.mp:watchable(), watchers = self.mp:watchable() and watch and watch.on and watch.viewers or nil }
+      watchers = watch and watch.on and watch.viewers or nil }
   end
 
   -- Asks Earth to take the car to the booked destination, as pasting its coordinates into Earth's
@@ -4426,7 +4420,6 @@ function M.findPlayer(player)
   return safely(function() return ensure():findPlayer(player) end)
 end
 function M.setFindable(on) return safely(function() return ensure():setFindable(on == true) end) end
-function M.setWatchable(on) return safely(function() return ensure():setWatchable(on == true) end) end
 function M.cancelShipping() return safely(function() return ensure():cancelShipping() end) end
 function M.setPlayerName(name) return safely(function() return ensure():setPlayerName(name) end) end
 -- The player car's answers to fuel.lua's commands.

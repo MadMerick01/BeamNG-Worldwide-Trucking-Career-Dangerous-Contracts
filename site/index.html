@@ -201,7 +201,7 @@
           <button type="button" class="btn" id="watch-map" aria-pressed="false">Map</button>
           <a class="small" id="watch-google" target="_blank" rel="noopener">Open in Google Maps</a>
         </div>
-        <div class="note">Updates every 6 seconds while they drive. Only players who turn it on in the game can be watched.</div>
+        <div class="note">Updates every 6 seconds while they drive. Every player on the server can be watched.</div>
       </section>
       <section class="mayday" id="mayday-card">
         <h2>Mayday Rescue</h2>
@@ -214,7 +214,7 @@
       <section>
         <h2>Where everyone is</h2>
         <div id="map" role="img" aria-label="World map of the towns where players are driving, and the Mayday Rescue circle"></div>
-        <div class="small muted" style="margin-top:6px;">Towns only, never exact positions. Press Watch live under Driving now to follow a player who allows it.</div>
+        <div class="small muted" style="margin-top:6px;">Towns only, never exact positions. Press Watch live under Driving now to follow a player on Street View.</div>
       </section>
       <section>
         <h2>Live feed</h2>
@@ -486,7 +486,7 @@ function renderOnline() {
 // ----- Watch a player live ------------------------------------------------------------------------------------------
 // The server posts the spots of players being watched to its relay on Cloudflare (stats.live.url) every 6 seconds; the
 // page opens a WebSocket there for the one player it watches and points Google's free Street View embed at each spot.
-// Only players who turned it on in their game have a watch id. No Google key is needed or used.
+// No Google key is needed or used.
 var WATCH_ID = /^[0-9a-f]{6,24}$/
 var WATCH_MOVED = 20      // metres the truck must move before the picture changes
 var WATCH_TURNED = 15     // degrees it must turn

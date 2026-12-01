@@ -618,14 +618,13 @@ function M.new(deps)
   function s:find(id) return shipEvent('wwtcFind', { to = id }) end
   function s:here(t) return shipEvent('wwtcHere', t) end
   -- This PC's choices for every server (prefs.json): findable, whether other players may relocate to this one (yes
-  -- unless turned off), and watchable, whether people may watch this player live on the server page (no unless
-  -- turned on).
+  -- unless turned off).
   local function prefs(self)
     if self.prefsKept == nil then
       local ok, present = pcall(io.exists, M.PREFS)
       local kept = ok and present and select(2, pcall(io.read, M.PREFS)) or nil
       kept = type(kept) == 'table' and kept or {}
-      self.prefsKept = { findable = kept.findable ~= false, watchable = kept.watchable == true }
+      self.prefsKept = { findable = kept.findable ~= false }
     end
     return self.prefsKept
   end
@@ -633,13 +632,13 @@ function M.new(deps)
     local kept = prefs(self)
     kept[name] = on == true
     pcall(io.mkdir, M.ROOT)
-    pcall(io.write, M.PREFS, { findable = kept.findable, watchable = kept.watchable })
+    pcall(io.write, M.PREFS, { findable = kept.findable })
     return kept[name]
   end
   function s:findable() return prefs(self).findable end
   function s:setFindable(on) return setPref(self, 'findable', on) end
-  function s:watchable() return prefs(self).watchable end
-  function s:setWatchable(on) return setPref(self, 'watchable', on) end
+  -- Whether people may watch this player live on the server page: everyone can be (MadMerick: it's only Street View).
+  function s:watchable() return true end
   -- Watch a player live: where the car is, every few seconds while someone watches ({ latitude, longitude, heading,
   -- kmh }, or { away = true } out of the car).
   function s:live(t) return shipEvent('wwtcLive', t) end

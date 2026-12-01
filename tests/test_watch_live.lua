@@ -21,34 +21,24 @@ local function server(io)
   return s, sent
 end
 
--- The choice: off until turned on, kept on this PC next to the relocate one.
+-- Everyone can be watched; the watch count is taken.
 do
-  local io = F.io()
-  local s = server(io)
-  T.eq(s:watchable(), false, 'nobody can watch you until you turn it on')
-  T.eq(s:findable(), true, 'relocating to you stays on')
-  s:setWatchable(true)
-  s:setFindable(false)
-  local again = server(io)
-  T.eq(again:watchable(), true, 'the choice is kept for next time')
-  T.eq(again:findable(), false, 'and the other one with it')
+  local s = server()
+  T.eq(s:watchable(), true, 'every player can be watched')
   T.check(s:receive('wwtcWatch', { on = true, viewers = 2 }), 'the watch count is taken')
   T.eq(s.watch.viewers, 2, 'kept'); T.eq(s.watch.on, true, 'on')
   T.check(s:receive('wwtcWatch', { on = true, viewers = 0 }), 'no viewers')
   T.eq(s.watch.on, false, 'is not watching')
 end
 
--- The game: nothing is sent until someone watches, then the spot every 6 seconds, and nothing once it's turned off.
+-- The game: nothing is sent until someone watches, then the spot every 6 seconds, and nothing once they stop.
 do
   local c = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
   local s = server()
   c.mp = s
   c.whereSent = nil; c:reportWhere(c.lastSample)
-  T.eq(s.last('wwtcWhere').watchable, nil, 'the server hears nobody may watch')
-  s:setWatchable(true)
-  c:reportWhere(c.lastSample)
-  T.eq(s.last('wwtcWhere').watchable, true, 'turning it on tells the server straight away')
+  T.eq(s.last('wwtcWhere').watchable, true, 'the server hears this player can be watched')
   for _ = 1, 20 do c:tick(1) end
   T.eq(s.count('wwtcLive'), 0, 'no spot while nobody watches')
   c:multiplayerEvent('wwtcWatch', { on = true, viewers = 1 })
@@ -59,9 +49,9 @@ do
   T.near(spot.latitude, c.lastSample.latitude, 1e-9, 'exactly where the car is')
   for _ = 1, 12 do c:tick(1) end
   T.eq(s.count('wwtcLive'), 3, 'then every 6 seconds')
-  s:setWatchable(false)
+  c:multiplayerEvent('wwtcWatch', { on = false, viewers = 0 })
   for _ = 1, 12 do c:tick(1) end
-  T.eq(s.count('wwtcLive'), 3, 'nothing once the player turns it off')
+  T.eq(s.count('wwtcLive'), 3, 'nothing once nobody watches')
   T.eq(c:view().liveViewers, nil, 'and LIVE goes from the dash')
 end
 T.done('watch live')

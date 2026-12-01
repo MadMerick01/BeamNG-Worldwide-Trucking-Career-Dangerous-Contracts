@@ -156,8 +156,7 @@ Follow the race on the live server page, on your phone or a second screen. Its a
 
 # watchlive | Watch a player live | online
 On the live server page, anyone can press Watch live next to a player under Driving now and see Google Street View of where their truck is, updated every few seconds.
-Only players who turn it on can be watched. It's off until you tick Let people watch me live on the server page, on the Relocate tab.
-While someone watches you, a red LIVE mark on the dash shows how many. Untick the box and they stop seeing you straight away.
+Every player on the server can be watched this way. While someone watches you, a red LIVE mark on the dash shows how many.
 Your spot is only sent while someone is watching, and it's never kept.
 
 # trials | Time Trials
