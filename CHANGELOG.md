@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 337 · 1 Dec 2026
+
 - **You can now watch a player live on the server page.** Press Watch live next to someone in Driving now, and the page shows Google Street View of where their truck is, updated every 6 seconds, with their speed. Every player can be watched. Saves still work.
 
 ## Build 336 · 1 Dec 2026
