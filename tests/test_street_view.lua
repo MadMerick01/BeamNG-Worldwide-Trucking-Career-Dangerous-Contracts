@@ -140,8 +140,8 @@ do
   c:tick(0.1)
   T.check(c:view().streetView ~= nil, 'HUD offers Street View'); T.check(not c:view().streetView.on, 'off at first')
   T.check(c:openStreetView(), 'Street View opens')
-  T.eq(opened[1], 'http://127.0.0.1:47170/', 'page opened in the browser')
-  T.eq(c:view().streetView.url, 'http://127.0.0.1:47170/', 'HUD has the address for its Copy button')
+  T.eq(opened[1], 'http://127.0.0.1:47170/window/street-view', 'the browser window opened at Street View')
+  T.eq(c:view().streetView.url, 'http://127.0.0.1:47170/window/street-view', 'HUD has the address for its Copy button')
   T.check(c:view().streetView.feedback:find('copy the address below', 1, true) ~= nil, 'HUD points to the Copy button')
   T.check(c:view().streetView.on, 'shown as on')
   T.eq(io.files['/settings/earthFreight/streetview.json'].on, true, 'remembered for next time')
@@ -188,8 +188,8 @@ do
   cb:tick(0.1)
   T.check(cb:view().baseMap ~= nil, 'HUD offers the base map')
   T.check(cb:openBaseMap(), 'base map opens')
-  T.eq(opened2[1], 'http://127.0.0.1:47170/bases', 'its page opened in the browser')
-  T.eq(cb:view().baseMap.url, 'http://127.0.0.1:47170/bases', 'HUD has its address')
+  T.eq(opened2[1], 'http://127.0.0.1:47170/window/base-map', 'the browser window opened at the base map')
+  T.eq(cb:view().baseMap.url, 'http://127.0.0.1:47170/window/base-map', 'HUD has its address')
   T.check(cb:view().baseMap.feedback:find('copy the address below', 1, true) ~= nil, 'HUD points to the Copy button')
   local pageReq, dataReq = libB.client(get('/bases')), libB.client(get('/basemap'))
   libB.queue = { pageReq, dataReq }
@@ -219,8 +219,8 @@ do
   c:tick(0.1)
   T.check(c:view().radio ~= nil and not c:view().radio.open, 'HUD offers the radio, not open yet')
   T.check(c:openRadio(), 'radio opens')
-  T.eq(opened[1], 'http://127.0.0.1:47170/radio', 'its page opened in the browser')
-  T.eq(c:view().radio.url, 'http://127.0.0.1:47170/radio', 'HUD has its address')
+  T.eq(opened[1], 'http://127.0.0.1:47170/window/radio', 'the browser window opened at the radio')
+  T.eq(c:view().radio.url, 'http://127.0.0.1:47170/window/radio', 'HUD has its address')
   T.check(c:view().radio.feedback:find('opening in your web browser', 1, true) ~= nil, 'and says where it went')
   local pageReq, posReq = lib.client(get('/radio')), lib.client(get('/position?radio=Lithgow%20Community+Radio'))
   lib.queue = { pageReq, posReq }
@@ -312,12 +312,83 @@ do
   local opened = {}
   local c = F.controller({ streetView = SV.new({ socket = lib }), openUrl = function(url) opened[#opened + 1] = url; return true end })
   T.check(c:openTrackMaker(), 'opens')
-  T.eq(opened[1], 'http://127.0.0.1:47170/track-maker', 'the Track maker page')
+  T.eq(opened[1], 'http://127.0.0.1:47170/window/track-maker', 'the browser window at the Track maker')
   T.check(require('earthFreight/browser').safe(opened[1]), 'an address the browser opener takes')
   local data = lib.client(get('/trackmaker'))
   lib.queue = { data }
   c:tick(0.1); c:tick(0.1)
   T.check(body(data):find('"open":false', 1, true) ~= nil, 'no track open: the page is told so')
+end
+
+-- The browser window: every page in one window, a tab for each.
+do
+  local lib = fakeSocket()
+  local s = SV.new({ socket = lib })
+  s:start()
+  local hub = require('earthFreight/hubPage')
+  local plain, atRadio, bad = lib.client(get('/window')), lib.client(get('/window/radio')), lib.client(get('/window/nope'))
+  lib.queue = { plain, atRadio, bad }
+  for i = 1, 20 do s:poll(i * 0.01) end
+  T.eq(body(plain), hub.html, 'the browser window is served')
+  T.eq(body(atRadio), hub.html, 'at a tab too')
+  T.check(bad.out:find('^HTTP/1.1 404') ~= nil, 'no such tab: not found')
+  for _, t in ipairs(hub.TABS) do
+    T.check(hub.html:find("id: '" .. t.id .. "', name: '" .. t.name .. "', page: '" .. t.page .. "'", 1, true) ~= nil, 'the page lists the ' .. t.name .. ' tab')
+    T.check(require('earthFreight/browser').safe(s:windowUrl(t.id)), t.name .. ': an address the browser opener takes')
+  end
+  for _, part in ipairs({ "fetch('/windowstate'", 'new Worker', 'wwtPaused', 'wwtResume', 'textContent', 'history.replaceState' }) do
+    T.check(hub.html:find(part, 1, true) ~= nil, 'browser window page has ' .. part)
+  end
+  T.check(hub.html:find('innerHTML', 1, true) == nil, 'nothing goes in as HTML')
+  T.eq(s:windowUrl('radio'), 'http://127.0.0.1:47170/window/radio', 'a tab\'s address')
+  T.eq(s:windowUrl('nope'), 'http://127.0.0.1:47170/window', 'an unknown tab: the window')
+  for _, name in ipairs({ 'streetViewPage', 'baseMapPage', 'trackMakerPage' }) do
+    local html = require('earthFreight/' .. name).html
+    T.check(html:find('window.wwtPaused', 1, true) ~= nil and html:find('window.wwtResume', 1, true) ~= nil, name .. ' pauses while its tab is hidden')
+  end
+  T.check(require('earthFreight/streetViewPage').html:find('host.documentPictureInPicture', 1, true) ~= nil, 'Street View pops out from the window')
+
+  -- The game sees the window while it asks, and asks it to switch tabs.
+  T.check(not s:windowOpen(1), 'not open before it asks')
+  local st = lib.client(get('/windowstate'))
+  lib.queue = { st }
+  for i = 1, 10 do s:poll(1 + i * 0.01, nil, nil, nil, function() return { tracks = true } end) end
+  T.eq(body(st), '{"n":0,"ok":true,"tracks":true}', 'its state')
+  T.check(s:windowOpen(5), 'open while it keeps asking')
+  T.check(not s:windowOpen(1.1 + SV.WINDOW_SECONDS + 1), 'closed once it stops')
+  T.check(not s:show('nope'), 'no such tab')
+  T.check(s:show('radio'), 'switch to the radio')
+  local st2 = lib.client(get('/windowstate'))
+  lib.queue = { st2 }
+  for i = 1, 10 do s:poll(2 + i * 0.01) end
+  T.eq(body(st2), '{"n":1,"ok":true,"show":"radio","tracks":false}', 'the window is told, once')
+end
+
+-- In the game: a HUD button switches the open window instead of opening another.
+do
+  local lib = fakeSocket()
+  local opened = {}
+  local c = F.controller({ streetView = SV.new({ socket = lib }), openUrl = function(url) opened[#opened + 1] = url; return true end })
+  c:tick(0.1)
+  T.check(c:openRadio(), 'radio opens')
+  T.eq(#opened, 1, 'the browser window opened')
+  local st = lib.client(get('/windowstate'))
+  lib.queue = { st }
+  c:tick(0.1); c:tick(0.1)
+  T.check(body(st):find('"tracks":false', 1, true) ~= nil, 'offline: no Track maker tab')
+  T.check(c:openStreetView(), 'Street View')
+  T.eq(#opened, 1, 'no second window')
+  T.eq(c:view().streetView.feedback, 'Street View is showing in your browser window.', 'the HUD says where it is')
+  T.check(c:openBaseMap(), 'the base map'); T.eq(#opened, 1, 'still one window')
+  T.eq(c:view().baseMap.feedback, 'The base map is showing in your browser window.', 'and says so')
+  local st2 = lib.client(get('/windowstate'))
+  lib.queue = { st2 }
+  c:tick(0.1); c:tick(0.1)
+  T.check(body(st2):find('"n":2', 1, true) ~= nil and body(st2):find('"show":"base-map"', 1, true) ~= nil, 'the window switches to the last pressed')
+  for _ = 1, 120 do c:tick(0.1) end
+  T.check(c:openRadio(), 'radio again, with the window gone quiet')
+  T.eq(#opened, 2, 'a window closed for a while: opened again')
+  T.eq(opened[2], 'http://127.0.0.1:47170/window/radio', 'at the radio')
 end
 
 T.done('street view')

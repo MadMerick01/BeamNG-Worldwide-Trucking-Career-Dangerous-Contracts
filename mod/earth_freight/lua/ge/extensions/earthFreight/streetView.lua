@@ -10,13 +10,18 @@
 -- can be dragged, added and changed there. It reads /trackmaker and sends each change to /trackmaker/edit. A change
 -- needs the page's own key (made fresh each time the game starts), which only the page served here has: another web
 -- site can make the browser ask this address, but can't read the page, so it can't change the track.
+-- And the browser window (/window and /window/<tab>, hubPage.lua): all of those pages in one window, a tab for each.
+-- It asks /windowstate every 2 seconds, so the game knows it is open: a HUD button then switches its tab (show)
+-- instead of opening the browser again.
 -- Driven from the game's frame: every call is non-blocking (timeouts of 0), so a slow or stuck
 -- browser never holds the game up. The socket library is injected so tests can fake it.
 local page = require('earthFreight/streetViewPage')
 local baseMapPage = require('earthFreight/baseMapPage')
 local radioPage = require('earthFreight/radioPage')
 local trackMakerPage = require('earthFreight/trackMakerPage')
-local M = { HOST = '127.0.0.1', PORT = 47170, MAX_CLIENTS = 8, MAX_REQUEST = 8192, CLIENT_SECONDS = 5, RADIO_SECONDS = 20 }
+local hubPage = require('earthFreight/hubPage')
+local M = { HOST = '127.0.0.1', PORT = 47170, MAX_CLIENTS = 8, MAX_REQUEST = 8192, CLIENT_SECONDS = 5, RADIO_SECONDS = 20,
+  WINDOW_SECONDS = 10 }
 
 -- An address's ?a=b&c=d part: each value decoded, plain text (no control characters or < >), at most `most`
 -- characters. The first of each name counts. nil with no ? part.
@@ -109,7 +114,7 @@ end
 
 function M.new(env)
   env = env or {}
-  local s = { on = false, error = nil, port = env.port or M.PORT, clients = {}, key = env.key or M.newKey() }
+  local s = { on = false, error = nil, port = env.port or M.PORT, clients = {}, key = env.key or M.newKey(), windowAsks = 0 }
   local server
 
   function s:url() return 'http://' .. M.HOST .. ':' .. self.port .. '/' end
@@ -162,7 +167,15 @@ function M.new(env)
     return response('200 OK', 'application/json; charset=utf-8', encode(value))
   end
 
-  local function answer(head, position, baseMap, trackMaker)
+  local function windowState(hub)
+    s.windowSeen = s.clock
+    local live = s:radio(s.clock)
+    local info = type(hub) == 'function' and hub() or {}
+    return { ok = true, n = s.windowAsks, show = s.windowShow, radio = live and live.playing or nil,
+      tracks = type(info) == 'table' and info.tracks == true or false }
+  end
+
+  local function answer(head, position, baseMap, trackMaker, hub)
     local method, path = head:match('^(%u+) (%S+) HTTP/1%.%d\r\n')
     if not method then return response('400 Bad Request', 'text/plain', 'Bad request') end
     if not allowedHost(head) then return response('403 Forbidden', 'text/plain', 'Forbidden') end
@@ -184,6 +197,10 @@ function M.new(env)
       return response('200 OK', 'text/html; charset=utf-8', (trackMakerPage.html:gsub('__KEY__', s.key)))
     elseif path == '/trackmaker' then
       return json(trackMaker and trackMaker.view)
+    elseif path == '/window' or (path:match('^/window/([%w%-]+)$') and hubPage.tab(path:match('^/window/([%w%-]+)$'))) then
+      return response('200 OK', 'text/html; charset=utf-8', hubPage.html)
+    elseif path == '/windowstate' then
+      return json(function() return windowState(hub) end)
     elseif path == '/trackmaker/edit' then
       local q = M.query(head:match('^%u+ (%S+)'), 60) or {}
       if q.k ~= s.key then return response('403 Forbidden', 'text/plain', 'Forbidden') end
@@ -198,8 +215,9 @@ function M.new(env)
   end
 
   -- Called every frame. position() and baseMap() build the JSON bodies; each is only called when a page asks.
-  -- trackMaker is { view = function, edit = function(query) } for the Track maker page.
-  function s:poll(now, position, baseMap, trackMaker)
+  -- trackMaker is { view = function, edit = function(query) } for the Track maker page. hub() says what the
+  -- browser window needs from the game: { tracks = true } when its Track maker tab is offered.
+  function s:poll(now, position, baseMap, trackMaker, hub)
     self.clock = now
     if not server then return end
     for _ = 1, M.MAX_CLIENTS do
@@ -217,7 +235,7 @@ function M.new(env)
         local got = ok and (data or partial) or nil
         if got and got ~= '' then c.buffer = c.buffer .. got end
         if not ok or why == 'closed' then finished = true
-        elseif c.buffer:find('\r\n\r\n', 1, true) then c.reply, c.sent = answer(c.buffer, position, baseMap, trackMaker), 0
+        elseif c.buffer:find('\r\n\r\n', 1, true) then c.reply, c.sent = answer(c.buffer, position, baseMap, trackMaker, hub), 0
         elseif #c.buffer >= M.MAX_REQUEST then c.reply, c.sent = response('431 Request Header Fields Too Large', 'text/plain', 'Too large'), 0 end
       end
       if c.reply and not finished then
@@ -230,6 +248,24 @@ function M.new(env)
       end
       if finished or now - c.since > M.CLIENT_SECONDS then closeClient(i) end
     end
+  end
+
+  -- The browser window: open while it is still asking (every 2 seconds).
+  function s:windowOpen(now)
+    return self.on and self.windowSeen ~= nil and (now or self.clock or 0) - self.windowSeen <= M.WINDOW_SECONDS
+  end
+
+  -- Asks the open browser window to show a tab (an id from hubPage.TABS). Each ask is counted, so the window
+  -- switches once for each press.
+  function s:show(tab)
+    if not hubPage.tab(tab) then return false end
+    self.windowShow, self.windowAsks = tab, (self.windowAsks or 0) + 1
+    return true
+  end
+
+  -- The address of the browser window, at a tab.
+  function s:windowUrl(tab)
+    return self:url() .. 'window' .. (tab and hubPage.tab(tab) and ('/' .. tab) or '')
   end
 
   -- The Radio page's station, while the page is still asking; nil once it has gone quiet or stopped.
