@@ -262,4 +262,62 @@ do
   T.eq(SV.radioParam('/position?radio=' .. string.rep('a', 59) .. '%C3%A9'), string.rep('a', 59), 'never half a letter')
 end
 
+-- The Track maker page: served with its key, its track as JSON, and changes only with the key.
+do
+  local lib = fakeSocket()
+  local s = SV.new({ socket = lib, key = 'abc123' })
+  s:start()
+  T.eq(#SV.newKey(), 24, 'a key is 24 hex digits'); T.check(SV.newKey() ~= SV.newKey(), 'and new every time')
+  T.check(SV.new({ socket = lib }).key ~= SV.new({ socket = lib }).key, 'each server has its own')
+  local edits = {}
+  local maker = {
+    view = function() return { ok = true, open = true, gates = { { lat = 1, lon = 2 } } } end,
+    edit = function(q) edits[#edits + 1] = q; return { ok = true, feedback = 'Moved.' } end,
+  }
+  local page, data = lib.client(get('/track-maker')), lib.client(get('/trackmaker'))
+  local good = lib.client(get('/trackmaker/edit?k=abc123&a=move&i=2&lat=44.1&lon=7.2'))
+  local nokey = lib.client(get('/trackmaker/edit?a=delete&i=1'))
+  local wrong = lib.client(get('/trackmaker/edit?k=abc124&a=delete&i=1'))
+  local other = lib.client(get('/trackmaker/edit?k=abc123&a=delete&i=1', 'evil.example:47170'))
+  lib.queue = { page, data, good, nokey, wrong, other }
+  for i = 1, 40 do s:poll(i * 0.01, nil, nil, maker) end
+  T.check(body(page):find('Track maker', 1, true) ~= nil, 'the page is served')
+  T.check(body(page):find("KEY = 'abc123'", 1, true) ~= nil, 'with its key in it')
+  T.check(body(page):find('__KEY__', 1, true) == nil, 'filled in')
+  T.eq(body(data), '{"gates":[{"lat":1,"lon":2}],"ok":true,"open":true}', 'the track as JSON')
+  T.eq(body(good), '{"feedback":"Moved.","ok":true}', 'a change with the key is made')
+  T.eq(#edits, 1, 'only that one')
+  T.eq(edits[1].a, 'move', 'what to do'); T.eq(edits[1].lat, '44.1', 'and where')
+  T.check(nokey.out:find('^HTTP/1.1 403') ~= nil, 'no key: refused')
+  T.check(wrong.out:find('^HTTP/1.1 403') ~= nil, 'the wrong key: refused')
+  T.check(other.out:find('^HTTP/1.1 403') ~= nil, 'another site\'s name: refused')
+  local none = lib.client(get('/trackmaker'))
+  lib.queue = { none }
+  for i = 1, 10 do s:poll(1 + i * 0.01) end
+  T.eq(body(none), '{"ok":false,"reason":"internal_error"}', 'no track maker: an answer, not a crash')
+  local html = require('earthFreight/trackMakerPage').html
+  for _, part in ipairs({ 'tile.openstreetmap.org', 'World_Imagery', "'/trackmaker/edit?'", 'draggable: true', 'Add at the end',
+      'textContent', 'Whole track', 'Satellite' }) do
+    T.check(html:find(part, 1, true) ~= nil, 'track maker page has ' .. part)
+  end
+  T.check(html:find('innerHTML', 1, true) == nil, 'names never go in as HTML')
+  T.eq(SV.query('/x?a=1&b=two%20words&a=3').a, '1', 'the first of each name')
+  T.eq(SV.query('/x?a=1&b=two%20words').b, 'two words', 'decoded')
+  T.eq(SV.query('/x'), nil, 'no query')
+end
+
+-- The game opens the Track maker in the browser, and the tab shows its address.
+do
+  local lib = fakeSocket()
+  local opened = {}
+  local c = F.controller({ streetView = SV.new({ socket = lib }), openUrl = function(url) opened[#opened + 1] = url; return true end })
+  T.check(c:openTrackMaker(), 'opens')
+  T.eq(opened[1], 'http://127.0.0.1:47170/track-maker', 'the Track maker page')
+  T.check(require('earthFreight/browser').safe(opened[1]), 'an address the browser opener takes')
+  local data = lib.client(get('/trackmaker'))
+  lib.queue = { data }
+  c:tick(0.1); c:tick(0.1)
+  T.check(body(data):find('"open":false', 1, true) ~= nil, 'no track open: the page is told so')
+end
+
 T.done('street view')

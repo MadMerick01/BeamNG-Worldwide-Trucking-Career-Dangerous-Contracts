@@ -3005,7 +3005,8 @@ function M.new(deps)
     self:watchTimedSave()
     self:watchAutoSave()
     if self.streetView then
-      self.streetView:poll(self.clock, function() return self:streetViewPosition() end, function() return self:baseMapData() end)
+      self.streetView:poll(self.clock, function() return self:streetViewPosition() end, function() return self:baseMapData() end,
+        self.trackMakerPage)
     end
     -- A refuel the car never answered is given up, uncharged.
     if self.refuelPending and self.clock - self.refuelPending.at > fuel.STALE_SECONDS then
@@ -3210,6 +3211,38 @@ function M.new(deps)
     local live = self.streetView.radio and self.streetView:radio(self.clock) or nil
     return { on = self.streetView.on, url = self.streetView:url() .. 'radio', feedback = self.streetView.on and self.radioFeedback or nil,
       open = live ~= nil, playing = live and live.playing or nil }
+  end
+
+  -- The Track maker: the same little web server, at its /track-maker page, opened in the browser. The track being
+  -- made in Time Trials on a map, to drag, add and change gates there.
+  c.trackMakerPage = {
+    view = function() return c:trackMakerView() end,
+    edit = function(q) return c:trackMakerEdit(q) end,
+  }
+  function c:openTrackMaker()
+    if not self.streetView then return false end
+    local ok, why = self.streetView:start()
+    local b = self.builder
+    if not ok then
+      if b then
+        b.feedback = why == 'port_busy'
+          and 'The map could not start: something else on your computer is using port ' .. self.streetView.port .. '.'
+          or 'The map could not start in this version of BeamNG.'
+      end
+      self.diag:event('track_maker', tostring(why), 'W')
+      return false
+    end
+    self:rememberStreetView(true)
+    local url = self.streetView:url() .. 'track-maker'
+    local okOpen, opened = false, false
+    if self.openUrl then okOpen, opened = pcall(self.openUrl, url) end
+    if b then
+      b.feedback = (okOpen and opened ~= false)
+        and 'The map is opening in your web browser. If it does not, copy the address below into your browser.'
+        or 'To edit on the map, copy the address below into your web browser.'
+    end
+    self.diag:event('track_maker', 'started')
+    return true
   end
 
   function c:baseMapView()
@@ -4389,6 +4422,7 @@ function M.openStreetView() return safely(function() return ensure():openStreetV
 function M.stopStreetView() return safely(function() return ensure():stopStreetView() end) end
 function M.openBaseMap() return safely(function() return ensure():openBaseMap() end) end
 function M.openRadio() return safely(function() return ensure():openRadio() end) end
+function M.openTrackMaker() return safely(function() return ensure():openTrackMaker() end) end
 function M.onExtensionUnloaded()
   -- The web server lets go of its port, so the next load can open it again.
   if active and active.streetView then pcall(function() active.streetView:stop() end) end
