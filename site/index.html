@@ -720,19 +720,31 @@ function turfOf(bases, p) {
   return best
 }
 function turfColour(i) { return TURF_COLOURS[i % TURF_COLOURS.length] }
-// A map layer shading every 6 px square in the colour of whose turf its middle is.
+// A map layer shading every 2 px square in the colour of whose turf its middle is. A square on the edge of its turf (next
+// to another base's turf or nobody's) is drawn solid, so each base's real border, after its neighbours push it back,
+// is a bright line and the turf inside it a light shade.
 function turfLayer(bases) {
   var Shade = L.GridLayer.extend({
     createTile: function (coords) {
-      var tile = document.createElement('canvas'), size = this.getTileSize(), step = 6
+      var tile = document.createElement('canvas'), size = this.getTileSize(), step = 2
       tile.width = size.x; tile.height = size.y
       var g = tile.getContext('2d'), origin = coords.scaleBy(size)
-      g.globalAlpha = 0.18
-      for (var y = 0; y < size.y; y += step) {
-        for (var x = 0; x < size.x; x += step) {
-          var ll = map.unproject(origin.add([x + step / 2, y + step / 2]), coords.z)
-          var i = turfOf(bases, { latitude: ll.lat, longitude: ll.lng })
-          if (i >= 0) { g.fillStyle = turfColour(bases[i].colour); g.fillRect(x, y, step, step) }
+      // Whose turf each square is, with one square more all round so borders on the tile's edge are found too.
+      var w = size.x / step + 2, h = size.y / step + 2, own = new Int16Array(w * h)
+      for (var j = 0; j < h; j++) {
+        for (var k = 0; k < w; k++) {
+          var ll = map.unproject(origin.add([(k - 1) * step + step / 2, (j - 1) * step + step / 2]), coords.z)
+          own[j * w + k] = turfOf(bases, { latitude: ll.lat, longitude: ll.lng })
+        }
+      }
+      for (j = 1; j < h - 1; j++) {
+        for (k = 1; k < w - 1; k++) {
+          var i = own[j * w + k]
+          if (i < 0) continue
+          var edge = own[j * w + k - 1] !== i || own[j * w + k + 1] !== i || own[(j - 1) * w + k] !== i || own[(j + 1) * w + k] !== i
+          g.globalAlpha = edge ? 1 : 0.22
+          g.fillStyle = turfColour(bases[i].colour)
+          g.fillRect((k - 1) * step, (j - 1) * step, step, step)
         }
       }
       return tile
@@ -765,8 +777,8 @@ function renderMap() {
     L.circleMarker([call.latitude, call.longitude], { radius: 7, color: '#eb5757', weight: 3, fillOpacity: 0.6 }).bindPopup(pop).addTo(layer)
     points.push([call.latitude, call.longitude])
   }
-  // Bases of operations: each owner's turf shaded in their colour (a bigger neighbour pushes the border), with the
-  // circle's edge and its 100 km core.
+  // Bases of operations: each owner's turf shaded in their colour with its real border bright (a bigger neighbour
+  // pushes the border), the full circle as a faint dashed line, and its 100 km core.
   var bases = (stats && Array.isArray(stats.bases) ? stats.bases : []).filter(function (b) { return validPoint(b) && Number(b.radiusKm) > 0 })
   // One colour for each owner: a corp's further bases (outposts, the land race) share it.
   var owners = {}
@@ -778,8 +790,8 @@ function renderMap() {
     var pop = el('div'); pop.appendChild(el('b', '', text(b.name) + "'s base")); pop.appendChild(el('div', '', (text(b.town) || 'A town') + ', ' + Math.round(b.radiusKm).toLocaleString('en') + ' km circle' + (b.radiusKm >= 1599.5 ? ' (full size)' : '')))
     if (Array.isArray(b.members) && b.members.length) pop.appendChild(el('div', '', 'Corp: ' + b.members.map(text).join(', ')))
     if (land[b.name] !== undefined) pop.appendChild(el('div', '', 'Holds ' + land[b.name].toFixed(1) + "% of Earth's land"))
-    L.circle([b.latitude, b.longitude], { radius: baseKm(b) * 1000, color: turfColour(b.colour), weight: b.radiusKm >= 1599.5 ? 4 : 2, fill: false, className: 'turf' }).bindPopup(pop).addTo(layer)
-    L.circle([b.latitude, b.longitude], { radius: CORE_KM * 1000, stroke: false, fillColor: turfColour(b.colour), fillOpacity: 0.3 }).bindPopup(pop).addTo(layer)
+    L.circle([b.latitude, b.longitude], { radius: baseKm(b) * 1000, color: turfColour(b.colour), weight: b.radiusKm >= 1599.5 ? 2 : 1, opacity: 0.35, dashArray: '3 5', fill: false, className: 'turf' }).bindPopup(pop).addTo(layer)
+    L.circle([b.latitude, b.longitude], { radius: CORE_KM * 1000, stroke: false, fillColor: turfColour(b.colour), fillOpacity: 0.35 }).bindPopup(pop).addTo(layer)
     // A dark tag with a gold edge over each base: "Sam's base · 41 km", as on the Magnate update banner.
     var tag = el('span', '', text(b.name) + "'s base · "); tag.appendChild(el('span', 'gold', Math.round(b.radiusKm).toLocaleString('en') + ' km'))
     L.circleMarker([b.latitude, b.longitude], { radius: 4, stroke: false, fillColor: '#f2c94c', fillOpacity: 1 })

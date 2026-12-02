@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Bases now show their real borders on the maps.** On the Base map and on the server page's Where everyone is map, each base's turf is outlined brightly in its colour, right where it really ends after bigger neighbours push it back. The full circle is now just a faint dashed line, so overlapping circles no longer hide who owns what. Saves still work.
+
 ## Build 343 · 2 Dec 2026
 
 - **Fixed: circuits of two or more laps showing as "one lap".** Player tracks, the run card and the start screen always said one lap. They now show the laps the maker set, and Player tracks also shows a circuit's length as a lap. Saves still work. The laps in Player tracks need the server's update too.
