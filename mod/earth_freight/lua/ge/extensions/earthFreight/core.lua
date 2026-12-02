@@ -4144,13 +4144,33 @@ function M.repairVehicle() return safely(function() return ensure():repairVehicl
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
 -- The HUD's Buy parts button is about to open the parts menu.
 function M.partsMenuOpening() return safely(function() return ensure():partsMenuOpening(false) end) end
+-- Pit prep's Tune the car is about to open the game's tuning screen: the panel over it (Back to grid) shows, and
+-- leaving the tuning screen goes straight back to driving.
+local tuningRaceCar = false
+function M.tuneRaceCarOpening()
+  tuningRaceCar = true
+  return M.partsMenuOpening()
+end
 -- The game's UI moved from one screen to another: entering the parts menu (Buy parts or Ctrl+W) is
 -- it opening, and leaving it is the menu closing.
 function M.onUiChangedState(to, from)
   local inTo = type(to) == 'string' and to:find('vehicleconfig', 1, true) ~= nil
   local inFrom = type(from) == 'string' and from:find('vehicleconfig', 1, true) ~= nil
   if inTo and not inFrom then return safely(function() if active then active:partsMenuOpening(true) end end) end
-  if inFrom and not inTo then return safely(function() if active then active:partsMenuClosed(true) end end) end
+  if inFrom and not inTo then
+    -- Out of the race car's tuning: the panel over it goes, and Escape lands back in the car with pit prep open,
+    -- not on the game's pause menu.
+    if tuningRaceCar then
+      tuningRaceCar = false
+      if guihooks then
+        pcall(guihooks.trigger, 'EarthFreightTunePanel', { open = false })
+        if type(to) == 'string' and to ~= 'play' and to:sub(1, 4) == 'menu' then
+          pcall(guihooks.trigger, 'ChangeState', { state = 'play' })
+        end
+      end
+    end
+    return safely(function() if active then active:partsMenuClosed(true) end end)
+  end
 end
 function M.revertParts() return safely(function() return ensure():revertParts(false) end) end
 function M.buyCar(keep) return safely(function() return ensure():buyCar(keep == true) end) end
@@ -4295,6 +4315,11 @@ function M.trialGhost(choice)
 end
 function M.trialAbort() return safely(function() return ensure():trialAbort() end) end
 function M.trialAgain() return safely(function() return ensure():trialAgain() end) end
+-- The pit prep screen: true opens it again at the start (Pit prep on the run card), false closes it (Go to the line).
+function M.trialPits(open) return safely(function() return ensure():trialPits(open == true) end) end
+-- The Start and Restart keys (their bindings in core/input/actions/earthFreight.json).
+function M.trialStartKey() return safely(function() return ensure():trialStartKey() end) end
+function M.trialRestartKey() return safely(function() return ensure():trialRestartKey() end) end
 function M.trialRepair() return safely(function() return ensure():trialRepair() end) end
 function M.trialBack() return safely(function() return ensure():trialBack() end) end
 -- Make a track (trialBuilder.lua).

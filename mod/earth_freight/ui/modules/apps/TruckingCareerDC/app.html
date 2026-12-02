@@ -320,9 +320,10 @@
             <div ng-if="data.trials.run.state === 'approach' && data.trials.run.stage === 'ready' && data.trials.run.startProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.trials.run.startProblem}}</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
               <button type="button" ng-if="data.trials.run.state === 'approach'" ng-click="trialStart()" ng-disabled="!data.trials.run.startAllowed" ng-style="{opacity: data.trials.run.startAllowed ? 1 : 0.5}" style="padding:6px 14px;background:#6fcf97;color:#0c1318;font-weight:bold;border:1px solid #6fcf97;border-radius:4px;">Start</button>
-              <button type="button" ng-if="data.trials.run.stopAllowed" ng-click="trialAbort()" style="padding:6px 12px;">Stop run</button>
+              <button type="button" ng-if="data.trials.run.stopAllowed" ng-click="trialAbort()" title="Back to the start, with pit prep open" style="padding:6px 12px;">Stop run</button>
               <button type="button" ng-click="trialAgain()" ng-disabled="!data.trials.run.againAllowed" ng-style="{opacity: data.trials.run.againAllowed ? 1 : 0.5}" title="Back to the start for a new run" style="padding:6px 12px;">{{data.trials.run.stopAllowed ? 'Restart' : (data.trials.run.state === 'approach' ? 'Back to the start' : 'Run again')}}</button>
               <button type="button" ng-if="data.trials.run.repairAllowed && (data.trials.run.damaged || data.trials.run.startProblem)" ng-click="trialRepair()" style="padding:6px 12px;">Repair for free</button>
+              <button type="button" ng-if="data.trials.run.pitsAllowed" ng-click="trialPits(true)" title="Tyres, ghost and tuning" style="padding:6px 12px;">Pit prep</button>
               <button type="button" ng-if="!data.trials.run.stopAllowed" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button>
             </div>
             <div ng-if="data.trials.car.owned && !data.trials.run.stopAllowed"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div></div>
@@ -356,7 +357,7 @@
         <div ng-if="data.trials.run.review" style="margin-top:4px;font-size:12px;color:#f2c94c;">A review run: your time decides whether the track goes in the pool.</div>
         <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
           <button type="button" ng-click="tuneRaceCar()" style="flex:none;padding:8px 16px;font-weight:bold;">Tune the car</button>
-          <span style="font-size:12px;color:#c9d6d2;">Free, as often as you like. Tune first, then pick your tyres to go to the line.</span>
+          <span style="font-size:12px;color:#c9d6d2;">Free, as often as you like. Back to grid brings you straight back here.</span>
         </div>
         <div ng-if="data.trials.run.ghost" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Ghost:</span><button type="button" ng-repeat="g in ghostChoices track by g.id" ng-click="trialGhost(g.id)" ng-disabled="!data.trials.run.ghost.changeAllowed" ng-style="data.trials.run.ghost.choice === g.id ? {background:'#a7e5c9',color:'#0c1318',borderColor:'#a7e5c9'} : {}" style="padding:3px 8px;">{{g.name}}</button><span style="font-size:11px;color:#7d8b88;">{{ghostNote(data.trials.run.ghost)}}</span></div>
         <div style="margin-top:12px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#a7e5c9;">PICK YOUR TYRES</div>
@@ -369,6 +370,7 @@
             </span>
           </button>
         </div>
+        <button type="button" ng-click="trialPits(false)" style="display:block;width:100%;margin-top:12px;padding:10px;background:#6fcf97;color:#0c1318;font-size:18px;font-weight:900;font-style:italic;letter-spacing:3px;border:none;border-radius:8px;cursor:pointer;">GO TO THE LINE</button>
       </div>
     </div>
   </div>

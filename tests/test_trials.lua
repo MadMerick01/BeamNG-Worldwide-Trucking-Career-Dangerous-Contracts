@@ -377,9 +377,19 @@ do
   c:trialUpdate(1 / 60, 1 / 60)
   local gv = c:view().trials.run.ghost
   T.eq(gv.choice, 'mine', 'your best is the ghost to start with'); T.eq(gv.racing, 'mine', 'and it is raced')
-  T.eq(c:view().trials.run.pickTyres, true, 'Run again opens the pit prep screen')
+  T.eq(c:view().trials.run.pickTyres, nil, 'Run again goes straight to the line, without pit prep')
+  T.eq(c:view().trials.run.pitsAllowed, true, 'the run card can open pit prep')
+  T.eq(c:trialPits(true), true, 'Pit prep')
+  T.eq(c:view().trials.run.pickTyres, true, 'opens it')
+  T.eq(c:setRaceTyres('rally'), true, 'Rally tyres')
+  T.eq(c:view().trials.run.pickTyres, true, 'picking tyres no longer closes pit prep')
+  T.eq(c:setRaceTyres('road'), true, 'back to Road')
+  T.eq(c:trialPits(false), true, 'Go to the line')
+  T.eq(c:view().trials.run.pickTyres, nil, 'closes it')
+  c:trialPits(true)
   T.eq(c:trialStart(), true, 'Start')
   T.eq(c:view().trials.run.pickTyres, nil, 'which Start closes')
+  T.eq(c:trialPits(true), false, 'no pit prep during a run')
   for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
   T.check((world.state.ghosts or 0) > 0, 'the ghost waits on the start line during the countdown')
   T.eq(c:trialGhost('off'), false, 'the ghost can\'t be changed during a run')
@@ -457,6 +467,29 @@ do
   T.check(c.trial.result.time < bestBefore, 'faster than your best')
   T.check(not c.trial.result.best, 'but not your best this week: a reset sets no time')
   T.eq(trialRuns.weekly(c.profile, c:trialWeek().index).best.c9, bestBefore, 'so the best kept is the clean one')
+
+  -- Stop run: back to the start, with pit prep open there. Restart: straight to the line. The Start and Restart keys.
+  c:trialAgain()
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:trialStartKey(), true, 'the Start key starts at the line')
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  world.state.car.lat = start.lat + 500 / metresPerDegree
+  T.eq(c:trialAbort(), true, 'Stop run')
+  T.eq(c.trial.stage, 'going', 'goes back to the start')
+  for _ = 1, 6 do c:tick(0.6) end
+  T.eq(c.trial.stage, 'ready', 'and is there')
+  T.eq(c:view().trials.run.pickTyres, true, 'with pit prep open')
+  T.eq(c:trialAbort(), false, 'nothing to stop at the start')
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:trialStartKey(), true, 'the Start key closes pit prep and starts')
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  T.eq(c:trialRestartKey(), true, 'the Restart key during a run')
+  T.eq(c.trial.stage, 'going', 'back to the start')
+  T.eq(c:trialRestartKey(), false, 'not while on the way')
+  for _ = 1, 6 do c:tick(0.6) end
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:view().trials.run.pickTyres, nil, 'straight to the line, no pit prep')
 
   -- A teleport during a run ends it.
   c:trialAgain()
