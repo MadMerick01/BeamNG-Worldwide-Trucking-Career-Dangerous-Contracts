@@ -178,7 +178,8 @@ function M.attach(c)
   end
 
   -- Road or Rally tyres. Picked on the tab before Race, or in the race car between runs, where the car is set up again
-  -- with them straight away (free, with its tuning and paint). Not during a run.
+  -- with them straight away (free, with its tuning and paint). Not during a run. The pit prep screen stays open: Go to
+  -- the line closes it.
   function c:setRaceTyres(kind)
     if not trials.TYRES[kind] or not self:ownsRaceCar() then return false end
     local t = self.trial
@@ -187,7 +188,6 @@ function M.attach(c)
       t.feedback = 'Stop the run to change tyres.'
       return false
     end
-    if t then t.pick = nil end
     if kind == self:raceTyres() then return true end
     local inCar = t and self.hire and self.hire.trial and self.hire.stage == 'flying'
     if self.hire and self.hire.trial and not inCar then
@@ -374,20 +374,9 @@ function M.attach(c)
     return true
   end
 
-  -- Stop: ends the run, back to the start's approach.
-  function c:trialAbort()
-    local t = self.trial
-    if not t then return false end
-    local ok = t.run:cancel('abort')
-    self:trialNews(t.run:take())
-    -- Back at the start's approach: the pit prep screen opens again before the next Start.
-    if ok and self.trial then self.trial.pick = true end
-    return ok
-  end
-
-  -- Run again, or Restart during a run (which stops it first): back to the start (a free teleport when it is far), for
-  -- another go.
-  function c:trialAgain()
+  -- Back to the start (a free teleport when it is far), stopping a run first. pits: with the pit prep screen open
+  -- there, for Stop run; without, straight to the line on the same tyres, for Restart and Run again.
+  local function toStart(self, pits)
     local t = self.trial
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
     if t.run:cancel('abort') then
@@ -396,8 +385,54 @@ function M.attach(c)
       if not t then return false end
     end
     t.run:again()
-    t.stage, t.at, t.result, t.pick = 'going', self.clock, nil, true
+    t.stage, t.at, t.result, t.pick = 'going', self.clock, nil, pits or nil
     return true
+  end
+
+  -- Stop run: ends the run and goes back to the start, where the pit prep screen opens to change the tyres or tune.
+  function c:trialAbort()
+    local t = self.trial
+    if not t then return false end
+    local run = t.run:snapshot()
+    if run.state ~= 'staged' and run.state ~= 'running' then return false end
+    return toStart(self, true)
+  end
+
+  -- Run again, or Restart during a run (which stops it first): straight back to the line on the same tyres, for another
+  -- go. The run card's Pit prep button opens the pit prep screen there.
+  function c:trialAgain() return toStart(self, false) end
+
+  -- The pit prep screen at the start: Go to the line closes it, and Pit prep on the run card opens it again.
+  function c:trialPits(open)
+    local t = self.trial
+    if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
+    if open then
+      if t.stage ~= 'ready' or t.run:snapshot().state ~= 'approach' then return false end
+      t.pick = true
+    else
+      t.pick = nil
+    end
+    return true
+  end
+
+  -- The Start key: Start at the line (closing the pit prep screen too). The Restart key: Restart during a run, or Run
+  -- again after one. Each says why not on screen when it can't.
+  function c:trialStartKey()
+    local t = self.trial
+    if not t or not self.hire or not self.hire.trial then return false end
+    if t.run:snapshot().state ~= 'approach' then return false end
+    local problem = self:trialStartProblem()
+    if problem then
+      if self.toast then self:toast('warning', 'CAN\'T START YET', problem, 4) end
+      return false
+    end
+    return self:trialStart()
+  end
+  function c:trialRestartKey()
+    local t = self.trial
+    if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
+    if t.stage == 'going' or t.stage == 'teleporting' then return false end
+    return self:trialAgain()
   end
 
   -- The track's start, as a place.
@@ -858,6 +893,8 @@ function M.attach(c)
       run.stopAllowed = snap.state == 'staged' or snap.state == 'running'
       -- The race start screen: at the start in the race car, waiting for the tyres to be picked.
       run.pickTyres = (t.pick and t.stage == 'ready' and snap.state == 'approach' and self.hire.stage == 'flying') or nil
+      -- Pit prep on the run card opens it again at the start.
+      run.pitsAllowed = (not t.pick and t.stage == 'ready' and snap.state == 'approach' and self.hire.stage == 'flying') or nil
       local start = startOf(t.track)
       run.startMetres = current and location.distance(current, start) or nil
       if snap.state == 'running' or snap.state == 'staged' then

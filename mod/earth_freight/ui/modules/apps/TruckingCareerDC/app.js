@@ -170,6 +170,46 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     beacon = box
     setTimeout(function () { if (beacon === box) closeBeacon() }, BEACON_MS)
   }
+  // The panel over the game's tuning screen, opened from pit prep's Tune the car: a reminder to press Apply, and Back to
+  // grid, which closes the tuning screen in one go and puts the player back in the race car with pit prep open. The HUD
+  // is hidden while the menu is open, so it goes on the page itself, like the parts bill, about a quarter of the way
+  // down so the car in the middle stays in view. It goes when the tuning screen closes (Lua says so) or the HUD is built
+  // again.
+  var tunePanel = null
+  var closeTunePanel = function () {
+    if (tunePanel && tunePanel.parentNode) tunePanel.parentNode.removeChild(tunePanel)
+    tunePanel = null
+  }
+  var showTunePanel = function () {
+    closeTunePanel()
+    if (typeof document === 'undefined' || !document.body) return
+    var gold = '#f2c94c'
+    var box = document.createElement('div')
+    box.setAttribute('role', 'dialog')
+    box.setAttribute('aria-label', 'Tuning the race car')
+    box.style.cssText = 'position:fixed;top:25%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;' +
+      'width:460px;max-width:80vw;padding:12px 18px;background:rgba(10,14,18,.95);color:#f2f6f5;' +
+      'border:2px solid ' + gold + ';border-radius:12px;box-shadow:0 12px 50px rgba(0,0,0,.85);' +
+      'font:15px/1.4 sans-serif;pointer-events:auto;text-align:center;'
+    line(box, 'PIT PREP \u00b7 TUNING', 'font-weight:900;font-style:italic;letter-spacing:3px;font-size:14px;color:' + gold + ';')
+    line(box, 'Press Apply in the tuning screen to keep your changes.', 'font-weight:bold;font-size:16px;margin-top:4px;')
+    line(box, 'Tuning is free, as often as you like.', 'color:#c9d6d2;font-size:12px;margin-top:2px;')
+    var back = document.createElement('button')
+    back.type = 'button'
+    back.textContent = 'Back to grid'
+    back.style.cssText = 'margin-top:10px;padding:8px 28px;background:' + gold + ';color:#0c1318;font-weight:900;' +
+      'font-size:17px;letter-spacing:1px;border:none;border-radius:6px;cursor:pointer;'
+    back.onclick = function () {
+      closeTunePanel()
+      if (typeof bngApi !== 'undefined' && bngApi.engineLua) {
+        bngApi.engineLua("if guihooks then guihooks.trigger('ChangeState', {state = 'play'}) end")
+      }
+    }
+    box.appendChild(back)
+    document.body.appendChild(box)
+    tunePanel = box
+  }
+  $rootScope.$on('EarthFreightTunePanel', function (event, data) { if (!data || !data.open) closeTunePanel() })
   $rootScope.$on('EarthFreightBeacon', function (event, data) { if (data) showBeacon(data) })
   $rootScope.$on('EarthFreightPartsBill', function (event, data) {
     if (data && data.open) showBill(data); else closeBill()
@@ -179,8 +219,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     replace: true,
     link: function (scope, element) {
       'use strict'
-      // Built again once the game's menus close: the HUD shows the bill from here.
+      // Built again once the game's menus close: the HUD shows the bill from here, and the tuning screen is shut.
       closeBill()
+      closeTunePanel()
       var disposed = false
       var lastMessage = Date.now()
       scope.data = { state: 'EARTH_UNAVAILABLE', stateLabel: 'WAITING FOR EARTH FREIGHT SIM', saveAllowed: false }
@@ -909,6 +950,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         }
         if (d.town && d.town.delivery && d.town.delivery.allowed) return action('Deliver \u00b7 ' + dollars(d.town.delivery.pay), d.town.name, true, 'deliver')
         if (run && run.state === 'approach' && run.stage === 'ready' && !run.pickTyres) return action('Start', run.startProblem || run.track, run.startAllowed, 'trial')
+        // After a run: go again without opening the HUD.
+        if (run && (run.state === 'finished' || run.state === 'cancelled') && run.againAllowed) return action('Run again', run.track, true, 'again')
         return null
       }
       // Time Trials: when every track can't be raced for the same reason, it's said once above them.
@@ -924,6 +967,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (b.kind === 'beacon') scope.pickUpBeacon()
         else if (b.kind === 'deliver') scope.deliverJob()
         else if (b.kind === 'trial') scope.trialStart()
+        else if (b.kind === 'again') scope.trialAgain()
       }
       // True when there is money, spending or mileage that a Save would keep.
       scope.unsaved = function (d) {
@@ -1103,8 +1147,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.tuneRaceCar = function () {
         var t = scope.data.trials, run = t && t.run
         if (!run || !t.inCar || run.state !== 'approach' || run.stage !== 'ready') return
-        core('partsMenuOpening()')
+        core('tuneRaceCarOpening()')
+        showTunePanel()
         call("if guihooks then guihooks.trigger('ChangeState', {state = 'menu.vehicleconfig.tuning'}) end")
+      }
+      // Go to the line closes the pit prep screen; Pit prep on the run card opens it again at the start.
+      scope.trialPits = function (open) {
+        var run = trialRun()
+        if (!run) return
+        if (open && run.pitsAllowed) core('trialPits(true)')
+        else if (!open && run.pickTyres) core('trialPits(false)')
       }
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')

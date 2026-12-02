@@ -1115,6 +1115,34 @@ do
   T.check(pcall(Core.onUiChangedState, 'play', 'menu.vehicleconfig.parts'), 'leaving the menu is safe to call')
 end
 
+-- Pit prep's Tune the car: leaving the race car's tuning screen closes the panel over it, and Escape lands back in the
+-- car, not on the game's pause menu. Only for that tuning screen.
+do
+  local was = rawget(_G, 'guihooks')
+  local fired = {}
+  guihooks = { trigger = function(event, data) fired[#fired + 1] = { event, data } end }
+  local function sent(event, key, value)
+    for _, f in ipairs(fired) do if f[1] == event and (key == nil or (f[2] and f[2][key] == value)) then return true end end
+    return false
+  end
+  pcall(Core.tuneRaceCarOpening)
+  Core.onUiChangedState('menu.vehicleconfig.tuning', 'play')
+  Core.onUiChangedState('menu.mainmenu', 'menu.vehicleconfig.tuning')
+  T.check(sent('EarthFreightTunePanel', 'open', false), 'the panel is closed')
+  T.check(sent('ChangeState', 'state', 'play'), 'Escape out of tuning goes straight back to driving')
+  fired = {}
+  pcall(Core.tuneRaceCarOpening)
+  Core.onUiChangedState('menu.vehicleconfig.tuning', 'play')
+  Core.onUiChangedState('play', 'menu.vehicleconfig.tuning')
+  T.check(sent('EarthFreightTunePanel'), 'Back to grid closes the panel too')
+  T.check(not sent('ChangeState'), 'already driving: nothing more to do')
+  fired = {}
+  Core.onUiChangedState('menu.vehicleconfig.parts', 'play')
+  Core.onUiChangedState('menu.mainmenu', 'menu.vehicleconfig.parts')
+  T.check(#fired == 0, 'the parts menu opened any other way is left alone')
+  guihooks = was
+end
+
 -- Repairs are priced by the car's Value, as in Enduro.
 do
   local pricing = require('earthFreight/pricing')

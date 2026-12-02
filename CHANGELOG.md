@@ -7,6 +7,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **Two players starting the same Time Trial no longer land inside each other.** When someone is already on the start line, or you both arrive at once, your race car is now set down in a free spot beside or just behind them, still close enough to the line to press Start. Your time is your own as always, and saves still work.
+- **Getting in and out of Time Trial screens is quicker.** Tune the car on the pit prep screen now opens the tuning screen with a panel at the top that reminds you to press Apply, and a **Back to grid** button that takes you straight back to pit prep. Escape does the same in one press, instead of walking back through the game's menus.
+- The pit prep screen now has a **Go to the line** button. Picking Road or Rally just changes your tyres and no longer closes the screen.
+- **Restart** during a run, and **Run again** after one, now take you straight back to the line on the same tyres. A new **Pit prep** button on the run card opens the pit prep screen if you want to change something.
+- **Stop run** now takes you back to the start with pit prep open. Before, it left you wherever you were on the track and asked you to stop on a start line that could be kilometres away.
+- After a run, the big button in the middle of the screen is **Run again**, so you can go again without opening the HUD.
+- You can now set keys for **Start** and **Restart** in Options > Controls > Bindings, under Gameplay. They have no key until you set one. Saves still work.
 
 ## Build 339 · 1 Dec 2026
 
