@@ -46,6 +46,8 @@ local function game()
     upright = function(dir) return { x = dir.x, y = dir.y, z = 0, w = 1 } end,
     spawn = function() return { safeTeleport = function(_, pos, rot) g.teleports[#g.teleports + 1] = { pos = pos, rot = rot } end } end,
     groundBelow = function() return g.ground end,
+    others = function(ownId) g.askedOwn = ownId; return g.others or {} end,
+    playerNumber = function() return g.player end,
     map = function() return g.map end,
     markers = function() if g.noMarkers then return nil end return loader end,
     sphere = function(pos, radius, r, gg, b, a) g.spheres = g.spheres or {}; g.spheres[#g.spheres + 1] = { pos = pos, radius = radius, r = r, g = gg, a = a }; return true end,
@@ -98,6 +100,44 @@ do
   g.noCar = true
   T.eq(w:placeAtStart(track), false, 'no car, nothing to set down')
   T.eq(w:car(), nil, 'and no car to time')
+end
+
+-- Online: another car already on the start. The car goes to a free spot beside or behind it, never on top of it,
+-- and two players starting at the same moment take different spots.
+do
+  -- The start line's middle is at game (5000, -300), facing north; a spot is { right, back } from it.
+  local function placed(others, player)
+    local w, g = game()
+    g.others, g.player = others, player
+    T.check(w:placeAtStart(track), 'set down')
+    local tp = g.teleports[#g.teleports]
+    return tp.pos.x - 5000, -300 - tp.pos.y, g
+  end
+  local right, back, g = placed({ { x = 5000, y = -302 } }, 1)
+  T.eq(g.askedOwn, 42, 'the race car itself is not another car')
+  T.check(math.abs(right) >= world.SLOT_ACROSS or math.abs(back - 2) >= world.SLOT_ALONG, 'not on the car already there')
+  local dist = math.sqrt(right * right + back * back)
+  T.check(dist <= timer.START_METRES, 'still close enough to the line to start')
+  -- Two players arrive together (Earth set both down on the line): each takes a different free spot.
+  local both = { { x = 5000, y = -300 } }
+  local r1, b1 = placed(both, 1)
+  local r2, b2 = placed(both, 2)
+  T.check(r1 ~= r2 or b1 ~= b2, 'two players starting at once take different spots')
+  local r3, b3 = placed({ { x = 5000, y = -300 }, { x = 5000 + r1, y = -300 - b1 } }, 2)
+  T.check(r3 ~= r1 or b3 ~= b1, 'and a third skips the spot already taken')
+  -- A car far away changes nothing.
+  local rf, bf = placed({ { x = 5500, y = -300 } }, 3)
+  T.eq(rf, 0, 'the usual spot when nobody is near the start')
+  T.near(bf, world.BEHIND_START, 0.01, 'a little behind the line')
+  -- A narrow start: no side spots, so the next one is behind.
+  local narrow = trials.checkTrack({ id = 'n', name = 'Narrow', type = 'sprint',
+    checkpoints = { (function() local c = gate(0, 0, 0); c.width = 4; return c end)(), gate(0, 600, 0), gate(0, 1200, 0) } })
+  local w, ng = game()
+  ng.others, ng.player = { { x = 5000, y = -302 } }, 0
+  T.check(w:placeAtStart(narrow), 'set down on a narrow start')
+  local tp = ng.teleports[#ng.teleports]
+  T.near(tp.pos.x, 5000, 0.01, 'in the middle of the road')
+  T.check(-300 - tp.pos.y > 7, 'behind the car already there')
 end
 
 -- The markers: BeamNG's own, two of ours, on the next gate and the one after.
