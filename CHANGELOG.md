@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Time Trials Start button is now at the top of the screen,** just under the ON THE LINE: PRESS START banner, instead of low down behind your car. Saves still work.
+
 ## Build 340 · 2 Dec 2026
 
 - **Two players starting the same Time Trial no longer land inside each other.** When someone is already on the start line, or you both arrive at once, your race car is now set down in a free spot beside or just behind them, still close enough to the line to press Start. Your time is your own as always, and saves still work.
