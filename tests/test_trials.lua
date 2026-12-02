@@ -205,9 +205,13 @@ do
     { id = 'c5', name = 'Sam Run', type = 'sprint', length = 1667, by = 'Sam', stars = 4.25, votes = 3,
       top = { { name = 'Ann', time = 70.5 }, { name = 'Bob', time = -3 } } },
     { id = 'c1', name = 'Admin Hill', type = 'sprint', length = 1667, by = 'You', yours = true, pick = true },
+    { id = 'c7', name = 'Two Laps', type = 'circuit', laps = 2, length = 1500, by = 'Sam' },
+    { id = 'c8', name = 'Odd Laps', type = 'circuit', laps = 99, length = 1500, by = 'Sam' },
     { id = 'turini', name = 'Not a player track', length = 1000 }, 'junk' } })
   local v = c:view().trials.community
-  T.eq(#v.tracks, 2, 'only player tracks are listed')
+  T.eq(#v.tracks, 4, 'only player tracks are listed')
+  T.eq(v.tracks[3].laps, 2, 'a circuit\'s laps'); T.eq(v.tracks[4].laps, nil, 'not impossible ones')
+  T.eq(v.tracks[1].laps, nil, 'and none on a sprint')
   T.eq(v.tracks[1].by, 'Sam', 'who made it'); T.eq(v.tracks[1].stars, 4.3, 'its stars'); T.eq(v.tracks[1].votes, 3, 'and votes')
   T.eq(#v.tracks[1].top, 1, 'its best times, without impossible ones'); T.eq(v.tracks[1].km, 1.7, 'and its length')
   T.eq(v.tracks[2].pick, true, 'in the weekly pick'); T.eq(v.tracks[2].yours, true, 'and yours')

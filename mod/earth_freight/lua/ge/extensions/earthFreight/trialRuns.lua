@@ -874,7 +874,7 @@ function M.attach(c)
       local run = { id = t.track, track = t.test and ('Test run: ' .. (self.builder and self.builder.name or 'your track')) or track.name,
         test = t.test, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil,
-        next = snap.next, total = snap.total, lap = snap.lap, laps = snap.laps, resets = snap.resets > 0 and snap.resets or nil,
+        next = snap.next, total = snap.total, lap = snap.lap, laps = trials.laps(track) > 1 and trials.laps(track) or nil, resets = snap.resets > 0 and snap.resets or nil,
         delta = t.ghost and t.liveGap or (not t.ghost and t.delta) or nil, vsBest = (t.ref ~= nil or t.ghost ~= nil) or nil,
         feedback = t.feedback, result = t.result, startProblem = self:trialStartProblem(), damaged = self:raceCarDamage() > trials.DAMAGE_OK or nil }
       run.startAllowed = snap.state == 'approach' and run.startProblem == nil

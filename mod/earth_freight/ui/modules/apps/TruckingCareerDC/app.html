@@ -299,7 +299,7 @@
     <div ng-if="data.trials.run">
           <div ng-if="data.trials.run" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:8px;background:rgba(242,201,76,.06);">
             <div style="display:flex;align-items:baseline;gap:6px;">
-              <b style="flex:1;color:#f2c94c;">{{data.trials.run.track}}<span ng-if="data.trials.run.review" style="font-weight:normal;font-size:12px;"> &middot; player track, no prize</span><span ng-if="data.trials.run.circuit" style="font-weight:normal;font-size:12px;"> &middot; one lap</span></b>
+              <b style="flex:1;color:#f2c94c;">{{data.trials.run.track}}<span ng-if="data.trials.run.review" style="font-weight:normal;font-size:12px;"> &middot; player track, no prize</span><span ng-if="data.trials.run.circuit" style="font-weight:normal;font-size:12px;"> &middot; {{data.trials.run.laps ? data.trials.run.laps + ' laps' : 'one lap'}}</span></b>
               <span style="font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums;">{{lapTime(data.trials.run.time)}}</span>
             </div>
             <div style="font-size:13px;margin-top:2px;" role="status">
@@ -341,7 +341,7 @@
       <div style="padding:10px 18px 14px;">
         <div style="display:flex;gap:14px;align-items:flex-start;">
           <div style="flex:1;min-width:0;">
-        <div style="font-size:13px;color:#c9d6d2;"><span ng-if="raceStartTrack()">{{raceStartTrack().circuit ? 'Circuit, one lap' : 'Sprint'}} &middot; {{raceStartTrack().km | number:1}} km &middot; </span>{{data.trials.run.total}} checkpoints &middot; Your best: <b ng-style="{color: raceStartTrack().best != null ? '#f2c94c' : '#7d8b88'}">{{raceStartTrack().best != null ? lapTime(raceStartTrack().best) : 'none yet'}}</b><span ng-if="raceStartTrack().place"> ({{ordinal(raceStartTrack().place)}} this week)</span></div>
+        <div style="font-size:13px;color:#c9d6d2;"><span ng-if="raceStartTrack()">{{raceStartTrack().circuit ? ('Circuit, ' + (raceStartTrack().laps ? raceStartTrack().laps + ' laps' : 'one lap')) : 'Sprint'}} &middot; {{raceStartTrack().km | number:1}} km &middot; </span>{{data.trials.run.total}} checkpoints &middot; Your best: <b ng-style="{color: raceStartTrack().best != null ? '#f2c94c' : '#7d8b88'}">{{raceStartTrack().best != null ? lapTime(raceStartTrack().best) : 'none yet'}}</b><span ng-if="raceStartTrack().place"> ({{ordinal(raceStartTrack().place)}} this week)</span></div>
         <div style="margin-top:8px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#a7e5c9;">BEST TIMES THIS WEEK</div>
         <table ng-if="raceStartTrack().board && raceStartTrack().board.length" style="width:100%;border-collapse:collapse;font-size:14px;margin-top:2px;">
           <tr ng-repeat="e in raceStartTrack().board | limitTo:5" ng-style="e.you ? {background:'rgba(111,207,151,.12)'} : {}">
@@ -1656,7 +1656,7 @@
               <div ng-if="data.trials.community.tracks.length && !data.trials.community.tracks[0].raceAllowed && data.trials.community.tracks[0].problem" style="margin-top:4px;font-size:12px;color:#7d8b88;">{{data.trials.community.tracks[0].problem}}</div>
               <div ng-repeat="t in data.trials.community.tracks track by t.id" style="margin-top:6px;padding-top:6px;border-top:1px solid #2b3b3f;">
                 <div style="display:flex;align-items:center;gap:6px;">
-                  <div style="flex:1;"><b ng-style="t.here ? {color:'#f2c94c'} : {}">{{t.name}}</b> <span style="font-size:12px;color:#c9d6d2;">by {{t.yours ? 'you' : t.by}} &middot; {{t.km | number:1}} km<span ng-if="t.circuit"> &middot; one lap</span></span></div>
+                  <div style="flex:1;"><b ng-style="t.here ? {color:'#f2c94c'} : {}">{{t.name}}</b> <span style="font-size:12px;color:#c9d6d2;">by {{t.yours ? 'you' : t.by}} &middot; {{t.km | number:1}} km<span ng-if="t.circuit">{{t.laps ? ' a lap · ' + t.laps + ' laps' : ' · one lap'}}</span></span></div>
                   <span ng-if="t.pick" style="font-size:11px;font-weight:bold;color:#0c1318;background:#f2c94c;border-radius:3px;padding:1px 5px;">Weekly pick</span>
                   <button type="button" ng-click="reviewTrack(t)" ng-disabled="!t.raceAllowed" ng-style="{opacity: t.raceAllowed ? 1 : 0.5}" style="padding:4px 10px;">Race</button>
                 </div>

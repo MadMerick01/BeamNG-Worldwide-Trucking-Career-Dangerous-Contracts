@@ -15,7 +15,7 @@ local function whole(v, low, high)
   return v and v == math.floor(v) and v >= low and v <= high and v or nil
 end
 
--- The server's wwtcCommunity, checked: { tracks = { { id, name, circuit, km, by, stars, votes, top = { { name, time,
+-- The server's wwtcCommunity, checked: { tracks = { { id, name, circuit, laps (a circuit of 2 or more), km, by, stars, votes, top = { { name, time,
 -- you } }, best, rated, yours, canRate, pick } }, left, perWeek }. nil when it doesn't add up.
 M.MAX_TRACKS = 30
 function M.cleanCommunity(d)
@@ -29,6 +29,7 @@ function M.cleanCommunity(d)
     if name and length and length > 0 and length < 1e6 then
       local stars = tonumber(t.stars)
       local row = { id = id, name = name, circuit = t.type == 'circuit' or nil, km = math.floor(length / 100 + 0.5) / 10,
+        laps = t.type == 'circuit' and whole(t.laps, 2, trials.MAX_LAPS) or nil,
         by = text(t.by, 32) or 'A trucker', stars = stars and stars >= 1 and stars <= 5 and math.floor(stars * 10 + 0.5) / 10 or nil,
         votes = whole(t.votes, 0, 100000) or 0, top = {}, best = seconds(t.best), rated = whole(t.rated, 1, 5),
         yours = t.yours == true or nil, canRate = t.canRate == true or nil, pick = t.pick == true or nil }
