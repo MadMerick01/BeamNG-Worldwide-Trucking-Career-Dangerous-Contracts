@@ -131,6 +131,7 @@ Jobs that start or end in your turf pay you more. Your circle grows as you get r
 Your base keeps a trailer for you, and repairs there are {baseRepairOff} off.
 Online, other truckers pay a {toll} toll when they deliver in your turf, and you pay one in theirs. The job board shows it first.
 Online, others can ask to join your base as your corp. Members get the turf bonus and pay no toll there, and the tolls are shared.
+On the base map and the server page's map, each base's real turf is outlined brightly in its colour. Where a bigger neighbour pushes it back, the rest of its circle is only a faint dashed line.
 
 # robbers | Robbers and the EMP
 On a job of {robberMinKm} km or more, a road robber may hit you with an EMP and take some of your money. The bigger the job, the more they take.

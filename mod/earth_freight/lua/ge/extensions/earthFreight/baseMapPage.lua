@@ -50,7 +50,7 @@ M.html = [==[<!doctype html>
 <footer>
   <div id="job"></div>
   <div id="land"></div>
-  <div>Each circle is a trucker's base. Where circles overlap, the bigger one pushes the border towards the smaller one, and every base keeps the 100 km around its town. Jobs in your own turf pay you up to +20%, or up to +10% in your corp's turf. Deliver in anyone else's turf and 20% of the pay goes to them as a turf toll, unless you are in their corp.</div>
+  <div>Each coloured area is a trucker's turf, outlined where it really ends. Where circles overlap, the bigger one pushes the border towards the smaller one (the faint dashed line shows how far the whole circle would reach), and every base keeps the 100 km around its town. Jobs in your own turf pay you up to +20%, or up to +10% in your corp's turf. Deliver in anyone else's turf and 20% of the pay goes to them as a turf toll, unless you are in their corp.</div>
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
@@ -110,20 +110,31 @@ M.html = [==[<!doctype html>
   }).addTo(map)
   map.on('dragstart', function () { setFollow(false) })
 
-  // Turf shading: every 4 px square of the map is coloured by whose turf its middle is, so the borders
-  // between overlapping circles show where they really are.
+  // Turf shading: every 2 px square of the map is coloured by whose turf its middle is. A square on the edge of
+  // its turf (next to another base's turf or nobody's) is drawn solid, so each base's real border, after its
+  // neighbours push it back, is a bright line and the turf inside it a light shade.
   var Shade = L.GridLayer.extend({
     createTile: function (coords) {
-      var tile = document.createElement('canvas'), size = this.getTileSize(), step = 4
+      var tile = document.createElement('canvas'), size = this.getTileSize(), step = 2
       tile.width = size.x; tile.height = size.y
       if (!state.circles.length) return tile
       var g = tile.getContext('2d'), origin = coords.scaleBy(size)
-      g.globalAlpha = 0.22
-      for (var y = 0; y < size.y; y += step) {
-        for (var x = 0; x < size.x; x += step) {
-          var ll = map.unproject(origin.add([x + step / 2, y + step / 2]), coords.z)
-          var c = turf({ latitude: ll.lat, longitude: ll.lng })
-          if (c) { g.fillStyle = colour(c); g.fillRect(x, y, step, step) }
+      // Whose turf each square is, with one square more all round so borders on the tile's edge are found too.
+      var w = size.x / step + 2, h = size.y / step + 2, own = new Array(w * h)
+      for (var j = 0; j < h; j++) {
+        for (var k = 0; k < w; k++) {
+          var ll = map.unproject(origin.add([(k - 1) * step + step / 2, (j - 1) * step + step / 2]), coords.z)
+          own[j * w + k] = turf({ latitude: ll.lat, longitude: ll.lng })
+        }
+      }
+      for (j = 1; j < h - 1; j++) {
+        for (k = 1; k < w - 1; k++) {
+          var c = own[j * w + k]
+          if (!c) continue
+          var edge = own[j * w + k - 1] !== c || own[j * w + k + 1] !== c || own[(j - 1) * w + k] !== c || own[(j + 1) * w + k] !== c
+          g.globalAlpha = edge ? 1 : 0.22
+          g.fillStyle = colour(c)
+          g.fillRect((k - 1) * step, (j - 1) * step, step, step)
         }
       }
       return tile
@@ -136,8 +147,9 @@ M.html = [==[<!doctype html>
     state.layers = []
     list.forEach(function (c) {
       var col = colour(c), at = [c.latitude, c.longitude]
-      // A full-size circle has a thick edge: its corp can open another base outside it.
-      state.layers.push(L.circle(at, { radius: c.radiusKm * 1000, color: col, weight: c.full ? 4 : 2, fill: false, dashArray: c.mine ? null : '6 6', interactive: false }).addTo(map))
+      // The full circle is a faint dashed line: the bright border is drawn by the shading, where the turf really ends.
+      // A full-size circle's line is thicker: its corp can open another base outside it.
+      state.layers.push(L.circle(at, { radius: c.radiusKm * 1000, color: col, weight: c.full ? 2 : 1, opacity: 0.4, dashArray: '3 5', fill: false, interactive: false }).addTo(map))
       state.layers.push(L.circle(at, { radius: state.coreKm * 1000, color: col, weight: 1, fill: false, opacity: 0.6, interactive: false }).addTo(map))
       var m = L.circleMarker(at, { radius: 5, color: col, weight: 2, fillColor: col, fillOpacity: 1 }).addTo(map)
       m.bindTooltip(label((c.mine ? 'Your base' : c.corp ? 'Your corp' : (c.owner || 'A trucker')) + ' · ' + (c.town || '') + ' · ' + c.radiusKm + ' km' + (c.full ? ', full size' : '')),
