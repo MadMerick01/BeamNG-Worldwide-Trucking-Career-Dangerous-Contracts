@@ -1,5 +1,17 @@
 # BeamNG Worldwide Trucking Career: Dangerous Contracts
 
+### STICKMAN prototype
+
+Open **Street View → Open STICKMAN** in the Worldwide Trucking HUD. It uses the existing browser hub at `http://127.0.0.1:47170/window/navigation`. Use **Open this page on its own** in the hub to open the dedicated navigation view. The active delivery sets the route automatically. The settings drawer offers manual destinations, Truck and Standard driving profiles, and optional truck dimensions and weights. Unfilled vehicle fields use Valhalla's engine defaults.
+
+The prototype defaults to a free map and live tracking. The distribution owner can enable turn-by-turn routing by configuring a compatible, authorised Valhalla `/route` endpoint in `mod/earth_freight/lua/ge/extensions/earthFreight/navigationConfig.lua`. The endpoint must allow browser POST requests with `Content-Type` and `X-Client-Id` from the loopback browser origin. Valhalla's public demo configuration stays disabled until the maintainer notification and usage terms are settled. [Valhalla demo policy](https://github.com/valhalla/valhalla#demo-server)
+
+Build an isolated test package with `python tools/package.py --output dist/stickman-navigation-preview.zip`. Use a separate BeamNG user profile with BeamNG.Earth and the test package. Keep the production mod and multiplayer server on their existing versions. The normal package contains the complete frontend and its MapLibre and Leaflet licence notices. The player's browser fetches OpenFreeMap tiles and, when configured, routes from Valhalla. A shared browser worker handles telemetry polling, route caching and throttling. Players need no Node.js runtime, separate launcher or individual routing credentials.
+
+From **Settings → Connection & diagnostics → Check BeamNG.Earth route**, compare the game planner's current versioned route to the destination. The result provides distance, duration and manoeuvre availability. The game route remains independent of the active Truck profile.
+
+For development, update the bundled frontend with `python tools/sync_stickman.py <standalone-navigator-checkout>` and rerun `python tests/run.py`. The sync command copies browser assets only. The upstream packaging process includes them without special release tooling. This private review build is based on WW Trucking build 342. Sharing a modified WW Trucking package requires the author's permission under its licence.
+
 **Haul cargo anywhere on Earth. Start in a rust bucket with no radiator or front brakes**
 https://www.youtube.com/watch?v=_CPI1Gn0XDQ
 

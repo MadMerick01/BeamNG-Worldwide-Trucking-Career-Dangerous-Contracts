@@ -36,6 +36,19 @@ class PackageTest(unittest.TestCase):
             self.assertFalse(any('save-a.json' in n or 'save-b.json' in n or n.endswith('.pyc') for n in names))
             self.assertIsNone(archive.testzip())
 
+    def test_stickman_runtime_is_in_the_mod_archive(self):
+        with ZipFile(self.output) as archive:
+            names = set(archive.namelist())
+            for entry in (
+                'index.html', 'app.js', 'navigation-host.js', 'navigation-worker.js', 'telemetry.js',
+                'valhalla.js', 'assets/stickman-cropped.svg', 'vendor/maplibre/maplibre-gl.js',
+                'vendor/maplibre/maplibre-gl.css', 'vendor/maplibre/LICENSE.txt', 'vendor/leaflet/LICENSE',
+            ):
+                self.assertIn('ui/stickman/' + entry, names)
+            self.assertFalse(any(n.endswith(('package.json', 'server.js', '.bat')) for n in names if n.startswith('ui/stickman/')))
+            config = archive.read('lua/ge/extensions/earthFreight/navigationConfig.lua')
+            self.assertIn(b'publicEnabled = false', config)
+
     def test_manifest_configuration_and_app_assets_are_consistent(self):
         prefix = 'ui/modules/apps/TruckingCareerDC/'
         with ZipFile(self.output) as archive:

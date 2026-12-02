@@ -20,6 +20,7 @@ local baseMapPage = require('earthFreight/baseMapPage')
 local radioPage = require('earthFreight/radioPage')
 local trackMakerPage = require('earthFreight/trackMakerPage')
 local hubPage = require('earthFreight/hubPage')
+local navigationPage = require('earthFreight/navigationPage')
 local M = { HOST = '127.0.0.1', PORT = 47170, MAX_CLIENTS = 8, MAX_REQUEST = 8192, CLIENT_SECONDS = 5, RADIO_SECONDS = 20,
   WINDOW_SECONDS = 10 }
 
@@ -116,6 +117,7 @@ function M.new(env)
   env = env or {}
   local s = { on = false, error = nil, port = env.port or M.PORT, clients = {}, key = env.key or M.newKey(), windowAsks = 0 }
   local server
+  local navigationAsset = navigationPage.new(env.readFile or rawget(_G, 'readFile'))
 
   function s:url() return 'http://' .. M.HOST .. ':' .. self.port .. '/' end
 
@@ -177,7 +179,7 @@ function M.new(env)
       country = type(info) == 'table' and type(info.country) == 'string' and info.country or nil }
   end
 
-  local function answer(head, position, baseMap, trackMaker, hub)
+  local function answer(head, position, baseMap, trackMaker, hub, navigation)
     local method, path = head:match('^(%u+) (%S+) HTTP/1%.%d\r\n')
     if not method then return response('400 Bad Request', 'text/plain', 'Bad request') end
     if not allowedHost(head) then return response('403 Forbidden', 'text/plain', 'Forbidden') end
@@ -193,6 +195,15 @@ function M.new(env)
       return response('200 OK', 'text/html; charset=utf-8', baseMapPage.html)
     elseif path == '/basemap' then
       return json(baseMap)
+    elseif path == '/navigation/config' then
+      return json(navigationPage.config)
+    elseif path == '/navigation/job' then
+      return json(navigation and navigation.job)
+    elseif path == '/navigation/earth-route' then
+      return json(navigation and navigation.earthRoute)
+    elseif path:sub(1, 12) == '/navigation/' then
+      local contentType, content = navigationAsset(path:sub(13))
+      if content then return response('200 OK', contentType, content) end
     elseif path == '/radio' then
       return response('200 OK', 'text/html; charset=utf-8', radioPage.html)
     elseif path == '/track-maker' then
@@ -220,7 +231,7 @@ function M.new(env)
   -- trackMaker is { view = function, edit = function(query) } for the Track maker page. hub() says what the
   -- browser window needs from the game: { tracks = true } when its Track maker tab is offered, and the truck's
   -- place and country for its title.
-  function s:poll(now, position, baseMap, trackMaker, hub)
+  function s:poll(now, position, baseMap, trackMaker, hub, navigation)
     self.clock = now
     if not server then return end
     for _ = 1, M.MAX_CLIENTS do
@@ -238,7 +249,7 @@ function M.new(env)
         local got = ok and (data or partial) or nil
         if got and got ~= '' then c.buffer = c.buffer .. got end
         if not ok or why == 'closed' then finished = true
-        elseif c.buffer:find('\r\n\r\n', 1, true) then c.reply, c.sent = answer(c.buffer, position, baseMap, trackMaker, hub), 0
+        elseif c.buffer:find('\r\n\r\n', 1, true) then c.reply, c.sent = answer(c.buffer, position, baseMap, trackMaker, hub, navigation), 0
         elseif #c.buffer >= M.MAX_REQUEST then c.reply, c.sent = response('431 Request Header Fields Too Large', 'text/plain', 'Too large'), 0 end
       end
       if c.reply and not finished then

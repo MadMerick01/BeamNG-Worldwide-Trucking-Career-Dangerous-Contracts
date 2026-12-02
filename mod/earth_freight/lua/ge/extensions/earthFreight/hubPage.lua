@@ -13,6 +13,7 @@ M.TABS = {
   { id = 'street-view', name = 'Street View', page = '/' },
   { id = 'radio', name = 'Radio', page = '/radio' },
   { id = 'base-map', name = 'Base map', page = '/bases' },
+  { id = 'navigation', name = 'STICKMAN', page = '/navigation/' },
   { id = 'track-maker', name = 'Track maker', page = '/track-maker' },
 }
 
@@ -97,6 +98,7 @@ M.html = [==[<!doctype html>
     { id: 'street-view', name: 'Street View', page: '/' },
     { id: 'radio', name: 'Radio', page: '/radio', keepGoing: true },
     { id: 'base-map', name: 'Base map', page: '/bases' },
+    { id: 'navigation', name: 'STICKMAN', page: '/navigation/' },
     { id: 'track-maker', name: 'Track maker', page: '/track-maker' }
   ]
   var EVERY = 2000
@@ -114,6 +116,7 @@ M.html = [==[<!doctype html>
     if (!w) return
     try {
       w.wwtPaused = paused
+      if (paused && typeof w.wwtSuspend === 'function') w.wwtSuspend()
       if (!paused && typeof w.wwtResume === 'function') w.wwtResume()
     } catch (e) {}
   }

@@ -3047,7 +3047,7 @@ function M.new(deps)
         self.trackMakerPage, function()
           local p = self:streetViewPosition() or {}
           return { tracks = self:trialsOnline() == true, place = p.ok and p.place or nil, country = p.ok and p.country or nil }
-        end)
+        end, self.navigationPage)
     end
     -- A refuel the car never answered is given up, uncharged.
     if self.refuelPending and self.clock - self.refuelPending.at > fuel.STALE_SECONDS then
@@ -3174,6 +3174,7 @@ function M.new(deps)
       ok = true, latitude = sample.latitude, longitude = sample.longitude,
       heading = location.finite(sample.heading) and math.floor(sample.heading * 10 + 0.5) / 10 or nil,
       cameraHeading = location.finite(sample.cameraHeading) and math.floor(sample.cameraHeading * 10 + 0.5) / 10 or nil,
+      speed = location.finite(sample.speed) and sample.speed or nil,
       place = where.title, street = where.street, region = earth.region, country = earth.country,
     }
   end
@@ -3293,6 +3294,53 @@ function M.new(deps)
   function c:baseMapView()
     if not self.streetView then return nil end
     return { on = self.streetView.on, url = self.streetView:windowUrl('base-map'), feedback = self.streetView.on and self.baseMapFeedback or nil }
+  end
+
+  function c:navigationJob()
+    local load = self.load
+    if not load then return { ok = true } end
+    local from, to = places.get(load.from), places.get(load.to)
+    local section = load.contract and contracts.get(load.contract)
+    local pickup = section and section.start or load.pickup or from
+    local dropoff = section and section.finish or load.drop or load.business or (to and self:pickupSpot(to))
+    local function pin(point, name)
+      if not location.valid(point) then return nil end
+      return { latitude = point.latitude, longitude = point.longitude, name = name }
+    end
+    return { ok = true, job = {
+      pickup = pin(pickup, section and (section.name .. ' start') or (from and from.name)),
+      dropoff = pin(dropoff, section and (section.name .. ' finish') or (load.drop and 'Off-road drop')
+        or (load.business and load.business.name) or (to and to.name)),
+      activeLeg = section and not load.started and 'pickup' or 'dropoff',
+    } }
+  end
+
+  c.navigationPage = {
+    job = function() return c:navigationJob() end,
+    earthRoute = function()
+      if c.adapter.navigationRoute then return c.adapter:navigationRoute() end
+      return { ok = false, reason = 'unavailable' }
+    end,
+  }
+
+  function c:openNavigation()
+    if not self.streetView then return false end
+    local ok, why = self.streetView:start()
+    if not ok then
+      self.navigationFeedback = why == 'port_busy' and 'The WW Trucking browser port is in use.'
+        or 'The browser window is unavailable in this version of BeamNG.'
+      return false
+    end
+    self:rememberStreetView(true)
+    local how = self:showInWindow('navigation')
+    self.navigationFeedback = how == 'switched' and 'STICKMAN is showing in the browser window.'
+      or 'Open STICKMAN using the browser address below if the window did not open.'
+    return true
+  end
+
+  function c:navigationView()
+    if not self.streetView then return nil end
+    return { on = self.streetView.on, url = self.streetView:windowUrl('navigation'), feedback = self.navigationFeedback }
   end
 
   function c:stopStreetView()
@@ -3540,6 +3588,7 @@ function M.new(deps)
       shortages = trade.shortages, fuelRuns = trade.fuelRuns,
       streetView = self:streetViewView(),
       baseMap = self:baseMapView(),
+      navigation = self:navigationView(),
       radio = self:radioView(),
       sightseeing = self:sightseeingView(current),
       trials = self:trialsView(current),
@@ -4491,6 +4540,7 @@ end
 function M.openStreetView() return safely(function() return ensure():openStreetView() end) end
 function M.stopStreetView() return safely(function() return ensure():stopStreetView() end) end
 function M.openBaseMap() return safely(function() return ensure():openBaseMap() end) end
+function M.openNavigation() return safely(function() return ensure():openNavigation() end) end
 function M.openRadio() return safely(function() return ensure():openRadio() end) end
 function M.openTrackMaker() return safely(function() return ensure():openTrackMaker() end) end
 function M.onExtensionUnloaded()
