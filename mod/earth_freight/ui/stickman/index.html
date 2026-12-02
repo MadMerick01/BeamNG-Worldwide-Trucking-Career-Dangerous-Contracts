@@ -146,7 +146,7 @@
 
         <section class="drawer-section" aria-labelledby="navigation-title">
           <h3 id="navigation-title">Navigation</h3>
-          <label class="route-type" for="navigation-provider">Provider
+          <label id="provider-setting" class="route-type" for="navigation-provider" hidden>Provider
             <select id="navigation-provider" disabled>
               <option value="free">STICKMAN · Free navigation</option>
               <option value="google" id="google-provider-option">Google Maps · API key required</option>
@@ -171,12 +171,12 @@
             </select>
           </label>
           <div class="buttons">
-            <button id="map-type" type="button" aria-pressed="false" disabled>Satellite view</button>
+            <button id="map-type" type="button" aria-pressed="false" disabled hidden>Satellite view</button>
             <button id="orientation-setting" type="button" aria-pressed="false" disabled>Heading-up map</button>
             <button id="route-toggle" type="button" aria-pressed="true" disabled>Route line</button>
             <button id="fullscreen-setting" type="button" aria-pressed="false">Fullscreen</button>
           </div>
-          <p id="map-capability" class="muted"></p>
+          <p id="map-capability" class="muted" hidden></p>
         </section>
 
         <section class="drawer-section" aria-labelledby="diagnostics-title">

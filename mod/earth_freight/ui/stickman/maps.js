@@ -2,6 +2,7 @@ import { pointFromLatLng as point } from './destination.js';
 
 const latLng = p => ({ lat: p.latitude, lng: p.longitude });
 const mapStyle = theme => 'https://tiles.openfreemap.org/styles/' + (theme === 'dark' ? 'dark' : 'liberty');
+const truckArrowUrl = new URL('./favicon.svg', import.meta.url).href;
 const routeId = 'stickman-route';
 const routeLayers = [
   { id: routeId + '-casing', source: routeId, type: 'line',
@@ -114,7 +115,7 @@ export async function createLibre(el, events, theme = 'light') {
       if (Math.abs(((map.getBearing() - bearing + 540) % 360) - 180) > 0.01) map.setBearing(bearing);
       if (!truck) {
         const element = document.createElement('img');
-        element.src = './favicon.svg';
+        element.src = truckArrowUrl;
         element.alt = 'Your truck';
         element.className = 'truck-symbol libre-truck';
         truck = new Marker({ element, rotationAlignment: 'viewport' }).setLngLat(coordinates(p)).addTo(map);
@@ -184,6 +185,8 @@ export async function createLeaflet(el, events, theme = 'light') {
   await Promise.all([stylesheet(leafletAsset + 'css'), window.L ? null : script(leafletAsset + 'js')]);
   const L = window.L;
   const map = L.map(el, { zoomControl: false, preferCanvas: true, worldCopyJump: true }).setView([0, 0], 2);
+  const applyTheme = next => { el.dataset.rasterTheme = next; };
+  applyTheme(theme);
   let tileTimer;
   const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
@@ -198,7 +201,7 @@ export async function createLeaflet(el, events, theme = 'light') {
   map.on('dragstart', events.drag);
   map.on('click', event => events.select(point(event.latlng)));
   const truckIcon = L.divIcon({ className: 'truck-symbol', iconSize: [32, 32], iconAnchor: [16, 16],
-    html: '<img alt="" src="./favicon.svg">' });
+    html: '<img alt="" src="' + truckArrowUrl + '">' });
   return {
     name: 'Leaflet · OpenStreetMap', satellite: false, theme: applyTheme,
     zoom: delta => map.setZoom(map.getZoom() + delta),

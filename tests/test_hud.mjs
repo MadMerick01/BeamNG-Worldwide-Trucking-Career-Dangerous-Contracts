@@ -60,12 +60,12 @@ test('app mounts and resynchronizes', () => {
   assert.match(a.commands[1], /uiMounted\(true\)/)
   assert.equal(a.scope.data.saveAllowed, false)
 })
-test('Dispatch offers STICKMAN GPS and launches or copies the dedicated browser address', () => {
+test('Dispatch offers STICKMAN GPS and launches or copies its browser hub address', () => {
   const a = app()
   const page = a.scope.pages.find(page => page.id === 'stickman_gps')
   assert.equal(page.label, 'STICKMAN GPS')
   assert.match(html, /tab === 'stickman_gps'[\s\S]*?ng-click="openNavigation\(\)"/)
-  const url = 'http://127.0.0.1:47170/window/stickman_gps'
+  const url = 'http://127.0.0.1:47170/window?tab=stickman_gps'
   a.state({ state: 'READY', navigation: { url } })
   a.scope.openNavigation()
   assert.equal(a.commands.at(-1), fixed('openNavigation()'))

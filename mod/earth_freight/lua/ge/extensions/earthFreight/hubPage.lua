@@ -157,6 +157,7 @@ M.html = [==[<!doctype html>
     st.current = t
     if (was !== t) pause(t, false)
     $('alone').href = t.page
+    $('alone').textContent = t.id === 'stickman_gps' ? 'Open expanded map' : 'Open this page on its own'
     document.title = t.name + ' · Worldwide Trucking'
     var path = t.hub || '/window/' + t.id
     if (location.pathname + location.search !== path) { try { history.replaceState(null, '', path) } catch (e) {} }

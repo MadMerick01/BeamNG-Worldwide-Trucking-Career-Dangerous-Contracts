@@ -2,7 +2,7 @@
 
 ### STICKMAN GPS
 
-In the Worldwide Trucking HUD, open **Dispatch**, then **STICKMAN GPS**, then **Open STICKMAN GPS**. This switches the existing browser hub to STICKMAN, or opens the map directly at `http://127.0.0.1:47170/window/stickman_gps`. In the browser hub, choose **STICKMAN GPS** and use the map's pop-out button for a full-size view. Choose **Map appearance** under **Settings**, in **Map & display** to switch between Light and Dark.
+In the Worldwide Trucking HUD, open **Dispatch**, then **STICKMAN GPS**, then **Open STICKMAN GPS**. This opens the browser hub on the STICKMAN GPS tab. Choose **Open expanded map** in the sidebar or use the map's pop-out button for a full-size view. Choose **Map appearance** under **Settings**, in **Map & display** to switch between Light and Dark.
 
 The normal mod contains the complete navigator. The private-test ZIP enables live Valhalla routing with no additional player setup. Build it with `python tools/package.py --stickman-private-preview --output dist/stickman-navigation-private-preview.zip`. Use an isolated BeamNG profile for private testing. See [STICKMAN integration and provider configuration](docs/STICKMAN.md).
 

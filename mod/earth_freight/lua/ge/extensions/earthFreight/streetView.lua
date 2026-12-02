@@ -280,6 +280,7 @@ function M.new(env)
 
   -- The address of the browser window, at a tab.
   function s:windowUrl(tab)
+    if tab == 'stickman_gps' then return self:url() .. 'window?tab=stickman_gps' end
     return self:url() .. 'window' .. (tab and hubPage.tab(tab) and ('/' .. tab) or '')
   end
 

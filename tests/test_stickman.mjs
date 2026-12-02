@@ -43,6 +43,7 @@ test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to
   const stickman = nodes.get('main').children[1]
   assert.equal(stickman.src, dedicated + '?in=window')
   assert.equal(nodes.get('alone').href, dedicated)
+  assert.equal(nodes.get('alone').textContent, 'Open expanded map')
   assert.equal(location.pathname + location.search, '/window?tab=stickman_gps')
   assert.equal(radio.className, 'away')
   assert.equal(radio.contentWindow.wwtPaused, undefined)
@@ -130,4 +131,12 @@ test('the packaged view provides a compact pop-out and both map appearances', ()
   assert.match(app, /theme: 'light'/)
   assert.match(app, /saveNavigationPreference\('theme'/)
   assert.match(maps, /theme === 'dark' \? 'dark' : 'liberty'/)
+})
+
+test('both map engines load the truck arrow relative to the module, including from the dedicated window', () => {
+  const maps = readFileSync(new URL('maps.js', source), 'utf8')
+  assert.match(maps, /truckArrowUrl = new URL\('\.\/favicon\.svg', import\.meta\.url\)\.href/)
+  assert.match(maps, /element\.src = truckArrowUrl/)
+  assert.match(maps, /html:.*truckArrowUrl/)
+  assert.doesNotMatch(maps, /src="\.\/favicon\.svg"/)
 })

@@ -7,6 +7,7 @@ import { VoiceGuidance } from './voice.js';
 import { avoidanceKeys, defaultRoutePreferences, drivingProfiles, readTruckOptions, routeTypes, truckLimits } from './route-preferences.js';
 
 const $ = id => document.getElementById(id);
+for (const id of ['provider-setting', 'map-type', 'map-capability']) $(id).hidden = inGame;
 const popout = $('popout');
 popout.hidden = !inGame || window.parent === window;
 popout.onclick = event => {
@@ -262,15 +263,17 @@ function paint() {
   $('recenter').disabled = !fix || !provider;
   pressed('follow', follow);
   $('map-pick').disabled = !provider;
-  paintControl('map-type', Boolean(provider?.satellite), satellite, !provider?.satellite
-    ? 'Satellite imagery is available in Google Maps mode' : satellite ? 'Switch to road map' : 'Switch to satellite view');
   const canOrient = Boolean(provider?.vector?.()) && Number.isFinite(fix?.heading);
   const orientationTitle = canOrient ? (headingUp ? 'Switch to north-up' : 'Switch to heading-up')
     : 'Heading-up requires a vector map and a truck heading';
   for (const id of ['orientation', 'orientation-setting']) paintControl(id, canOrient, headingUp, orientationTitle);
   text('orientation-indicator', headingUp ? 'H' : 'N');
-  text('map-capability', navigationProvider === 'free' ? 'Satellite imagery is available in Google Maps mode.'
-    : satellite && provider && !provider.vector() ? 'Google is using raster satellite imagery. Heading-up resumes on a vector map.' : '');
+  if (!inGame) {
+    paintControl('map-type', Boolean(provider?.satellite), satellite, !provider?.satellite
+      ? 'Satellite imagery is available in Google Maps mode' : satellite ? 'Switch to road map' : 'Switch to satellite view');
+    text('map-capability', navigationProvider === 'free' ? 'Satellite imagery is available in Google Maps mode.'
+      : satellite && provider && !provider.vector() ? 'Google is using raster satellite imagery. Heading-up resumes on a vector map.' : '');
+  }
   $('map-appearance').disabled = !provider?.theme;
   $('map-appearance').value = navigationPreferences.theme;
   $('zoom-in').disabled = $('zoom-out').disabled = !provider;
@@ -605,7 +608,7 @@ async function loadMap(selection) {
   if (!selection) {
     try { selection = localStorage.getItem(providerStorage); } catch { /* use the configured default */ }
   }
-  navigationProvider = selection === 'google' && config?.googleKey ? 'google' : 'free';
+  navigationProvider = !inGame && selection === 'google' && config?.googleKey ? 'google' : 'free';
   if (navigationProvider === 'google') {
     try {
       googleFailed = false;
@@ -704,7 +707,8 @@ $('manual').onclick = async () => {
     setMapPicking(false);
     return;
   }
-  if (!googleReady) searchReport('Address search requires Google Maps. Use coordinates or choose on the map.');
+  if (!googleReady) searchReport(inGame ? 'Enter coordinates or choose a point on the map.'
+    : 'Address search requires Google Maps. Use coordinates or choose on the map.');
   else if (!$('place-search').firstChild) {
     const maps = provider;
     try {

@@ -402,7 +402,7 @@ do
   end })
   local c = F.controller({ streetView = s, openUrl = function(url) opened[#opened + 1] = url; return true end })
   T.check(c:openNavigation(), 'HUD opens STICKMAN')
-  T.eq(opened[1], 'http://127.0.0.1:47170/window/stickman_gps', 'opens the map directly when the hub is closed')
+  T.eq(opened[1], 'http://127.0.0.1:47170/window?tab=stickman_gps', 'opens the hub at STICKMAN')
   T.eq(c:view().navigation.url, opened[1], 'HUD can copy the address')
   local page = lib.client(get('/window/stickman_gps?in=window'))
   local popout = lib.client(get('/window/stickman_gps'))
