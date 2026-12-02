@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: circuits of two or more laps showing as "one lap".** Player tracks, the run card and the start screen always said one lap. They now show the laps the maker set, and Player tracks also shows a circuit's length as a lap. Saves still work. The laps in Player tracks need the server's update too.
+- **Edit on map is now in the bar at the top of the screen while you make a track**, next to Send to server, so you don't have to open the Time Trials tab. Once pressed, the bar also shows the map's address with a Copy button, for when your browser doesn't open by itself. Saves still work.
+
 ## Build 342 · 2 Dec 2026
 
 - **The Time Trials Start button is now at the top of the screen,** just under the ON THE LINE: PRESS START banner, instead of low down behind your car. Saves still work.
