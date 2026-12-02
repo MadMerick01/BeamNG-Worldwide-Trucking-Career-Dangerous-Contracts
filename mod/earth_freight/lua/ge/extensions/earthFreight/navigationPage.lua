@@ -1,4 +1,6 @@
 local config = require('earthFreight/navigationConfig')
+local private, preview = pcall(require, 'earthFreight/navigationPrivatePreview')
+if private and type(preview) == 'table' then config = preview end
 local M = {}
 local root = '/ui/stickman/'
 local extensions = { html = 'text/html', js = 'text/javascript', css = 'text/css', svg = 'image/svg+xml' }

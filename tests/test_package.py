@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 from lupa.luajit21 import LuaRuntime
 
-from tools.package import build
+from tools.package import PRIVATE_CONFIG, PRIVATE_NAME, build
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,6 +48,20 @@ class PackageTest(unittest.TestCase):
             self.assertFalse(any(n.endswith(('package.json', 'server.js', '.bat')) for n in names if n.startswith('ui/stickman/')))
             config = archive.read('lua/ge/extensions/earthFreight/navigationConfig.lua')
             self.assertIn(b'publicEnabled = false', config)
+            self.assertNotIn(PRIVATE_CONFIG, names)
+
+    def test_stickman_private_routing_is_preview_only(self):
+        folder = Path(self.temp.name)
+        private = folder / PRIVATE_NAME
+        for output, number, opt_in in (
+            (self.output, None, True), (private, 42, True), (private, None, False),
+        ):
+            with self.assertRaises(ValueError):
+                build(output, number, stickman_private_preview=opt_in)
+        with ZipFile(build(private, stickman_private_preview=True)) as archive:
+            self.assertIn(b'https://valhalla1.openstreetmap.de/route', archive.read(PRIVATE_CONFIG))
+            self.assertIn(b'ww-trucking-stickman-private-preview', archive.read(PRIVATE_CONFIG))
+            self.assertIn(b'publicEnabled = true', archive.read(PRIVATE_CONFIG))
 
     def test_manifest_configuration_and_app_assets_are_consistent(self):
         prefix = 'ui/modules/apps/TruckingCareerDC/'

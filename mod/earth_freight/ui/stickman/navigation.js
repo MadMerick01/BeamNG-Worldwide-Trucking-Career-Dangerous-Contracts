@@ -85,8 +85,9 @@ function nearest(route, fix, progress, back, ahead, course) {
 }
 
 export class RouteTracker {
-  constructor(route) {
+  constructor(route, startOffset = 0) {
     this.route = route;
+    this.awaitingStart = startOffset > 100;
     this.progress = 0;
     const first = route.cues[0].maneuver;
     this.next = !first || ['DEPART', 'STRAIGHT', 'MANEUVER_UNSPECIFIED'].includes(first) ? 1 : 0;
@@ -98,6 +99,15 @@ export class RouteTracker {
   }
 
   update(fix, now) {
+    if (this.awaitingStart) {
+      const match = nearest(this.route, fix, 0, 0, 300, null);
+      if (!match || match.offset > 32) {
+        return { status: 'joining', startMetres: distance(fix, this.route.path[0]),
+          remaining: this.route.distanceMeters, seconds: this.route.durationSeconds };
+      }
+      this.awaitingStart = false;
+      this.progress = match.at;
+    }
     const previous = this.previous;
     const elapsed = previous ? Math.max(0, (now - previous.now) / 1000) : 1;
     const move = previous ? distance(previous.fix, fix) : 0;

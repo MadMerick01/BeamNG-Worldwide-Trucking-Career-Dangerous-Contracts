@@ -2,6 +2,8 @@
 
 ### STICKMAN prototype
 
+For authorised private live tests, build `python tools/package.py --stickman-private-preview --output dist/stickman-navigation-private-preview.zip`. This archive enables the FOSSGIS Valhalla endpoint with the private preview client identifier and requires no player configuration. The build rejects release build numbers and canonical release filenames in private mode. Use the ZIP in a separate local BeamNG profile. The normal mod archive excludes the private configuration. **Map & display → Map appearance** switches between Light and Dark without recalculating the route.
+
 Open **Street View → Open STICKMAN** in the Worldwide Trucking HUD. It uses the existing browser hub at `http://127.0.0.1:47170/window/navigation`. Use **Open this page on its own** in the hub to open the dedicated navigation view. The active delivery sets the route automatically. The settings drawer offers manual destinations, Truck and Standard driving profiles, and optional truck dimensions and weights. Unfilled vehicle fields use Valhalla's engine defaults.
 
 The prototype defaults to a free map and live tracking. The distribution owner can enable turn-by-turn routing by configuring a compatible, authorised Valhalla `/route` endpoint in `mod/earth_freight/lua/ge/extensions/earthFreight/navigationConfig.lua`. The endpoint must allow browser POST requests with `Content-Type` and `X-Client-Id` from the loopback browser origin. Valhalla's public demo configuration stays disabled until the maintainer notification and usage terms are settled. [Valhalla demo policy](https://github.com/valhalla/valhalla#demo-server)

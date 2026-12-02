@@ -1,6 +1,14 @@
 import { pointFromLatLng as point } from './destination.js';
 
 const latLng = p => ({ lat: p.latitude, lng: p.longitude });
+const mapStyle = theme => 'https://tiles.openfreemap.org/styles/' + (theme === 'dark' ? 'dark' : 'liberty');
+const routeId = 'stickman-route';
+const routeLayers = [
+  { id: routeId + '-casing', source: routeId, type: 'line',
+    layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#091c37', 'line-width': 9 } },
+  { id: routeId, source: routeId, type: 'line',
+    layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#3685ff', 'line-width': 6 } }
+];
 
 function script(src, options = {}) {
   return new Promise((resolve, reject) => {
@@ -31,7 +39,7 @@ function stylesheet(href, options = {}) {
   });
 }
 
-export async function createLibre(el, events) {
+export async function createLibre(el, events, theme = 'light') {
   const bundled = globalThis.location?.pathname.startsWith('/navigation/');
   const asset = bundled ? './vendor/maplibre/maplibre-gl.' : 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.';
   await Promise.all([
@@ -41,7 +49,7 @@ export async function createLibre(el, events) {
       integrity: 'sha384-/L1njH4bbgNt9Uk3HwJ272N9fxJzRBQCxhtwGkZiqgl+Nxpq2ETUNZhNMNV1RgyW' })
   ]);
   const { Map, Marker, AttributionControl, LngLatBounds } = window.maplibregl;
-  const map = new Map({ container: el, style: 'https://tiles.openfreemap.org/styles/dark',
+  const map = new Map({ container: el, style: mapStyle(theme),
     center: [0, 0], zoom: 2, pitch: 0, dragRotate: false, touchPitch: false,
     pitchWithRotate: false, attributionControl: false });
   map.touchZoomRotate.disableRotation();
@@ -52,24 +60,22 @@ export async function createLibre(el, events) {
   let route;
   let routeVisible;
   let styleLoaded = false;
-  const lineId = 'stickman-route';
-  function draw() {
+  function routeData() {
     const features = route && routeVisible ? [{ type: 'Feature', properties: {},
       geometry: { type: 'LineString', coordinates: worldPath(route) } }] : [];
-    const data = { type: 'FeatureCollection', features };
-    if (map.getSource(lineId)) map.getSource(lineId).setData(data);
+    return { type: 'FeatureCollection', features };
+  }
+  function draw() {
+    const data = routeData();
+    const source = map.getSource(routeId);
+    if (source) source.setData(data);
     else if (styleLoaded) {
-      map.addSource(lineId, { type: 'geojson', data });
-      map.addLayer({ id: lineId + '-casing', source: lineId, type: 'line',
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#091c37', 'line-width': 9 } });
-      map.addLayer({ id: lineId, source: lineId, type: 'line',
-        layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': '#66aaff', 'line-width': 6 } });
+      map.addSource(routeId, { type: 'geojson', data });
+      for (const layer of routeLayers) map.addLayer(layer);
     }
   }
   let tileTimer;
-  map.on('style.load', () => { tuneRoadStyle(map); styleLoaded = true; draw(); });
+  map.on('style.load', () => { tuneRoadStyle(map, theme); styleLoaded = true; draw(); });
   map.on('error', () => {
     clearTimeout(tileTimer);
     events.mapStatus('Some OpenFreeMap data could not load.');
@@ -83,6 +89,25 @@ export async function createLibre(el, events) {
     zoom: delta => map.jumpTo({ zoom: map.getZoom() + delta }),
     center: (p, first) => map.jumpTo({ center: coordinates(p), ...(first ? { zoom: 15 } : {}) }),
     resize: () => map.resize(),
+    theme(next) {
+      if (next === theme) return;
+      theme = next;
+      map.setStyle(mapStyle(next), {
+        transformStyle: (_, style) => {
+          const layers = new globalThis.Map(style.layers.map(layer => [layer.id, { ...layer }]));
+          tuneRoadStyle({
+            getLayer: id => layers.get(id),
+            setPaintProperty(id, key, value) {
+              const layer = layers.get(id);
+              layer.paint = { ...layer.paint, [key]: value };
+            }
+          }, next);
+          // Keep the navigation source in the next style so MapLibre's diff can retain it.
+          return { ...style, sources: { ...style.sources, [routeId]: { type: 'geojson', data: routeData() } },
+            layers: [...layers.values(), ...routeLayers] };
+        }
+      });
+    },
     truck(p, headingUp) {
       const heading = Number.isFinite(p.heading) ? p.heading : 0;
       const bearing = headingUp ? heading : 0;
@@ -114,28 +139,34 @@ export async function createLibre(el, events) {
   };
 }
 
-export function tuneRoadStyle(map) {
-  const colors = {
+export function tuneRoadStyle(map, theme = 'dark') {
+  const dark = theme === 'dark';
+  const colors = dark ? {
     highway_path: '#ab926c',
     highway_major_inner: '#939080',
     highway_major_subtle: '#777a73',
     highway_motorway_inner: '#d3aa72',
     highway_motorway_subtle: '#ae926b'
+  } : {
+    road_path_pedestrian: '#b4a18d', road_secondary_tertiary: '#e4bd82',
+    road_trunk_primary: '#e5ae69', road_motorway: '#eab173',
+    road_minor_casing: '#b3afa5', road_service_track_casing: '#c4baa9'
   };
   for (const [id, color] of Object.entries(colors)) {
     if (map.getLayer(id)) map.setPaintProperty(id, 'line-color', color);
   }
-  if (map.getLayer('highway_minor')) {
-    const id = 'highway_minor';
+  for (const id of dark ? ['highway_minor'] : ['road_minor', 'road_service_track', 'bridge_service_track']) {
+    if (!map.getLayer(id)) continue;
     const rough = ['any', ['==', ['get', 'class'], 'track'], ['==', ['get', 'surface'], 'unpaved']];
-    map.setPaintProperty(id, 'line-color', ['case', rough, '#c1a477', '#818b83']);
+    map.setPaintProperty(id, 'line-color', ['case', rough, dark ? '#c1a477' : '#9c754e', dark ? '#818b83' : '#d1cabe']);
     map.setPaintProperty(id, 'line-width', ['interpolate', ['linear'], ['zoom'], 11, 0.65, 14, 1.9, 16, 3, 19, 6]);
     map.setPaintProperty(id, 'line-opacity', 1);
   }
-  for (const id of ['highway_name_other', 'highway_name_motorway']) {
+  for (const id of dark ? ['highway_name_other', 'highway_name_motorway']
+    : ['highway-name-path', 'highway-name-minor', 'highway-name-major']) {
     if (!map.getLayer(id)) continue;
-    map.setPaintProperty(id, 'text-color', '#e4e6de');
-    map.setPaintProperty(id, 'text-halo-color', '#202524');
+    map.setPaintProperty(id, 'text-color', dark ? '#e4e6de' : '#34342e');
+    map.setPaintProperty(id, 'text-halo-color', dark ? '#202524' : '#fffdf6');
     map.setPaintProperty(id, 'text-halo-width', 1.5);
   }
 }
@@ -149,7 +180,7 @@ function worldPath(route) {
   });
 }
 
-export async function createLeaflet(el, events) {
+export async function createLeaflet(el, events, theme = 'light') {
   await Promise.all([stylesheet(leafletAsset + 'css'), window.L ? null : script(leafletAsset + 'js')]);
   const L = window.L;
   const map = L.map(el, { zoomControl: false, preferCanvas: true, worldCopyJump: true }).setView([0, 0], 2);
@@ -169,7 +200,7 @@ export async function createLeaflet(el, events) {
   const truckIcon = L.divIcon({ className: 'truck-symbol', iconSize: [32, 32], iconAnchor: [16, 16],
     html: '<img alt="" src="./favicon.svg">' });
   return {
-    name: 'Leaflet · OpenStreetMap', satellite: false,
+    name: 'Leaflet · OpenStreetMap', satellite: false, theme: applyTheme,
     zoom: delta => map.setZoom(map.getZoom() + delta),
     center: (p, first) => first ? map.setView(latLng(p), 15) : map.panTo(latLng(p), { animate: false }),
     resize: () => map.invalidateSize(),
@@ -198,7 +229,7 @@ export async function createLeaflet(el, events) {
       const side = Math.min(edge, Math.floor(el.clientWidth / 4));
       map.fitBounds(line.getBounds(), { padding: [side, 30], maxZoom: 16 });
     },
-    destroy() { clearTimeout(tileTimer); map.remove(); }
+    destroy() { clearTimeout(tileTimer); map.remove(); delete el.dataset.rasterTheme; }
   };
 }
 

@@ -91,12 +91,13 @@ let mapCentered = false;
 const rerouteGate = new RerouteGate();
 const voice = new VoiceGuidance(window.speechSynthesis, window.SpeechSynthesisUtterance, paintVoice);
 const navigationStorage = 'ww-navigator.navigation-preferences';
-const navigationPreferences = { voice: false, headingUp: false, follow: true };
+const navigationPreferences = { voice: false, headingUp: false, follow: true, theme: 'light' };
 try {
   const saved = JSON.parse(localStorage.getItem(navigationStorage));
   for (const key of Object.keys(navigationPreferences)) {
     if (typeof saved?.[key] === 'boolean') navigationPreferences[key] = saved[key];
   }
+  navigationPreferences.theme = saved?.theme === 'dark' ? 'dark' : 'light';
 } catch {
   // Keep session defaults if storage is unavailable or unreadable.
 }
@@ -159,6 +160,7 @@ function paintManeuver() {
   const step = guide?.step;
   const live = positionStatus === 'connected';
   const hasGuidance = live && step && guide.status === 'guiding';
+  const joining = live && guide?.status === 'joining';
   const arrived = live && guide?.status === 'arrived';
   const icon = arrived ? 'arrive' : hasGuidance ? guidanceIcon(step.maneuver) : 'empty';
   const mirrored = icon === 'left' || icon.endsWith('-left');
@@ -173,6 +175,7 @@ function paintManeuver() {
   else if (mode.type === 'stopped') instruction = 'Navigation stopped';
   else if (arrived) instruction = 'End of driving route';
   else if (hasGuidance) instruction = step.instruction || 'Upcoming maneuver';
+  else if (joining) instruction = 'Route starts ' + metres(guide.startMetres) + ' away';
   else if (guide) instruction = guide.reason || 'Checking route position';
   else if (target && !routingReady()) instruction = 'Live tracking only';
   else if (target) instruction = attempted && !routeRequest ? 'Route guidance unavailable' : 'Preparing route';
@@ -185,12 +188,13 @@ function paintManeuver() {
   const followup = guide?.following?.instruction;
   const routeFailure = live && target && !route && attempted && !routeRequest && !routeRetry && notice;
   const detail = hasGuidance ? (followup ? 'Then ' + followup : step.road || '')
-    : routeFailure || (live ? fix?.street || fix?.place || '' : '');
+    : joining ? 'Reach the mapped start. Estimates begin there.'
+      : routeFailure || (live ? fix?.street || fix?.place || '' : '');
   text('next-detail', detail);
   $('next-detail').title = detail;
   const seconds = guide?.seconds;
-  const hasTime = hasGuidance && Number.isFinite(seconds) && seconds >= 0;
-  text('remaining', arrived ? '0 m' : hasGuidance ? metres(guide.remaining) : '—');
+  const hasTime = (hasGuidance || joining) && Number.isFinite(seconds) && seconds >= 0;
+  text('remaining', arrived ? '0 m' : hasGuidance || joining ? metres(guide.remaining) : '—');
   text('travel-time', arrived ? '0 min' : hasTime ? travelTime(seconds) : '—');
   text('eta', arrived ? 'Arrived' : hasTime ? timeFormat.format(Date.now() + seconds * 1000) : '—');
   const ferry = hasGuidance && guide.hazard?.type === 'ferry' ? guide.hazard : null;
@@ -248,6 +252,8 @@ function paint() {
   text('orientation-indicator', headingUp ? 'H' : 'N');
   text('map-capability', navigationProvider === 'free' ? 'Satellite imagery is available in Google Maps mode.'
     : satellite && provider && !provider.vector() ? 'Google is using raster satellite imagery. Heading-up resumes on a vector map.' : '');
+  $('map-appearance').disabled = !provider?.theme;
+  $('map-appearance').value = navigationPreferences.theme;
   $('zoom-in').disabled = $('zoom-out').disabled = !provider;
   if (fix) {
     text('location', fix.street || fix.place || 'Truck position');
@@ -282,9 +288,9 @@ function paint() {
   paintManeuver();
 }
 
-function showRoute(value) {
+function showRoute(value, startOffset = 0) {
   route = value;
-  tracker = route ? new RouteTracker(route) : null;
+  tracker = route ? new RouteTracker(route, startOffset) : null;
   guide = null;
   voice.reset();
   provider?.showRoute?.(route, routeVisible);
@@ -343,7 +349,7 @@ async function calculate(reason, retry = false) {
       : config?.native ? await nativeCalculate(from, to, options, reason)
         : await calculateLocalRoute(selectedProvider, from, to, options, reason);
     if (revision !== routeRevision || maps !== provider) return;
-    showRoute(path);
+    showRoute(path, distance(from, path.path[0]));
     if (positionStatus === 'connected') guide = tracker.update(fix, Date.now());
     if (reason === 'deviation' && !window.wwtPaused) voice.notify('Route recalculated.');
     const notes = [];
@@ -550,10 +556,10 @@ async function loadMap(selection) {
   try {
     if (!provider) {
       try {
-        provider = await createLibre($('map'), mapEvents);
+        provider = await createLibre($('map'), mapEvents, navigationPreferences.theme);
       } catch {
         $('map').replaceChildren();
-        provider = await createLeaflet($('map'), mapEvents);
+        provider = await createLeaflet($('map'), mapEvents, navigationPreferences.theme);
       }
     }
     if (fix) placeTruck(fix);
@@ -668,6 +674,12 @@ $('map-type').onclick = () => {
   provider.imagery(satellite);
   applyMapOrientation();
   paint();
+};
+$('map-appearance').onchange = () => {
+  const theme = $('map-appearance').value;
+  if (!provider?.theme || !['light', 'dark'].includes(theme)) return;
+  saveNavigationPreference('theme', theme);
+  provider.theme(theme);
 };
 $('zoom-in').onclick = () => provider?.zoom(1);
 $('zoom-out').onclick = () => provider?.zoom(-1);

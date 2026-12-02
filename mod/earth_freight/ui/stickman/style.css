@@ -160,7 +160,7 @@ button:disabled { color: var(--muted); opacity: .57; cursor: default; }
 .trip-destination dd { color: inherit; }
 .map-body { position: relative; isolation: isolate; min-height: 0; background: #172320; }
 #map { position: absolute; inset: 0; z-index: 0; background: #172320; }
-#map .leaflet-tile-pane { filter: invert(1) hue-rotate(172deg) saturate(.65) brightness(.8) contrast(.91); }
+#map[data-raster-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(172deg) saturate(.65) brightness(.8) contrast(.91); }
 #map .leaflet-control-attribution { background: #172333ed; color: #d3dfed; }
 #map .leaflet-control-attribution a { color: #bbdbff; }
 .truck-symbol {
