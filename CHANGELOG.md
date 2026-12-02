@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 344 · 2 Dec 2026
+
 - **Bases now show their real borders on the maps.** On the Base map and on the server page's Where everyone is map, each base's turf is outlined brightly in its colour, right where it really ends after bigger neighbours push it back. The full circle is now just a faint dashed line, so overlapping circles no longer hide who owns what. Saves still work.
 
 ## Build 343 · 2 Dec 2026
