@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Edit on map is now in the bar at the top of the screen while you make a track**, next to Send to server, so you don't have to open the Time Trials tab. Once pressed, the bar also shows the map's address with a Copy button, for when your browser doesn't open by itself. Saves still work.
+
 ## Build 342 · 2 Dec 2026
 
 - **The Time Trials Start button is now at the top of the screen,** just under the ON THE LINE: PRESS START banner, instead of low down behind your car. Saves still work.

@@ -385,8 +385,13 @@
         <button type="button" ng-click="builderDo('builderUndo')" ng-disabled="!data.trials.builder.canUndo" ng-style="{opacity: data.trials.builder.canUndo ? 1 : 0.5}" style="padding:5px 10px;">Undo</button>
         <button type="button" ng-click="builderDo('builderTest')" ng-disabled="data.trials.builder.problem" ng-style="{opacity: data.trials.builder.problem ? 0.5 : 1}" style="padding:5px 10px;">Test run</button>
         <button type="button" ng-click="builderDo('builderSend')" ng-disabled="!data.trials.builder.sendAllowed" ng-style="{opacity: data.trials.builder.sendAllowed ? 1 : 0.5}" style="padding:5px 10px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Send to server</button>
+        <button type="button" ng-click="openTrackMaker()" title="Open the track on a map in your web browser: drag gates, add them and change them there" style="padding:5px 10px;">Edit on map</button>
       </div>
-      <div style="font-size:11px;color:#c9d6d2;margin-top:4px;">{{data.trials.builder.problem || (data.trials.builder.tested ? 'Tested. Ready to send.' : 'Ready for a test run.')}} Width, order and delete are on the Time Trials tab.</div>
+      <div ng-if="data.trials.builder.mapUrl" style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px;">
+        <input aria-label="Track maker address" type="text" readonly ng-value="data.trials.builder.mapUrl" style="box-sizing:border-box;flex:1;min-width:0;user-select:text;font-size:12px;" />
+        <button type="button" ng-click="copyTrackMaker()" style="padding:2px 8px;">Copy</button>
+      </div>
+      <div style="font-size:11px;color:#c9d6d2;margin-top:4px;">{{data.trials.builder.problem || (data.trials.builder.tested ? 'Tested. Ready to send.' : 'Ready for a test run.')}} Width, order and delete are on the Time Trials tab, or on the map.</div>
     </div>
   </div>
   <div ng-if="data.trials.run && data.trials.inCar && data.trials.run.state === 'approach' && data.trials.run.stage === 'ready' && !data.trials.run.pickTyres" class="ef-race" style="top:96px;">
