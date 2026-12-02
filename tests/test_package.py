@@ -39,6 +39,11 @@ class PackageTest(unittest.TestCase):
     def test_stickman_runtime_is_in_the_mod_archive(self):
         with ZipFile(self.output) as archive:
             names = set(archive.namelist())
+            loader = archive.read('lua/ge/extensions/earthFreight/navigationPage.lua').decode()
+            served = re.findall(r"'([^']+\.(?:html|css|js|svg))'", loader)
+            self.assertGreater(len(served), 15)
+            for asset in served:
+                self.assertIn('ui/stickman/' + asset, names)
             for entry in (
                 'index.html', 'app.js', 'navigation-host.js', 'navigation-worker.js', 'telemetry.js',
                 'valhalla.js', 'assets/stickman-cropped.svg', 'vendor/maplibre/maplibre-gl.js',
@@ -62,6 +67,22 @@ class PackageTest(unittest.TestCase):
             self.assertIn(b'https://valhalla1.openstreetmap.de/route', archive.read(PRIVATE_CONFIG))
             self.assertIn(b'ww-trucking-stickman-private-preview', archive.read(PRIVATE_CONFIG))
             self.assertIn(b'publicEnabled = true', archive.read(PRIVATE_CONFIG))
+            lua = LuaRuntime()
+            modules = ('navigationPage', 'navigationConfig', 'navigationPrivatePreview')
+            lua.globals().zipModules = lua.table_from({
+                'earthFreight/' + name: archive.read('lua/ge/extensions/earthFreight/' + name + '.lua').decode()
+                for name in modules
+            })
+            config = lua.execute('''
+              package.path = ''
+              table.insert(package.loaders, 2, function(name)
+                return assert(loadstring(zipModules[name]))
+              end)
+              return require('earthFreight/navigationPage').config()
+            ''')
+            self.assertTrue(config.freeRouting)
+            self.assertIsNone(config.googleKey)
+            self.assertEqual(config.clientId, 'ww-trucking-stickman-private-preview')
 
     def test_manifest_configuration_and_app_assets_are_consistent(self):
         prefix = 'ui/modules/apps/TruckingCareerDC/'

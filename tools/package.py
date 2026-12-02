@@ -31,6 +31,7 @@ def build(output: Path, number: int | None = None, *, stickman_private_preview: 
             "clientId = 'ww-trucking-stickman-private-preview', publicEnabled = true }\n"
         ).encode()
     entries['docs/DESIGN.md'] = (root / 'docs' / 'DESIGN.md').read_bytes()
+    entries['docs/STICKMAN.md'] = (root / 'docs' / 'STICKMAN.md').read_bytes()
     entries['README.md'] = (root / 'README.md').read_bytes()
     entries['CHANGELOG.md'] = (root / 'CHANGELOG.md').read_bytes()
     entries['LICENSE'] = (root / 'LICENSE').read_bytes()
