@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Two players starting the same Time Trial no longer land inside each other.** When someone is already on the start line, or you both arrive at once, your race car is now set down in a free spot beside or just behind them, still close enough to the line to press Start. Your time is your own as always, and saves still work.
+
 ## Build 339 · 1 Dec 2026
 
 - **The server page's header no longer shows the world map of player bases**, which was only an example picture. The tanker photo above it now has more natural daylight colours instead of the heavy orange tint. Nothing changes in the game, and saves still work.
