@@ -30,7 +30,7 @@ export function readJob(value) {
   const suppliedLeg = value.activeLeg === 'pickup' && pickup ? 'pickup'
     : value.activeLeg === 'dropoff' && dropoff ? 'dropoff' : null;
   const confirmed = suppliedLeg ?? (dropoff && !pickup ? 'dropoff' : !dropoff && pickup ? 'pickup' : roadDelivery ? 'dropoff' : null);
-  const key = JSON.stringify([pickup, dropoff]);
+  const key = JSON.stringify([pickup, dropoff, value.id ?? null]);
   return { pickup, dropoff, confirmed, key };
 }
 

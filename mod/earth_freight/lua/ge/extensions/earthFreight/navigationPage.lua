@@ -29,6 +29,7 @@ function M.new(reader)
     if not assets[path] then
       local ok, content = pcall(reader, root .. path)
       if not ok or type(content) ~= 'string' then return nil end
+      if path == 'index.html' then content = content:gsub('([%a]+)="%./', '%1="/navigation/') end
       assets[path] = content
     end
     return contentType .. '; charset=utf-8', assets[path]

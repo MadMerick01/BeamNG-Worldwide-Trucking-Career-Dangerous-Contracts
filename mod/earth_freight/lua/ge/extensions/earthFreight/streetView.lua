@@ -201,8 +201,9 @@ function M.new(env)
       return json(navigation and navigation.job)
     elseif path == '/navigation/earth-route' then
       return json(navigation and navigation.earthRoute)
-    elseif path:sub(1, 12) == '/navigation/' then
-      local contentType, content = navigationAsset(path:sub(13))
+    elseif path == '/window/stickman_gps' or path:sub(1, 12) == '/navigation/' then
+      local asset = path == '/window/stickman_gps' and '' or path:sub(13)
+      local contentType, content = navigationAsset(asset)
       if content then return response('200 OK', contentType, content) end
     elseif path == '/radio' then
       return response('200 OK', 'text/html; charset=utf-8', radioPage.html)
@@ -210,7 +211,7 @@ function M.new(env)
       return response('200 OK', 'text/html; charset=utf-8', (trackMakerPage.html:gsub('__KEY__', s.key)))
     elseif path == '/trackmaker' then
       return json(trackMaker and trackMaker.view)
-    elseif path == '/window' or (path:match('^/window/([%w%-]+)$') and hubPage.tab(path:match('^/window/([%w%-]+)$'))) then
+    elseif path == '/window' or hubPage.tab(path:match('^/window/([%w_%-]+)$')) then
       return response('200 OK', 'text/html; charset=utf-8', hubPage.html)
     elseif path == '/windowstate' then
       return json(function() return windowState(hub) end)

@@ -3298,17 +3298,23 @@ function M.new(deps)
 
   function c:navigationJob()
     local load = self.load
+    if self.navigationLoad ~= load then
+      self.navigationLoad = load
+      self.navigationJobNumber = (self.navigationJobNumber or 0) + 1
+    end
     if not load then return { ok = true } end
     local from, to = places.get(load.from), places.get(load.to)
     local section = load.contract and contracts.get(load.contract)
-    local pickup = section and section.start or load.pickup or from
+    local depot = load.fuelRun and from and self:fuelDepot(from)
+    local pickup = section and section.start or load.pickup or depot or (from and self:pickupSpot(from))
     local dropoff = section and section.finish or load.drop or load.business or (to and self:pickupSpot(to))
     local function pin(point, name)
       if not location.valid(point) then return nil end
       return { latitude = point.latitude, longitude = point.longitude, name = name }
     end
     return { ok = true, job = {
-      pickup = pin(pickup, section and (section.name .. ' start') or (from and from.name)),
+      id = self.navigationJobNumber,
+      pickup = pin(pickup, section and (section.name .. ' start') or (depot and depot.name) or (from and from.name)),
       dropoff = pin(dropoff, section and (section.name .. ' finish') or (load.drop and 'Off-road drop')
         or (load.business and load.business.name) or (to and to.name)),
       activeLeg = section and not load.started and 'pickup' or 'dropoff',
@@ -3332,15 +3338,16 @@ function M.new(deps)
       return false
     end
     self:rememberStreetView(true)
-    local how = self:showInWindow('navigation')
-    self.navigationFeedback = how == 'switched' and 'STICKMAN is showing in the browser window.'
-      or 'Open STICKMAN using the browser address below if the window did not open.'
+    local how = self:showInWindow('stickman_gps')
+    self.navigationFeedback = how == 'switched' and 'STICKMAN GPS is showing in your browser window.'
+      or how == 'opened' and 'STICKMAN GPS is opening in your web browser.'
+      or 'To open STICKMAN GPS, copy the address below into your web browser.'
     return true
   end
 
   function c:navigationView()
     if not self.streetView then return nil end
-    return { on = self.streetView.on, url = self.streetView:windowUrl('navigation'), feedback = self.navigationFeedback }
+    return { on = self.streetView.on, url = self.streetView:windowUrl('stickman_gps'), feedback = self.navigationFeedback }
   end
 
   function c:stopStreetView()

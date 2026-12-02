@@ -1,5 +1,5 @@
 -- The browser window's web page, served by streetView.lua at http://127.0.0.1:47170/window (and /window/<tab>).
--- One window for every page the mod shows in the player's browser: Street View, Radio, Base map and Track maker,
+-- One window for every page the mod shows in the player's browser: Street View, Radio, Base map, STICKMAN GPS and Track maker,
 -- with a tab for each down the left, styled like the HUD's big centre board. Each page is the same page as on its
 -- own address, shown in a frame: it loads the first time its tab is opened and then stays loaded, so the radio
 -- keeps playing and the maps keep their place while the player looks at another tab. A hidden page stops asking
@@ -13,7 +13,7 @@ M.TABS = {
   { id = 'street-view', name = 'Street View', page = '/' },
   { id = 'radio', name = 'Radio', page = '/radio' },
   { id = 'base-map', name = 'Base map', page = '/bases' },
-  { id = 'navigation', name = 'STICKMAN', page = '/navigation/' },
+  { id = 'stickman_gps', name = 'STICKMAN GPS', page = '/window/stickman_gps' },
   { id = 'track-maker', name = 'Track maker', page = '/track-maker' },
 }
 
@@ -98,7 +98,7 @@ M.html = [==[<!doctype html>
     { id: 'street-view', name: 'Street View', page: '/' },
     { id: 'radio', name: 'Radio', page: '/radio', keepGoing: true },
     { id: 'base-map', name: 'Base map', page: '/bases' },
-    { id: 'navigation', name: 'STICKMAN', page: '/navigation/' },
+    { id: 'stickman_gps', name: 'STICKMAN GPS', page: '/window/stickman_gps', hub: '/window?tab=stickman_gps' },
     { id: 'track-maker', name: 'Track maker', page: '/track-maker' }
   ]
   var EVERY = 2000
@@ -106,7 +106,10 @@ M.html = [==[<!doctype html>
   var st = { current: null, n: null, lastOk: 0, tracks: false, radio: null }
 
   function find (id) { for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i]; return null }
-  function fromAddress () { var m = location.pathname.match(/^\/window\/([a-z-]+)/); return (m && find(m[1])) || TABS[0] }
+  function fromAddress () {
+    var id = new URLSearchParams(location.search).get('tab') || location.pathname.split('/')[2]
+    return find(id) || TABS[0]
+  }
 
   // The page in a tab, when it has loaded: its frame's window (the same web site, so this page can reach it).
   function inner (t) { try { return t.frame && t.frame.contentWindow } catch (e) { return null } }
@@ -155,8 +158,8 @@ M.html = [==[<!doctype html>
     if (was !== t) pause(t, false)
     $('alone').href = t.page
     document.title = t.name + ' · Worldwide Trucking'
-    var path = '/window/' + t.id
-    if (location.pathname !== path) { try { history.replaceState(null, '', path) } catch (e) {} }
+    var path = t.hub || '/window/' + t.id
+    if (location.pathname + location.search !== path) { try { history.replaceState(null, '', path) } catch (e) {} }
     if (fromGame) {
       $('switched').textContent = 'The game switched this window to ' + t.name
       $('switched').hidden = false
@@ -202,6 +205,7 @@ M.html = [==[<!doctype html>
       tabsShown()
     }).catch(function () {
       busy = false
+      st.n = null
       status('down', 'Can’t reach the game. Is BeamNG running?')
     })
   }

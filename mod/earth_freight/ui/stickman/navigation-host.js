@@ -3,7 +3,7 @@ import { validPoint } from './destination.js';
 import { RouteError } from './routing-client.js';
 import { Telemetry } from './telemetry.js';
 
-export const inGame = globalThis.location?.pathname.startsWith('/navigation/') === true;
+export const inGame = new URL(import.meta.url).pathname.startsWith('/navigation/');
 let worker;
 let serial = 0;
 const pending = new Map();
@@ -44,16 +44,16 @@ function ask(type, input, timeout) {
 }
 
 export async function loadNavigationConfig() {
-  const config = await json(inGame ? './config' : '/api/config', 2000);
+  const config = await json(inGame ? '/navigation/config' : '/api/config', 2000);
   if (!inGame) return config;
   const workerAvailable = typeof SharedWorker === 'function';
   return { ...config, native: true, freeRouting: config.freeRouting && workerAvailable,
     ...(workerAvailable ? {} : { routeUnavailable: 'Use a browser with SharedWorker support for free turn-by-turn routing.' }) };
 }
 
-export async function nativeTelemetry() {
+export async function nativeTelemetry(routeKey) {
   if (!inGame) return json('/api/telemetry', 2500);
-  if (typeof SharedWorker === 'function') return ask('telemetry', null, 2000);
+  if (typeof SharedWorker === 'function') return ask('telemetry', routeKey, 2000);
   if (!localTelemetry) {
     localTelemetry = new Telemetry({ base: location.origin, request: window.fetch.bind(window), jobPath: '/navigation/job' });
     localTelemetry.start();
@@ -61,10 +61,10 @@ export async function nativeTelemetry() {
   return localTelemetry.snapshot();
 }
 
-export async function nativeCalculate(from, to, preferences, reason) {
+export async function nativeCalculate(from, to, preferences, reason, routeKey, routeNumber) {
   let result;
   try {
-    result = await ask('route', { from, to, preferences, reason }, 15000);
+    result = await ask('route', { from, to, preferences, reason, routeKey, routeNumber }, 15000);
   } catch {
     throw new RouteError('local-request', 'The in-game routing worker did not respond. Recalculate to try again.');
   }
@@ -72,12 +72,14 @@ export async function nativeCalculate(from, to, preferences, reason) {
     const { code, message, retryInMs } = result.body.error;
     throw new RouteError(code, message, retryInMs);
   }
-  return prepareRoute(result.body.route);
+  return result.body.sharedRoute;
 }
+
+export function readSharedRoute(sharedRoute) { return prepareRoute(sharedRoute.route); }
 
 export async function inspectEarthRoute(target) {
   if (!validPoint(target)) return null;
-  const route = await json('./earth-route', 3000);
+  const route = await json('/navigation/earth-route', 3000);
   if (!route?.ok || !validPoint(route.target) || distance(route.target, target) > 100 ||
       !Array.isArray(route.points) || route.points.length < 2 || !route.points.every(validPoint) ||
       !Number.isFinite(route.distanceMeters) || !Number.isFinite(route.durationSeconds)) return null;

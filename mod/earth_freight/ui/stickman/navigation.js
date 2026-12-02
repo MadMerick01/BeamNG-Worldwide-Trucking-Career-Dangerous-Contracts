@@ -85,7 +85,7 @@ function nearest(route, fix, progress, back, ahead, course) {
 }
 
 export class RouteTracker {
-  constructor(route, startOffset = 0) {
+  constructor(route, startOffset = 0, resumeAt) {
     this.route = route;
     this.awaitingStart = startOffset > 100;
     this.progress = 0;
@@ -96,6 +96,16 @@ export class RouteTracker {
     this.offConfirmed = false;
     this.reverseFrom = null;
     this.jump = null;
+    if (resumeAt) {
+      const heading = Number.isFinite(resumeAt.heading) ? resumeAt.heading : null;
+      const match = nearest(route, resumeAt, 0, 0, route.total, heading);
+      if (match?.offset <= 45) {
+        this.awaitingStart = false;
+        this.progress = match.at;
+      } else if (distance(resumeAt, route.path[0]) > 300) {
+        this.awaitingStart = false;
+      }
+    }
   }
 
   update(fix, now) {

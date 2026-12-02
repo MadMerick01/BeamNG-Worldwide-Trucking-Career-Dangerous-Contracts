@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **STICKMAN GPS has its own page** in Dispatch and the Worldwide Trucking browser window. Pop it out for a full-size map, or keep it beside Street View, Radio and the Base map. When live routing is enabled, it guides you to your delivery using your chosen vehicle profile. Saves still work.
+
 ## Build 344 · 2 Dec 2026
 
 - **Bases now show their real borders on the maps.** On the Base map and on the server page's Where everyone is map, each base's turf is outlined brightly in its colour, right where it really ends after bigger neighbours push it back. The full circle is now just a faint dashed line, so overlapping circles no longer hide who owns what. Saves still work.

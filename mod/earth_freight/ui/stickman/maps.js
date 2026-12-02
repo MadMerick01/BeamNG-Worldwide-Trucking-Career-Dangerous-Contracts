@@ -26,7 +26,7 @@ function script(src, options = {}) {
   });
 }
 
-const leafletAsset = './vendor/leaflet/leaflet.';
+const leafletAsset = new URL('./vendor/leaflet/leaflet.', import.meta.url).href;
 function stylesheet(href, options = {}) {
   const css = document.querySelector('link[href="' + href + '"]') || document.createElement('link');
   if (css.sheet) return Promise.resolve();
@@ -40,8 +40,8 @@ function stylesheet(href, options = {}) {
 }
 
 export async function createLibre(el, events, theme = 'light') {
-  const bundled = globalThis.location?.pathname.startsWith('/navigation/');
-  const asset = bundled ? './vendor/maplibre/maplibre-gl.' : 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.';
+  const bundled = new URL(import.meta.url).pathname.startsWith('/navigation/');
+  const asset = bundled ? '/navigation/vendor/maplibre/maplibre-gl.' : 'https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.';
   await Promise.all([
     stylesheet(asset + 'css', { crossOrigin: 'anonymous',
       integrity: 'sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd' }),

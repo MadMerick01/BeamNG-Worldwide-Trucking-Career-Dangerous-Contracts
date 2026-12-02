@@ -1,4 +1,4 @@
-import { inspectEarthRoute, loadNavigationConfig, nativeCalculate, nativeTelemetry } from './navigation-host.js';
+import { inGame, inspectEarthRoute, loadNavigationConfig, nativeCalculate, nativeTelemetry, readSharedRoute } from './navigation-host.js';
 import { currentDestination, validPoint } from './destination.js';
 import { createGoogle, createLeaflet, createLibre } from './maps.js';
 import { calculateBrowserRoute, calculateLocalRoute, routeDiagnostic } from './routing-client.js';
@@ -7,6 +7,13 @@ import { VoiceGuidance } from './voice.js';
 import { avoidanceKeys, defaultRoutePreferences, drivingProfiles, readTruckOptions, routeTypes, truckLimits } from './route-preferences.js';
 
 const $ = id => document.getElementById(id);
+const popout = $('popout');
+popout.hidden = !inGame || window.parent === window;
+popout.onclick = event => {
+  if (event.button || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  window.open(popout.href, '_blank', 'popup,noopener,width=1120,height=760');
+};
 function text(id, value) {
   if ($(id).textContent !== value) $(id).textContent = value;
 }
@@ -60,9 +67,20 @@ let googleReady = false;
 let routesConfigured = false;
 let freeRouting = false;
 let config;
+let configRequest;
+let configRetryAt = 0;
 let navigationProvider;
 let mapNote = '';
-let mode = { type: 'auto' };
+const modeStorage = 'ww-navigator.destination-mode';
+function savedMode() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(modeStorage));
+    if (saved?.type === 'stopped' || (saved?.type === 'manual' && validPoint(saved.point)) ||
+        (saved?.type === 'leg' && ['pickup', 'dropoff'].includes(saved.leg))) return saved;
+  } catch { /* Use automatic delivery selection. */ }
+  return { type: 'auto' };
+}
+let mode = inGame ? savedMode() : { type: 'auto' };
 let job;
 let jobsStatus = 'connecting';
 let positionStatus = 'connecting';
@@ -73,6 +91,7 @@ let target;
 let targetKey = '';
 let routeRevision = 0;
 let route;
+let sharedNumber;
 let tracker;
 let guide;
 let routeRequest;
@@ -288,16 +307,33 @@ function paint() {
   paintManeuver();
 }
 
-function showRoute(value, startOffset = 0) {
+function showRoute(value, startOffset = 0, resumeAt) {
   route = value;
-  tracker = route ? new RouteTracker(route, startOffset) : null;
+  sharedNumber = undefined;
+  tracker = route ? new RouteTracker(route, startOffset, resumeAt) : null;
   guide = null;
   voice.reset();
   provider?.showRoute?.(route, routeVisible);
 }
+
+function applySharedRoute(shared, resume) {
+  const path = readSharedRoute(shared);
+  const resumeAt = resume && fix && distance(shared.origin, fix) > 50 ? fix : undefined;
+  showRoute(path, distance(shared.origin, path.path[0]), resumeAt);
+  sharedNumber = shared.number;
+  if (positionStatus === 'connected') {
+    guide = tracker.update(fix, Date.now());
+  }
+  const notes = [];
+  if (distance(route.path.at(-1), target) > 60) notes.push('This route ends at a nearby road. Check the final approach.');
+  if (route.rough) notes.push('Valhalla reports rough sections on this route.');
+  notice = notes.join(' ');
+}
+
 function selectTarget() {
   const next = currentDestination(mode, job);
-  const key = next ? JSON.stringify([next.latitude, next.longitude]) : '';
+  const key = next ? JSON.stringify([next.latitude, next.longitude,
+    inGame ? (mode.type === 'manual' ? mode.id : [job?.key, next.source]) : null]) : '';
   if (key !== targetKey) {
     targetKey = key;
     cancelRouteRetry();
@@ -326,6 +362,19 @@ function cancelRouteRetry() {
   routeRetry = undefined;
 }
 
+function routeOptions() {
+  return navigationProvider === 'free' && preferences.routeType === 'shortest'
+    ? { ...preferences, ...Object.fromEntries(avoidanceKeys.map(key => [key, false])) }
+    : preferences;
+}
+
+function sharedKey() {
+  if (!inGame || !targetKey) return undefined;
+  const options = routeOptions();
+  return JSON.stringify([targetKey, options.profile, options.routeType, ...avoidanceKeys.map(k => options[k]),
+    ...Object.keys(truckLimits).map(k => options.truck?.[k])]);
+}
+
 async function calculate(reason, retry = false) {
   if (routeRequest || routeRetry || preferencesTimer || !canRoute()) return;
   const revision = routeRevision;
@@ -341,14 +390,17 @@ async function calculate(reason, retry = false) {
   routeRequest = true;
   try {
     paint();
-    const options = selectedProvider === 'free' && preferences.routeType === 'shortest'
-      ? { ...preferences, ...Object.fromEntries(avoidanceKeys.map(key => [key, false])) }
-      : preferences;
-    const path = selectedProvider === 'google' && !routesConfigured
+    const options = routeOptions();
+    const path = config?.native ? await nativeCalculate(from, to, options, reason, sharedKey(), sharedNumber)
+      : selectedProvider === 'google' && !routesConfigured
       ? await calculateBrowserRoute(name => google.maps.importLibrary(name), from, to, options)
-      : config?.native ? await nativeCalculate(from, to, options, reason)
-        : await calculateLocalRoute(selectedProvider, from, to, options, reason);
+      : await calculateLocalRoute(selectedProvider, from, to, options, reason);
     if (revision !== routeRevision || maps !== provider) return;
+    if (config?.native) {
+      applySharedRoute(path, reason === 'destination');
+      if (reason === 'deviation' && !window.wwtPaused) voice.notify('Route recalculated.');
+      return;
+    }
     showRoute(path, distance(from, path.path[0]));
     if (positionStatus === 'connected') guide = tracker.update(fix, Date.now());
     if (reason === 'deviation' && !window.wwtPaused) voice.notify('Route recalculated.');
@@ -446,7 +498,8 @@ async function poll() {
   if (window.wwtPaused || polling) return;
   polling = true;
   try {
-    const { position, jobs } = await nativeTelemetry();
+    const key = sharedKey();
+    const { position, jobs, sharedRoute } = await nativeTelemetry({ key, number: sharedNumber });
     if (window.wwtPaused) return;
     positionStatus = position.status;
     positionFailures = position.failures;
@@ -466,6 +519,15 @@ async function poll() {
     } else if (positionStatus !== 'connected') {
       tracker?.pause();
       voice.pause();
+    }
+    if (inGame && !config && Date.now() >= configRetryAt && positionStatus !== 'disconnected') {
+      void requestConfig().then(maybeRoute).finally(paint);
+    }
+    if (sharedRoute && canRoute() && !routeRequest && !preferencesTimer && sharedRoute.key === sharedKey()) {
+      cancelRouteRetry();
+      applySharedRoute(sharedRoute, true);
+      rerouteError = false;
+      rerouteGate.record(Date.now());
     }
     maybeRoute();
   } catch {
@@ -505,6 +567,20 @@ const mapEvents = {
   }
 };
 
+function requestConfig() {
+  if (config) return Promise.resolve();
+  configRequest ??= loadNavigationConfig().then(result => {
+    config = result;
+    routesConfigured = result.routesConfigured;
+    freeRouting = result.freeRouting;
+    googleIssue = '';
+  }).catch(() => {
+    configRetryAt = Date.now() + 5000;
+    googleIssue = 'Could not load navigation configuration. Live tracking is available.';
+  }).finally(() => { configRequest = undefined; });
+  return configRequest;
+}
+
 async function loadMap(selection) {
   mapStarting = true;
   googleReady = false;
@@ -525,15 +601,7 @@ async function loadMap(selection) {
   $('place-search').replaceChildren();
   text('search-status', '');
   paint();
-  try {
-    if (!config) {
-      config = await loadNavigationConfig();
-      routesConfigured = config.routesConfigured;
-      freeRouting = config.freeRouting;
-    }
-  } catch {
-    googleIssue = 'Could not load navigation configuration. Live tracking is available.';
-  }
+  await requestConfig();
   if (!selection) {
     try { selection = localStorage.getItem(providerStorage); } catch { /* use the configured default */ }
   }
@@ -582,11 +650,33 @@ $('navigation-provider').onchange = () => {
 };
 
 function changeMode(next) {
+  if (inGame) {
+    if (next.type === 'manual') next.id = crypto.randomUUID();
+    try { localStorage.setItem(modeStorage, JSON.stringify(next)); } catch { /* Apply in this window. */ }
+  }
   mode = next;
   selectTarget();
   maybeRoute();
   paint();
 }
+if (inGame) window.addEventListener('storage', ({ key }) => {
+  if (key === modeStorage) {
+    mode = savedMode();
+    selectTarget();
+  } else if (key === preferenceKey()) {
+    clearTimeout(preferencesTimer);
+    preferencesTimer = undefined;
+    loadPreferences();
+    cancelRouteRetry();
+    routeRevision++;
+    attempted = rerouteError = false;
+    deviationOrigin = null;
+    nextRouteReason = 'destination';
+    notice = '';
+    showRoute(null);
+  } else return;
+  paint();
+});
 function setMapPicking(value) {
   mapPicking = value;
   $('map-pick').setAttribute('aria-pressed', String(value));
