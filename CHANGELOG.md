@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 342 · 2 Dec 2026
+
 - **The Time Trials Start button is now at the top of the screen,** just under the ON THE LINE: PRESS START banner, instead of low down behind your car. Saves still work.
 
 ## Build 340 · 2 Dec 2026
