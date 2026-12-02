@@ -389,6 +389,14 @@
       <div style="font-size:11px;color:#c9d6d2;margin-top:4px;">{{data.trials.builder.problem || (data.trials.builder.tested ? 'Tested. Ready to send.' : 'Ready for a test run.')}} Width, order and delete are on the Time Trials tab.</div>
     </div>
   </div>
+  <div ng-if="data.trials.run && data.trials.inCar && data.trials.run.state === 'approach' && data.trials.run.stage === 'ready' && !data.trials.run.pickTyres" class="ef-race" style="top:96px;">
+    <div class="ef-race-clock" style="padding:6px 22px;">
+      <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">{{data.trials.run.track}}</div>
+      <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:#fff;">{{data.trials.run.startAllowed ? 'ON THE LINE: PRESS START' : 'STOP IN THE GREEN BOX'}}</div>
+    </div>
+    <button type="button" class="ef-start-line" ng-click="trialStart()" ng-disabled="!data.trials.run.startAllowed" ng-class="{'ef-arrive': data.trials.run.startAllowed}" ng-style="{opacity: data.trials.run.startAllowed ? 1 : 0.6}" style="pointer-events:auto;margin-top:8px;padding:10px 34px;font-size:20px;font-weight:900;letter-spacing:3px;background:#6fcf97;color:#0c1318;border:2px solid #0c1318;border-radius:8px;box-shadow:0 0 18px rgba(0,0,0,.7);text-shadow:none;">START</button>
+    <div ng-if="data.trials.run.startProblem" style="margin-top:4px;font-size:13px;color:#fff;">{{data.trials.run.startProblem}}</div>
+  </div>
   <div ng-if="data.trials.run && data.trials.inCar && raceFx.show" aria-hidden="true">
     <div ng-if="data.trials.run.state === 'running' || data.trials.run.state === 'staged'" class="ef-race" style="top:96px;">
       <div class="ef-race-clock">
@@ -409,12 +417,6 @@
       </div>
       <div ng-if="data.trials.run.state === 'staged'" style="margin-top:10px;font-size:18px;font-weight:700;letter-spacing:6px;color:#fff;">{{data.trials.run.countdown ? data.trials.run.countdown : 'GET READY'}}</div>
       <div ng-if="data.trials.run.state === 'running'" class="ef-go" style="margin-top:10px;padding:2px 22px 4px 36px;font-size:40px;font-weight:800;letter-spacing:14px;color:#fff;background:rgba(8,10,12,.85);border-bottom:3px solid #00b74a;border-radius:2px;">GO!</div>
-    </div>
-    <div ng-if="data.trials.run.state === 'approach' && data.trials.run.stage === 'ready' && !data.trials.run.pickTyres" class="ef-race" style="top:96px;">
-      <div class="ef-race-clock" style="padding:6px 22px;">
-        <div style="font-size:12px;font-weight:bold;letter-spacing:3px;color:#f2c94c;text-transform:uppercase;">{{data.trials.run.track}}</div>
-        <div style="font-size:18px;font-weight:900;letter-spacing:2px;color:#fff;">{{data.trials.run.startAllowed ? 'ON THE LINE: PRESS START' : 'STOP IN THE GREEN BOX'}}</div>
-      </div>
     </div>
     <div ng-if="data.trials.run.state === 'finished' && data.trials.run.result && raceFx.now < raceFx.finishUntil" class="ef-race" style="top:22%;">
       <div class="ef-flag-in" style="width:560px;max-width:92vw;background:rgba(8,10,12,.92);border-radius:2px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.85);text-align:center;">

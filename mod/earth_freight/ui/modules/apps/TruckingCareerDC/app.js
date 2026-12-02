@@ -929,7 +929,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         return null
       }
       // The big button low in the middle of the screen, for the one thing to press now: pick up a beacon, deliver,
-      // or start a Time Trial. (The jobs board opens on the desk.) One object, reused.
+      // or run a Time Trial again. (The jobs board opens on the desk.) One object, reused.
       var big = { label: '', sub: '', allowed: false, kind: '' }
       var action = function (label, sub, allowed, kind) {
         big.label = label; big.sub = sub || ''; big.allowed = !!allowed; big.kind = kind
@@ -949,7 +949,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           return action('Deliver \u00b7 ' + dollars(l.pay), drop.problem, drop.allowed, 'deliver')
         }
         if (d.town && d.town.delivery && d.town.delivery.allowed) return action('Deliver \u00b7 ' + dollars(d.town.delivery.pay), d.town.name, true, 'deliver')
-        if (run && run.state === 'approach' && run.stage === 'ready' && !run.pickTyres) return action('Start', run.startProblem || run.track, run.startAllowed, 'trial')
+        // (A time trial's Start sits under the ON THE LINE banner at the top of the screen instead.)
         // After a run: go again without opening the HUD.
         if (run && (run.state === 'finished' || run.state === 'cancelled') && run.againAllowed) return action('Run again', run.track, true, 'again')
         return null
@@ -966,7 +966,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (!b || !b.allowed) return
         if (b.kind === 'beacon') scope.pickUpBeacon()
         else if (b.kind === 'deliver') scope.deliverJob()
-        else if (b.kind === 'trial') scope.trialStart()
         else if (b.kind === 'again') scope.trialAgain()
       }
       // True when there is money, spending or mileage that a Save would keep.
