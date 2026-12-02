@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **New Crew tab, at the bottom of the desk's side under Radio.** It thanks the players who have helped make the mod, by buying a coffee, fixing code, finding bugs or sharing ideas, with a plain list of their names. New names show up there without a new download. At the bottom are Buy MadMerick a coffee and a Copy Discord link button, for bringing fixes, ideas and bugs to the Discord. Saves still work.
+
 ## Build 343 · 2 Dec 2026
 
 - **Fixed: circuits of two or more laps showing as "one lap".** Player tracks, the run card and the start screen always said one lap. They now show the laps the maker set, and Player tracks also shows a circuit's length as a lap. Saves still work. The laps in Player tracks need the server's update too.

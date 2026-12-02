@@ -363,7 +363,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'mayday', 'race', 'trials'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'mayday', 'race', 'trials', 'crew'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -1031,7 +1031,7 @@ test('real businesses: the job card names the business, counts down the last met
 
 test('Street View has its own tab with sightseeing, and the header only shows a marker while it is on', () => {
   const a = app()
-  assert.equal(a.scope.tabs.at(-5).label, 'Street View')
+  assert.equal(a.scope.tabs.at(-6).label, 'Street View')
   const panel = html.slice(html.indexOf(`ng-if="tab === 'streetview'"`), html.indexOf(`ng-if="tab === 'radio'"`))
   for (const part of ['openStreetView()', 'stopStreetView()', 'copyStreetView()', 'goSightseeing()', 'Turn on', 'Turn off', 'Open again'])
     assert.ok(panel.includes(part), part + ' on the Street View tab')
@@ -1044,13 +1044,14 @@ test('Street View has its own tab with sightseeing, and the header only shows a 
   a.scope.setTab('streetview'); assert.equal(a.scope.tab, 'streetview')
 })
 
-test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race, Mayday Rescue, Street View and Radio have their own', () => {
+test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race, Mayday Rescue, Street View, Radio and Crew have their own', () => {
   const a = app()
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Relocate', ['relocate', 'heli']],
     ['Garage', ['garage']], ['Base', ['home']], ['Time Trials', ['trials']], ['Land Race', ['race']], ['Mayday Rescue', ['mayday']],
-    ['Street View', ['streetview']], ['Radio', ['radio']]])
-  assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
-  assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
+    ['Street View', ['streetview']], ['Radio', ['radio']], ['Crew', ['crew']]])
+  assert.equal(a.scope.tabs.at(-3).label, 'Land Race')
+  assert.equal(a.scope.tabs.at(-2).label, 'Time Trials')
+  assert.equal(a.scope.tabs.at(-1).label, 'Crew')
   assert.ok(desk.includes('ng-repeat="p in pages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))
   a.state({ state: 'READY', arrived: true })
   assert.deepEqual([...a.scope.pageTabs('jobs').map(t => t.id)], ['route'], 'out of town: no Town tab')
@@ -1466,7 +1467,7 @@ test('the coffee line sits under the title and its Buy MadMerick a coffee button
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   const head = dash.slice(dash.indexOf('class="ef-dhead"'), dash.indexOf('</div>', dash.indexOf('class="ef-dhead"')))
   assert.ok(head.includes('A TRUCKING CAREER') && head.includes('ng-click="copySupport()"'), 'in the HUD\'s title bar, beside the mod\'s name')
-  assert.equal(html.split('copySupport()').length, 3, 'on the HUD and the desk, nowhere else')
+  assert.equal(html.split('copySupport()').length, 4, 'on the HUD, the desk and the Crew tab, nowhere else')
   for (const part of ['This mod will always be free to play', 'Buy MadMerick a coffee', 'Ko-fi link copied', 'Paste it into your web browser. Thank you!']) assert.ok(html.includes(part), part)
 })
 test('Radio tab: opens the radio page in the browser, shows what it plays, and copies only its address', () => {
@@ -2078,4 +2079,43 @@ test('Ghost: Off, My best or Week\'s best, only between runs, and the gap says w
   assert.equal(a.scope.vsLabel({ ghost: { racing: 'mine' } }), 'VS BEST')
   for (const where of ['ef-pits', 'data.trials.run.stopAllowed']) assert.ok(html.includes('ng-click="trialGhost(g.id)"'), where)
   assert.equal(html.split('ng-click="trialGhost(g.id)"').length - 1, 2, 'on the pit prep screen and the run card')
+})
+
+// The Crew tab: the players who have helped, read from crew.txt on GitHub, or the mod's own copy when that fails.
+const crewFile = readFileSync(new URL(APP + 'crew.txt', import.meta.url), 'utf8')
+test('Crew tab: the last page, names from GitHub, the mod\'s own copy when GitHub fails, and its two links only copy', async () => {
+  const asked = []
+  const a = app(null, null, { fetch: url => { asked.push(url); return Promise.resolve({ ok: true, text: () => Promise.resolve('// a note\nSam\n\n  Jo  \nsam\n' + 'x'.repeat(60)) }) }, Promise })
+  assert.equal(a.scope.pages.at(-1).label, 'Crew', 'the last page, below Radio')
+  assert.equal(asked.length, 0, 'nothing is read until the tab opens')
+  a.scope.setPage(a.scope.pages.at(-1))
+  assert.equal(a.scope.tab, 'crew')
+  await settle()
+  assert.equal(asked.length, 1)
+  assert.match(asked[0], /^https:\/\/raw\.githubusercontent\.com\/MadMerick01\/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts\/main\/.*\/crew\.txt$/)
+  assert.deepEqual([...a.scope.crew.names], ['Sam', 'Jo', 'x'.repeat(40)], 'notes, blanks and repeats left out, long names cut')
+  assert.equal(a.scope.crew.status, 'ready')
+  a.scope.setTab('radio'); a.scope.setTab('crew'); await settle()
+  assert.equal(asked.length, 1, 'read once')
+  assert.equal(a.scope.helpFor('crew'), 'crew')
+  const n = a.commands.length
+  a.scope.copyCrewDiscord()
+  assert.equal(a.commands.length, n + 1)
+  assert.equal(a.commands.at(-1), 'setClipboard("https://discord.gg/eYJCfXNGbP")')
+  assert.equal(a.scope.crew.discordCopied, true)
+
+  const tried = []
+  const b = app(null, null, { fetch: url => { tried.push(url); return url.startsWith('https:') ? Promise.reject(new Error('offline')) : Promise.resolve({ ok: true, text: () => Promise.resolve(crewFile) }) }, Promise })
+  b.scope.setTab('crew'); await settle(); await settle()
+  assert.deepEqual(tried.map(u => u.startsWith('https:')), [true, false], 'GitHub, then the mod\'s own copy')
+  assert.ok(b.scope.crew.names.length > 0 && b.scope.crew.names.includes('MadMerick'), 'the names in the mod\'s crew.txt')
+  const c = app(null, null, { fetch: () => Promise.reject(new Error('offline')), Promise })
+  c.scope.setTab('crew'); await settle(); await settle()
+  assert.equal(c.scope.crew.status, 'failed')
+
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'crew'"`), html.indexOf(`ng-if="tab === 'mayday' && data.mayday"`))
+  for (const part of ['buying a coffee', 'fixing code', 'finding bugs', 'ideas', 'ng-repeat="name in crew.names', 'copySupport()', 'copyCrewDiscord()', "help('crew')", 'discord.gg/eYJCfXNGbP'])
+    assert.ok(panel.includes(part), part)
+  assert.ok(panel.indexOf('crew.names') < panel.indexOf('copySupport()'), 'the names, then the coffee and Discord at the bottom')
+  assert.ok(help.includes('# crew | Crew'), 'a help section for the tab')
 })

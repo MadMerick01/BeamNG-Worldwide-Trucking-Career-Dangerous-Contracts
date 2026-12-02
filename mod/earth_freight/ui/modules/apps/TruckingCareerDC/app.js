@@ -23,6 +23,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     server: 'https://madmerick01.github.io/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/',
     discord: 'https://discord.gg/eYJCfXNGbP'
   }
+  // The Crew tab's names, in crew.txt next to this file. The HUD reads the copy on GitHub's main branch first, so
+  // MadMerick can add a name without a new build, and the copy in the mod when GitHub can't be reached.
+  var CREW_URL = 'https://raw.githubusercontent.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/main/mod/earth_freight/ui/modules/apps/TruckingCareerDC/crew.txt'
+  var CREW_LOCAL = '/ui/modules/apps/TruckingCareerDC/crew.txt'
+  kept.crew = { names: [], status: 'none' }
   // The help page's text, in help.txt next to this file, read once and kept for the rest of the game.
   var HELP_URL = '/ui/modules/apps/TruckingCareerDC/help.txt'
   // Whether the player has opened the help page yet: until then its ? button glows. Kept in the browser's storage.
@@ -239,14 +244,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
         { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' },
         { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'mayday', label: 'Mayday Rescue' },
-        { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
+        { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }, { id: 'crew', label: 'Crew' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] },
         { id: 'garage', label: 'Garage', tabs: ['garage'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'trials', label: 'Time Trials', tabs: ['trials'] }, { id: 'race', label: 'Land Race', tabs: ['race'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
-        { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] }]
+        { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] },
+        { id: 'crew', label: 'Crew', tabs: ['crew'] }]
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
@@ -260,6 +266,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var page = scope.pageOf(id)
         if (page) kept.pageTab[page] = id
         if (id === 'mayday' && scope.data && kept.desk.open) seeMayday(scope.data.mayday)
+        if (id === 'crew') scope.loadCrew()
       }
       var byId = {}
       scope.tabs.forEach(function (t) { byId[t.id] = t })
@@ -285,7 +292,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       // The help section for each tab, for the desk's ? button.
       var HELP_FOR = { route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', home: 'base',
-        streetview: 'extras', radio: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
+        streetview: 'extras', radio: 'extras', mayday: 'mayday', race: 'online', trials: 'trials', crew: 'crew' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
       // A trailer with the load in it that isn't hitched (deliveries wait for it), or one coming back after a fall.
@@ -1479,6 +1486,50 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         call('setClipboard("' + KOFI + '")')
         scope.hud.supportCopied = true
       }
+      // The Crew tab: the players who have helped the mod, by name only. crew.txt has one name a line; lines starting
+      // with // are notes. Only plain names are kept: no more than CREW_MAX, each cut to 40 letters, no repeats.
+      var CREW_MAX = 500
+      scope.crew = kept.crew
+      scope.readCrew = function (text) {
+        var names = [], seen = {}
+        String(text || '').split(/\r?\n/).forEach(function (raw) {
+          var name = raw.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 40).trim()
+          if (!name || name.indexOf('//') === 0 || names.length >= CREW_MAX) return
+          var low = name.toLowerCase()
+          if (seen[low]) return
+          seen[low] = true
+          names.push(name)
+        })
+        return names
+      }
+      // Read the first time the tab opens: GitHub's copy, then the mod's own if that fails or is empty.
+      scope.loadCrew = function () {
+        var c = kept.crew
+        if (c.status === 'ready' || c.status === 'loading') return
+        if (typeof fetch !== 'function') { c.status = 'failed'; return }
+        c.status = 'loading'
+        var read = function (url) {
+          return fetch(url, { cache: 'no-store' }).then(function (r) {
+            if (!r || !r.ok || typeof r.text !== 'function') throw new Error('no crew')
+            return r.text()
+          }).then(function (text) {
+            var names = scope.readCrew(text)
+            if (!names.length) throw new Error('no names')
+            return names
+          })
+        }
+        var use = function (names) { scope.$evalAsync(function () { c.names = names; c.status = 'ready' }) }
+        var failed = function () { scope.$evalAsync(function () { c.status = 'failed' }) }
+        try {
+          read(CREW_URL).then(use, function () { return read(CREW_LOCAL).then(use, failed) })
+        } catch (e) { failed() }
+      }
+      // The Crew tab's Discord button: copies the invite for the player to paste into their browser.
+      scope.copyCrewDiscord = function () {
+        call('setClipboard("' + LINKS.discord + '")')
+        kept.crew.discordCopied = true
+      }
+      if (scope.tab === 'crew') scope.loadCrew()
       // The Ko-fi link on the start page: opened in the browser where the game can, and copied in case it can't.
       // The Land Race and Leaderboard tab: the live server page's address, copied for the player to open on their
       // phone or PC and follow the race out of the game. Copying only, so nothing opens over the game.

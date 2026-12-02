@@ -207,3 +207,8 @@ The radio keeps playing while you look at another tab, and the maps stay where y
 Street View's own settings, like pop out, zoom and how often it updates, are on its page in the browser.
 The radio finds live stations around you and can switch to a nearby one as you drive. Play, Stop, Next station and the volume are on its page. Stations come from Radio Browser, a free list of internet radio, and use about 60 MB of internet an hour.
 Go sightseeing saves your game and swaps your truck for a free car, so you can teleport anywhere and look around. Return to your job brings it all back.
+
+# crew | Crew
+The Crew tab, at the bottom of the desk's side, thanks the players who have helped make this mod: by buying a coffee, fixing code, finding bugs or sharing ideas.
+New names show up there without a new download.
+To join the crew, bring your fixes, ideas and bugs to the Discord, or buy MadMerick a coffee. The buttons on the tab copy each link for your web browser.

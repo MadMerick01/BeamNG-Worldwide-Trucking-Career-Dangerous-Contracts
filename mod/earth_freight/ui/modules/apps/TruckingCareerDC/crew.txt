@@ -1,0 +1,4 @@
+// The Crew tab: players who have helped the mod by buying a coffee, fixing code, finding bugs or sharing ideas.
+// One name a line, shown in this order. Lines starting with // are notes and are not shown.
+// The game reads this file from GitHub's main branch, so a name added here shows in game without a new download.
+MadMerick

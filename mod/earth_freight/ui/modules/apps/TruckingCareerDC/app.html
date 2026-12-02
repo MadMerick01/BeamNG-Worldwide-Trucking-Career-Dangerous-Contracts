@@ -1423,6 +1423,27 @@
           </div>
         </div>
       </div>
+      <div ng-if="tab === 'crew'">
+        <div style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;">
+          <div style="font-weight:bold;color:#a7e5c9;">The crew <button type="button" class="ef-q" ng-click="help('crew')" title="About the crew" aria-label="About the crew">?</button></div>
+          <div style="margin-top:2px;font-size:13px;">These players have helped make this mod, in one or more ways: buying a coffee, fixing code, finding bugs, or sharing ideas for new features. Thank you!</div>
+          <div ng-if="crew.status === 'loading' && !crew.names.length" role="status" style="margin-top:8px;font-size:13px;color:#7d8b88;">Loading the crew...</div>
+          <div ng-if="crew.status === 'failed' && !crew.names.length" role="status" style="margin-top:8px;font-size:13px;color:#7d8b88;">The crew couldn't be loaded just now. Open this tab again later.</div>
+          <div ng-if="crew.names.length" aria-label="The crew" style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:14px;">
+            <span ng-repeat="name in crew.names track by $index" style="overflow-wrap:anywhere;">{{name}}</span>
+          </div>
+        </div>
+        <div style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;">
+          <div style="font-weight:bold;color:#a7e5c9;">Join the crew</div>
+          <div style="margin-top:2px;font-size:13px;">Fixes, ideas and bugs go on the Discord. Every coffee helps too.</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            <button type="button" ng-click="copySupport()" class="ef-coffee" style="padding:5px 10px;font-size:13px;" title="Copies ko-fi.com/madmerick so you can paste it into your web browser">{{hud.supportCopied ? 'Ko-fi link copied' : 'Buy MadMerick a coffee'}}</button>
+            <button type="button" ng-click="copyCrewDiscord()" style="padding:5px 10px;border:1px solid #568d7a;border-radius:4px;" title="Copies the Discord invite so you can paste it into your web browser">{{crew.discordCopied ? 'Discord link copied' : 'Copy Discord link'}}</button>
+          </div>
+          <div ng-if="hud.supportCopied || crew.discordCopied" role="status" style="margin-top:4px;font-size:12px;color:#c9d6d2;">Paste it into your web browser. Thank you!</div>
+          <div style="margin-top:4px;font-size:12px;color:#7d8b88;overflow-wrap:anywhere;">discord.gg/eYJCfXNGbP</div>
+        </div>
+      </div>
       <div ng-if="tab === 'mayday' && data.mayday">
         <div style="margin:0 0 8px;padding:8px 10px;border:2px solid #eb5757;border-radius:6px;background:rgba(235,87,87,.06);">
           <div style="display:flex;align-items:baseline;gap:8px;">
