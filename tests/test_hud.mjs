@@ -129,12 +129,19 @@ test('Trailer buttons only call Lua when it allows them, and a trailer is bought
   a.scope.sellSpareTrailer({ index: 2 }); assert.equal(a.commands.at(-1), fixed('sellSpareTrailer(2)'))
 })
 
-test('trailer parts cannot be bought: no button for them', () => {
+test('trailer parts bill: Pay only calls Lua when it allows it, and Undo needs a bill', () => {
   const a = app()
-  for (const name of ['buyTrailerParts', 'payTrailerParts', 'undoTrailerParts']) assert.equal(a.scope[name], undefined, name)
-  assert.ok(!html.includes('Buy trailer parts'), 'no Buy trailer parts button')
+  const count = a.commands.length
+  a.state({ state: 'READY' }); a.scope.buyTrailerParts(); a.scope.revertTrailerParts()
+  a.state({ state: 'READY', trailerPartsChange: { cost: 1500, payAllowed: false } }); a.scope.buyTrailerParts()
+  assert.equal(a.commands.length, count, 'refused unless allowed')
+  a.state({ state: 'READY', trailerPartsChange: { cost: 1500, payAllowed: true } }); a.scope.buyTrailerParts()
+  assert.equal(a.commands.at(-1), fixed('buyTrailerParts()'))
+  a.scope.revertTrailerParts()
+  assert.equal(a.commands.at(-1), fixed('revertTrailerParts()'))
+  assert.ok(html.includes('Trailer parts bill'), 'the bill is on the Garage tab')
+  assert.ok(!html.includes('Buy trailer parts'), 'changed in the game\'s parts menu, not with a button')
 })
-
 test('paying a bill asks to confirm that total, and a new total asks again', () => {
   const a = app()
   a.state({ state: 'READY', partsChange: { cost: 500 }, buyPartsAllowed: true })

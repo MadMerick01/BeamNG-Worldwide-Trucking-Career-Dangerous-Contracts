@@ -1343,6 +1343,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.cancelPay = function () { scope.confirming.kind = null; scope.confirming.cost = null }
       scope.buyParts = function () { if (scope.data.buyPartsAllowed) core('buyParts()') }
       scope.revertParts = function () { if (scope.data.revertPartsAllowed) core('revertParts()') }
+      scope.buyTrailerParts = function () { if (scope.data.trailerPartsChange && scope.data.trailerPartsChange.payAllowed) core('buyTrailerParts()') }
+      scope.revertTrailerParts = function () { if (scope.data.trailerPartsChange) core('revertTrailerParts()') }
       scope.buyCar = function () { if (scope.data.buyCarAllowed) core('buyCar(false)') }
       // Keep: the old car is parked in a free slot of Your cars instead of being traded in.
       scope.keepCar = function () { if (scope.data.keepCarAllowed) core('buyCar(true)') }
