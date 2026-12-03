@@ -13,6 +13,7 @@ local places = require('earthFreight/places')
 local usedCars = require('earthFreight/usedCars')
 local mayday = require('earthFreight/mayday')
 local camera = require('earthFreight/camera')
+local trailers = require('earthFreight/trailers')
 local M = {}
 
 -- Driving this far from where the parts were changed, without paying, puts the paid parts back.
@@ -515,7 +516,7 @@ function M.attach(c)
     if not self.profile or self.error or not self.garage or not self.arrived or not self.ownedParts or self.hire then
       return 'Towing is unavailable right now.'
     end
-    if self.pendingParts or self.pendingCar or self.pendingTrailerParts then return 'Pay for your changes or undo them first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Pay for your changes or undo them first.' end
     if self.insurancePending then return 'Your insurance claim is going through.' end
     if not self.onFoot then return 'Get out of your car first.' end
     local away = self:carDistance()
@@ -701,7 +702,7 @@ function M.attach(c)
       local ok, stock = pcall(self.garage.stockParts, self.garage, snapshot)
       snapshot.stock = ok and stock or nil
     end
-    self.ownedParts, self.pendingParts, self.pendingCar = snapshot, nil, nil
+    self.ownedParts, self.pendingParts, self.pendingCar, self.truckBack = snapshot, nil, nil, nil
     self.diag:event('parts_owned', tostring(snapshot.model) .. ' #' .. tostring(snapshot.id))
   end
 
@@ -736,6 +737,19 @@ function M.attach(c)
     if not self.profile or self.error or not owned then
       self:adoptParts(snapshot)
       return true
+    end
+    -- The truck coming back after a trailer was picked in the vehicle menu: wait for it.
+    local back = self.truckBack
+    if back then
+      if snapshot.id == back.id and snapshot.model == back.model and (self.clock or 0) - back.at < trailers.TRUCK_BACK_SECONDS then
+        return false
+      end
+      self.truckBack = nil
+    end
+    -- A trailer (or a prop) picked in the game's vehicle menu is not a car: see trailers.lua.
+    if not used and (owned.id ~= snapshot.id or owned.model ~= snapshot.model) and self.vehiclePicked then
+      local kind = trailers.pickKind(self.garage.vehicleType and self.garage:vehicleType(snapshot.model), snapshot.model)
+      if kind then return self:vehiclePicked(snapshot, kind) end
     end
     -- A different vehicle, or a different model in place of this one, is a car the player is buying.
     if used or owned.id ~= snapshot.id or owned.model ~= snapshot.model then return self:quoteCar(snapshot) end
@@ -1051,7 +1065,7 @@ function M.attach(c)
     if self.onFoot then return 'Get back in your car first.' end
     if self:towDebtProblem() then return self:towDebtProblem() end
     if self.load then return 'Deliver or abandon your job before changing cars.' end
-    if self.pendingCar or self.pendingParts or self.pendingTrailerParts then return 'Pay for or undo the bill above first.' end
+    if self.pendingCar or self.pendingParts or self.pendingTrailerParts or self.pendingTrailer then return 'Pay for or undo the bill above first.' end
     if self.secondHand then return 'Bringing the car out...' end
     if not self.odometer:stopped() then return 'Stop the car to look at second-hand cars.' end
   end

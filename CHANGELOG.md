@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Buy trailers from the game's vehicle menu, the same way you buy a car.** Pick any trailer, including ones from mods and dollies. Your truck stays where it was, and once you stop the trailer comes out behind it with a Trailer bill on the Garage tab. Press **Buy** to keep it or **Undo** to send it away. Drive off without paying and it's taken away. The Buy new trailer list on the Garage tab is gone.
+- A trailer costs its price in the vehicle menu, or $5,000 if it has none. A trailer that comes with a load, such as logs or steel coils, has the load taken off and costs less.
+- No job puts more than 8 t on each of a trailer's axles. The trailers you could buy before keep their own limits. Picking a prop, such as a barrier, puts your truck back and tells you it isn't for sale.
+- You still need to store your trailer before buying another, and you can own as many trailers as you have car slots. Your saves and the trailers you already own still work.
+
 - **You can now change your trailer's parts, and pay for them like car parts.** Switch into your trailer and use the game's parts menu. Instead of the trailer being put straight back as you bought it, a Trailer parts bill opens on the Garage tab. Each part costs the same as on a car, and parts you take off are sold back for 30% of their price. Press **Pay** to keep them or **Undo changes** to put the old ones back. Either one puts you back in your truck and hitches the trailer again. Drive off without paying and the changes are undone.
 - Extra boxes give a trailer more room, but no job puts more on it than the trailer's own weight limit, so you can't overload it by stacking boxes. Parts you pay for add to what the trailer is worth, so they count towards your wealth and when you sell it.
 - While a trailer parts bill is open you can't take or deliver a job, save or relocate, the same as with a car parts bill. Trailers keep their paid-for parts when you save, store them or bring them out again. Your saves still work.
