@@ -163,6 +163,39 @@ function M.new(environment)
     return modPrices.part(partName, value), type(info.name) == 'string' and info.name or nil
   end
 
+  -- What kind of vehicle a model is, by the game's own info: 'Car', 'Truck', 'Trailer', 'Prop' and
+  -- so on; nil when the game does not say.
+  function g:vehicleType(model)
+    if type(model) ~= 'string' or model == '' then return nil end
+    local info = modelInfo(model)
+    return info and type(info.Type) == 'string' and info.Type or nil
+  end
+
+  -- How many axles the vehicle with this id has: its wheels grouped by how far along the vehicle
+  -- they sit (twin wheels and the two sides of an axle share a place). Nil when unreadable.
+  function g:axles(id)
+    local data = vehicleData(id)
+    local vdata = data and type(data.vdata) == 'table' and data.vdata or nil
+    if not vdata or type(vdata.wheels) ~= 'table' or type(vdata.nodes) ~= 'table' then return nil end
+    local places = {}
+    for _, wheel in pairs(vdata.wheels) do
+      -- A node's position may be a table or the game's vec3.
+      local function along(node)
+        local ok, y = pcall(function() return vdata.nodes[node].pos.y end)
+        return ok and tonumber(y) or nil
+      end
+      local ya = type(wheel) == 'table' and along(wheel.node1) or nil
+      local yb = type(wheel) == 'table' and along(wheel.node2) or nil
+      if ya and yb and ya == ya and yb == yb then
+        local y = (ya + yb) / 2
+        local found = false
+        for _, at in ipairs(places) do if math.abs(at - y) < 0.4 then found = true; break end end
+        if not found then places[#places + 1] = y end
+      end
+    end
+    return #places > 0 and #places or nil
+  end
+
   -- Returns the game's price (the Value in the config's info file) and a display name for a car
   -- config, given its .pc path. The price is nil when the config has none.
   function g:carValue(model, configFile)

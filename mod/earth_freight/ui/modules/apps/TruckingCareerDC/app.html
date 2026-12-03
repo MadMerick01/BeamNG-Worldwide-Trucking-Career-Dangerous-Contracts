@@ -1009,6 +1009,44 @@
           <div style="margin-top:6px;font-size:12px;color:#7d8b88;">Drive off without paying and the changes are undone.</div>
           <div ng-if="data.partsFeedback" role="status" style="margin-top:4px;">{{data.partsFeedback}}</div>
         </div>
+        <div ng-if="data.trailer.bill" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
+          <div style="font-weight:bold;color:#f2c94c;">Trailer bill &middot; not paid yet</div>
+          <div style="display:flex;gap:8px;"><span style="flex:1;min-width:0;overflow-wrap:anywhere;">{{data.trailer.bill.name}}</span><span>${{data.trailer.bill.price | number:0}}</span></div>
+          <div style="font-size:13px;color:#c9d6d2;">Carries up to {{data.trailer.bill.maxKg | number:0}} kg<span ng-if="data.trailer.bill.loads">. The load it came with was taken off, and is not in the price</span>.</div>
+          <div ng-if="!data.trailer.bill.short" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.trailer.bill.price | number:0}}.</div>
+          <div ng-if="data.trailer.bill.short" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.trailer.bill.short | number:0}} short.</div>
+          <div ng-if="!isConfirming('trailer', data.trailer.bill.price)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button type="button" ng-click="askToPay('trailer', data.trailer.bill.price)" ng-disabled="!data.trailer.bill.payAllowed" ng-style="data.trailer.bill.payAllowed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Buy ${{data.trailer.bill.price | number:0}}</button>
+            <button type="button" ng-click="undoPickedTrailer()" style="padding:7px 12px;">Undo</button>
+          </div>
+          <div ng-if="isConfirming('trailer', data.trailer.bill.price)" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
+            <span style="font-weight:bold;">Pay ${{data.trailer.bill.price | number:0}} for this trailer?</span>
+            <button type="button" ng-click="cancelPay(); buyPickedTrailer()" ng-disabled="!data.trailer.bill.payAllowed" style="padding:7px 12px;background:#f2c94c;color:#0c1318;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Yes, buy it</button>
+            <button type="button" ng-click="cancelPay()" style="padding:7px 12px;">Cancel</button>
+          </div>
+          <div style="margin-top:6px;font-size:12px;color:#7d8b88;">Drive off without paying and the trailer is taken away.</div>
+          <div ng-if="data.trailer.feedback" role="status" style="margin-top:4px;">{{data.trailer.feedback}}</div>
+        </div>
+        <div ng-if="data.trailerPartsChange" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
+          <div style="font-weight:bold;color:#f2c94c;">Trailer parts bill &middot; not paid yet</div>
+          <div ng-repeat="part in data.trailerPartsChange.added" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">+ {{part.name}}</span><span>${{part.price | number:0}}</span></div>
+          <div ng-repeat="part in data.trailerPartsChange.removed" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">&minus; {{part.name}} <span style="color:#c9d6d2;font-size:12px;">(sold back)</span></span><span ng-if="part.refund != null">&minus;${{part.refund | number:0}}</span></div>
+          <div style="display:flex;gap:8px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(242,201,76,.5);font-weight:bold;"><span style="flex:1;">Total</span><span>${{data.trailerPartsChange.cost | number:0}}</span></div>
+          <div ng-if="data.balance >= data.trailerPartsChange.cost" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.trailerPartsChange.cost | number:0}}.</div>
+          <div ng-if="data.balance < data.trailerPartsChange.cost" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.trailerPartsChange.cost - data.balance | number:0}} short.</div>
+          <div ng-if="data.trailerPartsChange.problem && data.balance >= data.trailerPartsChange.cost" style="font-size:13px;color:#f2c94c;">{{data.trailerPartsChange.problem}}</div>
+          <div ng-if="!isConfirming('trailerParts', data.trailerPartsChange.cost)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button type="button" ng-click="askToPay('trailerParts', data.trailerPartsChange.cost)" ng-disabled="!data.trailerPartsChange.payAllowed" ng-style="data.trailerPartsChange.payAllowed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Pay ${{data.trailerPartsChange.cost | number:0}}</button>
+            <button type="button" ng-click="revertTrailerParts()" style="padding:7px 12px;">Undo changes</button>
+          </div>
+          <div ng-if="isConfirming('trailerParts', data.trailerPartsChange.cost)" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
+            <span style="font-weight:bold;">Pay ${{data.trailerPartsChange.cost | number:0}}?</span>
+            <button type="button" ng-click="cancelPay(); buyTrailerParts()" ng-disabled="!data.trailerPartsChange.payAllowed" style="padding:7px 12px;background:#f2c94c;color:#0c1318;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Yes, pay</button>
+            <button type="button" ng-click="cancelPay()" style="padding:7px 12px;">Cancel</button>
+          </div>
+          <div style="margin-top:6px;font-size:12px;color:#7d8b88;">Pay or undo puts you back in your truck. Drive off without paying and the changes are undone.</div>
+          <div ng-if="data.trailer.feedback" role="status" style="margin-top:4px;">{{data.trailer.feedback}}</div>
+        </div>
         <div ng-if="!data.carChange && !data.partsChange && data.usedCars" style="margin:0 0 8px;padding:10px;border:2px solid #a7e5c9;border-radius:6px;">
           <div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:1;min-width:0;font-weight:bold;color:#a7e5c9;">Second-hand cars<span ng-if="data.usedCars.town"> in {{data.usedCars.town}}</span></span><button type="button" ng-click="openUsedCars(false)" style="padding:3px 10px;">Close</button></div>
           <div style="font-size:12px;color:#7d8b88;">Every town has its own. Drive to another town to see different cars.</div>
@@ -1088,33 +1126,13 @@
           </div>
         </div>
         <div ng-if="!data.carChange && !data.partsChange && !data.usedCars && data.trailer" class="ef-sec" ng-class="{'ef-need': data.trailer.storeArmed || (data.trailer.owned && data.trailer.owned.out && !data.trailer.owned.hitched)}">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trailer')" aria-expanded="{{isOpen('trailer', data.trailer.open || data.trailer.storeArmed || data.trailer.sellArmed)}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trailer', data.trailer.open || data.trailer.storeArmed || data.trailer.sellArmed) ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Trailer</div><span class="ef-sum"><span ng-if="!data.trailer.owned">none</span><span ng-if="data.trailer.owned">{{data.trailer.owned.name}} &middot; <span ng-if="data.trailer.owned.stored">{{data.trailer.owned.at === 'base' ? 'at your base' : 'at the depot'}}</span><span ng-if="data.trailer.owned.out && data.trailer.owned.hitched">hitched</span><span ng-if="data.trailer.owned.out && !data.trailer.owned.hitched" style="color:#f2c94c;">not hitched</span><span ng-if="data.trailer.owned.returning" style="color:#f2c94c;">coming back</span></span></span></div></div>
-          <div ng-if="isOpen('trailer', data.trailer.open || data.trailer.storeArmed || data.trailer.sellArmed)" class="ef-sb" style="font-size:13px;">
-            <div ng-if="!data.trailer.owned && !data.trailer.open">
-              <div style="color:#c9d6d2;">A trailer adds cargo space. It needs the right hitch on your car. <button type="button" class="ef-q" ng-click="help('cars')" title="How this works" aria-label="How this works">?</button></div>
-              <button type="button" ng-click="openTrailers(true)" ng-disabled="data.garageLocked" ng-style="{opacity: data.garageLocked ? 0.5 : 1}" style="margin-top:4px;padding:5px 12px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Buy new trailer</button>
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('trailer')" aria-expanded="{{isOpen('trailer', data.trailer.storeArmed || data.trailer.sellArmed)}}"><span class="ef-ar" aria-hidden="true">{{isOpen('trailer', data.trailer.storeArmed || data.trailer.sellArmed) ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Trailer</div><span class="ef-sum"><span ng-if="!data.trailer.owned">none</span><span ng-if="data.trailer.owned">{{data.trailer.owned.name}} &middot; <span ng-if="data.trailer.owned.stored">{{data.trailer.owned.at === 'base' ? 'at your base' : 'at the depot'}}</span><span ng-if="data.trailer.owned.out && data.trailer.owned.hitched">hitched</span><span ng-if="data.trailer.owned.out && !data.trailer.owned.hitched" style="color:#f2c94c;">not hitched</span><span ng-if="data.trailer.owned.returning" style="color:#f2c94c;">coming back</span></span></span></div></div>
+          <div ng-if="isOpen('trailer', data.trailer.storeArmed || data.trailer.sellArmed)" class="ef-sb" style="font-size:13px;">
+            <div ng-if="!data.trailer.owned">
+              <div style="color:#c9d6d2;">A trailer adds cargo space. Buy one in the game's vehicle menu, the same way you buy a car: it comes out behind your truck with a bill. <button type="button" class="ef-q" ng-click="help('cars')" title="How this works" aria-label="How this works">?</button></div>
+              <div ng-if="data.trailer.picking" style="margin-top:4px;color:#f2c94c;">Your {{data.trailer.picking}} comes out behind your truck once you stand still.</div>
             </div>
-            <div ng-if="data.trailer.open">
-              <div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:1;min-width:0;font-weight:bold;color:#a7e5c9;">New trailers</span><button type="button" ng-click="openTrailers(false)" style="padding:3px 10px;">Close</button></div>
-              <div style="font-size:12px;color:#7d8b88;">Trailers built for freight, from small ones on a ball hitch to semi trailers on a fifth wheel and EU tankers on a drawbar. Each card says the hitch it needs and whether your car has one.</div>
-              <div ng-if="data.trailer.offers.length === 0" style="margin-top:6px;color:#c9d6d2;">No trailers found.</div>
-              <div style="max-height:320px;overflow-y:auto;">
-                <div ng-repeat="offer in data.trailer.offers track by offer.name" style="display:flex;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(167,229,201,.3);align-items:flex-start;">
-                  <img ng-if="offer.preview" ng-src="{{offer.preview}}" alt="" style="width:72px;height:40px;object-fit:cover;border-radius:4px;flex:none;">
-                  <div style="flex:1;min-width:0;">
-                    <div style="font-weight:bold;overflow-wrap:anywhere;">{{offer.name}}</div>
-                    <div style="font-size:12px;color:#c9d6d2;">Carries up to {{offer.maxKg | number:0}} kg<span ng-if="offer.buys.length === 1"> &middot; {{offer.room}}</span></div>
-                    <div ng-if="offer.hitchName" style="font-size:12px;" ng-style="{color: offer.hitchFound ? '#6fcf97' : '#f2c94c'}"><span ng-if="offer.hitchFound">&#10003; Takes a {{offer.hitchName}}: your car has one.</span><span ng-if="!offer.hitchFound">Needs a {{offer.hitchName}}. Fit one with Buy parts first.</span></div>
-                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
-                      <button type="button" ng-repeat="buy in offer.buys track by buy.index" ng-click="buyTrailer(buy)" ng-disabled="!buy.allowed" ng-style="buy.allowed ? {background:'#a7e5c9',color:'#0c1318',fontWeight:'bold',borderColor:'#a7e5c9'} : {}" style="flex:none;padding:5px 10px;border:1px solid #568d7a;border-radius:4px;"><span ng-if="buy.fit && offer.buys.length > 1">{{buy.fit}} ({{buy.room}}) &middot; </span><span ng-if="!(buy.fit && offer.buys.length > 1)">Buy &middot; </span>${{buy.price | number:0}}</button>
-                    </div>
-                    <div ng-repeat="buy in offer.buys track by buy.index" ng-if="buy.short" style="font-size:12px;color:#eb5757;"><span ng-if="buy.fit && offer.buys.length > 1">{{buy.fit}}: </span>${{buy.short | number:0}} short</div>
-                  </div>
-                </div>
-              </div>
-              <div style="margin-top:6px;font-size:12px;color:#7d8b88;">Buy pays straight away and puts the trailer behind your car, with its boxes or tanks fitted.</div>
-            </div>
-            <div ng-if="data.trailer.owned && !data.trailer.open">
+            <div ng-if="data.trailer.owned">
               <div>Your {{data.trailer.owned.name}}, worth ${{data.trailer.owned.paid | number:0}}: what you paid for it and its parts.</div>
               <div ng-if="data.trailer.owned.out && data.trailer.owned.space" style="color:#c9d6d2;">Cargo: {{data.trailer.owned.space.slots}} slots &middot; {{data.trailer.owned.space.kg | number:0}} kg<span ng-if="data.trailer.owned.space.litres > 0"> &middot; {{data.trailer.owned.space.litres | number:0}} L tank</span><span ng-if="data.trailer.owned.space.maxKg"> &middot; carries up to {{data.trailer.owned.space.maxKg | number:0}} kg</span><span ng-if="!(data.trailer.owned.space.slots > 0) && !(data.trailer.owned.space.litres > 0)">: none for our jobs</span>.</div>
               <div ng-if="data.trailer.owned.out && data.trailer.owned.hitched" style="color:#6fcf97;">Hitched. Jobs fill it first, up to the most it can carry, then your car.</div>
@@ -1147,10 +1165,10 @@
                 </div>
                 <div ng-if="data.trailer.owned.out && data.trailer.base && !data.trailer.atBase" style="margin-top:4px;font-size:12px;color:#7d8b88;">Drive to your base to swap trailers, or store this one first to hitch another.</div>
               </div>
-              <button type="button" ng-if="data.trailer.buyAllowed" ng-click="openTrailers(true)" ng-disabled="data.garageLocked" style="margin-top:6px;padding:5px 12px;">Buy another trailer</button>
+              <div ng-if="data.trailer.buyAllowed" style="margin-top:6px;font-size:12px;color:#7d8b88;">Buy another trailer in the game's vehicle menu. <button type="button" class="ef-q" ng-click="help('cars')" title="How this works" aria-label="How this works">?</button></div>
             </div>
-            <div ng-if="data.trailer.foreign" style="margin-top:4px;color:#f2c94c;">The trailer you are towing isn't yours, so it adds no cargo space. Buy one with Buy new trailer.</div>
-            <div ng-if="data.trailer.problem && (data.trailer.open || (data.trailer.owned && data.trailer.owned.stored))" style="margin-top:4px;color:#f2c94c;">{{data.trailer.problem}}</div>
+            <div ng-if="data.trailer.foreign" style="margin-top:4px;color:#f2c94c;">The trailer you are towing isn't yours, so it adds no cargo space. Buy one in the game's vehicle menu.</div>
+            <div ng-if="data.trailer.problem && data.trailer.owned && data.trailer.owned.stored" style="margin-top:4px;color:#f2c94c;">{{data.trailer.problem}}</div>
             <div ng-if="data.trailer.feedback" role="status" style="margin-top:4px;">{{data.trailer.feedback}}</div>
           </div>
         </div>
