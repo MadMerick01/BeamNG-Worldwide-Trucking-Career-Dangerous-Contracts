@@ -7,7 +7,8 @@ import test from 'node:test'
 
 const source = new URL('../mod/earth_freight/ui/stickman/', import.meta.url)
 const hub = new URL('../mod/earth_freight/lua/ge/extensions/earthFreight/hubPage.lua', import.meta.url)
-const dedicated = '/window/stickman_gps'
+const dedicated = '/navigation/'
+const hubPath = '/window/stickman_gps'
 
 test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to the full map', async () => {
   const element = () => ({
@@ -44,7 +45,7 @@ test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to
   assert.equal(stickman.src, dedicated + '?in=window')
   assert.equal(nodes.get('alone').href, dedicated)
   assert.equal(nodes.get('alone').textContent, 'Open expanded map')
-  assert.equal(location.pathname + location.search, '/window?tab=stickman_gps')
+  assert.equal(location.pathname + location.search, hubPath)
   assert.equal(radio.className, 'away')
   assert.equal(radio.contentWindow.wwtPaused, undefined)
   assert.equal(stickman.contentWindow.wwtPaused, false)
@@ -52,11 +53,14 @@ test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to
   tab.onclick()
   assert.equal(stickman.contentWindow.wwtPaused, true)
   assert.equal(nodes.get('main').children[2].src, '/bases?in=window')
-  location.pathname = '/window'
-  location.search = '?tab=stickman_gps'
-  nodes.clear()
-  mount()
-  assert.equal(nodes.get('main').children[0].src, dedicated + '?in=window')
+  for (const [pathname, search] of [[hubPath, ''], ['/window', '?tab=stickman_gps']]) {
+    location.pathname = pathname
+    location.search = search
+    nodes.clear()
+    mount()
+    assert.equal(location.pathname + location.search, hubPath)
+    assert.equal(nodes.get('main').children[0].src, dedicated + '?in=window')
+  }
 })
 
 test('a single worker routes different starting fixes for the same delivery and shares geometry with a new window', async t => {
@@ -125,7 +129,7 @@ test('the packaged view provides a compact pop-out and both map appearances', ()
   const index = readFileSync(new URL('index.html', source), 'utf8')
   const app = readFileSync(new URL('app.js', source), 'utf8')
   const maps = readFileSync(new URL('maps.js', source), 'utf8')
-  assert.match(index, /id="popout"[^>]+href="\/window\/stickman_gps"/)
+  assert.match(index, /id="popout"[^>]+href="\/navigation\/"/)
   assert.match(app, /window\.open\(popout\.href, '_blank', 'popup,noopener,/)
   assert.match(index, /id="map-appearance"[\s\S]*?value="light"[\s\S]*?value="dark"/)
   assert.match(app, /theme: 'light'/)

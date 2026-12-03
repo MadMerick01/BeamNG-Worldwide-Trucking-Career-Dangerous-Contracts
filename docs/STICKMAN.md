@@ -4,10 +4,10 @@
 
 The integration is based on upstream build 343 (146feef). STICKMAN uses the
 existing loopback HTTP server on port 47170. The HUD starts it in the same way
-as Radio. The HUD opens the browser hub at http://127.0.0.1:47170/window?tab=stickman_gps.
+as Radio. The HUD opens the browser hub at http://127.0.0.1:47170/window/stickman_gps.
 If the hub is already open, it switches to STICKMAN GPS and the Radio frame
 keeps playing. Choose Open expanded map in the sidebar or use the pop-out button
-for the full-map view at http://127.0.0.1:47170/window/stickman_gps. Refreshing the hub while on STICKMAN retains the
+for the full-map view at http://127.0.0.1:47170/navigation/. Refreshing the hub while on STICKMAN retains the
 hub layout and selected tab.
 
 The server provides the bundled browser assets and the read-only position and

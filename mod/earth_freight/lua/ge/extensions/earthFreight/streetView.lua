@@ -201,9 +201,8 @@ function M.new(env)
       return json(navigation and navigation.job)
     elseif path == '/navigation/earth-route' then
       return json(navigation and navigation.earthRoute)
-    elseif path == '/window/stickman_gps' or path:sub(1, 12) == '/navigation/' then
-      local asset = path == '/window/stickman_gps' and '' or path:sub(13)
-      local contentType, content = navigationAsset(asset)
+    elseif path:sub(1, 12) == '/navigation/' then
+      local contentType, content = navigationAsset(path:sub(13))
       if content then return response('200 OK', contentType, content) end
     elseif path == '/radio' then
       return response('200 OK', 'text/html; charset=utf-8', radioPage.html)
@@ -280,7 +279,6 @@ function M.new(env)
 
   -- The address of the browser window, at a tab.
   function s:windowUrl(tab)
-    if tab == 'stickman_gps' then return self:url() .. 'window?tab=stickman_gps' end
     return self:url() .. 'window' .. (tab and hubPage.tab(tab) and ('/' .. tab) or '')
   end
 

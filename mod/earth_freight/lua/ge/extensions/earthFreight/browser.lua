@@ -13,10 +13,9 @@ local M = {}
 
 local SW_SHOWNORMAL = 1
 
--- Only this computer's own pages and the fixed STICKMAN hub address.
+-- Only this computer's own pages: http://127.0.0.1:<port>/<letters, digits, slashes>.
 function M.safe(url)
-  return type(url) == 'string' and (url:match('^http://127%.0%.0%.1:%d+/[%w/%-_]*$') ~= nil
-    or url:match('^http://127%.0%.0%.1:%d+/window%?tab=stickman_gps$') ~= nil)
+  return type(url) == 'string' and url:match('^http://127%.0%.0%.1:%d+/[%w/%-_]*$') ~= nil
 end
 
 local shellExecute

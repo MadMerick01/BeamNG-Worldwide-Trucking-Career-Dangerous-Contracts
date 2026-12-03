@@ -13,7 +13,7 @@ M.TABS = {
   { id = 'street-view', name = 'Street View', page = '/' },
   { id = 'radio', name = 'Radio', page = '/radio' },
   { id = 'base-map', name = 'Base map', page = '/bases' },
-  { id = 'stickman_gps', name = 'STICKMAN GPS', page = '/window/stickman_gps' },
+  { id = 'stickman_gps', name = 'STICKMAN GPS', page = '/navigation/' },
   { id = 'track-maker', name = 'Track maker', page = '/track-maker' },
 }
 
@@ -98,7 +98,7 @@ M.html = [==[<!doctype html>
     { id: 'street-view', name: 'Street View', page: '/' },
     { id: 'radio', name: 'Radio', page: '/radio', keepGoing: true },
     { id: 'base-map', name: 'Base map', page: '/bases' },
-    { id: 'stickman_gps', name: 'STICKMAN GPS', page: '/window/stickman_gps', hub: '/window?tab=stickman_gps' },
+    { id: 'stickman_gps', name: 'STICKMAN GPS', page: '/navigation/' },
     { id: 'track-maker', name: 'Track maker', page: '/track-maker' }
   ]
   var EVERY = 2000
@@ -107,7 +107,7 @@ M.html = [==[<!doctype html>
 
   function find (id) { for (var i = 0; i < TABS.length; i++) if (TABS[i].id === id) return TABS[i]; return null }
   function fromAddress () {
-    var id = new URLSearchParams(location.search).get('tab') || location.pathname.split('/')[2]
+    var id = location.pathname.split('/')[2] || new URLSearchParams(location.search).get('tab')
     return find(id) || TABS[0]
   }
 
@@ -159,7 +159,7 @@ M.html = [==[<!doctype html>
     $('alone').href = t.page
     $('alone').textContent = t.id === 'stickman_gps' ? 'Open expanded map' : 'Open this page on its own'
     document.title = t.name + ' · Worldwide Trucking'
-    var path = t.hub || '/window/' + t.id
+    var path = '/window/' + t.id
     if (location.pathname + location.search !== path) { try { history.replaceState(null, '', path) } catch (e) {} }
     if (fromGame) {
       $('switched').textContent = 'The game switched this window to ' + t.name

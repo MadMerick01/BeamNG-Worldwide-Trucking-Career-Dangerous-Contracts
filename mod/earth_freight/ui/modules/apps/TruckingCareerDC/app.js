@@ -1468,7 +1468,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       scope.copyNavigation = function () {
         var url = scope.data && scope.data.navigation && scope.data.navigation.url
-        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/window\?tab=stickman_gps$/.test(url)) call('setClipboard("' + url + '")')
+        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/window\/stickman_gps$/.test(url)) call('setClipboard("' + url + '")')
       }
       scope.copyTrackMaker = function () {
         var b = scope.data && scope.data.trials && scope.data.trials.builder
