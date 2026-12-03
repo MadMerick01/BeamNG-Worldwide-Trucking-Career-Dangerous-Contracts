@@ -166,3 +166,15 @@ test('when Valhalla fails, the game GPS route to the same place becomes the back
   earth = { ok: false, reason: 'no_route' }
   assert.equal(await earthBackupRoute(target), null, 'Earth has no route')
 })
+
+test('Valhalla accepts the minute-by-minute retry made while the backup route is showing', async () => {
+  const { ValhallaRoutes } = await import(new URL('valhalla.js', source))
+  const { defaultRoutePreferences } = await import(new URL('route-preferences.js', source))
+  let asked = 0
+  const routes = new ValhallaRoutes({ endpoint: 'https://test.invalid/route', clientId: 'fixture', browser: true,
+    request: async () => { asked++; return new Response('busy', { status: 503 }) } })
+  const result = await routes.calculate({ from: { latitude: -33.79, longitude: 151.19 }, to: { latitude: -33.8, longitude: 151.2 },
+    preferences: defaultRoutePreferences, reason: 'backup-retry' })
+  assert.notEqual(result.body?.error?.code, 'invalid-request')
+  assert.equal(asked, 1, 'the retry reaches Valhalla')
+})

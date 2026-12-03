@@ -80,7 +80,7 @@ export class ValhallaRoutes {
     const { from, to, preferences, reason } = input ?? {};
     if (!validPoint(from) || !validPoint(to) || !routeTypes.has(preferences?.routeType) ||
         !avoidanceKeys.every(key => typeof preferences?.[key] === 'boolean') ||
-        !['destination', 'manual', 'deviation', 'preferences'].includes(reason)) {
+        !['destination', 'manual', 'deviation', 'preferences', 'backup-retry'].includes(reason)) {
       return failure(400, 'invalid-request', 'Supply valid route coordinates, reason and preferences.');
     }
     if (!this.endpoint) return failure(503, 'routing-disabled', 'No authorised Valhalla endpoint is configured.');

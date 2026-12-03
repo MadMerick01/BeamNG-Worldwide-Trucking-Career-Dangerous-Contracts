@@ -43,7 +43,9 @@ When Valhalla can't give a route (the service is down, busy or refuses the
 trip), the page reads the route BeamNG.Earth's GPS has planned. If that route
 ends within 100 metres of the same destination, it is shown as the backup
 route, with distance, time and arrival but no turn instructions. It never
-changes the game's GPS. The next reroute tries Valhalla again.
+changes the game's GPS. While the backup shows, the page asks Valhalla again
+every minute (within the worker's backoff), and any reroute tries Valhalla
+first, so Valhalla's route takes over as soon as it answers.
 
 stickman has given MadMerick permission to include Stickman GPS in the mod,
 and the bottom of its page credits them. MadMerick maintains the bundled copy.

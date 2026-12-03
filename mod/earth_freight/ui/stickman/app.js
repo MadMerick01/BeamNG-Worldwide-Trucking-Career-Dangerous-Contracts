@@ -97,6 +97,10 @@ let tracker;
 let guide;
 let routeRequest;
 let routeRetry;
+let backupTimer;
+const BACKUP_RETRY_MS = 60_000;
+const backupNotice = 'The online route planner is unavailable, so this is the route from the game’s GPS. ' +
+  'It has no turn-by-turn directions.';
 let attempted = false;
 let nextRouteReason = 'destination';
 let preferencesTimer;
@@ -388,8 +392,10 @@ async function calculate(reason, retry = false) {
   attempted = true;
   rerouteError = false;
   deviationOrigin = reason === 'deviation' ? from : null;
-  rerouteGate.record(Date.now());
-  notice = reason === 'deviation' ? 'Off route · Calculating a new route…' : 'Calculating driving route…';
+  if (reason !== 'backup-retry') {
+    rerouteGate.record(Date.now());
+    notice = reason === 'deviation' ? 'Off route · Calculating a new route…' : 'Calculating driving route…';
+  }
   routeRequest = true;
   try {
     paint();
@@ -402,6 +408,7 @@ async function calculate(reason, retry = false) {
     if (config?.native) {
       applySharedRoute(path, reason === 'destination');
       if (reason === 'deviation' && !window.wwtPaused) voice.notify('Route recalculated.');
+      if (reason === 'backup-retry' && !window.wwtPaused) voice.notify('Turn-by-turn directions are back.');
       return;
     }
     showRoute(path, distance(from, path.path[0]));
@@ -414,6 +421,12 @@ async function calculate(reason, retry = false) {
   } catch (error) {
     if (revision !== routeRevision || maps !== provider) return;
     const failure = routeDiagnostic(error);
+    if (reason === 'backup-retry' && route?.backup) {
+      // Valhalla is still unavailable: keep the game's route and try again later.
+      notice = backupNotice;
+      scheduleBackupRetry();
+      return;
+    }
     if (!retry && (reason === 'destination' || reason === 'preferences') &&
         failure.code === 'routing-cooldown' && failure.retryInMs > 0 && failure.retryInMs <= 2000) {
       notice = 'Waiting briefly to calculate the new route…';
@@ -432,8 +445,8 @@ async function calculate(reason, retry = false) {
         showRoute(backup, distance(from, backup.path[0]));
         if (positionStatus === 'connected') guide = tracker.update(fix, Date.now());
         if (reason === 'deviation' && !window.wwtPaused) voice.notify('Route recalculated.');
-        notice = 'The online route planner is unavailable, so this is the route from the game’s GPS. ' +
-          'It has no turn-by-turn directions.';
+        notice = backupNotice;
+        scheduleBackupRetry();
         return;
       }
       notice = failure.message + ' To use the game’s GPS route as a backup, set the in-game GPS to this destination.';
@@ -445,6 +458,18 @@ async function calculate(reason, retry = false) {
     if (revision !== routeRevision) maybeRoute();
   }
 }
+// While the game's GPS route is standing in, ask Valhalla again every minute, so its route (with turn-by-turn
+// directions) takes over as soon as it is back.
+function scheduleBackupRetry() {
+  clearTimeout(backupTimer);
+  backupTimer = setTimeout(() => {
+    backupTimer = undefined;
+    if (!route?.backup) return;
+    if (canRoute() && !routeRequest && !routeRetry && !preferencesTimer) void calculate('backup-retry');
+    else scheduleBackupRetry();
+  }, BACKUP_RETRY_MS);
+}
+
 function maybeRoute() {
   if (!canRoute() || routeRequest || routeRetry || preferencesTimer) return;
   if (!route && !attempted) void calculate(nextRouteReason);
