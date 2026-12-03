@@ -1299,7 +1299,8 @@
           </div>
         </div>
         <div ng-if="data.home && data.home.conquest" style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;font-size:13px;">
-          <div style="font-weight:bold;color:#a7e5c9;">Land race &middot; {{data.home.conquest.land | number:1}}% of Earth's land</div>
+          <div style="font-weight:bold;color:#a7e5c9;">Land race &middot; <span ng-if="data.home.conquest.race.win">first to {{data.home.conquest.race.win}}% wins</span><span ng-if="!data.home.conquest.race.win">{{data.home.conquest.land | number:1}}% of Earth's land</span></div>
+          <div ng-if="data.home.conquest.race.win" style="margin-top:2px;">Your land: <b style="color:#a7e5c9;">{{data.home.conquest.land | number:1}}%</b> of the {{data.home.conquest.race.win}}% that wins</div>
           <div aria-hidden="true" style="margin:6px 0;height:8px;border-radius:4px;background:#33423f;overflow:hidden;"><div ng-style="{width: landBar(data.home.conquest) + '%'}" style="height:100%;background:#6fcf97;"></div></div>
           <div ng-if="data.home.conquest.race" style="color:#c9d6d2;">The first base to cover {{data.home.conquest.race.win}}% of Earth's land (Antarctica left out) with its corp wins the season<span ng-if="data.home.conquest.race.leader">. {{data.home.conquest.race.leader}} leads with {{data.home.conquest.race.leaderLand | number:1}}%</span><span ng-if="data.home.conquest.race.daysLeft">. If nobody gets there in {{data.home.conquest.race.daysLeft}} {{data.home.conquest.race.daysLeft === 1 ? 'day' : 'days'}}, whoever holds the most wins</span>. Then a new season starts and everyone starts over.</div>
           <div style="margin-top:4px;">Your corp's bases: <span ng-repeat="b in data.home.conquest.bases">{{b.town || 'a town'}} {{b.radiusKm | number:0}} km<span ng-if="b.full" style="color:#6fcf97;"> (full size)</span>{{$last ? '' : ', '}}</span>.</div>
@@ -1506,7 +1507,7 @@
             <span style="font-size:12px;color:#7d8b88;">live from the server</span>
           </div>
           <div class="ef-sec">
-            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('landrace')" aria-expanded="{{isOpen('landrace')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('landrace') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Land race</div><span class="ef-sum">{{raceSummary(data.standings)}}</span></div></div>
+            <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('landrace')" aria-expanded="{{isOpen('landrace')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('landrace') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Land race<span ng-if="data.standings.race.win"> &middot; first to {{data.standings.race.win}}% wins</span></div><span class="ef-sum">{{raceSummary(data.standings)}}</span></div></div>
             <div ng-if="isOpen('landrace')" class="ef-sb">
               <div ng-if="data.standings.race.win" style="font-size:13px;">First to own <b>{{data.standings.race.win}}%</b> of Earth's land wins the season.</div>
               <div ng-if="!data.standings.corps.length" style="font-size:13px;color:#c9d6d2;">Nobody holds any land yet. Buy a base on the Base tab to start.</div>
@@ -1514,7 +1515,7 @@
                 <div style="display:flex;gap:8px;align-items:baseline;padding:3px 4px 0;margin:0 -4px;font-size:13px;border-radius:4px;" ng-style="b.mine ? {background:'rgba(111,207,151,.1)'} : {}">
                   <b style="flex:none;">{{b.mine ? (b.members ? 'Your corp' : 'You') : b.name}}</b>
                   <span style="flex:1;min-width:0;color:#c9d6d2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{b.town}}<span ng-if="b.outposts"> + {{b.outposts}} more {{b.outposts === 1 ? 'base' : 'bases'}}</span><span ng-if="b.members"> &middot; {{b.members + 1}} truckers</span><span ng-if="b.worth"> &middot; ${{b.worth | number:0}}</span></span>
-                  <span style="flex:none;font-size:12px;color:#f2c94c;">{{b.land}}%</span>
+                  <span style="flex:none;font-size:12px;color:#f2c94c;">{{b.land}}%<span ng-if="data.standings.race.win" style="color:#7d8b88;"> of {{data.standings.race.win}}%</span></span>
                 </div>
                 <div aria-hidden="true" style="height:6px;border-radius:3px;background:#33423f;overflow:hidden;margin:3px 0 4px;"><span ng-style="{width: landWidth(b.land, data.standings.race.win)}" style="display:block;height:100%;background:#f2c94c;"></span></div>
               </div>

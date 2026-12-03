@@ -6,7 +6,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
-- No changes in the download. The design notes now say the Land Race is won at 15% of Earth's land instead of half, as on MadMerick's server after its next update. The Land Race tab and the live server page already show whatever share the server sets.
+- **The Land Race goal is easy to spot.** On MadMerick's server the Land Race is now won at 15% of Earth's land instead of half, and the goal is in the heading everywhere: "Land race · first to 15% wins" on the Land Race tab, the Base tab's land race card and the live server page. Each corp's share now reads like "7.9% of 15%", so you can see how close everyone is. When the goal changes, the server says so on the live page's news feed and in chat as you join, for 3 days. Your saves and the current season carry on as they are.
 
 ## Build 347 · 3 Dec 2026
 
