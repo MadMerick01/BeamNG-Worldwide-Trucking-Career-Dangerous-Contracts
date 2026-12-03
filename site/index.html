@@ -233,7 +233,7 @@
         <audio id="radio-audio" preload="none"></audio>
       </section>
       <section>
-        <h2>Land race</h2>
+        <h2 id="race-title">Land race</h2>
         <div id="race" class="small muted">No bases yet.</div>
         <ul class="list" id="land"></ul>
         <div id="winners"></div>
@@ -661,6 +661,8 @@ function renderRace() {
   clear(list); clear(past)
   var win = race && num(race.win), left = race && num(race.left)
   var days = left !== null && left !== undefined ? Math.max(1, Math.ceil(left / 86400)) : null
+  // The goal in the heading, so nobody misses it: "Land race · first to 15% wins".
+  $('race-title').textContent = win > 0 ? 'Land race \u00b7 first to ' + win + '% wins' : 'Land race'
   box.textContent = win === null ? 'No land race on this server yet.'
     : 'The first base to cover ' + win + '% of Earth\'s land (Antarctica left out) with its corp wins the season'
       + (days !== null ? ', or whoever holds the most in ' + days + (days === 1 ? ' day' : ' days') : '') + '. Then everyone starts over.'
@@ -681,7 +683,10 @@ function renderRace() {
     bar.appendChild(fill)
     box2.appendChild(bar)
     li.appendChild(box2)
-    li.appendChild(el('span', 'num gold', b.land.toFixed(1) + '%'))
+    // Each corp's land against the goal: "7.9% of 15%".
+    var share = el('span', 'num gold', b.land.toFixed(1) + '%')
+    if (win > 0) share.appendChild(el('span', 'muted', ' of ' + win + '%'))
+    li.appendChild(share)
     list.appendChild(li)
   })
   var winners = stats && Array.isArray(stats.winners) ? stats.winners : []
