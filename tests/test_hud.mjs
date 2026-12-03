@@ -133,6 +133,20 @@ test('Trailer buttons only call Lua when it allows them, and a trailer is bought
   a.scope.sellSpareTrailer({ index: 2 }); assert.equal(a.commands.at(-1), fixed('sellSpareTrailer(2)'))
 })
 
+test('road trains: Add to rig, Park and the 5th trailer slot only call Lua when allowed', () => {
+  const a = app()
+  a.state({ state: 'READY', trailer: { slots: { buyAllowed: false } } })
+  const count = a.commands.length
+  a.scope.addToRig({ index: 1 }); a.scope.addToRig({ index: '1); x(', rigAllowed: true }); a.scope.addToRig(null)
+  a.scope.parkFromRig({ index: 1 }); a.scope.parkFromRig({ index: 10, parkAllowed: true })
+  a.scope.buyTrailerSlot()
+  assert.equal(a.commands.length, count, 'refused unless allowed, with a whole place on the list')
+  a.scope.addToRig({ index: 2, rigAllowed: true }); assert.equal(a.commands.at(-1), fixed('addToRig(2)'))
+  a.scope.parkFromRig({ index: 1, parkAllowed: true }); assert.equal(a.commands.at(-1), fixed('parkFromRig(1)'))
+  a.state({ state: 'READY', trailer: { slots: { buyAllowed: true } } })
+  a.scope.buyTrailerSlot(); assert.equal(a.commands.at(-1), fixed('buyTrailerSlot()'))
+})
+
 test('trailer parts bill: Pay only calls Lua when it allows it, and Undo needs a bill', () => {
   const a = app()
   const count = a.commands.length

@@ -232,6 +232,8 @@ end
 -- The most cars a save keeps parked besides the one being driven. How many a player may fill is up to
 -- fleet.lua (fewer without a base); a save with more than that still loads, so nobody loses a car.
 M.PARKED_SLOTS = 4
+-- The most trailers a save keeps parked: every trailer slot but the one in use, and dollies.
+M.PARKED_TRAILERS = 8
 local function storedCars(list)
   if type(list) ~= 'table' or #list > M.PARKED_SLOTS then return nil end
   local out = {}
@@ -401,7 +403,7 @@ function M.validate(s)
   local spares = s.spareTrailers
   if spares == nil and s.spareTrailer ~= nil then spares = { s.spareTrailer } end
   if spares ~= nil then
-    if type(spares) ~= 'table' or #spares > M.PARKED_SLOTS or not trailer then return nil, 'invalid_trailer' end
+    if type(spares) ~= 'table' or #spares > M.PARKED_TRAILERS or not trailer then return nil, 'invalid_trailer' end
     spareTrailers = {}
     for i = 1, #spares do
       local t = trailerOf(spares[i])
@@ -410,6 +412,20 @@ function M.validate(s)
     end
     if #spareTrailers == 0 then spareTrailers = nil end
   end
+  -- The road train behind the trailer in use (trailers.lua): out behind it when saved, never stored.
+  local train = nil
+  if s.train ~= nil then
+    if type(s.train) ~= 'table' or #s.train > trailers.TRAIN_BEHIND or not trailer then return nil, 'invalid_trailer' end
+    train = {}
+    for i = 1, #s.train do
+      local t = trailerOf(s.train[i])
+      if not t or t.stored then return nil, 'invalid_trailer' end
+      train[i] = t
+    end
+    if #train == 0 then train = nil end
+  end
+  -- The 5th trailer slot bought on the Garage tab (trailers.lua).
+  if s.extraTrailerSlot ~= nil and s.extraTrailerSlot ~= true then return nil, 'invalid_trailer' end
   local recent = nil
   if s.needs ~= nil then
     recent = needs(s.needs)
@@ -438,7 +454,7 @@ function M.validate(s)
       damage = s.vehicle.damage, fuelLitres = s.vehicle.fuelLitres, value = s.vehicle.value, km = s.vehicle.km,
       worth = s.vehicle.worth },
     atStart = s.atStart, load = cargo, offer = offer, playerName = s.playerName, needs = recent, beacon = found,
-    trailer = trailer, spareTrailers = spareTrailers, property = home, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
+    trailer = trailer, spareTrailers = spareTrailers, train = train, extraTrailerSlot = s.extraTrailerSlot, property = home, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
     corp = member, extraCarSlot = s.extraCarSlot, noRobbers = s.noRobbers, robbersOff = s.robbersOff, thiefClock = thiefClock,
     raiderCaught = caught, desertDone = done, specialRuns = runs, raceCar = raceCar, trials = trialTimes,
   }
@@ -509,7 +525,8 @@ function M.new(io, directory)
       progression = candidate.progression, vehicle = candidate.vehicle,
       atStart = candidate.atStart, load = candidate.load, offer = candidate.offer,
       playerName = candidate.playerName, needs = candidate.needs, beacon = candidate.beacon,
-      trailer = candidate.trailer, spareTrailers = candidate.spareTrailers, property = candidate.property, storedCars = candidate.storedCars, commissionId = candidate.commissionId, rewardId = candidate.rewardId,
+      trailer = candidate.trailer, spareTrailers = candidate.spareTrailers, train = candidate.train,
+      extraTrailerSlot = candidate.extraTrailerSlot, property = candidate.property, storedCars = candidate.storedCars, commissionId = candidate.commissionId, rewardId = candidate.rewardId,
       corp = candidate.corp, extraCarSlot = candidate.extraCarSlot, noRobbers = candidate.noRobbers, robbersOff = candidate.robbersOff,
       thiefClock = candidate.thiefClock, raiderCaught = candidate.raiderCaught, desertDone = candidate.desertDone, specialRuns = candidate.specialRuns,
       raceCar = candidate.raceCar, trials = candidate.trials,

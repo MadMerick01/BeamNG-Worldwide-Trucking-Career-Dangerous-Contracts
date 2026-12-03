@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Road trains: pull two trailers with a semi truck.** Hitch your first trailer, then press **Add to rig** on a parked trailer in Your trailers. For an A-double add your dolly first, then the second trailer behind it. For a B-double, a first trailer with its own fifth wheel takes the second trailer straight on it. Back up slowly and each one hitches itself. Your road train shows at the top of the Garage tab, and the small **?** there explains it all.
+- A job is shared between your trailers by how much each one holds, and you can't deliver until every trailer with part of the load is hitched. **Park** on a road train trailer sends it, and anything behind it, to your base or the depot. Storing your first trailer takes the whole road train with it, and after Recover rig or loading a save the road train comes back behind your first trailer once it is hitched and you stand still.
+- Adding and parking are free at your base. Away from it you pay the haulier's fee, and without a base the depot's fee. Road trains need a truck with a fifth wheel.
+- **Trailers now have their own slots**, separate from your car slots: 3 to start, 4 with a base or corp, and a 5th you can buy for $100,000 on Your trailers. A dolly takes no slot. Buying a 4th car slot no longer gives you a trailer slot.
+- Your saves still work. A road train is saved with your game. On a server, the host needs MaxCars set to 12 so everyone has room for a truck, a road train and spares.
 ## Build 348 · 3 Dec 2026
 
 - **The Land Race goal is easy to spot.** On MadMerick's server the Land Race is now won at 15% of Earth's land instead of half, and the goal is in the heading everywhere: "Land race · first to 15% wins" on the Land Race tab, the Base tab's land race card and the live server page. Each corp's share now reads like "7.9% of 15%", so you can see how close everyone is. When the goal changes, the server says so on the live page's news feed and in chat as you join, for 3 days. Your saves and the current season carry on as they are.

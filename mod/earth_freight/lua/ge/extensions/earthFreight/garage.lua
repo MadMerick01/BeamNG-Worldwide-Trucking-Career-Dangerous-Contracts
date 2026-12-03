@@ -806,8 +806,14 @@ function M.new(environment)
   -- Spawns a trailer config (a .pc path) behind the player vehicle, facing the same way, and asks
   -- both to couple once it is close. The player stays in their car. Returns the trailer's id once
   -- the game spawned it.
-  function g:spawnTrailer(model, config)
-    local car = current()
+  -- With behindId, behind that vehicle instead (the last trailer of a road train), coupling to it.
+  function g:spawnTrailer(model, config, behindId)
+    local player = current()
+    local car = player
+    if behindId ~= nil then
+      local found, other = pcall(env.objectById, behindId)
+      car = found and other or nil
+    end
     if not car then return nil, 'vehicle_required' end
     local vehicles = env.vehicles()
     if type(vehicles) ~= 'table' or type(vehicles.spawnNewVehicle) ~= 'function' then return nil, 'spawn_unavailable' end
@@ -837,15 +843,20 @@ function M.new(environment)
     if result == nil then return nil, 'spawn_failed' end
     -- If the game put the player in the trailer anyway, back to the car.
     local _, nowId = current()
-    if nowId == result then pcall(env.enter, car) end
-    g:hitch(result)
+    if nowId == result and player then pcall(env.enter, player) end
+    g:hitch(result, behindId)
     return result
   end
 
   -- Asks the trailer and the player vehicle to couple as soon as their hitches touch, as the game's
   -- couple key does. Returns true once asked.
-  function g:hitch(trailerId)
+  -- With otherId, the trailer and that vehicle (the one ahead of it in a road train) instead.
+  function g:hitch(trailerId, otherId)
     local car = current()
+    if otherId ~= nil then
+      local found, other = pcall(env.objectById, otherId)
+      car = found and other or nil
+    end
     local found, trailer = pcall(env.objectById, trailerId)
     if not car or not found or not trailer then return false end
     local command = 'if beamstate and beamstate.activateAutoCoupling then beamstate.activateAutoCoupling() end'

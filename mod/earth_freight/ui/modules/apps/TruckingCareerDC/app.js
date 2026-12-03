@@ -1390,6 +1390,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // Trailer: one picked in the game's vehicle menu comes out with a bill, bought or undone here.
       scope.buyPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill && scope.data.trailer.bill.payAllowed) core('buyPickedTrailer()') }
       scope.undoPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill) core('undoPickedTrailer()') }
+      // Road trains: a parked trailer or dolly goes behind the rig, or one in the rig is parked, by its place on its list.
+      scope.addToRig = function (spare) {
+        if (spare && spare.rigAllowed && Number.isInteger(spare.index) && spare.index >= 1 && spare.index <= 99) core('addToRig(' + spare.index + ')')
+      }
+      scope.parkFromRig = function (row) {
+        if (row && row.parkAllowed && Number.isInteger(row.index) && row.index >= 1 && row.index <= 9) core('parkFromRig(' + row.index + ')')
+      }
+      scope.buyTrailerSlot = function () {
+        if (scope.data.trailer && scope.data.trailer.slots && scope.data.trailer.slots.buyAllowed) core('buyTrailerSlot()')
+      }
       // Park at base / Send to base ('base') or Store at depot ('depot'); a confirm after the load warning sends the same place.
       scope.storeTrailer = function (place) {
         var t = scope.data.trailer
