@@ -58,7 +58,8 @@ its zip, still zipped, in your `mods` folder.
   right-hand drive, road train parts and km/h gauges for the T-Series.
 - [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/):
   T-Series flatbed and 28 ft tridem trailers with loads of different weights.
-- Duramax Diesel Engine Addon: a diesel for the D-Series, for light hotshot work.
+- [Duramax Diesel Engine Addon](https://www.beamng.com/resources/duramax-diesel-engine-addon-for-d-series-h-series-roamer-grand-marshal-hopper-burnside.14145/):
+  a diesel for the D-Series, for light hotshot work.
 
 ## How to Start
 
