@@ -6,10 +6,44 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
-- **Stickman GPS has its own page** in Dispatch and the Worldwide Trucking browser window. Pop it out for a full-size map, or keep it beside Street View, Radio and the Base map. When live routing is enabled, it guides you to your delivery using your chosen vehicle profile. Saves still work.
-- Fixed the missing truck direction arrow in the Stickman GPS map.
-- The Stickman GPS tab uses the same browser address format as the other tabs. Choose Open expanded map in the sidebar or use the pop-out button for the full-size map.
-- Stickman GPS shows the navigation options available in the mod.
+## Build 351 · 3 Dec 2026
+
+- **The start page now credits the mods** behind the recommended trucks, parts and trailers, with their makers' names, below the GeoNames line. The README credits them too. Your saves still work.
+
+## Build 350 · 3 Dec 2026
+
+- **The Road trains help now says where to get a dolly.** The base game has none, so it points you to a trailer mod such as TA Trailer Expansion. The README has a new Recommended mods list with download links for single player; on the server the mods come when you join. Your saves still work.
+
+## Build 349 · 3 Dec 2026
+
+- **Road trains: pull two trailers with a semi truck.** Hitch your first trailer, then press **Add to rig** on a parked trailer in Your trailers. For an A-double add your dolly first, then the second trailer behind it. For a B-double, a first trailer with its own fifth wheel takes the second trailer straight on it. Back up slowly and each one hitches itself. Your road train shows at the top of the Garage tab, and the small **?** there explains it all.
+- A job is shared between your trailers by how much each one holds, and you can't deliver until every trailer with part of the load is hitched. **Park** on a road train trailer sends it, and anything behind it, to your base or the depot. Storing your first trailer takes the whole road train with it, and after Recover rig or loading a save the road train comes back behind your first trailer once it is hitched and you stand still.
+- Adding and parking are free at your base. Away from it you pay the haulier's fee, and without a base the depot's fee. Road trains need a truck with a fifth wheel.
+- **Trailers now have their own slots**, separate from your car slots: 3 to start, 4 with a base or corp, and a 5th you can buy for $100,000 on Your trailers. A dolly takes no slot. Buying a 4th car slot no longer gives you a trailer slot.
+- Your saves still work. A road train is saved with your game. On a server, the host needs MaxCars set to 12 so everyone has room for a truck, a road train and spares.
+
+## Build 348 · 3 Dec 2026
+
+- **The Land Race goal is easy to spot.** On MadMerick's server the Land Race is now won at 15% of Earth's land instead of half, and the goal is in the heading everywhere: "Land race · first to 15% wins" on the Land Race tab, the Base tab's land race card and the live server page. Each corp's share now reads like "7.9% of 15%", so you can see how close everyone is. When the goal changes, the server says so on the live page's news feed and in chat as you join, for 3 days. Your saves and the current season carry on as they are.
+
+## Build 347 · 3 Dec 2026
+
+- **Fair prices for the Duramax Diesel Engine Addon.** That mod priced its fuel injectors, emissions controls and even its engine wear settings at about $36,000 each, so fitting a Duramax to a D-Series made a parts bill of around $128,000. The same swap now costs about $16,000. Its emissions controls cost $1,200, injectors $1,800 to $3,600, the engine computer $900, tunes up to $1,200, the radiator $650 and bigger turbos $1,800 to $4,200. Choosing engine wear or a speed limiter setting is free, and going back to no engine wear is a $2,500 rebuild.
+- **Duramax trucks now cost about what the game's own D-Series do.** The Old Man Special is $78,000 and the Modern Brodozer $82,000 instead of $18,000, the Work Truck $32,000, and the two Pre-Runners $224,000 and $230,000 like BeamNG's own. The Roamer CopHD, which was free, is $35,000, and the Hopper LXT-8D is $19,800 with its engine swap counted.
+- **A car whose mod gives it a price of $0 is no longer free.** It costs the same as a car with no price at all ($10,000). Saves still work. Nothing to do if you install these mods: the prices apply by themselves.
+
+## Build 346 · 3 Dec 2026
+
+- **Buy trailers from the game's vehicle menu, the same way you buy a car.** Pick any trailer, including ones from mods and dollies. Your truck stays where it was, and once you stop the trailer comes out behind it with a Trailer bill on the Garage tab. Press **Buy** to keep it or **Undo** to send it away. Drive off without paying and it's taken away. The Buy new trailer list on the Garage tab is gone.
+- A trailer costs its price in the vehicle menu, or $5,000 if it has none. A trailer that comes with a load, such as logs or steel coils, has the load taken off and costs less.
+- No job puts more than 8 t on each of a trailer's axles. The trailers you could buy before keep their own limits. Picking a prop, such as a barrier, puts your truck back and tells you it isn't for sale.
+- You still need to store your trailer before buying another, and you can own as many trailers as you have car slots. Your saves and the trailers you already own still work.
+
+## Build 345 · 3 Dec 2026
+
+- **You can now change your trailer's parts, and pay for them like car parts.** Switch into your trailer and use the game's parts menu. Instead of the trailer being put straight back as you bought it, a Trailer parts bill opens on the Garage tab. Each part costs the same as on a car, and parts you take off are sold back for 30% of their price. Press **Pay** to keep them or **Undo changes** to put the old ones back. Either one puts you back in your truck and hitches the trailer again. Drive off without paying and the changes are undone.
+- Extra boxes give a trailer more room, but no job puts more on it than the trailer's own weight limit, so you can't overload it by stacking boxes. Parts you pay for add to what the trailer is worth, so they count towards your wealth and when you sell it.
+- While a trailer parts bill is open you can't take or deliver a job, save or relocate, the same as with a car parts bill. Trailers keep their paid-for parts when you save, store them or bring them out again. Your saves still work.
 
 ## Build 344 · 2 Dec 2026
 

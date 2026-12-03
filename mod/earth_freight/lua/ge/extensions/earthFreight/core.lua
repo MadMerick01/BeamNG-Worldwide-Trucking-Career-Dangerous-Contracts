@@ -272,6 +272,9 @@ function M.new(deps)
     self.diag:event('configuration', self.configuration and 'loaded' or self.configError, self.configuration and 'I' or 'W')
     -- A trailer still in the world from before is taken away: the save says where it is.
     if self.trailerOut and self.garage and self.garage.removeVehicle then self.garage:removeVehicle(self.trailerOut.id) end
+    for _, el in ipairs(self.train or {}) do
+      if self.garage and self.garage.removeVehicle then self.garage:removeVehicle(el.out.id) end
+    end
     -- On a BeamMP server the career is the server's, kept apart from the single-player one (multiplayer.lua).
     -- The session lasts until the level ends, so a reload in it (such as New game) keeps talking to the same server.
     local mp = deps.multiplayer
@@ -297,6 +300,14 @@ function M.new(deps)
     self.trailerOut, self.trailerRestored, self.foreignTrailer, self.trailersOpen = nil, nil, nil, false
     self.trailerReturning, self.recoveredAt, self.recoverUntil, self.recoverFeedback = nil, nil, nil, nil
     self.trailerFeedback, self.storeArmed, self.sellArmed, self.spareSellArmed = nil, false, false, nil
+    self.pendingTrailerParts, self.pendingTrailer, self.trailerPick, self.truckBack = nil, nil, nil, nil
+    -- The road train behind the lead trailer comes back behind it once it is out and hitched.
+    self.train, self.trainComing = {}, nil
+    for _, raw in ipairs(self.profile and self.profile.train or {}) do
+      local t = trailers.clean(raw)
+      if t then self.trainComing = self.trainComing or {}; self.trainComing[#self.trainComing + 1] = t end
+    end
+    self.extraTrailerSlot = self.profile and self.profile.extraTrailerSlot or nil
     -- The home owned; like money, a home bought since the last Save is not kept.
     self.property = self.profile and copy(self.profile.property) or nil
     -- Your cars: the parked ones (a car kept at a base or corp yard before Your cars is one of them now).
@@ -1253,7 +1264,7 @@ function M.new(deps)
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
     if self.load then return 'Deliver or abandon your job first: cargo cannot be relocated.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.booking then return 'You already have a relocation booked to ' .. self.booking.name .. '.' end
     return nil
   end
@@ -1320,7 +1331,7 @@ function M.new(deps)
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
     if self.load then return 'Cargo cannot be relocated. Go back to deliver it.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill on the Garage tab first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill on the Garage tab first.' end
     local barred = self:maydayBars({ latitude = here.latitude, longitude = here.longitude })
     if barred then return barred end
     if not self:canAfford(fee) then
@@ -1955,7 +1966,7 @@ function M.new(deps)
     if self.onFoot then return ON_FOOT end
     if not place then return 'Drive into a town to find a job.' end
     if not self.odometer:stopped() then return 'Stop the car to take or deliver a job.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
     return nil
   end
@@ -2315,7 +2326,7 @@ function M.new(deps)
       return 'Drive to ' .. load.business.name .. ' and stop within ' .. business.RADIUS .. ' m of it.'
     end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     local trailerProblem = self:trailerDeliveryProblem()
     if trailerProblem then return trailerProblem end
     local needed = jobs.drivenNeeded(places.get(load.from), places.get(load.to))
@@ -2457,7 +2468,7 @@ function M.new(deps)
       return 'Drive to the drop spot and stop within ' .. radius .. ' m of it.'
     end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     local trailerProblem = self:trailerDeliveryProblem()
     if trailerProblem then return trailerProblem end
     local needed = jobs.drivenNeeded(section and section.start or load.pickup or places.get(load.from), load.drop)
@@ -2680,7 +2691,7 @@ function M.new(deps)
     local away = location.distance(sample, b.pickup)
     if not away or away > beacons.RADIUS then return 'Drive to the beacon and stop within ' .. beacons.RADIUS .. ' m of it.' end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if not self.odometer:stopped() then return 'Stop the car to pick it up.' end
     return nil
   end
@@ -2884,7 +2895,7 @@ function M.new(deps)
     if self.onFoot then return ON_FOOT end
     if not self.odometer:stopped() then return self.pump and 'Stop at the pump to refuel.' or 'Stop the car to refuel.' end
     if self.pump then return nil end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.stranded then return 'You teleported without booking a relocation. Go back to where you left from, or book a relocation on the Relocate tab.' end
     return nil
   end
@@ -3033,6 +3044,9 @@ function M.new(deps)
     self:watchPartsBill()
     self:watchCamera()
     self:watchTrailer()
+    self:watchTrain()
+    self:watchTrailerBill()
+    self:watchTrailerPick()
     self:afterRespawn()
     self:watchFuel()
     self:watchStations()
@@ -3630,6 +3644,11 @@ function M.new(deps)
         partsCost = self.pendingParts.partsCost, repair = self.pendingParts.repair, cost = self.pendingParts.cost,
       } or nil,
       buyPartsAllowed = self:buyPartsAllowed(),
+      -- The trailer's parts bill, on the Trailer card (trailers.lua).
+      trailerPartsChange = self.pendingTrailerParts and {
+        added = self.pendingTrailerParts.added, removed = self.pendingTrailerParts.removed, cost = self.pendingTrailerParts.cost,
+        payAllowed = self:buyTrailerPartsAllowed(), problem = self:trailerPartsProblem(),
+      } or nil,
       revertPartsAllowed = self.pendingParts ~= nil,
       partsFeedback = self.partsFeedback,
       carChange = self.pendingCar and {
@@ -3691,6 +3710,11 @@ function M.new(deps)
       basePrice = dollars(home.PRICE), baseRepairOff = percent(home.REPAIR_SHARE),
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
+      noPriceCar = dollars(pricing.DEFAULT_CAR_PRICE), noPricePart = dollars(pricing.DEFAULT_PART_PRICE),
+      partTradeIn = percent(pricing.PART_TRADE_IN_SHARE),
+      axleKg = math.floor(trailers.AXLE_KG / 1000 + 0.5) .. ' t',
+      trailerStartSlots = trailers.START_SLOTS, trailerBaseSlots = trailers.BASE_SLOTS, trailerBoughtSlots = trailers.BOUGHT_SLOTS,
+      trailerSlotPrice = dollars(trailers.SLOT_PRICE),
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2],
@@ -3820,7 +3844,8 @@ function M.new(deps)
       robbersOff = self.robbersOffSaved or nil,
       thiefClock = self:savedThiefClock(), raiderCaught = copy(self.raiderCaught), desertDone = copy(self.desertDone),
       specialRuns = self.specialRuns and #self.specialRuns > 0 and copy(self.specialRuns) or nil,
-      trailer = self:savedTrailer(), spareTrailers = self:savedSpareTrailers(),
+      trailer = self:savedTrailer(), spareTrailers = self:savedSpareTrailers(), train = self:savedTrain(),
+      extraTrailerSlot = self.extraTrailerSlot or nil,
       property = copy(self.property), corp = not self.property and copy(self.corp) or nil,
       storedCars = self.storedCars and #self.storedCars > 0 and copy(self.storedCars) or nil,
       beacon = self.beacon and { pickup = location.copy(self.beacon.pickup), drop = location.copy(self.beacon.drop),
@@ -3882,7 +3907,7 @@ function M.new(deps)
     local sample = self.lastSample
     return (self.state == 'READY' and self.profile and not self.error and self.arrived
       and not self.stranded and not self.booking and not self.hire and not self.onFoot
-      and not self.pendingParts and not self.pendingCar and not self.insurancePending
+      and not self.pendingParts and not self.pendingCar and not self.pendingTrailerParts and not self.pendingTrailer and not self.trailerPick and not self.insurancePending
       and not self.refuelPending and not self.respawned and not self.partsCheckDue
       and not self:trailerSaveProblem() and not self:awayFromJob()
       -- Not while BeamNG.Earth is still taking the car to a dangerous contract's start and loading its terrain.
@@ -4229,6 +4254,21 @@ function M.onUiChangedState(to, from)
   end
 end
 function M.revertParts() return safely(function() return ensure():revertParts(false) end) end
+function M.buyTrailerParts() return safely(function() return ensure():buyTrailerParts() end) end
+function M.revertTrailerParts() return safely(function() return ensure():revertTrailerParts(false) end) end
+function M.buyPickedTrailer() return safely(function() return ensure():buyPickedTrailer() end) end
+function M.buyTrailerSlot() return safely(function() return ensure():buyTrailerSlot() end) end
+-- index is the parked trailer's place on Your trailers, from 1.
+function M.addToRig(index)
+  if type(index) ~= 'number' or index ~= math.floor(index) or index < 1 or index > 99 then return false end
+  return safely(function() return ensure():addToRig(index) end)
+end
+-- index is the trailer's place in the road train behind the lead, from 1.
+function M.parkFromRig(index)
+  if type(index) ~= 'number' or index ~= math.floor(index) or index < 1 or index > 9 then return false end
+  return safely(function() return ensure():parkFromRig(index) end)
+end
+function M.undoPickedTrailer() return safely(function() return ensure():undoPickedTrailer(false) end) end
 function M.buyCar(keep) return safely(function() return ensure():buyCar(keep == true) end) end
 function M.revertCar() return safely(function() return ensure():revertCar(false) end) end
 function M.openUsedCars(open) return safely(function() return ensure():openUsedCars(open == true) end) end
@@ -4236,12 +4276,6 @@ function M.openUsedCars(open) return safely(function() return ensure():openUsedC
 function M.buyUsedCar(slot)
   if type(slot) ~= 'number' or slot ~= math.floor(slot) or slot < 1 or slot > 9 then return false end
   return safely(function() return ensure():buyUsedCar(slot) end)
-end
-function M.openTrailers(open) return safely(function() return ensure():openTrailers(open == true) end) end
--- index is the trailer's place in the Buy new trailer list, from 1.
-function M.buyTrailer(index)
-  if type(index) ~= 'number' or index ~= math.floor(index) or index < 1 or index > 999 then return false end
-  return safely(function() return ensure():buyTrailer(index) end)
 end
 -- place is where the trailer goes: 'base' or 'depot'.
 function M.storeTrailer(place)

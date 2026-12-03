@@ -49,6 +49,24 @@ A freight career for [BeamNG.Earth](https://github.com/TecnaGamer/BeamNG.Earth),
 3. In game, a pop-up offers to add the HUD to your screen: press **Add the HUD**. Each layout keeps its own apps (**.Earth** when you play alone, usually **BeamMP** on a server), so you're asked once for each.
    To add it yourself instead, press Esc, go to System > HUD Apps and edit the layout you're using, then + Add app > scroll down to **Worldwide Trucking HUD** > + Add to layout > (move it where you wish onscreen) > Save.
 
+## Recommended mods
+
+The career works with the base game alone. These mods add the trucks, parts and trailers for bigger hauls and road
+trains. On MadMerick's server you get them automatically when you join; playing alone, install each one the same way:
+its zip, still zipped, in your `mods` folder.
+
+- [Bella's Semi Add-on](https://www.beamng.com/resources/bellas-semi-add-on.29244): more parts for the T-Series semi.
+- [T-Series Drivetrain Expansion](https://www.beamng.com/resources/t-series-drivetrain-expansion.29462) (EFC US Semi
+  Drive Expansion): twin steer, extra drive and lift axles for the T-Series.
+- [TA Trailer Expansion](https://www.beamng.com/resources/ta-trailer-expansion.36780): more trailers and the dollies
+  an A-double needs. The base game has no dolly.
+- [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/):
+  right-hand drive, road train parts and km/h gauges for the T-Series.
+- [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/):
+  T-Series flatbed and 28 ft tridem trailers with loads of different weights.
+- [Duramax Diesel Engine Addon](https://www.beamng.com/resources/duramax-diesel-engine-addon-for-d-series-h-series-roamer-grand-marshal-hopper-burnside.14145/):
+  a diesel for the D-Series, for light hotshot work.
+
 ## How to Start
 
 1. Load the BeamNG.Earth Freeroam level and type your name. Open the BeamNG.Earth map, teleport anywhere on Earth, such as your home town, and press **Start here**. You start there with a rusty Burnside and $6,000.
@@ -109,6 +127,7 @@ Every pull request adds a line for players under **Coming next** in [`CHANGELOG.
 ### Credits
 
 [BeamNG.Earth](https://github.com/TecnaGamer/BeamNG.Earth) by TecnaGamer, the real-world map this career runs on. The [Revamped Bell 407](https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/) by stefan750 (based on DrowsySam's Bell 407), used for heli flights and not included in this mod.
+The recommended trucks, parts and trailers are their makers' own mods, not included in this one: [Bella's Semi Add-on](https://www.beamng.com/resources/bellas-semi-add-on.29244) by Bellaistrans, [T-Series Drivetrain Expansion](https://www.beamng.com/resources/t-series-drivetrain-expansion.29462) by epicfacecanada, [TA Trailer Expansion](https://www.beamng.com/resources/ta-trailer-expansion.36780) by TripleAye, [Duramax Diesel Engine Addon](https://www.beamng.com/resources/duramax-diesel-engine-addon-for-d-series-h-series-roamer-grand-marshal-hopper-burnside.14145/) by MNP, [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/) by Watson inc. and [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/) by iMoDzF4N4TiK.
 Place data © [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`cities500`, every place over 500 people). Elevation for the region pay boost: [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) on AWS (SRTM, GMTED and other sources).
 
 </details>

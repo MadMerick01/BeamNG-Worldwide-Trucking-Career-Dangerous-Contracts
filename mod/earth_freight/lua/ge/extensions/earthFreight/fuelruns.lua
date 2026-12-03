@@ -345,7 +345,7 @@ function M.attach(c)
         or ('Drive to the pickup point in ' .. hub.name .. ' and stop within ' .. pickups.RADIUS .. ' m of it to load.')
     end
     if not self.odometer:stopped() then return 'Stop the truck to load.' end
-    if self.pendingParts or self.pendingCar then return 'Settle your garage bill first.' end
+    if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
     return nil
   end

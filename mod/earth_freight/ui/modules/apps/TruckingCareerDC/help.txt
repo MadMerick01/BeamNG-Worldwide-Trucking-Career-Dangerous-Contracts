@@ -70,6 +70,7 @@ Buy parts, Buy new car and Second hand all work the same way: change what you li
 Your cargo space is counted in slots and kg. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
 Second hand cars look worn but drive like new, and cost less.
+Cars and parts from add-on mods cost what their mod says. A car its mod gives no price costs {noPriceCar}, and a part with none {noPricePart}. A few mods typed in prices that make no sense, so the game uses fair ones instead: the Duramax diesel's parts and trucks are priced like the D-Series' own.
 After the parts menu, a teleport or coming back from the helicopter, you're put back on the camera you last used in that car. If you were on the free camera yourself, you stay on it.
 
 # cars | Your cars and trailers
@@ -80,7 +81,21 @@ A trailer adds cargo space. Each load is shared between your car and the trailer
 Most trailers take a ball hitch, a gooseneck or a fifth wheel. The EU tankers are drawbar trailers: they hitch to a rigid truck's drawbar hitch (a pintle hook or towing jaw), not a fifth wheel.
 Back up slowly to a trailer and it hitches itself. It only adds space once it is hitched.
 A trailer coming out, and the jolt as it hitches, never adds to its repair. If it gets bent on the way and bounces on the hitch, it is fixed where it stands, for free, and hitches again.
-Trailers come with their boxes or tanks fitted. For more room, buy a bigger trailer. You can own as many trailers as you have car slots.
+Buy a trailer in the game's vehicle menu, the same way you buy a car. Your truck stays put, and once you stop the trailer comes out behind it with a trailer bill on the Garage tab. Buy to keep it, or Undo. Drive off without paying and it is taken away.
+Any trailer in the game can be bought, mod ones and dollies too, at its price in the menu. One sold with a load, such as logs or steel coils, has the load taken off and costs less.
+Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
+No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it.
+To change a trailer's parts, switch into it and use the game's parts menu. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
+Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
+
+# trains | Road trains
+A semi truck with a fifth wheel can pull two trailers. Hitch your first trailer, then press Add to rig on Your trailers.
+For an A-double, add your dolly first, then the second trailer behind it. For a B-double, the first trailer has its own fifth wheel, so the second hitches straight to it.
+The base game has no dolly. Get one from a trailer mod such as TA Trailer Expansion: on MadMerick's server it comes with the mod when you join, and playing alone you install it in your mods folder. The README lists the mods we recommend.
+Back up slowly and each one hitches itself. A job fills each trailer the same share of its room, then your truck. You can't deliver until every trailer with part of the load is hitched.
+Add to rig and Park are free at your base. Away from it the haulier charges as for one trailer, and without a base the depot does.
+Storing your first trailer takes the whole road train with it. After Recover rig or a reload, the road train comes back behind your first trailer once it is hitched and you stand still.
+Finish your job before you add or park a trailer: the load is split between them when you take it.
 
 # repair | Repairs, towing, insurance and fuel
 Press Get repair quote on the Garage tab, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off.
@@ -151,7 +166,7 @@ Any teleport, the heli or changing cars ends your run, but you can start again f
 Online, everyone trucks on the same Earth. Your single player career stays on this PC.
 The server gives you its own copy of the mod. Your copy steps aside while you're on, and is turned back on when you leave.
 Each HUD layout has its own apps, and a server usually shows a different layout from single player. The first time the HUD is missing, a pop-up offers to add it: press Add the HUD. It only asks once, so for another layout, add it yourself in Esc > System > HUD Apps.
-Bases grow into turf, and the first corp to cover enough of Earth's land wins the season. Then everyone starts again.
+Bases grow into turf, and the first corp to cover the server's goal wins the season, such as 15% of Earth's land. The goal is in the Land Race heading, and each corp shows how close it is, like 7.9% of 15%. Then everyone starts again.
 The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
 
