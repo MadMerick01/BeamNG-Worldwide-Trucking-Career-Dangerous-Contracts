@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 350 · 3 Dec 2026
+
 - **The Road trains help now says where to get a dolly.** The base game has none, so it points you to a trailer mod such as TA Trailer Expansion. The README has a new Recommended mods list with download links for single player; on the server the mods come when you join. Your saves still work.
 
 ## Build 349 · 3 Dec 2026
