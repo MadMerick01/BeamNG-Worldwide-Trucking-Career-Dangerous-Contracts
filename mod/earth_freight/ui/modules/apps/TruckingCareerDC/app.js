@@ -238,7 +238,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
         { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' },
-        { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'STICKMAN GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
+        { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] },
@@ -247,7 +247,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
         { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] },
-        { id: 'stickman_gps', label: 'STICKMAN GPS', tabs: ['stickman_gps'] }]
+        { id: 'stickman_gps', label: 'Stickman GPS', tabs: ['stickman_gps'] }]
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab

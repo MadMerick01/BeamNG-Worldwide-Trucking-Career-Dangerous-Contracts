@@ -3339,9 +3339,9 @@ function M.new(deps)
     end
     self:rememberStreetView(true)
     local how = self:showInWindow('stickman_gps')
-    self.navigationFeedback = how == 'switched' and 'STICKMAN GPS is showing in your browser window.'
-      or how == 'opened' and 'STICKMAN GPS is opening in your web browser.'
-      or 'To open STICKMAN GPS, copy the address below into your web browser.'
+    self.navigationFeedback = how == 'switched' and 'Stickman GPS is showing in your browser window.'
+      or how == 'opened' and 'Stickman GPS is opening in your web browser.'
+      or 'To open Stickman GPS, copy the address below into your web browser.'
     return true
   end
 

@@ -6,10 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
-- **STICKMAN GPS has its own page** in Dispatch and the Worldwide Trucking browser window. Pop it out for a full-size map, or keep it beside Street View, Radio and the Base map. When live routing is enabled, it guides you to your delivery using your chosen vehicle profile. Saves still work.
-- Fixed the missing truck direction arrow in the STICKMAN GPS map.
-- The STICKMAN GPS tab uses the same browser address format as the other tabs. Choose Open expanded map in the sidebar or use the pop-out button for the full-size map.
-- STICKMAN GPS shows the navigation options available in the mod.
+- **Stickman GPS has its own page** in Dispatch and the Worldwide Trucking browser window. Pop it out for a full-size map, or keep it beside Street View, Radio and the Base map. When live routing is enabled, it guides you to your delivery using your chosen vehicle profile. Saves still work.
+- Fixed the missing truck direction arrow in the Stickman GPS map.
+- The Stickman GPS tab uses the same browser address format as the other tabs. Choose Open expanded map in the sidebar or use the pop-out button for the full-size map.
+- Stickman GPS shows the navigation options available in the mod.
 
 ## Build 344 · 2 Dec 2026
 

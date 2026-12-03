@@ -42,6 +42,7 @@ test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to
   refresh()
   await flush()
   const stickman = nodes.get('main').children[1]
+  assert.equal(stickman.title, 'Stickman GPS')
   assert.equal(stickman.src, dedicated + '?in=window')
   assert.equal(nodes.get('alone').href, dedicated)
   assert.equal(nodes.get('alone').textContent, 'Open expanded map')

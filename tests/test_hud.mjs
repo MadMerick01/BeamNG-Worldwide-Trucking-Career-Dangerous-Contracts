@@ -60,10 +60,10 @@ test('app mounts and resynchronizes', () => {
   assert.match(a.commands[1], /uiMounted\(true\)/)
   assert.equal(a.scope.data.saveAllowed, false)
 })
-test('Dispatch offers STICKMAN GPS and launches or copies its browser hub address', () => {
+test('Dispatch offers Stickman GPS and launches or copies its browser hub address', () => {
   const a = app()
   const page = a.scope.pages.find(page => page.id === 'stickman_gps')
-  assert.equal(page.label, 'STICKMAN GPS')
+  assert.equal(page.label, 'Stickman GPS')
   assert.match(html, /tab === 'stickman_gps'[\s\S]*?ng-click="openNavigation\(\)"/)
   const url = 'http://127.0.0.1:47170/window/stickman_gps'
   a.state({ state: 'READY', navigation: { url } })
@@ -1060,7 +1060,7 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   const a = app()
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Relocate', ['relocate', 'heli']],
     ['Garage', ['garage']], ['Base', ['home']], ['Time Trials', ['trials']], ['Land Race', ['race']], ['Mayday Rescue', ['mayday']],
-    ['Street View', ['streetview']], ['Radio', ['radio']], ['STICKMAN GPS', ['stickman_gps']]])
+    ['Street View', ['streetview']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
   assert.ok(desk.includes('ng-repeat="p in pages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))

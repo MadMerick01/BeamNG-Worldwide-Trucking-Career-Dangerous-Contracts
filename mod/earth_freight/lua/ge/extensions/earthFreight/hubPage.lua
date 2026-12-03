@@ -1,5 +1,5 @@
 -- The browser window's web page, served by streetView.lua at http://127.0.0.1:47170/window (and /window/<tab>).
--- One window for every page the mod shows in the player's browser: Street View, Radio, Base map, STICKMAN GPS and Track maker,
+-- One window for every page the mod shows in the player's browser: Street View, Radio, Base map, Stickman GPS and Track maker,
 -- with a tab for each down the left, styled like the HUD's big centre board. Each page is the same page as on its
 -- own address, shown in a frame: it loads the first time its tab is opened and then stays loaded, so the radio
 -- keeps playing and the maps keep their place while the player looks at another tab. A hidden page stops asking
@@ -13,7 +13,7 @@ M.TABS = {
   { id = 'street-view', name = 'Street View', page = '/' },
   { id = 'radio', name = 'Radio', page = '/radio' },
   { id = 'base-map', name = 'Base map', page = '/bases' },
-  { id = 'stickman_gps', name = 'STICKMAN GPS', page = '/navigation/' },
+  { id = 'stickman_gps', name = 'Stickman GPS', page = '/navigation/' },
   { id = 'track-maker', name = 'Track maker', page = '/track-maker' },
 }
 
@@ -98,7 +98,7 @@ M.html = [==[<!doctype html>
     { id: 'street-view', name: 'Street View', page: '/' },
     { id: 'radio', name: 'Radio', page: '/radio', keepGoing: true },
     { id: 'base-map', name: 'Base map', page: '/bases' },
-    { id: 'stickman_gps', name: 'STICKMAN GPS', page: '/navigation/' },
+    { id: 'stickman_gps', name: 'Stickman GPS', page: '/navigation/' },
     { id: 'track-maker', name: 'Track maker', page: '/track-maker' }
   ]
   var EVERY = 2000
