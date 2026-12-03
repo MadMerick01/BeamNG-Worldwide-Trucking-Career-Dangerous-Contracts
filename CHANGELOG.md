@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 351 · 3 Dec 2026
+
 - **The start page now credits the mods** behind the recommended trucks, parts and trailers, with their makers' names, below the GeoNames line. The README credits them too. Your saves still work.
 
 ## Build 350 · 3 Dec 2026
