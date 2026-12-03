@@ -238,7 +238,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
         { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' },
-        { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'mayday', label: 'Mayday Rescue' },
+        { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] },
@@ -246,7 +246,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         { id: 'trials', label: 'Time Trials', tabs: ['trials'] }, { id: 'race', label: 'Land Race', tabs: ['race'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
-        { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] }]
+        { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] },
+        { id: 'stickman_gps', label: 'Stickman GPS', tabs: ['stickman_gps'] }]
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
@@ -285,7 +286,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       // The help section for each tab, for the desk's ? button.
       var HELP_FOR = { route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', home: 'base',
-        streetview: 'extras', radio: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
+        streetview: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
       // A trailer with the load in it that isn't hitched (deliveries wait for it), or one coming back after a fall.
@@ -1326,6 +1327,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.returnToJob = function () { if (scope.data.sightseeing && scope.data.sightseeing.returnAllowed) core('returnToJob()') }
       // Opens the Base map (circles, borders and the truck, from the same little web server) in the browser.
       scope.openBaseMap = function () { if (scope.data.baseMap) core('openBaseMap()') }
+      scope.openNavigation = function () { if (scope.data.navigation) core('openNavigation()') }
       scope.openTrackMaker = function () { core('openTrackMaker()') }
       scope.openRadio = function () { if (scope.data.radio) core('openRadio()') }
       scope.stopStreetView = function () { if (scope.data.streetView && scope.data.streetView.on) core('stopStreetView()') }
@@ -1473,6 +1475,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.copyBaseMap = function () {
         var url = scope.data && scope.data.baseMap && scope.data.baseMap.url
         if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/bases$/.test(url)) call('setClipboard("' + url + '")')
+      }
+      scope.copyNavigation = function () {
+        var url = scope.data && scope.data.navigation && scope.data.navigation.url
+        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/window\/stickman_gps$/.test(url)) call('setClipboard("' + url + '")')
       }
       scope.copyTrackMaker = function () {
         var b = scope.data && scope.data.trials && scope.data.trials.builder

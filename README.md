@@ -1,5 +1,11 @@
 # BeamNG Worldwide Trucking Career: Dangerous Contracts
 
+### Stickman GPS
+
+In the Worldwide Trucking HUD, open **Dispatch**, then **Stickman GPS**, then **Open Stickman GPS**. This opens the browser hub on the Stickman GPS tab. Choose **Open expanded map** in the sidebar or use the map's pop-out button for a full-size view. Choose **Map appearance** under **Settings**, in **Map & display** to switch between Light and Dark.
+
+Stickman GPS is made by stickman and included with their permission. Routes come from the free [FOSSGIS Valhalla server](https://valhalla1.openstreetmap.de), so it needs an internet connection but no setup. See [Stickman GPS integration and routing](docs/STICKMAN.md).
+
 **Haul cargo anywhere on Earth. Start in a rust bucket with no radiator or front brakes**
 https://www.youtube.com/watch?v=_CPI1Gn0XDQ
 

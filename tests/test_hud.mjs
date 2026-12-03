@@ -60,6 +60,18 @@ test('app mounts and resynchronizes', () => {
   assert.match(a.commands[1], /uiMounted\(true\)/)
   assert.equal(a.scope.data.saveAllowed, false)
 })
+test('Dispatch offers Stickman GPS and launches or copies its browser hub address', () => {
+  const a = app()
+  const page = a.scope.pages.find(page => page.id === 'stickman_gps')
+  assert.equal(page.label, 'Stickman GPS')
+  assert.match(html, /tab === 'stickman_gps'[\s\S]*?ng-click="openNavigation\(\)"/)
+  const url = 'http://127.0.0.1:47170/window/stickman_gps'
+  a.state({ state: 'READY', navigation: { url } })
+  a.scope.openNavigation()
+  assert.equal(a.commands.at(-1), fixed('openNavigation()'))
+  a.scope.copyNavigation()
+  assert.equal(a.commands.at(-1), 'setClipboard("' + url + '")')
+})
 test('buttons only send fixed commands when Lua enabled them', () => {
   const a = app()
   const buttons = {
@@ -388,7 +400,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'mayday', 'race', 'trials'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -1056,7 +1068,7 @@ test('real businesses: the job card names the business, counts down the last met
 
 test('Street View has its own tab with sightseeing, and the header only shows a marker while it is on', () => {
   const a = app()
-  assert.equal(a.scope.tabs.at(-5).label, 'Street View')
+  assert.equal(a.scope.tabs.find(tab => tab.id === 'streetview').label, 'Street View')
   const panel = html.slice(html.indexOf(`ng-if="tab === 'streetview'"`), html.indexOf(`ng-if="tab === 'radio'"`))
   for (const part of ['openStreetView()', 'stopStreetView()', 'copyStreetView()', 'goSightseeing()', 'Turn on', 'Turn off', 'Open again'])
     assert.ok(panel.includes(part), part + ' on the Street View tab')
@@ -1073,7 +1085,7 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   const a = app()
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Relocate', ['relocate', 'heli']],
     ['Garage', ['garage']], ['Base', ['home']], ['Time Trials', ['trials']], ['Land Race', ['race']], ['Mayday Rescue', ['mayday']],
-    ['Street View', ['streetview']], ['Radio', ['radio']]])
+    ['Street View', ['streetview']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
   assert.ok(desk.includes('ng-repeat="p in pages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))

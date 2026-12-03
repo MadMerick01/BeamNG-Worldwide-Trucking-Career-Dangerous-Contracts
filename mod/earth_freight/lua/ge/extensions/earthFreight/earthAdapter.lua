@@ -85,7 +85,7 @@ function M.new(environment)
       local ok, pose = call('pose')
       if ok and type(pose) == 'table' and pose.camera ~= true then
         local p = position(pose.lat, pose.lon)
-        if p then p.heading = pose.heading end
+        if p then p.heading, p.speed = pose.heading, pose.speed end
         return p
       end
     end },
@@ -150,6 +150,7 @@ function M.new(environment)
     return {
       valid = true, available = true, latitude = current.latitude, longitude = current.longitude,
       source = source, vehicle = { id = idOK and id or nil, model = model }, heading = heading, cameraHeading = cameraHeading,
+      speed = location.finite(current.speed) and current.speed >= 0 and current.speed or nil,
     }
   end
 
@@ -211,6 +212,29 @@ function M.new(environment)
   local function has(name)
     local ok, yes = call('has', name)
     return ok and yes == true
+  end
+
+  -- Read the route Earth already holds. Never requests a plan or changes the game's destination.
+  function a:navigationRoute()
+    local ok, gps = call('gps')
+    if not ok or type(gps) ~= 'table' or gps.planning == true then return { ok = false, reason = 'no_route' } end
+    local target = position(gps.lat, gps.lon)
+    if not target or not has('routeGeometry') then return { ok = false, reason = 'unavailable' } end
+    local got, route = call('gpsRoute')
+    if not got or type(route) ~= 'table' or not location.finite(route.version) or route.version ~= gps.routeVersion
+        or type(route.points) ~= 'table' or #route.points < 2 or #route.points > 12000
+        or not location.finite(route.dist) or not location.finite(route.dur) then
+      return { ok = false, reason = 'no_route' }
+    end
+    local points = {}
+    for i, p in ipairs(route.points) do
+      local point = type(p) == 'table' and position(p[1], p[2])
+      if not point then return { ok = false, reason = 'invalid_route' } end
+      points[i] = point
+    end
+    return { ok = true, version = route.version, target = target, points = points,
+      distanceMeters = route.dist, durationSeconds = route.dur,
+      maneuverCount = type(route.steps) == 'table' and #route.steps or nil }
   end
 
   -- The length in metres of the road route Earth's GPS has planned to point (within GPS_MATCH_METRES

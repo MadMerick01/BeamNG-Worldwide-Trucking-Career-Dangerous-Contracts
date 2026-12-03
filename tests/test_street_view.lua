@@ -392,4 +392,57 @@ do
   T.eq(opened[2], 'http://127.0.0.1:47170/window/radio', 'at the radio')
 end
 
+do
+  local lib = fakeSocket()
+  local read = 0
+  local opened = {}
+  local s = SV.new({ socket = lib, readFile = function(path)
+    read = read + 1
+    return path == '/ui/stickman/index.html' and '<script type="module" src="./app.js"></script>' or nil
+  end })
+  local c = F.controller({ streetView = s, openUrl = function(url) opened[#opened + 1] = url; return true end })
+  T.check(c:openNavigation(), 'HUD opens STICKMAN')
+  T.eq(opened[1], 'http://127.0.0.1:47170/window/stickman_gps', 'opens the hub at STICKMAN')
+  T.eq(c:view().navigation.url, opened[1], 'HUD can copy the address')
+  local page = lib.client(get('/navigation/?in=window'))
+  local popout = lib.client(get('/navigation/'))
+  local config = lib.client(get('/navigation/config'))
+  local job = lib.client(get('/navigation/job'))
+  local bad = lib.client(get('/navigation/../config.example.json'))
+  local hub = lib.client(get('/window/stickman_gps'))
+  local position = lib.client(get('/position'))
+  local state = lib.client(get('/windowstate'))
+  lib.queue = { page, popout, config, job, bad, hub, position, state }
+  c:tick(0.1)
+  T.eq(body(page), '<script type="module" src="/navigation/app.js"></script>', 'navigation iframe uses existing server assets')
+  T.eq(body(popout), body(page), 'same page in the pop-out')
+  T.eq(read, 1, 'allowlist and resident asset cache avoid repeated file reads')
+  T.check(body(config):find('"freeRouting":true', 1, true) ~= nil, 'routing is on in the packaged config')
+  T.eq(body(job), '{"ok":true}', 'no active delivery')
+  T.check(bad.out:find('^HTTP/1.1 404') ~= nil, 'no file paths outside the allowlist')
+  T.eq(body(hub), require('earthFreight/hubPage').html, 'standard window address serves the hub')
+  T.check(body(position):find('"latitude":-33.75', 1, true) ~= nil, 'same live GPS as Street View')
+  T.check(c:openNavigation(), 'HUD switches the existing hub to STICKMAN')
+  T.eq(#opened, 1, 'keeps the existing browser window')
+  local switched = lib.client(get('/windowstate'))
+  lib.queue = { switched }
+  c:tick(0.1)
+  T.check(body(switched):find('"show":"stickman_gps"', 1, true) ~= nil, 'HUD switch command reaches the browser hub')
+  c.load = { pickup = { latitude = -34, longitude = 150 }, drop = { latitude = -34, longitude = 151 }, beacon = true }
+  T.eq(c:navigationJob().job.activeLeg, 'dropoff', 'picked-up off-road load goes to drop-off')
+  T.eq(c:navigationJob().job.dropoff.name, 'Off-road drop', 'off-road destination retained')
+  c.load = { contract = 'death_road' }
+  T.eq(c:navigationJob().job.activeLeg, 'pickup', 'unstarted contract routes to its start')
+  c.load.started = true
+  T.eq(c:navigationJob().job.activeLeg, 'dropoff', 'started contract routes to its finish')
+  c.load = { from = 'penrith', to = 'bormio', fuelRun = true,
+    business = { latitude = 46.46, longitude = 10.37, name = 'Test fuel station' } }
+  T.eq(c:navigationJob().job.dropoff.name, 'Test fuel station', 'fuel run uses its actual station')
+  local previousId = c:navigationJob().job.id
+  c.load = nil
+  T.eq(c:navigationJob().job, nil, 'delivery completion clears both pins')
+  c.load = { from = 'penrith', to = 'bormio' }
+  T.check(c:navigationJob().job.id ~= previousId, 'the next delivery gets a new route identity')
+end
+
 T.done('street view')

@@ -1412,6 +1412,17 @@
         </div>
         <div ng-if="data.home.feedback" role="status" style="margin-top:4px;">{{data.home.feedback}}</div>
       </div>
+      <div ng-if="tab === 'stickman_gps'">
+        <div ng-if="data.navigation" style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;">
+          <div style="font-weight:bold;color:#a7e5c9;">Stickman GPS</div>
+          <button type="button" ng-click="openNavigation()" style="margin-top:6px;padding:7px 12px;">Open Stickman GPS</button>
+          <span ng-if="data.navigation.feedback" role="status">{{data.navigation.feedback}}</span>
+          <div ng-if="data.navigation.on" style="display:flex;gap:6px;margin-top:4px;font-size:12px;">
+            <input aria-label="Stickman GPS browser address" type="text" readonly ng-value="data.navigation.url" style="flex:1;min-width:0;" />
+            <button type="button" ng-click="copyNavigation()">Copy</button>
+          </div>
+        </div>
+      </div>
       <div ng-if="tab === 'streetview'">
         <div ng-if="!data.streetView" style="color:#c9d6d2;">Street View is not available in this version of BeamNG.</div>
         <div ng-if="data.streetView" style="margin:0 0 8px;padding:10px;border:1px solid #568d7a;border-radius:6px;">
