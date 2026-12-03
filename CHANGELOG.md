@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fair prices for the Duramax Diesel Engine Addon.** That mod priced its fuel injectors, emissions controls and even its engine wear settings at about $36,000 each, so fitting a Duramax to a D-Series made a parts bill of around $128,000. The same swap now costs about $16,000. Its emissions controls cost $1,200, injectors $1,800 to $3,600, the engine computer $900, tunes up to $1,200, the radiator $650 and bigger turbos $1,800 to $4,200. Choosing engine wear or a speed limiter setting is free, and going back to no engine wear is a $2,500 rebuild.
+- **Duramax trucks now cost about what the game's own D-Series do.** The Old Man Special is $78,000 and the Modern Brodozer $82,000 instead of $18,000, the Work Truck $32,000, and the two Pre-Runners $224,000 and $230,000 like BeamNG's own. The Roamer CopHD, which was free, is $35,000, and the Hopper LXT-8D is $19,800 with its engine swap counted.
+- **A car whose mod gives it a price of $0 is no longer free.** It costs the same as a car with no price at all ($10,000). Saves still work. Nothing to do if you install these mods: the prices apply by themselves.
+
 ## Build 346 · 3 Dec 2026
 
 - **Buy trailers from the game's vehicle menu, the same way you buy a car.** Pick any trailer, including ones from mods and dollies. Your truck stays where it was, and once you stop the trailer comes out behind it with a Trailer bill on the Garage tab. Press **Buy** to keep it or **Undo** to send it away. Drive off without paying and it's taken away. The Buy new trailer list on the Garage tab is gone.
