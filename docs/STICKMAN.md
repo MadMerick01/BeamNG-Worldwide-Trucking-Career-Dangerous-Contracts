@@ -39,7 +39,14 @@ limits are a little stricter than Valhalla's defaults. Each player's browser
 asks for its own routes, so each player counts as one user. To use another
 service, put its `/route` address in `navigationConfig.lua`. It must accept a
 browser POST with `Content-Type` and `X-Client-Id` from the loopback origin.
-stickman has given MadMerick permission to include Stickman GPS in the mod.
+When Valhalla can't give a route (the service is down, busy or refuses the
+trip), the page reads the route BeamNG.Earth's GPS has planned. If that route
+ends within 100 metres of the same destination, it is shown as the backup
+route, with distance, time and arrival but no turn instructions. It never
+changes the game's GPS. The next reroute tries Valhalla again.
+
+stickman has given MadMerick permission to include Stickman GPS in the mod,
+and the bottom of its page credits them. MadMerick maintains the bundled copy.
 
 The default Valhalla profile is Truck. Optional dimensions and weights become
 truck costing options. Blank fields use Valhalla defaults. Standard driving is

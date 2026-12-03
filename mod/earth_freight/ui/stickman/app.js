@@ -1,4 +1,4 @@
-import { inGame, inspectEarthRoute, loadNavigationConfig, nativeCalculate, nativeTelemetry, readSharedRoute } from './navigation-host.js';
+import { earthBackupRoute, inGame, inspectEarthRoute, loadNavigationConfig, nativeCalculate, nativeTelemetry, readSharedRoute } from './navigation-host.js';
 import { currentDestination, validPoint } from './destination.js';
 import { createGoogle, createLeaflet, createLibre } from './maps.js';
 import { calculateBrowserRoute, calculateLocalRoute, routeDiagnostic } from './routing-client.js';
@@ -424,7 +424,20 @@ async function calculate(reason, retry = false) {
       return;
     }
     console.warn('WW Navigator routing:', failure.code, reason);
-    notice = failure.message;
+    if (config?.native && selectedProvider === 'free' && failure.code !== 'routing-cooldown') {
+      let backup = null;
+      try { backup = await earthBackupRoute(to); } catch { /* no backup this time */ }
+      if (revision !== routeRevision || maps !== provider) return;
+      if (backup) {
+        showRoute(backup, distance(from, backup.path[0]));
+        if (positionStatus === 'connected') guide = tracker.update(fix, Date.now());
+        if (reason === 'deviation' && !window.wwtPaused) voice.notify('Route recalculated.');
+        notice = 'The online route planner is unavailable, so this is the route from the game’s GPS. ' +
+          'It has no turn-by-turn directions.';
+        return;
+      }
+      notice = failure.message + ' To use the game’s GPS route as a backup, set the in-game GPS to this destination.';
+    } else notice = failure.message;
     rerouteError = Boolean(route);
   } finally {
     routeRequest = null;

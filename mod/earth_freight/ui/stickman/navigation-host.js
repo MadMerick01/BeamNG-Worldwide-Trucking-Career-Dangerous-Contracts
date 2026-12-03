@@ -85,3 +85,15 @@ export async function inspectEarthRoute(target) {
       !Number.isFinite(route.distanceMeters) || !Number.isFinite(route.durationSeconds)) return null;
   return route;
 }
+
+// The backup when Valhalla can't give a route: the route BeamNG.Earth's own GPS has planned to the same place,
+// shown as one long step (Earth's route has no turn instructions). Returns null when Earth has none there.
+export async function earthBackupRoute(target) {
+  const earth = await inspectEarthRoute(target);
+  if (!earth) return null;
+  const route = prepareRoute({ distanceMeters: earth.distanceMeters, durationSeconds: earth.durationSeconds,
+    steps: [{ path: earth.points.map(p => ({ latitude: p.latitude, longitude: p.longitude })),
+      maneuver: 'DEPART', instruction: 'Follow the route from the game’s GPS' }] });
+  route.backup = true;
+  return route;
+}

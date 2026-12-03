@@ -158,6 +158,14 @@ button:disabled { color: var(--muted); opacity: .57; cursor: default; }
   font-variant-numeric: tabular-nums;
 }
 .trip-destination dd { color: inherit; }
+.credit {
+  margin: 0;
+  padding: 2px clamp(9px, 2vw, 28px) 3px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .72rem;
+  text-align: right;
+}
 .map-body { position: relative; isolation: isolate; min-height: 0; background: #172320; }
 #map { position: absolute; inset: 0; z-index: 0; background: #172320; }
 #map[data-raster-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(172deg) saturate(.65) brightness(.8) contrast(.91); }

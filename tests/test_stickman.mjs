@@ -145,3 +145,24 @@ test('both map engines load the truck arrow relative to the module, including fr
   assert.match(maps, /html:.*truckArrowUrl/)
   assert.doesNotMatch(maps, /src="\.\/favicon\.svg"/)
 })
+
+test('when Valhalla fails, the game GPS route to the same place becomes the backup route', async t => {
+  const original = globalThis.fetch
+  t.after(() => { globalThis.fetch = original })
+  const { earthBackupRoute } = await import(new URL('navigation-host.js', source))
+  const target = { latitude: -33.8, longitude: 151.2 }
+  const points = [[-33.79, 151.19], [-33.795, 151.195], [-33.8, 151.2]].map(([latitude, longitude]) => ({ latitude, longitude }))
+  let earth = { ok: true, version: 3, target, points, distanceMeters: 1400, durationSeconds: 120 }
+  globalThis.fetch = async url => {
+    assert.equal(url, '/navigation/earth-route')
+    return Response.json(earth)
+  }
+  const route = await earthBackupRoute(target)
+  assert.equal(route.backup, true)
+  assert.equal(route.path.length, 3)
+  assert.equal(route.distanceMeters, 1400)
+  assert.equal(route.cues.at(-1).maneuver, 'ARRIVE')
+  assert.equal(await earthBackupRoute({ latitude: -34, longitude: 151 }), null, 'Earth is routing somewhere else')
+  earth = { ok: false, reason: 'no_route' }
+  assert.equal(await earthBackupRoute(target), null, 'Earth has no route')
+})
