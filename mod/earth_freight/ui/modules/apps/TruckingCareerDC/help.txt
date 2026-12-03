@@ -91,6 +91,7 @@ Extra boxes add room, but no job puts more on a trailer than its own weight limi
 # trains | Road trains
 A semi truck with a fifth wheel can pull two trailers. Hitch your first trailer, then press Add to rig on Your trailers.
 For an A-double, add your dolly first, then the second trailer behind it. For a B-double, the first trailer has its own fifth wheel, so the second hitches straight to it.
+The base game has no dolly. Get one from a trailer mod such as TA Trailer Expansion: on MadMerick's server it comes with the mod when you join, and playing alone you install it in your mods folder. The README lists the mods we recommend.
 Back up slowly and each one hitches itself. A job fills each trailer the same share of its room, then your truck. You can't deliver until every trailer with part of the load is hitched.
 Add to rig and Park are free at your base. Away from it the haulier charges as for one trailer, and without a base the depot does.
 Storing your first trailer takes the whole road train with it. After Recover rig or a reload, the road train comes back behind your first trailer once it is hitched and you stand still.

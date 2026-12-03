@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Road trains help now says where to get a dolly.** The base game has none, so it points you to a trailer mod such as TA Trailer Expansion. The README has a new Recommended mods list with download links for single player; on the server the mods come when you join. Your saves still work.
+
 ## Build 349 · 3 Dec 2026
 
 - **Road trains: pull two trailers with a semi truck.** Hitch your first trailer, then press **Add to rig** on a parked trailer in Your trailers. For an A-double add your dolly first, then the second trailer behind it. For a B-double, a first trailer with its own fifth wheel takes the second trailer straight on it. Back up slowly and each one hitches itself. Your road train shows at the top of the Garage tab, and the small **?** there explains it all.
