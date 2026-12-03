@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- No changes in the download. The design notes now say the Land Race is won at 15% of Earth's land instead of half, as on MadMerick's server after its next update. The Land Race tab and the live server page already show whatever share the server sets.
+
 ## Build 347 · 3 Dec 2026
 
 - **Fair prices for the Duramax Diesel Engine Addon.** That mod priced its fuel injectors, emissions controls and even its engine wear settings at about $36,000 each, so fitting a Duramax to a D-Series made a parts bill of around $128,000. The same swap now costs about $16,000. Its emissions controls cost $1,200, injectors $1,800 to $3,600, the engine computer $900, tunes up to $1,200, the radiator $650 and bigger turbos $1,800 to $4,200. Choosing engine wear or a speed limiter setting is free, and going back to no engine wear is a $2,500 rebuild.
