@@ -54,8 +54,10 @@ its zip, still zipped, in your `mods` folder.
   Drive Expansion): twin steer, extra drive and lift axles for the T-Series.
 - [TA Trailer Expansion](https://www.beamng.com/resources/ta-trailer-expansion.36780): more trailers and the dollies
   an A-double needs. The base game has no dolly.
-- RHD T-Series, Road Train Parts & KMH Gauges: right-hand drive, road train parts and km/h gauges for the T-Series.
-- Big Rig Challenge.
+- [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/):
+  right-hand drive, road train parts and km/h gauges for the T-Series.
+- [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/):
+  T-Series flatbed and 28 ft tridem trailers with loads of different weights.
 - Duramax Diesel Engine Addon: a diesel for the D-Series, for light hotshot work.
 
 ## How to Start
