@@ -80,7 +80,9 @@ A trailer adds cargo space. Each load is shared between your car and the trailer
 Most trailers take a ball hitch, a gooseneck or a fifth wheel. The EU tankers are drawbar trailers: they hitch to a rigid truck's drawbar hitch (a pintle hook or towing jaw), not a fifth wheel.
 Back up slowly to a trailer and it hitches itself. It only adds space once it is hitched.
 A trailer coming out, and the jolt as it hitches, never adds to its repair. If it gets bent on the way and bounces on the hitch, it is fixed where it stands, for free, and hitches again.
-Trailers come with their boxes or tanks fitted. For more room, buy a bigger trailer. You can own as many trailers as you have car slots.
+Trailers come with their boxes or tanks fitted. You can own as many trailers as you have car slots.
+To change a trailer's parts, switch into it and use the game's parts menu. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
+Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
 
 # repair | Repairs, towing, insurance and fuel
 Press Get repair quote on the Garage tab, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off.

@@ -1009,6 +1009,26 @@
           <div style="margin-top:6px;font-size:12px;color:#7d8b88;">Drive off without paying and the changes are undone.</div>
           <div ng-if="data.partsFeedback" role="status" style="margin-top:4px;">{{data.partsFeedback}}</div>
         </div>
+        <div ng-if="data.trailerPartsChange" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
+          <div style="font-weight:bold;color:#f2c94c;">Trailer parts bill &middot; not paid yet</div>
+          <div ng-repeat="part in data.trailerPartsChange.added" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">+ {{part.name}}</span><span>${{part.price | number:0}}</span></div>
+          <div ng-repeat="part in data.trailerPartsChange.removed" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">&minus; {{part.name}} <span style="color:#c9d6d2;font-size:12px;">(sold back)</span></span><span ng-if="part.refund != null">&minus;${{part.refund | number:0}}</span></div>
+          <div style="display:flex;gap:8px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(242,201,76,.5);font-weight:bold;"><span style="flex:1;">Total</span><span>${{data.trailerPartsChange.cost | number:0}}</span></div>
+          <div ng-if="data.balance >= data.trailerPartsChange.cost" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.trailerPartsChange.cost | number:0}}.</div>
+          <div ng-if="data.balance < data.trailerPartsChange.cost" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.trailerPartsChange.cost - data.balance | number:0}} short.</div>
+          <div ng-if="data.trailerPartsChange.problem && data.balance >= data.trailerPartsChange.cost" style="font-size:13px;color:#f2c94c;">{{data.trailerPartsChange.problem}}</div>
+          <div ng-if="!isConfirming('trailerParts', data.trailerPartsChange.cost)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+            <button type="button" ng-click="askToPay('trailerParts', data.trailerPartsChange.cost)" ng-disabled="!data.trailerPartsChange.payAllowed" ng-style="data.trailerPartsChange.payAllowed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Pay ${{data.trailerPartsChange.cost | number:0}}</button>
+            <button type="button" ng-click="revertTrailerParts()" style="padding:7px 12px;">Undo changes</button>
+          </div>
+          <div ng-if="isConfirming('trailerParts', data.trailerPartsChange.cost)" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px;">
+            <span style="font-weight:bold;">Pay ${{data.trailerPartsChange.cost | number:0}}?</span>
+            <button type="button" ng-click="cancelPay(); buyTrailerParts()" ng-disabled="!data.trailerPartsChange.payAllowed" style="padding:7px 12px;background:#f2c94c;color:#0c1318;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Yes, pay</button>
+            <button type="button" ng-click="cancelPay()" style="padding:7px 12px;">Cancel</button>
+          </div>
+          <div style="margin-top:6px;font-size:12px;color:#7d8b88;">Pay or undo puts you back in your truck. Drive off without paying and the changes are undone.</div>
+          <div ng-if="data.trailer.feedback" role="status" style="margin-top:4px;">{{data.trailer.feedback}}</div>
+        </div>
         <div ng-if="!data.carChange && !data.partsChange && data.usedCars" style="margin:0 0 8px;padding:10px;border:2px solid #a7e5c9;border-radius:6px;">
           <div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:1;min-width:0;font-weight:bold;color:#a7e5c9;">Second-hand cars<span ng-if="data.usedCars.town"> in {{data.usedCars.town}}</span></span><button type="button" ng-click="openUsedCars(false)" style="padding:3px 10px;">Close</button></div>
           <div style="font-size:12px;color:#7d8b88;">Every town has its own. Drive to another town to see different cars.</div>

@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **You can now change your trailer's parts, and pay for them like car parts.** Switch into your trailer and use the game's parts menu. Instead of the trailer being put straight back as you bought it, a Trailer parts bill opens on the Garage tab. Each part costs the same as on a car, and parts you take off are sold back for 30% of their price. Press **Pay** to keep them or **Undo changes** to put the old ones back. Either one puts you back in your truck and hitches the trailer again. Drive off without paying and the changes are undone.
+- Extra boxes give a trailer more room, but no job puts more on it than the trailer's own weight limit, so you can't overload it by stacking boxes. Parts you pay for add to what the trailer is worth, so they count towards your wealth and when you sell it.
+- While a trailer parts bill is open you can't take or deliver a job, save or relocate, the same as with a car parts bill. Trailers keep their paid-for parts when you save, store them or bring them out again. Your saves still work.
+
 ## Build 344 · 2 Dec 2026
 
 - **Bases now show their real borders on the maps.** On the Base map and on the server page's Where everyone is map, each base's turf is outlined brightly in its colour, right where it really ends after bigger neighbours push it back. The full circle is now just a faint dashed line, so overlapping circles no longer hide who owns what. Saves still work.
