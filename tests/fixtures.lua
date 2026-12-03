@@ -94,6 +94,10 @@ function F.garage()
     names = { pickup_cargo_load_box_m = 'Cargo Load Box M', pickup_cargo_load_box_l = 'Cargo Load Box L' },
     carValues = { pickup = 20000, burnside = 3500, sport = 40000 }, parked = {} }
   function g:carValue(model) return self.carValues[model], model end
+  -- The game's Type for each model (vehicle menu picks), and the axles of the vehicle picked.
+  g.types = { boxutility = 'Trailer', flatbed = 'Trailer', tanker = 'Trailer', dryvan = 'Trailer', barrier = 'Prop' }
+  function g:vehicleType(model) return self.types[model] end
+  function g:axles(id) return self.axleCount end
   function g:enter(id)
     -- Into the trailer and back: the player vehicle becomes that id; the car keeps its parts.
     if self.trailers[id] then
@@ -129,7 +133,7 @@ function F.garage()
     for _, part in pairs(self.fitted) do names[part] = self.names[part] or part end
     return { id = self.vehicleId, model = self.model, config = { model = self.model, parts = F.copy(self.fitted) },
       parts = F.copy(self.fitted), values = F.copy(self.values), names = names,
-      value = self.carValues[self.model], name = self.model }
+      value = self.carValues[self.model], name = self.model, configFile = self.configFile }
   end
   -- Whether JATO rockets are fitted to the car, or to the trailer with id.
   function g:rockets(id)

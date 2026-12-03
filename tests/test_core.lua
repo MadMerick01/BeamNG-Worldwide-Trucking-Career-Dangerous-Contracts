@@ -2472,6 +2472,91 @@ do
   c.load = nil
 end
 
+-- Buying a trailer from the game's vehicle menu: the pick replaces the truck, so the truck comes
+-- back where it stood, and the trailer comes out behind it once it stands still, with the load it
+-- was sold with taken off and a trailer bill. Buy keeps it, Undo or driving off takes it away.
+do
+  local TR = require('earthFreight/trailers')
+  local c, io, a, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.profile.progression.balance = 100000
+  local truck = c.ownedParts.model
+  g.carValues.flatbed, g.values.flatbed_logs, g.names.flatbed_logs, g.axleCount = 30000, 4000, 'Log load', 3
+  -- Picked in place of the truck.
+  g.model, g.fitted = 'flatbed', { deck = 'flatbed_deck', flatbed_load = 'flatbed_logs' }
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.pendingCar, nil, 'not billed as a car'); T.eq(g.model, truck, 'the truck is back')
+  T.check(c.trailerPick ~= nil, 'the trailer waits to come out')
+  T.eq(c.trailerPick.price, 26000, 'its Value less the logs taken off'); T.eq(c.trailerPick.maxKg, 24000, '8 t on each of 3 axles')
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.ownedParts.model, truck, 'the truck is the player\'s again'); T.eq(c.pendingCar, nil, 'with no car bill')
+  F.advance(c, 3)
+  T.check(c.trailerOut ~= nil, 'the trailer is out behind the truck')
+  local id = c.trailerOut.id
+  T.eq(g.trailers[id].model, 'flatbed', 'the trailer picked'); T.eq(g.trailers[id].fitted.flatbed_load, '', 'without its logs')
+  T.eq(g.trailers[id].fitted.deck, 'flatbed_deck', 'and with the rest of it')
+  local v = c:view()
+  T.eq(v.trailer.bill.price, 26000, 'a trailer bill on the Garage tab'); T.check(v.trailer.bill.payAllowed, 'that can be paid')
+  T.eq(v.trailer.bill.maxKg, 24000, 'saying how much it carries'); T.check(v.trailer.bill.loads, 'and that its load came off')
+  T.check(c:trailerSaveProblem() ~= nil, 'no saving before it is paid for')
+  local balance = v.balance
+  T.check(c:buyPickedTrailer(), 'bought')
+  T.eq(c:view().balance, balance - 26000, 'charged its price'); T.eq(c.trailer.paid, 26000, 'worth what was paid')
+  T.eq(c.trailer.unpaid, nil, 'owned'); T.eq(c:trailerLimit(), 24000, 'with its weight limit')
+  T.eq(c:view().trailer.bill, nil, 'the bill is closed')
+  -- A second pick while that one is out is refused, and the truck comes back.
+  g.model, g.fitted = 'dryvan', { deck = 'dryvan_body' }
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.trailerPick, nil, 'not while a trailer is out'); T.eq(g.model, truck, 'the truck is back')
+  T.check(c.trailerFeedback:find('Store your trailer', 1, true) ~= nil, 'and says why')
+  c:vehicleSpawned(); c:tick(0.1)
+  -- Stored, another pick (a new vehicle this time, as Spawn new does) comes out and can be undone.
+  T.check(c:storeTrailer('depot'), 'stored')
+  F.advance(c, 1)
+  g.vehicleId, g.model, g.fitted, a.vehicle = 2, 'dryvan', { deck = 'dryvan_body' }, { id = 2, model = 'dryvan' }
+  c:vehicleSpawned(2); c:tick(0.1)
+  T.check(c.trailerPick ~= nil, 'picked'); T.eq(c.trailerPick.price, TR.DEFAULT_PRICE, 'a flat price when it has none')
+  T.eq(c.trailerPick.maxKg, 24000, 'and 8 t an axle')
+  a.vehicle = { id = 2, model = truck }; c:vehicleSpawned(2); c:tick(0.1)
+  F.advance(c, 3)
+  T.check(c.pendingTrailer ~= nil, 'billed'); T.eq(c.trailer.model, 'dryvan', 'in use while billed')
+  T.eq(#c.spareTrailers, 1, 'the flatbed is parked')
+  local out = c.trailerOut.id
+  T.check(c:undoPickedTrailer(), 'undone')
+  T.check(g.trailers[out] == nil, 'the trailer is taken away'); T.eq(c.trailer.model, 'flatbed', 'the flatbed is back in use')
+  T.eq(#c.spareTrailers, 0, 'and no longer parked'); T.eq(c:view().balance, balance - 26000 - TR.DEPOT_FEE, 'nothing charged but the depot')
+  -- Driving off without paying takes it away too.
+  g.model, g.fitted, a.vehicle = 'dryvan', { deck = 'dryvan_body' }, { id = 2, model = 'dryvan' }
+  c:vehicleSpawned(2); c:tick(0.1)
+  a.vehicle = { id = 2, model = truck }; c:vehicleSpawned(2); c:tick(0.1)
+  F.advance(c, 3)
+  T.check(c.pendingTrailer ~= nil, 'billed again')
+  F.drive(c, a, location.destination(a.pose, 0, 60))
+  T.eq(c.pendingTrailer, nil, 'taken away after driving off'); T.eq(c.trailer.model, 'flatbed', 'the flatbed is in use again')
+  -- A prop is not for sale: the truck comes back with a reason.
+  g.model, g.fitted, a.vehicle = 'barrier', {}, { id = 2, model = 'barrier' }
+  c:vehicleSpawned(2); c:tick(0.1)
+  T.eq(c.pendingCar, nil, 'a prop is not billed'); T.eq(g.model, truck, 'the truck is back')
+  T.check(c.trailerFeedback:find('not a vehicle you can buy', 1, true) ~= nil, 'and says why')
+  a.vehicle = { id = 2, model = truck }; c:vehicleSpawned(2); c:tick(0.1)
+  T.eq(c.pendingCar, nil, 'still no car bill')
+end
+
+-- The maths for trailers bought from the vehicle menu.
+do
+  local TR = require('earthFreight/trailers')
+  T.eq(TR.pickKind('Trailer', 'flatbed'), 'trailer', 'a trailer'); T.eq(TR.pickKind('Car', 'dolly'), 'trailer', 'a dolly')
+  T.eq(TR.pickKind('Prop', 'barrier'), 'prop', 'a prop'); T.eq(TR.pickKind('Truck', 'pickup'), nil, 'a truck is a car')
+  T.check(TR.isLoad('/flatbed_load/', 'flatbed_logs'), 'logs in a load slot'); T.check(TR.isLoad('/cargo/', 'steel_coils'), 'coils')
+  T.check(not TR.isLoad('/flatbed_load/', 'pickup_cargo_load_box_l'), 'cargo boxes are never a load')
+  T.check(not TR.isLoad('/frame/', 'flatbed_logo'), 'only in a load slot')
+  T.eq(TR.limitFor('flatbed', 'vehicles/flatbed/earth_freight_53ft_boxes.pc', 3), 19700, 'a tuned trailer keeps its limit')
+  T.eq(TR.limitFor('flatbed', 'vehicles/flatbed/logs.pc', 2), 16000, '8 t an axle')
+  T.eq(TR.limitFor('flatbed', nil, nil), 8000, 'one axle when not known')
+  T.eq(TR.pickPrice(0), TR.DEFAULT_PRICE, 'a $0 Value gets the flat price')
+  T.eq(TR.pickPrice(10000, { values = { logs = 9000 } }, { { part = 'logs' } }), 2500, 'never below a quarter of its Value')
+end
+
 -- Trailer slots match car slots: 2, 3 with a base, 4 with the bought slot. The base keeps every
 -- parked trailer, hitched and swapped for free within 200 m, sent and delivered for the haulier's
 -- fee away from it; repairs there are half price; Your trailers lists the parked ones.

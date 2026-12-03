@@ -89,14 +89,18 @@ test('Buy second hand opens the list, and a car is only bought by its slot when 
   a.scope.buyUsedCar({ slot: 2, allowed: true }); assert.equal(a.commands.at(-1), fixed('buyUsedCar(2)'))
 })
 
-test('Trailer buttons only call Lua when it allows them, and a trailer is bought by its place in the list', () => {
+test('Trailer buttons only call Lua when it allows them, and a trailer is bought from the vehicle menu', () => {
   const a = app()
-  a.scope.openTrailers(true); assert.equal(a.commands.at(-1), fixed('openTrailers(true)'))
+  assert.equal(a.scope.openTrailers, undefined, 'no Buy new trailer list'); assert.equal(a.scope.buyTrailer, undefined)
+  assert.ok(!html.includes('Buy new trailer'), 'no Buy new trailer button')
+  // The trailer bill: Buy only when Lua allows it, Undo whenever there is a bill.
   let count = a.commands.length
-  a.scope.buyTrailer({ index: 1, allowed: false }); a.scope.buyTrailer({ index: '1); x(', allowed: true })
-  a.scope.buyTrailer({ index: 1.5, allowed: true }); a.scope.buyTrailer(null)
-  assert.equal(a.commands.length, count, 'refused unless allowed, with a whole index')
-  a.scope.buyTrailer({ index: 3, allowed: true }); assert.equal(a.commands.at(-1), fixed('buyTrailer(3)'))
+  a.state({ state: 'READY', trailer: {} }); a.scope.buyPickedTrailer(); a.scope.undoPickedTrailer()
+  a.state({ state: 'READY', trailer: { bill: { price: 5000, payAllowed: false } } }); a.scope.buyPickedTrailer()
+  assert.equal(a.commands.length, count, 'refused unless allowed')
+  a.state({ state: 'READY', trailer: { bill: { price: 5000, payAllowed: true } } }); a.scope.buyPickedTrailer()
+  assert.equal(a.commands.at(-1), fixed('buyPickedTrailer()'))
+  a.scope.undoPickedTrailer(); assert.equal(a.commands.at(-1), fixed('undoPickedTrailer()'))
   const buttons = {
     cancelStoreTrailer: ['storeArmed', 'cancelStoreTrailer()'],
     bringOutTrailer: ['bringOutAllowed', 'bringOutTrailer()'], sellTrailer: ['sellAllowed', 'sellTrailer()'],

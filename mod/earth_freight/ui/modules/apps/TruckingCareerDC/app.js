@@ -1387,11 +1387,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.buyUsedCar = function (offer) {
         if (offer && offer.allowed && [1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(offer.slot) >= 0) core('buyUsedCar(' + offer.slot + ')')
       }
-      // Trailer: Buy new trailer opens the list; a trailer is picked by its place in it.
-      scope.openTrailers = function (open) { core('openTrailers(' + (open ? 'true' : 'false') + ')') }
-      scope.buyTrailer = function (offer) {
-        if (offer && offer.allowed && Number.isInteger(offer.index) && offer.index >= 1 && offer.index <= 999) core('buyTrailer(' + offer.index + ')')
-      }
+      // Trailer: one picked in the game's vehicle menu comes out with a bill, bought or undone here.
+      scope.buyPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill && scope.data.trailer.bill.payAllowed) core('buyPickedTrailer()') }
+      scope.undoPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill) core('undoPickedTrailer()') }
       // Park at base / Send to base ('base') or Store at depot ('depot'); a confirm after the load warning sends the same place.
       scope.storeTrailer = function (place) {
         var t = scope.data.trailer
