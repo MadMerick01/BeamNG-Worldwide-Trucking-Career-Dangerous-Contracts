@@ -2,6 +2,7 @@
 -- (career's repair modules are not loaded in Earth Freeroam). Every call is guarded: a missing
 -- or changed game function makes the quote or repair fail without touching the balance.
 local rockets = require('earthFreight/rockets')
+local modPrices = require('earthFreight/modPrices')
 local M = {}
 
 local function defaults()
@@ -158,7 +159,8 @@ function M.new(environment)
     if type(info) ~= 'table' then return nil end
     local value = tonumber(info.value)
     if value and (value ~= value or value < 0 or value == math.huge) then value = nil end
-    return value, type(info.name) == 'string' and info.name or nil
+    -- A few add-on mods' prices are fixed (modPrices.lua).
+    return modPrices.part(partName, value), type(info.name) == 'string' and info.name or nil
   end
 
   -- Returns the game's price (the Value in the config's info file) and a display name for a car
@@ -172,9 +174,8 @@ function M.new(environment)
       local ok, result = pcall(vehicles.getConfig, model, key)
       info = ok and type(result) == 'table' and result or nil
     end
-    local value = info and tonumber(info.Value)
-    if value and (value ~= value or value < 0 or value == math.huge) then value = nil end
-    return value, carName(model, key, info)
+    -- A few add-on mods' prices are fixed, and a Value of $0 is no price (modPrices.lua).
+    return modPrices.car(model, key, info and tonumber(info.Value)), carName(model, key, info)
   end
 
   -- The picture of a car config, given its .pc path, for the start page's Your truck card: the
@@ -254,7 +255,7 @@ function M.new(environment)
       if type(model) == 'string' and model ~= '' and type(key) == 'string' and key ~= '' and key ~= M.PHOTO_KEY then
         out[#out + 1] = { model = model, key = key, config = 'vehicles/' .. model .. '/' .. key .. '.pc', name = carName(model, key, info),
           -- A config may not carry its model's Type (Car, Truck, Trailer, Prop...), so the model's is asked too.
-          value = tonumber(info.Value), type = type(info.Type) == 'string' and info.Type
+          value = modPrices.car(model, key, tonumber(info.Value)), type = type(info.Type) == 'string' and info.Type
             or (modelInfo(model) and type(modelInfo(model).Type) == 'string' and modelInfo(model).Type) or nil,
           source = type(info.Source) == 'string' and info.Source or nil,
           preview = type(info.preview) == 'string' and info.preview or nil }
@@ -695,13 +696,13 @@ function M.new(environment)
       local types = slotTypes(part)
       local label = category(types[1])
       if label then
-        local currentValue = tonumber(type(part.information) == 'table' and part.information.value) or 0
+        local currentValue = modPrices.part(chosen, tonumber(type(part.information) == 'table' and part.information.value)) or 0
         local best
         for _, name in ipairs(partsForSlot(jbeam, data.ioCtx, types[1], cache)) do
           if name ~= chosen then
             local candidate = getPart(name)
             local info = candidate and candidate.information
-            local value = type(info) == 'table' and tonumber(info.value) or nil
+            local value = modPrices.part(name, type(info) == 'table' and tonumber(info.value) or nil)
             local fits = false
             for _, t in ipairs(slotTypes(candidate)) do if t == types[1] then fits = true end end
             if fits and value and value == value and value > currentValue and value ~= math.huge

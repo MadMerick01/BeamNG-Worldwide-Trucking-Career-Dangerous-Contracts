@@ -70,6 +70,7 @@ Buy parts, Buy new car and Second hand all work the same way: change what you li
 Your cargo space is counted in slots and kg. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
 Second hand cars look worn but drive like new, and cost less.
+Cars and parts from add-on mods cost what their mod says. A car its mod gives no price costs {noPriceCar}, and a part with none {noPricePart}. A few mods typed in prices that make no sense, so the game uses fair ones instead: the Duramax diesel's parts and trucks are priced like the D-Series' own.
 After the parts menu, a teleport or coming back from the helicopter, you're put back on the camera you last used in that car. If you were on the free camera yourself, you stay on it.
 
 # cars | Your cars and trailers
