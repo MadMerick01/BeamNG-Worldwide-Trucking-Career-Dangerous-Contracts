@@ -1153,6 +1153,15 @@
                 <button type="button" ng-if="data.trailer.owned.stored" ng-click="sellTrailer()" ng-disabled="!data.trailer.sellAllowed" ng-style="data.trailer.sellArmed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:5px 12px;">{{data.trailer.sellArmed ? 'Confirm sale' : 'Sell'}} &middot; ${{data.trailer.owned.sale | number:0}}</button>
               </div>
               <div ng-if="data.trailer.owned.stored" style="margin-top:4px;font-size:12px;color:#7d8b88;">Sell pays 75% of what you paid, less any repair it needs.<span ng-if="data.trailer.base"> Repairs cost half at your base.</span></div>
+              <div ng-if="data.trailer.rig" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(167,229,201,.3);">
+                <div style="font-weight:bold;color:#a7e5c9;">Your road train <button type="button" class="ef-q" ng-click="help('trains')" title="How road trains work" aria-label="How road trains work">?</button></div>
+                <div style="overflow-wrap:anywhere;">Truck<span ng-repeat="part in data.trailer.rig"> &middot; <span ng-style="{color: part.hitched ? '#f2f6f5' : '#f2c94c'}">{{part.dolly ? 'dolly' : part.name}}<span ng-if="part.kg"> ({{part.kg / 1000 | number:1}} t)</span><span ng-if="!part.hitched"> not hitched</span></span></span></div>
+                <div ng-repeat="row in data.trailer.train track by row.index" style="display:flex;gap:6px;align-items:center;margin-top:2px;">
+                  <span style="flex:1;min-width:0;overflow-wrap:anywhere;color:#c9d6d2;">{{row.name}}</span>
+                  <button type="button" ng-click="parkFromRig(row)" ng-disabled="!row.parkAllowed" title="{{row.parkProblem || ''}}" style="padding:4px 10px;">Park<span ng-if="row.parkFee > 0"> &middot; ${{row.parkFee | number:0}}</span></button>
+                </div>
+              </div>
+              <div ng-if="data.trailer.trainComing" style="margin-top:4px;color:#f2c94c;">Your road train comes back behind your trailer once it is hitched and you stand still.</div>
               <div ng-if="data.trailer.spares.length" style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(167,229,201,.3);">
                 <div style="font-weight:bold;color:#a7e5c9;">Your trailers <span style="font-weight:normal;color:#7d8b88;">&middot; {{data.trailer.count}} of {{data.trailer.allowed}}</span></div>
                 <div ng-repeat="spare in data.trailer.spares track by spare.index" style="margin-top:4px;">
@@ -1160,10 +1169,16 @@
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
                     <button type="button" ng-if="!data.trailer.owned.out" ng-click="hitchSpareTrailer(spare)" ng-disabled="!spare.hitchAllowed" style="padding:4px 10px;">Hitch<span ng-if="spare.hitchFee > 0"> &middot; ${{spare.hitchFee | number:0}}</span></button>
                     <button type="button" ng-if="data.trailer.owned.out && spare.swapShown" ng-click="swapTrailers(spare)" ng-disabled="!spare.swapAllowed && !spare.swapArmed" ng-style="spare.swapArmed ? {background:'#eb5757',color:'#0c1318',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="padding:4px 10px;">{{spare.swapArmed ? 'Confirm swap' : 'Swap'}}</button>
+                    <button type="button" ng-if="spare.rigShown" ng-click="addToRig(spare)" ng-disabled="!spare.rigAllowed" title="{{spare.rigProblem || ''}}" style="padding:4px 10px;">Add to rig<span ng-if="spare.rigFee > 0"> &middot; ${{spare.rigFee | number:0}}</span></button>
                     <button type="button" ng-click="sellSpareTrailer(spare)" ng-style="spare.sellArmed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:4px 10px;">{{spare.sellArmed ? 'Confirm sale' : 'Sell'}} &middot; ${{spare.sale | number:0}}</button>
                   </div>
                 </div>
                 <div ng-if="data.trailer.owned.out && data.trailer.base && !data.trailer.atBase" style="margin-top:4px;font-size:12px;color:#7d8b88;">Drive to your base to swap trailers, or store this one first to hitch another.</div>
+                <div ng-if="data.trailer.owned.out && data.trailer.owned.hitched" style="margin-top:4px;font-size:12px;color:#7d8b88;">Add to rig hitches a dolly or a second trailer behind this one. <button type="button" class="ef-q" ng-click="help('trains')" title="How road trains work" aria-label="How road trains work">?</button></div>
+              </div>
+              <div ng-if="data.trailer.slots.buyPrice" style="margin-top:6px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <span style="flex:1;min-width:0;font-size:12px;color:#7d8b88;">{{data.trailer.slots.count}} of {{data.trailer.slots.allowed}} trailer slots used. Dollies take none.</span>
+                <button type="button" ng-click="buyTrailerSlot()" ng-disabled="!data.trailer.slots.buyAllowed" style="padding:4px 10px;">Buy a {{data.trailer.slots.buyNumber}}th slot &middot; ${{data.trailer.slots.buyPrice | number:0}}</button>
               </div>
               <div ng-if="data.trailer.buyAllowed" style="margin-top:6px;font-size:12px;color:#7d8b88;">Buy another trailer in the game's vehicle menu. <button type="button" class="ef-q" ng-click="help('cars')" title="How this works" aria-label="How this works">?</button></div>
             </div>

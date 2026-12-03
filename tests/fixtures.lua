@@ -172,17 +172,22 @@ function F.garage()
   -- Trailers: spawnTrailer puts one behind the car with an id from 500; storage is its containers.
   g.trailers, g.nextTrailerId, g.removed = {}, 500, {}
   g.storage = { { kind = 'parcel', capacity = 100 } }
-  function g:spawnTrailer(model, config)
+  function g:spawnTrailer(model, config, behindId)
     if self.trailerFails then return nil, 'spawn_failed' end
     local id = self.nextTrailerId
     self.nextTrailerId = id + 1
-    self.trailers[id] = { model = model, config = config, damage = 0,
+    self.trailers[id] = { model = model, config = config, damage = 0, behind = behindId,
       fitted = type(config) == 'table' and F.copy(config.parts) or { deck = 'flatbed_deck' } }
     return id
   end
   function g:exists(id) return self.trailers[id] ~= nil end
   function g:removeVehicle(id) self.trailers[id] = nil; self.removed[#self.removed + 1] = id; return true end
-  function g:cargoStorage() return F.copy(self.storage) end
+  function g:cargoStorage(id)
+    -- A dolly has no room for cargo.
+    local t = id and self.trailers[id]
+    if t and tostring(t.model):find('dolly', 1, true) then return {} end
+    return F.copy(self.storage)
+  end
   g.configParts = { ['vehicles/sport/gt.pc'] = { engine = 'sport_engine' }, ['vehicles/pickup/d15.pc'] = { engine = 'pickup_engine_v8' } }
   function g:configs() return self.configList end
   g.wears = {}

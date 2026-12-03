@@ -1,7 +1,7 @@
 -- Trailers: bought in the game's vehicle menu, like cars (vehiclePicked); FOR_SALE keeps the limits and
 -- hitches of the trailers we tuned, which older builds sold on the Garage tab. The
--- player owns as many trailers as they have car slots (Your cars: 2, 3 with a base or corp, 4 with
--- the bought slot): the one in use (self.trailer) and the others parked (self.spareTrailers, Your
+-- player owns as many trailers as their trailer slots allow (3, 4 with a base or corp, 5 with the
+-- bought slot; a dolly takes none): the one in use (self.trailer) and the others parked (self.spareTrailers, Your
 -- trailers). The one in use is either out (spawned behind the car, hitched or not) or stored; a
 -- stored trailer is at the base (its yard keeps all of them) or at the depot.
 -- At the base (within its radius) a trailer parks and comes out for free, and Swap parks the one
@@ -29,6 +29,13 @@ local function persistence() return require('earthFreight/persistence') end
 M.SELL_SHARE = 0.75
 -- A trailer's parcel space: BeamNG's parcel slots, each taking this many kg, as Cargo box XL does.
 M.PARCEL_KG_PER_SLOT = 20
+-- Trailer slots, kept apart from car slots: START_SLOTS to start, BASE_SLOTS with a base or corp,
+-- and one more (BOUGHT_SLOTS) bought for SLOT_PRICE with a base or corp. A dolly takes none.
+M.START_SLOTS, M.BASE_SLOTS, M.BOUGHT_SLOTS = 3, 4, 5
+M.SLOT_PRICE = 100000
+-- A road train: the lead trailer behind the truck, then at most this many vehicles behind it (a
+-- dolly and a second trailer, or for a B-double a second trailer on the lead's own fifth wheel).
+M.TRAIN_BEHIND = 2
 -- How often, in seconds, the controller checks the trailer is still in the world and reads its damage.
 M.CHECK_SECONDS = 1
 -- Recover rig (Route tab): how long after one press before the next works.
@@ -265,6 +272,11 @@ function M.pickKind(kind, model)
   return nil
 end
 
+-- Whether a model is a converter dolly, which links a second trailer and takes no trailer slot.
+function M.isDolly(model)
+  return type(model) == 'string' and model:lower():find('dolly', 1, true) ~= nil
+end
+
 -- Whether the part in this slot of a trailer is a load it was sold with.
 function M.isLoad(slot, part, name)
   if type(part) ~= 'string' or part == '' then return false end
@@ -345,6 +357,9 @@ end
 function M.allTrailers(self)
   local list = {}
   if self.trailer then list[1] = self.trailer end
+  -- The road train behind it, out or coming back.
+  for _, el in ipairs(self.train or {}) do list[#list + 1] = el.t end
+  for _, t in ipairs(self.trainComing or {}) do list[#list + 1] = t end
   for _, t in ipairs(self.spareTrailers or {}) do list[#list + 1] = t end
   return list
 end
@@ -377,8 +392,8 @@ function M.attach(c)
 
   -- What the trailers owned are worth for wealth: what was paid for them and their parts.
   function c:trailerWorth()
-    local worth = self.trailer and self.trailer.paid or 0
-    for _, t in ipairs(self.spareTrailers or {}) do worth = worth + (t.paid or 0) end
+    local worth = 0
+    for _, t in ipairs(M.allTrailers(self)) do worth = worth + (t.paid or 0) end
     return worth
   end
 
@@ -403,15 +418,43 @@ function M.attach(c)
     return M.haulFee(self:homeDistance())
   end
 
-  -- How many trailers the player may own: as many as their car slots.
+  -- How many trailers the player may own: their own trailer slots, not their car slots.
   function c:trailersAllowed()
-    if self.carSlots then return self:carSlots() end
-    return self:homeSpot() and 3 or 2
+    if not self:homeSpot() then return M.START_SLOTS end
+    return self.extraTrailerSlot and M.BOUGHT_SLOTS or M.BASE_SLOTS
   end
 
-  -- How many trailers the player owns.
+  -- How many trailers the player owns; a dolly takes no slot.
   function c:trailerCount()
-    return (self.trailer and 1 or 0) + #(self.spareTrailers or {})
+    local count = 0
+    for _, t in ipairs(M.allTrailers(self)) do if not M.isDolly(t.model) then count = count + 1 end end
+    return count
+  end
+
+  -- Why Buy a 5th trailer slot cannot be pressed now, or nil.
+  function c:trailerSlotProblem()
+    if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'Trailers are unavailable right now.' end
+    if self.extraTrailerSlot then return 'You already bought it.' end
+    if not self:homeSpot() then return 'Buy or join a base first.' end
+    if not self:canAfford(M.SLOT_PRICE) then
+      return 'Not enough money. You need ' .. dollars(M.SLOT_PRICE - self.profile.progression.balance) .. ' more.'
+    end
+    return nil
+  end
+
+  -- Buys the 5th trailer slot for SLOT_PRICE.
+  function c:buyTrailerSlot()
+    local problem = self:trailerSlotProblem()
+    if problem then
+      self.trailerFeedback = problem
+      return false
+    end
+    if not self:spend(M.SLOT_PRICE, 'trailer_slot') then return false end
+    self.extraTrailerSlot = true
+    self.trailerFeedback = 'Bought a ' .. M.BOUGHT_SLOTS .. 'th trailer slot for ' .. dollars(M.SLOT_PRICE) .. '.'
+    self.diag:event('trailer_slot_bought', tostring(M.SLOT_PRICE))
+    self:autoSaveSoon('buying a trailer slot')
+    return true
   end
 
   -- A trailer stored before trailers had a place (the garage that went everywhere) is at the base
@@ -422,11 +465,27 @@ function M.attach(c)
     end
   end
 
-  -- The trailer's space while it is out and hitched, or nil.
+  -- The space of the trailers hitched one behind another, from the truck back: the lead trailer
+  -- while it is out and hitched, plus each trailer of the road train behind it that is hitched all
+  -- the way to it. Nil when the lead is not hitched.
   function c:trailerSpace()
     local out = self.trailerOut
     if not out or not out.hitched then return nil end
-    return out.space
+    local train = self.train or {}
+    if #train == 0 then return out.space end
+    local total = { slots = 0, kg = 0, litres = 0, tankKg = 0 }
+    local function add(space)
+      if not space then return end
+      total.slots, total.kg = total.slots + (space.slots or 0), total.kg + (space.kg or 0)
+      total.litres, total.tankKg = total.litres + (space.litres or 0), total.tankKg + (space.tankKg or 0)
+      if space.maxKg then total.maxKg = (total.maxKg or 0) + space.maxKg end
+    end
+    add(out.space)
+    for _, el in ipairs(train) do
+      if not el.out.hitched then break end
+      add(el.out.space)
+    end
+    return total
   end
 
   -- The repair the trailer needs: what it had when stored or saved, plus what it has now.
@@ -930,14 +989,14 @@ function M.attach(c)
     return true
   end
 
-  -- Why another trailer cannot be bought now, or nil: every trailer slot is taken (as many as the
-  -- car slots), or the one in use must be stored first, as the new one comes out behind the car.
+  -- Why another trailer cannot be bought now, or nil: every trailer slot is taken, or the one in use must be stored first, as the new one comes out behind the car.
   function c:trailerBuyProblem()
     if not self.trailer then return nil end
     local allowed = self:trailersAllowed()
     if self:trailerCount() >= allowed then
-      local hint = not self:homeSpot() and ' Buy or join a base for a 3rd, or sell one first.'
-        or (not self.extraCarSlot and ' Buy a 4th slot on Your cars for another, or sell one first.') or ' Sell one first.'
+      local hint = not self:homeSpot() and (' Buy or join a base for a ' .. M.BASE_SLOTS .. 'th, or sell one first.')
+        or (not self.extraTrailerSlot and (' Buy a ' .. M.BOUGHT_SLOTS .. 'th trailer slot on Your trailers for another, or sell one first.'))
+        or ' Sell one first.'
       return 'You already own ' .. self:trailerCount() .. ' trailers, as many as your slots.' .. hint
     end
     if not self.trailer.stored then return 'Store your trailer first: the new one comes out behind your car.' end
@@ -982,6 +1041,278 @@ function M.attach(c)
     return true
   end
 
+  -- Road trains. Behind the lead trailer (self.trailer, self.trailerOut) the player can add a
+  -- dolly and a second trailer, or for a B-double a second trailer on the lead's own fifth wheel.
+  -- self.train lists them from the front: { t = the trailer as saved, out = { id, hitched, damage,
+  -- space, ... } }. Each is hitched to the one ahead of it (the game's coupler hooks). A road train
+  -- that has to come off the road (Recover rig, a trailer lost, a reload) waits in self.trainComing
+  -- and comes back behind the lead once it is out, hitched and standing still.
+
+  -- Whether a vehicle id is one of the road train behind the lead.
+  function c:trainVehicle(id)
+    if id == nil then return false end
+    for _, el in ipairs(self.train or {}) do if el.out.id == id then return true end end
+    return false
+  end
+
+  -- The id of the last vehicle of the rig: the lead trailer, or the end of the road train.
+  local function rigEnd(self)
+    local train = self.train or {}
+    if #train > 0 then return train[#train].out.id end
+    return self.trailerOut and self.trailerOut.id or nil
+  end
+
+  -- Takes the road train behind the lead out of the world, from element from (1 by default) back,
+  -- keeping each trailer's damage. With place, they are stored there; without, they come back
+  -- (trainComing) once the lead is out and hitched again.
+  local function takeTrainOff(self, place, from)
+    local train = self.train or {}
+    from = from or 1
+    -- Parked in their order from the front, after the ones already parked.
+    self.spareTrailers = self.spareTrailers or {}
+    local at = #self.spareTrailers + 1
+    for i = #train, from, -1 do
+      local el = table.remove(train, i)
+      local damage = (el.t.damage or 0) + (el.out.damage or 0)
+      el.t.damage = damage > 0 and damage or nil
+      if self.garage.exists and self.garage:exists(el.out.id) and self.garage.removeVehicle then self.garage:removeVehicle(el.out.id) end
+      if place then
+        el.t.stored, el.t.at = true, place
+        table.insert(self.spareTrailers, at, el.t)
+      else
+        el.t.stored = false
+        self.trainComing = self.trainComing or {}
+        table.insert(self.trainComing, 1, el.t)
+      end
+    end
+    self.appliedWeight = nil
+  end
+
+  -- Puts one trailer (record t) out behind the end of the rig. Returns true once the game spawned it.
+  local function spawnBehind(self, t)
+    local behind = rigEnd(self)
+    if not behind or not self.garage.spawnTrailer then return false end
+    self.trailerSpawning = true
+    local id, why, detail = self.garage:spawnTrailer(t.model, t.config, behind)
+    self.trailerSpawning = nil
+    if not id then
+      self.diag:event('train_spawn_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
+      return false
+    end
+    local out = { id = id, at = self.clock, spawned = true, hitched = false, damage = 0, awaitingHitch = true }
+    self:settleTrailer(out, M.HITCH_GRACE_SECONDS)
+    local snapshot = self.garage.parts and self.garage:parts(id) or nil
+    out.space = M.spaceWith(self.garage.cargoStorage and self.garage:cargoStorage(id) or {}, snapshot,
+      t.maxKg or M.limitOf(t.model, t.config))
+    out.fifthWheel = snapshot and M.hitches(snapshot).fifthwheel or nil
+    t.stored, t.at = false, nil
+    self.train = self.train or {}
+    table.insert(self.train, { t = t, out = out })
+    self.appliedWeight = nil
+    self.diag:event('train_out', tostring(t.model) .. ' #' .. tostring(id))
+    return true
+  end
+
+  -- Whether the lead trailer has a fifth wheel of its own (a B-double's lead trailer).
+  local function leadFifthWheel(self)
+    local out = self.trailerOut
+    if not out then return false end
+    if out.fifthWheel == nil and self.garage.parts then
+      local snapshot = self.garage:parts(out.id)
+      out.fifthWheel = snapshot and M.hitches(snapshot).fifthwheel or false
+    end
+    return out.fifthWheel == true
+  end
+
+  -- Why parked trailer index cannot be added to the rig now, or nil.
+  function c:rigAddProblem(index)
+    local spare = (self.spareTrailers or {})[index]
+    if not spare then return 'That trailer is not parked.' end
+    local out = self.trailerOut
+    if not out or not out.hitched then return 'Hitch a trailer to your truck first.' end
+    if self.trainComing and #self.trainComing > 0 then return 'Wait for your road train to come back.' end
+    local problem = self:trailerProblem()
+    if problem then return problem end
+    if (self.load and self.load.trailerUnits or 0) > 0 then return 'Deliver your job first: the load is already split between your trailers.' end
+    if not M.hitches(self.ownedParts).fifthwheel then return 'Road trains need a semi truck with a fifth wheel.' end
+    local train = self.train or {}
+    if #train >= M.TRAIN_BEHIND then return 'Your road train is as long as it can be.' end
+    local dolly = M.isDolly(spare.model)
+    if dolly then
+      if #train > 0 then return 'A dolly goes straight behind your first trailer.' end
+    elseif #train == 0 then
+      if not leadFifthWheel(self) then return 'Add your dolly first: your ' .. tostring(self.trailer.name) .. ' has no fifth wheel for a second trailer.' end
+    elseif not M.isDolly(train[#train].t.model) then
+      return 'Your road train already has two trailers.'
+    end
+    local fee = self:trailerMoveFee(spare.at or 'depot')
+    if fee > 0 and not self:canAfford(fee) then
+      return 'Not enough money. You need ' .. dollars(fee - self.profile.progression.balance) .. ' more.'
+    end
+    return nil
+  end
+
+  -- Add to rig on Your trailers: parked trailer (or dolly) index comes out behind the end of the
+  -- rig, free at the base, for the haulier's or depot's fee elsewhere.
+  function c:addToRig(index)
+    local problem = self:rigAddProblem(index)
+    if problem then
+      self.trailerFeedback = problem
+      return false
+    end
+    local spare = table.remove(self.spareTrailers, index)
+    local fee = self:trailerMoveFee(spare.at or 'depot')
+    if not spawnBehind(self, spare) then
+      spare.stored = true
+      table.insert(self.spareTrailers, index, spare)
+      self.trailerFeedback = 'Could not bring that trailer out. Try again in a moment. You have not been charged.'
+      return false
+    end
+    if fee > 0 then self:spend(fee, 'trailer_storage') end
+    self.trailerFeedback = 'Your ' .. spare.name .. ' is behind your ' .. (#self.train > 1 and self.train[#self.train - 1].t.name or self.trailer.name)
+      .. (fee > 0 and (', for ' .. dollars(fee)) or '') .. ': back up slowly and it hitches itself.'
+    self:autoSaveSoon('building your road train')
+    return true
+  end
+
+  -- Why element index of the road train cannot be taken off now, or nil.
+  function c:rigParkProblem(index)
+    if not (self.train or {})[index] then return 'That trailer is not in your road train.' end
+    if self.hire then return self:awayText() end
+    if (self.load and self.load.trailerUnits or 0) > 0 then return 'Deliver your job first: part of the load is in your road train.' end
+    local place = self:trailerSpotFree() and 'base' or 'depot'
+    local fee = self:trailerMoveFee(place)
+    if fee > 0 and not self:canAfford(fee) then
+      return 'Not enough money. You need ' .. dollars(fee - self.profile.progression.balance) .. ' more.'
+    end
+    return nil
+  end
+
+  -- Park on a road train row: that trailer and everything behind it go to the base (free there,
+  -- the haulier's fee away from it) or, with no base, the depot, for one fee.
+  function c:parkFromRig(index)
+    local problem = self:rigParkProblem(index)
+    if problem then
+      self.trailerFeedback = problem
+      return false
+    end
+    local place = self:trailerSpotFree() and 'base' or 'depot'
+    local fee = self:trailerMoveFee(place)
+    if fee > 0 and not self:spend(fee, 'trailer_storage') then
+      self.trailerFeedback = 'Not enough money.'
+      return false
+    end
+    local name = self.train[index].t.name
+    takeTrainOff(self, place, index)
+    self.trailerFeedback = 'Your ' .. name .. ' is ' .. (place == 'base' and 'at your base' or 'at the depot')
+      .. (fee > 0 and (', for ' .. dollars(fee)) or '') .. '.'
+    self:autoSaveSoon('parking your trailer')
+    return true
+  end
+
+  -- Called every tick: checks the road train is still in the world, reads each trailer's damage,
+  -- and brings back a road train that had to come off once the lead is out, hitched and stopped.
+  function c:watchTrain()
+    local out = self.trailerOut
+    local coming = self.trainComing
+    if coming and #coming > 0 then
+      if not self.trailer then
+        -- No lead to come back behind: they go to the base (or depot), for free.
+        for _, t in ipairs(coming) do
+          t.stored, t.at = true, self:trailerSpotFree() and 'base' or 'depot'
+          self.spareTrailers = self.spareTrailers or {}
+          table.insert(self.spareTrailers, t)
+        end
+        self.trainComing = nil
+        return
+      end
+      if not out or not out.hitched or self.trailerReturning then return end
+      if out.settleUntil and (self.clock or 0) < out.settleUntil then return end
+      if self.odometer and self.odometer.stopped and not self.odometer:stopped() then return end
+      local last = self.train and #self.train > 0 and self.train[#self.train].out
+      if last and not last.hitched then return end
+      local t = table.remove(coming, 1)
+      if not spawnBehind(self, t) then
+        t.stored, t.at = true, self:trailerSpotFree() and 'base' or 'depot'
+        self.spareTrailers = self.spareTrailers or {}
+        table.insert(self.spareTrailers, t)
+        for _, rest in ipairs(coming) do
+          rest.stored, rest.at = true, t.at
+          table.insert(self.spareTrailers, rest)
+        end
+        self.trainComing = nil
+        self:showFlash('cancelled', 'ROAD TRAIN', 'Your road train could not come back behind you. Its trailers are '
+          .. (t.at == 'base' and 'at your base' or 'at the depot') .. '.')
+        return
+      end
+      if #coming == 0 then
+        self.trainComing = nil
+        if self.load then self:applyWeight(true) end
+      end
+      return
+    end
+    for i, el in ipairs(self.train or {}) do
+      if self.clock - (el.out.checkedAt or -math.huge) >= M.CHECK_SECONDS then
+        el.out.checkedAt = self.clock
+        if self.garage.exists and not self.garage:exists(el.out.id) then
+          -- Gone from the world: with part of the job on board it comes back with the rest of the
+          -- road train once the lead stands still; empty, it goes to the base (or depot), for free.
+          if (self.load and self.load.trailerUnits or 0) > 0 then takeTrainOff(self, nil, i)
+          else takeTrainOff(self, self:trailerSpotFree() and 'base' or 'depot', i) end
+          return
+        end
+        local inspected = self.garage.inspect and self.garage:inspect(el.out.id)
+        if inspected then self:readTrailerDamage(el.out, inspected.damage) end
+      end
+    end
+  end
+
+  -- Called by the game's coupler hooks for the road train: the pair is a trailer and the vehicle
+  -- ahead of it. Returns true when it was one of the road train's own couplings.
+  local function trainCoupler(self, a, b, attached)
+    local ahead = self.trailerOut and self.trailerOut.id
+    for _, el in ipairs(self.train or {}) do
+      local id = el.out.id
+      if (a == id and b == ahead) or (b == id and a == ahead) then
+        if el.out.hitched ~= attached then
+          el.out.hitched = attached
+          self.appliedWeight = nil
+          if attached then
+            el.out.awaitingHitch, el.out.settleUntil = nil, nil
+            self:settleTrailer(el.out, M.SETTLE_SECONDS, true)
+          end
+          self.diag:event(attached and 'train_hitched' or 'train_unhitched', tostring(id))
+        end
+        return true
+      end
+      ahead = id
+    end
+    return false
+  end
+
+  -- How a job's units in the trailers are shared between the lead and the road train, each by how
+  -- much of the good it holds: a list of units, the lead first, then each road train element.
+  function c:trainShares(units, good)
+    local shares = { units }
+    local train = self.train or {}
+    if units <= 0 or not good or #train == 0 or not self.trailerOut then return shares end
+    local fits, total = {}, 0
+    fits[1] = self.trailerOut.space and cargo.fits(self.trailerOut.space, good) or 0
+    total = fits[1]
+    for i, el in ipairs(train) do
+      fits[i + 1] = el.out.space and cargo.fits(el.out.space, good) or 0
+      total = total + fits[i + 1]
+    end
+    if total <= 0 then return shares end
+    local left = units
+    for i = 2, #fits do
+      shares[i] = math.min(fits[i], math.floor(units * fits[i] / total))
+      left = left - shares[i]
+    end
+    shares[1] = left
+    return shares
+  end
+
   -- Takes the trailer out of the world to place ('base' or 'depot'), keeping its damage. why says what for.
   local function stow(self, why, place)
     local out, t = self.trailerOut, self.trailer
@@ -989,6 +1320,14 @@ function M.attach(c)
     t.damage = self:trailerDamage()
     if t.damage <= 0 then t.damage = nil end
     if self.garage.removeVehicle then self.garage:removeVehicle(out.id) end
+    -- The road train behind it goes with it, for free.
+    takeTrainOff(self, place or 'depot')
+    for _, coming in ipairs(self.trainComing or {}) do
+      coming.stored, coming.at = true, place or 'depot'
+      self.spareTrailers = self.spareTrailers or {}
+      table.insert(self.spareTrailers, coming)
+    end
+    self.trainComing = nil
     self.trailerOut, t.stored, t.at, self.storeArmed = nil, true, place or 'depot', false
     self.appliedWeight = nil
     self.diag:event('trailer_stored', tostring(why) .. ' ' .. tostring(t.at))
@@ -1011,6 +1350,8 @@ function M.attach(c)
     t.damage = self:trailerDamage()
     if t.damage <= 0 then t.damage = nil end
     if self.garage.exists and self.garage:exists(out.id) and self.garage.removeVehicle then self.garage:removeVehicle(out.id) end
+    -- The road train behind it comes back after it.
+    takeTrainOff(self, nil)
     self.trailerOut, self.appliedWeight, self.trailerReturning = nil, nil, true
   end
 
@@ -1314,6 +1655,7 @@ function M.attach(c)
 
   -- Called by the game's coupler hooks: a and b are the two vehicles' ids.
   function c:couplerChanged(a, b, attached)
+    if a ~= b and trainCoupler(self, a, b, attached) then return end
     local carId = self.ownedParts and self.ownedParts.id
     if carId == nil or a == b or (a ~= carId and b ~= carId) then return end
     local other = a == carId and b or a
@@ -1402,6 +1744,23 @@ function M.attach(c)
   function c:applyTrailerWeight(kg, good)
     local out, load = self.trailerOut, self.load
     local units = load and load.trailerUnits or 0
+    -- The road train behind the lead carries its share: the rest stays on the lead.
+    local shares = self:trainShares(units, good)
+    for i, el in ipairs(self.train or {}) do
+      local share = shares[i + 1] or 0
+      if self.cargo and self.cargo.setWeightOn then
+        local fluid = { litres = 0, density = 1, tanks = {} }
+        local trainKg = (good and share > 0) and share * good.kg or 0
+        if good and good.kind == 'fluid' and share > 0 then
+          fluid.litres, fluid.density, trainKg = share * good.litres, good.kg / good.litres, 0
+        end
+        local hitch = M.isDolly(el.t.model) and 'fifthwheel' or (M.hitchOf(el.t.model, el.t.config) or 'fifthwheel')
+        local ok, why = self.cargo:setWeightOn(el.out.id, trainKg, {}, fluid, M.HITCH_SHARE[hitch])
+        if not ok then self.diag:event('train_weight_failed', tostring(why), 'W') end
+      end
+      kg = kg - ((good and share > 0) and math.min(kg, share * good.kg) or 0)
+      units = units - share
+    end
     local trailerKg = (good and units > 0) and math.min(kg, units * good.kg) or 0
     -- The car may respawn before the trailer. Its reserved cargo must never fall back onto the car.
     if not out or not self.cargo or not self.cargo.setWeightOn then return kg - trailerKg end
@@ -1463,6 +1822,15 @@ function M.attach(c)
     if inTrailer(self) > 0 and not (self.trailerOut and self.trailerOut.hitched) then
       return 'Hitch your trailer first: part of the load is in it.'
     end
+    if inTrailer(self) > 0 and self.trainComing and #self.trainComing > 0 then
+      return 'Wait for your road train to come back behind you: part of the load is in it.'
+    end
+    local shares = self:trainShares(inTrailer(self), self.load and goods.get(self.load.good))
+    for i, el in ipairs(self.train or {}) do
+      if (shares[i + 1] or 0) > 0 and not el.out.hitched then
+        return 'Hitch your ' .. el.t.name .. ' first: part of the load is in it.'
+      end
+    end
     return nil
   end
 
@@ -1473,7 +1841,22 @@ function M.attach(c)
     if self.trailerOut and not self.trailerOut.hitched then
       return 'Hitch your trailer, or store it on the Garage tab, before saving.'
     end
+    for _, el in ipairs(self.train or {}) do
+      if not el.out.hitched then return 'Hitch your ' .. el.t.name .. ', or park it on the Garage tab, before saving.' end
+    end
     return nil
+  end
+
+  -- The road train behind the lead as Save keeps it (out, or coming back), or nil when there is none.
+  function c:savedTrain()
+    local list = {}
+    local function keep(t, damage)
+      list[#list + 1] = { model = t.model, config = t.config, name = t.name, paid = t.paid, maxKg = t.maxKg,
+        damage = damage and damage > 0 and math.min(9007199254740991, damage) or nil, stored = false }
+    end
+    for _, el in ipairs(self.train or {}) do keep(el.t, (el.t.damage or 0) + (el.out.damage or 0)) end
+    for _, t in ipairs(self.trainComing or {}) do keep(t, t.damage) end
+    return #list > 0 and list or nil
   end
 
   -- The trailer in use as Save keeps it, or nil.
@@ -1543,9 +1926,35 @@ function M.attach(c)
           row.hitchFee = self:trailerMoveFee(at)
           row.hitchAllowed = problem == nil and row.hitchFee <= balance
         end
+        -- Add to rig: behind the lead trailer while it is out and hitched.
+        row.dolly = M.isDolly(spare.model) or nil
+        if out and out.hitched then
+          row.rigShown = true
+          row.rigFee = self:trailerMoveFee(at)
+          row.rigProblem = self:rigAddProblem(i)
+          row.rigAllowed = row.rigProblem == nil
+        end
         view.spares[i] = row
       end
       view.count, view.spareCount = self:trailerCount(), #view.spares
+      -- The road train: the lead trailer, then each one behind it, with what each carries now.
+      if out then
+        local good = self.load and goods.get(self.load.good)
+        local shares = self:trainShares(inTrailer(self), good)
+        local function carried(units) return good and units and units > 0 and units * good.kg or nil end
+        view.rig = { { name = t.name, hitched = out.hitched == true, kg = carried(shares[1]) } }
+        view.train = {}
+        for i, el in ipairs(self.train or {}) do
+          view.rig[#view.rig + 1] = { name = el.t.name, hitched = el.out.hitched == true, dolly = M.isDolly(el.t.model) or nil,
+            kg = carried(shares[i + 1]) }
+          local problem = self:rigParkProblem(i)
+          view.train[i] = { index = i, name = el.t.name, hitched = el.out.hitched == true, dolly = M.isDolly(el.t.model) or nil,
+            parkFee = self:trailerMoveFee(self:trailerSpotFree() and 'base' or 'depot'), parkAllowed = problem == nil,
+            parkProblem = problem }
+        end
+        if #view.train == 0 then view.train, view.rig = nil, nil end
+      end
+      view.trainComing = self.trainComing and #self.trainComing or nil
     end
     -- The trailer bill for a trailer picked in the vehicle menu.
     local pick = self.pendingTrailer
@@ -1554,6 +1963,13 @@ function M.attach(c)
         short = pick.price > balance and pick.price - balance or nil, payAllowed = self:buyPickedTrailerAllowed() }
     end
     view.picking = self.trailerPick and self.trailerPick.name or nil
+    -- Trailer slots: how many, and the 5th to buy with a base or corp.
+    view.slots = { allowed = self:trailersAllowed(), count = self:trailerCount() }
+    if self:homeSpot() and not self.extraTrailerSlot then
+      view.slots.buyPrice = M.SLOT_PRICE
+      view.slots.buyNumber = M.BOUGHT_SLOTS
+      view.slots.buyAllowed = self:trailerSlotProblem() == nil
+    end
     view.buyProblem = self:trailerBuyProblem()
     view.buyAllowed = view.buyProblem == nil
     if self.trailersOpen then

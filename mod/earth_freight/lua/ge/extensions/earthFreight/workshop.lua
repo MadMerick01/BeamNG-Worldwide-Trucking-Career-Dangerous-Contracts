@@ -632,7 +632,8 @@ function M.attach(c)
     -- Getting out spawns the walking mode's unicycle: the car is left as it was.
     if vehicleId ~= nil and self.garage and self.garage.isWalker and self.garage:isWalker(vehicleId) then return end
     -- The player's trailer coming out is not a change to their car.
-    if self.trailerSpawning or (vehicleId ~= nil and self.trailerOut and vehicleId == self.trailerOut.id) then
+    if self.trailerSpawning or (vehicleId ~= nil and self.trailerOut and vehicleId == self.trailerOut.id)
+      or (self.trainVehicle and self:trainVehicle(vehicleId)) then
       -- Not one we spawned: the game's parts menu (or a reload) respawned it. Its parts are checked
       -- next tick, and a change opens a trailer parts bill (watchTrailerParts).
       if not self.trailerSpawning and self.trailerOut then self.trailerOut.respawned = true end
@@ -1206,6 +1207,8 @@ function M.attach(c)
     -- The player in their own trailer is not buying a car. When the mod has just respawned it (to fill its Load
     -- Volume or undo a trailer parts bill), the game may have put them in it: they go back to their car.
     local out = self.trailerOut
+    -- In a trailer of their road train: not a car either.
+    if vehicleId ~= nil and self.trainVehicle and self:trainVehicle(vehicleId) then return end
     if vehicleId ~= nil and out and vehicleId == out.id then
       if out.returnDriverUntil and self.clock <= out.returnDriverUntil and self.ownedParts and self.garage.enter
         and self.ownedParts.id ~= out.id and self.garage:enter(self.ownedParts.id) then

@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Road trains: pull two trailers with a semi truck.** Hitch your first trailer, then press **Add to rig** on a parked trailer in Your trailers. For an A-double add your dolly first, then the second trailer behind it. For a B-double, a first trailer with its own fifth wheel takes the second trailer straight on it. Back up slowly and each one hitches itself. Your road train shows at the top of the Garage tab, and the small **?** there explains it all.
+- A job is shared between your trailers by how much each one holds, and you can't deliver until every trailer with part of the load is hitched. **Park** on a road train trailer sends it, and anything behind it, to your base or the depot. Storing your first trailer takes the whole road train with it, and after Recover rig or loading a save the road train comes back behind your first trailer once it is hitched and you stand still.
+- Adding and parking are free at your base. Away from it you pay the haulier's fee, and without a base the depot's fee. Road trains need a truck with a fifth wheel.
+- **Trailers now have their own slots**, separate from your car slots: 3 to start, 4 with a base or corp, and a 5th you can buy for $100,000 on Your trailers. A dolly takes no slot. Buying a 4th car slot no longer gives you a trailer slot.
+- Your saves still work. A road train is saved with your game. On a server, the host needs MaxCars set to 12 so everyone has room for a truck, a road train and spares.
+
 ## Build 347 · 3 Dec 2026
 
 - **Fair prices for the Duramax Diesel Engine Addon.** That mod priced its fuel injectors, emissions controls and even its engine wear settings at about $36,000 each, so fitting a Duramax to a D-Series made a parts bill of around $128,000. The same swap now costs about $16,000. Its emissions controls cost $1,200, injectors $1,800 to $3,600, the engine computer $900, tunes up to $1,200, the radiator $650 and bigger turbos $1,800 to $4,200. Choosing engine wear or a speed limiter setting is free, and going back to no engine wear is a $2,500 rebuild.
