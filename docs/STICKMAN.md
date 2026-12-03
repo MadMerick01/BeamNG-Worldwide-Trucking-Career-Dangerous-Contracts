@@ -2,7 +2,7 @@
 
 ## Browser and game
 
-The integration is based on upstream build 343 (146feef). STICKMAN uses the
+The integration is based on upstream build 344 (5fc7e69). STICKMAN uses the
 existing loopback HTTP server on port 47170. The HUD starts it in the same way
 as Radio. The HUD opens the browser hub at http://127.0.0.1:47170/window/stickman_gps.
 If the hub is already open, it switches to Stickman GPS and the Radio frame
