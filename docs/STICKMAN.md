@@ -31,16 +31,15 @@ routing environment variables.
 
 ## Routing providers and dependencies
 
-The private-test package adds a generated configuration for the FOSSGIS
-Valhalla service with the identifier `ww-trucking-stickman-private-preview`
-in `X-Client-Id`. Only the explicitly named private preview ZIP gets that
-configuration. The distribution config in `navigationConfig.lua` leaves live
-requests disabled. To enable them for an approved deployment, use an authorised
-Valhalla `/route` endpoint that supports browser POST with `Content-Type`
-and `X-Client-Id` from the loopback origin. The public FOSSGIS demo also
-requires explicit opt-in and an application identifier. Public distribution
-requires the user's approval, the provider arrangements and MadMerick's
-permission under the mod licence.
+Every build uses FOSSGIS's public Valhalla server
+(`https://valhalla1.openstreetmap.de/route`), set in `navigationConfig.lua`,
+with the identifier `ww-trucking-stickman` in `X-Client-Id`. FOSSGIS limits it
+to one request a second per user and 100 a second in total, and its service
+limits are a little stricter than Valhalla's defaults. Each player's browser
+asks for its own routes, so each player counts as one user. To use another
+service, put its `/route` address in `navigationConfig.lua`. It must accept a
+browser POST with `Content-Type` and `X-Client-Id` from the loopback origin.
+stickman has given MadMerick permission to include Stickman GPS in the mod.
 
 The default Valhalla profile is Truck. Optional dimensions and weights become
 truck costing options. Blank fields use Valhalla defaults. Standard driving is
@@ -70,7 +69,4 @@ standalone checkout and `python tests/run.py` here. Node is a test dependency.
 
 The integration uses the client's existing delivery state and BeamNG.Earth's
 GPS APIs. No multiplayer server changes are required by this implementation.
-The private package omits the release build stamp and is for local single-player
-testing. A server can enforce its own minimum build and supply its own mod ZIP.
-Confirm multiplayer behaviour with MadMerick on an approved test server before
-distribution.
+Stickman GPS runs in each player's own browser, so it works the same online.

@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **New: Stickman GPS, a sat nav in your browser.** Open Dispatch, then Stickman GPS, then Open Stickman GPS. It opens as a new tab in the browser window next to Street View and Radio. It shows a live map that follows your truck, plans a truck route to your delivery's pickup or drop-off on its own, and can read out the turns. Open expanded map (or the pop-out button) gives you a full-size map, and Settings lets you choose a destination, your truck's size and weight, and a light or dark map. It needs an internet connection. Stickman GPS is made by stickman and included with their permission. Your saves still work.
+
 ## Build 351 · 3 Dec 2026
 
 - **The start page now credits the mods** behind the recommended trucks, parts and trailers, with their makers' names, below the GeoNames line. The README credits them too. Your saves still work.

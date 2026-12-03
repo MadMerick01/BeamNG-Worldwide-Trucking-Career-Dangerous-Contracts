@@ -417,7 +417,7 @@ do
   T.eq(body(page), '<script type="module" src="/navigation/app.js"></script>', 'navigation iframe uses existing server assets')
   T.eq(body(popout), body(page), 'same page in the pop-out')
   T.eq(read, 1, 'allowlist and resident asset cache avoid repeated file reads')
-  T.check(body(config):find('"freeRouting":false', 1, true) ~= nil, 'public service disabled in packaged config')
+  T.check(body(config):find('"freeRouting":true', 1, true) ~= nil, 'routing is on in the packaged config')
   T.eq(body(job), '{"ok":true}', 'no active delivery')
   T.check(bad.out:find('^HTTP/1.1 404') ~= nil, 'no file paths outside the allowlist')
   T.eq(body(hub), require('earthFreight/hubPage').html, 'standard window address serves the hub')

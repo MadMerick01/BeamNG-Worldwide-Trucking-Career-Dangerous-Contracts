@@ -4,7 +4,7 @@
 
 In the Worldwide Trucking HUD, open **Dispatch**, then **Stickman GPS**, then **Open Stickman GPS**. This opens the browser hub on the Stickman GPS tab. Choose **Open expanded map** in the sidebar or use the map's pop-out button for a full-size view. Choose **Map appearance** under **Settings**, in **Map & display** to switch between Light and Dark.
 
-The normal mod contains the complete navigator. The private-test ZIP enables live Valhalla routing with no additional player setup. Build it with `python tools/package.py --stickman-private-preview --output dist/stickman-navigation-private-preview.zip`. Use an isolated BeamNG profile for private testing. See [STICKMAN integration and provider configuration](docs/STICKMAN.md).
+Stickman GPS is made by stickman and included with their permission. Routes come from the free [FOSSGIS Valhalla server](https://valhalla1.openstreetmap.de), so it needs an internet connection but no setup. See [Stickman GPS integration and routing](docs/STICKMAN.md).
 
 **Haul cargo anywhere on Earth. Start in a rust bucket with no radiator or front brakes**
 https://www.youtube.com/watch?v=_CPI1Gn0XDQ
