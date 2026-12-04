@@ -2557,6 +2557,30 @@ do
   T.eq(TR.pickPrice(10000, { values = { logs = 9000 } }, { { part = 'logs' } }), 2500, 'never below a quarter of its Value')
 end
 
+-- The game's own tankers keep their tank in the Load Volume setting, with no cargo container: the
+-- tank's size is that setting's most, and the axle limit does not cut it down.
+do
+  local TR = require('earthFreight/trailers')
+  local s = TR.spaceWith({}, nil, 16000, { name = 'load_volume', max = 34000, value = 34000 })
+  T.eq(s.litres, 34000, 'the Load Volume is the tank'); T.eq(s.tankKg, 34000, 'all of it carried')
+  T.eq(s.slots, 0, 'no parcel room'); T.eq(s.maxKg, 16000, 'the limit kept for parcels')
+  T.eq(TR.spaceWith({ { kind = 'fluid', capacity = 800 } }, nil, 600, { max = 34000 }).litres, 800, 'a container wins')
+  T.eq(TR.spaceWith({ { kind = 'fluid', capacity = 800 } }, nil, 600).tankKg, 600, 'a fitted tank keeps the limit')
+  T.eq(TR.spaceWith({}, nil, 16000, { max = 0 }).litres, 0, 'no setting, no tank')
+  -- Hitched, a Randolph tanker bought from the vehicle menu takes a fuel run.
+  local semi = F.garage(); semi.fitted.hitch = 'semi_fifthwheel'
+  local c, _, _, g = F.controller({ garage = semi })
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.profile.progression.balance = 100000
+  T.check(c:buyTrailer(1), 'a trailer'); local id = c.trailerOut.id
+  g.storage = {}
+  g.trailers[id].loadVolume = { name = 'load_volume', max = 34000, value = 34000 }
+  c.trailer.maxKg = 16000; c:readTrailerSpace()
+  T.eq(c.trailerOut.space.litres, 34000, 'its tank read'); T.eq(c.trailerOut.space.tankKg, 34000, 'not cut to the axle limit')
+  c:couplerChanged(1, id, true)
+  T.eq(c:trailerSpace().litres, 34000, 'hitched, its tank counts')
+end
+
 -- Trailer slots: 3, 4 with a base, 5 with the bought trailer slot. The base keeps every
 -- parked trailer, hitched and swapped for free within 200 m, sent and delivered for the haulier's
 -- fee away from it; repairs there are half price; Your trailers lists the parked ones.

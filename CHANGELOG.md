@@ -8,6 +8,7 @@ Changes that are finished but not in a download yet. They move into a numbered b
 
 - **The Cargo space section is gone from the Garage tab.** Each job already tells you when your truck or trailer can't take it, so the slots, kg and tank summary there only repeated it. Fit cargo boxes or a tank with Buy parts as before. The Trailer section still shows what your trailer carries, and your saves still work.
 
+- **Fixed: a tanker trailer bought from the vehicle menu now takes fuel runs.** A hitched Randolph tanker, such as the 34000L Diesel, showed "Needs a tanker" on every fuel run and 0 slots on the Garage tab. The game keeps that tanker's tank in its Load Volume setting, which the career didn't read. Its tank now counts at its full size, so the long tanker carries 34,000 L, and the Garage tab shows the tank. Your saves and the tankers you already own still work: just hitch up.
 ## Build 353 · 4 Dec 2026
 
 - **The Buy new car button on the Garage tab is now called Buy new truck or trailer**, since trailers are bought there too. It works the same as before, and your saves still work.

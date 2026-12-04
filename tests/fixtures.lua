@@ -181,6 +181,19 @@ function F.garage()
     return id
   end
   function g:exists(id) return self.trailers[id] ~= nil end
+  -- A game tanker's Load Volume setting: tests give a trailer one with trailers[id].loadVolume = { name, max, value }.
+  g.loadVolumeSets = {}
+  function g:loadVolume(id)
+    local t = id and self.trailers[id]
+    return t and t.loadVolume and F.copy(t.loadVolume) or nil
+  end
+  function g:setLoadVolume(id, name, litres)
+    local t = self.trailers[id]
+    if not t or not t.loadVolume then return false, 'vehicle_required' end
+    t.loadVolume.value = litres
+    self.loadVolumeSets[#self.loadVolumeSets + 1] = { id = id, litres = litres }
+    return true
+  end
   function g:removeVehicle(id) self.trailers[id] = nil; self.removed[#self.removed + 1] = id; return true end
   function g:cargoStorage(id)
     -- A dolly has no room for cargo.
