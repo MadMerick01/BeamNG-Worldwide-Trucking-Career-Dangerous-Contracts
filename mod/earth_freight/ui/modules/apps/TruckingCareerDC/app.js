@@ -1430,6 +1430,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // the whole UI in this game version instead of opening the car selector.
       scope.openCarMenu = function () {
         if (scope.data.garageLocked) return
+        // Lua turns the menu's Spawn new into Replace first, so either button ends on the Garage tab's bill.
+        core('carMenuOpening()')
         call("if core_input_actions and core_input_actions.triggerDownUp then core_input_actions.triggerDownUp('vehicle_selector') end")
       }
       // The first press asks Lua to confirm; the second wipes the save.
