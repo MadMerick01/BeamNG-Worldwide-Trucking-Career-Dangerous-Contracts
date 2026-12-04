@@ -66,7 +66,7 @@ You'll find them on the Town tab. Teleport takes you to the depot for free. Stop
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer. A tank also lets you take water jobs.
 
 # car | Your car, parts and cargo
-Buy parts, Buy new car and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
+Buy parts, Buy new truck or trailer and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
 Your cargo space is counted in slots and kg. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
 Second hand cars look worn but drive like new, and cost less.
@@ -81,7 +81,7 @@ A trailer adds cargo space. Each load is shared between your car and the trailer
 Most trailers take a ball hitch, a gooseneck or a fifth wheel. The EU tankers are drawbar trailers: they hitch to a rigid truck's drawbar hitch (a pintle hook or towing jaw), not a fifth wheel.
 Back up slowly to a trailer and it hitches itself. It only adds space once it is hitched.
 A trailer coming out, and the jolt as it hitches, never adds to its repair. If it gets bent on the way and bounces on the hitch, it is fixed where it stands, for free, and hitches again.
-Buy a trailer in the game's vehicle menu, the same way you buy a car. Your truck stays put, and once you stop the trailer comes out behind it with a trailer bill on the Garage tab. Buy to keep it, or Undo. Drive off without paying and it is taken away.
+Buy a trailer with Buy new truck or trailer on the Garage tab, which opens the game's vehicle menu, the same way you buy a truck. Your truck stays put, and once you stop the trailer comes out behind it with a trailer bill on the Garage tab. Buy to keep it, or Undo. Drive off without paying and it is taken away.
 Any trailer in the game can be bought, mod ones and dollies too, at its price in the menu. One sold with a load, such as logs or steel coils, has the load taken off and costs less.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
 No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it.

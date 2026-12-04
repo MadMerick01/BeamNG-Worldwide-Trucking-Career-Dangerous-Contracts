@@ -311,14 +311,14 @@ test('towing is only asked for when Lua allows it, from the Repair card, with th
   assert.ok(!html.includes('towToRoad'), 'no Tow to road button')
   assert.ok(repair.includes('<span ng-if="!(data.tow.fee > 0)">, free</span>'), 'a free tow says so')
 })
-test('a tow fee owed, or being on foot, turns off Buy parts and Buy new car', () => {
+test('a tow fee owed, or being on foot, turns off Buy parts and Buy new truck or trailer', () => {
   const a = app()
   a.state({ state: 'READY', garageLocked: 'Pay the $500 tow fee on the Repair card first.' })
   const before = a.commands.length
   a.scope.openPartsMenu(); a.scope.openCarMenu()
   assert.equal(a.commands.length, before, 'the game menus stay shut')
   assert.ok(html.includes('ng-click="openPartsMenu()" ng-disabled="data.garageLocked"'), 'Buy parts off')
-  assert.ok(html.includes('ng-click="openCarMenu()" ng-disabled="data.garageLocked"'), 'Buy new car off')
+  assert.ok(html.includes('ng-click="openCarMenu()" ng-disabled="data.garageLocked"'), 'Buy new truck or trailer off')
   assert.ok(html.includes('ng-click="openUsedCars(true)" ng-disabled="data.garageLocked"'), 'Buy second hand off')
 })
 test('colours: green above the usual pay, red below, gold for a shortage or jackpot', () => {
@@ -589,14 +589,14 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
   a.state({ state: 'READY', mode: 'start' })
   assert.equal(a.scope.intro.open, true, 'the start page opens')
 })
-test('the Garage tab card has Buy parts and Buy new car buttons, and no shortcut keys are shown', () => {
+test('the Garage tab card has Buy parts and Buy new truck or trailer buttons, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
   const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars"')
   const inside = garage.slice(card, garage.indexOf('Cargo space'))
   assert.ok(card > 0, 'the buttons are on the Garage tab')
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('>Buy parts</button>'), 'Buy parts is in the card')
-  assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('>Buy new car</button>'), 'Buy new car is in the card')
+  assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('>Buy new truck or trailer</button>'), 'Buy new car is in the card')
   assert.doesNotMatch(html, /Ctrl\+[WE]/)
   a.scope.openCarMenu()
   assert.match(a.commands.at(-1), /core_input_actions\.triggerDownUp\('vehicle_selector'\)/, 'the same action as Ctrl+E')
