@@ -5,6 +5,7 @@ local config = require('earthFreight/config')
 local persistence = require('earthFreight/persistence')
 local modswap = require('earthFreight/modswap')
 local diagnostics = require('earthFreight/diagnostics')
+local mpGuard = require('earthFreight/mpGuard')
 local browser = require('earthFreight/browser')
 local hud = require('earthFreight/hud')
 local earthAdapter = require('earthFreight/earthAdapter')
@@ -4480,7 +4481,14 @@ function M.builderDropKey()
   end)
 end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
+-- On a BeamMP server: BeamMP's sync skips a car of the player's that is gone instead of stopping the game (mpGuard.lua).
+local function guardBeamMP()
+  pcall(mpGuard.install, rawget(_G, 'MPVehicleGE'), function(count)
+    if active and active.diag then active.diag:event('mp_gone_car', tostring(count), 'W') end
+  end)
+end
 function M.onUpdate(dtReal, dtSim)
+  guardBeamMP()
   return safely(function()
     if active and active.trial then active:trialUpdate(dtReal, dtSim)
     elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end

@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: online, Recover rig and Tow car here no longer stop the game with a "Fatal Lua Error".** On a server, using the Stuck? card could bring up a red Fatal Lua Error box about positionGE.lua and "an object that no longer exists". It came from the multiplayer sync still holding on to a vehicle that had just been removed, like the trailer Recover rig takes off for a moment. The sync now skips any vehicle that is gone, so if you fall through the ground, Recover rig puts you back on the road without the error. Single player is unchanged, and your saves still work.
+
 ## Build 355 · 4 Dec 2026
 
 - **Replace and Spawn new now do the same thing when you buy.** After Buy new truck or trailer, the game's vehicle menu asks whether to Replace or Spawn new. Spawn new used to leave your old truck standing in the world, so you could be paid a trade-in for a truck you still had, or end up with two. Now either button gives you the bill on the Garage tab, where you choose to trade in your old truck, keep it in a slot, or get your old truck back. Trailers already worked with either button and are unchanged. Your saves still work.
