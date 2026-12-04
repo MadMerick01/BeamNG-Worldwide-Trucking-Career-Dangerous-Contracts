@@ -1070,7 +1070,7 @@
         <div ng-if="!data.carChange && !data.partsChange && !data.usedCars" style="margin:0 0 6px;">
           <div style="display:flex;gap:6px;">
             <button type="button" ng-click="openPartsMenu()" ng-disabled="data.garageLocked" ng-style="{opacity: data.garageLocked ? 0.5 : 1}" style="flex:1;padding:6px 4px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Buy parts</button>
-            <button type="button" ng-click="openCarMenu()" ng-disabled="data.garageLocked" ng-style="{opacity: data.garageLocked ? 0.5 : 1}" style="flex:1;padding:6px 4px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Buy new car</button>
+            <button type="button" ng-click="openCarMenu()" ng-disabled="data.garageLocked" ng-style="{opacity: data.garageLocked ? 0.5 : 1}" style="flex:1;padding:6px 4px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Buy new truck or trailer</button>
             <button type="button" ng-click="openUsedCars(true)" ng-disabled="data.garageLocked" ng-style="{opacity: data.garageLocked ? 0.5 : 1}" style="flex:1;padding:6px 4px;background:#a7e5c9;color:#0c1318;font-weight:bold;border:1px solid #a7e5c9;border-radius:4px;">Second hand</button>
           </div>
           <div ng-if="data.garageLocked" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.garageLocked}}</div>

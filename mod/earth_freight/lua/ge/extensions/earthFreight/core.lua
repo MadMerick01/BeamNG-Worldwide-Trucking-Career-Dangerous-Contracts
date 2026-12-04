@@ -3637,7 +3637,7 @@ function M.new(deps)
       insuranceDebt = self:insuranceOwed() > 0 and { owed = self:insuranceOwed(), payAllowed = self:payInsuranceAllowed(),
         sharePercent = math.floor(workshop.DEBT_SHARE * 100 + 0.5) } or nil,
       onFoot = self.onFoot == true,
-      -- Why Buy parts, Buy new car and Buy second hand are off, or nil when they are on.
+      -- Why Buy parts, Buy new truck or trailer and Buy second hand are off, or nil when they are on.
       garageLocked = self.onFoot and 'Get back in your car to change parts or cars.' or self:towDebtProblem(),
       partsChange = self.pendingParts and {
         added = self.pendingParts.added, removed = self.pendingParts.removed,
