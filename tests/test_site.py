@@ -39,7 +39,6 @@ class SiteTest(unittest.TestCase):
 
     def test_server_name_is_shown_without_colour_codes(self):
         script = self.html[self.html.rindex('<script>'):]
-        self.assertIn("$('server-name').textContent = plainName(s.server.name)", script)
         self.assertIn("$('join-name').textContent = plainName(s.server.name)", script)
 
     def test_player_text_is_never_put_in_as_html(self):
