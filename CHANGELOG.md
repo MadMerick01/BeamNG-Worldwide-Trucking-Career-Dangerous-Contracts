@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- No changes in the game. **The live server page now has the server's name, A Trucking Career by MM, as its big title** in place of The Magnate Update, laid out like the HammerLane page.
+
 ## Build 357 · 4 Dec 2026
 
 - No changes in the game. **Other servers that run the career can now have a live server page of their own**, starting with Cavikid04's HammerLane Heavy Haulers. It shows their name and picture and their own players, Mayday Rescue and leaderboard, and keeps the link to the mod and the Buy MadMerick a coffee button. MadMerick's own server page is unchanged.
