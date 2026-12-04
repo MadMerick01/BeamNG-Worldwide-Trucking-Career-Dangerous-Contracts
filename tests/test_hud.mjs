@@ -593,7 +593,7 @@ test('the Garage tab card has Buy parts and Buy new truck or trailer buttons, an
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
   const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars"')
-  const inside = garage.slice(card, garage.indexOf('Cargo space'))
+  const inside = garage.slice(card, garage.indexOf('data.trailer" class="ef-sec"'))
   assert.ok(card > 0, 'the buttons are on the Garage tab')
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('>Buy parts</button>'), 'Buy parts is in the card')
   assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('>Buy new truck or trailer</button>'), 'Buy new car is in the card')
@@ -869,9 +869,10 @@ test('folding sections remember how the player left them, and open by themselves
   saved['earthFreight.hudFolds'] = 'not json'
   assert.equal(app(storage).scope.isOpen('nearby'), true, 'bad storage falls back to the defaults')
   assert.equal(app().scope.isOpen('fuel'), false, 'and so does no storage')
-  for (const id of ['nearby', 'dropoff', 'abandon', 'cargo', 'repair', 'tow', 'fuel', 'helitowns', 'heliboard']) {
+  for (const id of ['nearby', 'dropoff', 'abandon', 'repair', 'tow', 'fuel', 'helitowns', 'heliboard']) {
     assert.ok(html.includes(`ng-click="toggle('${id}')"`), id + ' folds')
   }
+  assert.ok(!html.includes("toggle('cargo')"), 'the Garage tab has no Cargo space section: job cards say what a job needs')
   assert.ok(html.includes("isOpen('repair', data.repairOwed > 0 || data.puncture)"), 'a repair owed or a puncture opens Repair')
 })
 test('one town job at a time opens to show its details and GPS', () => {
