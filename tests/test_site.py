@@ -33,7 +33,8 @@ class SiteTest(unittest.TestCase):
         for field in ('players', 'feed', 'leaderboard', 'mayday', 'movesAt', 'nextAt', 'winner', 'deliveries', 'earned', 'truckers',
                       'trials', 'endsAt', 'lastWeek', 'paused'):
             self.assertIn(field, self.html)
-        self.assertIn('trucking-server-stats/main/status.json', self.html, 'live stats come from the stats repo')
+        self.assertIn("statsUrls('MadMerick01/trucking-server-stats'", self.html, 'live stats come from the stats repo')
+        self.assertIn("'https://raw.githubusercontent.com/' + repo + '/main/status.json'", self.html)
         self.assertIn("'status.json'", self.html, 'with the sample as the fallback')
 
     def test_server_name_is_shown_without_colour_codes(self):
@@ -80,3 +81,13 @@ class SiteTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_guest_servers_get_their_own_page_with_madmerick_kept(self):
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertIn('hammerlane: {', script)
+        self.assertIn("statsUrls(g.stats", script, "a guest's page reads its own server's stats")
+        self.assertTrue((SITE / 'hammerlane' / 'logo.jpg').exists())
+        self.assertIn('ko-fi.com/madmerick', self.html, 'every page keeps the coffee button')
+        self.assertIn('!(GUEST && s.sample === true)', script, "the sample never shows MadMerick's name on a guest page")
+        workflow = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text(encoding='utf-8')
+        self.assertIn('cp site/index.html "$d/index.html"', workflow, "each guest's folder gets the page")
