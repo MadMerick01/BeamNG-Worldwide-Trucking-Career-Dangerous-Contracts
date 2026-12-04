@@ -29,6 +29,10 @@
   .kicker { font: 700 14px/1.2 var(--head); letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
   .magnate h2 { margin: 4px 0 6px; font: italic 900 clamp(34px, 7vw, 66px)/1 var(--head); letter-spacing: 1px; text-transform: uppercase; }
   .magnate h2 span, .gold { color: var(--gold); }
+  /* A guest server's page: its own banner over the whole hero (or MadMerick's until it has one), and its logo. */
+  .hero.guest { background-size: cover; background-position: center; }
+  .hero.guest::before { background: linear-gradient(100deg, rgba(6, 10, 14, .7) 0%, rgba(6, 10, 14, .25) 45%, rgba(6, 10, 14, 0) 70%), linear-gradient(180deg, rgba(6, 10, 14, .35) 0%, rgba(6, 10, 14, 0) 30%, rgba(6, 10, 14, .6) 100%); }
+  .magnate .logo { float: right; width: 84px; height: 84px; margin: 0 0 8px 16px; border-radius: 16px; border: 2px solid var(--gold); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); object-fit: cover; }
   .magnate p { margin: 0; font-weight: 700; font-size: 16px; max-width: 640px; }
   .card { display: flex; flex-wrap: wrap; gap: 14px 22px; margin: 0 18px; padding: 12px 16px 14px; background: var(--hud); border: 1px solid var(--edge); border-radius: 8px; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
   .card .main { flex: 1 1 340px; min-width: 0; }
@@ -145,9 +149,10 @@
 <div class="wrap">
   <div class="hero">
     <div class="magnate">
-      <div class="kicker">New &middot; Bases of operations</div>
-      <h2>The <span>Magnate</span> Update</h2>
-      <p>Buy a base. Get rich. Watch your turf grow and push your rivals' borders back.</p>
+      <img class="logo" id="guest-logo" alt="" hidden>
+      <div class="kicker" id="hero-kicker">New &middot; Bases of operations</div>
+      <h2 id="hero-title">The <span>Magnate</span> Update</h2>
+      <p id="hero-text">Buy a base. Get rich. Watch your turf grow and push your rivals' borders back.</p>
     </div>
     <div class="card">
       <div class="main">
@@ -161,7 +166,7 @@
         <span class="road">RUST BUCKET <i></i> RIG</span>
       </div>
       <div class="row">
-        <div class="grow"><b id="server-name">A WW Trucking Career | MadMerick</b><div class="sub">MadMerick's BeamNG.Earth multiplayer trucking server</div></div>
+        <div class="grow"><b id="server-name">A WW Trucking Career | MadMerick</b><div class="sub" id="server-sub">MadMerick's BeamNG.Earth multiplayer trucking server</div></div>
         <span class="pill" id="status" style="margin-right:auto"><span class="dot"></span><span id="status-text">Loading&hellip;</span></span>
         <a class="go" href="#join">How to join</a>
       </div>
@@ -259,7 +264,7 @@
     </div>
   </div>
 
-  <footer>Updated <span id="updated">&ndash;</span> &middot; Refreshes every minute &middot; Worldwide Trucking Career by MadMerick</footer>
+  <footer>Updated <span id="updated">&ndash;</span> &middot; Refreshes every minute &middot; <a id="footer-mod" href="https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts">Worldwide Trucking Career</a> by MadMerick</footer>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -270,12 +275,51 @@
 // GitHub's API first: it has the newest copy as soon as the server sends it. It allows each visitor 60 reads an hour,
 // but asks again with the copy's version (no-cache), and an unchanged answer doesn't count. Past the limit, the raw
 // file, which GitHub can serve up to 5 minutes old.
-var STATS_URLS = [
-  { url: 'https://api.github.com/repos/MadMerick01/trucking-server-stats/contents/status.json?ref=main',
-    headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-cache' },
-  { url: 'https://raw.githubusercontent.com/MadMerick01/trucking-server-stats/main/status.json', bust: true },
-  { url: 'status.json', bust: true }
-]
+function statsUrls(repo, sample) {
+  return [
+    { url: 'https://api.github.com/repos/' + repo + '/contents/status.json?ref=main',
+      headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-cache' },
+    { url: 'https://raw.githubusercontent.com/' + repo + '/main/status.json', bust: true },
+    { url: sample, bust: true }
+  ]
+}
+var STATS_URLS = statsUrls('MadMerick01/trucking-server-stats', 'status.json')
+
+// Guest servers: other owners' servers that run the career, each with a page of its own in a folder named after it
+// (site/hammerlane/, which the Server page workflow fills with a copy of this page). The page keeps MadMerick's coffee
+// button and the link to the mod. Each guest's server sends its stats to its own repo. Try one here with ?server=name.
+var GUESTS = {
+  hammerlane: {
+    name: 'HammerLane Heavy Haulers',
+    owner: 'Cavikid04',
+    stats: 'MadMerick01/hammerlane-stats',
+    logo: 'logo.jpg',
+    banner: '',           // their wide banner, once they send one; until then MadMerick's shot stays behind the title
+    kicker: 'Worldwide Trucking Career server',
+    text: 'Haul heavy across the real Earth with the HammerLane crew. Start in a rust bucket, finish in a rig.'
+  }
+}
+var GUEST = (function () {
+  var asked = (/[?&]server=([a-z0-9-]+)/.exec(location.search) || [])[1]
+  var folder = (/\/([a-z0-9-]+)\/(index\.html)?$/.exec(location.pathname) || [])[1]
+  var id = Object.prototype.hasOwnProperty.call(GUESTS, folder) ? folder : Object.prototype.hasOwnProperty.call(GUESTS, asked) ? asked : null
+  if (!id) return null
+  var g = GUESTS[id], inFolder = id === folder
+  var here = function (file) { return inFolder ? file : id + '/' + file }
+  STATS_URLS = statsUrls(g.stats, inFolder ? '../status.json' : 'status.json')
+  document.title = g.name + ' · Worldwide Trucking Server'
+  var hero = document.querySelector('.hero')
+  hero.classList.add('guest')
+  hero.style.backgroundImage = 'url(' + (g.banner ? here(g.banner) : inFolder ? '../tanker.jpg' : 'tanker.jpg') + ')'
+  if (g.logo) { var logo = $('guest-logo'); logo.src = here(g.logo); logo.alt = g.name; logo.hidden = false }
+  $('hero-kicker').textContent = g.kicker
+  $('hero-title').textContent = g.name
+  $('hero-text').textContent = g.text
+  $('server-name').textContent = g.name
+  $('join-name').textContent = g.name
+  $('server-sub').textContent = g.owner + "'s BeamNG.Earth multiplayer trucking server, running MadMerick's free Worldwide Trucking Career"
+  return g
+})()
 var REFRESH_MS = 60000
 // Stats older than this mean the server is off (it sends them at least every 10 minutes while it runs).
 var STALE_MS = 15 * 60000
@@ -446,7 +490,8 @@ function renderTiles() {
   var season = s.season && num(s.season.number)
   var day = s.season && num(s.season.day)
   $('t-season').textContent = season === null ? '–' : season + (day !== null ? ' · day ' + day : '')
-  if (s.server && plainName(s.server.name)) { $('server-name').textContent = plainName(s.server.name); $('join-name').textContent = plainName(s.server.name) }
+  // The sample's name is MadMerick's server, so a guest page keeps its own until its stats come in.
+  if (s.server && plainName(s.server.name) && !(GUEST && s.sample === true)) { $('server-name').textContent = plainName(s.server.name); $('join-name').textContent = plainName(s.server.name) }
   if (s.server && s.server.earthVersion) $('earth-version').textContent = text(s.server.earthVersion)
 }
 

@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- No changes in the game. **Other servers that run the career can now have a live server page of their own**, starting with Cavikid04's HammerLane Heavy Haulers. It shows their name and picture and their own players, Mayday Rescue and leaderboard, and keeps the link to the mod and the Buy MadMerick a coffee button. MadMerick's own server page is unchanged.
+
 ## Build 356 · 4 Dec 2026
 
 - **Fixed: the Tilt deck 30 ft gooseneck and Tilt deck 40 ft gooseneck could show tires with no wheel rims.** It happened when another trailer mod was installed, such as TA Trailer Expansion on the server, because that mod reuses the game's names for these trailers' wheels with a different wheel layout and the game picked between the two at random. Our gooseneck trailers now use their own copy of the game's wheels, so the rims always show. It was only a looks problem: the trailers drove and braked as normal. Trailers you already own get their rims back the next time they spawn, and your saves still work.
