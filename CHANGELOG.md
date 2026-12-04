@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Replace and Spawn new now do the same thing when you buy.** After Buy new truck or trailer, the game's vehicle menu asks whether to Replace or Spawn new. Spawn new used to leave your old truck standing in the world, so you could be paid a trade-in for a truck you still had, or end up with two. Now either button gives you the bill on the Garage tab, where you choose to trade in your old truck, keep it in a slot, or get your old truck back. Trailers already worked with either button and are unchanged. Your saves still work.
+
 ## Build 354 · 4 Dec 2026
 
 - **Fixed: a tanker trailer bought from the vehicle menu now takes fuel runs.** A hitched Randolph tanker, such as the 34000L Diesel, showed "Needs a tanker" on every fuel run and 0 slots on the Garage tab. The game keeps that tanker's tank in its Load Volume setting, which the career didn't read. Its tank now counts at its full size, so the long tanker carries 34,000 L, and the Garage tab shows the tank. Your saves and the tankers you already own still work: just hitch up.
