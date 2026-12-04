@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: the Tilt deck 30 ft gooseneck and Tilt deck 40 ft gooseneck could show tires with no wheel rims.** It happened when another trailer mod was installed, such as TA Trailer Expansion on the server, because that mod reuses the game's names for these trailers' wheels with a different wheel layout and the game picked between the two at random. Our gooseneck trailers now use their own copy of the game's wheels, so the rims always show. It was only a looks problem: the trailers drove and braked as normal. Trailers you already own get their rims back the next time they spawn, and your saves still work.
+
 ## Build 355 · 4 Dec 2026
 
 - **Replace and Spawn new now do the same thing when you buy.** After Buy new truck or trailer, the game's vehicle menu asks whether to Replace or Spawn new. Spawn new used to leave your old truck standing in the world, so you could be paid a trade-in for a truck you still had, or end up with two. Now either button gives you the bill on the Garage tab, where you choose to trade in your old truck, keep it in a slot, or get your old truck back. Trailers already worked with either button and are unchanged. Your saves still work.
