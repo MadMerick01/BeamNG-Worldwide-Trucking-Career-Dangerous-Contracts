@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 353 · 4 Dec 2026
+
 - **The Buy new car button on the Garage tab is now called Buy new truck or trailer**, since trailers are bought there too. It works the same as before, and your saves still work.
 
 ## Build 352 · 3 Dec 2026
