@@ -6,6 +6,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: a tanker trailer bought from the vehicle menu now takes fuel runs.** A hitched Randolph tanker, such as the 34000L Diesel, showed "Needs a tanker" on every fuel run and 0 slots on the Garage tab. The game keeps that tanker's tank in its Load Volume setting, which the career didn't read. Its tank now counts at its full size, so the long tanker carries 34,000 L, and the Garage tab shows the tank. Your saves and the tankers you already own still work: just hitch up.
 ## Build 353 · 4 Dec 2026
 
 - **The Buy new car button on the Garage tab is now called Buy new truck or trailer**, since trailers are bought there too. It works the same as before, and your saves still work.

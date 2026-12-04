@@ -195,16 +195,24 @@ end
 
 -- A trailer's space from its containers, or, when they give none, from the cargo boxes and fluid
 -- tanks fitted to it, as for a car (a parts snapshot; a trailer has no boot). With maxKg, no job
--- puts more than that many kg on it, however much room its boxes or tank have.
-function M.spaceWith(storage, snapshot, maxKg)
+-- puts more than that many kg on it, however much room its boxes or tank have. The game's own
+-- tankers (Randolph tanker, EU tankers) have no container: their tank is the Load Volume setting
+-- (loadVolume, from garage:loadVolume), which holds up to its max in litres. Such a tank carries
+-- what it was built for, as the tankers once sold on the Garage tab did, so the axle limit in
+-- maxKg does not cut it down.
+function M.spaceWith(storage, snapshot, maxKg, loadVolume)
   local space = M.space(storage)
   if snapshot then
     local fitted = cargo.capacity(snapshot)
     if space.slots == 0 and not fitted.boot then space.slots, space.kg = fitted.slots, fitted.kg end
     if space.litres == 0 and fitted.litres > 0 then space.litres, space.tankKg = fitted.litres, fitted.tankKg end
   end
+  local tankMax = type(loadVolume) == 'table' and tonumber(loadVolume.max) or nil
+  local builtIn = space.litres == 0 and tankMax and tankMax == tankMax and tankMax > 0 and tankMax < 1e6
+  if builtIn then space.litres, space.tankKg = math.floor(tankMax), math.floor(tankMax) end
   if type(maxKg) == 'number' and maxKg > 0 then
-    space.kg, space.tankKg, space.maxKg = math.min(space.kg, maxKg), math.min(space.tankKg, maxKg), maxKg
+    space.kg, space.maxKg = math.min(space.kg, maxKg), maxKg
+    if not builtIn then space.tankKg = math.min(space.tankKg, maxKg) end
   end
   return space
 end
@@ -550,7 +558,8 @@ function M.attach(c)
     local out = self.trailerOut
     if not out then return end
     if not snapshot and self.garage.parts then snapshot = self.garage:parts(out.id) end
-    out.space = M.spaceWith(self.garage.cargoStorage and self.garage:cargoStorage(out.id) or {}, snapshot, self:trailerLimit())
+    out.space = M.spaceWith(self.garage.cargoStorage and self.garage:cargoStorage(out.id) or {}, snapshot, self:trailerLimit(),
+      self.garage.loadVolume and self.garage:loadVolume(out.id) or nil)
     self.appliedWeight = nil
   end
 
@@ -1103,7 +1112,7 @@ function M.attach(c)
     self:settleTrailer(out, M.HITCH_GRACE_SECONDS)
     local snapshot = self.garage.parts and self.garage:parts(id) or nil
     out.space = M.spaceWith(self.garage.cargoStorage and self.garage:cargoStorage(id) or {}, snapshot,
-      t.maxKg or M.limitOf(t.model, t.config))
+      t.maxKg or M.limitOf(t.model, t.config), self.garage.loadVolume and self.garage:loadVolume(id) or nil)
     out.fifthWheel = snapshot and M.hitches(snapshot).fifthwheel or nil
     t.stored, t.at = false, nil
     self.train = self.train or {}

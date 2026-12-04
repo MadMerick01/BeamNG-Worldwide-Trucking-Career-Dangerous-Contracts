@@ -63,7 +63,7 @@ If your trailer falls out of the world with part of your job in it, the job is k
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
 You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Town tab lists them so you can see where they go.
-They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer. A tank also lets you take water jobs.
+They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer: any tanker from the vehicle menu, its tank empty or full. A tank also lets you take water jobs.
 
 # car | Your car, parts and cargo
 Buy parts, Buy new truck or trailer and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
@@ -84,7 +84,7 @@ A trailer coming out, and the jolt as it hitches, never adds to its repair. If i
 Buy a trailer with Buy new truck or trailer on the Garage tab, which opens the game's vehicle menu, the same way you buy a truck. Your truck stays put, and once you stop the trailer comes out behind it with a trailer bill on the Garage tab. Buy to keep it, or Undo. Drive off without paying and it is taken away.
 Any trailer in the game can be bought, mod ones and dollies too, at its price in the menu. One sold with a load, such as logs or steel coils, has the load taken off and costs less.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
-No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it.
+No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it. A tanker trailer's tank always carries its full size, such as 34,000 L on the long Randolph tanker.
 To change a trailer's parts, switch into it and use the game's parts menu. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
 Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
 
