@@ -1,0 +1,118 @@
+local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
+local F = require('fixtures')
+local vip = require('earthFreight/vip')
+local location = require('earthFreight/location')
+
+-- The player in their pickup in Penrith, settled in, with a single-player board of two known jobs: Sydney Motorsport
+-- Park from Western Sydney International, and Monaco from Nice.
+local ROUTE = vip.BY_ID.sydney_motorsport_park_wsi
+local function game()
+  local c, io, a, g = F.controller({ aircraft = F.aircraft() })
+  local tick = c.tick
+  c.tick = function(self, dt)
+    a.vehicle = { id = g.vehicleId, model = g.model }
+    return tick(self, dt)
+  end
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.profile.progression.balance = 5000
+  c.vipLocal = { seq = 2, jobs = {
+    { id = 1, route = ROUTE.id, dir = vip.TO_TRACK, kind = 'driver', who = 0, state = 'open' },
+    { id = 2, route = 'circuit_de_monaco_nce', dir = vip.TO_AIRPORT, kind = 'boss', who = 1, state = 'open' },
+  } }
+  return c, a, g, io
+end
+
+-- The board on the Town tab, Teleport to pickup, Pick up passenger, the run and the pay.
+do
+  local c, a = game()
+  local v = c:view().vip
+  T.check(v ~= nil and #v.jobs == 2, 'two VIP Race Transit jobs on the board')
+  T.eq(v.kmh, 70, 'at 70 km/h in single player')
+  local job = v.jobs[1]
+  T.check(job.line:find('Sydney Motorsport Park', 1, true) ~= nil, 'the job says where')
+  T.eq(job.pay, vip.pay(ROUTE.km), 'and what it pays')
+  T.check(job.teleportAllowed and not job.pickUpAllowed, 'away from the pickup: teleport, not pick up')
+  T.check(not c:vipPickUp(1), 'no pick up from Penrith'); T.check(c:view().vip.feedback:find('150 m', 1, true) ~= nil, 'drive there first')
+  -- Teleport to pickup: free, a little off the pickup spot.
+  T.check(c:vipTeleport(1), 'teleporting to the pickup')
+  local spot = a.teleports[#a.teleports]
+  local off = location.distance(spot, ROUTE.air)
+  T.check(off >= vip.LAND_MIN_METRES - 1 and off <= vip.LAND_MAX_METRES + 1, 'landing a little off the pickup')
+  a.pose = { latitude = spot.latitude, longitude = spot.longitude }
+  F.advance(c, 5)
+  T.eq(c.profile.progression.balance, 5000, 'the teleport was free')
+  T.eq(c.booking, nil, 'and landed'); T.eq(c.stranded, nil, 'not stranded')
+  job = c:view().vip.jobs[1]
+  T.check(job.atPickup and job.pickUpAllowed, 'Pick up passenger is on: ' .. tostring(job.pickUpProblem))
+  T.check(c:vipPickUp(1), 'picked up')
+  T.eq(c:view().flash.title, 'VIP ON BOARD: GO!', 'told to go')
+  T.check(c:view().vip.run ~= nil, 'the live timing shows'); T.eq(c:view().vip.jobs, nil, 'and the board does not')
+  T.check(c:tradeProblem(c:here()) == 'Drop your VIP off first.' or c:tradeProblem({}) == 'Drop your VIP off first.', 'no jobs meanwhile')
+  T.check(c:shippingProblem() ~= nil, 'no relocation')
+  F.advance(c, 30)
+  T.eq(c:view().vip.run.elapsed, '0:30', 'the clock runs')
+  -- Drive there (F.drive moves at 50 m/s, well inside the time) and stop: early, so the 20% bonus.
+  F.drive(c, a, ROUTE.circuit)
+  F.advance(c, 3)
+  T.eq(c.vipRun, nil, 'dropped off')
+  local pay = select(2, vip.grade(1, vip.targetSeconds(ROUTE.km), ROUTE.km))
+  T.eq(c.profile.progression.balance, 5000 + pay, 'paid with the bonus')
+  T.eq(c:view().flash.title, 'VIP DELIVERED: +' .. require('earthFreight/pricing').dollars(pay), 'told so')
+  local done = c:view().vip.jobs[1]
+  T.check(done.done and done.left > 170, 'the job is done, replaced in 3 minutes')
+  F.advance(c, vip.REPLACE_SECONDS + 1)
+  T.check(not c:view().vip.jobs[1].done and c:view().vip.jobs[1].id == 3, 'a new job took its place')
+end
+
+-- Too late: more than 10% over ends the run with no pay.
+do
+  local c, a = game()
+  a.pose = F.copy(ROUTE.air); F.advance(c, 2)
+  -- Stood near the pickup without a teleport: a far jump strands, so start from the pickup as a fresh game would.
+  if c.stranded then c:unstrand() end
+  T.check(c:vipPickUp(1), 'picked up: ' .. tostring(c:view().vip and c:view().vip.feedback))
+  F.advance(c, vip.targetSeconds(ROUTE.km) * vip.LATE_SHARE + 2)
+  T.eq(c.vipRun, nil, 'the run is over')
+  T.eq(c.profile.progression.balance, 5000, 'nothing paid')
+  T.eq(c:view().flash.title, 'VIP RACE TRANSIT OVER', 'told so')
+end
+
+-- A teleport ends a run.
+do
+  local c, a = game()
+  a.pose = F.copy(ROUTE.air); F.advance(c, 2)
+  if c.stranded then c:unstrand() end
+  T.check(c:vipPickUp(1), 'picked up')
+  a.pose = location.destination(ROUTE.air, 0, 50000); F.advance(c, 1)
+  T.eq(c.vipRun, nil, 'a teleport ended it'); T.check(c:view().vip.feedback:find('teleported', 1, true) ~= nil, 'and says so')
+end
+
+-- Online: the server's board and pace, the start and finish go to the server, and the money comes as a reward.
+do
+  local c, a = game()
+  local sent, body = {}, nil
+  local MPC = require('earthFreight/multiplayer')
+  local session = MPC.new({ io = F.io(), send = function(event) sent[#sent + 1] = { event, body } end,
+    encode = function(b) body = b; return 'json' end, decode = function(b) return b end })
+  session.state = 'server'
+  c.mp = session
+  local function last(event)
+    for i = #sent, 1, -1 do if sent[i][1] == event then return sent[i][2] end end
+  end
+  c.mp.vipRaw = { kmh = 90, jobs = { { id = 41, route = ROUTE.id, dir = vip.TO_TRACK, kind = 'mechanic', who = 7, state = 'open' } } }
+  c:vipReceived()
+  local v = c:view().vip
+  T.eq(v.kmh, 90, "the server's pace"); T.eq(#v.jobs, 1, "the server's board")
+  T.eq(v.jobs[1].target, vip.clock(vip.targetSeconds(ROUTE.km, 90)), 'timed at its pace')
+  a.pose = F.copy(ROUTE.air); F.advance(c, 2)
+  if c.stranded then c:unstrand() end
+  T.check(c:vipPickUp(41), 'picked up'); T.eq(last('wwtcVipGo').job, 41, 'the server heard which job')
+  F.drive(c, a, ROUTE.circuit); F.advance(c, 3)
+  local done = last('wwtcVipDone')
+  T.check(done ~= nil and done.job == 41 and done.time > 0, 'the drop-off and its time went to the server')
+  T.eq(c.profile.progression.balance, 5000, 'not paid by the game')
+  c:vipAnswered({ job = 41, ok = true, grade = 'early', pay = 12345, time = done.time })
+  T.eq(c.vipRun, nil, 'done'); T.check(c:view().flash.title:find('12,345', 1, true) ~= nil, 'the pay the server worked out')
+end
+
+T.done('VIP Race Transit runs')

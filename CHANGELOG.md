@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **New: VIP Race Transit.** A star driver, team boss, chief mechanic or a driver's family needs getting between an airport and a racetrack: to the track before first practice, or to the airport for their flight. There are 94 routes around the world, from Daytona to Monaco, Monza and Bathurst. Find the two jobs on offer on the Town tab. Online, everyone sees the same two, and a new one replaces a finished job 3 minutes later.
+- Press **Teleport to pickup** to go there for free, stop within 150 m and press **Pick up passenger**. The clock starts as they get in, and the GPS is set to the drop-off. The top of the HUD shows the time, the time left, an arrow to the drop-off and a dot showing whether you're on pace. Use any car you own.
+- The time to beat is the road at the VIP pace, the same for every job. It starts at 70 km/h. Online, the server raises it as players finish faster runs, up to 130 km/h. Each km pays $3,400 whatever the pace. Arrive 10% early for 20% more pay. Up to 10% late pays half, and any later pays nothing.
+- Repairs and the tow are fine during a run, but the clock keeps going. Teleporting, changing cars or taking a helicopter ends it. A run isn't saved, so leaving the game partway loses that VIP. Your save still works and there's nothing to do to get it.
+
 ## Build 359 · 5 Dec 2026
 
 - No changes in the game. The live server page has a new picture: MadMerick's road train on an outback highway.

@@ -53,6 +53,7 @@ function M.attach(c)
   function c:leaveCarProblem(doing)
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back first.' end
     if self.booking then return 'Teleport to your relocation booking, or cancel it, first.' end
+    if self.vipRun then return 'Drop your VIP off first.' end
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.insurancePending then return 'Wait for your car to reach the road first.' end
     if self.trailerOut then return 'Store your trailer on the Garage tab first.' end

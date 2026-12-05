@@ -65,6 +65,14 @@ Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a de
 You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Town tab lists them so you can see where they go.
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer: any tanker from the vehicle menu, its tank empty or full. A tank also lets you take water jobs.
 
+# vip | VIP Race Transit
+VIP Race Transit jobs are on the Town tab: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
+There are always two jobs. Online, everyone sees the same two. When someone finishes one, a new job takes its place {vipNextMinutes} minutes later, and anyone already on the old one can still finish it.
+Press Teleport to pickup to go there for free, stop within {vipCircle} m of the pickup and press Pick up passenger. The clock starts as they get in, and the GPS is set to the drop-off.
+The time to beat is the road at the VIP pace, the same for every job. It starts at {vipKmh} km/h. Online, the server raises it as players finish runs faster: once a day it takes the speed the fastest quarter of recent runs reached, up to {vipMaxKmh} km/h. Every km pays {vipPerKm}, whatever the pace. Arrive {vipEarly} early for {vipBonus} more. Up to {vipLate} late pays half, and later than that pays nothing.
+Use any car you own. Repairs and the tow are fine but the clock keeps running. Teleporting, changing cars or taking a helicopter ends the run. Stop within {vipCircle} m of the drop-off to let them out.
+A run isn't saved: if you leave the game partway, that VIP is lost.
+
 # car | Your car, parts and cargo
 Buy parts, Buy new truck or trailer and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the bill shows on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back.

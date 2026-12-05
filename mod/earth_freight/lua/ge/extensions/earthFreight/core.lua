@@ -213,6 +213,8 @@ function M.new(deps)
   home.attach(c)
   fleet.attach(c)
   fuelruns.attach(c)
+  -- VIP Race Transit (vipRuns.lua). Required here: this function is at Lua's limit of upvalues.
+  require('earthFreight/vipRuns').attach(c)
   thief.attach(c)
   emp.attach(c)
   roadRobber.attach(c)
@@ -477,6 +479,10 @@ function M.new(deps)
       self:trialAdminReceived()
     elseif event == 'wwtcTrialGhost' then
       self:trialGhostReceived(self.mp.trialGhost)
+    elseif event == 'wwtcVip' then
+      self:vipReceived()
+    elseif event == 'wwtcVipResult' then
+      self:vipAnswered(self.mp.vipResult)
     end
     if event == 'wwtcSaveNow' then self:saveForRestart() end
     if event == 'wwtcSaved' and self.mp.saveError then
@@ -1085,7 +1091,10 @@ function M.new(deps)
       local insured = (self.insuredUntil and self.clock <= self.insuredUntil)
         or (self.recoverUntil and self.clock <= self.recoverUntil)
       if jump > odometer.SHORT_HOP_METRES and not insured then self:teleported(before, sample)
-      elseif jump > mayday.HOP_METRES and not insured and not self:maydaySettling(before, sample) then self:endMaydayRun('hop') end
+      elseif jump > mayday.HOP_METRES and not insured then
+        if not self:maydaySettling(before, sample) then self:endMaydayRun('hop') end
+        if self.vipRun then self:endVip('hop') end
+      end
       return
     end
     -- Landing at a booking is seen from where the car is, not only from a jump: while Earth loads the
@@ -1126,6 +1135,8 @@ function M.new(deps)
     if self.startSettle then self:startSettle(true, workshop.LANDING_SETTLE_SECONDS) end
     -- And can leave the free camera on: the car's own camera back (camera.lua).
     self:cameraSettle(camera.LONG_CHECKS, true)
+    -- A VIP on board: a teleport ends the run (vipRuns.lua). The teleport to the pickup comes before it starts.
+    if self.vipRun then self:endVip('teleport') end
     -- Back from the desert after giving up a special delivery (abandonJob): where the job was taken, not a teleport.
     local back = self.specialReturn
     if back then
@@ -1265,6 +1276,7 @@ function M.new(deps)
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
     if self.load then return 'Deliver or abandon your job first: cargo cannot be relocated.' end
+    if self.vipRun then return 'Drop your VIP off first.' end
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.booking then return 'You already have a relocation booked to ' .. self.booking.name .. '.' end
     return nil
@@ -1668,8 +1680,10 @@ function M.new(deps)
       -- What the server says it's for: a Mayday Rescue win, last week's Time Trials prizes, or both.
       if r.why == 'trials' then
         self:toast('info', 'Time Trials prize', dollars(r.amount) .. ' for your places on last week\'s Time Trials.')
+      elseif r.why == 'vip' then
+        self:toast('info', 'VIP Race Transit', dollars(r.amount) .. ' for getting your VIP there.')
       elseif r.why == 'prizes' then
-        self:toast('info', 'Server prizes', dollars(r.amount) .. ' for Mayday Rescue and last week\'s Time Trials.')
+        self:toast('info', 'Server prizes', dollars(r.amount) .. ' for your VIP Race Transit runs, Mayday Rescue or Time Trials wins.')
       else
         self:toast('info', 'Mayday Rescue', dollars(r.amount) .. ' for reaching the scene first.')
       end
@@ -1965,6 +1979,7 @@ function M.new(deps)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'Jobs are unavailable right now.' end
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
+    if self.vipRun then return 'Drop your VIP off first.' end
     if not place then return 'Drive into a town to find a job.' end
     if not self.odometer:stopped() then return 'Stop the car to take or deliver a job.' end
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
@@ -3024,6 +3039,7 @@ function M.new(deps)
     self:hintHud(sample, dt)
     self:reportHud()
     self:watchMayday()
+    self:watchVip(dt)
     self:watchThief(dt)
     self:watchRobber(dt)
     self:watchRaiders(dt)
@@ -3672,6 +3688,7 @@ function M.new(deps)
       heli = self:heliView(current), beacon = self:beaconView(current),
       shipping = self:shippingView(current),
       mayday = self:maydayView(current),
+      vip = self:vipView(current),
       thief = self:thiefView() or self:robberView() or self:robberyResultView(),
       robbery = self:robberyView(),
       robMe = self:robMeView(),
@@ -3708,6 +3725,12 @@ function M.new(deps)
       robberMinKm = math.floor(roadRobber.MIN_JOB_METRES / 1000 + 0.5),
       thiefMinutes = math.floor(thief.HOUR_SECONDS / 60 + 0.5), thiefAwayKm = math.floor(thief.MIN_AWAY_METRES / 1000 + 0.5),
       empRange = emp.RANGE, empSeconds = emp.CHARGE_SECONDS,
+      -- VIP Race Transit (vip.lua).
+      vipKmh = require('earthFreight/vip').AVERAGE_KMH, vipCircle = require('earthFreight/vip').ARRIVE_METRES,
+      vipPerKm = dollars(require('earthFreight/vip').PAY_PER_KM), vipMaxKmh = require('earthFreight/vip').MAX_KMH,
+      vipEarly = percent(1 - require('earthFreight/vip').EARLY_SHARE), vipBonus = percent(require('earthFreight/vip').BONUS_SHARE),
+      vipLate = percent(require('earthFreight/vip').LATE_SHARE - 1),
+      vipNextMinutes = math.floor(require('earthFreight/vip').REPLACE_SECONDS / 60 + 0.5),
       basePrice = dollars(home.PRICE), baseRepairOff = percent(home.REPAIR_SHARE),
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
@@ -4369,6 +4392,11 @@ end
 function M.gpsToDepot() return safely(function() return ensure():gpsToDepot() end) end
 function M.gpsToRun(job) return safely(function() return ensure():gpsToRun(id(job)) end) end
 function M.teleportToDepot() return safely(function() return ensure():teleportToDepot() end) end
+-- VIP Race Transit (vipRuns.lua): a job's id is a whole number.
+local function jobNumber(value) return type(value) == 'number' and value == math.floor(value) and value >= 0 and value < 1e9 and value or nil end
+function M.vipGps(job) return safely(function() return ensure():vipGps(jobNumber(job)) end) end
+function M.vipTeleport(job) return safely(function() return ensure():vipTeleport(jobNumber(job)) end) end
+function M.vipPickUp(job) return safely(function() return ensure():vipPickUp(jobNumber(job)) end) end
 function M.deliverJob() return safely(function() return ensure():deliver() end) end
 -- The HUD's answer about a real business for the job's town (see business.lua). The key, kind and
 -- coordinates are checked here; the name comes percent-encoded and is decoded and checked by the controller.
