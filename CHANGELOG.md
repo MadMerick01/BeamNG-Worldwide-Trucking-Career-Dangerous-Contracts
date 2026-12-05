@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The turf toll is switched off for now.** Online, delivering in another trucker's turf no longer takes 20% of your pay, so you can drive and deliver anywhere on Earth and keep all of it. The HUD, the Base tab, the base map and the help page no longer mention a toll. Your own turf still pays you more, and your save still works.
+
 ## Build 361 · 5 Dec 2026
 
 - **New: VIP Race Transit.** A star driver, team boss, chief mechanic or a driver's family needs getting between an airport and a racetrack: to the track before first practice, or to the airport for their flight. There are 94 routes around the world, from Daytona to Monaco, Monza and Bathurst. Find the two jobs on offer on the Town tab. Online, everyone sees the same two, and a new one replaces a finished job 3 minutes later.

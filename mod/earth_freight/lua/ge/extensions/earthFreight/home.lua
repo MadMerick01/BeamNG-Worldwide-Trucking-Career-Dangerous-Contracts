@@ -139,13 +139,14 @@ function M.attach(c)
   end
 
   -- Whose turf a point is in, for this player: { town, owner, mine, share } in their own (the bonus there), or
-  -- { town, owner, toll } in someone else's (the percent of a delivery's pay that goes to them), or nil outside.
+  -- { town, owner, toll } in someone else's (the percent of a delivery's pay that goes to them, nil while the toll
+  -- is off), or nil outside.
   local function turfInfo(circles, point)
     local t = point and location.valid(point) and magnate.turf(circles, point)
     if not t then return nil end
     if t.mine then return { town = t.name, mine = true, share = magnate.OWNER_SHARE, percent = magnate.percent(magnate.OWNER_SHARE) } end
     if t.corp then return { town = t.name, owner = t.owner, corp = true, share = magnate.MEMBER_SHARE, percent = magnate.percent(magnate.MEMBER_SHARE) } end
-    return { town = t.name, owner = t.owner, toll = math.floor(magnate.TOLL * 100 + 0.5) }
+    return { town = t.name, owner = t.owner, toll = magnate.TOLL_ON and math.floor(magnate.TOLL * 100 + 0.5) or nil }
   end
 
   -- Who a delivery to this point pays the turf toll to: the owner's name (or 'another trucker'), or nil.
@@ -159,7 +160,8 @@ function M.attach(c)
   -- the truck, whose turf it is in, and the current job's two ends with whose turf each is in.
   function c:baseMapData()
     local circles = self:baseCircles()
-    local out = { ok = true, coreKm = magnate.CORE_KM, circles = {} }
+    local out = { ok = true, coreKm = magnate.CORE_KM, circles = {},
+      tollPercent = magnate.TOLL_ON and math.floor(magnate.TOLL * 100 + 0.5) or nil }
     for _, b in ipairs(circles) do
       out.circles[#out.circles + 1] = { latitude = round(b.latitude, 5), longitude = round(b.longitude, 5),
         radiusKm = round(b.radiusKm, 1), town = b.name, owner = b.owner, mine = b.mine or nil, corp = b.corp or nil,
@@ -215,8 +217,11 @@ function M.attach(c)
     if t and t.mine then
       self:toast('info', 'Your turf', string.format('You are in your turf%s. Jobs that start and end here pay you up to +%d%%.', where(t), t.percent))
     elseif t and t.corp then
-      self:toast('info', 'Your corp\'s turf', string.format('You are in your corp\'s turf%s. Jobs that start and end here pay you up to +%d%%, and you pay no toll.',
-        where(t), t.percent))
+      self:toast('info', 'Your corp\'s turf', string.format('You are in your corp\'s turf%s. Jobs that start and end here pay you up to +%d%%%s.',
+        where(t), t.percent, magnate.TOLL_ON and ', and you pay no toll' or ''))
+    elseif t and not t.toll then
+      self:toast('info', 'Base turf', string.format('You are in %s\'s turf%s. No toll: deliver here as you like.',
+        t.owner or 'another trucker', where(t)))
     elseif t then
       self:toast('info', 'Base turf', string.format('You are in %s\'s turf%s. Deliveries here pay %d%% of their pay to %s.',
         t.owner or 'another trucker', where(t), t.toll, t.owner or 'them'))
@@ -410,8 +415,9 @@ function M.attach(c)
       local now = { latitude = yard.latitude, longitude = yard.longitude, owner = b.name, town = b.town }
       self.corp = now
       if not was then
-        self:showFlash('delivered', 'YOU JOINED A CORP', string.format('You are in %s\'s corp. Jobs in its turf pay you up to +%d%%, you pay no toll there, you get an equal share of the tolls others pay there, and its base keeps a trailer for you.',
-          b.name or 'their', magnate.percent(magnate.MEMBER_SHARE)))
+        self:showFlash('delivered', 'YOU JOINED A CORP', string.format('You are in %s\'s corp. Jobs in its turf pay you up to +%d%%%s, and its base keeps a trailer for you.',
+          b.name or 'their', magnate.percent(magnate.MEMBER_SHARE),
+          magnate.TOLL_ON and ', you pay no toll there, you get an equal share of the tolls others pay there' or ''))
         self.diag:event('corp_joined', tostring(b.name))
         self:autoSaveSoon('joining the corp')
       elseif was.latitude ~= now.latitude or was.longitude ~= now.longitude or was.owner ~= now.owner then
@@ -692,7 +698,7 @@ function M.attach(c)
     table.sort(others, function(a, b) return (a.distanceMetres or math.huge) < (b.distanceMetres or math.huge) end)
     while #others > 5 do table.remove(others) end
     view.others = #others > 0 and others or nil
-    view.tollPercent = math.floor(magnate.TOLL * 100 + 0.5)
+    view.tollPercent = magnate.TOLL_ON and math.floor(magnate.TOLL * 100 + 0.5) or nil
     view.corpMax, view.memberBonus = M.CORP_MAX, magnate.percent(magnate.MEMBER_SHARE)
     view.joinProblem = canAsk and joinProblem or nil
     view.online = self.mp ~= nil and self.mp.state == 'server' or nil
@@ -734,7 +740,7 @@ function M.attach(c)
         memberWealth = circle.memberWealth and circle.memberWealth > 0 and circle.memberWealth or nil,
         peak = circle.peak, share = magnate.OWNER_SHARE, percent = magnate.percent(magnate.OWNER_SHARE),
         nextKm = next, nextWealth = next and math.ceil((magnate.wealthFor(next, circle.boost) - (circle.memberWealth or 0)) / 1000) * 1000 or nil,
-        maxKm = magnate.MAX_KM, commission = self.mp ~= nil and self.mp.state == 'server' or nil, inside = current and location.distance(current, circle) <= circle.radiusKm * 1000 or false }
+        maxKm = magnate.MAX_KM, commission = magnate.TOLL_ON and self.mp ~= nil and self.mp.state == 'server' or nil, inside = current and location.distance(current, circle) <= circle.radiusKm * 1000 or false }
     end
     return view
   end
