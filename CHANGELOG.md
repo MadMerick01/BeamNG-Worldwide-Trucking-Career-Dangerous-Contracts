@@ -13,7 +13,10 @@ Changes that are finished but not in a download yet. They move into a numbered b
 - Repairs and the tow are fine during a run, but the clock keeps going. Teleporting, changing cars or taking a helicopter ends it. A run isn't saved, so leaving the game partway loses that VIP. Your save still works and there's nothing to do to get it.
 - On a server, every paid VIP Race Transit run shows on the live page's feed in purple: who drove, from where to where, their time and what they earned.
 
+## Build 360 · 5 Dec 2026
+
 - **The Cargo space section is gone from the Garage tab.** Each job already tells you when your truck or trailer can't take it, so the slots, kg and tank summary there only repeated it. Fit cargo boxes or a tank with Buy parts as before. The Trailer section still shows what your trailer carries, and your saves still work.
+
 ## Build 359 · 5 Dec 2026
 
 - No changes in the game. The live server page has a new picture: MadMerick's road train on an outback highway.
