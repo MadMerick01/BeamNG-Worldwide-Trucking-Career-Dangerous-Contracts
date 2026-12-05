@@ -124,7 +124,8 @@ function M.attach(c)
     local ok = self.adapter:setDestination(j.from.point, 'VIP pickup: ' .. j.from.name)
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil
     self.vipGpsId = ok and id or nil
-    self.vipFeedback = ok and ('The GPS is set to the pickup at ' .. j.from.name .. '.')
+    self.vipFeedback = ok and ('The GPS is set to the pickup at ' .. j.from.name .. '. Stop there and ' .. j.vip.name
+      .. ' gets in, then the GPS goes on to ' .. j.to.name .. '.')
       or ('Could not set the GPS. Paste ' .. string.format('%.5f, %.5f', j.from.point.latitude, j.from.point.longitude)
         .. ' into the BeamNG.Earth map instead.')
     return ok == true
@@ -180,13 +181,38 @@ function M.attach(c)
     j.kmh = self:vipPace()
     self.vipRun = { job = j, elapsed = 0, model = self.ownedParts and self.ownedParts.model, online = self:vipOnline() }
     if self.vipRun.online then self.mp:vipGo(j.id) end
-    local gps = self.adapter.setDestination and self.adapter:setDestination(j.to.point, 'VIP drop-off: ' .. j.to.name)
     self.vipGpsId, self.vipFeedback = nil, nil
+    local gps = self:vipGpsDropOff()
     self:showFlash('delivered', 'VIP ON BOARD: GO!', j.vip.name .. ' is in. Get them to '
       .. j.to.name .. ' in ' .. vip.clock(j.target) .. ' (' .. vip.clock(j.early) .. ' for the ' .. math.floor(vip.BONUS_SHARE * 100 + 0.5) .. '% bonus).'
       .. (gps and ' The GPS is set.' or ' Follow the arrow.'))
     self.diag:event('vip_start', j.id .. ':' .. j.route .. ':' .. j.dir)
     return true
+  end
+
+  -- GPS to the drop-off of the VIP on board: set as they get in, and again with the run's GPS button.
+  function c:vipGpsDropOff()
+    local run = self.vipRun
+    if not run or not self.adapter.setDestination then return false end
+    local ok = self.adapter:setDestination(run.job.to.point, 'VIP drop-off: ' .. run.job.to.name) == true
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil
+    run.gps = ok
+    return ok
+  end
+
+  -- With the GPS set to a job's pickup, stopping there picks the VIP up: the player already chose that job.
+  function c:vipAutoPickUp()
+    local id = self.vipGpsId
+    if not id then return end
+    local j = self:vipJob(id)
+    if not j or j.done then
+      self.vipGpsId = nil
+      return
+    end
+    local here = self.lastSample
+    local d = here and here.valid and location.distance(here, j.from.point)
+    if not d or d > vip.PICKUP_METRES then return end
+    if self:vipPickUpProblem(j, here) == nil then self:vipPickUp(id) end
   end
 
   -- A run ends without a drop-off.
@@ -258,7 +284,7 @@ function M.attach(c)
   function c:watchVip(dt)
     if not self:vipOnline() and self.profile then self:vipLocalBoard() end
     local run = self.vipRun
-    if not run then return end
+    if not run then return self:vipAutoPickUp() end
     if run.claim then
       -- Waiting for the server: ask again if it doesn't answer.
       if self.clock - run.claim.at > M.ANSWER_WAIT_SECONDS then
@@ -308,6 +334,7 @@ function M.attach(c)
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
         ahead = need and need <= left or false, gap = gap and vip.clock(math.abs(gap)) or nil,
         bonusPace = need and need <= j.early - run.elapsed or nil, inZone = away ~= nil and away <= vip.ARRIVE_METRES,
+        gps = run.gps or nil, toTrack = j.dir == vip.TO_TRACK or nil,
         checking = run.claim ~= nil or nil }
       return out
     end
@@ -329,6 +356,10 @@ function M.attach(c)
         teleportAllowed = not j.done and problem == nil and not self.booking and not (d and d <= vip.PICKUP_METRES) or nil,
         gps = self.vipGpsId == j.id or nil,
         pickup = { latitude = j.from.point.latitude, longitude = j.from.point.longitude } }
+      -- The job waiting where the player is, for the card at the top of the HUD on any tab: the one with the GPS on
+      -- it first. Not while VIPs are off for now (a load on board, say), so driving past an airport shows nothing.
+      local row = out.jobs[#out.jobs]
+      if row.atPickup and not j.done and not problem and (not out.waiting or row.gps) then out.waiting = row end
     end
     return out
   end
