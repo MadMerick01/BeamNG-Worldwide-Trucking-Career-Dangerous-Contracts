@@ -6,6 +6,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Cargo space section is gone from the Garage tab.** Each job already tells you when your truck or trailer can't take it, so the slots, kg and tank summary there only repeated it. Fit cargo boxes or a tank with Buy parts as before. The Trailer section still shows what your trailer carries, and your saves still work.
 ## Build 359 · 5 Dec 2026
 
 - No changes in the game. The live server page has a new picture: MadMerick's road train on an outback highway.
