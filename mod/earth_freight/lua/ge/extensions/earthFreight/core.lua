@@ -40,6 +40,7 @@ local trialWorld = require('earthFreight/trialWorld')
 local raiderCar = require('earthFreight/raiderCar')
 local emp = require('earthFreight/emp')
 local roadRobber = require('earthFreight/roadRobber')
+local menuPick = require('earthFreight/menuPick')
 local adminRobber = require('earthFreight/adminRobber')
 local heli = require('earthFreight/heli')
 local pickups = require('earthFreight/pickups')
@@ -4232,9 +4233,24 @@ function M.tuneRaceCarOpening()
   tuningRaceCar = true
   return M.partsMenuOpening()
 end
+-- The vehicle menu's Spawn new runs Replace while the player is in their own truck (menuPick.lua).
+local pickGate = menuPick.new({
+  inOwnTruck = function()
+    local owned = active and active.profile and not active.error and active.ownedParts
+    local player = owned and getPlayerVehicle and getPlayerVehicle(0)
+    return player and player.getID and player:getID() == owned.id or false
+  end,
+  notACar = function(model)
+    local g = active and active.garage
+    return trailers.pickKind(g and g.vehicleType and g:vehicleType(model), model) ~= nil
+  end,
+})
+-- The HUD's Buy new truck or trailer button is about to open the vehicle menu.
+function M.carMenuOpening() pcall(pickGate.open, pickGate) end
 -- The game's UI moved from one screen to another: entering the parts menu (Buy parts or Ctrl+W) is
--- it opening, and leaving it is the menu closing.
+-- it opening, and leaving it is the menu closing. The vehicle menu opening and closing turns the catch on and off.
 function M.onUiChangedState(to, from)
+  pcall(pickGate.uiState, pickGate, to)
   local inTo = type(to) == 'string' and to:find('vehicleconfig', 1, true) ~= nil
   local inFrom = type(from) == 'string' and from:find('vehicleconfig', 1, true) ~= nil
   if inTo and not inFrom then return safely(function() if active then active:partsMenuOpening(true) end end) end
@@ -4587,6 +4603,7 @@ function M.openTrackMaker() return safely(function() return ensure():openTrackMa
 function M.onExtensionUnloaded()
   -- The web server lets go of its port, so the next load can open it again.
   if active and active.streetView then pcall(function() active.streetView:stop() end) end
+  pcall(pickGate.remove, pickGate)
   active = nil
 end -- no implicit save on shutdown
 

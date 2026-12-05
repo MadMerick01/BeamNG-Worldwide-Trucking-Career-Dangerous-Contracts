@@ -67,6 +67,7 @@ They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker tr
 
 # car | Your car, parts and cargo
 Buy parts, Buy new truck or trailer and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
+When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the bill shows on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back.
 Your cargo space is counted in slots and kg. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
 Second hand cars look worn but drive like new, and cost less.

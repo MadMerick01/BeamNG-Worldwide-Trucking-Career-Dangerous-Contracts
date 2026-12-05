@@ -7,6 +7,25 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **The Cargo space section is gone from the Garage tab.** Each job already tells you when your truck or trailer can't take it, so the slots, kg and tank summary there only repeated it. Fit cargo boxes or a tank with Buy parts as before. The Trailer section still shows what your trailer carries, and your saves still work.
+## Build 359 · 5 Dec 2026
+
+- No changes in the game. The live server page has a new picture: MadMerick's road train on an outback highway.
+
+## Build 358 · 5 Dec 2026
+
+- No changes in the game. **The live server page now has the server's name, A Trucking Career by MM, as its big title** in place of The Magnate Update, laid out like the HammerLane page. The name no longer shows three times: under the picture are four short cards on the economy, bases, the land race and Time Trials, with the Buy MadMerick a coffee button next to How to join. HammerLane's page gets the same cards.
+
+## Build 357 · 4 Dec 2026
+
+- No changes in the game. **Other servers that run the career can now have a live server page of their own**, starting with Cavikid04's HammerLane Heavy Haulers. It shows their name and picture and their own players, Mayday Rescue and leaderboard, and keeps the link to the mod and the Buy MadMerick a coffee button. MadMerick's own server page is unchanged.
+
+## Build 356 · 4 Dec 2026
+
+- **Fixed: the Tilt deck 30 ft gooseneck and Tilt deck 40 ft gooseneck could show tires with no wheel rims.** It happened when another trailer mod was installed, such as TA Trailer Expansion on the server, because that mod reuses the game's names for these trailers' wheels with a different wheel layout and the game picked between the two at random. Our gooseneck trailers now use their own copy of the game's wheels, so the rims always show. It was only a looks problem: the trailers drove and braked as normal. Trailers you already own get their rims back the next time they spawn, and your saves still work.
+
+## Build 355 · 4 Dec 2026
+
+- **Replace and Spawn new now do the same thing when you buy.** After Buy new truck or trailer, the game's vehicle menu asks whether to Replace or Spawn new. Spawn new used to leave your old truck standing in the world, so you could be paid a trade-in for a truck you still had, or end up with two. Now either button gives you the bill on the Garage tab, where you choose to trade in your old truck, keep it in a slot, or get your old truck back. Trailers already worked with either button and are unchanged. Your saves still work.
 
 ## Build 354 · 4 Dec 2026
 
