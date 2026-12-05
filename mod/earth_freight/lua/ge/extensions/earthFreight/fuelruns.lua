@@ -336,6 +336,7 @@ function M.attach(c)
   function c:fuelRunProblem(current, hub, depot)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'Fuel runs are unavailable right now.' end
     if self.load then return 'Deliver or abandon your job first.' end
+    if self.vipRun then return 'Drop your VIP off first.' end
     if self.rockets then return rockets.TAKE_PROBLEM end
     if not hub then return 'There is no fuel depot within ' .. M.HUB_REACH_KM .. ' km.' end
     if self.hire then return self:awayText() end

@@ -1028,6 +1028,17 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var f = scope.data.fuelRuns
         if (f && f.teleportAllowed && !f.teleporting) core('teleportToDepot()')
       }
+      // VIP Race Transit (vipRuns.lua): job ids are whole numbers.
+      var vipId = function (j) { return j && typeof j.id === 'number' && isFinite(j.id) && j.id === Math.floor(j.id) && j.id >= 0 }
+      scope.vipAtPickup = function (d) {
+        var jobs = d && d.vip && d.vip.jobs
+        if (!jobs) return false
+        for (var i = 0; i < jobs.length; i++) if (jobs[i].atPickup && !jobs[i].done) return true
+        return false
+      }
+      scope.vipTeleport = function (j) { if (vipId(j) && j.teleportAllowed) core('vipTeleport(' + j.id + ')') }
+      scope.vipGps = function (j) { if (vipId(j) && scope.data.gpsAllowed) core('vipGps(' + j.id + ')') }
+      scope.vipPickUp = function (j) { if (vipId(j) && j.pickUpAllowed) core('vipPickUp(' + j.id + ')') }
       scope.gpsToDepot = function () { if (scope.data.gpsAllowed && scope.data.fuelRuns && scope.data.fuelRuns.hub) core('gpsToDepot()') }
       scope.deliverJob = function () {
         var d = scope.data
