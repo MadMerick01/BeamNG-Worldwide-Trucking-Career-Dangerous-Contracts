@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 363 · 5 Dec 2026
+
 - **VIP Race Transit now picks your VIP up when you drive to them.** Press GPS on a job, drive to the pickup and stop within 150 m: the VIP gets in by themselves, the clock starts and the GPS goes straight on to the drop-off. Before, nothing happened unless you found Pick up passenger on the Town tab.
 - When you're stopped at a VIP pickup, a card at the top of the HUD shows who is waiting and where they're going, with a **Pick up passenger** button, on any tab. After a Teleport to pickup you press it there.
 - Every VIP job now says plainly where the pickup and the drop-off are, and the timing panel names the drop-off and has a **GPS** button to set the route again if you lose it.
