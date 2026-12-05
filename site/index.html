@@ -19,17 +19,22 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--font); }
   a { color: var(--accent); }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
-  /* The banner: MadMerick's in-game shot of a tanker at sunset with the server's name, and below it a
+  /* The banner: MadMerick's in-game shot of a road train in the outback with the server's name, and below it a
      panel in the HUD's colours: four gold feature cards, the coffee button and a mint button like Dispatch. */
-  .hero { --shot: calc((min(100vw, 1100px) - 32px) / 2.478); position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 14px; padding-bottom: 18px; background: #10181d url(tanker.jpg) center top / 100% auto no-repeat; }
+  .hero { --shot: calc((min(100vw, 1100px) - 32px) / 2.478); position: relative; border-radius: 12px; overflow: hidden; margin-bottom: 14px; padding-bottom: 18px; background: #10181d url(road-train.jpg) center top / 100% auto no-repeat; }
   .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(6, 10, 14, .7) 0%, rgba(6, 10, 14, .25) 45%, rgba(6, 10, 14, 0) 70%) top / 100% var(--shot) no-repeat, linear-gradient(180deg, rgba(6, 10, 14, .35) 0%, rgba(6, 10, 14, 0) 40%, rgba(6, 10, 14, .4) 85%, #10181d 100%) top / 100% var(--shot) no-repeat; }
   .hero > * { position: relative; }
   .magnate { box-sizing: border-box; min-height: calc(var(--shot) - 40px); padding: 22px 24px 20px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, .4), 0 0 18px rgba(0, 0, 0, .5); }
   .kicker { font: 700 14px/1.2 var(--head); letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
   .magnate h2 { margin: 4px 0 6px; font: italic 900 clamp(34px, 7vw, 66px)/1 var(--head); letter-spacing: 1px; text-transform: uppercase; }
   .magnate h2 span, .gold { color: var(--gold); }
-  /* The server's name over a picture that fills the whole hero: MadMerick's tanker shot, or a guest server's own banner. */
+  /* The server's name over a picture that fills the whole hero: MadMerick's road train, or a guest server's own banner (MadMerick's tanker shot until it sends one). */
   .hero.named { background-size: cover; background-position: center; }
+  /* MadMerick's own page: the whole road train shows above the panel, fading into the page below it. */
+  .hero.wide { --shot: calc((min(100vw, 1100px) - 32px) / 1.956); background-size: 100% auto; background-position: center top; }
+  .hero.wide .magnate { min-height: calc(var(--shot) - 24px); }
+  .hero.wide::before { background: linear-gradient(100deg, rgba(6, 10, 14, .7) 0%, rgba(6, 10, 14, .25) 45%, rgba(6, 10, 14, 0) 70%) top / 100% var(--shot) no-repeat, linear-gradient(180deg, rgba(6, 10, 14, .35) 0%, rgba(6, 10, 14, 0) 30%, rgba(6, 10, 14, .3) 85%, #10181d 100%) top / 100% var(--shot) no-repeat; }
+  @media (max-width: 560px) { .hero.wide { --shot: 330px; background-size: auto 330px; background-position: 50% 0; } }
   .magnate h2 small { font-size: .35em; letter-spacing: 1px; color: var(--gold); }
   .hero.named::before { background: linear-gradient(100deg, rgba(6, 10, 14, .7) 0%, rgba(6, 10, 14, .25) 45%, rgba(6, 10, 14, 0) 70%), linear-gradient(180deg, rgba(6, 10, 14, .35) 0%, rgba(6, 10, 14, 0) 30%, rgba(6, 10, 14, .6) 100%); }
   .magnate .logo { float: right; width: 84px; height: 84px; margin: 0 0 8px 16px; border-radius: 16px; border: 2px solid var(--gold); box-shadow: 0 4px 16px rgba(0, 0, 0, .5); object-fit: cover; }
@@ -48,7 +53,7 @@
   .card .sub { color: #c9d6d2; font-size: 13px; }
   .go { flex: none; padding: 4px 20px; font: 900 17px/1.3 var(--head); letter-spacing: 1px; color: #0c1318; text-decoration: none; background: var(--accent); border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 10px rgba(167, 229, 201, .45); }
   .go:hover { background: #c4f0dc; border-color: #c4f0dc; }
-  /* On a phone the shot is a taller band, cropped to the tanker. */
+  /* On a phone the shot is a taller band, cropped to the truck. */
   @media (max-width: 560px) { .hero { --shot: 340px; background-position: 47% 0; background-size: auto 340px; }
     .magnate { padding: 18px 16px 20px; } .kicker { letter-spacing: 3px; } .card { margin: 0 10px; padding: 10px 12px 12px; } .hero { padding-bottom: 10px; } }
   .grow { flex: 1; min-width: 200px; }
@@ -144,7 +149,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="hero named">
+  <div class="hero named wide">
     <div class="magnate">
       <img class="logo" id="guest-logo" alt="" hidden>
       <div class="kicker" id="hero-kicker">Worldwide Trucking Career server</div>
@@ -304,6 +309,7 @@ var GUEST = (function () {
   STATS_URLS = statsUrls(g.stats, inFolder ? '../status.json' : 'status.json')
   document.title = g.name + ' · Worldwide Trucking Server'
   var hero = document.querySelector('.hero')
+  hero.classList.remove('wide')
   hero.style.backgroundImage = 'url(' + (g.banner ? here(g.banner) : inFolder ? '../tanker.jpg' : 'tanker.jpg') + ')'
   if (g.logo) { var logo = $('guest-logo'); logo.src = here(g.logo); logo.alt = g.name; logo.hidden = false }
   $('hero-kicker').textContent = g.kicker
