@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 362 · 5 Dec 2026
+
 - **The turf toll is switched off for now.** Online, delivering in another trucker's turf no longer takes 20% of your pay, so you can drive and deliver anywhere on Earth and keep all of it. The HUD, the Base tab, the base map and the help page no longer mention a toll. Your own turf still pays you more, and your save still works.
 
 ## Build 361 · 5 Dec 2026
