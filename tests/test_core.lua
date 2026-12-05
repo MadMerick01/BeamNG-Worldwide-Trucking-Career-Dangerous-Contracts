@@ -2062,6 +2062,7 @@ do
   c.toast = function(self, kind, title, text) if title:find('turf', 1, true) then toasts[#toasts + 1] = text end end
   local d = c:baseMapData()
   T.check(d.ok, 'base map answers'); T.eq(#d.circles, 0, 'no circles without a base'); T.eq(d.turf, nil, 'and no turf')
+  T.eq(d.tollPercent, nil, 'the page doesn\'t explain a toll while it is switched off')
   T.check(d.truck and d.truck.latitude == a.pose.latitude, 'the truck is on it')
   c.profile.progression.balance = 400000
   T.check(c:claimHome(), 'base bought')
@@ -2091,15 +2092,28 @@ do
   c:tick(Home.TURF_SECONDS + 0.1)
   T.eq(toasts[1], 'You have left your turf. No base bonus out here.', 'leaving your turf')
   T.eq(c:view().turf, nil, 'and the HUD line goes away outside every turf')
+  -- The turf toll is switched off for now: someone else's turf costs nothing.
+  local magnate = require('earthFreight/magnate')
+  T.eq(magnate.TOLL_ON, false, 'the turf toll is switched off')
   circles = { { latitude = a.pose.latitude, longitude = a.pose.longitude, radiusKm = 20, name = 'Penrith', owner = 'Belake' } }
   c:tick(Home.TURF_SECONDS + 0.1); c:tick(Home.TURF_SECONDS + 0.1)
-  T.eq(toasts[2], "You are in Belake's turf around Penrith. Deliveries here pay 20% of their pay to Belake.", 'entering someone else\'s turf')
+  T.eq(toasts[2], "You are in Belake's turf around Penrith. No toll: deliver here as you like.", 'entering someone else\'s turf, no toll')
+  T.eq(c:view().turf.owner, 'Belake', 'the HUD line names the owner'); T.eq(c:view().turf.toll, nil, 'and no toll')
+  circles = {}
+  c:tick(Home.TURF_SECONDS + 0.1); c:tick(Home.TURF_SECONDS + 0.1)
+  for k in pairs(toasts) do toasts[k] = nil end
+  -- With the toll switched back on, it says what it takes.
+  magnate.TOLL_ON = true
+  circles = { { latitude = a.pose.latitude, longitude = a.pose.longitude, radiusKm = 20, name = 'Penrith', owner = 'Belake' } }
+  c:tick(Home.TURF_SECONDS + 0.1); c:tick(Home.TURF_SECONDS + 0.1)
+  T.eq(toasts[1], "You are in Belake's turf around Penrith. Deliveries here pay 20% of their pay to Belake.", 'entering someone else\'s turf')
   T.eq(c:view().turf.owner, 'Belake', 'the HUD line names the owner'); T.eq(c:view().turf.toll, 20, 'and the toll')
   circles = {}
   c:tick(Home.TURF_SECONDS + 0.1)
   circles = { { latitude = a.pose.latitude, longitude = a.pose.longitude, radiusKm = 20, name = 'Penrith', owner = 'Belake' } }
   c:tick(Home.TURF_SECONDS + 0.1); c:tick(Home.TURF_SECONDS + 0.1)
-  T.eq(#toasts, 2, 'a blip along a border says nothing')
+  T.eq(#toasts, 1, 'a blip along a border says nothing')
+  magnate.TOLL_ON = false
 end
 
 -- The circle's size (Magnate 4): 800 km at $250,000 on flat ground, 4× the wealth doubles the area, bigger on steep
@@ -2123,9 +2137,12 @@ do
   T.eq(magnate.turf({ big, small }, at(2950)), small, 'a base keeps its 100 km core')
   T.near(magnate.shareAt({ big, small }, at(10)), 0.4, 1e-9, 'the owner in their own turf')
   T.eq(magnate.shareAt({ big, small }, at(2500)), 0, 'no visitors\' bonus')
-  T.eq(magnate.tollAt({ big, small }, at(2500)), small, 'a toll in someone else\'s turf')
+  T.eq(magnate.tollAt({ big, small }, at(2500)), nil, 'the toll is switched off: none in someone else\'s turf')
+  magnate.TOLL_ON = true
+  T.eq(magnate.tollAt({ big, small }, at(2500)), small, 'switched on, a toll in someone else\'s turf')
   T.eq(magnate.tollAt({ big, small }, at(10)), nil, 'none in your own')
   T.eq(magnate.tollAt({ big, small }, at(9000)), nil, 'or outside every turf')
+  magnate.TOLL_ON = false
   local left, toll = magnate.afterToll(6230)
   T.eq(toll, 1250, '20% toll, to $10'); T.eq(left, 4980, 'the rest for the driver')
 end

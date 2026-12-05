@@ -24,6 +24,9 @@ function M.percent(share)
 end
 -- The share of a delivery's pay that goes to the owner of the turf its drop-off is in, when that's not you.
 M.TOLL = 0.2
+-- Whether the turf toll is taken at all. Switched off for now (MadMerick, 5 Dec 2026), so players can deliver all
+-- over Earth without paying a rival: true brings it back, with the server's W.TOLL_ON.
+M.TOLL_ON = false
 M.CORE_KM = 100
 -- On a server, bases are at least this far apart, town centre to town centre, so cores never overlap.
 M.MIN_APART_KM = 300
@@ -73,6 +76,7 @@ end
 -- The circle a delivery to this point pays the toll to: someone else's turf, or nil (your own, your
 -- corp's, or none).
 function M.tollAt(circles, point)
+  if not M.TOLL_ON then return nil end
   local owner = M.turf(circles, point)
   if owner and not owner.mine and not owner.corp then return owner end
   return nil

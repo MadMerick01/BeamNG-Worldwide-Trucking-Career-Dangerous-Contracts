@@ -154,8 +154,8 @@ You can make {desertRuns} successful runs every 24 hours. After that the contrac
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
 Jobs that start or end in your turf pay you more. Your circle grows as you get richer, and never shrinks.
 Your base keeps a trailer for you, and repairs there are {baseRepairOff} off.
-Online, other truckers pay a {toll} toll when they deliver in your turf, and you pay one in theirs. The job board shows it first.
-Online, others can ask to join your base as your corp. Members get the turf bonus and pay no toll there, and the tolls are shared.
+The turf toll is switched off for now: deliver anywhere on Earth, in anyone's turf, and keep all of your pay.
+Online, others can ask to join your base as your corp. Members get the turf bonus there.
 On the base map and the server page's map, each base's real turf is outlined brightly in its colour. Where a bigger neighbour pushes it back, the rest of its circle is only a faint dashed line.
 
 # robbers | Robbers and the EMP
