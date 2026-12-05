@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 358 · 5 Dec 2026
+
 - No changes in the game. **The live server page now has the server's name, A Trucking Career by MM, as its big title** in place of The Magnate Update, laid out like the HammerLane page. The name no longer shows three times: under the picture are four short cards on the economy, bases, the land race and Time Trials, with the Buy MadMerick a coffee button next to How to join. HammerLane's page gets the same cards.
 
 ## Build 357 · 4 Dec 2026
