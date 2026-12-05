@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 359 · 5 Dec 2026
+
 - No changes in the game. The live server page has a new picture: MadMerick's road train on an outback highway.
 
 ## Build 358 · 5 Dec 2026
