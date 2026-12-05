@@ -2166,6 +2166,7 @@ function M.new(deps)
     if ok and load.estimateKm then self:measureRoad(load.from, load.to, spot) end
     self.gpsTown, self.gpsContract, self.gpsFeedback = ok and not load.business and town.id or nil, nil, nil
     self.gpsPickup = nil
+    self.vipGpsId = nil
     if not ok then self.tradeFeedback = 'Set the GPS yourself: copy the drop-off coordinates on the Route tab.' end
     self.diag:event('gps', ok and (load.business and ('business:' .. town.id) or town.id) or tostring(why), ok and 'I' or 'W')
     return ok == true
@@ -2397,6 +2398,7 @@ function M.new(deps)
     elseif ok then self.roadMeasure = nil end
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = ok and place.id or nil, nil, nil, nil
     self.gpsPickup = nil
+    self.vipGpsId = nil
     self.gpsFeedback = ok and ('The GPS is set to ' .. place.name .. '.')
       or ('Could not set the GPS. Paste ' .. coordinates(place) .. ' into the BeamNG.Earth map instead.')
     return ok == true
@@ -2414,6 +2416,7 @@ function M.new(deps)
     self.diag:event('gps', ok and ('contract_start:' .. section.id) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, ok and section.id or nil, nil, nil
     self.gpsPickup = nil
+    self.vipGpsId = nil
     self.gpsFeedback = ok and ('The GPS is set to the start of ' .. section.name .. ', ' .. section.region .. '.')
       or ('Could not set the GPS. Paste ' .. coordinates(section.start) .. ' into the BeamNG.Earth map instead.')
     return ok == true
@@ -2423,7 +2426,7 @@ function M.new(deps)
   function c:gpsToFinish(section)
     if not self.adapter.setDestination then return false end
     local ok, why = self.adapter:setDestination(section.finish, section.name .. ' finish')
-    if ok then self.gpsTown, self.gpsContract, self.gpsFeedback = nil, nil, nil end
+    if ok then self.gpsTown, self.gpsContract, self.gpsFeedback, self.vipGpsId = nil, nil, nil, nil end
     self.diag:event('gps', ok and ('contract:' .. section.id) or tostring(why), ok and 'I' or 'W')
     return ok == true
   end
@@ -4397,6 +4400,7 @@ local function jobNumber(value) return type(value) == 'number' and value == math
 function M.vipGps(job) return safely(function() return ensure():vipGps(jobNumber(job)) end) end
 function M.vipTeleport(job) return safely(function() return ensure():vipTeleport(jobNumber(job)) end) end
 function M.vipPickUp(job) return safely(function() return ensure():vipPickUp(jobNumber(job)) end) end
+function M.vipGpsDropOff() return safely(function() return ensure():vipGpsDropOff() end) end
 function M.deliverJob() return safely(function() return ensure():deliver() end) end
 -- The HUD's answer about a real business for the job's town (see business.lua). The key, kind and
 -- coordinates are checked here; the name comes percent-encoded and is decoded and checked by the controller.

@@ -102,7 +102,7 @@ M.ROUTES = {
     air = { latitude = 1.34919, longitude = 103.99727 }, circuit = { latitude = 1.29152, longitude = 103.86375 } },
   { id = 'istanbul_park_saw', track = 'Istanbul Park', airport = 'Istanbul Sabiha Gökçen International Airport', iata = 'SAW', country = 'Turkey', km = 22.3,
     air = { latitude = 40.89528, longitude = 29.31095 }, circuit = { latitude = 40.95076, longitude = 29.40523 } },
-  { id = 'indianapolis_ind', track = 'Indianapolis', airport = 'Indianapolis International Airport', iata = 'IND', country = 'USA', km = 22.4,
+  { id = 'indianapolis_ind', track = 'Indianapolis Motor Speedway', airport = 'Indianapolis International Airport', iata = 'IND', country = 'USA', km = 22.4,
     air = { latitude = 39.71401, longitude = -86.29665 }, circuit = { latitude = 39.79846, longitude = -86.23251 } },
   { id = 'barber_motorsports_park_bhm', track = 'Barber Motorsports Park', airport = 'Birmingham-Shuttlesworth International Airport', iata = 'BHM', country = 'USA', km = 23.2,
     air = { latitude = 33.56223, longitude = -86.75073 }, circuit = { latitude = 33.53328, longitude = -86.61979 } },

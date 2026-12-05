@@ -1039,6 +1039,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.vipTeleport = function (j) { if (vipId(j) && j.teleportAllowed) core('vipTeleport(' + j.id + ')') }
       scope.vipGps = function (j) { if (vipId(j) && scope.data.gpsAllowed) core('vipGps(' + j.id + ')') }
       scope.vipPickUp = function (j) { if (vipId(j) && j.pickUpAllowed) core('vipPickUp(' + j.id + ')') }
+      scope.vipGpsDropOff = function () { if (scope.data.gpsAllowed && scope.data.vip && scope.data.vip.run) core('vipGpsDropOff()') }
       scope.gpsToDepot = function () { if (scope.data.gpsAllowed && scope.data.fuelRuns && scope.data.fuelRuns.hub) core('gpsToDepot()') }
       scope.deliverJob = function () {
         var d = scope.data

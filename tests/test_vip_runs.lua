@@ -44,7 +44,11 @@ do
   T.eq(c.booking, nil, 'and landed'); T.eq(c.stranded, nil, 'not stranded')
   job = c:view().vip.jobs[1]
   T.check(job.atPickup and job.pickUpAllowed, 'Pick up passenger is on: ' .. tostring(job.pickUpProblem))
+  T.eq(c:view().vip.waiting and c:view().vip.waiting.id, 1, 'the top of the HUD shows the VIP waiting, on any tab')
+  T.eq(c.vipRun, nil, 'after a teleport the VIP waits for Pick up passenger')
   T.check(c:vipPickUp(1), 'picked up')
+  T.eq(a.gps[#a.gps].name, 'VIP drop-off: ' .. ROUTE.track, 'the GPS goes to the drop-off')
+  T.check(c:view().vip.run.gps and c:view().vip.run.to == ROUTE.track, 'the timing panel names the drop-off')
   T.eq(c:view().flash.title, 'VIP ON BOARD: GO!', 'told to go')
   T.check(c:view().vip.run ~= nil, 'the live timing shows'); T.eq(c:view().vip.jobs, nil, 'and the board does not')
   T.check(c:tradeProblem(c:here()) == 'Drop your VIP off first.' or c:tradeProblem({}) == 'Drop your VIP off first.', 'no jobs meanwhile')
@@ -71,6 +75,36 @@ do
   T.check(done.done and done.left > 170, 'the job is done, replaced in 3 minutes')
   F.advance(c, vip.REPLACE_SECONDS + 1)
   T.check(not c:view().vip.jobs[1].done and c:view().vip.jobs[1].id == 3, 'a new job took its place')
+end
+
+-- GPS to the pickup, drive there and stop: the VIP gets in by themselves and the GPS goes on to the drop-off.
+do
+  local c, a = game()
+  T.check(c:vipGps(1), 'the GPS is set to the pickup')
+  T.eq(a.gps[#a.gps].name, 'VIP pickup: ' .. ROUTE.airport, 'to the airport')
+  T.check(c:view().vip.feedback:find(ROUTE.track, 1, true) ~= nil, 'and says where the VIP goes next')
+  F.drive(c, a, ROUTE.air)
+  F.advance(c, 3)
+  T.check(c.vipRun ~= nil and c.vipRun.job.id == 1, 'picked up on stopping at the pickup')
+  T.eq(c:view().flash.title, 'VIP ON BOARD: GO!', 'told to go')
+  T.eq(a.gps[#a.gps].name, 'VIP drop-off: ' .. ROUTE.track, 'the GPS goes on to the drop-off')
+  -- Lost the route: the timing panel's GPS sets it again.
+  a.gps = {}
+  T.check(c:vipGpsDropOff(), 'GPS to the drop-off again')
+  T.eq(a.gps[1].name, 'VIP drop-off: ' .. ROUTE.track, 'to the track')
+end
+
+-- Setting the GPS somewhere else cancels the choice: stopping at the airport then doesn't pick the VIP up.
+do
+  local c, a = game()
+  T.check(c:vipGps(1), 'the GPS is set to the pickup')
+  c.vipGpsId = nil -- as any other GPS button does
+  F.drive(c, a, ROUTE.air)
+  F.advance(c, 3)
+  if c.stranded then c:unstrand() end
+  T.eq(c.vipRun, nil, 'no VIP on board without a choice')
+  local w = c:view().vip.waiting
+  T.check(w ~= nil and w.id == 1 and w.to == ROUTE.track, 'but the top of the HUD offers Pick up passenger, naming the drop-off')
 end
 
 -- Too late: more than 10% over ends the run with no pay.
