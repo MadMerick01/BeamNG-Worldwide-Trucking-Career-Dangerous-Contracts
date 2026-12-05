@@ -264,8 +264,8 @@
             <div style="flex:1;min-width:0;">
               <div ng-if="!data.vip.run.inZone && data.vip.run.distanceMetres != null" style="font-size:18px;font-weight:bold;">{{distance(data.vip.run.distanceMetres)}}<span ng-if="data.vip.run.direction"> {{data.vip.run.direction}}</span></div>
               <div ng-if="data.vip.run.inZone" style="font-size:18px;font-weight:bold;color:#6fcf97;">At the drop-off: stop to let them out</div>
-              <div style="font-size:13px;"><span ng-if="!data.vip.run.over">{{data.vip.run.left}} left of {{data.vip.run.target}}</span><span ng-if="data.vip.run.over" style="color:#eb5757;font-weight:bold;">{{data.vip.run.left}} over: half pay, none after {{data.vip.run.lastLeft}} more</span>
-                <span role="img" aria-label="{{data.vip.run.ahead ? 'on pace' : 'behind pace'}}" title="{{data.vip.run.ahead ? 'On pace' : 'Behind pace'}}" ng-style="{color: data.vip.run.ahead ? '#6fcf97' : '#eb5757'}">&#9679;</span></div>
+              <div ng-if="data.vip.run.gap && !data.vip.run.inZone" role="status" style="font-size:16px;font-weight:bold;" ng-style="{color: data.vip.run.ahead ? '#6fcf97' : '#eb5757'}">{{data.vip.run.ahead ? '&#9650; ' + data.vip.run.gap + ' ahead' : '&#9660; ' + data.vip.run.gap + ' behind'}}<span ng-if="data.vip.run.bonusPace" style="font-size:12px;"> &middot; on for the bonus</span></div>
+              <div style="font-size:13px;"><span ng-if="!data.vip.run.over">{{data.vip.run.left}} left of {{data.vip.run.target}}</span><span ng-if="data.vip.run.over" style="color:#eb5757;font-weight:bold;">{{data.vip.run.left}} over: half pay, none after {{data.vip.run.lastLeft}} more</span></div>
               <div style="font-size:12px;color:#c9d6d2;"><span ng-if="data.vip.run.bonusLeft">{{data.vip.run.bonusLeft}} left for the bonus (${{data.vip.run.bonusPay | number:0}}). </span>Stop within {{data.vip.arriveMetres}} m of the drop-off.</div>
               <div role="status" ng-if="data.vip.run.checking" style="font-size:12px;color:#f2c94c;">Checking your time with the server...</div>
             </div>

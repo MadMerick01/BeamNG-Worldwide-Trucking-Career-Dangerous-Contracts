@@ -51,6 +51,15 @@ do
   T.check(c:shippingProblem() ~= nil, 'no relocation')
   F.advance(c, 30)
   T.eq(c:view().vip.run.elapsed, '0:30', 'the clock runs')
+  -- Standing still at the pickup, 30 s in: about 30 s behind the pace.
+  local r = c:view().vip.run
+  T.check(r.gap ~= nil, 'a gap shows: ' .. tostring(r.gap))
+  local gapAt = function(run) local m, s = run.gap:match('(%d+):(%d+)'); return tonumber(m) * 60 + tonumber(s) end
+  T.check(not r.ahead and math.abs(gapAt(r) - 30) <= 15, 'about 30 s behind after 30 s standing: ' .. r.gap)
+  T.check(not r.bonusPace, 'not on for the bonus after standing still')
+  F.advance(c, 120)
+  r = c:view().vip.run
+  T.check(not r.ahead and gapAt(r) >= 80, 'behind after two more minutes standing: ' .. r.gap)
   -- Drive there (F.drive moves at 50 m/s, well inside the time) and stop: early, so the 20% bonus.
   F.drive(c, a, ROUTE.circuit)
   F.advance(c, 3)

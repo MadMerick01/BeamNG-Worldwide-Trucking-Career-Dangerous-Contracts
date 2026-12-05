@@ -296,6 +296,9 @@ function M.attach(c)
       local roadLeft = away and away * (j.km * 1000 / math.max(straight, 1)) or nil
       local need = roadLeft and roadLeft / 1000 / (j.kmh or vip.AVERAGE_KMH) * 3600 or nil
       local left = j.target - run.elapsed
+      -- How far ahead (+) or behind (-) of the time to beat, in seconds, if the rest is driven at the pace; and whether
+      -- that would still be inside the bonus time.
+      local gap = need and math.floor(left - need + 0.5) or nil
       out.run = { name = j.vip.name, title = j.vip.title, to = j.to.name, from = j.from.name,
         elapsed = vip.clock(run.elapsed), target = vip.clock(j.target), left = vip.clock(math.abs(left)), over = left < 0 or nil,
         bonusLeft = run.elapsed < j.early and vip.clock(j.early - run.elapsed) or nil,
@@ -303,7 +306,8 @@ function M.attach(c)
         pay = j.pay, bonusPay = j.bonusPay, distanceMetres = away,
         direction = bearing and location.compassPoint(bearing) or nil,
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
-        ahead = need and need <= left or false, inZone = away ~= nil and away <= vip.ARRIVE_METRES,
+        ahead = need and need <= left or false, gap = gap and vip.clock(math.abs(gap)) or nil,
+        bonusPace = need and need <= j.early - run.elapsed or nil, inZone = away ~= nil and away <= vip.ARRIVE_METRES,
         checking = run.claim ~= nil or nil }
       return out
     end
