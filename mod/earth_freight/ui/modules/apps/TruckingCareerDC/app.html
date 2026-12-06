@@ -254,14 +254,14 @@
             <button type="button" aria-label="Copy start coordinates" ng-click="copyCoordinates(data.load.contract.start)">Copy</button>
           </div>
         </div>
-        <div ng-if="!data.vip.run && data.vip.waiting" style="margin:0 0 8px;padding:10px;border:2px solid #bb6bd9;border-radius:8px;background:rgba(187,107,217,.06);">
+        <div ng-if="!data.vip.run && data.vip.waiting" style="margin:0 0 8px;padding:10px;border:2px solid #bb6bd9;border-radius:8px;background:#0c1318;color:#f2f6f5;">
           <div style="font-weight:bold;color:#bb6bd9;">VIP pickup: {{data.vip.waiting.name}} is waiting</div>
           <div style="font-size:13px;margin-top:2px;">Drop-off: <b>{{data.vip.waiting.to}}</b> &middot; {{data.vip.waiting.km | number:1}} km &middot; beat {{data.vip.waiting.target}}</div>
           <button type="button" ng-click="vipPickUp(data.vip.waiting)" ng-disabled="!data.vip.waiting.pickUpAllowed" style="margin-top:6px;padding:7px 12px;background:#6fcf97;color:#0c1318;font-weight:bold;border:1px solid #6fcf97;border-radius:4px;">Pick up passenger</button>
           <div ng-if="data.vip.waiting.pickUpProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.vip.waiting.pickUpProblem}}</div>
           <div ng-if="!data.vip.waiting.pickUpProblem && data.vip.waiting.gps" style="margin-top:4px;font-size:12px;color:#c9d6d2;">Stay stopped and they get in.</div>
         </div>
-        <div ng-if="data.vip.run" style="margin:0 0 8px;padding:10px;border:2px solid #bb6bd9;border-radius:8px;background:rgba(187,107,217,.06);">
+        <div ng-if="data.vip.run" style="margin:0 0 8px;padding:10px;border:2px solid #bb6bd9;border-radius:8px;background:#0c1318;color:#f2f6f5;">
           <div style="display:flex;align-items:baseline;gap:8px;">
             <b style="flex:1;min-width:0;color:#bb6bd9;">VIP: {{data.vip.run.name}}</b>
             <span style="font-size:20px;font-weight:bold;font-variant-numeric:tabular-nums;">{{data.vip.run.elapsed}}</span>
