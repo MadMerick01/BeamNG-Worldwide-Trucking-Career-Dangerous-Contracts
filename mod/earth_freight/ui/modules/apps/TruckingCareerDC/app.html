@@ -281,6 +281,10 @@
               <div role="status" ng-if="data.vip.run.checking" style="font-size:12px;color:#f2c94c;">Checking your time with the server...</div>
             </div>
           </div>
+          <div ng-if="data.vip.run.cancelAllowed" style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+            <button type="button" ng-click="vipCancel()" ng-style="data.vip.run.cancelArmed ? {background:'#eb5757',color:'#0c1318',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="flex:none;padding:3px 10px;font-size:12px;">{{data.vip.run.cancelArmed ? 'Confirm cancel' : 'Cancel VIP run'}}</button>
+            <span ng-if="data.vip.run.cancelArmed" role="status" style="font-size:12px;color:#c9d6d2;">No pay, and the next VIP job takes its place.</span>
+          </div>
         </div>
         <div ng-if="data.mayday.running" style="margin:0 0 8px;padding:10px;border:1px solid #eb5757;border-radius:6px;">
           <div style="font-weight:bold;color:#eb5757;">Mayday Rescue: near {{data.mayday.name}}</div>
@@ -987,7 +991,7 @@
         <div ng-if="data.vip && data.vip.jobs && !data.load" class="ef-sec" style="margin-top:8px;">
           <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('vip')" aria-expanded="{{isOpen('vip', vipAtPickup(data))}}"><span class="ef-ar" aria-hidden="true">{{isOpen('vip', vipAtPickup(data)) ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#bb6bd9;">VIP Race Transit</div><span class="ef-sum">{{data.vip.jobs.length}} {{data.vip.jobs.length === 1 ? 'job' : 'jobs'}}, airport &harr; racetrack</span></div></div>
           <div ng-if="isOpen('vip', vipAtPickup(data))" class="ef-sb" style="font-size:13px;">
-            <div style="font-size:12px;color:#c9d6d2;">Get the VIP there against the clock, in any car you own. Today's VIP pace: <b>{{data.vip.kmh}} km/h</b>.<span ng-if="data.vip.online"> Everyone on the server sees the same jobs.</span> <button type="button" class="ef-q" ng-click="help('vip')" title="How this works" aria-label="How this works">?</button></div>
+            <div style="font-size:12px;color:#c9d6d2;">Get the VIP there against the clock, in any car you own. Today's VIP pace: <b>{{data.vip.kmh}} km/h</b><span ng-if="data.vip.startSeconds > 0">, plus {{data.vip.startSeconds}} seconds to get going</span>.<span ng-if="data.vip.online"> Everyone on the server sees the same jobs.</span> <button type="button" class="ef-q" ng-click="help('vip')" title="How this works" aria-label="How this works">?</button></div>
             <div ng-if="data.vip.problem" style="margin-top:4px;color:#f2c94c;">{{data.vip.problem}}</div>
             <div ng-repeat="j in data.vip.jobs track by j.id" style="padding:6px 0;border-bottom:1px solid rgba(86,141,122,.3);" ng-style="j.done ? {opacity:0.55} : {}">
               <div style="font-weight:bold;">{{j.line}}</div>

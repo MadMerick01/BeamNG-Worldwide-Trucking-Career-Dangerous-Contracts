@@ -27,7 +27,7 @@ do
   local c, a = game()
   local v = c:view().vip
   T.check(v ~= nil and #v.jobs == 2, 'two VIP Race Transit jobs on the board')
-  T.eq(v.kmh, 70, 'at 70 km/h in single player')
+  T.eq(v.kmh, 105, 'at 105 km/h in single player'); T.eq(v.startSeconds, 90, 'with 90 seconds to get going')
   local job = v.jobs[1]
   T.check(job.line:find('Sydney Motorsport Park', 1, true) ~= nil, 'the job says where')
   T.eq(job.pay, vip.pay(ROUTE.km), 'and what it pays')
@@ -55,15 +55,15 @@ do
   T.check(c:shippingProblem() ~= nil, 'no relocation')
   F.advance(c, 30)
   T.eq(c:view().vip.run.elapsed, '0:30', 'the clock runs')
-  -- Standing still at the pickup, 30 s in: about 30 s behind the pace.
+  -- Standing still at the pickup, 30 s in: still about on the pace, as the 90 seconds to get going aren't used up.
   local r = c:view().vip.run
   T.check(r.gap ~= nil, 'a gap shows: ' .. tostring(r.gap))
   local gapAt = function(run) local m, s = run.gap:match('(%d+):(%d+)'); return tonumber(m) * 60 + tonumber(s) end
-  T.check(not r.ahead and math.abs(gapAt(r) - 30) <= 15, 'about 30 s behind after 30 s standing: ' .. r.gap)
+  T.check(gapAt(r) <= 15, 'about on the pace after 30 s standing: ' .. r.gap)
   T.check(not r.bonusPace, 'not on for the bonus after standing still')
   F.advance(c, 120)
   r = c:view().vip.run
-  T.check(not r.ahead and gapAt(r) >= 80, 'behind after two more minutes standing: ' .. r.gap)
+  T.check(not r.ahead and gapAt(r) >= 50, 'behind after two more minutes standing: ' .. r.gap)
   -- Drive there (F.drive moves at 50 m/s, well inside the time) and stop: early, so the 20% bonus.
   F.drive(c, a, ROUTE.circuit)
   F.advance(c, 3)
@@ -121,6 +121,27 @@ do
   T.eq(c:view().flash.title, 'VIP RACE TRANSIT OVER', 'told so')
 end
 
+-- Cancel VIP run: asked twice, no pay, and the board moves on to the next job straight away.
+do
+  local c, a = game()
+  a.pose = F.copy(ROUTE.air); F.advance(c, 2)
+  if c.stranded then c:unstrand() end
+  T.check(c:vipPickUp(1), 'picked up')
+  F.advance(c, 20)
+  T.check(c:view().vip.run.cancelAllowed, 'Cancel VIP run shows on the timing panel')
+  T.check(not c:vipCancel(), 'the first press only asks'); T.check(c.vipRun ~= nil, 'the run goes on')
+  T.check(c:view().vip.run.cancelArmed, 'Confirm cancel shows')
+  T.check(c:vipCancel(), 'the second press cancels')
+  T.eq(c.vipRun, nil, 'the run is over'); T.eq(c.profile.progression.balance, 5000, 'nothing paid')
+  T.eq(c:view().flash.title, 'VIP RUN CANCELLED', 'told so')
+  F.advance(c, 1)
+  local jobs = c:view().vip.jobs
+  T.check(jobs[1].id == 3 and not jobs[1].done, 'the next VIP job took its place at once')
+  T.eq(jobs[2].id, 2, 'the other job stays')
+  -- A new run asks again before cancelling.
+  T.check(not c:vipCancel(), 'nothing to cancel now')
+end
+
 -- A teleport ends a run.
 do
   local c, a = game()
@@ -147,7 +168,7 @@ do
   c:vipReceived()
   local v = c:view().vip
   T.eq(v.kmh, 90, "the server's pace"); T.eq(#v.jobs, 1, "the server's board")
-  T.eq(v.jobs[1].target, vip.clock(vip.targetSeconds(ROUTE.km, 90)), 'timed at its pace')
+  T.eq(v.jobs[1].target, vip.clock(vip.targetSeconds(ROUTE.km, 90, 0)), 'timed at its pace, with no start allowance from a server that sends none')
   a.pose = F.copy(ROUTE.air); F.advance(c, 2)
   if c.stranded then c:unstrand() end
   T.check(c:vipPickUp(41), 'picked up'); T.eq(last('wwtcVipGo').job, 41, 'the server heard which job')
@@ -157,6 +178,16 @@ do
   T.eq(c.profile.progression.balance, 5000, 'not paid by the game')
   c:vipAnswered({ job = 41, ok = true, grade = 'early', pay = 12345, time = done.time })
   T.eq(c.vipRun, nil, 'done'); T.check(c:view().flash.title:find('12,345', 1, true) ~= nil, 'the pay the server worked out')
+  -- Cancel online: the server hears it and moves its board on.
+  c.mp.vipRaw = { kmh = 105, start = 90, jobs = { { id = 42, route = ROUTE.id, dir = vip.TO_AIRPORT, kind = 'boss', who = 3, state = 'open' } } }
+  c:vipReceived()
+  T.eq(c:view().vip.jobs[1].target, vip.clock(vip.targetSeconds(ROUTE.km, 105, 90)), 'timed with the server\'s start allowance')
+  a.pose = F.copy(ROUTE.circuit); F.advance(c, 2)
+  if c.stranded then c:unstrand() end
+  T.check(c:vipPickUp(42), 'picked up again')
+  c:vipCancel()
+  T.check(c:vipCancel(), 'cancelled'); T.eq(last('wwtcVipCancel').job, 42, 'the server heard which job')
+  T.eq(c.vipRun, nil, 'the run is over')
 end
 
 T.done('VIP Race Transit runs')

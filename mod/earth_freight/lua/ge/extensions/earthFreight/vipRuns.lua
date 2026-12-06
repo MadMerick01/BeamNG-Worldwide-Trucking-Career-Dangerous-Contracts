@@ -2,7 +2,8 @@
 -- pickup, picking the VIP up, the clock and the arrival. attach(c) adds these methods to a controller made by core.new;
 -- they share its state.
 -- Online the server keeps the board (wwtcVip), starts its own clock when a VIP is picked up (wwtcVipGo), checks the
--- time when they are dropped off (wwtcVipDone) and pays by a reward. In single player the game keeps its own board
+-- time when they are dropped off (wwtcVipDone) and pays by a reward. Cancel VIP run (asked twice) ends a run for
+-- nothing and moves the board on: that job is replaced by the next one straight away (wwtcVipCancel online). In single player the game keeps its own board
 -- and pays straight away. Nothing about a run is saved: a run in progress when the game closes is lost.
 -- A run is one car from pickup to drop-off. Repairs and the tow are allowed (the clock keeps going); a teleport, a
 -- hop on the big map, changing cars or leaving the car for a helicopter ends it.
@@ -22,6 +23,7 @@ local ENDED = {
   car = 'Changing cars ended the VIP Race Transit run: a run is one car from pickup to drop-off.',
   heli = 'Leaving your car for a helicopter or sightseeing ended the VIP Race Transit run.',
   late = 'Too late: more than 10% over the time.',
+  cancelled = 'You cancelled the VIP Race Transit run. The next VIP job is already on the board.',
 }
 -- Why the server didn't pay a drop-off.
 local REFUSED = {
@@ -65,6 +67,12 @@ function M.attach(c)
     return self:vipOnline() and self.vipServer and self.vipServer.kmh or vip.AVERAGE_KMH
   end
 
+  -- The seconds every time to beat allows to get going: the server's online, START_SECONDS in single player.
+  function c:vipStart()
+    if self:vipOnline() and self.vipServer then return self.vipServer.start or 0 end
+    return vip.START_SECONDS
+  end
+
   -- The jobs on the board, as vip.job makes them (with left counting down to a done job's replacement).
   function c:vipJobs()
     local out = {}
@@ -73,7 +81,7 @@ function M.attach(c)
       if not s then return out end
       local gone = self.clock - (s.at or self.clock)
       for _, d in ipairs(s.jobs) do
-        local j = vip.job(d, s.kmh)
+        local j = vip.job(d, s.kmh, s.start)
         if j and j.left then j.left = math.max(0, j.left - gone) end
         out[#out + 1] = j
       end
@@ -178,7 +186,8 @@ function M.attach(c)
       self.vipFeedback = problem
       return false
     end
-    j.kmh = self:vipPace()
+    j.kmh, j.start = self:vipPace(), self:vipStart()
+    self.vipCancelArmed = nil
     self.vipRun = { job = j, elapsed = 0, model = self.ownedParts and self.ownedParts.model, online = self:vipOnline() }
     if self.vipRun.online then self.mp:vipGo(j.id) end
     self.vipGpsId, self.vipFeedback = nil, nil
@@ -215,17 +224,43 @@ function M.attach(c)
     if self:vipPickUpProblem(j, here) == nil then self:vipPickUp(id) end
   end
 
+  -- Cancel VIP run: the first press asks, the second ends the run for nothing and the board moves on to the next job.
+  -- Not while the server is checking a drop-off.
+  function c:vipCancel()
+    local run = self.vipRun
+    if not run or run.claim then
+      self.vipCancelArmed = nil
+      return false
+    end
+    if not self.vipCancelArmed then
+      self.vipCancelArmed = true
+      self.vipFeedback = 'Press Confirm cancel to drop the VIP run. You get nothing for it, and the next VIP job takes its place.'
+      return false
+    end
+    local j = run.job
+    if run.online then
+      self.mp:vipCancel(j.id)
+    else
+      -- The single-player board: this job goes now, and the next takes its place on the next tick.
+      for _, d in ipairs(self:vipLocalBoard().jobs) do
+        if d.id == j.id then d.state, d.replaceAt = 'done', self.clock end
+      end
+    end
+    self:endVip('cancelled')
+    return true
+  end
+
   -- A run ends without a drop-off.
   function c:endVip(why)
     local run = self.vipRun
     if not run then return end
-    self.vipRun, self.vipClaim = nil, nil
+    self.vipRun, self.vipClaim, self.vipCancelArmed = nil, nil, nil
     local text = ENDED[why] or 'The VIP Race Transit run is over.'
     if why == 'late' then
       text = text .. ' ' .. run.job.vip.name .. (run.job.dir == vip.TO_TRACK and ' missed first practice.' or ' missed their flight.')
     end
     self.vipFeedback = text
-    self:showFlash('cancelled', 'VIP RACE TRANSIT OVER', text .. ' No pay.')
+    self:showFlash('cancelled', why == 'cancelled' and 'VIP RUN CANCELLED' or 'VIP RACE TRANSIT OVER', text .. ' No pay.')
     self.diag:event('vip_ended', tostring(why))
   end
 
@@ -309,7 +344,7 @@ function M.attach(c)
     local here = type(current) == 'table' and location.valid(current) and current or nil
     local heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading
     local out = { feedback = self.vipFeedback, pickupMetres = vip.PICKUP_METRES, arriveMetres = vip.ARRIVE_METRES,
-      kmh = self:vipPace(), bonusPercent = math.floor(vip.BONUS_SHARE * 100 + 0.5),
+      kmh = self:vipPace(), startSeconds = math.floor(self:vipStart() + 0.5), bonusPercent = math.floor(vip.BONUS_SHARE * 100 + 0.5),
       latePercent = math.floor((vip.LATE_SHARE - 1) * 100 + 0.5), online = self:vipOnline() or nil }
     local run = self.vipRun
     if run then
@@ -320,7 +355,9 @@ function M.attach(c)
       -- the straight line left times the route's road km over its straight line.
       local straight = location.distance(j.from.point, j.to.point) or 1
       local roadLeft = away and away * (j.km * 1000 / math.max(straight, 1)) or nil
-      local need = roadLeft and roadLeft / 1000 / (j.kmh or vip.AVERAGE_KMH) * 3600 or nil
+      -- What's left of the seconds to get going counts too.
+      local need = roadLeft and roadLeft / 1000 / (j.kmh or vip.AVERAGE_KMH) * 3600
+        + math.max(0, (j.start or 0) - run.elapsed) or nil
       local left = j.target - run.elapsed
       -- How far ahead (+) or behind (-) of the time to beat, in seconds, if the rest is driven at the pace; and whether
       -- that would still be inside the bonus time.
@@ -335,7 +372,8 @@ function M.attach(c)
         ahead = need and need <= left or false, gap = gap and vip.clock(math.abs(gap)) or nil,
         bonusPace = need and need <= j.early - run.elapsed or nil, inZone = away ~= nil and away <= vip.ARRIVE_METRES,
         gps = run.gps or nil, toTrack = j.dir == vip.TO_TRACK or nil,
-        checking = run.claim ~= nil or nil }
+        checking = run.claim ~= nil or nil, cancelAllowed = run.claim == nil or nil,
+        cancelArmed = self.vipCancelArmed or nil }
       return out
     end
     local problem = self:vipProblem()
