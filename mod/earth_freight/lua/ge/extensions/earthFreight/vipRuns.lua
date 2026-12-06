@@ -345,7 +345,7 @@ function M.attach(c)
       local d = here and location.distance(here, j.from.point)
       local bearing = d and d > 1 and location.bearing(here, j.from.point) or nil
       local pickProblem = not j.done and d and d <= vip.PICKUP_METRES and self:vipPickUpProblem(j, self.lastSample) or nil
-      out.jobs[#out.jobs + 1] = { id = j.id, title = j.vip.title, name = j.vip.name, kind = j.vip.kind, line = j.line,
+      out.jobs[#out.jobs + 1] = { id = j.id, title = j.vip.title, name = j.vip.name, label = j.vip.label, kind = j.vip.kind, line = j.line,
         from = j.from.name, to = j.to.name, fromShort = j.from.short, toShort = j.to.short, country = j.country,
         toTrack = j.dir == vip.TO_TRACK or nil, km = j.km, target = vip.clock(j.target), early = vip.clock(j.early),
         last = vip.clock(j.last), pay = j.pay, bonusPay = j.bonusPay, done = j.done, left = j.left,
