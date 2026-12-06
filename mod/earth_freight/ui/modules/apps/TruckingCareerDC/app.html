@@ -1312,7 +1312,7 @@
           <div style="font-size:13px;color:#c9d6d2;">Join another trucker on this server and work near them. Same fee as any relocation, with an empty car.</div>
           <div ng-if="!data.shipping.players.list.length" style="font-size:13px;color:#7d8b88;margin-top:4px;">Nobody else is trucking on this server right now.</div>
           <div ng-repeat="p in data.shipping.players.list track by p.id" style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(86,141,122,.3);">
-            <div style="flex:1;min-width:0;"><b>{{p.name}}</b> <span style="color:#7d8b88;font-size:12px;">{{p.town ? ('near ' + p.town) : 'somewhere'}}<span ng-if="p.doing"> &middot; {{p.doing}}</span></span></div>
+            <div style="flex:1;min-width:0;"><b>{{p.name}}</b> <span ng-if="p.wins" style="font-size:11px;color:#f2c94c;" title="Season wins">&#127942;{{p.wins > 1 ? ' \u00d7' + p.wins : ''}}</span> <span style="color:#7d8b88;font-size:12px;">{{p.town ? ('near ' + p.town) : 'somewhere'}}<span ng-if="p.doing"> &middot; {{p.doing}}</span></span></div>
             <div ng-if="p.fee != null" style="font-size:13px;">about ${{p.fee | number:0}}</div>
             <button type="button" aria-label="Relocate to {{p.name}}" ng-click="findPlayer(p)" ng-disabled="!p.allowed" style="padding:4px 8px;">Join</button>
           </div>
@@ -1619,12 +1619,23 @@
                 <tr><th style="padding:3px 2px;"></th><th style="padding:3px 2px;text-align:left;font-size:11px;font-weight:normal;color:#7d8b88;">Trucker</th><th style="padding:3px 2px;text-align:right;font-size:11px;font-weight:normal;color:#7d8b88;">Wealth</th><th style="padding:3px 2px;text-align:right;font-size:11px;font-weight:normal;color:#7d8b88;">Runs</th></tr>
                 <tr ng-repeat="r in data.standings.board.concat(data.standings.me ? [data.standings.me] : [])" ng-style="r.mine ? {background:'rgba(111,207,151,.1)'} : {}">
                   <td style="padding:3px 2px;" ng-style="{color: r.rank <= 3 ? '#f2c94c' : '#f2f6f5'}">{{r.rank}}</td>
-                  <td style="padding:3px 2px;"><b>{{r.mine ? 'You' : r.name}}</b> <span ng-if="r.baseTown" style="font-size:11px;color:#7d8b88;">{{r.baseTown}}</span><span ng-if="!r.baseTown && r.corp" style="font-size:11px;color:#7d8b88;">{{r.corp}}&#8217;s corp</span> <span ng-if="r.wins" style="font-size:11px;color:#f2c94c;">&#9733; {{r.wins}} {{r.wins === 1 ? 'win' : 'wins'}}</span></td>
+                  <td style="padding:3px 2px;"><b>{{r.mine ? 'You' : r.name}}</b> <span ng-if="r.baseTown" style="font-size:11px;color:#7d8b88;">{{r.baseTown}}</span><span ng-if="!r.baseTown && r.corp" style="font-size:11px;color:#7d8b88;">{{r.corp}}&#8217;s corp</span> <span ng-if="r.wins" style="font-size:11px;color:#f2c94c;" title="Season wins">&#127942; {{r.wins}} {{r.wins === 1 ? 'win' : 'wins'}}</span></td>
                   <td style="padding:3px 2px;text-align:right;">${{r.wealth | number:0}}</td>
                   <td style="padding:3px 2px;text-align:right;">{{r.deliveries}}</td>
                 </tr>
               </table>
               <div style="margin-top:4px;font-size:12px;color:#7d8b88;">Wealth is cash plus your truck, trailer and base. Runs are deliveries.</div>
+            </div>
+          </div>
+        </div>
+        <div ng-if="data.standings.hall.length || data.standings.plate" class="ef-sec">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('halloffame')" aria-expanded="{{isOpen('halloffame')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('halloffame') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Hall of Fame</div><span class="ef-sum" ng-if="data.standings.hall.length">{{data.standings.hall.length}} {{data.standings.hall.length === 1 ? 'season' : 'seasons'}}</span></div><button type="button" class="ef-q" ng-click="help('halloffame')" title="How this works" aria-label="How the Hall of Fame works">?</button></div>
+          <div ng-if="isOpen('halloffame')" class="ef-sb" style="padding-left:4px;">
+            <div ng-if="data.standings.plate" style="margin-bottom:6px;padding:6px 8px;border:1px solid #f2c94c;border-radius:6px;font-size:13px;">&#127942; Your cars carry the plate <b style="padding:0 6px;border-radius:3px;background:#f2f6f5;color:#0c1318;letter-spacing:1px;">{{data.standings.plate}}</b> on this server.</div>
+            <div ng-repeat="h in data.standings.hall" style="padding:5px 0;border-bottom:1px solid rgba(86,141,122,.3);font-size:13px;">
+              <div><b style="color:#f2c94c;">Season {{h.season}}</b> &middot; &#127942; <b>{{h.owner}}</b><span ng-if="h.members"> with {{h.members.join(', ')}}</span></div>
+              <div style="color:#c9d6d2;font-size:12px;"><span ng-if="h.town">{{h.town}} &middot; </span><span ng-if="h.land != null">{{h.land}}% of Earth's land</span><span ng-if="h.why === 'time'"> when time ran out</span></div>
+              <div ng-if="h.podium" style="color:#7d8b88;font-size:12px;"><span ng-repeat="q in h.podium">{{$first ? '' : ' · '}}{{$first ? '2nd' : '3rd'}} {{q.owner}}<span ng-if="q.land != null"> ({{q.land}}%)</span></span></div>
             </div>
           </div>
         </div>

@@ -47,6 +47,8 @@ local pickups = require('earthFreight/pickups')
 local pickupWorld = require('earthFreight/pickupWorld')
 local roadLengths = require('earthFreight/roadLengths')
 local M = {}
+-- How often the champion plates are checked on everyone's cars online (showPlates).
+M.PLATES_SECONDS = 3
 -- Money a new game starts with.
 local STARTING_MONEY = 6000 -- the radiator the starter car needs, fuel, and room for a few cargo boxes
 local MAX_BALANCE = 9007199254740991
@@ -1835,7 +1837,7 @@ function M.new(deps)
     local rows = {}
     for _, p in ipairs(list) do
       local fee = p.near and shipping.fee(current, p.near) or nil
-      rows[#rows + 1] = { id = p.id, name = p.name, town = p.town, region = p.region, doing = p.doing, fee = fee,
+      rows[#rows + 1] = { id = p.id, name = p.name, town = p.town, region = p.region, doing = p.doing, fee = fee, wins = p.wins,
         distanceMetres = p.near and location.distance(current, p.near) or nil,
         allowed = problem == nil and not self.finding and (fee == nil or self:canAfford(fee)) }
     end
@@ -3007,6 +3009,15 @@ function M.new(deps)
     }
   end
 
+  -- Online, the season winners' champion plates (S1 CHAMP and so on, from the server) on their cars, every
+  -- PLATES_SECONDS: ours and everyone else's, as BeamMP spawns and respawns them. Only for show.
+  function c:showPlates()
+    if not (self.mp and self.mp.state == 'server' and self.mpGame and self.mpGame.applyPlates) then return end
+    if self.platesAt and self.clock < self.platesAt then return end
+    self.platesAt = self.clock + M.PLATES_SECONDS
+    local plates, any = multiplayer.plates(self.mp)
+    if any then self.mpGame.applyPlates(plates) end
+  end
   function c:tick(dtReal)
     local dt = location.finite(dtReal) and math.max(0, dtReal) or 0
     self.clock = self.clock + dt
@@ -3036,6 +3047,7 @@ function M.new(deps)
     end
     -- A server that never answers keeps the multiplayer career on this PC instead.
     if self.mp then
+      self:showPlates()
       local waiting = not self.mp:ready()
       self.mp:tick(self.clock)
       if waiting and self.mp:ready() and self.loadStatus == 'mp_waiting' then self:reload() end
@@ -4214,7 +4226,7 @@ end
 gameMultiplayer = function()
   local g = multiplayer.game()
   return {
-    inSession = g.inSession, send = g.send, serverCarId = g.serverCarId, gameCarId = g.gameCarId,
+    inSession = g.inSession, send = g.send, serverCarId = g.serverCarId, gameCarId = g.gameCarId, applyPlates = g.applyPlates,
     listen = function(handler) return g.listen(function(event, data) safely(function() handler(event, data) end) end) end,
     encode = function(t) return jsonEncode(t) end, decode = function(text) return jsonDecode(text) end,
   }
