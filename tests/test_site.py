@@ -86,6 +86,8 @@ if __name__ == '__main__':
         self.assertIn('hammerlane: {', script)
         self.assertIn("statsUrls(g.stats", script, "a guest's page reads its own server's stats")
         self.assertTrue((SITE / 'hammerlane' / 'logo.jpg').exists())
+        self.assertTrue((SITE / 'hammerlane' / 'background.jpg').exists(), "HammerLane's page photo is there")
+        self.assertIn("classList.add('photo')", script, "a guest's photo goes behind the whole page")
         self.assertIn('ko-fi.com/madmerick', self.html, 'every page keeps the coffee button')
         self.assertIn('!(GUEST && s.sample === true)', script, "the sample never shows MadMerick's name on a guest page")
         workflow = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text(encoding='utf-8')
