@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 370 · 6 Dec 2026
+
 - **Distances can now show in miles.** A new **km | mi** switch sits next to the Short, Medium and Long buttons on the Jobs board, and the start page has a **Distances: Kilometres / Miles** choice too. Pick miles and every distance in the game changes with it: trip lengths on the jobs board, the Nearby list, the GPS countdown to your drop-off, VIP routes, fuel runs, your base's circle, cars' mileage, the help page and the game's own messages. Short distances, like "stop within 30 m", show in feet, and the VIP pace shows in mph. Kilometres stay the default. The choice is kept on your PC for every save. Pay, prices and online play are unchanged, and prices that are charged per km (relocating, VIP pay) still say "a km". Your saves keep working.
 
 ## Build 369 · 6 Dec 2026
