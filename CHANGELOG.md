@@ -7,6 +7,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **The While you were away card now has a solid dark background**, so it's easy to read over the game. Your save still works.
+## Build 365 · 6 Dec 2026
 
 - **The VIP pickup card and the VIP timing panel now have a solid dark background**, so they're easy to read over the road and the sky. Your save still works.
 
