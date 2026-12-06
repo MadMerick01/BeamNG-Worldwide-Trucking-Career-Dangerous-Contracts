@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 371 · 6 Dec 2026
+
 - **Season winners now get prizes, all for show.** When a corp wins the land race it goes in a new **Hall of Fame** on the Land Race tab and the server page, with the corps that came 2nd and 3rd. The winning base's owner gets an **S1 CHAMP** licence plate on every car they drive online, the rest of their corp gets **S1 CORP**, and 2nd and 3rd place get **S1 2ND** and **S1 3RD**. Everyone on the server sees the plates. Winners also get a trophy next to their name on the leaderboard, in Relocate to a player and on the server page, and the server announces them in chat when they join. The next season still starts everyone with the same starter car and money. Your saves keep working.
 
 ## Build 370 · 6 Dec 2026
