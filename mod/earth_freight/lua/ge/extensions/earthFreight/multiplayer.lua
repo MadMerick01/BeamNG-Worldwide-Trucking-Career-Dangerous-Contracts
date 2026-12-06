@@ -613,6 +613,7 @@ function M.new(deps)
   -- VIP Race Transit: a job picked up ({ job }), which starts the server's clock, and delivered ({ job, time }).
   function s:vipGo(job) return shipEvent('wwtcVipGo', { job = job }) end
   function s:vipDone(job, time) return shipEvent('wwtcVipDone', { job = job, time = time }) end
+  function s:vipCancel(job) return shipEvent('wwtcVipCancel', { job = job }) end
   function s:trialDone(t) return shipEvent('wwtcTrialDone', t) end
   -- This week's fastest path on a track, for its ghost ({ week, track }); answered with wwtcTrialGhost.
   function s:trialGhostGet(t) return shipEvent('wwtcTrialGhostGet', t) end

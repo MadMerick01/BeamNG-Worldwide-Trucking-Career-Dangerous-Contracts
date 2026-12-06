@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **You can now cancel a VIP Race Transit run.** Press **Cancel VIP run** on the timing panel, then **Confirm cancel**. You get nothing for it, and the next VIP job takes that one's place on the Town tab straight away. Online, the board moves on for everyone, and anyone else already driving that VIP can still finish.
+- **VIP Race Transit times are much harder to beat.** The time to beat is now 90 seconds to get going plus the road at 105 km/h, instead of the road at 70 km/h. For example, Indianapolis International Airport to Indianapolis Motor Speedway is now 14:18 (it was 19:12), and Buriram International Circuit to Buri Ram Airport is 25:30 (it was 36:00). The pay for each job is the same. Online, the server's pace now stays between 90 and 150 km/h as it learns from everyone's runs. Your save still works.
+
 ## Build 366 · 6 Dec 2026
 
 - **The Jobs page now tells you when you're at a VIP pickup.** Stopped at the airport or racetrack, a purple card at the top names the pickup, who is waiting, the drop-off, the time to beat and the pay, with a **Pick up passenger** button.

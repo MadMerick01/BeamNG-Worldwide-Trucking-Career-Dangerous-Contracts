@@ -3731,7 +3731,8 @@ function M.new(deps)
       thiefMinutes = math.floor(thief.HOUR_SECONDS / 60 + 0.5), thiefAwayKm = math.floor(thief.MIN_AWAY_METRES / 1000 + 0.5),
       empRange = emp.RANGE, empSeconds = emp.CHARGE_SECONDS,
       -- VIP Race Transit (vip.lua).
-      vipKmh = require('earthFreight/vip').AVERAGE_KMH, vipCircle = require('earthFreight/vip').ARRIVE_METRES,
+      vipKmh = require('earthFreight/vip').AVERAGE_KMH, vipStart = require('earthFreight/vip').START_SECONDS .. ' seconds',
+      vipCircle = require('earthFreight/vip').ARRIVE_METRES,
       vipPerKm = dollars(require('earthFreight/vip').PAY_PER_KM), vipMaxKmh = require('earthFreight/vip').MAX_KMH,
       vipEarly = percent(1 - require('earthFreight/vip').EARLY_SHARE), vipBonus = percent(require('earthFreight/vip').BONUS_SHARE),
       vipLate = percent(require('earthFreight/vip').LATE_SHARE - 1),
@@ -4403,6 +4404,7 @@ function M.vipGps(job) return safely(function() return ensure():vipGps(jobNumber
 function M.vipTeleport(job) return safely(function() return ensure():vipTeleport(jobNumber(job)) end) end
 function M.vipPickUp(job) return safely(function() return ensure():vipPickUp(jobNumber(job)) end) end
 function M.vipGpsDropOff() return safely(function() return ensure():vipGpsDropOff() end) end
+function M.vipCancel() return safely(function() return ensure():vipCancel() end) end
 function M.deliverJob() return safely(function() return ensure():deliver() end) end
 -- The HUD's answer about a real business for the job's town (see business.lua). The key, kind and
 -- coordinates are checked here; the name comes percent-encoded and is decoded and checked by the controller.

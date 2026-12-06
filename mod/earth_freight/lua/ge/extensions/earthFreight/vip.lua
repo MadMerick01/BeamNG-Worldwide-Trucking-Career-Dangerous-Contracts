@@ -5,13 +5,17 @@
 -- done another takes its place REPLACE_SECONDS later (anyone already on the old one can still finish it); in single
 -- player the game keeps its own two the same way.
 --
--- The clock starts when the passenger gets in (Pick up passenger). The time to beat is the road km at the pace, one
--- average speed for every job: AVERAGE_KMH (MadMerick, 5 Dec: 70 km/h) in single player and to start with online.
--- Online the server learns it from the runs players finish (the learning pace, between MIN_KMH and MAX_KMH) and
--- sends it with the board. Arrive in EARLY_SHARE of the time or less for BONUS_SHARE more pay; late by up to
+-- The clock starts when the passenger gets in (Pick up passenger). The time to beat is START_SECONDS to get going
+-- (out of the airport or the paddock, onto the main road) plus the road km at the pace, one average speed for every
+-- job: AVERAGE_KMH in single player and to start with online. Online the server learns it from the runs players
+-- finish (the learning pace, between MIN_KMH and MAX_KMH) and sends it, and its START_SECONDS, with the board.
+-- MadMerick, 6 Dec: 70 km/h and no start allowance was far too easy. Two real runs on the server: Indianapolis
+-- airport to the Speedway (22.4 km) in 13:43 against 19:12, and Buriram circuit to the airport (42 km) in 21:16
+-- against 36:00, both early with minutes to spare (98 and 118 km/h). At 105 km/h plus 1:30 they get 14:18 and 25:30:
+-- the Indianapolis run is on time but misses the bonus, and Buriram's 118 km/h only just makes it. Arrive in EARLY_SHARE of the time or less for BONUS_SHARE more pay; late by up to
 -- LATE_SHARE of the time pays LATE_PAY_SHARE; later than that the VIP has missed their flight or the session and
--- nothing is paid. The pay is PAY_PER_KM of road, whatever the pace: at 70 km/h about $4,000 a minute, what the best
--- big-truck fuel runs earn.
+-- nothing is paid. The pay is PAY_PER_KM of road, whatever the pace (set when the pace was 70 km/h: about $4,000 a
+-- minute then, what the best big-truck fuel runs earn).
 --
 -- ROUTES: every airport with airline flights within 50 km of a well-known circuit (OurAirports, F1DB and Wikipedia
 -- for where they are; OpenStreetMap routing for km, the road distance). Each point is on the road nearest the airport's
@@ -22,7 +26,7 @@ local location = require('earthFreight/location')
 local M = {}
 
 -- One-line settings. Tune these after testing in game.
-M.AVERAGE_KMH, M.MIN_KMH, M.MAX_KMH = 70, 70, 130
+M.AVERAGE_KMH, M.MIN_KMH, M.MAX_KMH, M.START_SECONDS = 105, 90, 150, 90
 M.EARLY_SHARE, M.BONUS_SHARE, M.LATE_SHARE, M.LATE_PAY_SHARE = 0.9, 0.2, 1.1, 0.5
 M.PAY_PER_KM = 3400
 -- Jobs on offer at a time, and how long after one is done another takes its place.
@@ -298,10 +302,20 @@ function M.pace(kmh)
   return math.max(M.MIN_KMH, math.min(M.MAX_KMH, kmh))
 end
 
--- The target time in seconds for a run of km road km at the pace.
-function M.targetSeconds(km, kmh)
+-- The seconds to get going: start when it is a sensible number (the server's), or START_SECONDS.
+function M.startAllowance(start)
+  if not location.finite(start) then return M.START_SECONDS end
+  return math.max(0, math.min(600, start))
+end
+
+-- The target time in seconds for a run of km road km at kmh (AVERAGE_KMH when not given; the server's pace as it
+-- comes, since the server keeps it to its own limits), with start seconds to get going (START_SECONDS when not
+-- given). No road, no time.
+function M.targetSeconds(km, kmh, start)
   km = math.max(0, tonumber(km) or 0)
-  return math.floor(km / M.pace(kmh) * 3600 + 0.5)
+  if km <= 0 then return 0 end
+  if not (location.finite(kmh) and kmh > 0) then kmh = M.AVERAGE_KMH end
+  return math.floor(M.startAllowance(start) + km / kmh * 3600 + 0.5)
 end
 
 -- What a run of km road km pays on time: PAY_PER_KM a km, to the $100.
@@ -333,13 +347,13 @@ end
 
 -- A job as the game shows it, or nil when its route is unknown: { id, route, dir, vip, from, to, km, target, pay,
 -- early, last, line, done, left }. d is the server's (or the single-player board's) { id, route, dir, kind, who,
--- state, left }; kmh the pace.
-function M.job(d, kmh)
+-- state, left }; kmh the pace and start the seconds to get going.
+function M.job(d, kmh, start)
   if type(d) ~= 'table' then return nil end
   local route = M.BY_ID[d.route]
   if not route or (d.dir ~= M.TO_TRACK and d.dir ~= M.TO_AIRPORT) then return nil end
   local from, to = M.ends(route, d.dir)
-  local target = M.targetSeconds(route.km, kmh)
+  local target = M.targetSeconds(route.km, kmh, start)
   local early, last = M.limits(target)
   local vip = M.vip(d.kind, d.who)
   local line
@@ -356,8 +370,10 @@ function M.job(d, kmh)
     left = location.finite(d.left) and math.max(0, d.left) or nil }
 end
 
--- The server's board (wwtcVip), checked: { kmh, jobs = { { id, route, dir, kind, who, state, left } } }. Jobs with an
--- unknown route (a newer server) are left out.
+-- The server's board (wwtcVip), checked: { kmh, start, jobs = { { id, route, dir, kind, who, state, left } } }. Jobs
+-- with an unknown route (a newer server) are left out. The server's pace and start are taken as they come (within
+-- reason), not kept to this game's MIN_KMH and MAX_KMH, so the times shown are the ones the server grades by; a server
+-- that sends no start gives none (older servers had no start allowance).
 function M.clean(d)
   if type(d) ~= 'table' or type(d.jobs) ~= 'table' then return nil end
   local out = {}
@@ -369,7 +385,8 @@ function M.clean(d)
     end
     if #out >= 8 then break end
   end
-  return { jobs = out, kmh = M.pace(d.kmh) }
+  local kmh = location.finite(d.kmh) and d.kmh >= 30 and d.kmh <= M.BELIEVE_KMH and d.kmh or M.AVERAGE_KMH
+  return { jobs = out, kmh = kmh, start = location.finite(d.start) and M.startAllowance(d.start) or 0 }
 end
 
 -- A new job for the board: a random route, way, VIP kind and name, not one of the routes in taken. random(n) gives
