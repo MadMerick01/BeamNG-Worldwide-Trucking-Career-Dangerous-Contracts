@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 368 · 6 Dec 2026
+
 - No changes in the game. **The HammerLane Heavy Haulers live server page now has its own photo**, a white truck hauling a blue container down an outback road. It sits behind the server's name at the top and, darkened, behind the whole page, with every panel kept easy to read. MadMerick's own server page is unchanged.
 
 ## Build 367 · 6 Dec 2026
