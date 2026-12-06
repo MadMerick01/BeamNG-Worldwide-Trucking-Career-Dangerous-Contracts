@@ -8,6 +8,7 @@ local location = require('earthFreight/location')
 local pricing = require('earthFreight/pricing')
 local places = require('earthFreight/places')
 local magnate = require('earthFreight/magnate')
+local distanceUnits = require('earthFreight/distanceUnits')
 local M = {}
 
 M.PRICE = 250000
@@ -299,8 +300,8 @@ function M.attach(c)
     local near, at = nil, nil
     if town then near, at = tooClose(self, town) end
     if near then
-      return string.format('Too close to %s\'s base in %s. Bases must be %d km apart.', near.name, at or 'a town nearby',
-        magnate.MIN_APART_KM)
+      return string.format('Too close to %s\'s base in %s. Bases must be %s apart.', near.name, at or 'a town nearby',
+        distanceUnits.km(magnate.MIN_APART_KM, '%d'))
     end
     return nil
   end
@@ -333,7 +334,7 @@ function M.attach(c)
     self.baseAsk = nil
     if not d.ok then
       self.homeFeedback = d.why == 'too_close'
-        and string.format('Too close to %s\'s base in %s. Bases must be %d km apart.', d.by or 'another trucker', d.town or 'a town nearby', magnate.MIN_APART_KM)
+        and string.format('Too close to %s\'s base in %s. Bases must be %s apart.', d.by or 'another trucker', d.town or 'a town nearby', distanceUnits.km(magnate.MIN_APART_KM, '%d'))
         or d.why == 'have_one' and 'The server already has a base for you.'
         or d.why == 'in_corp' and 'You are in a corp. Leave it first: a corp member can\'t own a base.'
         or 'The server said no. Try again in a moment.'
@@ -364,7 +365,7 @@ function M.attach(c)
     self.homeFeedback = 'This spot is your base of operations. You paid ' .. dollars(M.PRICE) .. '.'
     self.diag:event('home_bought', string.format('%.5f,%.5f', spot.latitude, spot.longitude))
     self:showFlash('delivered', 'BASE BOUGHT', circle
-      and string.format('Your circle reaches %d km around %s. Jobs that start or end inside it pay you more.', math.floor(circle.radiusKm + 0.5), circle.name or 'your base')
+      and string.format('Your circle reaches %s around %s. Jobs that start or end inside it pay you more.', distanceUnits.km(circle.radiusKm, '%d'), circle.name or 'your base')
       or 'Jobs that start or end near your base pay you more.')
     self:autoSaveSoon('your base')
     return true
@@ -603,8 +604,8 @@ function M.attach(c)
     end
     local near, at = tooClose(self, town)
     if near then
-      return string.format('Too close to %s\'s base in %s. Bases must be %d km apart.', near.name, at or 'a town nearby',
-        magnate.MIN_APART_KM)
+      return string.format('Too close to %s\'s base in %s. Bases must be %s apart.', near.name, at or 'a town nearby',
+        distanceUnits.km(magnate.MIN_APART_KM, '%d'))
     end
     return nil
   end
@@ -628,15 +629,15 @@ function M.attach(c)
     if type(d) ~= 'table' then return end
     if d.ok then
       self.homeFeedback = nil
-      self:showFlash('delivered', 'NEW BASE', string.format('Your corp has a new base in %s. Its circle starts at %d km and grows as your corp gets richer.',
-        d.town or 'this town', magnate.START_KM))
+      self:showFlash('delivered', 'NEW BASE', string.format('Your corp has a new base in %s. Its circle starts at %s and grows as your corp gets richer.',
+        d.town or 'this town', distanceUnits.km(magnate.START_KM, '%d')))
       self.diag:event('outpost_opened', tostring(d.town))
       return
     end
     self.homeFeedback = d.why == 'not_full' and 'Your newest base is not full size yet.'
       or d.why == 'inside_own' and 'Inside your corp\'s turf. Go further out: a new base must be outside all of your circles.'
-      or d.why == 'too_close' and string.format('Too close to %s\'s base in %s. Bases must be %d km apart.', d.by or 'another trucker',
-        d.town or 'a town nearby', magnate.MIN_APART_KM)
+      or d.why == 'too_close' and string.format('Too close to %s\'s base in %s. Bases must be %s apart.', d.by or 'another trucker',
+        d.town or 'a town nearby', distanceUnits.km(magnate.MIN_APART_KM, '%d'))
       or d.why == 'no_base' and 'Buy a base or join a corp first.'
       or d.why == 'max' and 'Your corp has as many bases as it can have.'
       or 'The server said no. Try again in a moment.'

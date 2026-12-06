@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Distances can now show in miles.** A new **km | mi** switch sits next to the Short, Medium and Long buttons on the Jobs board, and the start page has a **Distances: Kilometres / Miles** choice too. Pick miles and every distance in the game changes with it: trip lengths on the jobs board, the Nearby list, the GPS countdown to your drop-off, VIP routes, fuel runs, your base's circle, cars' mileage, the help page and the game's own messages. Short distances, like "stop within 30 m", show in feet, and the VIP pace shows in mph. Kilometres stay the default. The choice is kept on your PC for every save. Pay, prices and online play are unchanged, and prices that are charged per km (relocating, VIP pay) still say "a km". Your saves keep working.
+
 ## Build 369 · 6 Dec 2026
 
 - **VIP Race Transit no longer starts the clock the moment you teleport to a pickup.** Before, if you had pressed GPS on a VIP job and then Teleport to pickup, the VIP got in as soon as you landed, and the time ran out while the world was still loading. Now the VIP always waits after a teleport: let the world load and look over the route for as long as you like, then press **Pick up passenger** to start. The button comes on once the ground around you has loaded. Driving to the pickup with the GPS still works as before. Your save is unaffected.

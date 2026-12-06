@@ -15,6 +15,7 @@ local business = require('earthFreight/business')
 local trailers = require('earthFreight/trailers')
 local rockets = require('earthFreight/rockets')
 local pickups = require('earthFreight/pickups')
+local distanceUnits = require('earthFreight/distanceUnits')
 local M = {}
 
 -- One-line settings. Tune these after testing in game.
@@ -338,7 +339,7 @@ function M.attach(c)
     if self.load then return 'Deliver or abandon your job first.' end
     if self.vipRun then return 'Drop your VIP off first.' end
     if self.rockets then return rockets.TAKE_PROBLEM end
-    if not hub then return 'There is no fuel depot within ' .. M.HUB_REACH_KM .. ' km.' end
+    if not hub then return 'There is no fuel depot within ' .. distanceUnits.km(M.HUB_REACH_KM, '%d') .. '.' end
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
     if not self:atFuelDepot(current, hub, depot) then
@@ -459,7 +460,7 @@ function M.attach(c)
 
   -- Why the truck cannot be teleported to the depot now, or nil.
   function c:depotTripProblem(current, hub)
-    if not hub then return 'There is no fuel depot within ' .. M.HUB_REACH_KM .. ' km.' end
+    if not hub then return 'There is no fuel depot within ' .. distanceUnits.km(M.HUB_REACH_KM, '%d') .. '.' end
     if not self.adapter.teleport then return 'BeamNG.Earth cannot teleport right now.' end
     if self:atFuelDepot(current, hub, self:fuelDepot(hub)) then return 'You are at the depot.' end
     if self.booking and self.booking.id == 'depot' then return nil end

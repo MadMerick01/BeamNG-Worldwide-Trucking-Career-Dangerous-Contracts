@@ -18,6 +18,7 @@ local pricing = require('earthFreight/pricing')
 local trials = require('earthFreight/trials')
 local trialTimer = require('earthFreight/trialTimer')
 local trialGhost = require('earthFreight/trialGhost')
+local distanceUnits = require('earthFreight/distanceUnits')
 local M = {}
 -- Ghosts: how many tracks' best paths this PC keeps, and how often to ask the server for the week's fastest again.
 M.GHOSTS_KEPT = 12
@@ -463,7 +464,7 @@ function M.attach(c)
         self.diag:event('trial_teleport', t.track)
       else
         t.stage = 'ready'
-        t.feedback = 'BeamNG.Earth could not teleport you. Drive to the start: ' .. (away and string.format('%.1f km', away / 1000) or 'far') .. ' away.'
+        t.feedback = 'BeamNG.Earth could not teleport you. Drive to the start: ' .. (away and distanceUnits.metres(away) or 'far') .. ' away.'
       end
       return
     end

@@ -1,6 +1,7 @@
 -- Weekly Time Trials: the rules. Every week (Monday 00:00 Sydney time to the next) three tracks are raced, in one
 -- race car everyone has. Time Trials are online only: the server keeps a board for each track and pays its top three
 -- when the week ends. Pure maths; no game globals. The server plugin has its own copy of the week and the pick: a test checks the two agree.
+local distanceUnits = require('earthFreight/distanceUnits')
 local M = {}
 
 -- Set to a line for the tab to pause Time Trials (no run can start, and the tab says why). nil: they're on.
@@ -278,8 +279,8 @@ function M.checkTrack(d)
     if m < 20 then return nil, 'Checkpoints ' .. i .. ' and ' .. (i % #out + 1) .. ' are too close together.' end
     length = length + m
   end
-  if length < M.MIN_METRES then return nil, 'Too short: a track must be at least ' .. M.MIN_METRES / 1000 .. ' km.' end
-  if length > M.MAX_METRES then return nil, 'Too long: at most ' .. M.MAX_METRES / 1000 .. ' km.' end
+  if length < M.MIN_METRES then return nil, 'Too short: a track must be at least ' .. distanceUnits.metres(M.MIN_METRES, '%d') .. '.' end
+  if length > M.MAX_METRES then return nil, 'Too long: at most ' .. distanceUnits.metres(M.MAX_METRES, '%d') .. '.' end
   track.length = math.floor(length + 0.5)
   local straight = M.lapSections(track)
   if type(d.road) == 'table' and #d.road == #straight then
