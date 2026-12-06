@@ -140,6 +140,8 @@ function M.attach(c)
   end
 
   -- Teleport to pickup: a free relocation to a spot a little off the pickup, so two players don't land on each other.
+  -- The VIP never gets in by themselves after a teleport, even with the GPS on that pickup: the world needs time to
+  -- load, so the clock waits for Pick up passenger, and that waits for the ground under the car.
   function c:vipTeleport(id)
     local j = self:vipJob(id)
     local problem = self:vipProblem()
@@ -160,7 +162,9 @@ function M.attach(c)
       return false
     end
     local ok = self:teleportToBooking()
-    self.vipFeedback = ok and ('Off to ' .. j.from.name .. '. The terrain takes a few seconds to load.')
+    if ok then self.vipGpsId, self.vipLanded = nil, j.id end
+    self.vipFeedback = ok and ('Off to ' .. j.from.name .. '. Let the world load and take your time: the clock only starts'
+      .. ' when you press Pick up passenger.')
       or (self.shippingFeedback or 'BeamNG.Earth did not take the teleport.')
     return ok
   end
@@ -174,6 +178,9 @@ function M.attach(c)
     if self.booking then return 'Teleport to your relocation booking, or cancel it, first.' end
     local d = here and here.valid and location.distance(here, j.from.point)
     if not d or d > vip.PICKUP_METRES then return 'Drive to the pickup and stop within ' .. vip.PICKUP_METRES .. ' m of it.' end
+    if self.vipLanded == j.id and self.trialWorld and self.trialWorld.ready and not self.trialWorld:ready() then
+      return 'The world is still loading around you. Pick up passenger comes on once it has.'
+    end
     if self.odometer and not self.odometer:stopped() then return 'Stop to pick the VIP up.' end
     return nil
   end
@@ -187,7 +194,7 @@ function M.attach(c)
       return false
     end
     j.kmh, j.start = self:vipPace(), self:vipStart()
-    self.vipCancelArmed = nil
+    self.vipCancelArmed, self.vipLanded = nil, nil
     self.vipRun = { job = j, elapsed = 0, model = self.ownedParts and self.ownedParts.model, online = self:vipOnline() }
     if self.vipRun.online then self.mp:vipGo(j.id) end
     self.vipGpsId, self.vipFeedback = nil, nil
