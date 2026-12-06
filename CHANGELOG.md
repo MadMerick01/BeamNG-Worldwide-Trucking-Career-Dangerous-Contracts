@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 369 · 6 Dec 2026
+
 - **VIP Race Transit no longer starts the clock the moment you teleport to a pickup.** Before, if you had pressed GPS on a VIP job and then Teleport to pickup, the VIP got in as soon as you landed, and the time ran out while the world was still loading. Now the VIP always waits after a teleport: let the world load and look over the route for as long as you like, then press **Pick up passenger** to start. The button comes on once the ground around you has loaded. Driving to the pickup with the GPS still works as before. Your save is unaffected.
 
 ## Build 368 · 6 Dec 2026
