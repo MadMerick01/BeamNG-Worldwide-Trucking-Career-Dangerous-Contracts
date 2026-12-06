@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The VIP pickup card and the VIP timing panel now have a solid dark background**, so they're easy to read over the road and the sky. Your save still works.
+
 ## Build 364 · 6 Dec 2026
 
 - **The Shed in the Desert now pays out once a day.** You get one paid drop at the shed every 24 hours, down from two. Failed or abandoned runs don't count, so you can keep trying until you make it. The contract card now says this in one line. Saves still work.
