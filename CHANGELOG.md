@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Shed in the Desert now pays out once a day.** You get one paid drop at the shed every 24 hours, down from two. Failed or abandoned runs don't count, so you can keep trying until you make it. The contract card now says this in one line. Saves still work.
+
 ## Build 363 · 5 Dec 2026
 
 - **VIP Race Transit now picks your VIP up when you drive to them.** Press GPS on a job, drive to the pickup and stop within 150 m: the VIP gets in by themselves, the clock starts and the GPS goes straight on to the drop-off. Before, nothing happened unless you found Pick up passenger on the Town tab.
