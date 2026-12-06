@@ -3580,8 +3580,8 @@ do
   T.check(specialRows(e)[1].contract.summary:find('pays at most $900,000', 1, true), 'the jobs board says so')
   e.space = realSpace
 
-  -- At most 2 runs delivered a day, by the real clock (MadMerick, 27 Nov).
-  T.eq(special.RUNS_PER_DAY, 2, 'two a day')
+  -- At most 1 run delivered a day, by the real clock (MadMerick, 6 Dec; 2 before). Failed runs don't count.
+  T.eq(special.RUNS_PER_DAY, 1, 'one a day')
   local g, _, _, gg = F.controller({ io = F.io({ [F.CONFIG] = cfg }) })
   gg.fitted.box = 'pickup_cargo_load_box_l'
   g:tick(0.1); g:tick(0.6); g:tick(0.6)
@@ -3589,10 +3589,10 @@ do
   local now = 5000000
   g.now = function() return now end
   T.check(specialRows(g)[1].allowed, 'open')
-  T.check(specialRows(g)[1].contract.summary:find('2 successful runs a day', 1, true), 'the jobs board says so')
-  g.specialRuns = { now - 3600, now - 600 }
-  T.check(not specialRows(g)[1].allowed, 'two delivered in the last 24 hours: closed')
-  T.eq(specialRows(g)[1].contract.wait, 'Time to next precursor drop: 23 h 0 min. You can make 2 successful runs every 24 hours, and you have made them.', 'a countdown to the next (MadMerick, 27 Nov)')
+  T.check(specialRows(g)[1].contract.summary:find('One paid drop a day; failed tries are unlimited.', 1, true), 'the jobs board says so')
+  g.specialRuns = { now - 3600 }
+  T.check(not specialRows(g)[1].allowed, 'one delivered in the last 24 hours: closed')
+  T.eq(specialRows(g)[1].contract.wait, 'Time to next precursor drop: 23 h 0 min. You get one paid drop every 24 hours, and you have made it.', 'a countdown to the next (MadMerick, 27 Nov)')
   T.check(not g:takeJob(specialRows(g)[1].id), 'not taken'); T.eq(g:view().tradeFeedback, specialRows(g)[1].contract.wait, 'told why')
   now = now + 23 * 3600
   T.check(specialRows(g)[1].allowed, 'a day after the first, open again')

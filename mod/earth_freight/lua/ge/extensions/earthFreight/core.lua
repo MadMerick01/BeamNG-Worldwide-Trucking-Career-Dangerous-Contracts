@@ -2022,8 +2022,10 @@ function M.new(deps)
     local minutes = math.max(1, math.ceil((opensAt - self.now()) / 60))
     local h, m = math.floor(minutes / 60), minutes % 60
     -- MadMerick (27 Nov): said plainly on the card, as a countdown.
-    return 'Time to next precursor drop: ' .. (h > 0 and (h .. ' h ') or '') .. m .. ' min. You can make '
-      .. contracts.special.RUNS_PER_DAY .. ' successful runs every 24 hours, and you have made them.'
+    local runs = contracts.special.RUNS_PER_DAY
+    return 'Time to next precursor drop: ' .. (h > 0 and (h .. ' h ') or '') .. m .. ' min. You get '
+      .. (runs == 1 and 'one paid drop' or (runs .. ' paid drops')) .. ' every 24 hours, and you have made '
+      .. (runs == 1 and 'it' or 'them') .. '.'
   end
 
   -- The Distance filter: 'short', 'medium' or 'long' sends every town job that far; anything else
