@@ -94,6 +94,29 @@ do
   T.eq(a.gps[1].name, 'VIP drop-off: ' .. ROUTE.track, 'to the track')
 end
 
+-- GPS on a pickup, then Teleport to pickup: the VIP waits for Pick up passenger, and that waits for the world to load.
+do
+  local c, a = game()
+  local loaded = false
+  c.trialWorld = { ready = function() return loaded end }
+  T.check(c:vipGps(1), 'the GPS is set to the pickup')
+  T.check(c:vipTeleport(1), 'then teleporting there')
+  T.check(c:view().vip.feedback:find('Pick up passenger', 1, true) ~= nil, 'told the clock waits for Pick up passenger')
+  local spot = a.teleports[#a.teleports]
+  a.pose = { latitude = spot.latitude, longitude = spot.longitude }
+  F.advance(c, 5)
+  T.eq(c.vipRun, nil, 'landing with the GPS on that pickup does not start the run')
+  local w = c:view().vip.waiting
+  T.check(w ~= nil and not w.pickUpAllowed and w.pickUpProblem:find('loading', 1, true) ~= nil, 'Pick up waits for the world: ' .. tostring(w and w.pickUpProblem))
+  T.check(not c:vipPickUp(1), 'no pick up while it loads')
+  loaded = true
+  F.advance(c, 60)
+  T.eq(c.vipRun, nil, 'still waiting a minute later')
+  T.check(c:view().vip.waiting.pickUpAllowed, 'Pick up passenger is on once the world has loaded')
+  T.check(c:vipPickUp(1), 'picked up when the player is ready')
+  T.eq(c.vipRun.elapsed, 0, 'the clock starts at the pick up')
+end
+
 -- Setting the GPS somewhere else cancels the choice: stopping at the airport then doesn't pick the VIP up.
 do
   local c, a = game()
