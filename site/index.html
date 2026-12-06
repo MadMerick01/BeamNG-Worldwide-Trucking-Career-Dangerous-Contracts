@@ -138,6 +138,10 @@
   footer { color: var(--faint); font-size: 13px; text-align: center; margin-top: 10px; }
   td.base { color: var(--gold); font-weight: 600; }
   table { font-size: 14px; }
+  /* A guest server's own photo behind the whole page, held still while the page scrolls and darkened so the panels
+     stay easy to read. The panels keep their solid colours over it. */
+  body.photo { background: #0c1318; }
+  body.photo::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 12, 16, .55) 0%, rgba(8, 12, 16, .72) 45%, rgba(8, 12, 16, .85) 100%), var(--page-photo) center / cover no-repeat; }
   #map.far .base-tag { display: none; }
   .leaflet-container { font: inherit; background: #1b2226; }
   .turf { filter: drop-shadow(0 0 3px rgba(242, 201, 76, .7)); }
@@ -294,7 +298,8 @@ var GUESTS = {
     owner: 'Cavikid04',
     stats: 'MadMerick01/hammerlane-stats',
     logo: 'logo.jpg',
-    banner: '',           // their wide banner, once they send one; until then MadMerick's shot stays behind the title
+    banner: 'banner.jpg',     // their wide banner behind the title (MadMerick's tanker shot when there's none)
+    background: 'background.jpg', // their photo behind the whole page, darkened
     kicker: 'Worldwide Trucking Career server',
     text: 'Haul heavy across the real Earth with the HammerLane crew. Start in a rust bucket, finish in a rig.'
   }
@@ -311,6 +316,7 @@ var GUEST = (function () {
   var hero = document.querySelector('.hero')
   hero.classList.remove('wide')
   hero.style.backgroundImage = 'url(' + (g.banner ? here(g.banner) : inFolder ? '../tanker.jpg' : 'tanker.jpg') + ')'
+  if (g.background) { document.body.classList.add('photo'); document.body.style.setProperty('--page-photo', 'url(' + here(g.background) + ')') }
   if (g.logo) { var logo = $('guest-logo'); logo.src = here(g.logo); logo.alt = g.name; logo.hidden = false }
   $('hero-kicker').textContent = g.kicker
   $('hero-title').textContent = g.name
