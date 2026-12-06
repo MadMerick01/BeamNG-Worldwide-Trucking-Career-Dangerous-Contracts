@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The Jobs page now tells you when you're at a VIP pickup.** Stopped at the airport or racetrack, a purple card at the top names the pickup, who is waiting, the drop-off, the time to beat and the pay, with a **Pick up passenger** button.
+
 - **The While you were away card now has a solid dark background**, so it's easy to read over the game. Your save still works.
 ## Build 365 · 6 Dec 2026
 

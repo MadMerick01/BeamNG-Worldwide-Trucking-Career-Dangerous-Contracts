@@ -759,6 +759,13 @@
       <div ng-if="data.sightseeing.on" style="padding:16px 18px;color:#c9d6d2;">You're sightseeing. Press Return to your job on the card under your dash to come back to your truck, its job and the rest of Dispatch.</div>
       <div class="ef-panel" role="tabpanel" ng-if="!data.sightseeing.on" ng-class="'ef-p-' + tab">
       <div ng-if="tab === 'route'">
+        <div ng-if="!data.vip.run && data.vip.waiting" role="status" style="margin:0 0 8px;padding:10px 12px;border:2px solid #bb6bd9;border-radius:8px;background:#0c1318;color:#f2f6f5;">
+          <div style="font-size:11px;font-weight:bold;letter-spacing:2px;color:#bb6bd9;">VIP RACE TRANSIT &middot; YOU'RE AT THE PICKUP</div>
+          <div style="font-size:15px;font-weight:bold;margin-top:2px;">{{data.vip.waiting.from}}</div>
+          <div style="font-size:13px;margin-top:2px;">{{data.vip.waiting.label}} is waiting here. Drop-off: <b>{{data.vip.waiting.to}}</b> &middot; {{data.vip.waiting.km | number:1}} km &middot; beat {{data.vip.waiting.target}} for <b style="color:#bb6bd9;">${{data.vip.waiting.pay | number:0}}</b></div>
+          <button type="button" ng-click="vipPickUp(data.vip.waiting)" ng-disabled="!data.vip.waiting.pickUpAllowed" style="margin-top:6px;padding:6px 12px;background:#6fcf97;color:#0c1318;font-weight:bold;border:1px solid #6fcf97;border-radius:4px;">Pick up passenger</button>
+          <div ng-if="data.vip.waiting.pickUpProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.vip.waiting.pickUpProblem}}</div>
+        </div>
         <div ng-repeat="s in data.shortages" role="alert" style="margin:0 0 6px;padding:4px 8px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;font-size:13px;" title="Towns nearby have the job"><b>Shortage:</b> {{s.town}} pays &times;{{s.pays}} for {{s.good | lowercase}} &middot; {{clock(s.secondsLeft)}}<span ng-if="s.distanceMetres > 0"> &middot; &asymp; {{km(s.distanceMetres)}} km</span></div>
         <div ng-if="data.bestJob" style="margin:0 0 6px;font-size:13px;color:#6fcf97;">Best job in {{data.bestJob.from}}: {{data.bestJob.good | lowercase}} to {{data.bestJob.to}}, &asymp; {{km(data.bestJob.distanceMetres)}} km, ${{data.bestJob.pay | number:0}}</div>
         <div ng-if="data.load.destination" class="ef-sec">

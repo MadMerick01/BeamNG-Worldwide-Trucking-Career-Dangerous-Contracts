@@ -105,6 +105,7 @@ do
   T.eq(c.vipRun, nil, 'no VIP on board without a choice')
   local w = c:view().vip.waiting
   T.check(w ~= nil and w.id == 1 and w.to == ROUTE.track, 'but the top of the HUD offers Pick up passenger, naming the drop-off')
+  T.check(w.label:find(w.name, 1, true) ~= nil and w.from == ROUTE.airport, 'and who is waiting where, for the Jobs page')
 end
 
 -- Too late: more than 10% over ends the run with no pay.
