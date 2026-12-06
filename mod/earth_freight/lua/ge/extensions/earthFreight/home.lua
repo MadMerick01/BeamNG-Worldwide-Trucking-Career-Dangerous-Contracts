@@ -573,7 +573,7 @@ function M.attach(c)
     local board = mp.board
     return { race = race, corps = corps, season = board and board.season, day = board and board.day,
       truckers = board and board.truckers, board = board and board.board or nil, me = board and board.me or nil,
-      winner = board and board.winner or nil, waiting = board == nil or nil }
+      winner = board and board.winner or nil, hall = board and board.hall or nil, plate = mp.myPlate, waiting = board == nil or nil }
   end
 
   -- The newest base's town of a corp entry.

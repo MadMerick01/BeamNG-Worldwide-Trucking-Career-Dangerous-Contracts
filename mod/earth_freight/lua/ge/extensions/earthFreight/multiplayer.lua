@@ -45,14 +45,24 @@ function M.cleanText(value, max)
 end
 
 -- The server's player list, checked: an id and a name each, and a town where the server knows it.
+-- A champion plate from the server (S1 CHAMP, S12 CORP, S3 2ND, S3 3RD): nil unless it is one.
+function M.cleanPlate(v)
+  if type(v) ~= 'string' or #v > 12 then return nil end
+  local season, what = v:match('^S(%d+) (%u+)$')
+  if not season and v:match('^S%d+ [23][NR]D$') then return v end
+  return season and (what == 'CHAMP' or what == 'CORP') and v or nil
+end
+
 function M.cleanPlayers(list)
   local out = {}
   for _, p in ipairs(list) do
     if type(p) == 'table' and type(p.id) == 'number' and p.id >= 0 and p.id == math.floor(p.id) and #out < 64 then
       local lat, lon = tonumber(p.latitude), tonumber(p.longitude)
       local spot = lat and lon and math.abs(lat) <= 90 and math.abs(lon) <= 180 and { latitude = lat, longitude = lon } or nil
+      local wins = tonumber(p.wins)
       out[#out + 1] = { id = p.id, name = M.cleanText(p.name, 32) or 'A trucker', town = M.cleanText(p.town, 40),
-        region = M.cleanText(p.region, 60), doing = M.cleanText(p.doing, 80), near = spot }
+        region = M.cleanText(p.region, 60), doing = M.cleanText(p.doing, 80), near = spot, plate = M.cleanPlate(p.plate),
+        wins = wins and wins >= 1 and wins < 1000 and math.floor(wins) or nil }
     end
   end
   return out
@@ -158,6 +168,16 @@ local function boardRow(r)
     deliveries = deliveries and deliveries >= 0 and deliveries < 1e9 and math.floor(deliveries) or 0,
     wins = wins and wins >= 1 and wins < 1000 and math.floor(wins) or nil, mine = r.mine == true }
 end
+local function cleanWinner(w, season)
+  if type(w) ~= 'table' or not tonumber(w.season or season) then return nil end
+  local members = {}
+  for _, m in ipairs(type(w.members) == 'table' and w.members or {}) do
+    local name = M.cleanText(m, 32)
+    if name and #members < 32 then members[#members + 1] = name end
+  end
+  return { season = math.floor(tonumber(w.season or season)), owner = M.cleanText(w.owner, 32) or 'A trucker', town = M.cleanText(w.town, 40),
+    members = #members > 0 and members or nil, land = percent(w.land) }
+end
 function M.cleanBoard(d)
   if type(d) ~= 'table' or type(d.board) ~= 'table' then return nil end
   local board = {}
@@ -165,22 +185,28 @@ function M.cleanBoard(d)
     local row = boardRow(r)
     if row and #board < 20 then board[#board + 1] = row end
   end
-  local w, winner = d.winner, nil
-  if type(w) == 'table' and tonumber(w.season) then
-    local members = {}
-    for _, m in ipairs(type(w.members) == 'table' and w.members or {}) do
-      local name = M.cleanText(m, 32)
-      if name and #members < 32 then members[#members + 1] = name end
+  local winner = cleanWinner(d.winner)
+  -- The Hall of Fame: every season's winner, newest first, each with 2nd and 3rd place.
+  local hall = {}
+  for _, w in ipairs(type(d.hall) == 'table' and d.hall or {}) do
+    local e = cleanWinner(w)
+    if e and #hall < 20 then
+      local podium = {}
+      for _, q in ipairs(type(w.podium) == 'table' and w.podium or {}) do
+        local c = cleanWinner(q, e.season)
+        if c and #podium < 2 then podium[#podium + 1] = c end
+      end
+      e.podium = #podium > 0 and podium or nil
+      e.why = w.why == 'time' and 'time' or nil
+      hall[#hall + 1] = e
     end
-    winner = { season = math.floor(tonumber(w.season)), owner = M.cleanText(w.owner, 32) or 'A trucker', town = M.cleanText(w.town, 40),
-      members = #members > 0 and members or nil, land = percent(w.land) }
   end
   local season, day, truckers = tonumber(d.season), tonumber(d.day), tonumber(d.truckers)
   local me = boardRow(d.me)
   if me then me.mine = true end
   return { season = season and season >= 1 and math.floor(season) or nil, day = day and day >= 1 and day < 100000 and math.floor(day) or nil,
     truckers = truckers and truckers >= 0 and truckers < 1e6 and math.floor(truckers) or nil,
-    board = board, me = me, winner = winner }
+    board = board, me = me, winner = winner, hall = #hall > 0 and hall or nil }
 end
 
 -- The server's "while you were away" summary, checked: how long ago this player left, their leaderboard place now and
@@ -432,6 +458,9 @@ function M.new(deps)
       local d = decode(data)
       if not d or type(d.players) ~= 'table' then return false end
       self.players = M.cleanPlayers(d.players)
+      -- This game's own BeamMP id and champion plate, for the plates on everyone's cars (M.plates).
+      self.myId = type(d.id) == 'number' and d.id >= 0 and d.id == math.floor(d.id) and d.id or nil
+      self.myPlate = M.cleanPlate(d.plate)
       return true
     elseif event == 'wwtcLocate' then
       -- Someone wants to relocate to this player: the game answers with here() (core.lua).
@@ -715,6 +744,17 @@ function M.store(session, io)
   return store
 end
 
+-- The champion plates to show, by BeamMP player id: this player's own and everyone else's who has one.
+function M.plates(session)
+  local plates, any = {}, false
+  if type(session) ~= 'table' then return plates, false end
+  if session.myId and session.myPlate then plates[session.myId] = session.myPlate; any = true end
+  for _, p in ipairs(session.players or {}) do
+    if p.plate then plates[p.id] = p.plate; any = true end
+  end
+  return plates, any
+end
+
 -- The game's side: whether this is a BeamMP session, and BeamMP's own sending and event handlers.
 function M.game()
   local g = {}
@@ -750,6 +790,27 @@ function M.game()
     if not v or type(v.getServerVehicleID) ~= 'function' then return nil end
     local ok, id = pcall(v.getServerVehicleID, gameId)
     return ok and type(id) == 'string' and id:match('^%d+%-%d+$') and id or nil
+  end
+  -- Puts each player's champion plate (plates, by BeamMP player id) on every car of theirs in this game, ours and
+  -- everyone else's: BeamMP names a car by its owner's id ('3-0'). A plate already showing isn't drawn again, and a car
+  -- whose owner has none keeps its own.
+  function g.applyPlates(plates)
+    local v, all = vehicles(), rawget(_G, 'getAllVehicles')
+    local cv = rawget(_G, 'core_vehicles')
+    if not v or type(all) ~= 'function' or type(cv) ~= 'table' or type(cv.setPlateText) ~= 'function' then return false end
+    local ok, list = pcall(all)
+    if not ok or type(list) ~= 'table' then return false end
+    for _, veh in ipairs(list) do
+      local okId, gameId = pcall(function() return veh:getID() end)
+      local serverId = okId and g.serverCarId(gameId)
+      local owner = serverId and tonumber(serverId:match('^(%d+)%-'))
+      local text = owner and plates[owner]
+      if text then
+        local okText, now = pcall(function() return veh:getDynDataFieldbyName('licenseText', 0) end)
+        if not okText or now ~= text then pcall(cv.setPlateText, text, gameId) end
+      end
+    end
+    return true
   end
   function g.gameCarId(serverId)
     local v = vehicles()

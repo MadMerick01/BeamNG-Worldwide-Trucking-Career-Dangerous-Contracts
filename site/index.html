@@ -122,6 +122,8 @@
   .watch { border: 2px solid var(--edge); }
   .watch h2 { display: flex; align-items: center; gap: 8px; color: var(--text); }
   .watch h2 .grow { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .plate { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 3px; background: #f2f6f5; color: #0c1318; font-size: 11px; font-weight: bold; letter-spacing: 1px; vertical-align: middle; }
+  .hof-title { margin: 14px 0 4px; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold, #f2c94c); }
   .live-tag { flex: none; padding: 1px 7px; border-radius: 4px; font-size: 12px; letter-spacing: 1px; color: #fff; background: var(--faint); }
   .live-tag.on { color: #0c1318; background: var(--accent); }
   .watch .frame { position: relative; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; background: #0a1014; }
@@ -508,7 +510,14 @@ function renderOnline() {
   players.forEach(function (p) {
     var li = el('li')
     var box = el('div', 'grow')
-    box.appendChild(el('div', 'who', p.name))
+    var who = el('div', 'who', p.name)
+    if (num(p.wins) > 0) {
+      var cup = el('span', 'gold', ' \u{1F3C6}' + (p.wins > 1 ? ' \u00d7' + p.wins : ''))
+      cup.title = p.wins > 1 ? 'Won ' + p.wins + ' seasons' : 'Won a season'
+      who.appendChild(cup)
+    }
+    if (/^S\d+ [A-Z0-9]+$/.test(text(p.plate))) who.appendChild(el('span', 'plate', text(p.plate)))
+    box.appendChild(who)
     box.appendChild(el('div', 'small muted', [p.town, p.region].filter(Boolean).join(', ') || 'Somewhere on Earth'))
     if (p.doing) box.appendChild(el('div', 'small', p.doing))
     li.appendChild(box)
@@ -741,14 +750,27 @@ function renderRace() {
     list.appendChild(li)
   })
   var winners = stats && Array.isArray(stats.winners) ? stats.winners : []
+  // The Hall of Fame: each season's winner, with 2nd and 3rd place and the plates they carry on the server.
   if (winners.length) {
-    past.appendChild(el('div', 'small muted', 'Past winners'))
-    var ul = el('ul', 'list')
+    past.appendChild(el('h3', 'hof-title', 'Hall of Fame'))
+    var ul = el('ul', 'list hof')
     winners.forEach(function (w) {
       var li = el('li')
       li.appendChild(el('span', 'when', 'Season ' + count(w.season)))
-      li.appendChild(el('span', 'grow', '\u{1F3C6} ' + text(w.owner) + (Array.isArray(w.members) && w.members.length ? ' with ' + w.members.map(text).join(', ') : '')
-        + (num(w.land) !== null ? ', ' + w.land.toFixed(1) + '% of the land' : '') + (w.why === 'time' ? ' when time ran out' : '')))
+      var box3 = el('div', 'grow')
+      var top = el('div', 'who', '\u{1F3C6} ' + text(w.owner) + (Array.isArray(w.members) && w.members.length ? "'s corp" : ''))
+      top.appendChild(el('span', 'plate', 'S' + count(w.season) + ' CHAMP'))
+      box3.appendChild(top)
+      box3.appendChild(el('div', 'small muted', [Array.isArray(w.members) && w.members.length ? 'with ' + w.members.map(text).join(', ') : '',
+        text(w.town), num(w.land) !== null ? w.land.toFixed(1) + '% of the land' + (w.why === 'time' ? ' when time ran out' : '') : '',
+        w.at ? new Date(w.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' \u00b7 ')))
+      var podium = Array.isArray(w.podium) ? w.podium.slice(0, 2) : []
+      if (podium.length) {
+        box3.appendChild(el('div', 'small', podium.map(function (q, i) {
+          return (i === 0 ? '2nd ' : '3rd ') + text(q.owner) + (Array.isArray(q.members) && q.members.length ? "'s corp" : '') + (num(q.land) !== null ? ' (' + q.land.toFixed(1) + '%)' : '')
+        }).join(' \u00b7 ')))
+      }
+      li.appendChild(box3)
       ul.appendChild(li)
     })
     past.appendChild(ul)
@@ -861,7 +883,7 @@ function renderMap() {
     if (!validPoint(p)) return
     var key = p.latitude.toFixed(2) + ',' + p.longitude.toFixed(2)
     if (!towns[key]) towns[key] = { latitude: p.latitude, longitude: p.longitude, town: p.town, names: [] }
-    towns[key].names.push(text(p.name))
+    towns[key].names.push(text(p.name) + (num(p.wins) > 0 ? ' \u{1F3C6}' : ''))
   })
   Object.keys(towns).forEach(function (k) {
     var t = towns[k]
