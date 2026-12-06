@@ -9,6 +9,19 @@ Changes that are finished but not in a download yet. They move into a numbered b
 - **The jobs board is much shorter.** Each job is now one line with where it goes, how far and the pay. Tap a job to open its details, the Load slider, GPS and **Take job**, which now shows the pay on the button. Fuel runs and VIP Race Transit jobs work the same way.
 - **New filter chips at the top of the Town tab:** **All**, **Freight**, **Dangerous**, **Fuel** and **VIP**, each with how many jobs it has. Tap one to see only that kind, or **All** to see everything. Your choice is kept for next time.
 - When a VIP is waiting for you, the **You're at the pickup** card now shows at the top of the Town tab as well as the Route tab. Your save still works.
+
+## Build 371 · 6 Dec 2026
+
+- **Season winners now get prizes, all for show.** When a corp wins the land race it goes in a new **Hall of Fame** on the Land Race tab and the server page, with the corps that came 2nd and 3rd. The winning base's owner gets an **S1 CHAMP** licence plate on every car they drive online, the rest of their corp gets **S1 CORP**, and 2nd and 3rd place get **S1 2ND** and **S1 3RD**. Everyone on the server sees the plates. Winners also get a trophy next to their name on the leaderboard, in Relocate to a player and on the server page, and the server announces them in chat when they join. The next season still starts everyone with the same starter car and money. Your saves keep working.
+
+## Build 370 · 6 Dec 2026
+
+- **Distances can now show in miles.** A new **km | mi** switch sits next to the Short, Medium and Long buttons on the Jobs board, and the start page has a **Distances: Kilometres / Miles** choice too. Pick miles and every distance in the game changes with it: trip lengths on the jobs board, the Nearby list, the GPS countdown to your drop-off, VIP routes, fuel runs, your base's circle, cars' mileage, the help page and the game's own messages. Short distances, like "stop within 30 m", show in feet, and the VIP pace shows in mph. Kilometres stay the default. The choice is kept on your PC for every save. Pay, prices and online play are unchanged, and prices that are charged per km (relocating, VIP pay) still say "a km". Your saves keep working.
+
+## Build 369 · 6 Dec 2026
+
+- **VIP Race Transit no longer starts the clock the moment you teleport to a pickup.** Before, if you had pressed GPS on a VIP job and then Teleport to pickup, the VIP got in as soon as you landed, and the time ran out while the world was still loading. Now the VIP always waits after a teleport: let the world load and look over the route for as long as you like, then press **Pick up passenger** to start. The button comes on once the ground around you has loaded. Driving to the pickup with the GPS still works as before. Your save is unaffected.
+
 ## Build 368 · 6 Dec 2026
 
 - No changes in the game. **The HammerLane Heavy Haulers live server page now has its own photo**, a white truck hauling a blue container down an outback road. It sits behind the server's name at the top and, darkened, behind the whole page, with every panel kept easy to read. MadMerick's own server page is unchanged.

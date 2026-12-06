@@ -47,6 +47,8 @@ local pickups = require('earthFreight/pickups')
 local pickupWorld = require('earthFreight/pickupWorld')
 local roadLengths = require('earthFreight/roadLengths')
 local M = {}
+-- How often the champion plates are checked on everyone's cars online (showPlates).
+M.PLATES_SECONDS = 3
 -- Money a new game starts with.
 local STARTING_MONEY = 6000 -- the radiator the starter car needs, fuel, and room for a few cargo boxes
 local MAX_BALANCE = 9007199254740991
@@ -163,6 +165,8 @@ end
 
 -- Controller dependencies permit deterministic headless tests. No game globals below this factory.
 function M.new(deps)
+  -- Required here, not at the top: M.new is at LuaJIT's limit of 60 outside locals.
+  local distanceUnits = require('earthFreight/distanceUnits')
   local c = {
     state = 'CONFIG_REQUIRED', clock = 0, sessionVerified = false,
     diag = diagnostics.new(deps.log), adapter = deps.adapter,
@@ -1249,7 +1253,7 @@ function M.new(deps)
     if b.offer then
       self.offer = { latitude = b.latitude, longitude = b.longitude, name = b.name, fee = b.fee }
       paid = ' ' .. b.name .. ' pays back your ' .. dollars(b.fee) .. ' relocation when you deliver within '
-        .. math.floor(shipping.OFFER_RADIUS_METRES / 1000) .. ' km of it.'
+        .. distanceUnits.km(math.floor(shipping.OFFER_RADIUS_METRES / 1000), '%d') .. ' of it.'
     end
     self:showFlash(lost ~= '' and 'cancelled' or 'delivered', 'RELOCATED TO ' .. b.name:upper(),
       'Welcome to ' .. b.region .. '. Find a load in town.' .. paid .. lost)
@@ -1384,7 +1388,7 @@ function M.new(deps)
     if offer and shipping.offerPays(here, offer) then
       self.offer = { latitude = offer.latitude, longitude = offer.longitude, name = offer.name, fee = fee }
       paid = ' ' .. offer.name .. ' pays back your ' .. dollars(fee) .. ' relocation when you deliver within '
-        .. math.floor(shipping.OFFER_RADIUS_METRES / 1000) .. ' km of it.'
+        .. distanceUnits.km(math.floor(shipping.OFFER_RADIUS_METRES / 1000), '%d') .. ' of it.'
     end
     self:showFlash('delivered', 'RELOCATED TO ' .. name:upper(), 'You paid ' .. dollars(fee) .. '. Welcome to ' .. region
       .. '. Find a load in town.' .. paid)
@@ -1455,7 +1459,7 @@ function M.new(deps)
     if not problem and not location.valid(point) then problem = 'Those are not coordinates. Paste latitude, longitude, like -16.19, -67.73.' end
     local here = self.lastSample
     local d = not problem and here and here.valid and location.distance(here, point)
-    if not problem and d and d <= odometer.SHORT_HOP_METRES then problem = 'That spot is less than 2 km away. Drive there.' end
+    if not problem and d and d <= odometer.SHORT_HOP_METRES then problem = 'That spot is less than ' .. distanceUnits.metres(odometer.SHORT_HOP_METRES, '%d') .. ' away. Drive there.' end
     if not problem and not self.adapter.teleport then problem = 'BeamNG.Earth cannot teleport right now. Copy the coordinates and paste them into its map.' end
     if problem then
       self.shippingFeedback = problem
@@ -1534,7 +1538,7 @@ function M.new(deps)
     local name = mayday.edgeName(edge):lower()
     self.maydayFeedback = nil
     self:showFlash('delivered', 'MAYDAY RESCUE: GO!', 'You are on the ' .. name .. ' edge, '
-      .. math.floor(call.radiusKm + 0.5) .. ' km from the scene near ' .. call.spot.name .. '. Get there first for '
+      .. distanceUnits.km(call.radiusKm, '%d') .. ' from the scene near ' .. call.spot.name .. '. Get there first for '
       .. dollars(call.reward) .. '. Teleporting or changing cars ends your run, but you can start again from any edge.')
     self.diag:event('mayday_start', call.round .. ':' .. edge)
   end
@@ -1778,7 +1782,7 @@ function M.new(deps)
     local behind = location.finite(d.heading) and (d.heading + 180) % 360 or 180
     local land = location.destination(spot, behind, M.LAND_BEHIND_METRES) or spot
     if shipping.arrived(self.lastSample, land) then
-      self.shippingFeedback = f.name .. ' is less than ' .. math.floor(shipping.ARRIVE_METRES / 1000) .. ' km away. Drive to them.'
+      self.shippingFeedback = f.name .. ' is less than ' .. distanceUnits.km(math.floor(shipping.ARRIVE_METRES / 1000), '%d') .. ' away. Drive to them.'
       return false
     end
     places.ensure(land)
@@ -1833,7 +1837,7 @@ function M.new(deps)
     local rows = {}
     for _, p in ipairs(list) do
       local fee = p.near and shipping.fee(current, p.near) or nil
-      rows[#rows + 1] = { id = p.id, name = p.name, town = p.town, region = p.region, doing = p.doing, fee = fee,
+      rows[#rows + 1] = { id = p.id, name = p.name, town = p.town, region = p.region, doing = p.doing, fee = fee, wins = p.wins,
         distanceMetres = p.near and location.distance(current, p.near) or nil,
         allowed = problem == nil and not self.finding and (fee == nil or self:canAfford(fee)) }
     end
@@ -2257,7 +2261,7 @@ function M.new(deps)
     local town = places.get(load.to)
     local name = town and town.name or 'the drop-off'
     if km <= estimate or (load.pay or 0) <= 0 then
-      self.tradeFeedback = string.format('The road to %s is %.1f km. Your pay stays %s.', name, km, dollars(load.pay or 0))
+      self.tradeFeedback = string.format('The road to %s is %s. Your pay stays %s.', name, distanceUnits.km(km), dollars(load.pay or 0))
       self:saveNowOrSoon('your job')
       return true
     end
@@ -2265,8 +2269,8 @@ function M.new(deps)
     local before = load.pay
     load.pay = math.max(before, math.floor(before * ratio / 10 + 0.5) * 10)
     if load.toll and load.toll.amount then load.toll.amount = math.floor(load.toll.amount * ratio + 0.5) end
-    self.tradeFeedback = string.format('The road to %s is %.1f km, longer than the %.1f km estimate. Your pay went up from %s to %s.',
-      name, km, estimate, dollars(before), dollars(load.pay))
+    self.tradeFeedback = string.format('The road to %s is %s, longer than the %s estimate. Your pay went up from %s to %s.',
+      name, distanceUnits.km(km), distanceUnits.km(estimate), dollars(before), dollars(load.pay))
     self.diag:event('job_repriced', string.format('%s %.1f>%.1f km %d>%d', load.to, estimate, km, before, load.pay))
     self:saveNowOrSoon('your new pay')
     return true
@@ -2350,8 +2354,8 @@ function M.new(deps)
     if trailerProblem then return trailerProblem end
     local needed = jobs.drivenNeeded(places.get(load.from), places.get(load.to))
     if load.drivenKm * 1000 < needed then
-      return 'Drive it here: you have driven ' .. string.format('%.1f', load.drivenKm) .. ' km of the '
-        .. string.format('%.1f', needed / 1000) .. ' km this job needs.'
+      return 'Drive it here: you have driven ' .. distanceUnits.km(load.drivenKm) .. ' of the '
+        .. distanceUnits.metres(needed) .. ' this job needs.'
     end
     if not self.odometer:stopped() then return 'Stop the truck to deliver.' end
     return nil
@@ -2461,8 +2465,8 @@ function M.new(deps)
     if trailerProblem then return trailerProblem end
     local needed = jobs.drivenNeeded(places.get(self.load.from), place)
     if self.load.drivenKm * 1000 < needed then
-      return 'Drive it here: you have driven ' .. string.format('%.1f', self.load.drivenKm) .. ' km of the '
-        .. string.format('%.1f', needed / 1000) .. ' km this job needs.'
+      return 'Drive it here: you have driven ' .. distanceUnits.km(self.load.drivenKm) .. ' of the '
+        .. distanceUnits.metres(needed) .. ' this job needs.'
     end
     return nil
   end
@@ -2495,8 +2499,8 @@ function M.new(deps)
     local needed = jobs.drivenNeeded(section and section.start or load.pickup or places.get(load.from), load.drop)
     if section and section.driveKm then needed = math.max(needed, section.driveKm * 1000) end
     if load.drivenKm * 1000 < needed then
-      return 'Drive it here: you have driven ' .. string.format('%.1f', load.drivenKm) .. ' km of the '
-        .. string.format('%.1f', needed / 1000) .. ' km this job needs.'
+      return 'Drive it here: you have driven ' .. distanceUnits.km(load.drivenKm) .. ' of the '
+        .. distanceUnits.metres(needed) .. ' this job needs.'
     end
     if not self.odometer:stopped() then return 'Stop the car to deliver.' end
     return nil
@@ -2734,7 +2738,7 @@ function M.new(deps)
     self.beacon, self.beaconArmed, self.abandonArmed = nil, false, false
     self:applyWeight()
     self.tradeFeedback = 'Picked up: ' .. beacons.line(b.line):lower():gsub('%.$', '') .. '. Take it '
-      .. string.format('%.1f', away / 1000) .. ' km to the ' .. location.compassPoint(location.bearing(b.pickup, b.drop))
+      .. distanceUnits.metres(away) .. ' to the ' .. location.compassPoint(location.bearing(b.pickup, b.drop))
       .. ', off road: follow the arrow and stop within ' .. beacons.RADIUS .. ' m of the drop. It pays ' .. dollars(beacons.PAY)
       .. '. A crash loses it, and an insurance claim costs at least ' .. dollars(beacons.INSURANCE_FEE) .. '.'
     self.diag:event('beacon_picked_up', string.format('%.5f,%.5f', b.drop.latitude, b.drop.longitude))
@@ -3005,6 +3009,15 @@ function M.new(deps)
     }
   end
 
+  -- Online, the season winners' champion plates (S1 CHAMP and so on, from the server) on their cars, every
+  -- PLATES_SECONDS: ours and everyone else's, as BeamMP spawns and respawns them. Only for show.
+  function c:showPlates()
+    if not (self.mp and self.mp.state == 'server' and self.mpGame and self.mpGame.applyPlates) then return end
+    if self.platesAt and self.clock < self.platesAt then return end
+    self.platesAt = self.clock + M.PLATES_SECONDS
+    local plates, any = multiplayer.plates(self.mp)
+    if any then self.mpGame.applyPlates(plates) end
+  end
   function c:tick(dtReal)
     local dt = location.finite(dtReal) and math.max(0, dtReal) or 0
     self.clock = self.clock + dt
@@ -3034,6 +3047,7 @@ function M.new(deps)
     end
     -- A server that never answers keeps the multiplayer career on this PC instead.
     if self.mp then
+      self:showPlates()
       local waiting = not self.mp:ready()
       self.mp:tick(self.clock)
       if waiting and self.mp:ready() and self.loadStatus == 'mp_waiting' then self:reload() end
@@ -3181,7 +3195,7 @@ function M.new(deps)
       local near = places.nearest(current, 1)[1]
       if near and near.metres <= WHERE_NEAR_METRES then
         local km = near.metres / 1000
-        title = string.format(km < 10 and '%.1f km %s of %s' or '%.0f km %s of %s', km,
+        title = string.format('%s %s of %s', distanceUnits.km(km, km < 10 and '%.1f' or '%d'),
           location.compassPoint(location.bearing(near.place, current)) or 'away', near.place.name)
       else
         title = 'Far from any town'
@@ -4212,7 +4226,7 @@ end
 gameMultiplayer = function()
   local g = multiplayer.game()
   return {
-    inSession = g.inSession, send = g.send, serverCarId = g.serverCarId, gameCarId = g.gameCarId,
+    inSession = g.inSession, send = g.send, serverCarId = g.serverCarId, gameCarId = g.gameCarId, applyPlates = g.applyPlates,
     listen = function(handler) return g.listen(function(event, data) safely(function() handler(event, data) end) end) end,
     encode = function(t) return jsonEncode(t) end, decode = function(text) return jsonDecode(text) end,
   }
@@ -4391,6 +4405,8 @@ function M.takeJob(job, share)
   return safely(function() return ensure():takeJob(id(job), s) end)
 end
 function M.setJobDistance(distance) return safely(function() return ensure():setJobDistance(distance) end) end
+-- The HUD's km | mi switch: whether the game's messages give distances in kilometres or miles (distanceUnits.lua).
+function M.setUnits(units) return require('earthFreight/distanceUnits').set(units) end
 function M.takeFuelRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
   return safely(function() return ensure():takeFuelRun(id(job), s) end)

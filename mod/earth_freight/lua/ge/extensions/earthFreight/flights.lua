@@ -12,6 +12,7 @@ local beacons = require('earthFreight/beacons')
 local places = require('earthFreight/places')
 local jobs = require('earthFreight/jobs')
 local trialRuns = require('earthFreight/trialRuns')
+local distanceUnits = require('earthFreight/distanceUnits')
 local M = {}
 
 local dollars = pricing.dollars
@@ -230,11 +231,11 @@ function M.attach(c)
     if forced then return self:swapBack() end
     if h.sightseeing then
       self.sightseeingFeedback = 'BeamNG.Earth could not teleport you. Drive back to your car' .. (away and (', '
-        .. string.format('%.1f', away / 1000) .. ' km ' .. (location.compassPoint(location.bearing(sample, h.spot)) or '')) or '')
+        .. distanceUnits.metres(away) .. ' ' .. (location.compassPoint(location.bearing(sample, h.spot)) or '')) or '')
         .. ', then press Return to your job again.'
       return false
     end
-    self.heliFeedback = 'Fly back to your car' .. (away and (', ' .. string.format('%.1f', away / 1000) .. ' km '
+    self.heliFeedback = 'Fly back to your car' .. (away and (', ' .. distanceUnits.metres(away) .. ' '
       .. (location.compassPoint(location.bearing(sample, h.spot)) or '')) or '') .. ', and land within '
       .. heli.RETURN_METRES .. ' m of it. Then press Back to my car again.'
     return false

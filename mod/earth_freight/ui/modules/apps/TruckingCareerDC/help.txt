@@ -31,6 +31,7 @@ A dot on the Dispatch button means a page has something for you. Close Dispatch 
 Every town's jobs are listed on its Town tab, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, how far and what it pays.
 Green pay is better than usual, red is worse. A shortage pays double, and a jackpot pays even more.
 Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one with the buttons next to Jobs.
+Prefer miles? Press mi on the km | mi switch next to those buttons, or pick Miles on the start page. Every distance and speed then shows in miles, feet and mph, on the HUD and in the game's messages. It stays set on this PC for every save, and online play works the same either way.
 Every board also has a long haul of parts or bricks to a town {longHaulMinKm} to {longHaulMaxKm} km away, for bigger pay.
 Too big for your car? Use the Load slider on the jobs board to take part of a job, for part of the pay.
 Rough roads and steep ground pay more. The number next to the town's name shows how much, such as ×2.7.
@@ -69,7 +70,7 @@ They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker tr
 # vip | VIP Race Transit
 VIP Race Transit jobs are on the Town tab: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
 There are always two jobs. Online, everyone sees the same two. When someone finishes one, a new job takes its place {vipNextMinutes} minutes later, and anyone already on the old one can still finish it.
-Each job names its pickup and its drop-off. Press GPS to drive to the pickup: stop within {vipCircle} m of it and the VIP gets in by themselves. Or press Teleport to pickup to go there for free, then press Pick up passenger at the top of the HUD or on the Jobs page, which shows a purple card while you are at a VIP pickup. The clock starts as they get in, and the GPS is set to the drop-off. If you lose the route, press GPS on the timing panel.
+Each job names its pickup and its drop-off. Press GPS to drive to the pickup: stop within {vipCircle} m of it and the VIP gets in by themselves. Or press Teleport to pickup to go there for free. After a teleport the VIP always waits for you: take as long as you like to let the world load and look at the route, then press Pick up passenger at the top of the HUD or on the Jobs page, which shows a purple card while you are at a VIP pickup. The button comes on once the ground around you has loaded. The clock starts as they get in, and the GPS is set to the drop-off. If you lose the route, press GPS on the timing panel.
 The time to beat is {vipStart} to get going plus the road at the VIP pace, the same for every job. The pace starts at {vipKmh} km/h, so it takes a quick car driven hard. Online, the server raises it as players finish runs faster: once a day it takes the speed the fastest quarter of recent runs reached, up to {vipMaxKmh} km/h. Every km pays {vipPerKm}, whatever the pace. Arrive {vipEarly} early for {vipBonus} more. Up to {vipLate} late pays half, and later than that pays nothing.
 While you drive, the timing panel shows how far ahead (green) or behind (red) of the time to beat you are, if you keep to the pace from here, and when you're on for the bonus.
 Use any car you own. Repairs and the tow are fine but the clock keeps running. Teleporting, changing cars or taking a helicopter ends the run. Stop within {vipCircle} m of the drop-off to let them out.
@@ -181,6 +182,12 @@ Each HUD layout has its own apps, and a server usually shows a different layout 
 Bases grow into turf, and the first corp to cover the server's goal wins the season, such as 15% of Earth's land. The goal is in the Land Race heading, and each corp shows how close it is, like 7.9% of 15%. Then everyone starts again.
 The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
+
+# halloffame | Hall of Fame and champion plates | online
+Every season's winner goes in the Hall of Fame on the Land Race tab and the server page, with the corps that came 2nd and 3rd.
+The winning base's owner gets a S1 CHAMP licence plate on every car they drive on the server, the rest of their corp S1 CORP, and the corps that came 2nd and 3rd S1 2ND and S1 3RD. The number is the season. Everyone on the server sees them.
+Winners get a trophy next to their name on the leaderboard, in Relocate to a player and on the server page, and the server says so in chat when they join.
+Prizes are only for show: everyone starts the next season with the same starter car and money.
 
 # watchlive | Player Street View | online
 On the live server page, press Street View next to a player under Driving now to see Google Street View of the road they're on, updated every few seconds.

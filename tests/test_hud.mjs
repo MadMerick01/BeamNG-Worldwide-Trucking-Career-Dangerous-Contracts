@@ -305,7 +305,7 @@ test('towing is only asked for when Lua allows it, from the Repair card, with th
   a.scope.payTow(); assert.equal(a.commands.at(-1), fixed('payTow()'))
   a.scope.getOut(); assert.equal(a.commands.at(-1), fixed('getOut()'))
   const repair = html.slice(html.indexOf('>Repair</div>'), html.indexOf('>Fuel</div>'))
-  for (const part of ['ng-click="towHere()"', 'ng-click="payTow()"', 'ng-click="getOut()"', 'get out of your car', 'within {{data.tow.range}} m']) {
+  for (const part of ['ng-click="towHere()"', 'ng-click="payTow()"', 'ng-click="getOut()"', 'get out of your car', 'within {{short(data.tow.range)}}']) {
     assert.ok(repair.includes(part), part)
   }
   assert.ok(!html.includes('towToRoad'), 'no Tow to road button')
@@ -747,6 +747,48 @@ test('the Distance filter sends its band to Lua, and is kept after a rebuild or 
   assert.equal(b.scope.hasOutside([{}]), false)
   assert.ok(html.includes('ng-click="setJobDistance(o.id)"') && html.includes('j.outside'), 'the Town tab shows the filter and marks jobs outside it')
 })
+test('the km | mi switch changes every distance, is kept, and tells Lua', () => {
+  const saved = {}
+  const storage = { getItem: k => (k in saved ? saved[k] : null), setItem: (k, v) => { saved[k] = String(v) } }
+  const a = app(storage)
+  const s = a.scope
+  assert.equal(s.units(), 'km', 'kilometres by default')
+  assert.ok(!a.commands.some(c => c.includes('setUnits')), 'nothing sent while on km')
+  assert.equal(s.dist(12345), '12.3 km')
+  assert.equal(s.distKm(1204), '1,204 km')
+  assert.equal(s.distance(850), '850 m')
+  assert.equal(s.short(30), '30 m')
+  assert.equal(s.speed(80), '80 km/h')
+  assert.equal(s.helpLine('Short jobs are up to 8 km, medium 8 to 13 km.'), 'Short jobs are up to 8 km, medium 8 to 13 km.')
+  s.setUnits('mi')
+  assert.equal(a.commands.at(-1), fixed("setUnits('mi')"))
+  assert.equal(saved['earthFreight.units'], 'mi')
+  assert.equal(s.units(), 'mi')
+  assert.equal(s.dist(16093.44), '10.0 mi')
+  assert.equal(s.km(16093.44), '10.0', 'the bare number, as on the Nearby list')
+  assert.equal(s.distKm(1204), '748 mi')
+  assert.equal(s.distKm(12.5, 1), '7.8 mi')
+  assert.equal(s.distance(100), '330 ft', 'close by in feet')
+  assert.equal(s.distance(5000), '3.1 mi')
+  assert.equal(s.short(30), '98 ft')
+  assert.equal(s.speed(80), '50 mph')
+  assert.equal(s.distanceTitle('medium'), '5 to 8.1 mi')
+  a.state({ state: 'READY', rules: { a: 5, b: 10, c: 80 } })
+  assert.equal(s.helpLine('Long hauls {a} to {b} km, at {c} km/h. $0.50 a km.'), 'Long hauls 3.1 to 6.2 mi, at 50 mph. $0.50 a km.')
+  assert.equal(s.helpLine('Stop within 50 m of it.'), 'Stop within 164 ft of it.')
+  const sent = a.commands.length
+  s.setUnits("mi'); os.exit() --")
+  assert.equal(a.commands.length, sent, 'only km and mi are sent')
+  assert.equal(a.remount().scope.units(), 'mi', 'kept when BeamNG rebuilds the app')
+  const b = app(storage)
+  assert.equal(b.scope.units(), 'mi', 'kept after the game restarts')
+  assert.ok(b.commands.includes(fixed("setUnits('mi')")), 'Lua hears miles when the HUD opens')
+  b.scope.setUnits('km')
+  assert.equal(b.commands.at(-1), fixed("setUnits('km')"))
+  assert.equal(app().scope.units(), 'km', 'km without storage')
+  assert.equal((html.match(/ng-click="setUnits\(u\)"/g) || []).length, 3, 'on both job lists and the start page')
+  assert.ok(!/\}\} km\b(?!\/)/.test(html.replace(/\{\{unitsText\([^}]*\}\}/g, '')), 'no distance on the HUD is written in km by hand')
+})
 test('conflicting HUD distance filters settle and follow the next explicit selection', () => {
   const saved = { 'earthFreight.jobDistance': 'any' }
   const storage = { getItem: k => saved[k] ?? null, setItem: (k, v) => { saved[k] = String(v) } }
@@ -1056,7 +1098,7 @@ test('real businesses: the HUD picks one that suits the load, moves it to the ro
 })
 
 test('real businesses: the job card names the business, counts down the last metres and delivers there', () => {
-  assert.ok(html.includes('{{data.load.business.distanceMetres | number:0}} m to {{data.load.business.name}}'), 'countdown')
+  assert.ok(html.includes('{{distance(data.load.business.distanceMetres)}} to {{data.load.business.name}}'), 'countdown')
   const a = app()
   a.state({ state: 'READY', load: { to: 'St Clair', pay: 900, distanceMetres: 5000, business: { name: 'Bunnings', near: true, distanceMetres: 120, inZone: false, delivery: { allowed: false } } } })
   assert.equal(a.scope.trip(a.scope.data).to, 'Bunnings, St Clair')
@@ -1850,7 +1892,7 @@ test('Help page: help.txt is read into sections, and every small ? opens a secti
   assert.equal(new Set(ids).size, ids.length, 'no two sections share an id')
   assert.ok(sections.every(s => s.title && s.lines.length), 'every section has a title and points')
   assert.ok(sections.every(s => s.lines.every(l => !l.startsWith('//'))), 'notes are not shown')
-  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'watchlive', 'trialprizes', 'trackmaker', 'builder', 'trialadmin'], 'online-only sections are marked')
+  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'halloffame', 'watchlive', 'trialprizes', 'trackmaker', 'builder', 'trialadmin'], 'online-only sections are marked')
   const used = [...html.matchAll(/help\('(\w+)'\)/g)].map(m => m[1])
   assert.ok(used.length >= 10, 'small ? buttons across the HUD')
   for (const id of used) assert.ok(ids.includes(id), "help('" + id + "') has a section")

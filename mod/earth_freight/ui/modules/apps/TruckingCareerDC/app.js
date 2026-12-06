@@ -44,10 +44,18 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'all' } catch (e) { return 'all' }
   }
   var storeKind = function (v) { try { window.localStorage.setItem(KIND, v) } catch (e) {} }
+  // The km | mi switch: whether the HUD and the game's messages give distances in kilometres or miles. Kept the
+  // same way, so it is the player's own on this PC whatever save they load; kilometres until they pick miles.
+  // Only the words change: the game, its saves and the server all work in km.
+  var UNITS = 'earthFreight.units'
+  var storedUnits = function () { try { return window.localStorage.getItem(UNITS) === 'mi' ? 'mi' : 'km' } catch (e) { return 'km' } }
+  var storeUnits = function (v) { try { window.localStorage.setItem(UNITS, v) } catch (e) {} }
+  var METRES_PER_MILE = 1609.344
+  kept.units = storedUnits()
   // Which folding sections the player opened or closed, by name, kept the same way. Nearby and the
   // heli's towns and jobs start open; the rest start closed.
   var FOLDS = 'earthFreight.hudFolds'
-  var FOLD_DEFAULTS = { fuelruns: true, nearby: true, helitowns: true, heliboard: true, landrace: true, leaderboard: true, fleet: true }
+  var FOLD_DEFAULTS = { fuelruns: true, nearby: true, helitowns: true, heliboard: true, landrace: true, leaderboard: true, halloffame: true, fleet: true }
   var storedFolds = function () {
     try {
       var v = JSON.parse(window.localStorage.getItem(FOLDS) || '{}')
@@ -241,7 +249,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         call('if freeroam_bigMapMode then if freeroam_bigMapMode.enterBigMap then pcall(freeroam_bigMapMode.enterBigMap, {instant = true}) ' +
           'elseif freeroam_bigMapMode.toggleBigMap then pcall(freeroam_bigMapMode.toggleBigMap) end end')
       }
-      var mount = function (on) { core('uiMounted(' + (on ? 'true' : 'false') + ')') }
+      var mount = function (on) {
+        core('uiMounted(' + (on ? 'true' : 'false') + ')')
+        // The game's own messages follow the km | mi switch too. They start in km, so on miles the game hears it
+        // again with each heartbeat (it forgets when its Lua reloads).
+        if (on && kept.units === 'mi') core("setUnits('mi')")
+      }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
         { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' },
@@ -785,10 +798,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // A point's {names} filled in with the game's own numbers (rules, from rulesView in core.lua).
       scope.helpLine = function (line) {
         var rules = (scope.data && scope.data.rules) || {}
-        return String(line).replace(/\{(\w+)\}/g, function (all, name) {
+        return scope.unitsText(String(line).replace(/\{(\w+)\}/g, function (all, name) {
           var v = rules[name]
           return typeof v === 'string' || typeof v === 'number' ? String(v) : '...'
-        })
+        }))
       }
       scope.helpOpen = function () { return !!kept.help.at }
       scope.help = function (id) {
@@ -896,9 +909,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         gauge.background = share < 1 / 6 ? '#eb5757' : '#a7e5c9'
         return gauge
       }
+      // A short distance: metres (or feet) close by, else as dist() gives it.
       scope.distance = function (metres) {
         if (typeof metres !== 'number' || !isFinite(metres)) return ''
-        return metres < 1000 ? Math.round(metres) + ' m' : scope.km(metres) + ' km'
+        if (kept.units === 'mi') return metres < 0.1 * METRES_PER_MILE ? Math.round(metres * 3.28084 / 10) * 10 + ' ft' : scope.dist(metres)
+        return metres < 1000 ? Math.round(metres) + ' m' : scope.dist(metres)
       }
       var LETTERS = { north: 'N', 'north-east': 'NE', east: 'E', 'south-east': 'SE', south: 'S', 'south-west': 'SW', west: 'W', 'north-west': 'NW' }
       // The job for the minimised strip: where it goes, how far and what it pays. One object is reused,
@@ -920,7 +935,53 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         return trip
       }
       scope.flashBad = function (d) { return !!(d && d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'puncture')) }
-      scope.km = function (metres) { return typeof metres === 'number' && isFinite(metres) ? (metres / 1000).toFixed(1) : '' }
+      // Every distance on the HUD goes through these, so the km | mi switch changes them all.
+      // units(): 'km' or 'mi'. km(metres): the number alone, in the player's unit, to one decimal.
+      // dist(metres): '12.3 km' or '7.6 mi'. distKm(km, digits): the same from a number of km, with thousands
+      // separated ('1,204 km'), to digits decimals (none unless given). speed(kmh): '80 km/h' or '50 mph'.
+      scope.unitChoices = ['km', 'mi']
+      scope.units = function () { return kept.units }
+      // A few metres: a radius, a range, a height. Metres, or feet on miles.
+      scope.short = function (metres) {
+        if (typeof metres !== 'number' || !isFinite(metres)) return ''
+        return kept.units === 'mi' ? Math.round(metres * 3.28084) + ' ft' : Math.round(metres) + ' m'
+      }
+      // What each Distance filter button covers, for its tooltip.
+      scope.distanceTitle = function (id) {
+        return id === 'short' ? 'Up to ' + scope.unitsText('8 km') : id === 'medium' ? scope.unitsText('8 to 13 km')
+          : id === 'long' ? scope.unitsText('13 to 300 km') : 'Any distance'
+      }
+      scope.setUnits = function (v) {
+        if (v !== 'km' && v !== 'mi') return
+        kept.units = v; storeUnits(v)
+        core("setUnits('" + v + "')")
+      }
+      var inUnits = function (km) { return kept.units === 'mi' ? km * 1000 / METRES_PER_MILE : km }
+      scope.km = function (metres) { return typeof metres === 'number' && isFinite(metres) ? inUnits(metres / 1000).toFixed(1) : '' }
+      scope.dist = function (metres) { var n = scope.km(metres); return n === '' ? '' : n + ' ' + kept.units }
+      scope.distKm = function (km, digits) {
+        if (typeof km !== 'number' || !isFinite(km)) return ''
+        digits = digits || 0
+        return inUnits(km).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ' + kept.units
+      }
+      scope.speed = function (kmh) {
+        if (typeof kmh !== 'number' || !isFinite(kmh)) return ''
+        return kept.units === 'mi' ? Math.round(kmh * 1000 / METRES_PER_MILE) + ' mph' : Math.round(kmh) + ' km/h'
+      }
+      // Text with km written into it (the help page's points): each '12 km', '8 to 13 km' or '80 km/h' in miles
+      // when the switch is on mi. Prices per km ('$0.50 a km') stay as they are: that is how they are charged.
+      scope.unitsText = function (text) {
+        text = String(text)
+        if (kept.units !== 'mi') return text
+        var mi = function (n) {
+          var v = inUnits(parseFloat(n.replace(/,/g, '')))
+          return v < 10 ? String(Math.round(v * 10) / 10) : Math.round(v).toLocaleString('en-US')
+        }
+        return text.replace(/(\d[\d,]*(?:\.\d+)?) km\/h/g, function (all, n) { return scope.speed(parseFloat(n.replace(/,/g, ''))) })
+          .replace(/(\d[\d,]*(?:\.\d+)?) to (\d[\d,]*(?:\.\d+)?) km\b/g, function (all, a, b) { return mi(a) + ' to ' + mi(b) + ' mi' })
+          .replace(/(\d[\d,]*(?:\.\d+)?) km\b/g, function (all, n) { return mi(n) + ' mi' })
+          .replace(/(\d[\d,]*) m\b/g, function (all, n) { return scope.short(parseFloat(n.replace(/,/g, ''))) })
+      }
       // The one message under the header: what just happened, then what to do. One object is
       // reused, as Angular watches it by reference.
       var notice = { title: '', text: '', color: '#a7e5c9', alert: false }
@@ -968,7 +1029,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var s = d.shortages && d.shortages[0]
         if (s) {
           return note('Shortage:', s.town + ' pays \u00d7' + s.pays + ' for ' + String(s.good || '').toLowerCase() + ' \u00b7 ' +
-            scope.clock(s.secondsLeft) + (s.distanceMetres > 0 ? ' \u00b7 \u2248 ' + scope.km(s.distanceMetres) + ' km' : ''), '#f2c94c', 'route')
+            scope.clock(s.secondsLeft) + (s.distanceMetres > 0 ? ' \u00b7 \u2248 ' + scope.dist(s.distanceMetres) : ''), '#f2c94c', 'route')
         }
         if (d.insuranceDebt && d.insuranceDebt.owed > 0) {
           return note('Insurance debt:', dollars(d.insuranceDebt.owed) + ', paid from your deliveries. Pay it off on the Garage page.', '#f2c94c', 'garage')
