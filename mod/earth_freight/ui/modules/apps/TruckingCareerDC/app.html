@@ -950,29 +950,27 @@
             <div ng-if="!data.fuelRuns.runs.length && !data.fuelRuns.finding" style="margin-top:4px;color:#c9d6d2;">No country towns with a petrol station {{unitsText(data.fuelRuns.minKm + ' to ' + data.fuelRuns.maxKm + ' km')}} from {{data.fuelRuns.hub.name}}.</div>
           </div>
           <div ng-if="boardPower(data) && showKind('power')" ng-style="{marginTop: (boardTown(data) && showKind('freight')) || (boardFuel(data) && showKind('fuel')) ? '14px' : '0'}">
-            <div style="font-size:18px;font-weight:bold;color:#56ccf2;">Power runs from {{data.powerRuns.mine.name}} <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
+            <div style="font-size:18px;font-weight:bold;color:#56ccf2;">Power runs from {{powerSourceAt(data).name}} <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
             <div ng-if="data.powerRuns.problem" style="margin-top:4px;color:#f2c94c;">{{data.powerRuns.problem}}</div>
-            <div ng-repeat="r in data.powerRuns.runs track by r.id">
+            <div ng-repeat="r in boardPowerRuns(data) track by r.id">
               <div class="ef-jr" ng-class="{'ef-jr-on': jobOpen(r.id)}" role="button" tabindex="0" ng-click="toggleJob(r.id)" aria-expanded="{{jobOpen(r.id)}}" title="Details, load, GPS and Load">
                 <span class="ef-ar" aria-hidden="true">{{jobOpen(r.id) ? '&#9660;' : '&#9654;'}}</span>
-                <div class="ef-jl"><b>Coal</b> &rarr; {{r.plant}} <small>{{dist(r.distanceMetres)}}</small></div>
-                <span ng-if="r.units === 0" style="flex:none;font-size:13px;color:#eb5757;">Needs a cargo box</span>
+                <div class="ef-jl"><b>{{r.good}}</b> &rarr; {{r.plant}} <small>{{dist(r.distanceMetres)}}</small></div>
+                <span ng-if="r.units === 0" style="flex:none;font-size:13px;color:#eb5757;">{{r.fluid ? 'Needs a tanker' : 'Needs a cargo box'}}</span>
                 <div ng-if="r.units > 0" class="ef-jp" style="color:#56ccf2;">${{taken(r).pay | number:0}}</div>
               </div>
               <div ng-if="jobOpen(r.id)" class="ef-jd">
-                <div>Near {{r.to}}<span ng-if="r.mw"> &middot; {{r.mw | number:0}} MW</span><span ng-if="r.units > 0"> &middot; {{taken(r).kg | number:0}} kg</span><span ng-if="r.road"> &middot; rough road &times;{{r.road | number:1}}</span><span ng-if="r.basePercent" style="color:#6fcf97;"> &middot; base bonus +{{r.basePercent}}%</span><span ng-if="r.tollTo" style="color:#f2994a;"> &middot; {{r.tollTo}}'s turf: 20% toll</span></div>
+                <div>{{r.fuel}} plant near {{r.to}}<span ng-if="r.mw"> &middot; {{r.mw | number:0}} MW</span><span ng-if="r.units > 0 && r.fluid"> &middot; {{taken(r).units * 10 | number:0}} L</span><span ng-if="r.units > 0"> &middot; {{taken(r).kg | number:0}} kg</span><span ng-if="r.road"> &middot; rough road &times;{{r.road | number:1}}</span><span ng-if="r.basePercent" style="color:#6fcf97;"> &middot; base bonus +{{r.basePercent}}%</span><span ng-if="r.tollTo" style="color:#f2994a;"> &middot; {{r.tollTo}}'s turf: 20% toll</span></div>
                 <div class="ef-jb">
                   <div ng-if="r.units > 1" style="flex:1;min-width:200px;display:flex;align-items:center;gap:8px;">
                     <span style="flex:none;width:70px;">Load {{shareOf(r)}}%</span>
-                    <input type="range" min="10" max="100" step="10" ng-model="shares[r.id]" ng-init="shares[r.id] = shareOf(r)" aria-label="How much coal to take to {{r.plant}}" style="flex:1;min-width:0;max-width:320px;">
+                    <input type="range" min="10" max="100" step="10" ng-model="shares[r.id]" ng-init="shares[r.id] = shareOf(r)" aria-label="How much {{r.good | lowercase}} to take to {{r.plant}}" style="flex:1;min-width:0;max-width:320px;">
                   </div>
                   <button type="button" ng-click="gpsToPowerRun(r)" ng-disabled="!data.gpsAllowed" ng-style="r.gps ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" title="See the whole run: the mine, then the plant" style="flex:none;padding:3px 8px;font-size:13px;">GPS</button>
                   <button type="button" ng-click="takePowerRun(r)" ng-disabled="!r.allowed" style="flex:none;padding:6px 14px;font-weight:bold;" ng-style="r.allowed ? {background:'#56ccf2',color:'#0c1318',borderColor:'#56ccf2'} : {}">Load<span ng-if="r.units > 0"> ${{taken(r).pay | number:0}}</span></button>
                 </div>
               </div>
             </div>
-            <div ng-if="!data.powerRuns.runs.length && data.powerRuns.finding" style="margin-top:4px;color:#c9d6d2;">Finding the coal power plants around {{data.powerRuns.mine.name}}...</div>
-            <div ng-if="!data.powerRuns.runs.length && !data.powerRuns.finding" style="margin-top:4px;color:#c9d6d2;">No working coal power plants {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}} from {{data.powerRuns.mine.name}}.</div>
           </div>
           <div ng-if="!(boardTown(data) && (showKind('freight') || showKind('dangerous'))) && !(boardFuel(data) && showKind('fuel')) && !(boardPower(data) && showKind('power'))" style="color:#c9d6d2;">This board's jobs are under <button type="button" class="ef-link" ng-click="setJobKind('all')">All</button>.</div>
         </div>
@@ -1057,29 +1055,30 @@
           </div>
         </div>
         <div ng-if="data.powerRuns && !data.load && !boardPower(data) && showKind('power')" class="ef-sec" style="margin-top:8px;">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('powerruns')" aria-expanded="{{isOpen('powerruns', jobKind(data) === 'power')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('powerruns', jobKind(data) === 'power') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#56ccf2;">Power runs</div><span class="ef-sum"><span ng-if="data.powerRuns.mine">from {{data.powerRuns.mine.name}}<span ng-if="!data.powerRuns.atMine && data.powerRuns.distanceMetres != null">, {{dist(data.powerRuns.distanceMetres)}} {{data.powerRuns.direction}}</span></span><span ng-if="!data.powerRuns.mine && data.powerRuns.searching">looking for a mine</span><span ng-if="!data.powerRuns.mine && !data.powerRuns.searching">no coal mine near</span></span></div></div>
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('powerruns')" aria-expanded="{{isOpen('powerruns', jobKind(data) === 'power')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('powerruns', jobKind(data) === 'power') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#56ccf2;">Power runs</div><span class="ef-sum">{{data.powerRuns.runs.length}} {{data.powerRuns.runs.length === 1 ? 'run' : 'runs'}} to power plants<span ng-if="data.powerRuns.searching">, looking for places to load</span></span></div></div>
           <div ng-if="isOpen('powerruns', jobKind(data) === 'power')" class="ef-sb" style="font-size:13px;">
-            <div style="font-size:12px;color:#c9d6d2;">Coal from a real mine to a real coal power plant, {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}}, paying more the further you go. <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
-            <div ng-if="!data.powerRuns.mine && data.powerRuns.searching" style="margin-top:4px;color:#c9d6d2;">Looking for a coal mine near you...</div>
-            <div ng-if="!data.powerRuns.mine && !data.powerRuns.searching" style="margin-top:4px;color:#f2c94c;">No mapped coal mine within {{distKm(data.powerRuns.reachKm)}}.</div>
-            <div ng-if="data.powerRuns.mine" style="display:flex;align-items:center;gap:6px;margin-top:4px;">
-              <div style="flex:1;min-width:0;"><b>Mine:</b> {{data.powerRuns.mine.name}}<span ng-if="data.powerRuns.atMine" style="color:#6fcf97;font-weight:bold;"> &middot; you are here</span></div>
-              <button type="button" ng-if="!data.powerRuns.atMine" aria-label="Set the GPS to {{data.powerRuns.mine.name}}" title="See the route to the mine" ng-click="gpsToMine()" ng-disabled="!data.gpsAllowed" ng-style="data.powerRuns.gps ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="flex:none;padding:1px 5px;font-size:12px;">GPS</button>
-              <button type="button" ng-if="!data.powerRuns.atMine" aria-label="Teleport to {{data.powerRuns.mine.name}}" title="Free: go straight to the mine to start a run" ng-click="teleportToMine()" ng-disabled="!data.powerRuns.teleportAllowed || data.powerRuns.teleporting" style="flex:none;padding:1px 5px;font-size:12px;background:#56ccf2;color:#0c1318;font-weight:bold;border:1px solid #56ccf2;">Teleport</button>
-            </div>
-            <div ng-if="data.powerRuns.teleporting" style="margin-top:2px;font-size:12px;color:#c9d6d2;">Teleporting. The terrain takes a few seconds to load.</div>
-            <div ng-repeat="r in data.powerRuns.runs track by r.id" style="display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid rgba(86,141,122,.3);">
-              <div style="flex:1;min-width:0;">
-                <div><b>Coal</b> &rarr; {{r.plant}} <span style="color:#7d8b88;font-size:12px;">{{dist(r.distanceMetres)}}</span></div>
-                <div style="font-size:12px;color:#c9d6d2;">Near {{r.to}}<span ng-if="r.mw"> &middot; {{r.mw | number:0}} MW</span><span ng-if="r.units > 0"> &middot; {{r.kg | number:0}} kg</span><span ng-if="r.units === 0" style="color:#eb5757;"> &middot; needs a cargo box</span><span ng-if="r.road"> &middot; rough road &times;{{r.road | number:1}}</span><span ng-if="r.basePercent" style="color:#6fcf97;"> &middot; base bonus +{{r.basePercent}}%</span><span ng-if="r.tollTo" style="color:#f2994a;"> &middot; {{r.tollTo}}'s turf: 20% toll</span></div>
+            <div style="font-size:12px;color:#c9d6d2;">Real loads to real power plants, {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}}, paying more the further you go: coal from a mine to coal plants, and plant supplies from a factory to every other plant. <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
+            <div ng-if="!data.powerRuns.earth" style="margin-top:4px;color:#c9d6d2;">Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.</div>
+            <div ng-repeat="s in powerSources(data) track by s.id" style="margin-top:6px;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <div style="flex:1;min-width:0;"><b>{{s.good}}:</b> <span ng-if="s.name">{{s.name}} <span style="color:#7d8b88;font-size:12px;">{{s.kind | lowercase}}<span ng-if="!s.at && s.distanceMetres != null">, {{dist(s.distanceMetres)}} {{s.direction}}</span></span></span><span ng-if="!s.name" style="color:#7d8b88;">looking for a {{s.kind | lowercase}}...</span><span ng-if="s.at" style="color:#6fcf97;font-weight:bold;"> &middot; you are here</span></div>
+                <button type="button" ng-if="s.name && !s.at" aria-label="Set the GPS to {{s.name}}" title="See the route there" ng-click="gpsToMine(s)" ng-disabled="!data.gpsAllowed" ng-style="s.gps ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="flex:none;padding:1px 5px;font-size:12px;">GPS</button>
+                <button type="button" ng-if="s.name && !s.at" aria-label="Teleport to {{s.name}}" title="Free: go straight there to start a run" ng-click="teleportToMine(s)" ng-disabled="!s.teleportAllowed || s.teleporting" style="flex:none;padding:1px 5px;font-size:12px;background:#56ccf2;color:#0c1318;font-weight:bold;border:1px solid #56ccf2;">Teleport</button>
               </div>
-              <div ng-if="r.units > 0" style="flex:none;font-weight:bold;color:#56ccf2;">${{r.pay | number:0}}</div>
-              <button type="button" aria-label="Set the GPS to show the run to {{r.plant}}" title="See the whole run: the mine, then the plant" ng-click="gpsToPowerRun(r)" ng-disabled="!data.gpsAllowed" ng-style="r.gps ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="flex:none;padding:2px 6px;font-size:12px;">GPS</button>
+              <div ng-if="s.teleporting" style="font-size:12px;color:#c9d6d2;">Teleporting. The terrain takes a few seconds to load.</div>
+              <div ng-repeat="r in sourceRuns(data, s) track by r.id" style="display:flex;align-items:center;gap:6px;padding:3px 0 3px 10px;border-bottom:1px solid rgba(86,141,122,.3);">
+                <div style="flex:1;min-width:0;">
+                  <div>&rarr; {{r.plant}} <span style="color:#7d8b88;font-size:12px;">{{dist(r.distanceMetres)}}</span></div>
+                  <div style="font-size:12px;color:#c9d6d2;">{{r.fuel}} plant near {{r.to}}<span ng-if="r.mw"> &middot; {{r.mw | number:0}} MW</span><span ng-if="r.units > 0 && r.fluid"> &middot; {{r.litres | number:0}} L</span><span ng-if="r.units > 0"> &middot; {{r.kg | number:0}} kg</span><span ng-if="r.units === 0" style="color:#eb5757;"> &middot; {{r.fluid ? 'needs a tanker' : 'needs a cargo box'}}</span><span ng-if="r.road"> &middot; rough road &times;{{r.road | number:1}}</span><span ng-if="r.basePercent" style="color:#6fcf97;"> &middot; base bonus +{{r.basePercent}}%</span><span ng-if="r.tollTo" style="color:#f2994a;"> &middot; {{r.tollTo}}'s turf: 20% toll</span></div>
+                </div>
+                <div ng-if="r.units > 0" style="flex:none;font-weight:bold;color:#56ccf2;">${{r.pay | number:0}}</div>
+                <button type="button" aria-label="Set the GPS to show the run to {{r.plant}}" title="See the whole run: the pickup, then the plant" ng-click="gpsToPowerRun(r)" ng-disabled="!data.gpsAllowed" ng-style="r.gps ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="flex:none;padding:2px 6px;font-size:12px;">GPS</button>
+              </div>
+              <div ng-if="s.name && !s.runs && s.finding" style="padding-left:10px;font-size:12px;color:#c9d6d2;">Finding the power plants around it...</div>
+              <div ng-if="s.name && !s.runs && !s.finding && data.powerRuns.earth" style="padding-left:10px;font-size:12px;color:#c9d6d2;">No plants for it {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}} away.</div>
             </div>
-            <div ng-if="data.powerRuns.mine && !data.powerRuns.runs.length && data.powerRuns.finding" style="margin-top:4px;color:#c9d6d2;">Finding the coal power plants around {{data.powerRuns.mine.name}}...</div>
-            <div ng-if="data.powerRuns.mine && !data.powerRuns.runs.length && !data.powerRuns.finding && data.powerRuns.earth" style="margin-top:4px;color:#c9d6d2;">No working coal power plants {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}} from {{data.powerRuns.mine.name}}.</div>
-            <div ng-if="data.powerRuns.mine && !data.powerRuns.earth" style="margin-top:4px;color:#c9d6d2;">Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.</div>
-            <div ng-if="data.powerRuns.runs.length && !boardPower(data)" style="margin-top:4px;font-size:12px;color:#c9d6d2;">Stop at the mine to load one: the jobs board opens there.</div>
+            <div ng-if="!powerSources(data).length" style="margin-top:4px;color:#f2c94c;">No places to load for power runs within {{distKm(data.powerRuns.reachKm)}}.</div>
+            <div ng-if="data.powerRuns.runs.length" style="margin-top:4px;font-size:12px;color:#c9d6d2;">Stop at a place to load and the jobs board opens there.</div>
           </div>
         </div>
         <div ng-if="data.vip && data.vip.jobs && !data.load && showKind('vip')" class="ef-sec" style="margin-top:8px;">

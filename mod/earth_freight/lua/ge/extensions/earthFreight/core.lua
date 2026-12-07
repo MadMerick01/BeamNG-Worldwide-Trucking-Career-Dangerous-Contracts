@@ -3365,8 +3365,7 @@ function M.new(deps)
     local from, to = places.get(load.from), places.get(load.to)
     local section = load.contract and contracts.get(load.contract)
     local depot = load.fuelRun and from and self:fuelDepot(from)
-    local mine = load.powerRun and self.powerMineKey and business.clean(self:businesses()[self.powerMineKey] or {}) or nil
-    depot = depot or mine
+    depot = depot or (load.powerRun and self:powerRunPickup())
     local pickup = section and section.start or load.pickup or depot or (from and self:pickupSpot(from))
     local dropoff = section and section.finish or load.drop or load.business or (to and self:pickupSpot(to))
     local function pin(point, name)
@@ -4431,8 +4430,10 @@ function M.takePowerRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
   return safely(function() return ensure():takePowerRun(id(job), s) end)
 end
-function M.teleportToMine() return safely(function() return ensure():teleportToMine() end) end
-function M.gpsToMine() return safely(function() return ensure():gpsToMine() end) end
+-- source is a power run source's id (powerruns.SOURCES); the coal mine when not given.
+local function sourceId(value) return type(value) == 'string' and value:match('^[a-z]+$') and #value <= 20 and value or nil end
+function M.teleportToMine(source) return safely(function() return ensure():teleportToMine(sourceId(source)) end) end
+function M.gpsToMine(source) return safely(function() return ensure():gpsToMine(sourceId(source)) end) end
 function M.gpsToPowerRun(job) return safely(function() return ensure():gpsToPowerRun(id(job)) end) end
 function M.gpsToDepot() return safely(function() return ensure():gpsToDepot() end) end
 function M.gpsToRun(job) return safely(function() return ensure():gpsToRun(id(job)) end) end

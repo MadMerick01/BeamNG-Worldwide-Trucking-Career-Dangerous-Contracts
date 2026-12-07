@@ -36,6 +36,9 @@ M.list = {
   -- Power runs' coal (powerruns.lua), in cargo boxes for now: heavy for its slot, so a box fills by weight. Only on
   -- the Power runs card, never posted on a town's board.
   { id = 'coal', name = 'Coal', kind = 'parcel', slots = 1, kg = 40, rate = 1, run = true },
+  -- The other plants' load (MadMerick, 7 Dec: "the rest of all the plants as one type of delivery, a generic solid
+  -- material one"): spare parts and supplies such as water-treatment salt and lime, from a factory, in cargo boxes.
+  { id = 'plant_supplies', name = 'Plant supplies', kind = 'parcel', slots = 1, kg = 30, rate = 1, run = true },
   -- Ship Day's container cargo, from before Mayday Rescue replaced it: kept so a container still on board delivers.
   { id = 'container', name = 'Container cargo', kind = 'parcel', slots = 2, kg = 30, rate = 2, retired = true },
 }
