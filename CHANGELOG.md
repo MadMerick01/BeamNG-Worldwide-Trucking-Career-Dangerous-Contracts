@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 372 · 7 Dec 2026
+
 - **The jobs board is much shorter.** Each job is now one line with where it goes, how far and the pay. Tap a job to open its details, the Load slider, GPS and **Take job**, which now shows the pay on the button. Fuel runs and VIP Race Transit jobs work the same way.
 - **New filter chips at the top of the Town tab:** **All**, **Freight**, **Dangerous**, **Fuel** and **VIP**, each with how many jobs it has. Tap one to see only that kind, or **All** to see everything. Your choice is kept for next time.
 - When a VIP is waiting for you, the **You're at the pickup** card now shows at the top of the Town tab as well as the Route tab. Your save still works.
