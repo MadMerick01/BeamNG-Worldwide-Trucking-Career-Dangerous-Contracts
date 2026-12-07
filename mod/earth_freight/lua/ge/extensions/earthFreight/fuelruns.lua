@@ -414,6 +414,7 @@ function M.attach(c)
     local ok, why = self.adapter:setDestination(spot, name)
     self.diag:event('gps', ok and ('fuel_depot:' .. hub.id) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot = nil, nil, ok and hub.id or nil
+    self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
     self.gpsFeedback = ok and ('The GPS is set to ' .. name .. '.')
@@ -451,6 +452,7 @@ function M.attach(c)
     if not ok then ok, why = self.adapter:setDestination(stop, stopName) end
     self.diag:event('gps', ok and ('fuel_run:' .. job.id .. (both and ':route' or '')) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, ok and job.id or nil
+    self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
     self.gpsFeedback = ok and (both and ('The GPS shows the whole run: ' .. startName .. ', then ' .. stopName .. '.')

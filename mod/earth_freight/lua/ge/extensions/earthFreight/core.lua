@@ -217,6 +217,8 @@ function M.new(deps)
   home.attach(c)
   fleet.attach(c)
   fuelruns.attach(c)
+  -- (Required where used, not as a local: the controller already sees as many locals as Lua allows.)
+  require('earthFreight/powerruns').attach(c)
   -- VIP Race Transit (vipRuns.lua). Required here: this function is at Lua's limit of upvalues.
   require('earthFreight/vipRuns').attach(c)
   thief.attach(c)
@@ -2042,7 +2044,7 @@ function M.new(deps)
   -- The road km measured between a town job's two towns, or nil: not measured yet, or not a town job
   -- (an off-road drop has no road, a fuel run goes by a depot, a contract is its own road).
   function c:jobRoadKm(job)
-    if job.drop or job.contract or job.fuelRun then return nil end
+    if job.drop or job.contract or job.fuelRun or job.powerRun then return nil end
     return roadLengths.lookup(self:roadList(), job.from, job.to)
   end
 
@@ -2071,6 +2073,7 @@ function M.new(deps)
     end
     -- Ends inside the player's base circle pay more (magnate.lua).
     local quote = job.fuelRun and fuelruns.quote(job, units, self:baseShareFunction())
+      or job.powerRun and require('earthFreight/powerruns').quote(job, units, self:baseShareFunction())
       or jobs.quote(job, units, self.needs, self.now(), self:baseShareFunction())
     quote.units, quote.slots, quote.kg, quote.trailerUnits = units, slots, kg, inTrailer
     quote.roadKm = road
@@ -2313,7 +2316,9 @@ function M.new(deps)
   -- percent-encoded. Only taken for the town job on board, and only while it has none.
   function c:setBusiness(key, name, kind, latitude, longitude)
     local wanted = self:businessWanted()
-    if not wanted or key ~= wanted.key then return self:setFuelDepot(key, name, kind, latitude, longitude) end
+    if not wanted or key ~= wanted.key then
+      return self:setFuelDepot(key, name, kind, latitude, longitude) or self:setMine(key, name, kind, latitude, longitude)
+    end
     local town = places.get(self.load.to)
     local found = business.clean({ name = business.decode(name), kind = kind, latitude = latitude, longitude = longitude }, town)
     if not found then
@@ -2330,7 +2335,7 @@ function M.new(deps)
   -- The HUD looked and found nothing that fits: the town's usual drop-off stays, and is remembered.
   function c:noBusiness(key)
     local wanted = self:businessWanted()
-    if not wanted or key ~= wanted.key then return self:noFuelDepot(key) end
+    if not wanted or key ~= wanted.key then return self:noFuelDepot(key) or self:noMine(key) end
     self:rememberBusiness(wanted.key, { none = true })
     self.diag:event('business', 'none:' .. wanted.key)
     return true
@@ -2345,8 +2350,9 @@ function M.new(deps)
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
     local away = location.distance(sample, load.business)
-    if not away or away > business.RADIUS then
-      return 'Drive to ' .. load.business.name .. ' and stop within ' .. business.RADIUS .. ' m of it.'
+    local radius = business.radius(load.business)
+    if not away or away > radius then
+      return 'Drive to ' .. load.business.name .. ' and stop within ' .. radius .. ' m of it.'
     end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
@@ -2403,6 +2409,7 @@ function M.new(deps)
     if here and here.id ~= place.id then self:measureRoad(here.id, place.id, spot)
     elseif ok then self.roadMeasure = nil end
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = ok and place.id or nil, nil, nil, nil
+    self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
     self.gpsFeedback = ok and ('The GPS is set to ' .. place.name .. '.')
@@ -2421,6 +2428,7 @@ function M.new(deps)
     local ok, why = self.adapter:setDestination(section.start, section.name .. ' start')
     self.diag:event('gps', ok and ('contract_start:' .. section.id) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, ok and section.id or nil, nil, nil
+    self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
     self.gpsFeedback = ok and ('The GPS is set to the start of ' .. section.name .. ', ' .. section.region .. '.')
@@ -2602,7 +2610,7 @@ function M.new(deps)
     jobs.delivered(self.needs, place, good, self.now())
     self:finishJob()
     local from = places.get(load.from)
-    self:reportDelivery('job', good, load.units, from and from.name or nil, place.name, load.pay, townEnds(from, place), load.toll, load.rockets)
+    self:reportDelivery('job', good, load.units, from and from.name or nil, load.powerRun and load.business and load.business.name or place.name, load.pay, townEnds(from, place), load.toll, load.rockets)
     local refund = ''
     if self.offer and shipping.offerPays(place, self.offer) then
       self:addMoney(self.offer.fee)
@@ -2611,7 +2619,7 @@ function M.new(deps)
       self.offer = nil
     end
     refund = refund .. self:payDebtFrom(load.pay) .. (load.rockets and (' ' .. rockets.PAID_NOTHING) or '')
-    self:showFlash('delivered', (load.fuelRun and 'FUEL RUN DELIVERED: +' or 'DELIVERED: +') .. dollars(load.pay), amount(good, load.units) .. ' to '
+    self:showFlash('delivered', (load.fuelRun and 'FUEL RUN DELIVERED: +' or load.powerRun and 'POWER RUN DELIVERED: +' or 'DELIVERED: +') .. dollars(load.pay), amount(good, load.units) .. ' to '
       .. (load.business and (load.business.name .. ', ') or '') .. place.name
       .. '. ' .. self:named('Nice driving') .. '.' .. tollLine(load) .. refund)
     self.tradeFeedback = nil
@@ -3086,6 +3094,7 @@ function M.new(deps)
     self:afterRespawn()
     self:watchFuel()
     self:watchStations()
+    self:watchPlants()
     self:watchPickups()
     self:watchRoad()
     self:watchInsurance()
@@ -3356,6 +3365,8 @@ function M.new(deps)
     local from, to = places.get(load.from), places.get(load.to)
     local section = load.contract and contracts.get(load.contract)
     local depot = load.fuelRun and from and self:fuelDepot(from)
+    local mine = load.powerRun and self.powerMineKey and business.clean(self:businesses()[self.powerMineKey] or {}) or nil
+    depot = depot or mine
     local pickup = section and section.start or load.pickup or depot or (from and self:pickupSpot(from))
     local dropoff = section and section.finish or load.drop or load.business or (to and self:pickupSpot(to))
     local function pin(point, name)
@@ -3494,7 +3505,7 @@ function M.new(deps)
       local good, to, from = goods.get(self.load.good), places.get(self.load.to), places.get(self.load.from)
       loadView = {
         good = good.name, goodId = good.id, units = self.load.units or self.load.slots, slots = self.load.slots,
-        kg = self.load.kg, pay = self.load.pay, drivenKm = self.load.drivenKm, fuelRun = self:fuelRunLoadView(),
+        kg = self.load.kg, pay = self.load.pay, drivenKm = self.load.drivenKm, fuelRun = self:fuelRunLoadView(), powerRun = self.load.powerRun or nil,
         -- A fluid load's slots are its litres.
         litres = good.kind == 'fluid' and self.load.slots or nil,
         from = from.name, to = to.name, destination = location.copy(self.load.business or self:pickupSpot(to)),
@@ -3509,8 +3520,9 @@ function M.new(deps)
         local away = current and location.distance(current, b)
         local problem = self:businessProblem()
         loadView.business = { name = b.name, kind = business.label(b), distanceMetres = away,
-          near = away ~= nil and away <= business.COUNTDOWN_METRES, inZone = away ~= nil and away <= business.RADIUS,
-          radiusMetres = business.RADIUS, delivery = { allowed = problem == nil, problem = problem } }
+          near = away ~= nil and away <= math.max(business.COUNTDOWN_METRES, 2 * business.radius(b)),
+          inZone = away ~= nil and away <= business.radius(b),
+          radiusMetres = business.radius(b), delivery = { allowed = problem == nil, problem = problem } }
       end
     end
     -- A job that had JATO rockets fitted pays nothing (rockets.lua).
@@ -3524,6 +3536,7 @@ function M.new(deps)
       bestJob = not self.load and anchor and self:bestJob(anchor) or nil,
       shortages = anchor and self:shortagesNear(anchor, now) or {},
       fuelRuns = self:fuelRunsView(current),
+      powerRuns = self:powerRunsView(current),
       abandonAllowed = self.load ~= nil, abandonArmed = self.abandonArmed, abandonFee = jobs.ABANDON_FEE,
       -- The special delivery is given up instead: its load and cost are lost, with no fee.
       giveUp = self.load and self.load.cost and self.load.contract and { started = self.load.started == true, cost = self.load.cost } or nil,
@@ -3642,7 +3655,7 @@ function M.new(deps)
       land = self:landView(),
       -- The Land Race tab's race and season leaderboard, on a server only.
       standings = self:standingsView(),
-      shortages = trade.shortages, fuelRuns = trade.fuelRuns,
+      shortages = trade.shortages, fuelRuns = trade.fuelRuns, powerRuns = trade.powerRuns,
       streetView = self:streetViewView(),
       baseMap = self:baseMapView(),
       navigation = self:navigationView(),
@@ -3766,7 +3779,9 @@ function M.new(deps)
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       contractFee = dollars(contracts.FEE), relocateBase = dollars(shipping.BASE_FEE),
       relocatePerKm = string.format('$%.2f', shipping.FEE_PER_KM), offerKm = math.floor(shipping.OFFER_RADIUS_METRES / 1000),
-      fuelRunMinKm = fuelruns.MIN_KM, fuelRunMaxKm = fuelruns.MAX_KM, townFuelTimes = fuel.TOWN_PRICE_TIMES,
+      fuelRunMinKm = fuelruns.MIN_KM, fuelRunMaxKm = fuelruns.MAX_KM,
+      powerRunMinKm = require('earthFreight/powerruns').MIN_KM, powerRunMaxKm = require('earthFreight/powerruns').MAX_KM, mineReachKm = require('earthFreight/powerruns').MINE_REACH_KM,
+      plantMetres = business.RADII.power_plant, mineMetres = business.RADII.coal_mine, townFuelTimes = fuel.TOWN_PRICE_TIMES,
       toll = percent(magnate.TOLL),
       pickupMetres = pickups.RADIUS,
       -- The Shed in the Desert (special.lua, desertRun.lua).
@@ -4411,6 +4426,14 @@ function M.takeFuelRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
   return safely(function() return ensure():takeFuelRun(id(job), s) end)
 end
+-- Power runs (powerruns.lua).
+function M.takePowerRun(job, share)
+  local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
+  return safely(function() return ensure():takePowerRun(id(job), s) end)
+end
+function M.teleportToMine() return safely(function() return ensure():teleportToMine() end) end
+function M.gpsToMine() return safely(function() return ensure():gpsToMine() end) end
+function M.gpsToPowerRun(job) return safely(function() return ensure():gpsToPowerRun(id(job)) end) end
 function M.gpsToDepot() return safely(function() return ensure():gpsToDepot() end) end
 function M.gpsToRun(job) return safely(function() return ensure():gpsToRun(id(job)) end) end
 function M.teleportToDepot() return safely(function() return ensure():teleportToDepot() end) end

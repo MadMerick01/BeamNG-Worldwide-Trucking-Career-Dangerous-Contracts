@@ -151,6 +151,8 @@ local function load(l)
   end
   -- A fuel run (fuelruns.lua).
   if l.fuelRun ~= nil and (l.fuelRun ~= true or l.drop ~= nil) then return nil end
+  -- A power run (powerruns.lua): always to its plant.
+  if l.powerRun ~= nil and (l.powerRun ~= true or l.drop ~= nil or l.business == nil or l.fuelRun ~= nil) then return nil end
   -- The turf toll the job's pay already had taken off (Magnate 2): who it goes to and how much. Dropped if odd.
   local toll
   if type(l.toll) == 'table' and type(l.toll.owner) == 'string' and optionalString(l.toll.owner) and integer(l.toll.amount, 0) then
@@ -162,7 +164,7 @@ local function load(l)
     cost = l.cost, back = l.back and drop(l.back) or nil, fuelled = l.fuelled, emps = l.emps,
     pickup = l.pickup and drop(l.pickup) or nil, beacon = l.beacon, trailerUnits = l.trailerUnits, business = shop, ship = container,
     -- JATO rockets were fitted on this job online (rockets.lua): it pays nothing.
-    toll = toll, fuelRun = l.fuelRun, rockets = l.rockets == true or nil,
+    toll = toll, fuelRun = l.fuelRun, powerRun = l.powerRun, rockets = l.rockets == true or nil,
     -- A town job's measured road km, or the estimate it was taken at while its road is still to be measured.
     roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil }
 end
