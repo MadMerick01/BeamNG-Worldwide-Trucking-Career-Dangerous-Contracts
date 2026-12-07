@@ -2185,3 +2185,43 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   const townTab = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
 })
+
+test('Power runs: listed on the Town tab under the Power chip, loaded on the jobs board at the mine', () => {
+  const a = app()
+  const run = { id: 'power_osm_w1', plant: 'Bayswater Power Station', to: 'Muswellbrook', pay: 90000, units: 60, allowed: false }
+  const powerRuns = { mine: { name: 'Springvale Colliery' }, atMine: false, runs: [run] }
+  a.state({ state: 'READY', powerRuns })
+  assert.equal(a.scope.kindCount('power'), 1, 'the Power chip counts the runs')
+  assert.equal(a.scope.boardPower(a.scope.data), false, 'no board away from the mine')
+  let count = a.commands.length
+  a.scope.takePowerRun(run); a.scope.gpsToMine(); a.scope.teleportToMine()
+  assert.equal(a.commands.length, count, 'refused when Lua does not allow it')
+  a.state({ state: 'READY', gpsAllowed: true, powerRuns: { ...powerRuns, teleportAllowed: true } })
+  a.scope.gpsToMine(); assert.equal(a.commands.at(-1), fixed('gpsToMine()'))
+  a.scope.gpsToPowerRun(run); assert.equal(a.commands.at(-1), fixed("gpsToPowerRun('power_osm_w1')"))
+  a.scope.teleportToMine(); assert.equal(a.commands.at(-1), fixed('teleportToMine()'))
+  a.state({ state: 'READY', gpsAllowed: true, powerRuns: { ...powerRuns, atMine: true, runs: [{ ...run, allowed: true }] } })
+  assert.equal(a.scope.boardPower(a.scope.data), true, 'the board opens at the mine')
+  assert.equal(a.scope.boardName(a.scope.data), 'Springvale Colliery')
+  a.scope.takePowerRun({ ...run, allowed: true })
+  assert.equal(a.commands.at(-1), fixed("takePowerRun('power_osm_w1', 100)"))
+  count = a.commands.length
+  a.scope.takePowerRun({ ...run, id: "x'); evil(", allowed: true })
+  assert.equal(a.commands.length, count, 'only plain ids')
+  assert.ok(jobsBoard.includes('ng-click="takePowerRun(r)"'), 'Load is on the jobs board')
+  assert.ok(!townList.includes('takePowerRun('), 'not in the list')
+  for (const part of ['ng-click="teleportToMine()"', 'ng-click="gpsToMine()"', 'ng-click="gpsToPowerRun(r)"']) assert.ok(townList.includes(part), part + ' on Town')
+})
+test('Power runs: the HUD picks the nearest working coal mine, the same for everyone', () => {
+  const a = app()
+  const els = [
+    { type: 'way', id: 3, center: { lat: -33.45, lon: 150.45 }, tags: { name: 'Old Pit', resource: 'coal', landuse: 'quarry', disused: 'yes' } },
+    { type: 'node', id: 4, lat: -33.5, lon: 150.5, tags: { name: 'Shaft', resource: 'coal', man_made: 'mineshaft' } },
+    { type: 'way', id: 5, center: { lat: -33.40, lon: 150.10 }, tags: { name: 'Springvale', resource: 'coal', landuse: 'quarry' } },
+    { type: 'way', id: 6, center: { lat: -33.0, lon: 150.0 }, tags: { name: 'Far Mine', resource: 'coal', industrial: 'mine' } },
+    { type: 'way', id: 7, center: { lat: -33.5, lon: 150.4 }, tags: { resource: 'coal', landuse: 'quarry' } }
+  ]
+  const pick = a.scope.pickMine(els, -33.5, 150.5)
+  assert.equal(pick.name, 'Springvale', 'a mine site before a lone shaft, never a disused or unnamed one')
+  assert.equal(a.scope.pickMine([], -33.5, 150.5), null, 'none')
+})

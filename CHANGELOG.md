@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **New: Power runs.** Haul coal from a real coal mine to a real working coal power plant, 30 to 250 km away, the ones with BeamNG.Earth's new cooling towers and steam plumes. Find them on the Town tab under the new **Power** chip. The card shows the nearest coal mine, even one hundreds of kilometres away, with **GPS** and a free **Teleport** to get there. Stop at the mine and the jobs board opens, where you press **Load** on a run. Coal goes in cargo boxes. Then drive to the plant and stop within 500 m of it to deliver. Pay goes up with distance, like fuel runs.
+- Power runs need BeamNG.Earth 1.11 or later, and the internet for the HUD to find the mine. Your saves still work.
+
 ## Build 372 · 7 Dec 2026
 
 - **The jobs board is much shorter.** Each job is now one line with where it goes, how far and the pay. Tap a job to open its details, the Load slider, GPS and **Take job**, which now shows the pay on the button. Fuel runs and VIP Race Transit jobs work the same way.

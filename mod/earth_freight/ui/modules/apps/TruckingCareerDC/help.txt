@@ -67,6 +67,13 @@ Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a de
 You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Town tab lists them so you can see where they go.
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer: any tanker from the vehicle menu, its tank empty or full. A tank also lets you take water jobs.
 
+# power | Power runs
+Power runs haul coal from a real coal mine to a real working coal power plant, {powerRunMinKm} to {powerRunMaxKm} km away. The further you go, the more they pay.
+You'll find them on the Town tab under Power. The nearest mapped coal mine is the mine, even one far away. GPS shows the way, and Teleport takes you there for free.
+Stop within {mineMetres} m of the mine's spot and the jobs board opens on Dispatch: press Load on a run. Coal goes in cargo boxes, so fit a box first.
+Deliver by stopping within {plantMetres} m of the plant. Look for the cooling towers and steam with BeamNG.Earth's Power plants setting on.
+Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are. Mines come from OpenStreetMap, so the HUD needs the internet to find one.
+
 # vip | VIP Race Transit
 VIP Race Transit jobs are on the Town tab: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
 There are always two jobs. Online, everyone sees the same two. When someone finishes one, a new job takes its place {vipNextMinutes} minutes later, and anyone already on the old one can still finish it.

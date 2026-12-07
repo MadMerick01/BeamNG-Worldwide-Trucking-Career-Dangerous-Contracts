@@ -316,6 +316,39 @@ function M.new(environment)
     return ok and sent ~= nil and sent ~= false
   end
 
+  -- Earth's power plants (BeamNG.Earth 1.11 and later): the world list its map's Power plants layer reads. Not part
+  -- of its modding API yet, so read from its core, as its own settings page does (requestPlants, then takePlants by
+  -- the same id). Whether Earth has them:
+  local function plantCore()
+    local okCore, core = pcall(env.core)
+    if okCore and type(core) == 'table' and type(core.requestPlants) == 'function' and type(core.takePlants) == 'function' then
+      return core
+    end
+  end
+  function a:canAskPlants() return plantCore() ~= nil end
+  -- Asks for the biggest plants within rKm of a point. Returns the question's id, or nil when it was not sent.
+  local plantAsk = 0
+  function a:askPlants(point, rKm)
+    local core = plantCore()
+    if not core or not location.valid(point) then return nil end
+    -- Ids from 9,000,000 up, clear of the ones Earth's own map layer uses.
+    plantAsk = plantAsk + 1
+    local id = 9000000 + plantAsk
+    local ok, sent = pcall(core.requestPlants, id, point.latitude, point.longitude, rKm)
+    if ok and sent then return id end
+  end
+  -- Earth's answer to a question: nil while it is still coming, else { items = { { id, lat, lon, name, fuel ('C' coal,
+  -- 'N' nuclear, 'G' gas, 'O' oil, 'B' biomass, 'T' geothermal), mw, closed, km }... }, error }.
+  function a:takePlants(id)
+    local core = plantCore()
+    if not core then return { items = {}, error = 'earth_missing' } end
+    local ok, answer = pcall(core.takePlants, id)
+    if not ok then return { items = {}, error = tostring(answer) } end
+    if type(answer) ~= 'table' then return nil end
+    return { items = type(answer.items) == 'table' and answer.items or {},
+      error = answer.error ~= nil and answer.error ~= '' and tostring(answer.error) or nil }
+  end
+
   -- Asks Earth to teleport the player to this point, exactly as its map's Go button does, so the
   -- place also shows in Earth's recent places under this name. Guarded like the reads. True only
   -- means Earth took the request: the terrain loads and the car is placed some seconds later, and
