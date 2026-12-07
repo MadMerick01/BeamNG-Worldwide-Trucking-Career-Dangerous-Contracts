@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 379 · 7 Dec 2026
+
 - **Fuel runs and power runs are now on the jobs board with the town's jobs.** At any pickup point, the green jobs board lists them below the town's jobs, with GPS and Teleport to the depot, mine or factory where they load. You still load them there. Your save still works.
 
 ## Build 378 · 7 Dec 2026
