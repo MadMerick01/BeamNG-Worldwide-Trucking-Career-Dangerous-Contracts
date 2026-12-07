@@ -2169,7 +2169,8 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   const vip = { jobs: [{ id: 1 }, { id: 2, done: true }] }
   a.state({ state: 'READY', town, fuelRuns, vip })
   const s = a.scope
-  assert.deepEqual(['all', 'freight', 'dangerous', 'fuel', 'vip'].map(k => s.kindCount(k, s.data)), [5, 2, 1, 1, 1])
+  assert.deepEqual(['all', 'freight', 'dangerous', 'deliveries', 'vip'].map(k => s.kindCount(k, s.data)), [5, 2, 1, 1, 1])
+  assert.equal(s.kindChips.map(c => c.label).join(','), 'All,Freight,Dangerous,Deliveries,VIP', 'fuel and power runs share one chip')
   assert.equal(s.kindsShown(s.data), true)
   assert.equal(s.jobKind(s.data), 'all')
   assert.ok(s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]))
@@ -2186,7 +2187,7 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
 })
 
-test('Power runs: listed on the Town tab under the Power chip, loaded on the jobs board at the source', () => {
+test('Power runs: listed on the Town tab under the Deliveries chip, loaded on the jobs board at the source', () => {
   const a = app()
   const run = { id: 'power_osm_w1', source: 'coalmine', good: 'Coal', plant: 'Bayswater Power Station', to: 'Muswellbrook', pay: 90000, units: 60, allowed: false }
   const oil = { id: 'power_factory_osm_w2', source: 'factory', good: 'Plant supplies', plant: 'Tallawarra', to: 'Wollongong', pay: 50000, units: 0, allowed: false }
@@ -2194,7 +2195,11 @@ test('Power runs: listed on the Town tab under the Power chip, loaded on the job
   const refinery = { id: 'factory', good: 'Plant supplies', name: 'Clyde Works', kind: 'Factory', at: false, runs: 1 }
   const powerRuns = { earth: true, sources: [mine, refinery, { id: 'other', good: 'X' }], runs: [run, oil] }
   a.state({ state: 'READY', powerRuns })
-  assert.equal(a.scope.kindCount('power'), 2, 'the Power chip counts the runs')
+  assert.equal(a.scope.kindCount('power'), 2, 'the power runs are counted')
+  assert.equal(a.scope.kindCount('deliveries'), 2, 'under the Deliveries chip')
+  a.state({ state: 'READY', powerRuns, vip: { jobs: [{ id: 1 }] } })
+  a.scope.setJobKind('deliveries')
+  assert.ok(a.scope.showKind('power') && a.scope.showKind('fuel') && !a.scope.showKind('vip'), 'Deliveries shows fuel and power runs, not VIP')
   assert.equal(a.scope.powerSources(a.scope.data).length, 2, 'only sources with a place, or being looked for')
   assert.deepEqual(a.scope.sourceRuns(a.scope.data, refinery).map(r => r.id), [oil.id], 'each source lists its own runs')
   assert.equal(a.scope.boardPower(a.scope.data), false, 'no board away from a source')

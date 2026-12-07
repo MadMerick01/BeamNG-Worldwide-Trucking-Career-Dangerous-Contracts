@@ -7,6 +7,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **Power runs now go to every kind of power plant.** As well as coal from a mine to coal plants, there's now plant supplies (spare parts, salt and lime) from the nearest factory to gas, oil, biomass, nuclear and geothermal plants. The Power runs card lists the mine and the factory, each with its runs, GPS and a free Teleport. Both loads go in cargo boxes. Saves still work, and a coal run in progress carries on.
+- **Fuel runs and power runs are together under Deliveries.** The Town tab's **Fuel** and **Power** chips are now one **Deliveries** chip, and both cards sit under a Deliveries heading, apart from VIP Race Transit.
 
 ## Build 373 · 7 Dec 2026
 
