@@ -2187,6 +2187,16 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
 })
 
+test('at a pickup, fuel and power runs from elsewhere are on the jobs board with the town jobs', () => {
+  for (const call of ['gpsToRun(r)', 'teleportToDepot()', 'gpsToPowerRun(r)', 'teleportToMine(s)', 'gpsToMine(s)']) {
+    assert.ok(jobsBoard.includes('ng-click="' + call + '"'), call + ' on the jobs board')
+  }
+  assert.ok(jobsBoard.includes("data.fuelRuns && !data.load && !boardFuel(data) && showKind('fuel')"), 'fuel runs loaded elsewhere')
+  assert.ok(jobsBoard.includes("data.powerRuns && !data.load && !boardPower(data) && showKind('power')"), 'power runs loaded elsewhere')
+  assert.ok(townList.includes("data.fuelRuns && !data.load && !boardButton(data) && showKind('fuel')"), 'the separate fuel list only away from a jobs board')
+  assert.ok(townList.includes("data.powerRuns && !data.load && !boardButton(data) && showKind('power')"), 'the separate power list only away from a jobs board')
+})
+
 test('the filter chips count an empty list from Lua (an empty object) as no jobs, not NaN', () => {
   const a = app()
   const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a' }, { id: 'c', contract: { id: 'x' } }] }
