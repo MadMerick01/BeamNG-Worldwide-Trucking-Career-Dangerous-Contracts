@@ -2187,6 +2187,15 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
 })
 
+test('the filter chips count an empty list from Lua (an empty object) as no jobs, not NaN', () => {
+  const a = app()
+  const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a' }, { id: 'c', contract: { id: 'x' } }] }
+  a.state({ state: 'READY', town, fuelRuns: { runs: {} }, powerRuns: { earth: true, sources: {}, runs: {} }, vip: { jobs: {} } })
+  const s = a.scope
+  assert.equal(['all', 'freight', 'dangerous', 'vip'].map(k => s.kindCount(k, s.data)).join(','), '2,1,1,0')
+  assert.equal(s.kindChips.filter(c => s.kindShown(c, s.data)).map(c => c.label).join(','), 'All,Freight,Dangerous')
+})
+
 test('Power runs: listed on the Town tab under the Freight chip, loaded on the jobs board at the source', () => {
   const a = app()
   const run = { id: 'power_osm_w1', source: 'coalmine', good: 'Coal', plant: 'Bayswater Power Station', to: 'Muswellbrook', pay: 90000, units: 60, allowed: false }

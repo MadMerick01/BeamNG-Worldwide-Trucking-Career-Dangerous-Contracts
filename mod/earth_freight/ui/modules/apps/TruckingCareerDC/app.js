@@ -894,8 +894,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           return n
         }
         if (d.load) return 0
-        if (id === 'fuel') return (d.fuelRuns && d.fuelRuns.runs || []).length
-        if (id === 'power') return (d.powerRuns && d.powerRuns.runs || []).length
+        // An empty list comes from Lua as {} (an object, with no length), so count only arrays.
+        var count = function (list) { return Array.isArray(list) ? list.length : 0 }
+        if (id === 'fuel') return count(d.fuelRuns && d.fuelRuns.runs)
+        if (id === 'power') return count(d.powerRuns && d.powerRuns.runs)
         var vip = (d.vip && d.vip.jobs) || []
         for (i = 0; i < vip.length; i++) if (!vip[i].done) n++
         return n

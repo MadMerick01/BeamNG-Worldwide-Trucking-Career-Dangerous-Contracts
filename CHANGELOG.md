@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The All chip on the Town tab no longer shows NaN, and the Freight chip is back.** Both broke when there were no fuel runs or power runs nearby. Your save still works.
+
 ## Build 376 · 7 Dec 2026
 
 - No changes in the game. **The README is rewritten as A Trucking Career by MadMerick**: how to join the online server comes first, the features are grouped by Freight, Contracts, Your rig, Online and Extras, and it now covers power runs, VIP Race Transit, the Shed in the Desert, Mayday Rescue, the Land Race and Hall of Fame, road trains, Earth Radio and the km | mi switch. Stickman GPS moves to Extras and the credits.
