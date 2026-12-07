@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Your own turf no longer pays extra.** Jobs, fuel runs and power runs that start or end around your base, or your corp's base online, now pay the same as anywhere else on Earth, so drive wherever the best job is. The job board no longer shows a base bonus, and the HUD, Base tab and Base map just say whose turf you're in. Your base still keeps a trailer for you, gives cheaper repairs and grows its circle as before. Saves still work.
+
 ## Build 374 · 7 Dec 2026
 
 - **Power runs now go to every kind of power plant.** As well as coal from a mine to coal plants, there's now plant supplies (spare parts, salt and lime) from the nearest factory to gas, oil, biomass, nuclear and geothermal plants. The Power runs card lists the mine and the factory, each with its runs, GPS and a free Teleport. Both loads go in cargo boxes. Saves still work, and a coal run in progress carries on.

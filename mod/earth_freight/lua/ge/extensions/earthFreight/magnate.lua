@@ -19,9 +19,14 @@ M.MEMBER_SHARE = 0.2
 -- What a share adds to a job's pay, in percent, with both ends in the turf on flat ground (jobs.lua halves the
 -- share like the region boost: +0.4 is +20%, +0.2 is +10%; one end in the turf is half that, steep ground a little
 -- more). This is the figure players see.
+-- 0 while the turf bonus is off (BONUS_ON).
 function M.percent(share)
+  if not M.BONUS_ON then return 0 end
   return math.floor((share or 0) * 50 + 0.5)
 end
+-- Whether jobs in your own or your corp's turf pay more at all. Switched off (MadMerick, 7 Dec 2026), so no part of
+-- Earth pays better just because your base is there and players drive everywhere: true brings it back.
+M.BONUS_ON = false
 -- The share of a delivery's pay that goes to the owner of the turf its drop-off is in, when that's not you.
 M.TOLL = 0.2
 -- Whether the turf toll is taken at all. Switched off for now (MadMerick, 5 Dec 2026), so players can deliver all
@@ -65,8 +70,9 @@ function M.turf(circles, point)
 end
 
 -- The share of the region multiplier a point adds for this player: OWNER_SHARE in their own turf,
--- MEMBER_SHARE in their corp's (a circle marked corp), 0 anywhere else.
+-- MEMBER_SHARE in their corp's (a circle marked corp), 0 anywhere else. Always 0 while BONUS_ON is off.
 function M.shareAt(circles, point)
+  if not M.BONUS_ON then return 0 end
   local owner = M.turf(circles, point)
   if owner and owner.mine then return M.OWNER_SHARE end
   if owner and owner.corp then return M.MEMBER_SHARE end

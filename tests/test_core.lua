@@ -2023,6 +2023,15 @@ do
   T.eq(v.circle.town, 'Penrith', 'around the town it is in'); T.eq(v.circle.wealth, wealth, 'cash, truck and base')
   T.eq(v.circle.radiusKm, math.floor(magnate.radiusKm(wealth, 1) + 0.5), 'sized by wealth')
   T.check(v.circle.radiusKm >= 800 and v.circle.radiusKm < 1600, 'a big circle from the start, short of full size'); T.check(v.circle.inside, 'and you are inside it')
+  -- The turf bonus is switched off (magnate.BONUS_ON): your own turf pays the same as anywhere else.
+  T.eq(magnate.BONUS_ON, false, 'the turf bonus is switched off')
+  T.eq(v.circle.percent, nil, 'the Base tab promises no bonus')
+  for _, j in ipairs(c:view().town.jobs) do
+    T.eq(j.basePercent, nil, 'no base bonus on ' .. j.id); T.eq(j.pay, before[j.id], 'and the same pay on ' .. j.id)
+  end
+  -- Switched back on, it works as before.
+  magnate.BONUS_ON = true
+  v = c:view().home
   T.eq(v.circle.percent, 20, 'the owner gets up to +20%')
   T.check(v.circle.nextKm % 500 == 0 and v.circle.nextKm > v.circle.radiusKm and v.circle.nextKm <= v.circle.radiusKm + 500 and v.circle.nextWealth > wealth, 'and how to grow it')
   -- Town jobs in the circle pay about 20% more on flat ground: the bonus is half of +0.4 at each end.
@@ -2040,6 +2049,7 @@ do
     end
   end
   T.check(town > 0, 'town jobs checked')
+  magnate.BONUS_ON = false
   -- The circle never shrinks: spending leaves it as it was, and the best wealth is saved.
   local radius = v.circle.radiusKm
   c.profile.progression.balance = 0
@@ -2068,29 +2078,30 @@ do
   T.check(c:claimHome(), 'base bought')
   d = c:baseMapData()
   T.eq(#d.circles, 1, 'your circle'); T.check(d.circles[1].mine, 'marked as yours'); T.eq(d.circles[1].town, 'Penrith', 'around its town')
-  T.check(d.turf and d.turf.mine, 'you are in your turf'); T.eq(d.turf.percent, 20, 'worth up to +20%')
+  T.check(d.turf and d.turf.mine, 'you are in your turf'); T.eq(d.turf.percent, nil, 'worth no bonus while it is off')
+  T.eq(d.bonus, nil, 'and the page knows the bonus is off')
   -- A job's two ends, with whose turf each is in.
   local job
   for _, j in ipairs(c:view().town.jobs) do if not job and not j.contract and not j.drop and j.units > 0 then job = j end end
   T.check(c:takeJob(job.id), 'job taken')
   d = c:baseMapData()
   T.check(d.job and d.job.pickup and d.job.dropoff, 'both ends of the job')
-  T.eq(d.job.pickup.name, 'Penrith', 'picked up in Penrith'); T.check(d.job.pickup.turf.mine and d.job.pickup.turf.counts, 'in your turf, and it counts')
+  T.eq(d.job.pickup.name, 'Penrith', 'picked up in Penrith'); T.check(d.job.pickup.turf.mine and not d.job.pickup.turf.counts, 'in your turf, with no bonus to count')
 
   -- Crossing borders: told once the change is seen twice in a row. Before the base, the truck started outside
   -- every turf, which was said nothing about.
   local circles = c:baseCircles()
   c.baseCircles = function() return circles end
   for _ = 1, 3 do c:tick(Home.TURF_SECONDS + 0.1) end
-  T.eq(toasts[1], 'You are in your turf around Penrith. Jobs that start and end here pay you up to +20%.', 'a new base: you are in your turf')
+  T.eq(toasts[1], 'You are in your turf around Penrith.', 'a new base: you are in your turf, with no bonus')
   T.eq(#toasts, 1, 'said once')
-  T.check(c:view().turf and c:view().turf.mine, 'the HUD line says you are in your turf'); T.eq(c:view().turf.percent, 20, 'with its bonus')
+  T.check(c:view().turf and c:view().turf.mine, 'the HUD line says you are in your turf'); T.eq(c:view().turf.percent, nil, 'with no bonus')
   for k in pairs(toasts) do toasts[k] = nil end
   circles = {}
   c:tick(Home.TURF_SECONDS + 0.1)
   T.eq(#toasts, 0, 'a change seen once waits')
   c:tick(Home.TURF_SECONDS + 0.1)
-  T.eq(toasts[1], 'You have left your turf. No base bonus out here.', 'leaving your turf')
+  T.eq(toasts[1], 'You have left your turf.', 'leaving your turf')
   T.eq(c:view().turf, nil, 'and the HUD line goes away outside every turf')
   -- The turf toll is switched off for now: someone else's turf costs nothing.
   local magnate = require('earthFreight/magnate')
@@ -2135,7 +2146,11 @@ do
   T.eq(magnate.turf({ big, small }, at(1900)), big, 'the bigger circle pushes the border')
   T.eq(magnate.turf({ big, small }, at(2100)), small, 'to 2,000 km from it, 1,000 km from the smaller')
   T.eq(magnate.turf({ big, small }, at(2950)), small, 'a base keeps its 100 km core')
-  T.near(magnate.shareAt({ big, small }, at(10)), 0.4, 1e-9, 'the owner in their own turf')
+  T.eq(magnate.shareAt({ big, small }, at(10)), 0, 'the turf bonus is switched off: nothing in your own turf')
+  T.eq(magnate.percent(magnate.OWNER_SHARE), 0, 'and no percent to show')
+  magnate.BONUS_ON = true
+  T.near(magnate.shareAt({ big, small }, at(10)), 0.4, 1e-9, 'switched on, the owner gets it in their own turf')
+  magnate.BONUS_ON = false
   T.eq(magnate.shareAt({ big, small }, at(2500)), 0, 'no visitors\' bonus')
   T.eq(magnate.tollAt({ big, small }, at(2500)), nil, 'the toll is switched off: none in someone else\'s turf')
   magnate.TOLL_ON = true
