@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 378 · 7 Dec 2026
+
 - **The All chip on the Town tab no longer shows NaN, and the Freight chip is back.** Both broke when there were no fuel runs or power runs nearby. Your save still works.
 
 ## Build 376 · 7 Dec 2026
