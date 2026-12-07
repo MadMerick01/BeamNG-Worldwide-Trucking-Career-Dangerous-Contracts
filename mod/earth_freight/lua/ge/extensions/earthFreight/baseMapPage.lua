@@ -50,7 +50,7 @@ M.html = [==[<!doctype html>
 <footer>
   <div id="job"></div>
   <div id="land"></div>
-  <div>Each coloured area is a trucker's turf, outlined where it really ends. Where circles overlap, the bigger one pushes the border towards the smaller one (the faint dashed line shows how far the whole circle would reach), and every base keeps the 100 km around its town. Jobs in your own turf pay you up to +20%, or up to +10% in your corp's turf.<span id="tollNote" hidden> Deliver in anyone else's turf and <span id="tollPercent"></span>% of the pay goes to them as a turf toll, unless you are in their corp.</span></div>
+  <div>Each coloured area is a trucker's turf, outlined where it really ends. Where circles overlap, the bigger one pushes the border towards the smaller one (the faint dashed line shows how far the whole circle would reach), and every base keeps the 100 km around its town. <span id="tollNote" hidden> Deliver in anyone else's turf and <span id="tollPercent"></span>% of the pay goes to them as a turf toll, unless you are in their corp.</span></div>
 </footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
@@ -97,8 +97,8 @@ M.html = [==[<!doctype html>
   function whose (t) {
     if (!t) return 'nobody’s turf'
     var where = t.town ? ' around ' + t.town : ''
-    if (t.mine) return 'your turf' + where + ', up to +' + t.percent + '%'
-    if (t.corp) return 'your corp’s turf' + where + ', up to +' + t.percent + '%'
+    if (t.mine) return 'your turf' + where + (t.percent ? ', up to +' + t.percent + '%' : '')
+    if (t.corp) return 'your corp’s turf' + where + (t.percent ? ', up to +' + t.percent + '%' : '')
     return (t.owner || 'another trucker') + '’s turf' + where + (t.toll ? ', ' + t.toll + '% toll' : '')
   }
   function label (text) { var s = document.createElement('span'); s.textContent = text; return s }
@@ -172,7 +172,7 @@ M.html = [==[<!doctype html>
         state.pins.push(m)
         var t = p.turf
         lines.push(pair[0] + (p.name ? ' (' + p.name + ')' : '') + ': ' +
-          (!t ? 'nobody’s turf' : whose(t) + (t.counts ? '' : ', which doesn’t count here')))
+          (!t ? 'nobody’s turf' : whose(t) + (t.counts || !(t.percent || t.toll) ? '' : ', which doesn’t count here')))
       })
     }
     var el = $('job'); el.textContent = ''
@@ -229,9 +229,9 @@ M.html = [==[<!doctype html>
       } else if (state.follow && nearEdge(at)) map.panTo(at, { animate: true })
       var t = d.turf
       $('turf').textContent = t ? (t.mine ? 'In your turf' : t.corp ? 'In your corp’s turf' : 'In ' + (t.owner || 'another trucker') + '’s turf') : 'Outside every turf'
-      $('sub').textContent = !t ? (circles.length ? 'No base bonus here.' : 'No bases yet. Buy one on the Base tab in the game.')
-        : t.mine ? 'Around ' + (t.town || 'your base') + '. Jobs that start and end here pay you up to +' + t.percent + '%.'
-        : t.corp ? 'Around ' + (t.town || 'their base') + ', ' + (t.owner || 'the owner') + '’s base. Jobs that start and end here pay you up to +' + t.percent + '%' + (d.tollPercent ? ', and you pay no toll.' : '.')
+      $('sub').textContent = !t ? (!circles.length ? 'No bases yet. Buy one on the Base tab in the game.' : d.bonus ? 'No base bonus here.' : '')
+        : t.mine ? 'Around ' + (t.town || 'your base') + '.' + (t.percent ? ' Jobs that start and end here pay you up to +' + t.percent + '%.' : '')
+        : t.corp ? 'Around ' + (t.town || 'their base') + ', ' + (t.owner || 'the owner') + '’s base.' + (t.percent ? ' Jobs that start and end here pay you up to +' + t.percent + '%' + (d.tollPercent ? ', and you pay no toll.' : '.') : d.tollPercent ? ' You pay no toll here.' : '')
         : t.toll ? 'Around ' + (t.town || 'their base') + '. Deliveries here pay ' + t.toll + '% of their pay to ' + (t.owner || 'them') + '.'
         : 'Around ' + (t.town || 'their base') + '. No toll: deliver here as you like.'
     } else {

@@ -163,10 +163,11 @@ You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned r
 
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
-Jobs that start or end in your turf pay you more. Your circle grows as you get richer, and never shrinks.
+Your circle grows as you get richer, and never shrinks.
+Jobs pay the same in your turf as anywhere else: no part of Earth pays better because your base is there, so drive wherever the best job is.
 Your base keeps a trailer for you, and repairs there are {baseRepairOff} off.
 The turf toll is switched off for now: deliver anywhere on Earth, in anyone's turf, and keep all of your pay.
-Online, others can ask to join your base as your corp. Members get the turf bonus there.
+Online, others can ask to join your base as your corp. Members can keep a trailer at your base.
 On the base map and the server page's map, each base's real turf is outlined brightly in its colour. Where a bigger neighbour pushes it back, the rest of its circle is only a faint dashed line.
 
 # robbers | Robbers and the EMP
