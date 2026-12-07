@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- No changes in the game. **The README is rewritten as A Trucking Career by MadMerick**: how to join the online server comes first, the features are grouped by Freight, Contracts, Your rig, Online and Extras, and it now covers power runs, VIP Race Transit, the Shed in the Desert, Mayday Rescue, the Land Race and Hall of Fame, road trains, Earth Radio and the km | mi switch. Stickman GPS moves to Extras and the credits.
+
 ## Build 375 · 7 Dec 2026
 
 - **Your own turf no longer pays extra.** Jobs, fuel runs and power runs that start or end around your base, or your corp's base online, now pay the same as anywhere else on Earth, so drive wherever the best job is. The job board no longer shows a base bonus, and the HUD, Base tab and Base map just say whose turf you're in. Your base still keeps a trailer for you, gives cheaper repairs and grows its circle as before. Saves still work.
