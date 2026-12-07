@@ -2169,7 +2169,8 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   const vip = { jobs: [{ id: 1 }, { id: 2, done: true }] }
   a.state({ state: 'READY', town, fuelRuns, vip })
   const s = a.scope
-  assert.deepEqual(['all', 'freight', 'dangerous', 'fuel', 'vip'].map(k => s.kindCount(k, s.data)), [5, 2, 1, 1, 1])
+  assert.deepEqual(['all', 'freight', 'dangerous', 'vip'].map(k => s.kindCount(k, s.data)), [5, 3, 1, 1])
+  assert.equal(s.kindChips.map(c => c.label).join(','), 'All,Freight,Dangerous,VIP', 'fuel and power runs are Freight')
   assert.equal(s.kindsShown(s.data), true)
   assert.equal(s.jobKind(s.data), 'all')
   assert.ok(s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]))
@@ -2186,23 +2187,36 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
 })
 
-test('Power runs: listed on the Town tab under the Power chip, loaded on the jobs board at the mine', () => {
+test('Power runs: listed on the Town tab under the Freight chip, loaded on the jobs board at the source', () => {
   const a = app()
-  const run = { id: 'power_osm_w1', plant: 'Bayswater Power Station', to: 'Muswellbrook', pay: 90000, units: 60, allowed: false }
-  const powerRuns = { mine: { name: 'Springvale Colliery' }, atMine: false, runs: [run] }
+  const run = { id: 'power_osm_w1', source: 'coalmine', good: 'Coal', plant: 'Bayswater Power Station', to: 'Muswellbrook', pay: 90000, units: 60, allowed: false }
+  const oil = { id: 'power_factory_osm_w2', source: 'factory', good: 'Plant supplies', plant: 'Tallawarra', to: 'Wollongong', pay: 50000, units: 0, allowed: false }
+  const mine = { id: 'coalmine', good: 'Coal', name: 'Springvale Colliery', kind: 'Coal mine', at: false, runs: 1 }
+  const refinery = { id: 'factory', good: 'Plant supplies', name: 'Clyde Works', kind: 'Factory', at: false, runs: 1 }
+  const powerRuns = { earth: true, sources: [mine, refinery, { id: 'other', good: 'X' }], runs: [run, oil] }
   a.state({ state: 'READY', powerRuns })
-  assert.equal(a.scope.kindCount('power'), 1, 'the Power chip counts the runs')
-  assert.equal(a.scope.boardPower(a.scope.data), false, 'no board away from the mine')
+  assert.equal(a.scope.kindCount('power'), 2, 'the power runs are counted')
+  assert.equal(a.scope.kindCount('freight'), 2, 'under the Freight chip')
+  a.state({ state: 'READY', powerRuns, vip: { jobs: [{ id: 1 }] } })
+  a.scope.setJobKind('freight')
+  assert.ok(a.scope.showKind('power') && a.scope.showKind('fuel') && !a.scope.showKind('vip'), 'Freight shows fuel and power runs, not VIP')
+  assert.equal(a.scope.powerSources(a.scope.data).length, 2, 'only sources with a place, or being looked for')
+  assert.deepEqual(a.scope.sourceRuns(a.scope.data, refinery).map(r => r.id), [oil.id], 'each source lists its own runs')
+  assert.equal(a.scope.boardPower(a.scope.data), false, 'no board away from a source')
   let count = a.commands.length
-  a.scope.takePowerRun(run); a.scope.gpsToMine(); a.scope.teleportToMine()
+  a.scope.takePowerRun(run); a.scope.gpsToMine(mine); a.scope.teleportToMine(mine)
   assert.equal(a.commands.length, count, 'refused when Lua does not allow it')
-  a.state({ state: 'READY', gpsAllowed: true, powerRuns: { ...powerRuns, teleportAllowed: true } })
-  a.scope.gpsToMine(); assert.equal(a.commands.at(-1), fixed('gpsToMine()'))
+  a.state({ state: 'READY', gpsAllowed: true, powerRuns: { ...powerRuns, sources: [{ ...mine, teleportAllowed: true }, refinery] } })
+  a.scope.gpsToMine(mine); assert.equal(a.commands.at(-1), fixed("gpsToMine('coalmine')"))
   a.scope.gpsToPowerRun(run); assert.equal(a.commands.at(-1), fixed("gpsToPowerRun('power_osm_w1')"))
-  a.scope.teleportToMine(); assert.equal(a.commands.at(-1), fixed('teleportToMine()'))
-  a.state({ state: 'READY', gpsAllowed: true, powerRuns: { ...powerRuns, atMine: true, runs: [{ ...run, allowed: true }] } })
+  a.scope.teleportToMine({ ...mine, teleportAllowed: true }); assert.equal(a.commands.at(-1), fixed("teleportToMine('coalmine')"))
+  count = a.commands.length
+  a.scope.teleportToMine({ ...mine, id: "x'); evil(", teleportAllowed: true })
+  assert.equal(a.commands.length, count, 'only plain source ids')
+  a.state({ state: 'READY', gpsAllowed: true, powerRuns: { ...powerRuns, atSource: 'coalmine', sources: [{ ...mine, at: true }, refinery], runs: [{ ...run, allowed: true }, oil] } })
   assert.equal(a.scope.boardPower(a.scope.data), true, 'the board opens at the mine')
   assert.equal(a.scope.boardName(a.scope.data), 'Springvale Colliery')
+  assert.deepEqual(a.scope.boardPowerRuns(a.scope.data).map(r => r.id), [run.id], 'only the mine\'s runs on its board')
   a.scope.takePowerRun({ ...run, allowed: true })
   assert.equal(a.commands.at(-1), fixed("takePowerRun('power_osm_w1', 100)"))
   count = a.commands.length
@@ -2210,7 +2224,7 @@ test('Power runs: listed on the Town tab under the Power chip, loaded on the job
   assert.equal(a.commands.length, count, 'only plain ids')
   assert.ok(jobsBoard.includes('ng-click="takePowerRun(r)"'), 'Load is on the jobs board')
   assert.ok(!townList.includes('takePowerRun('), 'not in the list')
-  for (const part of ['ng-click="teleportToMine()"', 'ng-click="gpsToMine()"', 'ng-click="gpsToPowerRun(r)"']) assert.ok(townList.includes(part), part + ' on Town')
+  for (const part of ['ng-click="teleportToMine(s)"', 'ng-click="gpsToMine(s)"', 'ng-click="gpsToPowerRun(r)"']) assert.ok(townList.includes(part), part + ' on Town')
 })
 test('Power runs: the HUD picks the nearest working coal mine, the same for everyone', () => {
   const a = app()
@@ -2224,4 +2238,10 @@ test('Power runs: the HUD picks the nearest working coal mine, the same for ever
   const pick = a.scope.pickMine(els, -33.5, 150.5)
   assert.equal(pick.name, 'Springvale', 'a mine site before a lone shaft, never a disused or unnamed one')
   assert.equal(a.scope.pickMine([], -33.5, 150.5), null, 'none')
+  const mills = [
+    { type: 'way', id: 1, center: { lat: -33.6, lon: 150.6 }, tags: { name: 'Far Mill', man_made: 'works' } },
+    { type: 'way', id: 2, center: { lat: -33.51, lon: 150.51 }, tags: { name: 'Near Mill', man_made: 'works' } },
+    { type: 'way', id: 3, center: { lat: -33.5, lon: 150.5 }, tags: { name: 'Old Mill', man_made: 'works', disused: 'yes' } }
+  ]
+  assert.equal(a.scope.pickMine(mills, -33.5, 150.5, 'factory').name, 'Near Mill', 'the nearest working one for other sources')
 })

@@ -39,7 +39,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var storeDistance = function (v) { try { window.localStorage.setItem(DISTANCE, v) } catch (e) {} }
   // The Town page's filter chips, kept the same way: all, freight, dangerous, fuel or vip.
   var KIND = 'earthFreight.jobKind'
-  var KINDS = ['all', 'freight', 'dangerous', 'fuel', 'power', 'vip']
+  var KINDS = ['all', 'freight', 'dangerous', 'vip']
   var storedKind = function () {
     try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'all' } catch (e) { return 'all' }
   }
@@ -684,10 +684,19 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var f = d && d.fuelRuns
         return !!(f && f.hub && f.atDepot && !d.load && f.runs)
       }
-      // Power runs: stopped at the mine, with runs to load (powerruns.lua).
-      scope.boardPower = function (d) {
+      // Power runs: stopped at a source's place, with runs from it to load (powerruns.lua).
+      scope.powerSourceAt = function (d) {
+        var p = d && d.powerRuns, list = (p && p.sources) || []
+        for (var i = 0; i < list.length; i++) if (list[i].id === p.atSource) return list[i]
+        return null
+      }
+      scope.boardPowerRuns = function (d) {
         var p = d && d.powerRuns
-        return !!(p && p.mine && p.atMine && !d.load && p.runs && p.runs.length)
+        if (!p || !p.atSource) return []
+        return (p.runs || []).filter(function (r) { return r.source === p.atSource })
+      }
+      scope.boardPower = function (d) {
+        return !!(d && !d.load && scope.boardPowerRuns(d).length)
       }
       // Not over a garage bill or while stranded, when no job can be taken anyway. An insurance offer after a crash
       // doesn't stop it: jobs can still be taken with a damaged car, so the button stays.
@@ -699,7 +708,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.boardName = function (d) {
         if (scope.boardTown(d)) return d.town.name
         var f = d && d.fuelRuns
-        if (scope.boardPower(d) && !scope.boardFuel(d)) return d.powerRuns.mine.name
+        if (scope.boardPower(d) && !scope.boardFuel(d)) return scope.powerSourceAt(d).name
         if (!f || !f.hub) return ''
         return f.depot ? f.depot.name + ', ' + f.hub.name : f.hub.name + ' fuel depot'
       }
@@ -865,14 +874,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // One town job at a time shows its details, load slider and GPS.
       scope.jobOpen = function (id) { return kept.openJob === id }
       scope.toggleJob = function (id) { kept.openJob = kept.openJob === id ? null : id }
-      // The filter chips at the top of the Town page: All, Freight, Dangerous, Fuel and VIP, each with how many jobs
+      // The filter chips at the top of the Town page: All, Freight (town jobs, fuel runs and power runs together,
+      // MadMerick, 7 Dec: "the power and fuel can go with parts, bricks, water"), Dangerous and VIP, each with how many jobs
       // it has. Only kinds with jobs get a chip, and the row only shows when there are two kinds or more. A kind that
       // runs out of jobs falls back to All, so the page is never left empty by a filter.
       if (!kept.kind) kept.kind = storedKind()
       scope.kindChips = [
         { id: 'all', label: 'All', color: '#a7e5c9' }, { id: 'freight', label: 'Freight', color: '#a7e5c9' },
-        { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'fuel', label: 'Fuel', color: '#f2994a' },
-        { id: 'power', label: 'Power', color: '#56ccf2' }, { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
+        { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
       scope.kindCount = function (id, d) {
         d = d || scope.data
         if (!d) return 0
@@ -881,6 +890,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (id === 'freight' || id === 'dangerous') {
           for (i = 0; i < jobs.length; i++) if (!!jobs[i].contract === (id === 'dangerous')) n++
           if (id === 'dangerous' && d.beacon && !(scope.boardButton(d) && scope.boardTown(d))) n++
+          if (id === 'freight') n += scope.kindCount('fuel', d) + scope.kindCount('power', d)
           return n
         }
         if (d.load) return 0
@@ -905,7 +915,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         kept.kind = id; storeKind(id)
       }
       // Whether a kind, or one town job, shows under the chosen chip.
-      scope.showKind = function (id) { var k = scope.jobKind(scope.data); return k === 'all' || k === id }
+      scope.showKind = function (id) {
+        var k = scope.jobKind(scope.data)
+        return k === 'all' || k === id || (k === 'freight' && (id === 'fuel' || id === 'power'))
+      }
       scope.showJob = function (j) { return scope.showKind(j && j.contract ? 'dangerous' : 'freight') }
       scope.goodNames = function (dots) { return (dots || []).map(function (g) { return g.name }).join(', ') }
       // The fuel gauge's fill: red under a sixth of a tank.
@@ -1151,10 +1164,17 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         core("takePowerRun('" + run.id + "', " + scope.shareOf(run) + ')')
       }
       scope.gpsToPowerRun = function (run) { if (scope.data.gpsAllowed && scope.data.powerRuns && run && plainId(run.id)) core("gpsToPowerRun('" + run.id + "')") }
-      scope.gpsToMine = function () { if (scope.data.gpsAllowed && scope.data.powerRuns && scope.data.powerRuns.mine) core('gpsToMine()') }
-      scope.teleportToMine = function () {
-        var p = scope.data.powerRuns
-        if (p && p.mine && p.teleportAllowed && !p.teleporting) core('teleportToMine()')
+      var sourceId = function (s) { return s && /^[a-z]+$/.test(String(s.id)) }
+      scope.gpsToMine = function (s) { if (scope.data.gpsAllowed && scope.data.powerRuns && sourceId(s) && s.name) core("gpsToMine('" + s.id + "')") }
+      scope.teleportToMine = function (s) {
+        if (scope.data.powerRuns && sourceId(s) && s.name && s.teleportAllowed && !s.teleporting) core("teleportToMine('" + s.id + "')")
+      }
+      // The sources shown on the card: the ones with a place found, or still being looked for.
+      scope.powerSources = function (d) {
+        return ((d && d.powerRuns && d.powerRuns.sources) || []).filter(function (s) { return s.name || s.searching })
+      }
+      scope.sourceRuns = function (d, s) {
+        return ((d && d.powerRuns && d.powerRuns.runs) || []).filter(function (r) { return r.source === s.id })
       }
       // VIP Race Transit (vipRuns.lua): job ids are whole numbers.
       var vipId = function (j) { return j && typeof j.id === 'number' && isFinite(j.id) && j.id === Math.floor(j.id) && j.id >= 0 }
@@ -1749,14 +1769,21 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           'nwr' + at + '[building=warehouse];nwr' + at + '[man_made=works];nwr' + at + '[landuse=farmyard];nwr' + at + '[place=farm];' +
           ');out center tags 300;'
       }
-      // Power runs' coal mine: OpenStreetMap's mapped coal workings (resource=coal) within metres of a point.
-      var mineQuery = function (lat, lon, metres) {
-        return '[out:json][timeout:60];nwr(around:' + Math.round(metres) + ',' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')' +
-          '[resource=coal][name];out center tags;'
+      // Power runs' sources (powerruns.lua SOURCES): what OpenStreetMap maps for each, the business kind sent back,
+      // and how far from its middle the road it loads at may be (an open cut's middle is in the pit).
+      var POWER_SOURCES = {
+        coalmine: { kind: 'coal_mine', road: 1500, tags: ['[resource=coal]'] },
+        factory: { kind: 'works', road: 500, tags: ['[man_made=works]', '[industrial=factory]'] }
       }
-      // The mine to load at: the nearest named, working one to the point (an open cut or a mine site before a lone
-      // shaft, which is often a historic one), the same for every player.
-      scope.pickMine = function (elements, lat, lon) {
+      var mineQuery = function (lat, lon, metres, source) {
+        var at = '(around:' + Math.round(metres) + ',' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')'
+        var parts = (POWER_SOURCES[source] || POWER_SOURCES.coalmine).tags.map(function (t) { return 'nwr' + at + t + '[name];' })
+        return '[out:json][timeout:60];(' + parts.join('') + ');out center tags;'
+      }
+      // The place to load at: the nearest named, working one to the point (for coal, an open cut or a mine site before
+      // a lone shaft, which is often a historic one), the same for every player.
+      scope.pickMine = function (elements, lat, lon, source) {
+        var coal = !source || source === 'coalmine'
         var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540
         var best = null
         ;(elements || []).forEach(function (e) {
@@ -1764,7 +1791,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           if (!t || !t.name || typeof at.lat !== 'number' || typeof at.lon !== 'number') return
           if (t.historic || t.disused === 'yes' || t.abandoned === 'yes' || t.end_date || t['disused:landuse'] ||
             t['abandoned:landuse'] || /^(brownfield|reclaimed)$/.test(t.landuse) || /disused|abandoned|closed/i.test(t['mine:status'] || '')) return
-          var site = t.landuse === 'quarry' || t.industrial === 'mine' || t.landuse === 'industrial' ? 0 : 1
+          var site = !coal || t.landuse === 'quarry' || t.industrial === 'mine' || t.landuse === 'industrial' ? 0 : 1
           var dx = (at.lon - lon) * kx, dy = (at.lat - lat) * ky, d = Math.sqrt(dx * dx + dy * dy)
           var id = e.type + '/' + e.id
           if (!best || site < best.site || (site === best.site && (d < best.d || (d === best.d && id < best.id)))) {
@@ -1827,28 +1854,29 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           .then(function (r) { if (!r.ok) throw new Error('overpass ' + r.status); return r.json() })
           .then(function (j) { return (j && j.elements) || [] })
       }
-      // The coal mine for a square degree: the pick (looked for again further out when there is none near), loaded at the road nearest its middle (within 1.5 km, as an open
-      // cut's middle is in the pit), or at its middle when no road is that close.
+      // A power run source's place for a square degree: the pick (looked for again further out when there is none
+      // near), loaded at the road nearest its middle, or at its middle when no road is that close.
       scope.lookUpMine = function (want) {
+        var src = POWER_SOURCES[want.good] || POWER_SOURCES.coalmine
         var find = function (metres, wider) {
-          return overpass(mineQuery(want.latitude, want.longitude, metres)).then(function (elements) {
-            var mine = scope.pickMine(elements, want.latitude, want.longitude)
+          return overpass(mineQuery(want.latitude, want.longitude, metres, want.good)).then(function (elements) {
+            var mine = scope.pickMine(elements, want.latitude, want.longitude, want.good)
             return mine || !wider ? mine : find(wider, null)
           })
         }
         return find(want.metres || 150000, want.widerMetres || null).then(function (mine) {
           if (!mine) return null
-          return overpass(roadQuery(mine.lat, mine.lon, 1500).replace('|road)$', '|road|track)$').replace('out geom 40', 'out geom 300')).then(function (ways) {
-            var road = scope.nearestRoad(ways, mine.lat, mine.lon, 1500)
-            return { name: mine.name, kind: 'coal_mine', lat: road ? road.lat : mine.lat, lon: road ? road.lon : mine.lon }
-          }, function () { return { name: mine.name, kind: 'coal_mine', lat: mine.lat, lon: mine.lon } })
+          return overpass(roadQuery(mine.lat, mine.lon, src.road).replace('|road)$', '|road|track)$').replace('out geom 40', 'out geom 300')).then(function (ways) {
+            var road = scope.nearestRoad(ways, mine.lat, mine.lon, src.road)
+            return { name: mine.name, kind: src.kind, lat: road ? road.lat : mine.lat, lon: road ? road.lon : mine.lon }
+          }, function () { return { name: mine.name, kind: src.kind, lat: mine.lat, lon: mine.lon } })
         })
       }
       scope.lookUpBusiness = function (want) {
         if (!want || !/^[a-z0-9_]+:[a-z0-9_]+$/.test(String(want.key)) || kept.businessAsked[want.key]) return null
         if (typeof want.latitude !== 'number' || typeof want.longitude !== 'number') return null
         kept.businessAsked[want.key] = true
-        if (want.good === 'coalmine') {
+        if (POWER_SOURCES[want.good]) {
           return scope.lookUpMine(want).then(function (found) {
             if (found) {
               core('setBusiness("' + want.key + '","' + encodeURIComponent(found.name.slice(0, 120)) + '","' + found.kind + '",' +
@@ -1893,7 +1921,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           syncRace(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)
           if (data.fuelRuns && data.fuelRuns.lookup) scope.lookUpBusiness(data.fuelRuns.lookup)
-          if (data.powerRuns && data.powerRuns.lookup) scope.lookUpBusiness(data.powerRuns.lookup)
+          if (data.powerRuns && data.powerRuns.lookups) data.powerRuns.lookups.forEach(scope.lookUpBusiness)
         })
       })
       mount(true)

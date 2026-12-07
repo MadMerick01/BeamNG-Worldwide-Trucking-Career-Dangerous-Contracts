@@ -21,6 +21,7 @@ do
   T.eq(key, 's34e150:coalmine', 'named after its south-west corner')
   T.near(middle.latitude, -33.5, 1e-9, 'its middle'); T.near(middle.longitude, 150.5, 1e-9, 'its middle')
   T.eq(powerruns.cell({ latitude = 51.2, longitude = -0.4 }), 'n51w1:coalmine', 'north and west')
+  T.eq(powerruns.cell({ latitude = 51.2, longitude = -0.4 }, 'sawmill'), 'n51w1:sawmill', 'one key for each source')
 end
 
 -- Earth's plants: only working coal plants, with ids safe for the HUD.
@@ -33,8 +34,9 @@ local PLANTS = {
   { id = 'osm:w6', lat = -33.20, lon = 150.80, name = 'A Gas Plant', fuel = 'G', mw = 600, closed = false },
 }
 do
-  local list = powerruns.cleanPlants(PLANTS)
+  local list = powerruns.cleanPlants(PLANTS, { C = true })
   T.eq(#list, 4, 'the closed plant and the gas plant are left out')
+  T.eq(#powerruns.cleanPlants(PLANTS, { G = true, O = true }), 1, 'only the gas plant for other fuels')
   T.eq(list[1].id, 'osm_w1', 'ids made safe'); T.eq(list[1].latitude, -32.395, 'its position')
   T.eq(#powerruns.cleanPlants(nil), 0, 'no list'); T.eq(#powerruns.cleanPlants({ { fuel = 'C' } }), 0, 'no position')
 end
@@ -71,21 +73,23 @@ do
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
   local v = c:view()
   T.check(v.powerRuns ~= nil, 'the Power runs card shows')
-  T.eq(v.powerRuns.mine, nil, 'no mine yet'); T.check(v.powerRuns.searching, 'looking for one')
-  local want = v.powerRuns.lookup
+  T.eq(v.powerRuns.sources[1].name, nil, 'no mine yet'); T.check(v.powerRuns.searching, 'looking for one')
+  T.eq(#v.powerRuns.lookups, #powerruns.SOURCES, 'one lookup for each source')
+  local want = v.powerRuns.lookups[1]
   T.check(want and want.good == 'coalmine' and want.key == 's34e150:coalmine', 'the HUD is asked for the square\'s mine')
-  T.eq(want.metres, powerruns.MINE_SEARCH_KM * 1000, 'within 150 km of its middle')
-  T.eq(want.widerMetres, powerruns.MINE_WIDER_KM * 1000, 'then further out')
+  T.eq(want.metres, 150000, 'within 150 km of its middle')
+  T.eq(want.widerMetres, 800000, 'then further out')
   -- The HUD finds Springvale.
   local spot = { latitude = -33.40, longitude = 150.10 }
   T.check(not c:setBusiness('s34e150:coalmine', 'Springvale', 'hardware', spot.latitude, spot.longitude), 'only a coal mine')
   T.check(not c:setBusiness('s1e1:coalmine', 'Springvale', 'coal_mine', spot.latitude, spot.longitude), 'only the square asked for')
   T.check(c:setBusiness(want.key, 'Springvale%20Colliery', 'coal_mine', spot.latitude, spot.longitude), 'the mine is remembered')
   v = c:view()
-  T.eq(v.powerRuns.lookup, nil, 'no more lookups')
-  T.eq(v.powerRuns.mine.name, 'Springvale Colliery', 'the card names it')
-  T.check(not v.powerRuns.atMine and v.powerRuns.problem:find('Springvale Colliery', 1, true) ~= nil, 'told to drive to it')
-  T.eq(#v.powerRuns.runs, 0, 'no runs until Earth says where the plants are'); T.check(v.powerRuns.finding, 'finding them')
+  T.eq(#v.powerRuns.lookups, #powerruns.SOURCES - 1, 'no more lookups for the mine')
+  local mineView = v.powerRuns.sources[1]
+  T.eq(mineView.name, 'Springvale Colliery', 'the card names it'); T.eq(mineView.kind, 'Coal mine', 'as a coal mine')
+  T.check(not mineView.at, 'not there yet')
+  T.eq(#v.powerRuns.runs, 0, 'no runs until Earth says where the plants are'); T.check(mineView.finding, 'finding them')
   -- Earth is asked once, round the mine, and answers.
   c:tick(0.1)
   T.eq(#a.plantAsks, 1, 'Earth asked'); T.near(a.plantAsks[1].point.latitude, spot.latitude, 1e-9, 'round the mine')
@@ -105,18 +109,18 @@ do
   T.check(c:view().powerRuns.runs[1].id == short.id, 'the same runs for the same seed')
   -- GPS to the mine, and on a run.
   T.check(c:gpsToMine(), 'GPS to the mine'); T.eq(a.gps[#a.gps].name, 'Springvale Colliery', 'to the mine')
-  T.check(c:view().powerRuns.gps, 'its button lights')
+  T.check(c:view().powerRuns.sources[1].gps, 'its button lights')
   T.check(c:gpsToPowerRun(short.id), 'GPS on a run')
   T.eq(a.routes[#a.routes][1].name, 'Springvale Colliery', 'the mine first'); T.eq(a.routes[#a.routes][2].name, 'Test Coal', 'then the plant')
   -- Teleport to the mine: free.
   local money = c.profile.progression.balance
-  T.check(c:view().powerRuns.teleportAllowed, 'Teleport is offered')
+  T.check(c:view().powerRuns.sources[1].teleportAllowed, 'Teleport is offered')
   T.check(c:teleportToMine(), 'teleport asked'); T.eq(c.profile.progression.balance, money, 'free')
   T.near(a.teleports[#a.teleports].latitude, spot.latitude, 1e-9, 'to the mine')
   a.pose = F.copy(spot); c:tick(0.1); c:tick(0.6); c:tick(0.6)
   T.eq(c.booking, nil, 'landed'); T.eq(c.stranded, nil, 'not stranded')
   v = c:view()
-  T.check(v.powerRuns.atMine, 'at the mine'); T.eq(v.powerRuns.problem, nil, 'nothing in the way')
+  T.check(v.powerRuns.sources[1].at and v.powerRuns.atSource == 'coalmine', 'at the mine'); T.eq(v.powerRuns.problem, nil, 'nothing in the way')
   local run = v.powerRuns.runs[1]
   T.check(run.allowed and run.units > 0, 'coal fits in the boot')
   T.check(not c:takePowerRun('power_nowhere'), 'only a run on offer')
@@ -145,17 +149,64 @@ end
 do
   local c = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
-  local want = c:view().powerRuns.lookup
+  local want = c:view().powerRuns.lookups[1]
   T.check(c:setBusiness(want.key, 'Springvale', 'coal_mine', -33.40, 150.10), 'mine found')
   c:tick(0.1)
   local v = c:view()
-  T.eq(#v.powerRuns.runs, 0, 'no runs'); T.eq(v.powerRuns.earth, nil, 'the card says Earth has no plants'); T.eq(v.powerRuns.finding, nil, 'not finding')
+  T.eq(#v.powerRuns.runs, 0, 'no runs'); T.eq(v.powerRuns.earth, nil, 'the card says Earth has no plants'); T.eq(v.powerRuns.sources[1].finding, nil, 'not finding')
   -- No mine in the square: remembered, and the card says so.
   local c2 = F.controller()
   c2:tick(0.1); c2:tick(0.6); c2:tick(0.6)
-  T.check(c2:noBusiness(c2:view().powerRuns.lookup.key), 'none there')
+  T.check(c2:noBusiness(c2:view().powerRuns.lookups[1].key), 'none there')
   v = c2:view()
-  T.eq(v.powerRuns.mine, nil, 'no mine'); T.eq(v.powerRuns.searching, nil, 'not looking any more')
+  T.eq(v.powerRuns.sources[1].name, nil, 'no mine'); T.eq(v.powerRuns.sources[1].searching, nil, 'not looking for one any more')
+end
+
+-- Plant supplies: from a factory to every other kind of plant, in cargo boxes.
+do
+  local a = F.adapter()
+  a.plantAsks, a.answers = {}, {}
+  function a:canAskPlants() return true end
+  function a:askPlants(point, rKm) self.plantAsks[#self.plantAsks + 1] = { point = point }; return #self.plantAsks end
+  function a:takePlants(id) return self.answers[id] end
+  local c = F.controller({ adapter = a })
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  local want
+  for _, w in ipairs(c:view().powerRuns.lookups) do if w.good == 'factory' then want = w end end
+  T.check(want and want.key == 's34e150:factory', 'the HUD is asked for a factory too')
+  local spot = { latitude = -33.85, longitude = 151.15 }
+  T.check(not c:setBusiness(want.key, 'Works', 'coal_mine', spot.latitude, spot.longitude), 'only a factory for the factory')
+  T.check(c:setBusiness(want.key, 'Clyde%20Works', 'works', spot.latitude, spot.longitude), 'remembered')
+  c:tick(0.1)
+  T.eq(#a.plantAsks, 1, 'Earth asked round the factory')
+  local gas = { id = 'osm:w9', lat = -34.20, lon = 150.90, name = 'Tallawarra', fuel = 'G', mw = 435, closed = false }
+  local bio = { id = 'osm:w8', lat = -32.80, lon = 151.70, name = 'Bio Plant', fuel = 'B', mw = 50, closed = false }
+  a.answers[1] = { items = { gas, bio, PLANTS[1] } }
+  c:tick(0.1)
+  local v = c:view()
+  local runs = {}
+  for _, r in ipairs(v.powerRuns.runs) do if r.source == 'factory' then runs[#runs + 1] = r end end
+  T.eq(#runs, 2, 'a shorter and a longer run')
+  T.eq(runs[1].plant, 'Tallawarra', 'to the gas plant'); T.eq(runs[1].good, 'Plant supplies', 'with plant supplies')
+  T.eq(runs[1].fuel, 'Gas', 'says it is a gas plant')
+  T.eq(runs[2].plant, 'Bio Plant', 'and the biomass plant, never the coal one')
+  F.drive(c, a, spot)
+  v = c:view()
+  T.eq(v.powerRuns.atSource, 'factory', 'at the factory')
+  T.check(c:takePowerRun(runs[1].id), 'loaded'); T.eq(c.load.good, 'plant_supplies', 'plant supplies')
+  T.eq(c.load.business.name, 'Tallawarra', 'to the gas plant')
+end
+
+-- Every source's good is a power run good, and each source goes to plants of its own kinds.
+do
+  local seen = {}
+  for _, s in ipairs(powerruns.SOURCES) do
+    local g = goods.get(s.good)
+    T.check(g and g.run, s.id .. ': its good is only for power runs')
+    T.check(business.KINDS[s.kind] ~= nil, s.id .. ': its kind is a business kind')
+    for f in pairs(s.fuels) do T.check(not seen[f], 'one source for ' .. f); seen[f] = true end
+  end
+  T.check(seen.C and seen.B and seen.G and seen.O and seen.N and seen.T, 'every kind of plant gets runs')
 end
 
 T.done('power runs')

@@ -26,13 +26,13 @@ M.KINDS = {
   supermarket = 'Supermarket', hardware = 'Hardware store', builders = "Builders' merchant",
   car_parts = 'Car parts', garage = 'Garage', warehouse = 'Warehouse', factory = 'Factory',
   fuel = 'Fuel station', farm = 'Farm', garden = 'Garden centre', depot = 'Depot', terminal = 'Fuel terminal',
-  -- Power runs (powerruns.lua): the coal mine they load at and the power plant they deliver to.
-  coal_mine = 'Coal mine', power_plant = 'Power plant',
+  -- Power runs (powerruns.lua): the places they load at and the power plant they deliver to.
+  coal_mine = 'Coal mine', power_plant = 'Power plant', works = 'Factory',
 }
 -- Kinds bigger than a shop: how far from its town each may be (metres), and how close to stop to it.
 -- A power plant is often well out of town, and its spot is the middle of the site, not a gate.
 M.FROM_TOWN = { power_plant = 60000, coal_mine = 60000 }
-M.RADII = { power_plant = 500, coal_mine = 250 }
+M.RADII = { power_plant = 500, coal_mine = 250, works = 150 }
 
 function M.key(townId, goodId) return tostring(townId) .. ':' .. tostring(goodId) end
 

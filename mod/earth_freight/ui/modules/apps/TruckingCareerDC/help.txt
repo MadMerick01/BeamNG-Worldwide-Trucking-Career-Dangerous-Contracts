@@ -68,11 +68,12 @@ You'll find them on the Town tab. Teleport takes you to the depot for free. Stop
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer: any tanker from the vehicle menu, its tank empty or full. A tank also lets you take water jobs.
 
 # power | Power runs
-Power runs haul coal from a real coal mine to a real working coal power plant, {powerRunMinKm} to {powerRunMaxKm} km away. The further you go, the more they pay.
-You'll find them on the Town tab under Power. The nearest mapped coal mine is the mine, even one far away. GPS shows the way, and Teleport takes you there for free.
-Stop within {mineMetres} m of the mine's spot and the jobs board opens on Dispatch: press Load on a run. Coal goes in cargo boxes, so fit a box first.
+Power runs take real loads to real working power plants, {powerRunMinKm} to {powerRunMaxKm} km away. The further you go, the more they pay.
+There are two loads: coal from a coal mine to coal plants, and plant supplies (spare parts, salt and lime) from a factory to every other plant: gas, oil, biomass, nuclear and geothermal.
+You'll find them on the Town tab under Freight, with the fuel runs. The nearest place of each kind is shown, even one far away. GPS shows the way, and Teleport takes you there for free.
+Stop at the place and the jobs board opens on Dispatch: press Load on a run. Both go in cargo boxes, so fit a box first.
 Deliver by stopping within {plantMetres} m of the plant. Look for the cooling towers and steam with BeamNG.Earth's Power plants setting on.
-Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are. Mines come from OpenStreetMap, so the HUD needs the internet to find one.
+Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are. The places to load come from OpenStreetMap, so the HUD needs the internet to find them.
 
 # vip | VIP Race Transit
 VIP Race Transit jobs are on the Town tab: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
