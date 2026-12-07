@@ -39,7 +39,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var storeDistance = function (v) { try { window.localStorage.setItem(DISTANCE, v) } catch (e) {} }
   // The Town page's filter chips, kept the same way: all, freight, dangerous, fuel or vip.
   var KIND = 'earthFreight.jobKind'
-  var KINDS = ['all', 'freight', 'dangerous', 'deliveries', 'vip']
+  var KINDS = ['all', 'freight', 'dangerous', 'vip']
   var storedKind = function () {
     try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'all' } catch (e) { return 'all' }
   }
@@ -874,15 +874,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // One town job at a time shows its details, load slider and GPS.
       scope.jobOpen = function (id) { return kept.openJob === id }
       scope.toggleJob = function (id) { kept.openJob = kept.openJob === id ? null : id }
-      // The filter chips at the top of the Town page: All, Freight, Dangerous, Deliveries (fuel runs and power runs
-      // together, MadMerick, 7 Dec) and VIP, each with how many jobs
+      // The filter chips at the top of the Town page: All, Freight (town jobs, fuel runs and power runs together,
+      // MadMerick, 7 Dec: "the power and fuel can go with parts, bricks, water"), Dangerous and VIP, each with how many jobs
       // it has. Only kinds with jobs get a chip, and the row only shows when there are two kinds or more. A kind that
       // runs out of jobs falls back to All, so the page is never left empty by a filter.
       if (!kept.kind) kept.kind = storedKind()
       scope.kindChips = [
         { id: 'all', label: 'All', color: '#a7e5c9' }, { id: 'freight', label: 'Freight', color: '#a7e5c9' },
-        { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'deliveries', label: 'Deliveries', color: '#f2994a' },
-        { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
+        { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
       scope.kindCount = function (id, d) {
         d = d || scope.data
         if (!d) return 0
@@ -891,10 +890,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (id === 'freight' || id === 'dangerous') {
           for (i = 0; i < jobs.length; i++) if (!!jobs[i].contract === (id === 'dangerous')) n++
           if (id === 'dangerous' && d.beacon && !(scope.boardButton(d) && scope.boardTown(d))) n++
+          if (id === 'freight') n += scope.kindCount('fuel', d) + scope.kindCount('power', d)
           return n
         }
         if (d.load) return 0
-        if (id === 'deliveries') return scope.kindCount('fuel', d) + scope.kindCount('power', d)
         if (id === 'fuel') return (d.fuelRuns && d.fuelRuns.runs || []).length
         if (id === 'power') return (d.powerRuns && d.powerRuns.runs || []).length
         var vip = (d.vip && d.vip.jobs) || []
@@ -918,7 +917,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // Whether a kind, or one town job, shows under the chosen chip.
       scope.showKind = function (id) {
         var k = scope.jobKind(scope.data)
-        return k === 'all' || k === id || (k === 'deliveries' && (id === 'fuel' || id === 'power'))
+        return k === 'all' || k === id || (k === 'freight' && (id === 'fuel' || id === 'power'))
       }
       scope.showJob = function (j) { return scope.showKind(j && j.contract ? 'dangerous' : 'freight') }
       scope.goodNames = function (dots) { return (dots || []).map(function (g) { return g.name }).join(', ') }
