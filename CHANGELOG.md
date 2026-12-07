@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Plant supplies runs now start in the town you're in.** Load them at the town's pickup point, on its jobs board with the town's jobs, then take them to a gas, oil, biomass, nuclear or geothermal plant. You no longer need to find a factory first.
+- The coal mine search no longer gets stuck on "looking for a coal mine". It now uses a quicker kind of search, widening in three steps out to 800 km. If it gets no answer, it tries again a minute later instead of waiting until you restart the game.
+- Your save still works. A plant supplies run already loaded from a factory can still be delivered.
+
 ## Build 379 · 7 Dec 2026
 
 - **Fuel runs and power runs are now on the jobs board with the town's jobs.** At any pickup point, the green jobs board lists them below the town's jobs, with GPS and Teleport to the depot, mine or factory where they load. You still load them there. Your save still works.

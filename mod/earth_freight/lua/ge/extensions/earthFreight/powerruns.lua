@@ -2,10 +2,11 @@
 -- "lets do the rest of all the plants as one type of delivery, a generic solid material one"): a load picked up at a
 -- real place and hauled 30 to 250 km to a real, working power plant, for BeamNG.Earth's steam plumes and cooling
 -- towers. Two sources (SOURCES): coal from a coal mine to coal plants, and plant supplies (spare parts, salt and lime)
--- from a factory to every other plant. Shown on their own Power runs card, never on a town's board, and paid like a
+-- from the town the truck is in to every other plant (MadMerick, 7 Dec: "have power station runs start in towns, then
+-- go to the plant", loaded at the town's pickup point on its jobs board). Shown on their own Power runs card, never on a town's board, and paid like a
 -- fuel run: in a straight line with distance past 20 km.
 -- Where things are:
--- - The sources: OpenStreetMap's mapped places of each kind, which the HUD looks up on the web as it does for real
+-- - The coal mines: OpenStreetMap's mapped coal mines, which the HUD looks up on the web as it does for real
 --   businesses. One of each is found for each square degree the truck is in (the nearest suitable one to the square's
 --   middle, so the same for every player), remembered with the businesses, and loaded at the road nearest its middle.
 --   A far one is still offered, as its Teleport is free (MadMerick, 7 Dec: "even if it's 500 km away or more").
@@ -28,10 +29,11 @@ local M = {}
 -- Where each plant's load comes from: the source's id (its lookup's good and the end of its business key), the
 -- business kind the HUD sends for it, the good, Earth's fuel letters of the plants it goes to ('C' coal, 'N' nuclear,
 -- 'G' gas, 'O' oil, 'B' biomass, 'T' geothermal), and how far the HUD looks for one, then once more further out (km).
+-- A town source (town = true) is loaded at the pickup point of the town the truck is in, so the HUD looks for nothing.
 M.SOURCES = {
   { id = 'coalmine', kind = 'coal_mine', good = 'coal', fuels = { C = true }, searchKm = 150, widerKm = 800 },
-  { id = 'factory', kind = 'works', good = 'plant_supplies', fuels = { N = true, G = true, O = true, B = true, T = true },
-    searchKm = 30, widerKm = 150 },
+  { id = 'town', kind = 'town_pickup', good = 'plant_supplies', fuels = { N = true, G = true, O = true, B = true, T = true },
+    town = true },
 }
 -- A run is this many km by road (the straight line times places.ROAD_FACTOR), from the source to the plant.
 M.MIN_KM, M.MAX_KM = 30, 250
@@ -159,6 +161,14 @@ function M.attach(c)
   -- it, else the one found for the truck's square degree, when it is within REACH_KM.
   function c:powerSource(current, source)
     self.powerKeys = self.powerKeys or {}
+    if source.town then
+      -- The town the truck is in, loaded at its pickup point; its plants are kept by the town.
+      local place = location.valid(current) and self:here()
+      local at = place and self:pickupSpot(place)
+      if not at then return nil end
+      local spot = { name = place.name, kind = source.kind, latitude = at.latitude, longitude = at.longitude, town = place.id }
+      return spot, location.distance(current, spot), 'town:' .. place.id .. ':' .. source.id
+    end
     local list = self:businesses()
     local keptKey = self.powerKeys[source.id]
     local kept = keptKey and list[keptKey]
@@ -177,7 +187,7 @@ function M.attach(c)
 
   -- What the HUD should look up for a source: its place for the truck's square degree, while none is known.
   function c:powerSourceWanted(current, source)
-    if self.load or not location.valid(current) then return nil end
+    if source.town or self.load or not location.valid(current) then return nil end
     local key, middle = M.cell(current, source.id)
     if not key or self:businesses()[key] then return nil end
     return { key = key, latitude = middle.latitude, longitude = middle.longitude, good = source.id,
@@ -258,7 +268,7 @@ function M.attach(c)
   function c:powerRunOffers(source, spot, key)
     local p = self.powerPlants and key and self.powerPlants[key]
     if not spot or not p or not p.items then return {} end
-    local town = M.townOf(spot)
+    local town = spot.town and places.get(spot.town) or M.townOf(spot)
     if not town then return {} end
     local progression = self.profile and self.profile.progression
     return M.offers(spot, town, M.cleanPlants(p.items, source.fuels), progression and progression.jobsDone or 0, source)
@@ -278,6 +288,9 @@ function M.attach(c)
     if not spot then return NOWHERE end
     if self.hire then return self:awayText() end
     if self.onFoot then return ON_FOOT end
+    if not self:atMine(current, spot) and spot.town then
+      return 'Drive to the pickup point in ' .. spot.name .. ' and stop within ' .. business.radius(spot) .. ' m of it to load.'
+    end
     if not self:atMine(current, spot) then
       return 'Drive to ' .. spot.name .. ' and stop within ' .. business.radius(spot) .. ' m of the spot to load.'
     end
@@ -298,7 +311,8 @@ function M.attach(c)
       local wanted = self:powerSourceWanted(current, source)
       if wanted then out.lookups[#out.lookups + 1] = wanted end
       local spot, away, key = self:powerSource(current, source)
-      local view = { id = source.id, good = good.name, kind = business.KINDS[source.kind], searching = wanted ~= nil or nil }
+      local view = { id = source.id, good = good.name, kind = business.KINDS[source.kind], searching = wanted ~= nil or nil,
+        town = source.town or nil }
       if spot then
         local problem = self:powerRunProblem(current, spot)
         view.name, view.latitude, view.longitude = spot.name, spot.latitude, spot.longitude
@@ -306,7 +320,7 @@ function M.attach(c)
         view.direction = away and away > 0 and location.compassPoint(location.bearing(current, spot)) or nil
         view.at = self:atMine(current, spot)
         view.gps = self.gpsMine == key or nil
-        view.teleportAllowed = not view.at and self:mineTripProblem(current, spot) == nil
+        view.teleportAllowed = not view.at and not source.town and self:mineTripProblem(current, spot) == nil
         view.teleporting = self.booking ~= nil and self.booking.id == 'mine' and self.powerTeleportKey == key
           and self.bookingTeleportAt ~= nil and self.clock - self.bookingTeleportAt < 30 or nil
         local p = self.powerPlants and self.powerPlants[key]
@@ -362,6 +376,7 @@ function M.attach(c)
   -- Why the truck cannot be teleported to a source's place now, or nil.
   function c:mineTripProblem(current, spot)
     if not spot then return NOWHERE end
+    if spot.town then return 'You are in ' .. spot.name .. ': drive to its pickup point.' end
     if not self.adapter.teleport then return 'BeamNG.Earth cannot teleport right now.' end
     if self:atMine(current, spot) then return 'You are there.' end
     if self.booking and self.booking.id == 'mine' then return nil end
@@ -455,6 +470,7 @@ function M.attach(c)
     self.load = { good = good.id, units = quote.units, slots = quote.slots, kg = quote.kg, pay = quote.pay,
       from = job.from, to = job.to, drivenKm = 0, toll = quote.toll, powerRun = true, business = job.plant }
     self.powerLoadKey = key
+    self.powerLoadSpot = { name = spot.name, kind = spot.kind, latitude = spot.latitude, longitude = spot.longitude }
     local inTrailer = trailers.split(units, full, quote.trailerUnits)
     if inTrailer > 0 then self.load.trailerUnits = inTrailer end
     self.abandonArmed, self.gpsMine, self.gpsPowerRun = false, nil, nil
@@ -469,8 +485,9 @@ function M.attach(c)
 
   -- Where the power run on board was loaded, for the navigation page's pickup pin; nil when not known.
   function c:powerRunPickup()
-    local key = self.load and self.load.powerRun and self.powerLoadKey
-    return key and business.clean(self:businesses()[key] or {}) or nil
+    if not (self.load and self.load.powerRun) then return nil end
+    local key = self.powerLoadKey
+    return key and business.clean(self:businesses()[key] or {}) or self.powerLoadSpot or nil
   end
 end
 
