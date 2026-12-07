@@ -71,10 +71,12 @@ do
   function a:setRoute(stops) self.routes[#self.routes + 1] = stops; return true end
   local c, io, _, g = F.controller({ adapter = a })
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  -- Plant supplies load in the town the truck is in: Earth is asked round it first (no plants for them here).
+  T.eq(#a.plantAsks, 1, 'Earth asked round the town'); a.answers[1] = { items = {} }; c:tick(0.1)
   local v = c:view()
   T.check(v.powerRuns ~= nil, 'the Power runs card shows')
   T.eq(v.powerRuns.sources[1].name, nil, 'no mine yet'); T.check(v.powerRuns.searching, 'looking for one')
-  T.eq(#v.powerRuns.lookups, #powerruns.SOURCES, 'one lookup for each source')
+  T.eq(#v.powerRuns.lookups, 1, 'one lookup, for the mine: the town needs none')
   local want = v.powerRuns.lookups[1]
   T.check(want and want.good == 'coalmine' and want.key == 's34e150:coalmine', 'the HUD is asked for the square\'s mine')
   T.eq(want.metres, 150000, 'within 150 km of its middle')
@@ -85,17 +87,17 @@ do
   T.check(not c:setBusiness('s1e1:coalmine', 'Springvale', 'coal_mine', spot.latitude, spot.longitude), 'only the square asked for')
   T.check(c:setBusiness(want.key, 'Springvale%20Colliery', 'coal_mine', spot.latitude, spot.longitude), 'the mine is remembered')
   v = c:view()
-  T.eq(#v.powerRuns.lookups, #powerruns.SOURCES - 1, 'no more lookups for the mine')
+  T.eq(#v.powerRuns.lookups, 0, 'no more lookups for the mine')
   local mineView = v.powerRuns.sources[1]
   T.eq(mineView.name, 'Springvale Colliery', 'the card names it'); T.eq(mineView.kind, 'Coal mine', 'as a coal mine')
   T.check(not mineView.at, 'not there yet')
   T.eq(#v.powerRuns.runs, 0, 'no runs until Earth says where the plants are'); T.check(mineView.finding, 'finding them')
   -- Earth is asked once, round the mine, and answers.
   c:tick(0.1)
-  T.eq(#a.plantAsks, 1, 'Earth asked'); T.near(a.plantAsks[1].point.latitude, spot.latitude, 1e-9, 'round the mine')
-  T.eq(a.plantAsks[1].rKm, powerruns.PLANT_ASK_KM, 'as far as the longest run')
-  c:tick(0.1); T.eq(#a.plantAsks, 1, 'not asked again while waiting')
-  a.answers[1] = { items = PLANTS }
+  T.eq(#a.plantAsks, 2, 'Earth asked'); T.near(a.plantAsks[2].point.latitude, spot.latitude, 1e-9, 'round the mine')
+  T.eq(a.plantAsks[2].rKm, powerruns.PLANT_ASK_KM, 'as far as the longest run')
+  c:tick(0.1); T.eq(#a.plantAsks, 2, 'not asked again while waiting')
+  a.answers[2] = { items = PLANTS }
   c:tick(0.1)
   v = c:view()
   T.eq(#v.powerRuns.runs, 2, 'a shorter and a longer run')
@@ -162,7 +164,7 @@ do
   T.eq(v.powerRuns.sources[1].name, nil, 'no mine'); T.eq(v.powerRuns.sources[1].searching, nil, 'not looking for one any more')
 end
 
--- Plant supplies: from a factory to every other kind of plant, in cargo boxes.
+-- Plant supplies: from the town the truck is in to every other kind of plant, loaded at its pickup point.
 do
   local a = F.adapter()
   a.plantAsks, a.answers = {}, {}
@@ -171,30 +173,37 @@ do
   function a:takePlants(id) return self.answers[id] end
   local c = F.controller({ adapter = a })
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
-  local want
-  for _, w in ipairs(c:view().powerRuns.lookups) do if w.good == 'factory' then want = w end end
-  T.check(want and want.key == 's34e150:factory', 'the HUD is asked for a factory too')
-  local spot = { latitude = -33.85, longitude = 151.15 }
-  T.check(not c:setBusiness(want.key, 'Works', 'coal_mine', spot.latitude, spot.longitude), 'only a factory for the factory')
-  T.check(c:setBusiness(want.key, 'Clyde%20Works', 'works', spot.latitude, spot.longitude), 'remembered')
-  c:tick(0.1)
-  T.eq(#a.plantAsks, 1, 'Earth asked round the factory')
+  for _, w in ipairs(c:view().powerRuns.lookups) do T.check(w.good ~= 'town', 'nothing on the web to look up for the town') end
+  local place = c:here()
+  T.check(place ~= nil, 'in a town')
+  local pickup = c:pickupSpot(place)
+  T.eq(#a.plantAsks, 1, 'Earth asked round the town')
+  T.near(a.plantAsks[1].point.latitude, pickup.latitude, 1e-9, 'round its pickup point')
   local gas = { id = 'osm:w9', lat = -34.20, lon = 150.90, name = 'Tallawarra', fuel = 'G', mw = 435, closed = false }
   local bio = { id = 'osm:w8', lat = -32.80, lon = 151.70, name = 'Bio Plant', fuel = 'B', mw = 50, closed = false }
   a.answers[1] = { items = { gas, bio, PLANTS[1] } }
   c:tick(0.1)
   local v = c:view()
-  local runs = {}
-  for _, r in ipairs(v.powerRuns.runs) do if r.source == 'factory' then runs[#runs + 1] = r end end
+  local runs, townView = {}, nil
+  for _, r in ipairs(v.powerRuns.runs) do if r.source == 'town' then runs[#runs + 1] = r end end
+  for _, s in ipairs(v.powerRuns.sources) do if s.id == 'town' then townView = s end end
   T.eq(#runs, 2, 'a shorter and a longer run')
   T.eq(runs[1].plant, 'Tallawarra', 'to the gas plant'); T.eq(runs[1].good, 'Plant supplies', 'with plant supplies')
-  T.eq(runs[1].fuel, 'Gas', 'says it is a gas plant')
+  T.eq(runs[1].fuel, 'Gas', 'says it is a gas plant'); T.eq(runs[1].from, place.name, 'from the town')
   T.eq(runs[2].plant, 'Bio Plant', 'and the biomass plant, never the coal one')
-  F.drive(c, a, spot)
+  T.eq(townView.name, place.name, 'the card names the town'); T.eq(townView.kind, 'Pickup point', 'at its pickup point')
+  T.check(townView.town and not townView.teleportAllowed, 'no Teleport within the town')
+  T.check(not c:teleportToMine('town'), 'and none asked')
+  F.drive(c, a, location.destination(pickup, 0, 300))
   v = c:view()
-  T.eq(v.powerRuns.atSource, 'factory', 'at the factory')
+  T.check(v.powerRuns.atSource ~= 'town', 'not at the pickup point 300 m away')
+  T.check(not c:takePowerRun(runs[1].id), 'so not loaded there'); T.check(c.tradeFeedback:find('pickup point') ~= nil, 'and told where to go')
+  F.drive(c, a, pickup)
+  v = c:view()
+  T.eq(v.powerRuns.atSource, 'town', 'at the pickup point')
   T.check(c:takePowerRun(runs[1].id), 'loaded'); T.eq(c.load.good, 'plant_supplies', 'plant supplies')
   T.eq(c.load.business.name, 'Tallawarra', 'to the gas plant')
+  T.eq(c:powerRunPickup().name, place.name, 'the navigation pin is the town')
 end
 
 -- Every source's good is a power run good, and each source goes to plants of its own kinds.
