@@ -37,6 +37,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     try { var v = window.localStorage.getItem(DISTANCE); return DISTANCES.indexOf(v) >= 0 ? v : fallback } catch (e) { return fallback }
   }
   var storeDistance = function (v) { try { window.localStorage.setItem(DISTANCE, v) } catch (e) {} }
+  // The Town page's filter chips, kept the same way: all, freight, dangerous, fuel or vip.
+  var KIND = 'earthFreight.jobKind'
+  var KINDS = ['all', 'freight', 'dangerous', 'fuel', 'vip']
+  var storedKind = function () {
+    try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'all' } catch (e) { return 'all' }
+  }
+  var storeKind = function (v) { try { window.localStorage.setItem(KIND, v) } catch (e) {} }
   // The km | mi switch: whether the HUD and the game's messages give distances in kilometres or miles. Kept the
   // same way, so it is the player's own on this PC whatever save they load; kilometres until they pick miles.
   // Only the words change: the game, its saves and the server all work in km.
@@ -852,6 +859,47 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // One town job at a time shows its details, load slider and GPS.
       scope.jobOpen = function (id) { return kept.openJob === id }
       scope.toggleJob = function (id) { kept.openJob = kept.openJob === id ? null : id }
+      // The filter chips at the top of the Town page: All, Freight, Dangerous, Fuel and VIP, each with how many jobs
+      // it has. Only kinds with jobs get a chip, and the row only shows when there are two kinds or more. A kind that
+      // runs out of jobs falls back to All, so the page is never left empty by a filter.
+      if (!kept.kind) kept.kind = storedKind()
+      scope.kindChips = [
+        { id: 'all', label: 'All', color: '#a7e5c9' }, { id: 'freight', label: 'Freight', color: '#a7e5c9' },
+        { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'fuel', label: 'Fuel', color: '#f2994a' },
+        { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
+      scope.kindCount = function (id, d) {
+        d = d || scope.data
+        if (!d) return 0
+        if (id === 'all') return KINDS.slice(1).reduce(function (n, k) { return n + scope.kindCount(k, d) }, 0)
+        var jobs = (d.town && d.town.jobs) || [], n = 0, i
+        if (id === 'freight' || id === 'dangerous') {
+          for (i = 0; i < jobs.length; i++) if (!!jobs[i].contract === (id === 'dangerous')) n++
+          if (id === 'dangerous' && d.beacon && !(scope.boardButton(d) && scope.boardTown(d))) n++
+          return n
+        }
+        if (d.load) return 0
+        if (id === 'fuel') return (d.fuelRuns && d.fuelRuns.runs || []).length
+        var vip = (d.vip && d.vip.jobs) || []
+        for (i = 0; i < vip.length; i++) if (!vip[i].done) n++
+        return n
+      }
+      scope.kindShown = function (c, d) { return c.id === 'all' || scope.kindCount(c.id, d) > 0 }
+      scope.kindsShown = function (d) {
+        var n = 0
+        for (var i = 1; i < KINDS.length; i++) if (scope.kindCount(KINDS[i], d) > 0) n++
+        return n > 1
+      }
+      scope.jobKind = function (d) {
+        var k = kept.kind
+        return k !== 'all' && scope.kindsShown(d) && scope.kindCount(k, d) > 0 ? k : 'all'
+      }
+      scope.setJobKind = function (id) {
+        if (KINDS.indexOf(id) < 0) return
+        kept.kind = id; storeKind(id)
+      }
+      // Whether a kind, or one town job, shows under the chosen chip.
+      scope.showKind = function (id) { var k = scope.jobKind(scope.data); return k === 'all' || k === id }
+      scope.showJob = function (j) { return scope.showKind(j && j.contract ? 'dangerous' : 'freight') }
       scope.goodNames = function (dots) { return (dots || []).map(function (g) { return g.name }).join(', ') }
       // The fuel gauge's fill: red under a sixth of a tank.
       var gauge = {}

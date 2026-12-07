@@ -2159,3 +2159,29 @@ test('Ghost: Off, My best or Week\'s best, only between runs, and the gap says w
   for (const where of ['ef-pits', 'data.trials.run.stopAllowed']) assert.ok(html.includes('ng-click="trialGhost(g.id)"'), where)
   assert.equal(html.split('ng-click="trialGhost(g.id)"').length - 1, 2, 'on the pit prep screen and the run card')
 })
+
+test('the Town tab\'s filter chips count each kind of job and show only the chosen kind', () => {
+  const store = {}
+  const storage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v) } }
+  const a = app(storage)
+  const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a' }, { id: 'b' }, { id: 'c', contract: { id: 'x' } }] }
+  const fuelRuns = { hub: { name: 'Orange' }, runs: [{ id: 'f1' }] }
+  const vip = { jobs: [{ id: 1 }, { id: 2, done: true }] }
+  a.state({ state: 'READY', town, fuelRuns, vip })
+  const s = a.scope
+  assert.deepEqual(['all', 'freight', 'dangerous', 'fuel', 'vip'].map(k => s.kindCount(k, s.data)), [5, 2, 1, 1, 1])
+  assert.equal(s.kindsShown(s.data), true)
+  assert.equal(s.jobKind(s.data), 'all')
+  assert.ok(s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]))
+  s.setJobKind('dangerous')
+  assert.equal(store['earthFreight.jobKind'], 'dangerous', 'kept for next time')
+  assert.ok(!s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]) && !s.showKind('fuel'))
+  a.state({ state: 'READY', town: { ...town, jobs: town.jobs.slice(0, 2) }, fuelRuns, vip })
+  assert.equal(s.jobKind(s.data), 'all', 'a kind with no jobs left falls back to All')
+  a.state({ state: 'READY', town: { ...town, jobs: town.jobs.slice(0, 2) }, load: { to: 'Bathurst' }, fuelRuns, vip })
+  assert.equal(s.kindsShown(s.data), false, 'one kind only: no chips')
+  s.setJobKind('nonsense'); assert.equal(store['earthFreight.jobKind'], 'dangerous')
+  assert.ok(html.includes('ng-click="setJobKind(c.id)"') && townList.includes('ng-if="showJob(j)"'), 'the list follows the chips')
+  const townTab = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
+  assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
+})
