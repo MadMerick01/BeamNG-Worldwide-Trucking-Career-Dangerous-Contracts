@@ -6,7 +6,7 @@ A worldwide trucking career for [BeamNG.Earth](https://github.com/TecnaGamer/Bea
 
 **[Live server page](https://madmerick01.github.io/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/)** · **[Discord](https://discord.gg/eYJCfXNGbP)** · **[Video](https://www.youtube.com/watch?v=_CPI1Gn0XDQ)** · **[Download](../../releases/latest)** · **[What's new](CHANGELOG.md)**
 
-<img width="1650" height="1100" alt="A Trucking Career by MadMerick" src="https://github.com/user-attachments/assets/18fa1fa3-ff30-460b-a18f-791cb1303c4f" />
+<img width="1082" height="772" alt="image" src="https://github.com/user-attachments/assets/89a0bbc8-a9e8-49fd-9ddb-cf2de741c4eb" />
 
 ## Play online
 
