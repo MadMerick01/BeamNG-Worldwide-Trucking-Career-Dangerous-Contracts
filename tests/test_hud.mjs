@@ -2246,25 +2246,6 @@ test('Power runs: listed on the Town tab under the Freight chip, loaded on the j
   assert.ok(!townList.includes('takePowerRun('), 'not in the list')
   for (const part of ['ng-click="teleportToMine(s)"', 'ng-click="gpsToMine(s)"', 'ng-click="gpsToPowerRun(r)"']) assert.ok(townList.includes(part), part + ' on Town')
 })
-test('Power runs: the HUD picks the nearest working coal mine, the same for everyone', () => {
-  const a = app()
-  const els = [
-    { type: 'way', id: 3, center: { lat: -33.45, lon: 150.45 }, tags: { name: 'Old Pit', resource: 'coal', landuse: 'quarry', disused: 'yes' } },
-    { type: 'node', id: 4, lat: -33.5, lon: 150.5, tags: { name: 'Shaft', resource: 'coal', man_made: 'mineshaft' } },
-    { type: 'way', id: 5, center: { lat: -33.40, lon: 150.10 }, tags: { name: 'Springvale', resource: 'coal', landuse: 'quarry' } },
-    { type: 'way', id: 6, center: { lat: -33.0, lon: 150.0 }, tags: { name: 'Far Mine', resource: 'coal', industrial: 'mine' } },
-    { type: 'way', id: 7, center: { lat: -33.5, lon: 150.4 }, tags: { resource: 'coal', landuse: 'quarry' } }
-  ]
-  const pick = a.scope.pickMine(els, -33.5, 150.5)
-  assert.equal(pick.name, 'Springvale', 'a mine site before a lone shaft, never a disused or unnamed one')
-  assert.equal(a.scope.pickMine([], -33.5, 150.5), null, 'none')
-  const mills = [
-    { type: 'way', id: 1, center: { lat: -33.6, lon: 150.6 }, tags: { name: 'Far Mill', man_made: 'works' } },
-    { type: 'way', id: 2, center: { lat: -33.51, lon: 150.51 }, tags: { name: 'Near Mill', man_made: 'works' } },
-    { type: 'way', id: 3, center: { lat: -33.5, lon: 150.5 }, tags: { name: 'Old Mill', man_made: 'works', disused: 'yes' } }
-  ]
-  assert.equal(a.scope.pickMine(mills, -33.5, 150.5, 'factory').name, 'Near Mill', 'the nearest working one for other sources')
-})
 
 test('Power runs: plant supplies load in town, so the HUD looks up only coal mines', () => {
   const a = app()
@@ -2279,27 +2260,17 @@ test('Power runs: plant supplies load in town, so the HUD looks up only coal min
   for (const where of [jobsBoard, townList]) assert.ok(where.includes('ng-if="s.name && !s.at && !s.town" aria-label="Teleport to {{s.name}}"'), 'no Teleport within the town')
 })
 
-test('Power runs: the mine search asks a box, widens in steps and tries again after a failure', async () => {
-  const a = app()
-  assert.equal(a.scope.mineSteps(150000, 800000).join(','), '150000,346000,800000', 'then about halfway, then widest')
-  assert.equal(a.scope.mineSteps(150000, null).join(','), '150000', 'one step when there is no wider')
+test('Power runs: nothing is looked up on the web for them, and a timed-out web answer is not taken as none', async () => {
   const asked = []
-  let answer = { remark: 'runtime error: Query timed out in "query" at line 1 after 91 seconds.', elements: [] }
-  const fetch = (u, o) => { asked.push(decodeURIComponent(o.body.slice(5))); return Promise.resolve({ ok: true, json: () => Promise.resolve(answer) }) }
-  const b = app(null, null, { fetch, Promise })
-  const want = { key: 's34e150:coalmine', latitude: -33.5, longitude: 150.5, good: 'coalmine', metres: 150000, widerMetres: 800000 }
-  b.scope.lookUpBusiness(want)
+  let answer = { remark: 'runtime error: Query timed out in "query" at line 1 after 16 seconds.', elements: [] }
+  const fetch = (u, o) => { asked.push(o.body); return Promise.resolve({ ok: true, json: () => Promise.resolve(answer) }) }
+  const a = app(null, null, { fetch, Promise })
+  a.state({ state: 'READY', powerRuns: { earth: true, lookups: [{ key: 's34e150:coalmine', latitude: -33.5, longitude: 150.5, good: 'coalmine' }], sources: [], runs: [] } })
   await new Promise(r => setTimeout(r, 10))
-  assert.equal(asked.length, 1, 'a timed-out answer stops the search')
-  assert.ok(!asked[0].includes('around:') && /\[resource=coal\]\[name\]\(-34\.\d+,148\.\d+,-32\.\d+,152\.\d+\)/.test(asked[0]), 'a box round the middle: ' + asked[0])
-  assert.ok(!b.commands.some(c => c.includes('noBusiness')), 'and is not taken as no mine')
-  b.scope.lookUpBusiness(want)
-  assert.equal(asked.length, 1, 'not asked again at once')
-  const retry = b.timeouts.at(-1)
-  assert.equal(retry.ms, 60000, 'but again a minute later'); retry.fn()
-  answer = { elements: [] }
-  b.scope.lookUpBusiness(want)
+  assert.equal(asked.length, 0, 'no coal mine search')
+  assert.equal(typeof a.scope.lookUpMine, 'undefined')
+  a.scope.lookUpBusiness({ key: 'gn46:bricks', latitude: -33.8, longitude: 150.8, good: 'bricks', metres: 1500, widerMetres: 3000 })
   await new Promise(r => setTimeout(r, 10))
-  assert.equal(asked.length, 4, 'all three steps when none is near')
-  assert.equal(b.commands.at(-1), fixed('noBusiness("s34e150:coalmine")'), 'then the game is told there is none')
+  assert.equal(asked.length, 1, 'a business search that timed out stops')
+  assert.ok(!a.commands.some(c => c.includes('noBusiness')), 'and is not taken as no business')
 })

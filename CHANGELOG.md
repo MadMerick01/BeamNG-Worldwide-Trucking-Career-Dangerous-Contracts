@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Every power run is now plant supplies, from the town you're in to any power plant, coal plants included.** Coal runs from mines are gone, so there's no more waiting while the game looks for a coal mine. Load at the town's pickup point, on its jobs board. Your save still works, and a coal run already on board can still be delivered.
+
 ## Build 380 · 7 Dec 2026
 
 - **Plant supplies runs now start in the town you're in.** Load them at the town's pickup point, on its jobs board with the town's jobs, then take them to a gas, oil, biomass, nuclear or geothermal plant. You no longer need to find a factory first.

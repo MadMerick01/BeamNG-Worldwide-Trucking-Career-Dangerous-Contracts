@@ -994,7 +994,7 @@
         <div ng-if="data.fuelRuns.runs.length && !boardFuel(data)" style="margin-top:4px;font-size:12px;color:#c9d6d2;">Stop at the depot to load one: the jobs board opens here.</div>
           </div>
           <div ng-if="data.powerRuns && !data.load && showKind('power') && otherPowerSources(data).length" style="margin-top:14px;font-size:13px;">
-            <div style="font-size:18px;font-weight:bold;color:#56ccf2;">Power runs <span style="font-size:12px;font-weight:normal;color:#c9d6d2;">load at the mine, or the town's pickup point <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></span></div>
+            <div style="font-size:18px;font-weight:bold;color:#56ccf2;">Power runs <span style="font-size:12px;font-weight:normal;color:#c9d6d2;">load at a town's pickup point <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></span></div>
         <div ng-if="!data.powerRuns.earth" style="margin-top:4px;color:#c9d6d2;">Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.</div>
         <div ng-repeat="s in otherPowerSources(data) track by s.id" style="margin-top:6px;">
           <div style="display:flex;align-items:center;gap:6px;">
@@ -1101,7 +1101,7 @@
         <div ng-if="data.powerRuns && !data.load && !boardButton(data) && showKind('power')" class="ef-sec" style="margin-top:8px;">
           <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('powerruns')" aria-expanded="{{isOpen('powerruns', jobKind(data) === 'freight')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('powerruns', jobKind(data) === 'freight') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#56ccf2;">Power runs</div><span class="ef-sum">{{data.powerRuns.runs.length}} {{data.powerRuns.runs.length === 1 ? 'run' : 'runs'}} to power plants<span ng-if="data.powerRuns.searching">, looking for places to load</span></span></div></div>
           <div ng-if="isOpen('powerruns', jobKind(data) === 'freight')" class="ef-sb" style="font-size:13px;">
-            <div style="font-size:12px;color:#c9d6d2;">Real loads to real power plants, {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}}, paying more the further you go: coal from a mine to coal plants, and plant supplies from the town you're in to every other plant. <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
+            <div style="font-size:12px;color:#c9d6d2;">Real loads to real power plants, {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}}, paying more the further you go: plant supplies from the town you're in to plants of every kind, coal included. <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
             <div ng-if="!data.powerRuns.earth" style="margin-top:4px;color:#c9d6d2;">Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.</div>
             <div ng-repeat="s in powerSources(data) track by s.id" style="margin-top:6px;">
               <div style="display:flex;align-items:center;gap:6px;">

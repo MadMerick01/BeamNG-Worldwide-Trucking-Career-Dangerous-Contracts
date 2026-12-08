@@ -1742,8 +1742,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // then moved to the nearest road, where the truck stops. At most two small questions per town;
       // the game remembers the answer. When the web cannot be reached the town's usual drop-off stays.
       var OVERPASS = 'https://overpass-api.de/api/interpreter'
-      // A mine search that failed is tried again after this long.
-      var MINE_RETRY_MS = 60000
       var businessKind = function (t) {
         if (!t) return null
         if (t.amenity === 'fuel') return 'fuel'
@@ -1777,55 +1775,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           'nwr' + at + '[amenity=fuel];nwr' + at + '[craft=builder];nwr' + at + '[industrial];' +
           'nwr' + at + '[building=warehouse];nwr' + at + '[man_made=works];nwr' + at + '[landuse=farmyard];nwr' + at + '[place=farm];' +
           ');out center tags 300;'
-      }
-      // Power runs' sources the HUD looks up (powerruns.lua SOURCES; plant supplies load in town): what OpenStreetMap
-      // maps for each, the business kind sent back, and how far from its middle the road it loads at may be (an open
-      // cut's middle is in the pit).
-      var POWER_SOURCES = {
-        coalmine: { kind: 'coal_mine', road: 1500, tags: ['[resource=coal]'] }
-      }
-      // A box round the point, metres out each way. Overpass answers a box far faster than an around:, which measures
-      // every element's distance, so a search hundreds of km wide doesn't time out.
-      var boxAround = function (lat, lon, metres) {
-        var dLat = metres / 110540, dLon = metres / (111320 * Math.max(0.05, Math.cos(lat * Math.PI / 180)))
-        var r = function (n) { return n.toFixed(4) }
-        return '(' + r(Math.max(-90, lat - dLat)) + ',' + r(Math.max(-180, lon - dLon)) + ',' + r(Math.min(90, lat + dLat)) + ',' +
-          r(Math.min(180, lon + dLon)) + ')'
-      }
-      var mineQuery = function (lat, lon, metres, source) {
-        var at = boxAround(lat, lon, metres)
-        var parts = (POWER_SOURCES[source] || POWER_SOURCES.coalmine).tags.map(function (t) { return 'nwr' + t + '[name]' + at + ';' })
-        return '[out:json][timeout:90];(' + parts.join('') + ');out center tags;'
-      }
-      // The steps a mine search widens through, metres: the first, then about halfway, then the widest.
-      scope.mineSteps = function (metres, wider) {
-        var steps = [metres]
-        if (wider && wider > metres) {
-          var mid = Math.round(Math.sqrt(metres * wider) / 1000) * 1000
-          if (mid > metres && mid < wider) steps.push(mid)
-          steps.push(wider)
-        }
-        return steps
-      }
-      // The place to load at: the nearest named, working one to the point (for coal, an open cut or a mine site before
-      // a lone shaft, which is often a historic one), the same for every player.
-      scope.pickMine = function (elements, lat, lon, source) {
-        var coal = !source || source === 'coalmine'
-        var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540
-        var best = null
-        ;(elements || []).forEach(function (e) {
-          var t = e && e.tags, at = e && (e.center || e)
-          if (!t || !t.name || typeof at.lat !== 'number' || typeof at.lon !== 'number') return
-          if (t.historic || t.disused === 'yes' || t.abandoned === 'yes' || t.end_date || t['disused:landuse'] ||
-            t['abandoned:landuse'] || /^(brownfield|reclaimed)$/.test(t.landuse) || /disused|abandoned|closed/i.test(t['mine:status'] || '')) return
-          var site = !coal || t.landuse === 'quarry' || t.industrial === 'mine' || t.landuse === 'industrial' ? 0 : 1
-          var dx = (at.lon - lon) * kx, dy = (at.lat - lat) * ky, d = Math.sqrt(dx * dx + dy * dy)
-          var id = e.type + '/' + e.id
-          if (!best || site < best.site || (site === best.site && (d < best.d || (d === best.d && id < best.id)))) {
-            best = { site: site, d: d, id: id, name: String(t.name), lat: at.lat, lon: at.lon }
-          }
-        })
-        return best
       }
       var roadQuery = function (lat, lon, metres) {
         return '[out:json][timeout:15];way(around:' + (metres || 80) + ',' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')' +
@@ -1885,40 +1834,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
             return (j && j.elements) || []
           })
       }
-      // A power run source's place for a square degree: the pick (looked for again further out when there is none
-      // near), loaded at the road nearest its middle, or at its middle when no road is that close.
-      scope.lookUpMine = function (want) {
-        var src = POWER_SOURCES[want.good] || POWER_SOURCES.coalmine
-        var steps = scope.mineSteps(want.metres || 150000, want.widerMetres || null)
-        var find = function (i) {
-          return overpass(mineQuery(want.latitude, want.longitude, steps[i], want.good)).then(function (elements) {
-            var mine = scope.pickMine(elements, want.latitude, want.longitude, want.good)
-            return mine || i + 1 >= steps.length ? mine : find(i + 1)
-          })
-        }
-        return find(0).then(function (mine) {
-          if (!mine) return null
-          return overpass(roadQuery(mine.lat, mine.lon, src.road).replace('|road)$', '|road|track)$').replace('out geom 40', 'out geom 300')).then(function (ways) {
-            var road = scope.nearestRoad(ways, mine.lat, mine.lon, src.road)
-            return { name: mine.name, kind: src.kind, lat: road ? road.lat : mine.lat, lon: road ? road.lon : mine.lon }
-          }, function () { return { name: mine.name, kind: src.kind, lat: mine.lat, lon: mine.lon } })
-        })
-      }
       scope.lookUpBusiness = function (want) {
         if (!want || !/^[a-z0-9_]+:[a-z0-9_]+$/.test(String(want.key)) || kept.businessAsked[want.key]) return null
         if (typeof want.latitude !== 'number' || typeof want.longitude !== 'number') return null
         kept.businessAsked[want.key] = true
-        if (POWER_SOURCES[want.good]) {
-          return scope.lookUpMine(want).then(function (found) {
-            if (found) {
-              core('setBusiness("' + want.key + '","' + encodeURIComponent(found.name.slice(0, 120)) + '","' + found.kind + '",' +
-                found.lat.toFixed(7) + ',' + found.lon.toFixed(7) + ')')
-            } else core('noBusiness("' + want.key + '")')
-          }, function () {
-            // No answer from the web (or it took too long): asked again a little later, while the card still wants it.
-            setTimeout(function () { delete kept.businessAsked[want.key] }, MINE_RETRY_MS)
-          })
-        }
         var tryRoads = function (list, i) {
           if (i >= Math.min(list.length, 3)) return Promise.resolve(null)
           var b = list[i]
@@ -1956,7 +1875,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           syncRace(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)
           if (data.fuelRuns && data.fuelRuns.lookup) scope.lookUpBusiness(data.fuelRuns.lookup)
-          if (data.powerRuns && data.powerRuns.lookups) data.powerRuns.lookups.forEach(scope.lookUpBusiness)
         })
       })
       mount(true)
