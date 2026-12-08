@@ -1,15 +1,11 @@
 -- Power runs (MadMerick, 7 Dec: "mine to power plant deliveries of solids, as a parallel task like fuel runs", then
--- "lets do the rest of all the plants as one type of delivery, a generic solid material one"): a load picked up at a
--- real place and hauled 30 to 250 km to a real, working power plant, for BeamNG.Earth's steam plumes and cooling
--- towers. Two sources (SOURCES): coal from a coal mine to coal plants, and plant supplies (spare parts, salt and lime)
--- from the town the truck is in to every other plant (MadMerick, 7 Dec: "have power station runs start in towns, then
--- go to the plant", loaded at the town's pickup point on its jobs board). Shown on their own Power runs card, never on a town's board, and paid like a
+-- 8 Dec: "turn all power runs into plant supplies, from towns to any power station"): plant supplies (spare parts,
+-- salt, lime and the like) loaded at the pickup point of the town the truck is in, on its jobs board, and hauled 30 to
+-- 250 km to a real, working power plant of any kind, for BeamNG.Earth's steam plumes and cooling towers. Paid like a
 -- fuel run: in a straight line with distance past 20 km.
 -- Where things are:
--- - The coal mines: OpenStreetMap's mapped coal mines, which the HUD looks up on the web as it does for real
---   businesses. One of each is found for each square degree the truck is in (the nearest suitable one to the square's
---   middle, so the same for every player), remembered with the businesses, and loaded at the road nearest its middle.
---   A far one is still offered, as its Teleport is free (MadMerick, 7 Dec: "even if it's 500 km away or more").
+-- - The source (SOURCES): the town the truck is in, at its pickup point. A source that the HUD looks up on the web, as
+--   the coal mines once were (one for each square degree, remembered with the businesses), still works if one is added.
 -- - The plants: BeamNG.Earth's own world list of power plants (1.11 and later, the list its map's Power plants layer
 --   and its steam plumes come from), asked around each source. That is not part of Earth's modding API yet, so the
 --   adapter reads it from Earth's core and an Earth without it simply offers no runs.
@@ -30,9 +26,11 @@ local M = {}
 -- business kind the HUD sends for it, the good, Earth's fuel letters of the plants it goes to ('C' coal, 'N' nuclear,
 -- 'G' gas, 'O' oil, 'B' biomass, 'T' geothermal), and how far the HUD looks for one, then once more further out (km).
 -- A town source (town = true) is loaded at the pickup point of the town the truck is in, so the HUD looks for nothing.
+-- MadMerick, 8 Dec: "lets just turn all power runs into plant supplies. They work from towns to any power station
+-- including coal. We dont need to look for coal mines." So there is one source, the town; coal stays a good only so a
+-- save with coal on board still delivers, and the machinery for a looked-up source stays for another kind later.
 M.SOURCES = {
-  { id = 'coalmine', kind = 'coal_mine', good = 'coal', fuels = { C = true }, searchKm = 150, widerKm = 800 },
-  { id = 'town', kind = 'town_pickup', good = 'plant_supplies', fuels = { N = true, G = true, O = true, B = true, T = true },
+  { id = 'town', kind = 'town_pickup', good = 'plant_supplies', fuels = { C = true, N = true, G = true, O = true, B = true, T = true },
     town = true },
 }
 -- A run is this many km by road (the straight line times places.ROAD_FACTOR), from the source to the plant.
@@ -111,7 +109,7 @@ end
 
 -- The runs on offer from a source to these plants, for a seed (the controller's count of jobs done): one in each
 -- band, to one of its PICK_FROM biggest plants, nearest first. spot is the source's business, town its town and
--- source its entry in SOURCES (the coal mine when not given).
+-- source its entry in SOURCES (the first when not given).
 function M.offers(spot, town, plants, seed, source)
   source = source or M.SOURCES[1]
   seed = tostring(seed or 0)
@@ -350,7 +348,7 @@ function M.attach(c)
   -- The source and its place for a source id (the coal mine when not given), from where the truck is.
   local function sourceAt(self, sourceId)
     local current = sampleNow(self)
-    local source = M.source(sourceId or 'coalmine')
+    local source = M.source(sourceId or M.SOURCES[1].id)
     if not current or not source then return nil, nil, nil, current end
     local spot, _, key = self:powerSource(current, source)
     return source, spot, key, current
