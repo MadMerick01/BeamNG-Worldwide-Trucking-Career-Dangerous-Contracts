@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **A trailer with no cargo boxes now tells you how to fit them.** The Trailer card on the Garage tab says to switch into the trailer and fit boxes in the game's parts menu, and the help page explains it. The game's European (FPU) box and flatbed trailers come with their Load slot empty: pick 18x Cargo Box XL Slot there and they carry up to their weight limit. Your save still works.
+
 ## Build 381 · 8 Dec 2026
 
 - **Every power run is now plant supplies, from the town you're in to any power plant, coal plants included.** Coal runs from mines are gone, so there's no more waiting while the game looks for a coal mine. Load at the town's pickup point, on its jobs board. Your save still works, and a coal run already on board can still be delivered.
