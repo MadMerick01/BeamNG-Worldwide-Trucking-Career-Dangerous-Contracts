@@ -2589,6 +2589,24 @@ do
   T.eq(TR.pickPrice(10000, { values = { logs = 9000 } }, { { part = 'logs' } }), 2500, 'never below a quarter of its Value')
 end
 
+-- The game's FPU European box and flatbed trailers come with their Load slot empty: no room until
+-- the 18x Cargo Box XL Slot is fitted there, whose boxes each count as an XL box, the holder none.
+do
+  local TR = require('earthFreight/trailers')
+  local empty = { parts = { euTr_frame = 'euTr_frame_platform', euTr_platform_type = 'euTr_platform_type_insulated_box',
+    euTr_platform_load = '' }, names = {} }
+  T.eq(TR.spaceWith({}, empty, 24000).slots, 0, 'an empty Load slot gives no room')
+  local loaded = { parts = { euTr_platform_load = 'euTr_platform_load_cargo_load_box_18XL' },
+    names = { euTr_platform_load_cargo_load_box_18XL = '18x Cargo Box XL Slot' } }
+  for i, letter in ipairs({ 'FA', 'FB', 'FC', 'FD', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'RA', 'RB', 'RC', 'RD', 'RE', 'RF' }) do
+    loaded.parts['/euTr_platform_load/box' .. i] = 'cargo_load_box_XL_' .. letter .. '_90deg'
+  end
+  T.eq(TR.isLoad('euTr_platform_load', 'euTr_platform_load_cargo_load_box_18XL', '18x Cargo Box XL Slot'), false,
+    'the box holder is not a load taken off')
+  local s = TR.spaceWith({}, loaded, 24000)
+  T.eq(s.slots, 18 * 128, '18 XL boxes'); T.eq(s.kg, 24000, 'up to the axle limit')
+end
+
 -- The game's own tankers keep their tank in the Load Volume setting, with no cargo container: the
 -- tank's size is that setting's most, and the axle limit does not cut it down.
 do
