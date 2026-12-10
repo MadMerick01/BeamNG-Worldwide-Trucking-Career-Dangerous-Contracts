@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 382 · 10 Dec 2026
+
 - **Road robbers are switched off for now.** No robber will chase you down and EMP you on a long job any more, in single player or online, and the Road robbers box on the Route tab is gone while they're off. The help page's Robbers section says so. Your save still works.
 
 ## Build 381 · 8 Dec 2026
