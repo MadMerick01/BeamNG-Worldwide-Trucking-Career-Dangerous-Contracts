@@ -53,6 +53,23 @@ local function townBetween(c, minKm, maxKm)
   end
 end
 
+-- Road robbers are off for now (MadMerick, 10 Dec): a long job gets no robber and the Route tab shows no Road robbers
+-- card, though the test command still works.
+do
+  T.eq(robber.ON, false, 'off for now')
+  local c, a, car = ready(0)
+  local to = townBetween(c, 20, 60)
+  local id = F.offer(c, to, 'food')
+  T.check(c:takeJob(id), 'job taken')
+  c:tick(0.1)
+  T.eq(c.robberAtKm, nil, 'no robber planned'); T.eq(c.robber, nil, 'none loaded'); T.eq(car.loaded, 0, 'no car')
+  T.eq(c:view().robMe, nil, 'no Road robbers card')
+  T.check(c:robMe(), 'the test command still works')
+end
+
+-- The rest of these test road robbers switched on.
+robber.ON = true
+
 -- Speeds: catching up fast from behind, easing off once close, capped.
 T.eq(robber.huntKph(60, 100), 100, 'far back: 40 km/h faster')
 T.eq(robber.huntKph(60, 40), 75, 'close: 15 km/h faster')

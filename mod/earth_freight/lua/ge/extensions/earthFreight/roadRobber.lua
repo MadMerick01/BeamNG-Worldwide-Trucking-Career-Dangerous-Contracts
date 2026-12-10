@@ -30,6 +30,11 @@ local thief = require('earthFreight/thief')
 local emp = require('earthFreight/emp')
 local M = {}
 
+-- Road robbers are off for now (MadMerick, 10 Dec): no job gets a robber and the Route tab doesn't show the Road
+-- robbers card. Everything else is kept, so setting ON back to true (and putting the help page's lines back) brings
+-- them back. c:robMe still works for the tests, and the admin robber (adminRobber.lua) isn't affected.
+M.ON = false
+
 M.CHANCE = 0.35
 M.MIN_JOB_METRES = 5000
 M.EDGE_METRES = 2000
@@ -290,7 +295,7 @@ function M.attach(c)
       self.robberJob, self.robberAtKm = load, nil
       if self.robber and self.robber.phase == 'loaded' and not self.robber.forced then self:dropRobber('job ended') end
       local robbable, metres = self:robbableJob(load)
-      if robbable and not self:robbersOff() and not self.robber and self.robbedLoad ~= load and self.random() < M.CHANCE then
+      if robbable and M.ON and not self:robbersOff() and not self.robber and self.robbedLoad ~= load and self.random() < M.CHANCE then
         local span = metres - 2 * M.EDGE_METRES
         self.robberAtKm = (M.EDGE_METRES + self.random() * math.max(0, span)) / 1000
         self.diag:event('robber_planned', string.format('%.1f km', self.robberAtKm))
@@ -401,7 +406,7 @@ function M.attach(c)
   -- The Route tab's Road robbers card and its switch (only offered in single player). allowed and problem are what
   -- ROB ME would say; the HUD no longer has that button.
   function c:robMeView()
-    if not self.profile or self.error then return nil end
+    if not M.ON or not self.profile or self.error then return nil end
     local problem = self:robberProblem(true)
     if self.robber and self.robber.phase == 'loaded' and self.robber.go then problem = 'A robber is coming. Keep driving.' end
     -- What a robber takes is never shown here (MadMerick): only the amount, once it happens.
