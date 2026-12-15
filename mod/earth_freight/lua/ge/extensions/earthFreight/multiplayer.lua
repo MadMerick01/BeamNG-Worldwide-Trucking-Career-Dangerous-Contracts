@@ -342,6 +342,8 @@ function M.new(deps)
       local d = decode(data)
       if not d or tonumber(d.v) ~= M.PROTO or not validId(d.server) or type(d.season) ~= 'number'
           or d.season < 1 or d.season ~= math.floor(d.season) then return false end
+      -- The server's switch for depots (its W.DEPOTS): off only when it says so, so an older server keeps them on.
+      self.depotsOff = d.depots == false
       -- Asked more than once, the server answers each time: the game joins once.
       if self.server then return true end
       self.server, self.season = d.server, d.season

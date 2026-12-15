@@ -1793,6 +1793,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (scope.intro.open) scope.closeIntro()
         core('teleportToResume()')
       }
+      // Respawn my truck at base: the saved spot won't come back (a depot that never loads), so start at the base instead.
+      scope.rescueAtBase = function () {
+        if (!scope.data || !scope.data.rescueAllowed) return
+        if (scope.intro.open) scope.closeIntro()
+        core('rescueAtBase()')
+      }
       // ...and to the start of a dangerous contract just taken.
       scope.teleportToContract = function () {
         var load = scope.data && scope.data.load

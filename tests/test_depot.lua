@@ -438,6 +438,57 @@ do
   end
 end
 
+-- The safety nets: two reloads that never finished inside start the next one outside, the server can switch depots
+-- off, and Respawn my truck at base gives up on the saved spot.
+do
+  local adapter = F.adapter()
+  adapter.depotFrame = a.depotFrame
+  local file = {}
+  local function reloaded(mp)
+    local r = F.controller({adapter = adapter})
+    r.mp = mp
+    function r:depotLoadFile(write) if write then file = write; return true end return file end
+    r.mode, r.state, r.depotSite, r.property = 'resume', 'READY', F.copy(oldBase), F.copy(yard)
+    r.profile = { resume = F.copy(oldBase), base = F.copy(yard), vehicle = {config = {model = 'pickup', parts = {}}} }
+    r.startupTarget = F.copy(oldBase)
+    r:prepareDepotResume()
+    return r
+  end
+  local first = reloaded()
+  T.eq(first.depotResume.mode, 'staging', 'first reload tries inside')
+  T.eq(first:depotLoadFails(), 1, 'an unfinished inside load counts')
+  local second = reloaded()
+  T.eq(second.depotResume.mode, 'staging', 'second reload tries inside again')
+  local third = reloaded()
+  T.eq(third.depotResume.mode, 'exterior', 'third reload skips the depot after two that never finished')
+  T.check(third.depotResume.reason:find('twice in a row'), 'says why: ' .. tostring(third.depotResume.reason))
+  T.check(third.depotResume.timedOut and third.depotResume.waitUntil < third.clock, 'no wait for the yard')
+  T.check(layout.distanceToFootprint(third.depotSite, third.startupTarget) >= 42, 'lands outside the yard')
+  T.eq(third:depotLoadFails(), 0, 'and the count starts again')
+  local fourth = reloaded()
+  T.eq(fourth.depotResume.mode, 'staging', 'the next reload tries inside again')
+  fourth:finishHomeRig(fourth.depotResume, 'home_ready', 'ready')
+  T.eq(fourth:depotLoadFails(), 0, 'a load that finishes inside clears the count')
+
+  local off = reloaded({ state = 'server', server = 'srv', depotsOff = true })
+  T.check(off:depotsOff(), 'the server switched depots off')
+  T.eq(off.depotResume.mode, 'exterior', 'switched off: the truck comes back outside')
+  T.check(off.depotResume.reason:find('switched off'), 'says depots are off')
+  T.check(off:depotProblem(false):find('switched off'), 'no depot building while off')
+  local on = reloaded({ state = 'server', server = 'srv' })
+  T.check(not on:depotsOff(), 'an older server, or one with depots on, keeps them')
+
+  local stuck = reloaded()
+  local spot = stuck:rescueTarget()
+  T.check(spot and layout.distanceToFootprint(stuck.depotSite, spot) >= 42, 'rescue goes to the base, clear of the yard')
+  T.check(stuck:rescueAtBase(), 'Respawn my truck at base')
+  T.check(not stuck.depotResume and not stuck.insideDepotRigHold, 'gives up on the depot load')
+  T.check(location.distance(stuck.startupTarget, spot) < 1, 'the truck comes back at the base')
+  T.check(#adapter.teleports > 0, 'teleports there')
+  stuck.arrived = true
+  T.eq(stuck:rescueTarget(), nil, 'not offered once the truck is back')
+end
+
 local exact = F.controller({ adapter = a })
 exact.mode, exact.property, exact.depotSite = 'resume', yard, oldBase
 exact.startupTarget = F.copy(oldBase)

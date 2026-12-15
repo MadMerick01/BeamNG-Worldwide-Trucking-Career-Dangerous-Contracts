@@ -76,6 +76,7 @@ function M.attach(c)
 
   function c:depotProblem(pump,moving,design,redevelop)
     if not self.depot then return 'Physical depots are not available in this game.' end
+    if self:depotsOff() then return 'Depots are switched off on this server for now.' end
     if not self.property or self.corp or self.suspended then return 'An active owned base is required.' end
     if pump and not self.depotSite then return 'Purchase a physical depot first.' end
     if pump and self.stock then return 'Fuel facility already installed.' end
@@ -348,6 +349,58 @@ function M.attach(c)
     return pose
   end
 
+  -- Online, the server can switch depots off for everyone (W.DEPOTS in its settings): nothing is built, bought or
+  -- restored inside a yard, and every depot and what is in it stays in the saves for when they come back.
+  function c:depotsOff()
+    return self.mp ~= nil and self.mp.state == 'server' and self.mp.depotsOff == true
+  end
+
+  -- How many reloads in a row began inside the depot and never finished there, kept on this PC (core's
+  -- depotLoadFile) so a game that hangs or is closed while loading still counts. From DEPOT_SKIP_AFTER, the next
+  -- reload starts outside the yard instead, and the count starts again.
+  M.DEPOT_SKIP_AFTER = 2
+  local function loadKey(c)
+    return c.mp and ('server:' .. tostring(c.mp.server or 'online')) or 'single'
+  end
+  function c:depotLoadFails()
+    local file = self.depotLoadFile and self:depotLoadFile() or {}
+    return tonumber(file[loadKey(self)]) or 0
+  end
+  function c:setDepotLoadFails(n)
+    if not self.depotLoadFile then return end
+    local file = self:depotLoadFile() or {}
+    file[loadKey(self)] = n > 0 and n or nil
+    self:depotLoadFile(file)
+  end
+
+  -- Respawn my truck at base: while a saved career is still coming back (the truck not there yet), the player can
+  -- give up on the saved spot and have the truck come back at their base, clear of any yard. Where it goes, or nil.
+  function c:rescueTarget()
+    if self.state ~= 'READY' or self.arrived or self.error or self.mode ~= 'resume' then return nil end
+    local base = self.property or (self.profile and self.profile.base)
+    if not base or not location.valid(base) then return nil end
+    local spot = location.copy(base)
+    local site = self.depotSite
+    if site and site.depot and (depotLayout.distanceToFootprint(site, spot) or 0) < 42 then
+      local w, h = depotLayout.dimensions(site.depot.bays, depotLayout.savedDesign(site.depot))
+      spot = depotLayout.geographicPoint(site, w + 60, h + 60)
+    end
+    return location.valid(spot) and spot or nil
+  end
+
+  function c:rescueAtBase()
+    local spot = self:rescueTarget()
+    if not spot or not self.adapter.teleport then return false end
+    -- An unfinished depot load counts as one that failed.
+    if self.depotResume and self.depotResume.mode ~= 'exterior' then self.diag:event('depot_resume_rescued', 'player asked', 'W') end
+    self.depotResume, self.lastDepotResume, self.insideDepotRigHold = nil, nil, nil
+    self.startupTarget = spot
+    self.diag:event('rescue_at_base', string.format('%.6f,%.6f', spot.latitude, spot.longitude))
+    if not self:teleportToResume() then return false end
+    self.teleportFeedback = 'Going to your base. Your truck comes back there, outside your yard.'
+    return true
+  end
+
   function c:prepareDepotResume()
     self.depotResume, self.lastDepotResume, self.insideDepotRigHold = nil, nil, nil
     if not self.depot or self.mode ~= 'resume' or not self.depotSite or not self.depotSite.depot then return end
@@ -378,8 +431,19 @@ function M.attach(c)
       pads = depotLayout.microResumePads(self.depotSite, saved)
     end
     if #pads == 0 and not reason then reason = 'No assembly position fits the saved rig.' end
+    -- The safety nets: depots switched off on the server, or two reloads in a row that never finished inside.
+    local skip = self:depotsOff() and 'Depots are switched off on this server for now, so your truck is outside your yard.'
+      or self:depotLoadFails() >= M.DEPOT_SKIP_AFTER and 'Your depot didn\'t finish loading twice in a row, so this time your truck is outside it.'
+    if skip then
+      reason, pads = skip, {}
+      self:setDepotLoadFails(0)
+    elseif not reason then
+      -- Counted now and cleared once the truck is ready inside: a load that hangs or is quit still counts.
+      self:setDepotLoadFails(self:depotLoadFails() + 1)
+    end
     self.depotResume = { saved = saved, choices = choices, pads = pads, mode = reason and 'exterior' or 'staging',
-      identity = identity, reason = reason, expectedTrain = #(profile.train or {}), expectedLead = coupled and true or nil }
+      identity = identity, reason = reason, expectedTrain = #(profile.train or {}), expectedLead = coupled and true or nil,
+      waitUntil = skip and -math.huge or nil, timedOut = skip and true or nil }
     self.lastDepotResume = self.depotResume
     self.startupTarget = choices[1].point
     self.diag:event('depot_resume', 'inside: ' .. (reason or 'staging for assembly'))
@@ -526,6 +590,7 @@ function M.attach(c)
   function c:finishHomeRig(restore, mode, message)
     if restore.held and self.garage.holdDepotTruck then self.garage:holdDepotTruck(restore.held, false) end
     self.diag:event('depot_resume_complete', (restore.mode or 'rig') .. ': ' .. mode)
+    if mode == 'home_ready' and restore.mode ~= 'exterior' then self:setDepotLoadFails(0) end
     self.insideDepotRigHold, restore.mode = nil, mode
     self.teleportFeedback = message
     self:applyWeight(true)
@@ -623,6 +688,18 @@ function M.attach(c)
       self:clearNeighbourDepots()
       return
     end
+    -- Switched off on the server: take down every yard once, own and others', and build none.
+    if self:depotsOff() then
+      if not self.depotsTakenDown then
+        self.depotsTakenDown = true
+        depot:clear()
+        self.pumpRuntime:clear()
+        self:clearNeighbourDepots()
+        self.diag:event('depots_off', 'switched off on this server', 'W')
+      end
+      return
+    end
+    self.depotsTakenDown = nil
     self:watchNeighbourDepots(sample)
     if not self.arrived or self.stranded or self.booking or self.hire then depot:cancel(); self.pumpRuntime:cancel() end
     local pump=self.pumpRuntime
@@ -759,6 +836,7 @@ function M.attach(c)
         canInstall=design and design.fuelSocket~=nil and not self.stock and not self.suspended, canStart = problem == nil, problem = words.say(problem), layouts = depotLayout.options(),
         defaultLayout = design and design.id or depotLayout.DEFAULT, bays = p and p.bays or design and self.depotSite.depot.bays or (depotLayout.design(depotLayout.DEFAULT,depotLayout.VERSION) or {}).capacity or fleet.BOUGHT_SLOTS * home.CORP_MAX,
         placed = self.depotSite and self.depotSite.depot and self.depotSite.depot.bays or nil }
+      if self:depotsOff() then view.physical.guidance = 'Depots are switched off on this server for now. Your depot and everything in it are kept for when they come back.' end
       if view.physical.placed then
         local fleetState = self:depotFleetStatus()
         view.physical.occupied = fleetState.occupied

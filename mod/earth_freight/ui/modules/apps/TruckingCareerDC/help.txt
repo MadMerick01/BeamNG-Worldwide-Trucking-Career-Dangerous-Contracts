@@ -188,6 +188,9 @@ At a physical depot, stop and disconnect an empty trailer fully inside an availa
 Use Retrieve from the bay to collect a stored trailer, or Deliver to truck to bring it to you using the existing Garage rules.
 Park in a marked bay and walk to another owned vehicle to switch, or use Park here & switch in Garage. Finish active freight and store attached equipment before switching.
 If you saved inside a depot, teleport to the approach and stop outside the yard. If the assembly lane is unavailable, your vehicle can return there after a 12-second check.
+If your depot doesn't finish loading twice in a row, the next time you load your truck comes back outside the yard, without waiting. The time after that, it tries inside again.
+Stuck while loading, or your truck won't come back? Press Respawn my truck at base, under Teleport to last save. Your truck comes back at your base instead, outside your yard.
+Online, the server can switch depots off for a while. Then no yards are built and your truck comes back outside yours, but your depot and everything in it are kept.
 If a saved rig cannot couple at the depot, complete the connections manually, use Recover Rig, or store an unloaded rig.
 The turf toll is switched off for now: deliver anywhere on Earth, in anyone's turf, and keep all of your pay.
 Online, others can ask to join your base as your corp. Members can keep a trailer at your base.
