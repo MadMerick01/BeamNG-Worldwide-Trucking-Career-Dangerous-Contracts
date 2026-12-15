@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 386 · 15 Dec 2026
+
 - **Placing a depot is simpler to follow.** The Your depot box on the Base tab now lists the four steps to build one, and the placement panel says what to do: move and turn the yard until it turns green, then press Buy. Its controls are labelled Move the camera and Move and turn the depot, with Big steps and Small steps, and the button shows the price.
 - Depot messages are in plain English now, such as "It fits here." or "You need a base of your own first", instead of technical notes. Messages about trailers in the bays are clearer too.
 - The depot box is tidier. Your depot comes first, with GPS to depot, Move depot and Copy location buttons. The other layouts hide under Change layout until you open it, and the fuel station has its own section below. It says petrol rather than gasoline.
