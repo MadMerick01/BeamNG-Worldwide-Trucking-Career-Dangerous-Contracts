@@ -73,9 +73,9 @@ function M.new(index, read, capacity)
     return metres < b.metres or metres == b.metres and id < b.place.id
   end
 
-  function catalog:within(point, minKm, maxKm, limit, exclude, rank, eligible, policy)
+  function catalog:within(point, minKm, maxKm, limit, exclude, rank, eligible, policy, visit)
     if not location.valid(point) then return {} end
-    local memo = limit and limit > 0 and limit <= 12 and (policy or not (rank or eligible))
+    local memo = not visit and limit and limit > 0 and limit <= 12 and (policy or not (rank or eligible))
     if memo then
       for _, q in ipairs(answers) do
         if q.lat == point.latitude and q.lon == point.longitude and q.lo == minKm and q.hi == maxKm
@@ -129,7 +129,7 @@ function M.new(index, read, capacity)
                 local metres = places.roadEstimate(point, place)
                 if place.id ~= exclude and metres and (minKm == 0 or metres > minKm * 1000) and metres <= maxKm * 1000
                     and (not eligible or eligible(place, metres)) then
-                  consider(place, metres)
+                  if visit then visit(place, metres) else consider(place, metres) end
                 end
               end
             end
@@ -138,6 +138,7 @@ function M.new(index, read, capacity)
       end
     end
     if started then elapsed = elapsed + os.clock() - started end
+    if visit then return end
     if memo then
       cursor = cursor % 24 + 1
       answers[cursor] = { lat = point.latitude, lon = point.longitude, lo = minKm, hi = maxKm,

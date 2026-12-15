@@ -2037,18 +2037,24 @@ function M.new(deps)
       return self:withSpecialJobs(place, jobs.board(place, seed, self.needs, now, self.jobDistance))
     end
     local cache = self.freightBoards
-    local key = table.concat({place.id, self.jobDistance or 'any', seed, math.floor(now / jobs.SHORTAGE_SECONDS),
-      freight.revision, #places.list}, ':')
+    local function boardKey()
+      return table.concat({place.id, place.latitude, place.longitude, self.jobDistance or 'any', seed,
+        math.floor(now / jobs.SHORTAGE_SECONDS), freight.revision, #places.list}, ':')
+    end
+    local key = boardKey()
     if cache[key] then return self:withSpecialJobs(place, cache[key]) end
     if #cache >= 32 then cache = {}; self.freightBoards = cache end
     local board = jobs.board(freight:context(place), seed, self.needs, now, self.jobDistance,
-      function(origin, band) return freight:candidates(origin, band) end)
+      function(...) return freight:candidates(...) end,
+      function(stop) return freight:context(stop) end)
     if place.type ~= 'business' then
       -- Keep the native town offers, including shortage priority and special routes.
       local townJobs = jobs.board(place, seed, self.needs, now, self.jobDistance)
       for _, job in ipairs(board) do townJobs[#townJobs + 1] = job end
       board = townJobs
     end
+    -- Resolving the selected endpoints may itself have loaded town tiles.
+    key = boardKey()
     cache[#cache + 1], cache[key] = key, board
     return self:withSpecialJobs(place, board)
   end
@@ -3816,15 +3822,17 @@ function M.new(deps)
     local place = self:boardOrigin(here, current)
     if not place then self.browsing = nil; return end
     local previous = self.browsing
+    local seed = self.profile and self.profile.progression and self.profile.progression.jobsDone or 0
+    local window = math.floor(self.now() / jobs.SHORTAGE_SECONDS)
     if previous and previous.id == place.id and previous.revision == self.freight.revision
-        and previous.generation == self.freight.generation then return end
+        and previous.seed == seed and previous.window == window then return end
     self.browsing = nil
     local pickup = self:pickupView(place, current)
     if not pickup or not pickup.inZone then return end
     if place.type == 'business' then
       if self:freightInteractionProblem(place, place) then return end
     elseif self:takeProblem(here) then return end
-    self.browsing = { id = place.id, revision = self.freight.revision, generation = self.freight.generation,
+    self.browsing = { id = place.id, revision = self.freight.revision, seed = seed, window = window,
       offers = self:board(place) }
   end
 

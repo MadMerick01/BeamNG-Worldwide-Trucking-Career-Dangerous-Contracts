@@ -37,6 +37,24 @@ T.eq(broad, after, 'unchanged board reuses destination results')
 c:setJobDistance('long')
 c:tick(0.1)
 T.check(broad > after, 'filter refreshes the board')
+local open = c.browsing.offers
+local calls = broad
+c:setFreightPanel(nil)
+c:tick(0.1)
+c:setFreightPanel('town')
+c:tick(0.1)
+T.eq(c.browsing.offers, open, 'reopening uses the cached board')
+c.freight:invalidate()
+c:tick(0.1)
+T.eq(c.browsing.offers, open, 'local catalogue refresh leaves regional results intact')
+T.eq(broad, calls, 'no repeated query on reopen or local refresh')
+c.profile.progression.jobsDone = (c.profile.progression.jobsDone or 0) + 1
+c:tick(0.1)
+T.check(c.browsing.offers ~= open, 'progression invalidates an open board')
+local advanced = c.browsing.offers
+c.now = function() return 10000000000 end
+c:tick(0.1)
+T.check(c.browsing.offers ~= advanced, 'new shortage window invalidates an open board')
 c:setFreightPanel(nil)
 after = broad
 F.drive(c, a, east(510))

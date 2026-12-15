@@ -64,8 +64,9 @@ local function count(set)
   local n = 0; for _ in pairs(set) do n = n + 1 end; return n
 end
 c:setJobDistance('any'); c:tick(0.1)
-local any = {}
-for _, j in ipairs(c:view().town.jobs) do any[j.id] = j end
+local any = c:view().town.jobs
+T.eq(#any, 4, 'Any uses the native cargo mix and extra parcel')
+T.check(any[4].long and any[4].distanceMetres > 20000 and any[4].distanceMetres <= 60000, 'native long haul')
 for _, filter in ipairs({ 'short', 'medium', 'long' }) do
   c:setJobDistance(filter); c:tick(0.1)
   local ids, destinations, cargo = {}, {}, {}
@@ -76,13 +77,15 @@ for _, filter in ipairs({ 'short', 'medium', 'long' }) do
     T.check(j.distanceMetres > band[1] * 1000 and j.distanceMetres <= band[2] * 1000, 'offer is within ' .. filter)
     T.check(not ids[j.id], 'no duplicate offer IDs')
     ids[j.id], destinations[j.toId], cargo[j.goodId] = true, true, true
-    T.check(any[j.id] and any[j.id].pay == j.pay, 'the same band offers are stable in Any')
+    T.check(j.network and j.distanceMetres > 0, 'filtered freight keeps its endpoints')
     if j.fluid then T.check(not j.allowed, 'fluid jobs remain listed in a truck without a tank') end
   end
-  T.eq(count(destinations), 6, 'dense bands supply six distinct destinations')
-  T.eq(count(cargo), 4, 'all four existing cargo types are offered')
+  T.eq(count(destinations), 4, 'one distinct destination per native offer')
+  T.eq(count(cargo), 3, 'parcels and the pickup fluid')
 end
 
+-- This seed selects the two short, in-town fixture stops for the pricing tests.
+c.profile.progression.jobsDone = 152
 c:setJobDistance('short'); c:tick(0.1)
 local view = c:view()
 local first = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[2].id end)
@@ -92,16 +95,17 @@ local theBoard = c:board(c:boardOrigin(c:here(), c.lastSample))
 T.eq(c:board(c:boardOrigin(c:here(), c.lastSample)), theBoard, 'unchanged board refresh reuses its offers')
 T.check(c:gpsToFreightDrop(first.id), 'start road measurement from Delivery GPS')
 T.check(c:gpsToFreightDrop(first.id), 'repeated preview reuses pending request')
-local sameRoute = find(view.town.jobs, function(j) return j.toId == first.toId and j.id ~= first.id end)
-T.check(c:gpsToFreightDrop(sameRoute.id), 'another cargo for the same pair shares the route')
+local sameRoute = F.copy(assert(c:freightOffer(origin, first.id)))
+sameRoute.id = 'second_cargo'
+T.check(c:routeFreightOffer(sameRoute), 'another cargo for the same pair shares the route')
 T.eq(#requests, 1, 'the preview submitted one route')
 T.near(location.distance(requests[1][1].point, pickup), 0, 0.1, 'GPS uses the exact business origin')
 T.near(location.distance(requests[1][2].point, stops[2]), 0, 0.1, 'GPS uses the exact business destination')
-measuredMetres = 750
+measuredMetres = 1250
 F.advance(c, 1.2)
 local quoted = find(c:view().town.jobs, function(j) return j.id == first.id end)
 T.check(quoted.byRoad and quoted.pay > first.pay, 'longer actual road raises the shared quote')
-T.eq(quoted.distanceMetres, 750, 'the measured distance is displayed')
+T.eq(quoted.distanceMetres, 1250, 'the measured distance is displayed')
 
 local destinationTown = assert(places.economicTown(stops[3]))
 local offerGood = goods.get(other.goodId)
@@ -169,7 +173,7 @@ local townOrigin = pin(1000, location.destination(town, 90, 251), 'Town fallback
 local solo = jobs.board(townOrigin, 0, {}, 1, 'short', function()
   return { { place = town, km = jobs.roadKm(townOrigin, town) } }
 end)
-T.eq(#solo, 4, 'one eligible fallback can offer the four cargos')
+T.eq(#solo, 4, 'one eligible fallback can serve four offers')
 T.eq(solo[1].destination.id, town.id, 'business-to-town uses the same generator')
 local tooClose = pin(1010, location.destination(pickup, 90, 249.9), 'Short of minimum')
 local exact = pin(1011, location.destination(pickup, 90, 250), 'Minimum distance')

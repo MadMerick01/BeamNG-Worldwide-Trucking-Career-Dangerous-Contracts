@@ -45,7 +45,7 @@ M.LONG_HAUL = { 20, 60 }
 M.LONG_KM = 300
 M.FILTERS = { short = M.BANDS[1], medium = M.BANDS[2], long = { M.BANDS[3][1], M.LONG_KM } }
 M.DISTANCES = { short = 1, medium = 2, long = 3 }
-M.FREIGHT_TARGET, M.FREIGHT_LIMIT, M.FREIGHT_MIN_METRES = 5, 6, 250
+M.FREIGHT_MIN_METRES = 250
 -- Town need: a seeded start between NEED_LOW and NEED_HIGH, plus CHARACTER_BONUS for the good the
 -- town is known for, less what deliveries took. Always between MIN_NEED and MAX_NEED. The start
 -- leans a little above the base, so most towns have something worth carrying and red is rare
@@ -301,13 +301,6 @@ function M.boardGoods(place)
   return out
 end
 
--- The board of a town: one job each for its goods, then (with contracts off) a long haul, then the
--- off-road drop and (with them on) the dangerous contract, fixed for a seed (the
--- controller's count of jobs done), so it changes after every delivery or abandoned job. A good
--- short in a town within MAX_KM goes there; otherwise each job goes to a town in its distance band. At
--- least one job is decent: if none pays its base rate, the best one is raised to it. distance is
--- the Distance filter (see DISTANCES): its band holds every town job, and a job that had to go
--- outside it, for want of towns that far, is marked outside.
 function M.freightDistanceAllowed(from, to, estimatedMetres)
   if from.type ~= 'business' and to.type ~= 'business' then return true end
   local metres = estimatedMetres and estimatedMetres / places.ROAD_FACTOR or location.distance(from, to)
@@ -315,55 +308,47 @@ function M.freightDistanceAllowed(from, to, estimatedMetres)
   return metres and metres + 1e-6 >= M.FREIGHT_MIN_METRES
 end
 
-function M.board(from, seed, needs, now, distance, candidates)
-  if candidates then
-    local out, cargo = {}, goods.carried()
-    local bands = M.FILTERS[distance] and { distance } or { 'short', 'medium', 'long' }
-    seed = tostring(seed or 0)
-    for _, name in ipairs(bands) do
-      local band = M.FILTERS[name]
-      local picked, seen = {}, {}
-      for _, d in ipairs(candidates(from, band)) do
-        if d.place.id ~= from.id and not seen[d.place.id] and d.km > band[1] and d.km <= band[2]
-            and M.freightDistanceAllowed(from, d.place) then
-          seen[d.place.id] = true
-          picked[#picked + 1] = d
-          if #picked == M.FREIGHT_LIMIT then break end
-        end
-      end
-      local offset = math.floor(hash01(from.id .. ':' .. seed .. ':' .. name) * #cargo)
-      local best, factor
-      for i, d in ipairs(picked) do
-        for n = 1, #picked == 1 and #cargo or 2 do
-          local index = #picked == 1 and n or ((offset + i - 1) % 2) + (n - 1) * 2 + 1
-          local good = cargo[index]
-          local offer = job(from, d, good, seed)
-          offer.id = 'route_' .. from.id .. '_' .. offer.id
-          offer.origin, offer.destination = from, d.place
-          out[#out + 1] = offer
-          local f = M.quote(offer, 1, needs, now).factor
-          if not factor or f > factor then best, factor = offer, f end
-        end
-      end
-      if best and factor < 1 then best.decent = true end
-    end
-    return out
-  end
+-- Town and direct freight routes use the same seeded board. A provider may
+-- narrow a filtered search around the exact targets used below.
+local function targetKm(from, seed, good, band)
+  local h = hash01(from.id .. ':' .. seed .. ':' .. good.id .. ':to')
+  return band[1] + (band[2] - band[1]) * h
+end
+
+function M.board(from, seed, needs, now, distance, candidates, resolve)
   local only = M.FILTERS[distance]
   local reach = only and only[2] or (not M.CONTRACTS and M.LONG_HAUL[2]) or M.MAX_KM
-  local list = M.destinations(from, math.max(M.MAX_KM, reach))
   local wanted = M.boardGoods(from)
-  if #list == 0 or #wanted == 0 then return {} end
   seed = tostring(seed or 0)
-  -- The towns within MAX_KM, for the usual jobs: with none, any town on the list.
-  local near = {}
-  for _, x in ipairs(list) do if x.km <= M.MAX_KM then near[#near + 1] = x end end
-  if #near == 0 then near = list end
   -- With contracts off, one more job: a long haul of parts or bricks.
   local long = #wanted + 1
   if not M.CONTRACTS then
     local carried = goods.ofKind('parcel')
     wanted[long] = carried[math.floor(hash01(from.id .. ':' .. seed .. ':long:good') * #carried) + 1]
+  end
+  local haulTarget
+  if not only and not M.CONTRACTS then
+    haulTarget = M.LONG_HAUL[1] + (M.LONG_HAUL[2] - M.LONG_HAUL[1]) * hash01(from.id .. ':' .. seed .. ':long:to')
+  end
+  local list
+  if candidates then
+    local targets
+    if only then
+      targets = {}
+      for i, good in ipairs(wanted) do targets[i] = targetKm(from, seed, good, only) end
+    end
+    list = {}
+    for _, x in ipairs(candidates(from, only or {0, reach}, targets, haulTarget)) do
+      if x.place.id ~= from.id and M.freightDistanceAllowed(from, x.place) then list[#list+1] = x end
+    end
+  else
+    list = M.destinations(from, math.max(M.MAX_KM, reach))
+  end
+  if #list == 0 or #wanted == 0 then return {} end
+  local near = {}
+  if not only then
+    for _, x in ipairs(list) do if x.km <= M.MAX_KM then near[#near + 1] = x end end
+    if #near == 0 then near = list end
   end
   local start = math.floor(hash01(from.id .. ':' .. seed .. ':band') * #M.BANDS)
   local function inBand(x, band) return x.km > band[1] and x.km <= band[2] end
@@ -376,12 +361,14 @@ function M.board(from, seed, needs, now, distance, candidates)
       if only then fits = inBand(x, only) and not used[x.place.id]
       elseif isLong then fits = inBand(x, M.LONG_HAUL) and not used[x.place.id]
       else fits = x.km <= M.MAX_KM end
-      if not d and fits and M.shortage(x.place, good, now) then d = x end
+      -- Shortages belong to towns. Business payout still uses its economic
+      -- town in quote(), never a synthetic shortage keyed by a business ID.
+      if not d and fits and x.place.type ~= 'business' and M.shortage(x.place, good, now) then d = x end
     end
     if not d and isLong and not only then
       -- The long haul: a seeded distance across LONG_HAUL and the unused town nearest it, so it is
       -- as likely to be 25 km as 55 km. With no town that far, the farthest unused town there is.
-      local target = M.LONG_HAUL[1] + (M.LONG_HAUL[2] - M.LONG_HAUL[1]) * hash01(from.id .. ':' .. seed .. ':long:to')
+      local target = haulTarget
       for _, x in ipairs(list) do
         local better = not d or (used[d.place.id] and not used[x.place.id])
           or (not used[x.place.id] == not used[d.place.id] and math.abs(x.km - target) < math.abs(d.km - target))
@@ -402,17 +389,17 @@ function M.board(from, seed, needs, now, distance, candidates)
         end
       else
         if #pool == 0 then pool = near end
-        local h = hash01(from.id .. ':' .. seed .. ':' .. good.id .. ':to')
         if only then
           -- A seeded distance across the band, and the unused town nearest it, so a long run is as
           -- likely to be 50 km as 250 km, however many more towns there are farther out.
-          local target = band[1] + (band[2] - band[1]) * h
+          local target = targetKm(from, seed, good, band)
           for _, x in ipairs(pool) do
             local better = not d or (used[d.place.id] and not used[x.place.id])
               or (not used[x.place.id] == not used[d.place.id] and math.abs(x.km - target) < math.abs(d.km - target))
             if better then d = x end
           end
         else
+          local h = hash01(from.id .. ':' .. seed .. ':' .. good.id .. ':to')
           d = pool[math.floor(h * #pool) + 1]
         end
       end
@@ -420,6 +407,10 @@ function M.board(from, seed, needs, now, distance, candidates)
     used[d.place.id] = true
     local j = job(from, d, good, seed)
     if isLong then j.id, j.long = 'long_' .. j.id, true end
+    if candidates then
+      j.id = 'route_' .. from.id .. '_' .. j.id
+      j.origin, j.destination = from, resolve and resolve(d.place) or d.place
+    end
     j.outside = outside
     out[#out + 1] = j
   end
@@ -429,6 +420,7 @@ function M.board(from, seed, needs, now, distance, candidates)
     if not bestFactor or f > bestFactor then best, bestFactor = j, f end
   end
   if bestFactor < 1 then best.decent = true end
+  if candidates then return out end -- special jobs stay on the native town board
   out[#out + 1] = M.dropJob(from, seed)
   if M.CONTRACTS then out[#out + 1] = M.contractJob(from, seed) end
   return out

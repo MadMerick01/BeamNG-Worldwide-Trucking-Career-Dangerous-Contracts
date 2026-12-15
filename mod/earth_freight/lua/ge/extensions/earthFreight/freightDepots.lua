@@ -291,37 +291,103 @@ function M.new(adapter, scene, report, catalog, townPickup)
     return stop
   end
 
-  function d:candidates(origin, band)
+  local function nearer(a, b)
+    return a.km < b.km or a.km == b.km and a.place.id < b.place.id
+  end
+
+  -- Filtered boards select the closest unused stop to each seeded distance.
+  -- At most N-1 stops can already be used, so N distinct matches per target
+  -- suffice even when the long parcel repeats the first parcel's target.
+  local function targetCollector(targets)
+    local buckets = {}
+    for i in ipairs(targets) do buckets[i] = {} end
+    local function visit(place, metres)
+      local km = metres / 1000
+      for i, target in ipairs(targets) do
+        local rows, gap = buckets[i], math.abs(km - target)
+        local last = rows[#targets]
+        if not last or gap <= last.gap then
+          local position = #rows + 1
+          for j, row in ipairs(rows) do
+            if gap < row.gap or gap == row.gap and (km < row.km or km == row.km and place.id < row.place.id) then
+              position = j
+              break
+            end
+          end
+          if position <= #targets then
+            local duplicate
+            for j, row in ipairs(rows) do if row.place.id == place.id then duplicate = j; break end end
+            if not duplicate or position <= duplicate then
+              if duplicate then table.remove(rows, duplicate) end
+              table.insert(rows, position, { place = place, km = km, gap = gap })
+              rows[#targets+1] = nil
+            end
+          end
+        end
+      end
+    end
+    return visit, buckets
+  end
+
+  -- Independent of the moving scene window. Keep only small filtered answers
+  -- across board revisions, never the regional tile set or all Long matches.
+  local filtered, slot = {}, 0
+  function d:candidates(origin, band, targets, haulTarget)
     destinations = destinations + 1
     local found, seen = {}, {}
+    local far, bestHaul, bestGap = {}, nil, nil
     local function eligible(stop, metres) return jobs.freightDistanceAllowed(origin, stop, metres) end
-    local function add(stop, metres, rank)
-      if stop.id == origin.id or seen[stop.id] or metres <= band[1] * 1000 or metres > band[2] * 1000
-          or not eligible(stop, metres) then return end
+    local function add(stop, metres)
+      if stop.id == origin.id or seen[stop.id] or not metres or metres <= band[1]*1000
+          or metres > band[2]*1000 or not eligible(stop, metres) then return end
+      local km = metres / 1000
+      -- With a local pool the three ordinary jobs cannot use a stop beyond
+      -- 20 km. Only the best long-haul match there can win. If the local
+      -- pool is empty the original selector needs the entire sparse list.
+      if haulTarget and km > jobs.MAX_KM then
+        local gap = math.abs(km - haulTarget)
+        if not bestGap or gap < bestGap or gap == bestGap and
+            (km < bestHaul.km or km == bestHaul.km and stop.id < bestHaul.place.id) then
+          bestHaul, bestGap = { place = stop, km = km }, gap
+        end
+        if #found == 0 then
+          seen[stop.id] = true
+          far[#far+1] = { place = stop, km = km }
+        end
+        return
+      end
       seen[stop.id] = true
-      found[#found + 1] = { place = stop, km = metres / 1000, rank = rank }
+      found[#found+1] = { place = stop, km = km }
     end
-    for _, row in ipairs(catalog and catalog:within(origin, band[1], band[2], jobs.FREIGHT_LIMIT,
-        origin.id, places.businessRank, eligible, 'freight-minimum') or {}) do
-      add(row.place, row.metres, row.rank)
+    if catalog and targets then
+      local key = table.concat({origin.id, origin.latitude, origin.longitude, band[1], band[2], table.concat(targets, ',')}, ':')
+      local buckets
+      for _, entry in ipairs(filtered) do if entry.key == key then buckets = entry.rows; break end end
+      if not buckets then
+        local visit
+        visit, buckets = targetCollector(targets)
+        catalog:within(origin, band[1], band[2], nil, origin.id, nil, eligible, nil, visit)
+        slot = slot % 12 + 1
+        filtered[slot] = { key = key, rows = buckets }
+      end
+      for _, rows in ipairs(buckets) do
+        for _, row in ipairs(rows) do add(row.place, row.km * 1000) end
+      end
+    elseif catalog then
+      -- Any uses seeded indices into distance-ordered pools, not target gaps.
+      catalog:within(origin, band[1], band[2], nil, origin.id, nil, eligible, nil, add)
     end
     for _, depots in pairs(self.towns) do
-      for _, stop in ipairs(depots) do
-        add(stop, places.roadEstimate(origin, stop), places.businessRank(stop))
+      for _, stop in ipairs(depots) do add(stop, places.roadEstimate(origin, stop)) end
+    end
+    if #found == 0 then found = far
+    elseif bestHaul then found[#found+1] = bestHaul end
+    if #found == 0 and origin.type == 'business' then
+      for _, row in ipairs(jobs.destinations(origin, math.max(jobs.MAX_KM, band[2]))) do
+        if eligible(row.place, row.km * 1000) then found[#found+1] = row end
       end
     end
-    if origin.type == 'business' and #found < jobs.FREIGHT_TARGET then
-      for _, row in ipairs(places.nearby(origin, band, jobs.FREIGHT_TARGET - #found, origin.id, nil, eligible)) do
-        add(row.place, row.metres, 5)
-      end
-    end
-    table.sort(found, function(a, b)
-      if a.rank ~= b.rank then return a.rank < b.rank end
-      if a.km ~= b.km then return a.km < b.km end
-      return a.place.id < b.place.id
-    end)
-    for i = #found, jobs.FREIGHT_LIMIT + 1, -1 do found[i] = nil end
-    for _, row in ipairs(found) do self:context(row.place) end
+    table.sort(found, nearer)
     return found
   end
 
