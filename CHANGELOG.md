@@ -8,7 +8,7 @@ Changes that are finished but not in a download yet. They move into a numbered b
 
 - **Build a physical depot in single player.** Keep your base and, if you like, add a yard inside your base circle with parking bays, sliding gates and a freight pickup. Choose from six layouts, from a Micro Depot at $300,000 to a Distribution Centre at $2,600,000. Moving it within your circle is free, and rebuilding as a different layout costs the new price. Home travel now looks for a clear spot outside the yard. Depots are single player for now and don't appear online yet. Built by hobo-games.
 - **Store your fleet and fuel at your depot.** Park and take out trailers in the bays, put a road train together, and add an optional $100,000 fuel station. Haul bulk fuel home at a discount to fill it, then refuel from your own tank.
-- **Pick up jobs at real businesses near you in single player.** They use BeamNG.Earth's own search, so a new area can take a moment to fill. The jobs board keeps its usual offers and pay.
+- **Pick up jobs at real businesses in single player.** Warehouses, factories, trucking yards and freight forwarders all over the world now have yellow DELIVERIES HERE flags. Stop at one, or walk up to its door, and Dispatch opens the usual jobs board, with business and town destinations and the usual pay. Nearby on the Route tab lists them with a GPS button. The download is bigger because of the list of businesses it ships with.
 - **Choose when the HUD opens.** You can turn off automatic opening and still use Dispatch. Distances follow your BeamNG unit settings.
 - Your saves still work.
 

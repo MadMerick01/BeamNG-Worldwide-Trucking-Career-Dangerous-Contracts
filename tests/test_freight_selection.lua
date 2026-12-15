@@ -4,25 +4,9 @@ local jobs = require('earthFreight/jobs')
 local places = require('earthFreight/places')
 
 
+local catalog = require('earthFreight/freightCatalog')
 local depots = require('earthFreight/freightDepots')
 local depot = require('earthFreight/depotFreight')
-local location = require('earthFreight/location')
-
--- The business catalogue isn't shipped for now, so each origin gets a made-up one: businesses on many bearings, from
--- 1 km to about 290 km out, so every distance band has plenty to choose from.
-local function nearbyCatalog(origin)
-  local tiles, n = {}, 0
-  for ring = 1, 60 do
-    local metres = ring * ring * 80 + ring * 300
-    for bearing = 0, 330, 30 do
-      n = n + 1
-      local p = location.destination(origin, (bearing + ring * 7) % 360, metres)
-      local key = places.tileKey(p.latitude, p.longitude)
-      tiles[key] = (tiles[key] or '') .. string.format('%032x\t%.7f\t%.7f\t1\tBusiness %d\n', n, p.latitude, p.longitude, n)
-    end
-  end
-  return F.freightCatalog(tiles)
-end
 
 -- Compare the bounded provider with exhaustive distance ordering. Use the
 -- native board itself as reference, with town-only jobs and shortages skipped
@@ -43,9 +27,9 @@ for _, spec in ipairs({{'Belgium',50.65391,5.43912}, {'Munich',48.24042,11.63064
   origin.latitude, origin.longitude = spec[2], spec[3]
   T.check(depot.isStop(origin), 'owned pickup')
   places.ensure(origin)
-  local db = nearbyCatalog(origin)
+  local db = catalog.new()
   local provider = depots.new({}, {}, function() end, db)
-  local reference = nearbyCatalog(origin):within(origin,0,300,nil,origin.id)
+  local reference = catalog.new():within(origin,0,300,nil,origin.id)
   local function supply(...) return provider:candidates(...) end
   for _, filter in ipairs({'any','short','medium','long'}) do
     local band = jobs.FILTERS[filter] or {0,60}
