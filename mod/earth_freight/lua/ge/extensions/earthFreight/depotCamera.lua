@@ -112,7 +112,8 @@ function M.update(p,adapter,now)
       (adapter:depotGround(x,y) or z)-dir.z*s.zoom,q.x,q.y,q.z,q.w)
   end)
   if not ok then
-    p.cameraStop=tostring(why)
+    -- assert adds the file and line; the player sees only the reason.
+    p.cameraStop=(tostring(why):gsub('^[^\n]-:%d+: ',''))
     if log then log('W','wwDepot','placement camera closed: '..tostring(why)) end
   end
   return ok
