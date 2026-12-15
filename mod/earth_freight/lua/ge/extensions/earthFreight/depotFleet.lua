@@ -69,7 +69,7 @@ function M.attach(c)
   end
 
   function c:insideFleetDepot()
-    return not self.mp and self.depot and self.depotSite and self.depotSite.depot
+    return self.depot and self.depotSite and self.depotSite.depot
       and layout.distanceToFootprint(self.depotSite, self.lastSample) == 0 or false
   end
 
@@ -200,7 +200,7 @@ function M.attach(c)
   end
 
   function c:depotAssetIssue(record)
-    if not record or self.mp or not (self.depotSite and self.depotSite.depot) then return nil end
+    if not record or not (self.depotSite and self.depotSite.depot) then return nil end
     local p = record.parking
     if not p then return 'Virtual storage' end
     local state = self.depotFleetFailures and self.depotFleetFailures[p.id]
@@ -429,6 +429,9 @@ function M.attach(c)
       self:clearDepotFleet()
       self.depotFleetFrame = depot.frame
     end
+    -- Online, parked units are kept as records only: every spawned car counts against the server's car limit and is
+    -- shown to everyone, so the bays aren't filled with them. Retrieve still spawns the one asked for.
+    if self.mp then return end
     if not (self.arrived and depot.verified and distance and distance <= STREAM_IN and self.garage.spawnDepotAsset) then return end
     if self.depotFleetCheck and now < self.depotFleetCheck then return end
     self.depotFleetCheck = now + 0.65

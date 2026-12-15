@@ -351,7 +351,7 @@ function M.new(deps)
     -- The home owned; like money, a home bought since the last Save is not kept.
     self.property = self.profile and copy(self.profile.property) or nil
     self.depotGps,self.consumption=nil,nil
-    self.infrastructure = not self.mp and self.profile and copy(self.profile.infrastructure) or nil
+    self.infrastructure = self.profile and copy(self.profile.infrastructure) or nil
     self:resolveInfrastructure()
     -- Your cars: the parked ones (a car kept at a base or corp yard before Your cars is one of them now).
     self.storedCars = self.profile and copy(self.profile.storedCars) or {}
@@ -2087,7 +2087,7 @@ function M.new(deps)
   function c:board(place)
     local progression = self.profile and self.profile.progression
     local seed, now = progression and progression.jobsDone or 0, self.now()
-    local freight = not self.mp and self.freight
+    local freight = self.freight
     -- A saved business may still be the active stop before live data is available.
     if place and place.type == 'business' and not freight then return {} end
     if not place or not freight or (place.type ~= 'business' and not freight:hasLocations()) then
@@ -2117,7 +2117,7 @@ function M.new(deps)
   end
 
   function c:boardOrigin(here, current)
-    if not current or not self.freight or self.mp then return here end
+    if not current or not self.freight then return here end
     local selected = self.freightOriginSelected and self.freightOrigin
     local origins = self.freight:origins(here and here.id)
     local destination = self.onFoot and self.load and self.load.destination
@@ -2169,7 +2169,7 @@ function M.new(deps)
   end
 
   function c:gpsToFreight(placeId, depotKey)
-    local depots = self.freight and not self.mp and self.freight:depots(placeId)
+    local depots = self.freight and self.freight:depots(placeId)
     if not depots or self.hire or not self.adapter.setDestination then return false end
     for _, depot in ipairs(depots) do
       if not depotKey or depot.id == depotKey then
@@ -2180,7 +2180,7 @@ function M.new(deps)
   end
 
   function c:gpsToFreightCatalog(key)
-    if not self.freight or self.mp or self.hire or not self.adapter.setDestination then return false end
+    if not self.freight or self.hire or not self.adapter.setDestination then return false end
     local stop = (self.nearbyBusinessPins or {})[key] or (self.previousNearbyBusinessPins or {})[key]
     if stop then
       self.freightOrigin, self.freightOriginSelected = stop, true
@@ -2252,7 +2252,7 @@ function M.new(deps)
   function c:setJobDistance(distance, explicit)
     self.jobDistance = jobs.DISTANCES[distance] and distance or nil
     self.browsing, self.nearbySnapshot = nil, nil
-    if explicit and self.freightPanel == 'route' and self.freight and not self.mp
+    if explicit and self.freightPanel == 'route' and self.freight
         and self.arrived and self.lastSample and self.lastSample.valid then
       self:refreshNearby(self.lastSample, true)
     end
@@ -2305,7 +2305,7 @@ function M.new(deps)
 
   -- Business offer IDs carry their origin, even if a different stop has taken HUD focus.
   function c:freightOfferOrigin(key, here)
-    if not self.freight or self.mp then return nil end
+    if not self.freight then return nil end
     if self.freightOrigin and self.freightOrigin.id == key then return self.freightOrigin end
     for _, stop in ipairs(self.freight:origins(here and here.id)) do
       if stop.id == key then return stop end
@@ -2402,7 +2402,7 @@ function M.new(deps)
       end
       local from, to = self:freightRoutePoints(job)
       self.load.origin, self.load.destination = endpoint(job.origin, from), endpoint(job.destination, to)
-      if destination.type == 'town' and self.townSite and not self.mp then
+      if destination.type == 'town' and self.townSite then
         local resolved = self.pickupSpots and self.pickupSpots[destination.id]
         self.load.destination = endpoint(destination, destination)
         self.load.destination.access = location.copy(resolved)
@@ -2690,7 +2690,7 @@ function M.new(deps)
     end
     if self.hire then return self:awayText() end
     local stop = load.destination or load.business
-    local freight = load.destination and stop.type == 'business' and self.freight and not self.mp
+    local freight = load.destination and stop.type == 'business' and self.freight
     if freight then
       local problem = self:freightInteractionProblem(stop, stop, true)
       if problem then return problem end
@@ -3487,10 +3487,10 @@ function M.new(deps)
     self:watchStations()
     self:watchPlants()
     self:watchPickups()
-    if self.freight and (sample.valid or self.mp or self.hire or not self.arrived) then
-      local current = not self.mp and self.state == 'READY' and self.arrived and not self.hire
+    if self.freight and (sample.valid or self.hire or not self.arrived) then
+      local current = self.state == 'READY' and self.arrived and not self.hire
         and sample.valid and sample or nil
-      self.freight:setOwnedDepot(not self.mp and self.depotSite or nil, self.playerName)
+      self.freight:setOwnedDepot(self.depotSite, self.playerName)
       self.freight:update(current, current and self:freightTownHere(self:here()), self.clock, self.load,
         self.freightOriginSelected and self.freightOrigin)
       local _, access = self:jobDropSpot(true)
@@ -3525,7 +3525,7 @@ function M.new(deps)
       self.fuelFeedback = self.refuelPending.stock and 'Refuelling was not confirmed.' or 'Refuelling did not go through. You have not been charged.'
       self.refuelPending = nil
     end
-    if self.freight and not self.mp and self.arrived and self.state == 'READY' and sample.valid then
+    if self.freight and self.arrived and self.state == 'READY' and sample.valid then
       self:updateFreightPanel(sample)
     end
     self.ui:publish(self:view(), self.clock)
@@ -3790,7 +3790,7 @@ function M.new(deps)
   end
 
   function c:navigationJob()
-    if not self.load and not self.mp and not self.suspended then
+    if not self.load and not self.suspended then
       local p=self.bulkLoad and require('earthFreight/corporationFuel').destination(self) or self.depotGps
       if p then
         local pin=location.copy(p)
@@ -3876,7 +3876,7 @@ function M.new(deps)
   function c:nearbyView(current, here, place, pickup, now, explicit)
     local nearbyRows = {}
     if current then
-      local freight = not self.mp and self.freight
+      local freight = self.freight
       local band = freight and explicit and (jobs.FILTERS[self.jobDistance] or { 0, jobs.LONG_KM }) or nil
       local businesses = freight and freight:nearby(current, explicit and (self.jobDistance or 'any') or 'approach')
       local pins = {}
@@ -3956,10 +3956,10 @@ function M.new(deps)
     local place = self:boardOrigin(here, current)
     local pickup = place and self:pickupView(place, current)
     local anchor = place or (current and (places.nearest(current, 1)[1] or {}).place)
-    local freightCompass = self.freight and not self.mp and not self.load and not self.hire
+    local freightCompass = self.freight and not self.load and not self.hire
       and current and self.cachedCompass or nil
     local nearbyRows = self.nearbySnapshot and self.nearbySnapshot.rows or {}
-    if current and (not self.freight or self.mp) then
+    if current and not self.freight then
       nearbyRows = self:nearbyView(current, here, place, pickup, now)
     end
     local town
@@ -3974,7 +3974,7 @@ function M.new(deps)
       end
       local refuel = self:refuelQuote()
       local offers
-      if self.freight and not self.mp then
+      if self.freight then
         offers = self.browsing and self.browsing.id == place.id and self.browsing.offers or noOffers
       end
       local board, freightProblem, metres, door = self:boardView(place, takeProblem == nil and not self.load, offers)
@@ -4069,7 +4069,7 @@ function M.new(deps)
     if loadView and self.load.rockets then loadView.pay, loadView.rockets = 0, true end
     if self.bulkLoad then loadView=require('earthFreight/corporationFuel').delivery(self) end
     local fuelRuns = not self.bulkLoad and self:fuelRunsView(current) or nil
-    if not self.mp and self.freight then
+    if self.freight then
       local pickupState = pickup and pickup.inZone and (town.takeProblem or 'in range') or 'outside pickup'
       local fuelState = not fuelRuns and 'unavailable' or not fuelRuns.hub and 'no hub'
         or string.format('%s %s %d offers%s', fuelRuns.hub.id, fuelRuns.atDepot and 'at depot' or 'away',
@@ -4087,7 +4087,7 @@ function M.new(deps)
       region = anchor and { name = anchor.region, boost = jobs.roadBonusFor(places.boost(anchor)) } or nil,
       where = self:whereView(current, place, anchor),
       nearbyRows = nearbyRows,
-      nearbyLocal = self.freight and not self.mp and not (self.nearbySnapshot and self.nearbySnapshot.explicit) or nil,
+      nearbyLocal = self.freight and not (self.nearbySnapshot and self.nearbySnapshot.explicit) or nil,
       freightCompass = freightCompass,
       town = town, load = loadView,
       bestJob = not self.load and place and self:bestJob(place, town and town.jobs) or nil,
@@ -4467,7 +4467,7 @@ function M.new(deps)
       specialRuns = self.specialRuns and #self.specialRuns > 0 and copy(self.specialRuns) or nil,
       trailer = self:savedTrailer(), spareTrailers = self:savedSpareTrailers(), train = self:savedTrain(),
       extraTrailerSlot = self.extraTrailerSlot or nil,
-      property = copy(self.property), infrastructure = not self.mp and copy(self.infrastructure) or nil, corp = not self.property and copy(self.corp) or nil,
+      property = copy(self.property), infrastructure = copy(self.infrastructure), corp = not self.property and copy(self.corp) or nil,
       storedCars = self.storedCars and #self.storedCars > 0 and copy(self.storedCars) or nil,
       beacon = self.beacon and { pickup = location.copy(self.beacon.pickup), drop = location.copy(self.beacon.drop),
         line = self.beacon.line, left = math.ceil(self.beacon.left) } or nil,
@@ -5011,7 +5011,7 @@ function M.freightBoardOpened(key)
   if not boardId then return end
   return safely(function()
     local c = ensure()
-    if c.freight and not c.mp then c.diag:event('freight_board_open', (c.onFoot and 'foot ' or 'cab ') .. boardId) end
+    if c.freight then c.diag:event('freight_board_open', (c.onFoot and 'foot ' or 'cab ') .. boardId) end
   end)
 end
 function M.setFreightPanel(panel) return safely(function() ensure():setFreightPanel(panel) end) end

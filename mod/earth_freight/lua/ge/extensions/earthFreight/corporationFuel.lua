@@ -56,7 +56,7 @@ local function point(c,role)
   elseif c.pumpSite then return c.pumpSite,c.pumpRuntime end
 end
 function M.destination(c)
-  if c.stock and not c.mp and not c.suspended then return point(c) end
+  if c.stock and not c.suspended then return point(c) end
 end
 function M.navigate(c)
   local p=M.destination(c)
@@ -88,7 +88,7 @@ local function offers(c,f,v)
 end
 function M.view(c)
   local f=c.stock
-  if not f or c.mp or c.suspended then return end
+  if not f or c.suspended then return end
   local p,runtime,range=point(c)
   local v={discount=config.discount*100,revision=f.revision,diesel=volume(f.diesel,true),gasoline=volume(f.gasoline,true),capacity=volume(config.capacity*1000)}
   local l=f.shipment
@@ -114,7 +114,7 @@ function M.view(c)
   return v
 end
 function M.garage(c)
-  if not c.stock or c.mp or c.suspended or not c.lastSample or not c.lastSample.valid then return end
+  if not c.stock or c.suspended or not c.lastSample or not c.lastSample.valid then return end
   local pump,runtime,radius=point(c,'refuel')
   if not pump or (geo.distance(c.lastSample,pump) or math.huge)>(radius or retail.PUMP_METRES) then return end
   local tank=c.fuel

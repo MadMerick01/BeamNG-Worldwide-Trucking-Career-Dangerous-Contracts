@@ -168,8 +168,10 @@ do
   T.check(c.stranded and not c:payHereProblem(far,100),'normal relocation available')
   T.eq(w.weights[#w.weights].fluid.litres,0,'cargo cleared')
   T.check(c:dropJob('teleport')==0 and not service.action(c,'unload',rev) and c.stock.gasoline==0 and c.stock.revision==rev+1,'no replay or credit')
+  -- Online the depot is the owner's alone and kept in their save, so the station works the same on a server.
   c.mp={}
-  T.check(not service.action(c,'gasoline',c.stock.revision),'offline authority disabled online')
+  T.check(service.view(c)~=nil,'the depot fuel station works online too')
+  c.mp=nil
 end
 do
   local c, io, a, g, w = F.controller()

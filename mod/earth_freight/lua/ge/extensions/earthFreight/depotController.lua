@@ -21,8 +21,10 @@ local function survey(c)
 end
 function M.attach(c)
   depotFleet.attach(c)
+  require('earthFreight/depotNeighbours').attach(c)
   if c.adapter.depotFrame then
     local site=c.adapter.depotSite and c.adapter:depotSite()
+    c.depotSharedSite=site
     c.depot = depotPlacement.new(c.adapter,site)
     c.pumpRuntime = depotPlacement.new(c.adapter,site,'fuel')
     local clear=c.depot.clear
@@ -33,7 +35,7 @@ function M.attach(c)
   end
   function c:resolveInfrastructure()
     local record = self.infrastructure
-    self.suspended = record and (self.mp or self.corp or record.parent ~= infra.key(self.property)) or nil
+    self.suspended = record and (self.corp or record.parent ~= infra.key(self.property)) or nil
     self.pumpSite = record and not self.suspended and record.pump or nil
     self.stock = record and not self.suspended and record.stock or nil
     self.bulkLoad = self.stock and self.stock.shipment or nil
@@ -72,7 +74,7 @@ function M.attach(c)
   end
 
   function c:depotProblem(pump,moving,design,redevelop)
-    if not self.depot or self.mp then return 'Physical depots are available in single player.' end
+    if not self.depot then return 'Physical depots are not available in this game.' end
     if not self.property or self.corp or self.suspended then return 'An active owned base is required.' end
     if pump and not self.depotSite then return 'Purchase a physical depot first.' end
     if pump and self.stock then return 'Fuel facility already installed.' end
@@ -105,6 +107,15 @@ function M.attach(c)
     end
   end
 
+  -- Online: a yard has to keep clear of every other player's depot too (their base circles can overlap ours).
+  local function neighbourProblem(c,circle,point,heading,count,design)
+    local bases=c.mp and c.mp.state=='server' and c.mp.bases
+    for _,n in ipairs(bases and require('earthFreight/depotNeighbours').near(bases,point,5000) or {}) do
+      local why=infra.validate(circle,point,heading,count,design,n.site)
+      if why then return why=='Leave clearance around the other installation.' and "Too close to another player's depot." or why end
+    end
+  end
+
   local function startDrive(c)
     local site=c.depotSite
     if not site or not c.arrived or c.stranded or c.booking or c.hire then return false end
@@ -114,7 +125,7 @@ function M.attach(c)
   end
 
   function c:depotCommand(action)
-    if not self.depot or self.mp then return false end
+    if not self.depot then return false end
     if self.infrastructure then self:resolveInfrastructure() end
     if action=='rebuildDriveway' then
       local started=startDrive(self)
@@ -207,6 +218,7 @@ function M.attach(c)
       p.validateSite=function(design)
         local circle=self:baseCircle()
         local reason=infra.validate(circle,p.point,p.heading,p.bays,design,self.pumpSite)
+          or neighbourProblem(self,circle,p.point,p.heading,p.bays,design)
         if reason then return reason end
         if p.relocating and not p.redevelop and infra.validate(circle,p.point,p.heading,p.bays,design,p.relocating) then
           return 'Choose a location clear of the old depot.'
@@ -244,6 +256,7 @@ function M.attach(c)
     local spot, data, mesh, frame = stage.point, stage.data, stage.mesh, stage.frame
     local built=depotLayout.savedDesign(data)
     local failure=infra.validate(self:baseCircle(),spot,data.heading,data.bays,built,self.pumpSite)
+      or neighbourProblem(self,self:baseCircle(),spot,data.heading,data.bays,built)
     local parking
     if moving then
       if redevelop then
@@ -300,7 +313,7 @@ function M.attach(c)
     pose.heading = sample.heading
     local property = self.depotSite
     -- Keep a rig saved at the standalone pump clear of its reconstructed slab.
-    if not self.mp and self.pumpSite and self.pumpSite.depot and depotLayout.distanceToFootprint(self.pumpSite,sample)==0 then
+    if self.pumpSite and self.pumpSite.depot and depotLayout.distanceToFootprint(self.pumpSite,sample)==0 then
       for _,choice in ipairs(depotLayout.resumeApproaches(self.pumpSite,sample)) do
         if (not property or depotLayout.distanceToFootprint(property,choice.point)>42)
             and self.adapter.depotSafeApproach and self.adapter:depotSafeApproach(choice.point) then
@@ -310,7 +323,7 @@ function M.attach(c)
         end
       end
     end
-    if self.mp or not property or not property.depot or depotLayout.distanceToFootprint(property, sample) ~= 0 then return pose end
+    if not property or not property.depot or depotLayout.distanceToFootprint(property, sample) ~= 0 then return pose end
     pose.depotHome = depotLayout.homeIdentity(property)
     if not self.garage or not self.garage.depotVehicleGeometry then return pose end
     local vehicle = sample.vehicle
@@ -332,7 +345,7 @@ function M.attach(c)
 
   function c:prepareDepotResume()
     self.depotResume, self.lastDepotResume, self.insideDepotRigHold = nil, nil, nil
-    if self.mp or not self.depot or self.mode ~= 'resume' or not self.depotSite or not self.depotSite.depot then return end
+    if not self.depot or self.mode ~= 'resume' or not self.depotSite or not self.depotSite.depot then return end
     local distance = depotLayout.distanceToFootprint(self.depotSite, self.startupTarget)
     if not distance or distance > 0 then return end
     local choices = depotLayout.resumeApproaches(self.depotSite, self.startupTarget)
@@ -510,10 +523,12 @@ function M.attach(c)
     if self.infrastructure then self:resolveInfrastructure() end
     local depot = self.depot
     if not depot then return end
-    if self.mp or not self.profile or self.error then
+    if not self.profile or self.error then
       depot:clear()
+      self:clearNeighbourDepots()
       return
     end
+    self:watchNeighbourDepots(sample)
     if not self.arrived or self.stranded or self.booking or self.hire then depot:cancel(); self.pumpRuntime:cancel() end
     local pump=self.pumpRuntime
     -- Grandfather existing standalone installations without offering new placement.
@@ -635,7 +650,7 @@ function M.attach(c)
 
   function c:infrastructureView(view)
     if not view then return end
-    if self.depot and not self.mp and not self.corp and self.property then
+    if self.depot and not self.corp and self.property then
       local p=self.depot.preview
       local problem=self:depotProblem(false,p and p.relocating,p and p.design,p and p.redevelop)
       local design = self.depotSite and self.depotSite.depot and depotLayout.savedDesign(self.depotSite.depot)
