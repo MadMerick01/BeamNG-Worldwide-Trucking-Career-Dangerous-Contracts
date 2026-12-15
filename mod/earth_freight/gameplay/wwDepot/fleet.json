@@ -1,0 +1,206 @@
+{
+  "description": "Facing parking blocks share a wide fleet aisle beside the workshop.",
+  "warehouse": {
+    "height": 8,
+    "heading": 0,
+    "x": -59,
+    "y": -8,
+    "width": 26,
+    "length": 44
+  },
+  "assembly": {
+    "height": 0,
+    "heading": 0,
+    "spawns": [
+      {
+        "x": -25,
+        "y": 13,
+        "heading": 0,
+        "id": "tractor"
+      },
+      {
+        "x": -25,
+        "y": -4,
+        "heading": 0,
+        "id": "trailer-a"
+      },
+      {
+        "x": -25,
+        "y": -21,
+        "heading": 0,
+        "id": "dolly"
+      },
+      {
+        "x": -25,
+        "y": -41,
+        "heading": 0,
+        "id": "trailer-b"
+      }
+    ],
+    "configurations": {
+      "aDouble": [
+        "tractor",
+        "trailer-a",
+        "dolly",
+        "trailer-b"
+      ],
+      "bDouble": [
+        "tractor",
+        "trailer-a",
+        "trailer-b"
+      ]
+    },
+    "x": -25,
+    "y": -18,
+    "width": 20,
+    "length": 90
+  },
+  "parking": [
+    {
+      "dx": 7,
+      "dy": 0,
+      "x": 23,
+      "y": 56,
+      "heading": 180,
+      "id": "N"
+    },
+    {
+      "dx": 7,
+      "dy": 0,
+      "x": 23,
+      "y": -56,
+      "heading": 0,
+      "id": "S"
+    }
+  ],
+  "west": 134,
+  "east": 134,
+  "front": 0,
+  "version": 4,
+  "ramps": [
+    {
+      "heading": 180,
+      "length": 42,
+      "x": 0,
+      "y": -150,
+      "width": 24,
+      "id": "south",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 0,
+      "length": 42,
+      "x": 0,
+      "y": 150,
+      "width": 24,
+      "id": "north",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 270,
+      "length": 42,
+      "x": -100,
+      "y": 134,
+      "width": 24,
+      "id": "west",
+      "gate": {
+        "direction": -1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 90,
+      "length": 42,
+      "x": 100,
+      "y": 134,
+      "width": 24,
+      "id": "east",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    }
+  ],
+  "id": "fleet",
+  "circulation": [
+    [
+      -12,
+      -150,
+      12,
+      150
+    ],
+    [
+      -100,
+      122,
+      -12,
+      146
+    ],
+    [
+      12,
+      122,
+      100,
+      146
+    ]
+  ],
+  "length": 300,
+  "name": "Fleet Operations Centre",
+  "width": 200,
+  "schema": 2,
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "fuelSocket": {
+    "x": -78,
+    "y": -8,
+    "heading": 0,
+    "refuel": {
+      "x": -83,
+      "y": -8,
+      "radius": 7
+    },
+    "unload": {
+      "x": -83,
+      "y": 2,
+      "radius": 25
+    },
+    "approach": {
+      "x": -83,
+      "y": -46
+    },
+    "departure": {
+      "x": -83,
+      "y": 30
+    },
+    "station": {
+      "count": 2,
+      "spacing": 9,
+      "covered": true,
+      "brand": "trilobite"
+    }
+  },
+  "objects": [],
+  "zones": [],
+  "dependencies": [
+    "beamng-stock"
+  ],
+  "entrance": {
+    "x": 0,
+    "y": -200
+  }
+}

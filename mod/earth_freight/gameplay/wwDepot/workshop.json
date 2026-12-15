@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "version": 4,
+  "id": "workshop",
+  "name": "Compact Workshop",
+  "description": "A single through lane shares the assembly strip. Built for local semis and tight mountain sites.",
+  "size": "Small",
+  "infrastructureCost": 100000,
+  "capacity": 5,
+  "width": 72,
+  "length": 108,
+  "warehouse": {"x": -26, "y": 0, "width": 16, "length": 28, "height": 8, "heading": 0},
+  "assembly": {"x": -1, "y": 0, "width": 10, "length": 72, "height": 0, "heading": 0, "spawns": [{"x": -1, "y": 26.0, "heading": 0, "id": "tractor"}, {"x": -1, "y": 9.0, "heading": 0, "id": "trailer-a"}, {"x": -1, "y": -8.0, "heading": 0, "id": "dolly"}, {"x": -1, "y": -28.0, "heading": 0, "id": "trailer-b"}], "configurations": {"aDouble": ["tractor", "trailer-a", "dolly", "trailer-b"], "bDouble": ["tractor", "trailer-a", "trailer-b"]}},
+  "pullThrough": true,
+  "parking": [
+    {"x": 7.6, "y": 0, "id": "E", "heading": 0, "dx": 6.3, "dy": 0}
+  ],
+  "objects": [
+    {"x": -33.15, "y": -6, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_big_toolbox_01.dae", "scale": 1, "width": 1.85, "length": 0.564},
+    {"x": -33.15, "y": -2, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_garage_workbench_medium.dae", "scale": 1, "width": 4.404, "length": 0.613},
+    {"x": -33.15, "y": 2, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_locker.dae", "scale": 1, "width": 0.89, "length": 0.417},
+    {"x": -33.15, "y": 3, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_locker.dae", "scale": 1, "width": 0.89, "length": 0.417},
+    {"x": -33.15, "y": 6, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_shelf_01.dae", "scale": 1, "width": 1.793, "length": 0.609},
+    {"x": -33.15, "y": -2, "heading": 90, "z": 0.92, "path": "/art/shapes/garage_and_dealership/garage/s_wrench_collection.dae", "scale": 1, "width": 0.324, "length": 0.483},
+    {"x": -19.0, "y": -7, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/Clutter/pallet_stack.DAE", "scale": 1, "width": 1.225, "length": 0.843},
+    {"x": -19.0, "y": -5, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/Clutter/ind_pallet_cardboard.DAE", "scale": 1, "width": 1.202, "length": 0.83},
+    {"x": -19.0, "y": -3, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/Clutter/metal_drum_old_a.DAE", "scale": 1, "width": 0.586, "length": 0.586},
+    {"x": -19.0, "y": -2.2, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/Clutter/metal_drum_old_a.DAE", "scale": 1, "width": 0.586, "length": 0.586},
+    {"x": -19.0, "y": 1, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_shelf_01.dae", "scale": 1, "width": 1.793, "length": 0.609},
+    {"x": -19.0, "y": 3, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/Clutter/cbbox_new_a.DAE", "scale": 1, "width": 0.5, "length": 0.8},
+    {"x": -20.8, "y": 6, "heading": 0, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_office_desk.dae", "scale": 1, "width": 2.664, "length": 1.715},
+    {"x": -20.98, "y": 5.91, "heading": 0, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_office_computer.dae", "scale": 1, "width": 1.019, "length": 0.613},
+    {"x": -20.98, "y": 5.91, "heading": 0, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_office_computer_ON.dae", "scale": 1, "width": 0.501, "length": 0.0},
+    {"x": -31.5, "y": -14.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": -29, "y": -7.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": -20.5, "y": -14.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": -23, "y": -7.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": -31.5, "y": 14.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": -29, "y": 7.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": -20.5, "y": 14.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": -23, "y": 7.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": -34.0, "y": -48.0, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/pole_light_single.dae", "scale": 1, "width": 5.801, "length": 0.685},
+    {"x": -27.0, "y": 52.4, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/pole_light_single.dae", "scale": 1, "width": 5.801, "length": 0.685},
+    {"x": 34.0, "y": -48.0, "heading": 180, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/pole_light_single.dae", "scale": 1, "width": 5.801, "length": 0.685},
+    {"x": 27.0, "y": 52.4, "heading": 180, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/pole_light_single.dae", "scale": 1, "width": 5.801, "length": 0.685}
+  ],
+  "ramps": [
+    {"x": -4, "y": -54.0, "id": "south", "heading": 180, "length": 42, "width": 16, "gate": {"direction": -1, "travel": 26, "speed": 4, "approach": 35}},
+    {"x": -4, "y": 54.0, "id": "north", "heading": 0, "length": 42, "width": 16, "gate": {"direction": 1, "travel": 26, "speed": 4, "approach": 35}},
+    {"x": -36.0, "y": 38, "id": "west", "heading": 270, "length": 42, "width": 16, "gate": {"direction": -1, "travel": 26, "speed": 4, "approach": 35}},
+    {"x": 36.0, "y": 38, "id": "east", "heading": 90, "length": 42, "width": 16, "gate": {"direction": 1, "travel": 26, "speed": 4, "approach": 35}}
+  ],
+  "docks": [],
+  "entrance": {"x": -4, "y": -104.0},
+  "circulation": [
+    [-6, -54.0, 4, 54.0],
+    [-36.0, 28, 36.0, 48]
+  ],
+  "fuelSocket": {"x": -12, "y": 0, "heading": 0, "refuel": {"x": -7, "y": 0, "radius": 7}, "unload": {"x": -7, "y": 10, "radius": 25}, "approach": {"x": -7, "y": -38}, "departure": {"x": -7, "y": 38}, "station": {"count": 1, "spacing": 9, "covered": true, "brand": "apex"}},
+  "freight": {"pickup": {"x": -26, "y": -5}, "delivery": {"x": -26, "y": 5}, "pickupFlag": {"x": -33, "y": -16}, "deliveryFlag": {"x": -19, "y": 16}}
+}

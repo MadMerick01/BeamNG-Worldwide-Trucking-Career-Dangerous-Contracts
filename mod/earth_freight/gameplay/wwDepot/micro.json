@@ -1,0 +1,45 @@
+{
+  "schema": 2,
+  "version": 4,
+  "id": "micro",
+  "name": "Micro Depot",
+  "description": "Two reverse-in bays flank a central workshop. One sliding gate, optional single pump. No road train assembly.",
+  "size": "Micro",
+  "infrastructureCost": 100000,
+  "capacity": 2,
+  "width": 34,
+  "length": 52,
+  "warehouse": {"x": 0, "y": 3, "width": 16, "length": 28, "height": 8, "heading": 0},
+  "pullThrough": false,
+  "parking": [
+    {"x": -12.25, "y": 9, "id": "W", "heading": 180, "dx": 0, "dy": 0},
+    {"x": 12.25, "y": 9, "id": "E", "heading": 180, "dx": 0, "dy": 0}
+  ],
+  "objects": [
+    {"x": -7.15, "y": -3, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_big_toolbox_01.dae", "scale": 1, "width": 1.85, "length": 0.564},
+    {"x": -7.15, "y": 1, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_garage_workbench_medium.dae", "scale": 1, "width": 4.404, "length": 0.613},
+    {"x": -7.15, "y": 5, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_locker.dae", "scale": 1, "width": 0.89, "length": 0.417},
+    {"x": -7.15, "y": 6, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_locker.dae", "scale": 1, "width": 0.89, "length": 0.417},
+    {"x": -7.15, "y": 9, "heading": 90, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_shelf_01.dae", "scale": 1, "width": 1.793, "length": 0.609},
+    {"x": -7.15, "y": 1, "heading": 90, "z": 0.92, "path": "/art/shapes/garage_and_dealership/garage/s_wrench_collection.dae", "scale": 1, "width": 0.324, "length": 0.483},
+    {"x": 7.0, "y": 4, "heading": 270, "z": 0, "path": "/art/shapes/garage_and_dealership/garage/s_metal_shelf_01.dae", "scale": 1, "width": 1.793, "length": 0.609},
+    {"x": -5.5, "y": -11.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": -3, "y": -4.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": 5.5, "y": -11.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": 3, "y": -4.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": -5.5, "y": 17.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": -3, "y": 10.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348},
+    {"x": 5.5, "y": 17.55, "heading": 0, "z": 0, "path": "/levels/west_coast_usa/art/shapes/objects/bollard_yellow.dae", "scale": 1, "width": 0.257, "length": 0.257},
+    {"x": 3, "y": 10.0, "heading": 0, "z": 8, "path": "/levels/west_coast_usa/art/shapes/objects/s_long_light_roof.dae", "scale": 1, "width": 2.812, "length": 0.348}
+  ],
+  "ramps": [
+    {"x": 1.5, "y": -26, "id": "south", "heading": 180, "length": 42, "width": 10, "gate": {"direction": 1, "travel": 12, "speed": 4, "approach": 24}}
+  ],
+  "docks": [],
+  "entrance": {"x": 1.5, "y": -76},
+  "circulation": [
+    [-3.5, -26, 6.5, -11]
+  ],
+  "fuelSocket": {"x": 15.25, "y": -17, "heading": 0, "refuel": {"x": 8, "y": -17, "radius": 7}, "unload": {"x": 1.5, "y": -20, "radius": 25}, "approach": {"x": 1.5, "y": -26}, "departure": {"x": 7.5, "y": -15}, "station": {"count": 1, "spacing": 9, "covered": false, "brand": "apex"}},
+  "freight": {"pickup": {"x": -4, "y": -4}, "delivery": {"x": 4, "y": -4}, "pickupFlag": {"x": -7, "y": -12}, "deliveryFlag": {"x": 7, "y": -12}}
+}

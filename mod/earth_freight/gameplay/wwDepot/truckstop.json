@@ -1,0 +1,214 @@
+{
+  "description": "Two blocks of angled pull-through bays between parallel aisles.",
+  "warehouse": {
+    "height": 8,
+    "heading": 0,
+    "x": -62,
+    "y": -20,
+    "width": 26,
+    "length": 42
+  },
+  "assembly": {
+    "height": 0,
+    "heading": 0,
+    "spawns": [
+      {
+        "x": -26,
+        "y": 13,
+        "heading": 0,
+        "id": "tractor"
+      },
+      {
+        "x": -26,
+        "y": -4,
+        "heading": 0,
+        "id": "trailer-a"
+      },
+      {
+        "x": -26,
+        "y": -21,
+        "heading": 0,
+        "id": "dolly"
+      },
+      {
+        "x": -26,
+        "y": -41,
+        "heading": 0,
+        "id": "trailer-b"
+      }
+    ],
+    "configurations": {
+      "aDouble": [
+        "tractor",
+        "trailer-a",
+        "dolly",
+        "trailer-b"
+      ],
+      "bDouble": [
+        "tractor",
+        "trailer-a",
+        "trailer-b"
+      ]
+    },
+    "x": -26,
+    "y": -18,
+    "width": 20,
+    "length": 90
+  },
+  "parking": [
+    {
+      "dx": 0,
+      "dy": 8.8,
+      "x": 62,
+      "y": 27,
+      "heading": 45,
+      "id": "N"
+    },
+    {
+      "dx": 0,
+      "dy": -8.8,
+      "x": 62,
+      "y": -27,
+      "heading": 135,
+      "id": "S"
+    }
+  ],
+  "front": 0,
+  "west": 134,
+  "east": 134,
+  "ramps": [
+    {
+      "heading": 180,
+      "length": 42,
+      "x": 0,
+      "y": -150,
+      "width": 24,
+      "id": "south",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 0,
+      "length": 42,
+      "x": 0,
+      "y": 150,
+      "width": 24,
+      "id": "north",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 270,
+      "length": 42,
+      "x": -100,
+      "y": 134,
+      "width": 24,
+      "id": "west",
+      "gate": {
+        "direction": -1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 90,
+      "length": 42,
+      "x": 100,
+      "y": 134,
+      "width": 24,
+      "id": "east",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    }
+  ],
+  "version": 4,
+  "office": {
+    "height": 4.2,
+    "heading": 0,
+    "x": -65,
+    "y": 58,
+    "width": 24,
+    "length": 14
+  },
+  "id": "truckstop",
+  "circulation": [
+    [
+      -12,
+      -150,
+      12,
+      150
+    ],
+    [
+      -100,
+      122,
+      -12,
+      146
+    ],
+    [
+      12,
+      122,
+      100,
+      146
+    ]
+  ],
+  "length": 300,
+  "name": "Truck Stop",
+  "width": 200,
+  "schema": 2,
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "fuelSocket": {
+    "x": -81,
+    "y": -20,
+    "heading": 0,
+    "refuel": {
+      "x": -86,
+      "y": -20,
+      "radius": 7
+    },
+    "unload": {
+      "x": -86,
+      "y": -10,
+      "radius": 25
+    },
+    "approach": {
+      "x": -86,
+      "y": -58
+    },
+    "departure": {
+      "x": -86,
+      "y": 18
+    },
+    "station": {
+      "count": 2,
+      "spacing": 9,
+      "covered": true,
+      "brand": "apex"
+    }
+  },
+  "objects": [],
+  "zones": [],
+  "dependencies": [
+    "beamng-stock"
+  ],
+  "entrance": {
+    "x": 0,
+    "y": -200
+  }
+}

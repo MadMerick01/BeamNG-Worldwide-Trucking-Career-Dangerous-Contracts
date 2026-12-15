@@ -1,0 +1,272 @@
+{
+  "description": "Container stacks and handling pad sit apart from truck parking.",
+  "handling": {
+    "height": 0,
+    "heading": 0,
+    "x": -49,
+    "y": 62,
+    "width": 62,
+    "length": 22
+  },
+  "warehouse": {
+    "height": 8,
+    "heading": 0,
+    "x": -55,
+    "y": -10,
+    "width": 26,
+    "length": 42
+  },
+  "assembly": {
+    "height": 0,
+    "heading": 0,
+    "spawns": [
+      {
+        "x": 28,
+        "y": 13,
+        "heading": 0,
+        "id": "tractor"
+      },
+      {
+        "x": 28,
+        "y": -4,
+        "heading": 0,
+        "id": "trailer-a"
+      },
+      {
+        "x": 28,
+        "y": -21,
+        "heading": 0,
+        "id": "dolly"
+      },
+      {
+        "x": 28,
+        "y": -41,
+        "heading": 0,
+        "id": "trailer-b"
+      }
+    ],
+    "configurations": {
+      "aDouble": [
+        "tractor",
+        "trailer-a",
+        "dolly",
+        "trailer-b"
+      ],
+      "bDouble": [
+        "tractor",
+        "trailer-a",
+        "trailer-b"
+      ]
+    },
+    "x": 28,
+    "y": -18,
+    "width": 20,
+    "length": 90
+  },
+  "parking": [
+    {
+      "dx": 0,
+      "dy": 7,
+      "x": 69,
+      "y": -66.5,
+      "heading": 270,
+      "id": "E"
+    }
+  ],
+  "front": 0,
+  "west": 134,
+  "length": 300,
+  "ramps": [
+    {
+      "heading": 180,
+      "length": 42,
+      "x": 0,
+      "y": -150,
+      "width": 24,
+      "id": "south",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 0,
+      "length": 42,
+      "x": 0,
+      "y": 150,
+      "width": 24,
+      "id": "north",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 270,
+      "length": 42,
+      "x": -100,
+      "y": 134,
+      "width": 24,
+      "id": "west",
+      "gate": {
+        "direction": -1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 90,
+      "length": 42,
+      "x": 100,
+      "y": 134,
+      "width": 24,
+      "id": "east",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    }
+  ],
+  "version": 4,
+  "containers": [
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -76,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -72,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -68,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -64,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -60,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -56,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -52,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -48,
+      "y": -92,
+      "width": 2.6,
+      "length": 12.2
+    }
+  ],
+  "id": "logistics",
+  "circulation": [
+    [
+      -12,
+      -150,
+      12,
+      150
+    ],
+    [
+      -100,
+      122,
+      -12,
+      146
+    ],
+    [
+      12,
+      122,
+      100,
+      146
+    ]
+  ],
+  "east": 134,
+  "name": "Freight Logistics Terminal",
+  "width": 200,
+  "schema": 2,
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "fuelSocket": {
+    "x": -36,
+    "y": -10,
+    "heading": 0,
+    "refuel": {
+      "x": -31,
+      "y": -10,
+      "radius": 7
+    },
+    "unload": {
+      "x": -31,
+      "y": 0,
+      "radius": 25
+    },
+    "approach": {
+      "x": -31,
+      "y": -48
+    },
+    "departure": {
+      "x": -31,
+      "y": 28
+    },
+    "station": {
+      "count": 2,
+      "spacing": 9,
+      "covered": true,
+      "brand": "trilobite"
+    }
+  },
+  "objects": [],
+  "zones": [],
+  "dependencies": [
+    "beamng-stock"
+  ],
+  "entrance": {
+    "x": 0,
+    "y": -200
+  }
+}
