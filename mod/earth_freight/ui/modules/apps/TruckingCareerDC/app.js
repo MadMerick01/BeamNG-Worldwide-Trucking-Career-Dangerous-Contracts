@@ -44,14 +44,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'all' } catch (e) { return 'all' }
   }
   var storeKind = function (v) { try { window.localStorage.setItem(KIND, v) } catch (e) {} }
-  // The km | mi switch: whether the HUD and the game's messages give distances in kilometres or miles. Kept the
-  // same way, so it is the player's own on this PC whatever save they load; kilometres until they pick miles.
-  // Only the words change: the game, its saves and the server all work in km.
-  var UNITS = 'earthFreight.units'
-  var storedUnits = function () { try { return window.localStorage.getItem(UNITS) === 'mi' ? 'mi' : 'km' } catch (e) { return 'km' } }
-  var storeUnits = function (v) { try { window.localStorage.setItem(UNITS, v) } catch (e) {} }
+  // Kilometres or miles: BeamNG's own Units setting (Options, Display), which the game sends with every view
+  // (data.measurements). Kilometres until it does. Only the words change: the game, its saves and the server all work in km.
   var METRES_PER_MILE = 1609.344
-  kept.units = storedUnits()
+  kept.units = 'km'
   // Which folding sections the player opened or closed, by name, kept the same way. Nearby and the
   // heli's towns and jobs start open; the rest start closed.
   var FOLDS = 'earthFreight.hudFolds'
@@ -251,9 +247,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       var mount = function (on) {
         core('uiMounted(' + (on ? 'true' : 'false') + ')')
-        // The game's own messages follow the km | mi switch too. They start in km, so on miles the game hears it
-        // again with each heartbeat (it forgets when its Lua reloads).
-        if (on && kept.units === 'mi') core("setUnits('mi')")
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
@@ -1010,7 +1003,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         return trip
       }
       scope.flashBad = function (d) { return !!(d && d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'puncture')) }
-      // Every distance on the HUD goes through these, so the km | mi switch changes them all.
+      // Every distance on the HUD goes through these, so BeamNG's Units setting changes them all.
       // units(): 'km' or 'mi'. km(metres): the number alone, in the player's unit, to one decimal.
       // dist(metres): '12.3 km' or '7.6 mi'. distKm(km, digits): the same from a number of km, with thousands
       // separated ('1,204 km'), to digits decimals (none unless given). speed(kmh): '80 km/h' or '50 mph'.
@@ -1044,11 +1037,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.distanceTitle = function (id) {
         return id === 'short' ? 'Up to ' + scope.unitsText('8 km') : id === 'medium' ? scope.unitsText('8 to 13 km')
           : id === 'long' ? scope.unitsText('13 to 300 km') : 'Any distance'
-      }
-      scope.setUnits = function (v) {
-        if (v !== 'km' && v !== 'mi') return
-        kept.units = v; storeUnits(v)
-        core("setUnits('" + v + "')")
       }
       var inUnits = function (km) { return kept.units === 'mi' ? km * 1000 / METRES_PER_MILE : km }
       scope.km = function (metres) { return typeof metres === 'number' && isFinite(metres) ? inUnits(metres / 1000).toFixed(1) : '' }
@@ -2062,7 +2050,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
             scope.lastConstruction = Date.now()
             core("depotCommand('heartbeat')")
           }
-          if (data.measurements && data.measurements.distance) kept.units = data.measurements.distance
+          if (data.measurements) kept.units = data.measurements.distance === 'mi' ? 'mi' : 'km'
           syncAdmin(data)
           syncRace(data)
           if (data.load && data.load.lookup) scope.lookUpBusiness(data.load.lookup)

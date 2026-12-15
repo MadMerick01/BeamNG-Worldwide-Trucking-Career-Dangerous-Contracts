@@ -3,7 +3,7 @@ require('fixtures')
 local units = require('earthFreight/distanceUnits')
 local trials = require('earthFreight/trials')
 
--- The km | mi switch (distanceUnits.lua): kilometres until the HUD says miles, and only the words change.
+-- Kilometres or miles (distanceUnits.lua), from BeamNG's own Units setting: kilometres until it says miles, and only the words change.
 do
   T.eq(units.imperial, false, 'kilometres by default')
   T.eq(units.km(12.34), '12.3 km', 'one decimal in km')
@@ -17,7 +17,7 @@ do
   T.eq(units.km(1.609344, '%d'), '1 mi', 'without a trailing .0')
   T.eq(units.kmh(80), '50 mph', 'speed in mph')
   T.eq(units.name(), 'mi', 'named mi')
-  T.eq(require('earthFreight/core').setUnits('km'), true, 'the HUD switches it back through core')
+  T.check(units.set('km'), 'back to km')
   T.eq(units.imperial, false, 'back to kilometres')
   units.set('nonsense'); T.eq(units.imperial, false, 'anything else is kilometres')
 end
@@ -44,6 +44,13 @@ T.eq(native.read().consumption,'MPG','independent consumption')
 T.eq(native.volume(17105899,true),'17,105.9 L','inventory display')
 T.eq(native.volume(17700000),'17,700 L','diesel quantity')
 T.eq(native.volume(200000000),'200,000 L','capacity')
+-- The game's own messages and the help follow the weight and volume settings too.
+T.eq(native.litres(20, 1),'20.0 L','litres to one decimal'); T.eq(native.litres(34000),'34,000 L','a tanker in litres')
+T.eq(native.kilograms(150),'150 kg','kilograms'); T.eq(native.tonnes(8000),'8 t','tonnes')
+settings={getValue=function(k) return ({uiUnitLength='imperial',uiUnitWeight='lb',uiUnitVolume='gal'})[k] end}
+T.eq(native.litres(34000),'8,982 gal','a tanker in gallons'); T.eq(native.litres(20, 1),'5.3 gal','to one decimal')
+T.eq(native.kilograms(150),'331 lb','pounds'); T.eq(native.tonnes(8000),'17,637 lb','a heavy weight in pounds')
 settings.getValue=function() error('unavailable') end
 T.eq(native.volume(1250),'1.25 L','volume fallback')
-T.done('km | mi switch')
+T.eq(native.read().distance,nil,'no setting: the game keeps kilometres')
+T.done('BeamNG units')

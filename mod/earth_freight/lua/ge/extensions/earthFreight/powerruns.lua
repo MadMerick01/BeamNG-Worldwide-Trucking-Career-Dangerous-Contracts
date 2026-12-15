@@ -457,7 +457,7 @@ function M.attach(c)
       problem = good.name .. ' needs a tanker: a truck with a fluid tank, or a tanker trailer. Fit a Cargo Load fluid tank with Buy parts on the Garage tab, or buy a tanker.'
     elseif quote and quote.units == 0 then
       problem = 'Not enough cargo space or payload for ' .. good.name:lower() .. ': one unit takes ' .. good.slots
-        .. (good.slots == 1 and ' slot' or ' slots') .. ' and ' .. string.format('%g', good.kg) .. ' kg. Fit a cargo box in the parts menu.'
+        .. (good.slots == 1 and ' slot' or ' slots') .. ' and ' .. require('earthFreight/measurements').kilograms(good.kg) .. '. Fit a cargo box in the parts menu.'
     end
     if problem then
       self.tradeFeedback = problem

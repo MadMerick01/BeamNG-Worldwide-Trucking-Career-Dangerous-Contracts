@@ -96,7 +96,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 # car | Your car, parts and cargo
 Buy parts, Buy new truck or trailer and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the bill shows on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back.
-Your cargo space is counted in slots and kg. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
+Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
 Second hand cars look worn but drive like new, and cost less.
 Cars and parts from add-on mods cost what their mod says. A car its mod gives no price costs {noPriceCar}, and a part with none {noPricePart}. A few mods typed in prices that make no sense, so the game uses fair ones instead: the Duramax diesel's parts and trucks are priced like the D-Series' own.
@@ -113,7 +113,7 @@ A trailer coming out, and the jolt as it hitches, never adds to its repair. If i
 Buy a trailer with Buy new truck or trailer on the Garage tab, which opens the game's vehicle menu, the same way you buy a truck. Your truck stays put, and once you stop the trailer comes out behind it with a trailer bill on the Garage tab. Buy to keep it, or Undo. Drive off without paying and it is taken away.
 Any trailer in the game can be bought, mod ones and dollies too, at its price in the menu. One sold with a load, such as logs or steel coils, has the load taken off and costs less.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
-No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it. A tanker trailer's tank always carries its full size, such as 34,000 L on the long Randolph tanker.
+No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it. A tanker trailer's tank always carries its full size, such as {longTanker} on the long Randolph tanker.
 To change a trailer's parts, switch into it and use the game's parts menu. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
 Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
 
@@ -159,7 +159,7 @@ The helicopter is a free mod from the BeamNG forum. The Heli tab says which one 
 # desert | The Shed in the Desert
 Every jobs board has two orange dangerous contracts: precursor chemicals for a sheikh, as crates or liquid.
 You buy the load with your own money, as much as your car carries, up to {desertMaxCost} of precursors. So a run pays at most {desertMaxPay}. You are moved to the Rub' al Khali with a full tank.
-Precursors cost {desertPerKg} a kg, crates or liquid. A crate weighs {desertCrateKg} kg and costs {desertCratePrice}; liquid is {desertLitrePrice} a litre. A full load is heavy: it takes 10 XL cargo boxes on your truck, or a big tanker. A trailer stays behind.
+Precursors cost {desertPerKg}, crates or liquid. A crate weighs {desertCrateKg} and costs {desertCratePrice}; liquid is {desertLitrePrice}. A full load is heavy: it takes 10 XL cargo boxes on your truck, or a big tanker. A trailer stays behind.
 BeamNG.Earth's rocks are off for the run, so the Raiders don't crash into them, and come back on after.
 Drive {desertKm} km north across the dunes, following the arrow on the Route tab, and stop at the rusty shed. It pays {desertPayTimes} times what you paid.
 Once you deliver, the Raiders drive off. Press Close on the message to be taken back to where you took the job.
@@ -176,7 +176,7 @@ Drag the right toolbar by its title. Use the camera icons to pan, tilt, orbit an
 Green means road access. Amber means a usable off-road ramp and can be confirmed. Red means blocked. Blue means waiting for data or construction. The search radius is 900 m but Earth may only load reliable ground closer to the truck.
 Confirm to recheck the site before payment. Cancel restores controls. After a direct arrival inside an empty yard, drive outside its footprint and ramps to allow safe reconstruction.
 Relocate Depot moves the current layout inside your base circle for free. Redevelop Depot replaces it anywhere suitable in that territory for the full listed price. Your upgrades, reserves and fleet transfer. Excess units stay in storage. Finish deliveries and move active vehicles off the old site. Your original base stays in place.
-A new $100,000 fuel station includes 500 L of diesel and 500 L of gasoline once. Refills use your reserves. Moving or rebuilding never adds fuel.
+A new $100,000 fuel station includes {depotStarterFuel} of diesel and {depotStarterFuel} of gasoline once. Refills use your reserves. Moving or rebuilding never adds fuel.
 After confirming on foot, return to your vehicle and stop so the game can save the depot.
 Your circle grows as you get richer, and never shrinks.
 Jobs pay the same in your turf as anywhere else: no part of Earth pays better because your base is there, so drive wherever the best job is.

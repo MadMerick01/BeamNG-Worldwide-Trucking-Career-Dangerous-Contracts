@@ -137,7 +137,7 @@ local loadMessages = {
 
 -- How much of a good, as the player reads it: '20 parts', or '400 L of water' for a fluid.
 local function amount(good, units)
-  if good.kind == 'fluid' then return math.floor(units * good.litres + 0.5) .. ' L of ' .. good.name:lower() end
+  if good.kind == 'fluid' then return require('earthFreight/measurements').litres(units * good.litres) .. ' of ' .. good.name:lower() end
   return units .. ' ' .. good.name:lower()
 end
 
@@ -2351,7 +2351,7 @@ function M.new(deps)
       problem = good.name .. ' needs a fluid tank. Drive a tanker, or press Buy parts on the Garage tab, fit a Cargo Load fluid tank and pay for it there.'
     elseif quote and quote.units == 0 then
       problem = 'Not enough cargo space or payload for ' .. good.name:lower() .. ': one unit takes ' .. good.slots
-        .. (good.slots == 1 and ' slot' or ' slots') .. ' and ' .. string.format('%g', good.kg) .. ' kg. Fit a cargo box in the parts menu.'
+        .. (good.slots == 1 and ' slot' or ' slots') .. ' and ' .. require('earthFreight/measurements').kilograms(good.kg) .. '. Fit a cargo box in the parts menu.'
     end
     if not problem and job.contract and not job.special and not self:canAfford(contracts.FEE) then
       problem = 'Not enough money. The relocation to the start of a dangerous contract costs ' .. dollars(contracts.FEE) .. '.'
@@ -3213,13 +3213,13 @@ function M.new(deps)
     bill.litres, bill.cost = bill.litres + paid, bill.cost + cost
     self.pumpBill = bill
     local station = self.pump and (self.pump.brand or self.pump.name) or 'the pump'
-    self.fuelFeedback = 'Filled ' .. string.format('%.1f', bill.litres) .. ' L at ' .. station .. ' for ' .. dollars(bill.cost)
+    self.fuelFeedback = 'Filled ' .. require('earthFreight/measurements').litres(bill.litres, 1) .. ' at ' .. station .. ' for ' .. dollars(bill.cost)
       .. ' (' .. string.format('$%.2f', price) .. ' a litre).'
     self.diag:event('pump_fill', string.format('%.1f L of %.1f, %d', paid, added, cost))
     if paid < added then
       local ok = self.fuelTank:set(before + paid, 0)
       if ok then self.fuel.restore = nil end
-      self.fuelFeedback = self.fuelFeedback .. ' You could only pay for ' .. string.format('%.1f', paid) .. ' L, so the rest went back.'
+      self.fuelFeedback = self.fuelFeedback .. ' You could only pay for ' .. require('earthFreight/measurements').litres(paid, 1) .. ', so the rest went back.'
       return before + paid
     end
     return after
@@ -3343,7 +3343,7 @@ function M.new(deps)
     litres = math.max(0, litres)
     local cost = math.min(fuel.cost(litres, pending.price), self.profile and self.profile.progression.balance or 0)
     if cost > 0 then self:spend(cost, 'fuel') end
-    self.fuelFeedback = 'Refuelled ' .. string.format('%.1f', litres) .. ' L for ' .. dollars(cost) .. '.'
+    self.fuelFeedback = 'Refuelled ' .. require('earthFreight/measurements').litres(litres, 1) .. ' for ' .. dollars(cost) .. '.'
     if (pending.times or 1) > 1 then
       self.fuelFeedback = self.fuelFeedback .. ' A petrol station pump would have cost ' .. dollars(fuel.cost(litres, pending.price / pending.times)) .. '.'
     end
@@ -4134,7 +4134,7 @@ function M.new(deps)
 
   function c:view()
     local units=require('earthFreight/measurements').read()
-    if units.distance then require('earthFreight/distanceUnits').set(units.distance) end
+    require('earthFreight/distanceUnits').set(units.distance)
     local current = self.lastSample and self.lastSample.valid and location.copy(self.lastSample) or nil
     -- Where the player goes to carry on: the last save, or the start before the first save.
     local resume = not self.arrived and not self.error and location.copy(self.startupTarget) or nil
@@ -4317,6 +4317,8 @@ function M.new(deps)
   -- The game's own numbers for the HUD's help page, so its text always matches the prices and rules in play,
   -- and whether this game is online (some help sections are for online play only).
   function c:rulesView()
+    -- Weights and volumes in the help follow BeamNG's own Units setting (measurements.lua).
+    local units = require('earthFreight/measurements').read()
     local percent = function(share) return math.floor(share * 100 + 0.5) .. '%' end
     local rules = {
       online = self.mp ~= nil and self.mp.state == 'server',
@@ -4336,7 +4338,7 @@ function M.new(deps)
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
       noPriceCar = dollars(pricing.DEFAULT_CAR_PRICE), noPricePart = dollars(pricing.DEFAULT_PART_PRICE),
       partTradeIn = percent(pricing.PART_TRADE_IN_SHARE),
-      axleKg = math.floor(trailers.AXLE_KG / 1000 + 0.5) .. ' t',
+      axleKg = require('earthFreight/measurements').tonnes(trailers.AXLE_KG),
       trailerStartSlots = trailers.START_SLOTS, trailerBaseSlots = trailers.BASE_SLOTS, trailerBoughtSlots = trailers.BOUGHT_SLOTS,
       trailerSlotPrice = dollars(trailers.SLOT_PRICE),
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
@@ -4357,9 +4359,14 @@ function M.new(deps)
       desertMaxPay = dollars(contracts.special.MAX_COST * contracts.special.PAY_TIMES), raiderEmpKmh = contracts.desertRun.RAIDER_EMP_KMH,
       raiderEmpMetres = contracts.desertRun.RAIDER_EMP_METRES, raiderEmpCloseKm = contracts.desertRun.RAIDER_EMP_ANY_SPEED_KM,
       raiderStallSeconds = contracts.desertRun.STALL_SECONDS,
-      desertPerKg = dollars(contracts.special.PRICE_PER_KG), desertCrateKg = goods.get('precursors').kg,
+      desertPerKg = units.weight == 'lb' and (dollars(contracts.special.PRICE_PER_KG / 2.20462262) .. ' a lb')
+        or (dollars(contracts.special.PRICE_PER_KG) .. ' a kg'),
+      desertCrateKg = require('earthFreight/measurements').kilograms(goods.get('precursors').kg),
       desertCratePrice = dollars(contracts.special.unitPrice(goods.get('precursors'))),
-      desertLitrePrice = string.format('$%.2f', contracts.special.unitPrice(goods.get('precursors_fluid')) / goods.get('precursors_fluid').litres),
+      desertLitrePrice = string.format('$%.2f', contracts.special.unitPrice(goods.get('precursors_fluid')) / goods.get('precursors_fluid').litres
+        * (units.volume == 'gal' and 3.785411784 or 1)) .. (units.volume == 'gal' and ' a gallon' or ' a litre'),
+      longTanker = require('earthFreight/measurements').litres(34000),
+      depotStarterFuel = require('earthFreight/measurements').litres(500),
     }
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end
@@ -5019,7 +5026,6 @@ function M.setJobDistance(distance, explicit)
   return safely(function() return ensure():setJobDistance(distance, explicit == true) end)
 end
 -- The HUD's km | mi switch: whether the game's messages give distances in kilometres or miles (distanceUnits.lua).
-function M.setUnits(units) return require('earthFreight/distanceUnits').set(units) end
 function M.takeFuelRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
   return safely(function() return ensure():takeFuelRun(id(job), s) end)

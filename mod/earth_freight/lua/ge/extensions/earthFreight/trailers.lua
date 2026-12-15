@@ -100,16 +100,16 @@ M.FOR_SALE = {
   { id = 'tiltdeck/earth_freight_40ft_boxes', name = 'Tilt deck 40 ft', fit = 'Boxes', hitch = 'ball', room = '9 XL boxes', maxKg = 7000 },
   { id = 'tiltdeck/earth_freight_30ft_gooseneck_boxes', name = 'Tilt deck 30 ft gooseneck', fit = 'Boxes', hitch = 'gooseneck', room = '7 XL boxes', maxKg = 5600 },
   { id = 'tiltdeck/earth_freight_40ft_gooseneck_boxes', name = 'Tilt deck 40 ft gooseneck', fit = 'Boxes', hitch = 'gooseneck', room = '9 XL boxes', maxKg = 9600 },
-  { id = 'tanker/empty_short', name = 'Short tanker', hitch = 'fifthwheel', room = '17,700 L tank', maxKg = 17700 },
-  { id = 'tanker/empty', name = 'Long tanker', hitch = 'fifthwheel', room = '34,000 L tank', maxKg = 34000 },
+  { id = 'tanker/empty_short', name = 'Short tanker', hitch = 'fifthwheel', tankLitres = 17700, maxKg = 17700 },
+  { id = 'tanker/empty', name = 'Long tanker', hitch = 'fifthwheel', tankLitres = 34000, maxKg = 34000 },
   { id = 'flatbed/earth_freight_28ft_boxes', name = 'Flatbed 28 ft', fit = 'Boxes', hitch = 'fifthwheel', room = '10 XL boxes', maxKg = 8400 },
   { id = 'dryvan/earth_freight_28ft_boxes', name = 'Dry van 28 ft', fit = 'Boxes', hitch = 'fifthwheel', room = '8 XL boxes', maxKg = 9600 },
   { id = 'flatbed/earth_freight_53ft_boxes', name = 'Flatbed 53 ft', fit = 'Boxes', hitch = 'fifthwheel', room = '32 XL boxes', maxKg = 19700 },
   { id = 'dryvan/earth_freight_53ft_boxes', name = 'Dry van 53 ft', fit = 'Boxes', hitch = 'fifthwheel', room = '32 XL boxes', maxKg = 22400 },
   -- The game's EU tankers are drawbar trailers (a turntable front axle and an A-frame with a towing
   -- eye), not semi trailers: they hitch to a rigid truck's pintle hook or towing jaw, never a fifth wheel.
-  { id = 'eu_trailers/tanker2a', name = 'EU tanker, 2 axle', hitch = 'pintle', room = '16,800 L tank', maxKg = 16800 },
-  { id = 'eu_trailers/tanker3a', name = 'EU tanker, 3 axle', hitch = 'pintle', room = '22,500 L tank', maxKg = 22500 },
+  { id = 'eu_trailers/tanker2a', name = 'EU tanker, 2 axle', hitch = 'pintle', tankLitres = 16800, maxKg = 16800 },
+  { id = 'eu_trailers/tanker3a', name = 'EU tanker, 3 axle', hitch = 'pintle', tankLitres = 22500, maxKg = 22500 },
 }
 local forSale = {}
 for _, entry in ipairs(M.FOR_SALE) do forSale[entry.id] = entry end
@@ -156,8 +156,13 @@ function M.sellable(info)
   return value ~= nil and value == value and value > 0 and value ~= math.huge
 end
 
+-- What a trailer holds, for the HUD: its room, or a tanker's tank in the player's BeamNG volume unit.
+local function roomText(offer)
+  return offer.tankLitres and (require('earthFreight/measurements').litres(offer.tankLitres) .. ' tank') or offer.room
+end
+
 -- Every trailer for sale, cheapest first, then in list order:
--- { model, key, config, name, fit, hitch, room, maxKg, preview, price }.
+-- { model, key, config, name, fit, hitch, room (or tankLitres, a tanker's), maxKg, preview, price }.
 function M.catalogue(list)
   local out, order = {}, {}
   for i, entry in ipairs(M.FOR_SALE) do order[entry.id] = i end
@@ -165,7 +170,7 @@ function M.catalogue(list)
     if M.sellable(info) then
       local entry = forSale[info.model .. '/' .. info.key]
       out[#out + 1] = { model = info.model, key = info.key, config = info.config, name = entry.name, fit = entry.fit,
-        hitch = entry.hitch, room = entry.room, maxKg = entry.maxKg, preview = info.preview,
+        hitch = entry.hitch, room = entry.room, tankLitres = entry.tankLitres, maxKg = entry.maxKg, preview = info.preview,
         price = math.floor(tonumber(info.value) + 0.5), order = order[entry.id] }
     end
   end
@@ -2497,11 +2502,11 @@ function M.attach(c)
         local card = cards[offer.name]
         if not card then
           card = { name = offer.name, preview = offer.preview, hitch = offer.hitch, hitchName = M.HITCHES[offer.hitch],
-            hitchFound = offer.hitch == nil or have[offer.hitch] == true, maxKg = offer.maxKg, room = offer.room, buys = {} }
+            hitchFound = offer.hitch == nil or have[offer.hitch] == true, maxKg = offer.maxKg, room = roomText(offer), buys = {} }
           cards[offer.name] = card
           view.offers[#view.offers + 1] = card
         end
-        card.buys[#card.buys + 1] = { index = i, fit = offer.fit, room = offer.room, price = offer.price,
+        card.buys[#card.buys + 1] = { index = i, fit = offer.fit, room = roomText(offer), price = offer.price,
           short = offer.price > balance and offer.price - balance or nil,
           allowed = blocked == nil and offer.price <= balance }
       end
