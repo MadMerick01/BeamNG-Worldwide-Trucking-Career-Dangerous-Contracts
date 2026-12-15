@@ -1,8 +1,11 @@
 -- Two alternating JSON save slots; the newest readable one is loaded. Loading never writes files.
 -- Copied from Enduro: the slots, validation and vehicle config copy are the same, and the schema
 -- holds Earth Freight's money, vehicle and current load.
+local depotLayout = require('earthFreight/depotLayout')
+local depotFleet = require('earthFreight/depotFleet')
 local location = require('earthFreight/location')
 local trailers = require('earthFreight/trailers')
+local business = require('earthFreight/business')
 local M = { DIRECTORY = '/settings/earthFreight/', SCHEMA = 1 }
 local MAX_INTEGER = 9007199254740991
 
@@ -94,6 +97,10 @@ local function pose(r)
     if not location.finite(r.heading) or r.heading < 0 or r.heading >= 360 then return nil, 'invalid_heading' end
     out.heading = r.heading
   end
+  if type(r.depotHome) == 'string' and #r.depotHome <= 90 and r.depotHome:match('^[-%d%./%w]+$') then out.depotHome = r.depotHome end
+  if location.finite(r.rigLength) and r.rigLength > 0 and r.rigLength <= 130 then out.rigLength = r.rigLength end
+  if location.finite(r.rigWidth) and r.rigWidth > 0 and r.rigWidth <= 20 then out.rigWidth = r.rigWidth end
+  if location.finite(r.depotOffset) and r.depotOffset >= -0.15 and r.depotOffset <= 4 then out.depotOffset = r.depotOffset end
   return out
 end
 
@@ -114,6 +121,20 @@ local function km(v)
   if type(v) == 'number' and v == v and v > 0 and v < 100000 then return v end
 end
 
+local function endpoint(value, id)
+  if not location.valid(value) or value.id ~= id or type(value.name) ~= 'string' or not optionalString(value.name) then return nil end
+  local kind = value.type
+  if kind == 'town' then
+    if not id:match('^gn%d+$') then return nil end
+  elseif kind ~= 'business' or #id ~= 32 or not id:match('^[0-9a-f]+$') then
+    return nil
+  end
+  return { id = id, type = kind, name = value.name, latitude = value.latitude, longitude = value.longitude,
+    access = kind == 'town' and location.copy(value.access) or nil,
+    accessPending = kind == 'town' and value.accessPending == true and not location.valid(value.access) or nil,
+    boost = location.finite(value.boost) and value.boost or nil }
+end
+
 local function load(l)
   if type(l) ~= 'table' or type(l.good) ~= 'string' or not optionalString(l.good) or not integer(l.slots, 1)
       or not amount(l.kg) or type(l.from) ~= 'string' or not optionalString(l.from)
@@ -121,7 +142,14 @@ local function load(l)
   if (l.pay ~= nil and not integer(l.pay, 0)) or (l.paid ~= nil and not integer(l.paid, 0))
       or (l.pay == nil and l.paid == nil) or (l.units ~= nil and not integer(l.units, 1)) then return nil end
   if l.drop ~= nil and not drop(l.drop) then return nil end
-  if l.pickup ~= nil and (not drop(l.pickup) or l.drop == nil) then return nil end
+  local origin, destination
+  if l.origin ~= nil or l.destination ~= nil then
+    if not l.to or l.drop or l.beacon or l.fuelRun then return nil end
+    origin, destination = endpoint(l.origin, l.from), endpoint(l.destination, l.to)
+    if not origin or not destination or l.from == l.to then return nil end
+  end
+  local pickup = drop(l.pickup)
+  if l.pickup ~= nil and not pickup then return nil end
   if l.beacon ~= nil and (l.beacon ~= true or l.pickup == nil) then return nil end
   -- How many of the units are in the player's trailer.
   if l.trailerUnits ~= nil and (not integer(l.trailerUnits, 1) or not integer(l.units, 1) or l.trailerUnits > l.units) then return nil end
@@ -149,6 +177,12 @@ local function load(l)
         or type(b.kind) ~= 'string' or not optionalString(b.kind) then return nil end
     shop = { name = b.name, kind = b.kind, latitude = b.latitude, longitude = b.longitude }
   end
+  -- A direct freight load has a business at each end. Off-road loads still require a drop point.
+  local directFreight = pickup and l.freight == true and shop and l.to ~= nil and not l.fuelRun
+  if pickup and l.drop == nil and (not directFreight or not business.clean(shop)) then return nil end
+  if l.beacon and not l.drop then return nil end
+  if l.jobId ~= nil and (not (origin or directFreight) or type(l.jobId) ~= 'string' or #l.jobId > 112
+      or not l.jobId:match('^[a-z0-9_]+$')) then return nil end
   -- A fuel run (fuelruns.lua).
   if l.fuelRun ~= nil and (l.fuelRun ~= true or l.drop ~= nil) then return nil end
   -- A power run (powerruns.lua): always to its plant.
@@ -159,12 +193,12 @@ local function load(l)
     toll = { owner = l.toll.owner:sub(1, 32), amount = l.toll.amount }
   end
   return { good = l.good, units = l.units, slots = l.slots, kg = l.kg or 0, pay = l.pay, paid = l.paid,
-    from = l.from, to = l.to, drivenKm = l.drivenKm or 0, drop = drop(l.drop),
+    from = l.from, to = l.to, origin = origin, destination = destination, drivenKm = l.drivenKm or 0, drop = drop(l.drop),
     contract = l.contract, started = l.contract and l.started == true or nil, fee = l.contract and l.fee or nil,
     cost = l.cost, back = l.back and drop(l.back) or nil, fuelled = l.fuelled, emps = l.emps,
-    pickup = l.pickup and drop(l.pickup) or nil, beacon = l.beacon, trailerUnits = l.trailerUnits, business = shop, ship = container,
+    pickup = pickup, jobId = l.jobId, beacon = l.beacon, trailerUnits = l.trailerUnits, business = shop, ship = container,
     -- JATO rockets were fitted on this job online (rockets.lua): it pays nothing.
-    toll = toll, fuelRun = l.fuelRun, powerRun = l.powerRun, rockets = l.rockets == true or nil,
+    toll = toll, fuelRun = l.fuelRun, powerRun = l.powerRun, freight = l.freight == true or nil, rockets = l.rockets == true or nil,
     -- A town job's measured road km, or the estimate it was taken at while its road is still to be measured.
     roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil }
 end
@@ -228,14 +262,14 @@ function M.storedCar(car)
       or not amount(car.value) or not amount(car.km) or not amount(car.worth) then return nil end
   -- worth: what it was worth with its parts when it was parked, for its card in Your cars.
   return { config = config, name = car.name, damage = car.damage, fuelLitres = car.fuelLitres, value = car.value, km = car.km,
-    worth = car.worth }
+    worth = car.worth, assetId = depotFleet.identity(car.assetId), parking = depotFleet.clean(car.parking), parkingSize = depotFleet.cleanSize(car.parkingSize) }
 end
 
 -- The most cars a save keeps parked besides the one being driven. How many a player may fill is up to
 -- fleet.lua (fewer without a base); a save with more than that still loads, so nobody loses a car.
 M.PARKED_SLOTS = 4
 -- The most trailers a save keeps parked: every trailer slot but the one in use, and dollies.
-M.PARKED_TRAILERS = 8
+M.PARKED_TRAILERS = trailers.PARKED_RECORD_LIMIT
 local function storedCars(list)
   if type(list) ~= 'table' or #list > M.PARKED_SLOTS then return nil end
   local out = {}
@@ -386,6 +420,9 @@ function M.validate(s)
   -- The trailers owned: the one in use (out, hitched, or stored at the base or the depot) and, with a
   -- base, a second one stored.
   local function trailerOf(raw)
+    local size = type(raw) == 'table' and depotFleet.cleanSize(raw.parkingSize)
+    local assetId = type(raw) == 'table' and depotFleet.identity(raw.assetId)
+    local parking = type(raw) == 'table' and depotFleet.clean(raw.parking)
     -- A trailer with parts fitted keeps its whole config, checked like the car's.
     if type(raw) == 'table' and type(raw.config) == 'table' then
       local config = plainConfig(raw.config)
@@ -393,7 +430,9 @@ function M.validate(s)
       raw = { model = raw.model, config = config, name = raw.name, paid = raw.paid, maxKg = raw.maxKg, damage = raw.damage,
         stored = raw.stored, at = raw.at }
     end
-    return trailers.clean(raw)
+    local trailer = trailers.clean(raw)
+    if trailer then trailer.assetId, trailer.parking, trailer.parkingSize = assetId, parking, size end
+    return trailer
   end
   local trailer, spareTrailers = nil, nil
   if s.trailer ~= nil then
@@ -444,6 +483,8 @@ function M.validate(s)
     if not stored then return nil, 'invalid_home' end
   end
   -- A member's corp yard.
+  local infra, invalid = require('earthFreight/infrastructure').clean(s)
+  if invalid then return nil, invalid end
   local member = nil
   if s.corp ~= nil then
     member = corp(s.corp)
@@ -454,9 +495,9 @@ function M.validate(s)
     base = location.copy(s.base), resume = resume, progression = p,
     vehicle = { model = s.vehicle.model, configuration = s.vehicle.configuration, config = vehicleConfig, name = s.vehicle.name,
       damage = s.vehicle.damage, fuelLitres = s.vehicle.fuelLitres, value = s.vehicle.value, km = s.vehicle.km,
-      worth = s.vehicle.worth },
+      worth = s.vehicle.worth, assetId = depotFleet.identity(s.vehicle.assetId), parking = depotFleet.clean(s.vehicle.parking) },
     atStart = s.atStart, load = cargo, offer = offer, playerName = s.playerName, needs = recent, beacon = found,
-    trailer = trailer, spareTrailers = spareTrailers, train = train, extraTrailerSlot = s.extraTrailerSlot, property = home, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
+    trailer = trailer, spareTrailers = spareTrailers, train = train, extraTrailerSlot = s.extraTrailerSlot, property = home, infrastructure = infra, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
     corp = member, extraCarSlot = s.extraCarSlot, noRobbers = s.noRobbers, robbersOff = s.robbersOff, thiefClock = thiefClock,
     raiderCaught = caught, desertDone = done, specialRuns = runs, raceCar = raceCar, trials = trialTimes,
   }
@@ -528,7 +569,7 @@ function M.new(io, directory)
       atStart = candidate.atStart, load = candidate.load, offer = candidate.offer,
       playerName = candidate.playerName, needs = candidate.needs, beacon = candidate.beacon,
       trailer = candidate.trailer, spareTrailers = candidate.spareTrailers, train = candidate.train,
-      extraTrailerSlot = candidate.extraTrailerSlot, property = candidate.property, storedCars = candidate.storedCars, commissionId = candidate.commissionId, rewardId = candidate.rewardId,
+      extraTrailerSlot = candidate.extraTrailerSlot, property = candidate.property, infrastructure = candidate.infrastructure, storedCars = candidate.storedCars, commissionId = candidate.commissionId, rewardId = candidate.rewardId,
       corp = candidate.corp, extraCarSlot = candidate.extraCarSlot, noRobbers = candidate.noRobbers, robbersOff = candidate.robbersOff,
       thiefClock = candidate.thiefClock, raiderCaught = candidate.raiderCaught, desertDone = candidate.desertDone, specialRuns = candidate.specialRuns,
       raceCar = candidate.raceCar, trials = candidate.trials,

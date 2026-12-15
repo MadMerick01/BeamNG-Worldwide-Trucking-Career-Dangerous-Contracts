@@ -1,0 +1,248 @@
+{
+  "description": "Warehouse and office form an L around a yard with separate container storage.",
+  "width": 200,
+  "warehouse": {
+    "height": 8,
+    "heading": 0,
+    "x": -55,
+    "y": 0,
+    "width": 26,
+    "length": 42
+  },
+  "assembly": {
+    "height": 0,
+    "heading": 0,
+    "spawns": [
+      {
+        "x": 28,
+        "y": 13,
+        "heading": 0,
+        "id": "tractor"
+      },
+      {
+        "x": 28,
+        "y": -4,
+        "heading": 0,
+        "id": "trailer-a"
+      },
+      {
+        "x": 28,
+        "y": -21,
+        "heading": 0,
+        "id": "dolly"
+      },
+      {
+        "x": 28,
+        "y": -41,
+        "heading": 0,
+        "id": "trailer-b"
+      }
+    ],
+    "configurations": {
+      "aDouble": [
+        "tractor",
+        "trailer-a",
+        "dolly",
+        "trailer-b"
+      ],
+      "bDouble": [
+        "tractor",
+        "trailer-a",
+        "trailer-b"
+      ]
+    },
+    "x": 28,
+    "y": -18,
+    "width": 20,
+    "length": 88
+  },
+  "parking": [
+    {
+      "dx": 0,
+      "dy": 7,
+      "x": 67,
+      "y": -66.5,
+      "heading": 270,
+      "id": "E"
+    }
+  ],
+  "ramps": [
+    {
+      "heading": 180,
+      "length": 42,
+      "x": 0,
+      "y": -150,
+      "width": 24,
+      "id": "south",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 0,
+      "length": 42,
+      "x": 0,
+      "y": 150,
+      "width": 24,
+      "id": "north",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 270,
+      "length": 42,
+      "x": -100,
+      "y": 134,
+      "width": 24,
+      "id": "west",
+      "gate": {
+        "direction": -1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    },
+    {
+      "heading": 90,
+      "length": 42,
+      "x": 100,
+      "y": 134,
+      "width": 24,
+      "id": "east",
+      "gate": {
+        "direction": 1,
+        "travel": 26,
+        "speed": 4,
+        "approach": 35
+      }
+    }
+  ],
+  "west": 134,
+  "length": 300,
+  "id": "industrial",
+  "version": 4,
+  "containers": [
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -83,
+      "y": -69,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -79,
+      "y": -69,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -75,
+      "y": -69,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -71,
+      "y": -69,
+      "width": 2.6,
+      "length": 12.2
+    },
+    {
+      "height": 2.9,
+      "heading": 0,
+      "x": -67,
+      "y": -69,
+      "width": 2.6,
+      "length": 12.2
+    }
+  ],
+  "front": 0,
+  "circulation": [
+    [
+      -12,
+      -150,
+      12,
+      150
+    ],
+    [
+      -100,
+      122,
+      -12,
+      146
+    ],
+    [
+      12,
+      122,
+      100,
+      146
+    ]
+  ],
+  "east": 134,
+  "name": "Industrial Depot",
+  "office": {
+    "height": 4.2,
+    "heading": 0,
+    "x": -56,
+    "y": 65,
+    "width": 30,
+    "length": 13
+  },
+  "schema": 2,
+  "origin": [
+    0,
+    0,
+    0
+  ],
+  "fuelSocket": {
+    "x": -36,
+    "y": 0,
+    "heading": 0,
+    "refuel": {
+      "x": -31,
+      "y": 0,
+      "radius": 7
+    },
+    "unload": {
+      "x": -31,
+      "y": 10,
+      "radius": 25
+    },
+    "approach": {
+      "x": -31,
+      "y": -38
+    },
+    "departure": {
+      "x": -31,
+      "y": 38
+    },
+    "station": {
+      "count": 2,
+      "spacing": 9,
+      "covered": true,
+      "brand": "apex"
+    }
+  },
+  "objects": [],
+  "zones": [],
+  "dependencies": [
+    "beamng-stock"
+  ],
+  "entrance": {
+    "x": 0,
+    "y": -200
+  }
+}

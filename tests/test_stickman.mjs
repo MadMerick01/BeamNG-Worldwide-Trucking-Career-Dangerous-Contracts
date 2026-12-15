@@ -10,6 +10,17 @@ const hub = new URL('../mod/earth_freight/lua/ge/extensions/earthFreight/hubPage
 const dedicated = '/navigation/'
 const hubPath = '/window/stickman_gps'
 
+function stickmanModules(t) {
+  const folder = mkdtempSync(join(process.cwd(), '.stickman-test-'))
+  t.after(() => rmSync(folder, { recursive: true, force: true }))
+  for (const name of ['navigation-worker', 'navigation-host', 'routing-client', 'navigation', 'destination',
+    'telemetry', 'valhalla', 'route-preferences']) {
+    copyFileSync(new URL(name + '.js', source), join(folder, name + '.js'))
+  }
+  writeFileSync(join(folder, 'package.json'), JSON.stringify({ type: 'module' }))
+  return name => import(pathToFileURL(join(folder, name + '.js')))
+}
+
 test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to the full map', async () => {
   const element = () => ({
     children: [], contentWindow: {}, appendChild(child) { this.children.push(child) },
@@ -65,13 +76,8 @@ test('the hub keeps Radio playing, switches STICKMAN on HUD request and links to
 })
 
 test('a single worker routes different starting fixes for the same delivery and shares geometry with a new window', async t => {
-  const folder = mkdtempSync(join(process.cwd(), '.stickman-test-'))
-  t.after(() => rmSync(folder, { recursive: true, force: true }))
-  for (const name of ['navigation-worker', 'navigation', 'destination', 'telemetry', 'valhalla', 'route-preferences']) {
-    copyFileSync(new URL(name + '.js', source), join(folder, name + '.js'))
-  }
-  writeFileSync(join(folder, 'package.json'), JSON.stringify({ type: 'module' }))
-  const { RouteTracker, prepareRoute } = await import(pathToFileURL(join(folder, 'navigation.js')))
+  const loadModule = stickmanModules(t)
+  const { RouteTracker, prepareRoute } = await loadModule('navigation')
   const originalFetch = globalThis.fetch
   const originalSetTimeout = globalThis.setTimeout
   t.after(() => { globalThis.fetch = originalFetch; globalThis.setTimeout = originalSetTimeout; delete globalThis.self })
@@ -93,7 +99,7 @@ test('a single worker routes different starting fixes for the same delivery and 
   }
   globalThis.fetch = request
   globalThis.self = { location: { origin: 'http://127.0.0.1:47170' }, fetch: request }
-  await import(pathToFileURL(join(folder, 'navigation-worker.js')))
+  await loadModule('navigation-worker')
   function windowPort() {
     const port = {}
     self.onconnect({ ports: [port] })
@@ -149,7 +155,7 @@ test('both map engines load the truck arrow relative to the module, including fr
 test('when Valhalla fails, the game GPS route to the same place becomes the backup route', async t => {
   const original = globalThis.fetch
   t.after(() => { globalThis.fetch = original })
-  const { earthBackupRoute } = await import(new URL('navigation-host.js', source))
+  const { earthBackupRoute } = await stickmanModules(t)('navigation-host')
   const target = { latitude: -33.8, longitude: 151.2 }
   const points = [[-33.79, 151.19], [-33.795, 151.195], [-33.8, 151.2]].map(([latitude, longitude]) => ({ latitude, longitude }))
   let earth = { ok: true, version: 3, target, points, distanceMeters: 1400, durationSeconds: 120 }
@@ -167,9 +173,10 @@ test('when Valhalla fails, the game GPS route to the same place becomes the back
   assert.equal(await earthBackupRoute(target), null, 'Earth has no route')
 })
 
-test('Valhalla accepts the minute-by-minute retry made while the backup route is showing', async () => {
-  const { ValhallaRoutes } = await import(new URL('valhalla.js', source))
-  const { defaultRoutePreferences } = await import(new URL('route-preferences.js', source))
+test('Valhalla accepts the minute-by-minute retry made while the backup route is showing', async t => {
+  const loadModule = stickmanModules(t)
+  const { ValhallaRoutes } = await loadModule('valhalla')
+  const { defaultRoutePreferences } = await loadModule('route-preferences')
   let asked = 0
   const routes = new ValhallaRoutes({ endpoint: 'https://test.invalid/route', clientId: 'fixture', browser: true,
     request: async () => { asked++; return new Response('busy', { status: 503 }) } })

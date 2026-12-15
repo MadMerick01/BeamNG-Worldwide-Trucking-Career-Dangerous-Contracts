@@ -107,6 +107,102 @@ do
   v = c:view()
   T.check(v.fuelRuns.atDepot, 'at the terminal'); T.eq(v.fuelRuns.problem, nil, 'nothing in the way')
   local run = v.fuelRuns.runs[1]
+
+  local service=require('earthFreight/corporationFuel')
+  c.stock=service.new()
+  c.pumpSite=spot
+  c.pumpRuntime={verified=true}
+  c.profile.progression.balance=100000
+  T.check(service.action(c,'diesel',0),'purchase loaded tanker')
+  T.eq(w.weights[#w.weights].fluid.litres,12000,'physical tanker filled')
+  T.check(not c.load and not c:takeFuelRun(run.id),'no competing paid load')
+  local paid=c.profile.progression.balance
+  T.check(paid<100000 and not service.action(c,'diesel',0),'one debit')
+  T.check(c:tradeView(spot).load.bulk,'driving HUD replenishment')
+  T.eq(c:navigationJob().job.dropoff.name,'Depot tanker unloading','automatic STICKMAN target')
+  local shipment=c.stock.shipment
+  T.check(c:shippingProblem() and not c:teleportToDepot(),'bulk blocks relocation')
+  T.check(not c:relocateTo(hub.latitude,hub.longitude) and c:vipProblem() and c:thiefChaseProblem(),'other travel paths blocked')
+  c.pumpSite=location.destination(spot,0,25.1)
+  T.check(not c:deliver(),'outside unloading radius')
+  c.pumpSite=location.destination(spot,0,24.9)
+  T.check(c:deliver(),'unload with normal delivery')
+  c.pumpSite=spot
+  T.check(not c:deliver(),'no replay')
+  T.eq(c.stock.diesel,12000000,'stored in ml')
+  T.eq(c.profile.progression.balance,paid,'no payout')
+  T.eq(w.weights[#w.weights].fluid.litres,0,'tanker emptied')
+  c.fuel={at=c.clock,vehicleId=car,litres=20,capacity=80,fuelType='diesel'}
+  c.fuelTank={read=function() return true end,set=function(_,value) return value==80 end}
+  T.check(c:refuelView().depot and c:refuelView().cost==0,'Garage offers free depot fuel')
+  T.check(c:refuel(),'dispense from Garage')
+  c:fuelSet(car,c.refuelSerial,20,75,80)
+  T.eq(c.stock.diesel,11945000,'only actual increase consumed')
+  T.eq(c.profile.progression.balance,paid,'no individual charge')
+  c:fuelSet(car,c.refuelSerial,20,80,80)
+  T.eq(c.fuel.litres,75,'ignore replayed tank response')
+  T.check(service.action(c,'fill',c.stock.revision),'reserve remaining five litres')
+  c.clock=c.clock+require('earthFreight/fuel').STALE_SECONDS+1
+  c:tick(0.1)
+  T.eq(c.stock.unconfirmed.diesel,5000,'uncertain transfer recorded')
+  T.eq(c.stock.diesel,11940000,'uncertain transfer cannot be spent again')
+  c.stock.diesel=1750
+  c.fuel.at=c.clock
+  T.near(c:refuelView().litres,1.75,0.001,'partial reserve')
+  c.stock.diesel=0
+  T.check(c:refuelView().problem and not c:refuel(),'empty stock blocks dispensing')
+  T.check(service.action(c,'gasoline',c.stock.revision),'second transport')
+  local rev,balance=c.stock.revision,c.profile.progression.balance
+  local far=location.destination(spot,0,6000)
+  local function jump()
+    c.odometer.last=spot
+    c:drive(far,0.1)
+  end
+  c.recoverUntil=c.clock+1
+  jump()
+  T.check(c:activeCargo()==c.stock.shipment and c.bulkLoad,'recovery grace preserves cargo')
+  c.recoverUntil=nil
+  jump()
+  T.check(not c:activeCargo() and not c.stock.shipment and not c.depotGps and not c:navigationJob().job,'teleport drops cargo and navigation')
+  T.eq(c.profile.progression.balance,balance-require('earthFreight/jobs').ABANDON_FEE,'ordinary abandonment fee and no refund')
+  T.check(c.stranded and not c:payHereProblem(far,100),'normal relocation available')
+  T.eq(w.weights[#w.weights].fluid.litres,0,'cargo cleared')
+  T.check(c:dropJob('teleport')==0 and not service.action(c,'unload',rev) and c.stock.gasoline==0 and c.stock.revision==rev+1,'no replay or credit')
+  -- Online the depot is the owner's alone and kept in their save, so the station works the same on a server.
+  c.mp={}
+  T.check(service.view(c)~=nil,'the depot fuel station works online too')
+  c.mp=nil
+end
+do
+  local c, io, a, g, w = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  local car = c.ownedParts.id
+  local v = c:view()
+  T.check(v.fuelRuns ~= nil and v.fuelRuns.hub ~= nil, 'the Fuel runs card shows a depot from Penrith')
+  local hub = places.get(v.fuelRuns.hub.id)
+  T.check(fuelruns.isHub(hub), 'a quiet regional town: ' .. hub.name)
+  T.check(not v.fuelRuns.atDepot and v.fuelRuns.problem:find('pickup point in ' .. hub.name, 1, true) ~= nil, 'told to drive to the depot town\'s pickup point')
+  T.check(#v.fuelRuns.runs > 0, 'runs on offer'); T.check(not v.fuelRuns.runs[1].allowed, 'not loadable from here')
+  T.eq(v.fuelRuns.runs[1].units, 0, 'the starter car has no tank')
+  T.check(v.fuelRuns.lookup and v.fuelRuns.lookup.good == 'fuelhub', 'the HUD is asked to find the depot')
+  T.check(c:gpsToDepot(), 'GPS to the depot'); T.eq(a.gps[#a.gps].name, hub.name .. ' pickup point', 'the depot town\'s pickup point until one is found')
+  T.check(c:view().fuelRuns.gps, 'the GPS button lights')
+  -- The HUD finds a fuel terminal on the edge of town.
+  local spot = location.destination(hub, 90, 1500)
+  T.check(not c:setBusiness('gn1:fuelhub', 'X', 'terminal', spot.latitude, spot.longitude), 'only the depot asked for')
+  T.check(c:setBusiness(v.fuelRuns.lookup.key, 'Shell%20Terminal', 'terminal', spot.latitude, spot.longitude), 'the depot is remembered')
+  v = c:view()
+  T.eq(v.fuelRuns.depot.name, 'Shell Terminal', 'the card names it'); T.eq(v.fuelRuns.depot.kind, 'Fuel terminal', 'as a fuel terminal')
+  T.eq(v.fuelRuns.lookup, nil, 'no more lookups for it')
+  -- A tanker, then the drive out to the terminal.
+  c:tanksRead(car, 12000)
+  F.drive(c, a, hub)
+  v = c:view()
+  T.check(not v.fuelRuns.atDepot, 'in town is not at the terminal'); T.check(v.fuelRuns.problem:find('Shell Terminal') ~= nil, 'told to go to it')
+  F.drive(c, a, spot)
+  v = c:view()
+  T.check(v.fuelRuns.atDepot, 'at the terminal'); T.eq(v.fuelRuns.problem, nil, 'nothing in the way')
+  local run = v.fuelRuns.runs[1]
   T.check(run.allowed and run.units == 1200 and run.litres == 12000, 'a full tanker: 12,000 L')
   T.check(c:view().town == nil or #c:view().town.jobs > 0, 'the town board is untouched')
   T.check(not c:takeFuelRun('fuelrun_nowhere'), 'only a run on offer')
@@ -135,6 +231,29 @@ do
   -- No wait for the next one.
   local next = r:view().fuelRuns
   T.check(next and next.hub and (next.problem == nil or not next.problem:find('Ready in')), 'the next fuel run needs no wait')
+end
+
+-- The stage freight layout can place ordinary roadside access well outside the
+-- vanilla pickup radius. Fuel keeps the same hub, run list and acceptance.
+do
+  local c, _, a = F.controller()
+  F.advance(c, 3)
+  local view = c:view().fuelRuns
+  local hub = places.get(view.hub.id)
+  c.townSite = function() end
+  local roadside = location.destination(hub, 90, 120)
+  local original = location.destination(hub, 270, 60)
+  c.pickupSpots = { [hub.id] = roadside }
+  c.fuelPickupSpots = { [hub.id] = original }
+  T.check(c:atPickup(hub, roadside), 'ordinary freight uses the roadside access')
+  T.check(not c:atFuelDepot(roadside, hub), 'roadside freight is outside the fuel depot zone')
+  T.check(c:atFuelDepot(original, hub), 'fuel uses the original town snap')
+  T.near(location.distance(c:fuelDepotSpot(hub), original), 0, 0.01, 'fuel guidance uses the original snap')
+  T.eq(c:fuelRunOffers(hub)[1].id, view.runs[1].id, 'ordinary freight access does not change the run pool')
+  F.drive(c, a, original)
+  T.check(not c:takeFuelRun(view.runs[1].id), 'a truck without a tanker cannot take the run')
+  c:tanksRead(c.ownedParts.id, 12000)
+  T.check(c:takeFuelRun(view.runs[1].id), 'take the dedicated run with a tanker at its original zone')
 end
 
 -- With BeamNG.Earth's places and multi-stop GPS: runs only to towns with a real station, delivered

@@ -138,6 +138,7 @@ function M.attach(c)
 
   -- Why Chase can't be pressed now, or nil.
   function c:thiefChaseProblem()
+    if self.bulkLoad then return 'Unload your bulk fuel first.' end
     local t = self.thief
     if not t or t.phase ~= 'stolen' then return nil end
     if not self:homeDestination() then return 'You no longer have a base.' end
@@ -444,6 +445,7 @@ function M.attach(c)
 
   -- Why Back to your job can't be pressed now, or nil.
   function c:thiefReturnProblem()
+    if self.bulkLoad then return 'Unload your bulk fuel first.' end
     local r = self.thiefReturn
     if not r then return nil end
     if self.booking and self.booking.thiefReturn then return nil end

@@ -190,6 +190,13 @@ function M.new(environment)
   -- Sets Earth's GPS destination: Earth plans a road route there, draws it on its map and puts
   -- the game's route arrows on the road. Guarded like the reads: with no Earth, no GPS module or
   -- a changed setDestination it does nothing and returns false and why. Returns true once called.
+  function a:clearJobDestination(point)
+    local ok,g=call('gps')
+    if ok and g and g.lat and g.lon and (location.distance(point,{latitude=g.lat,longitude=g.lon}) or math.huge)<1 then
+      call('gpsClear')
+    end
+  end
+
   function a:setDestination(point, name)
     if not location.valid(point) then return false, 'invalid_destination' end
     local label = type(name) == 'string' and name or nil
@@ -242,13 +249,23 @@ function M.new(environment)
   -- else the distance left on a planned route. Returns metres, or nil and why: 'none' (no GPS
   -- destination, or no API), 'other' (the GPS goes somewhere else now), 'planning' (no road route
   -- yet: still planning, or Earth's app is offline and it only points the way).
-  function a:gpsRouteLength(point)
+  function a:gpsRouteLength(point, origin)
     if not location.valid(point) then return nil, 'none' end
     local ok, g = call('gps')
     if not ok or type(g) ~= 'table' then return nil, 'none' end
     local target = position(tonumber(g.lat), tonumber(g.lon))
     if not target or (location.distance(target, point) or math.huge) > M.GPS_MATCH_METRES then return nil, 'other' end
     if g.planning == true or not location.finite(g.routeVersion) or g.routeVersion <= 0 then return nil, 'planning' end
+    if origin then
+      local waypoint = g.waypoints and g.waypoints[1]
+      if waypoint then
+        local start = position(tonumber(waypoint.lat), tonumber(waypoint.lon))
+        if not start or location.distance(start, origin) > M.GPS_MATCH_METRES then return nil, 'other' end
+      end
+      local leg = type(g.legs) == 'table' and #g.legs == 2 and g.legs[2]
+      if type(leg) == 'table' and location.finite(leg[1]) and leg[1] > 0 then return leg[1] end
+      return nil, 'planning'
+    end
     if has('routeGeometry') then
       local okRoute, r = call('gpsRoute')
       if okRoute and type(r) == 'table' and location.finite(r.dist) and r.dist > 0
@@ -256,6 +273,21 @@ function M.new(environment)
     end
     if location.finite(g.remaining) and g.remaining > 0 then return g.remaining end
     return nil, 'planning'
+  end
+
+  local endpointVersion, gpsEndpoint
+  function a:gpsRoadEndpoint(point)
+    if not location.valid(point) then return nil end
+    local ok, gps = call('gps')
+    if not ok or type(gps) ~= 'table' or gps.planning or not gps.routeVersion
+        or (location.distance(position(gps.lat, gps.lon), point) or math.huge) > 5 then return nil end
+    if endpointVersion ~= gps.routeVersion then
+      local good, route = call('gpsRoute')
+      if not good or not route or route.version ~= gps.routeVersion or not route.points or #route.points < 2 then return nil end
+      local last = route.points[#route.points]
+      endpointVersion, gpsEndpoint = gps.routeVersion, position(last[1], last[2])
+    end
+    return gpsEndpoint
   end
 
   -- GPS through several stops (API 1.2, gpsSetRoute): stops is a list of { point, name }, the last one
@@ -278,6 +310,344 @@ function M.new(environment)
 
   -- Whether Earth can be asked for the places round a point (API 1.4, places).
   function a:canFindStations() return has('places') end
+
+  local commercialFreight = { 'industrial_facility_or_service', 'manufacturer', 'supplier_or_distributor',
+    'building_supply_store', 'hardware_home_and_garden_store', 'car_parts_and_accessories',
+    'hotel', 'group:lodging', 'group:shop', 'group:food', 'place_of_worship', 'buddhist_place_of_worship',
+    'christian_place_of_worship', 'hindu_place_of_worship', 'jewish_place_of_worship',
+    'muslim_place_of_worship', 'sikh_place_of_worship' }
+
+  function a:findFreightDepots(point, done)
+    if not has('places') or not location.valid(point) then return false end
+    local options = { radius = 3000, limit = 30, categories = {
+      'freight_and_cargo_service', 'motor_freight_trucking', 'freight_forwarding_agency',
+      'distribution_service', 'warehouse',
+    } }
+    local ok, request = call('places', point.latitude, point.longitude, options, done)
+    return ok and request ~= nil and request ~= false
+  end
+
+  function a:findCommercialFreight(point, done, metres)
+    if not location.valid(point) or not has('places') or (metres > 3000 and not has('cachedPlaces')) then return false end
+    local options = { radius = metres, limit = 30, categories = commercialFreight, cachedOnly = metres > 3000 or nil }
+    local ok, request = call('places', point.latitude, point.longitude, options, done)
+    return ok and request ~= nil and request ~= false
+  end
+
+  function a:freightFootprints(point, done, radius)
+    if not has('buildings') then return false end
+    local ok, request = call('buildings', point.latitude, point.longitude, { radius = radius or 150, limit = 100 }, done)
+    return ok and request ~= nil and request ~= false
+  end
+
+  function a:entrancePoint(lat, lon)
+    local ok, x, y = call('toGame', lat, lon)
+    if ok then return x, y end
+  end
+
+  function a:entranceGeo(point)
+    local ok, rebasing = call('rebasing')
+    if not ok or rebasing then return nil end
+    local converted, lat, lon = call('toGeo', point.x, point.y, point.z)
+    if converted then return position(lat, lon) end
+  end
+
+  function a:entrancePose()
+    local ok, live = pcall(function()
+      local vehicle = env.vehicle()
+      return vehicle and vehicle:getPosition()
+    end)
+    return ok and live or nil
+  end
+
+  function a:entranceFrame(point)
+    local readyOK, ready = call('ready')
+    local rebaseOK, rebasing = call('rebasing')
+    local poseOK, pose = call('pose')
+    if not (readyOK and ready and rebaseOK and not rebasing and poseOK and pose) then return nil end
+    local x, y = self:entrancePoint(point.latitude, point.longitude)
+    return x, y, self:entrancePose() or pose
+  end
+
+  -- Prove the whole nearest-road search lies inside collision terrain, with
+  -- room for Earth's graph clipping at the edge. Future versions can omit
+  -- these internals and still resolve access from the matched GPS endpoint.
+  function a:roadSearchRadius(x, y)
+    local core = env.core and env.core()
+    local lattice = env.module and env.module('lattice')
+    if not (core and core._state and lattice and lattice.groundBox) then return nil end
+    local ok, state = pcall(core._state)
+    local b = ok and state and state.block
+    if not (b and b.cx and b.cy) then return nil end
+    local x0, y0, x1, y1 = lattice.groundBox(b.cx, b.cy)
+    return math.min(x - x0, y - y0, x1 - x, y1 - y) - 90
+  end
+
+  -- A physical base uses the same Earth frame as freight doors. Use ellipsoid height when saving
+  -- the slab so a terrain tile rebuild or a world rebase does not move it vertically.
+  function a:depotFrame(point, height)
+    local x, y, pose = self:entranceFrame(point)
+    if not x or not pose then return end
+    if height ~= nil then
+      local ok, px, py, pz = call('toGame', point.latitude, point.longitude, height)
+      if ok and location.finite(pz) then return px, py, pz end
+      return
+    end
+    return x, y, pose.z
+  end
+
+  function a:depotHeading(point, heading)
+    local ahead = location.destination(point, heading, 25)
+    local x, y = self:entrancePoint(point.latitude, point.longitude)
+    local ax, ay = self:entrancePoint(ahead.latitude, ahead.longitude)
+    if not (location.finite(x) and location.finite(y) and location.finite(ax) and location.finite(ay)) then return heading end
+    return math.deg(math.atan2(ax - x, ay - y))
+  end
+
+  function a:depotAnchor(x, y, z)
+    local ok, lat, lon, height = call('toGeo', x, y, z)
+    if ok and location.finite(height) then return position(lat, lon), height end
+  end
+
+  function a:depotSite()
+    return require('earthFreight/depotSite').new(function()
+      local core = env.core and env.core()
+      return env.module and env.module('trees'), core and core._state and core._state(), env.module and env.module('geotile')
+    end)
+  end
+
+  function a:depotTerrainReady(x, y, margin, frame,rects)
+    local core = env.core and env.core()
+    local lattice = env.module and env.module('lattice')
+    local patch = env.module and env.module('terrainpatch')
+    local state = core and core._state and core._state()
+    local b = state and state.block
+    if not (b and b.cx and b.cy and lattice and lattice.groundBox) then return nil end
+    local x0, y0, x1, y1 = lattice.groundBox(b.cx, b.cy)
+    if math.min(x - x0, y - y0, x1 - x, y1 - y) >= margin + 5 then return true end
+    -- Test rotated corners instead of reserving a whole circumscribed square.
+    if frame and rects then
+      local layout=require('earthFreight/depotLayout')
+      local covered=true
+      for _,r in ipairs(rects) do
+        for _,u in ipairs({r[1],r[3]}) do for _,v in ipairs({r[2],r[4]}) do
+          local px,py=layout.world(frame,u,v)
+          if math.min(px-x0,py-y0,x1-px,y1-py)<5 then covered=false end
+        end end
+      end
+      if covered then return true end
+    end
+    if not (patch and patch.ENABLED and patch.groundReady) then return false end
+    for _, dx in ipairs({ -margin, 0, margin }) do
+      for _, dy in ipairs({ -margin, 0, margin }) do
+        if not patch.groundReady(x + dx, y + dy) then return false end
+      end
+    end
+    return true
+  end
+
+  function a:depotSupport(x, y, z, lift)
+    if not (castRayStatic and vec3) then return false,'ray unavailable' end
+    local ground = self:depotGround(x, y)
+    if not ground then return false,'terrain unavailable' end
+    if ground > z - 0.045 then return false,'terrain too close',nil,ground end
+    lift=lift or 0.6
+    local hit = castRayStatic(vec3(x, y, z + lift), vec3(0, 0, -1), lift+0.25)
+    if not location.finite(hit) or hit<0 or hit>=lift+0.25 then return false,'missing collision',nil,ground end
+    local measured=z+lift-hit
+    if math.abs(hit-lift)<=0.035 then return true,nil,measured,ground end
+    return false,math.abs(measured-ground)<0.01 and 'terrain hit' or 'height mismatch',measured,ground
+  end
+
+  function a:depotVehiclePose()
+    local car = env.vehicle()
+    if not car then return end
+    local ok, p = pcall(car.getPosition, car)
+    if not ok or not p then return end
+    local geo, height = self:depotAnchor(p.x, p.y, p.z)
+    return geo, height, p
+  end
+
+  function a:depotRestoreVehicle(point, z)
+    local x, y = self:depotFrame(point)
+    local car = env.vehicle()
+    if not x or not car or not quatFromDir or not vec3 then return false, 'vehicle placement API unavailable' end
+    local angle = math.rad(self:depotHeading(point, point.heading))
+    -- Direct BeamNGVehicle placement uses the opposite reference-node direction from spawn options.
+    local q = quatFromDir(vec3(-math.sin(angle), -math.cos(angle), 0), vec3(0, 0, 1))
+    local ok, why = pcall(car.setPositionRotation, car, x, y, z, q.x, q.y, q.z, q.w)
+    return ok and why ~= false, 'the vehicle could not be moved to the saved pose'
+  end
+
+  function a:depotRestoredPose(point, expectedZ)
+    local geo, _, world = self:depotVehiclePose()
+    local car = env.vehicle()
+    if not geo or not world or not car or math.abs(world.z - expectedZ) > 0.45 then return false end
+    local ok, direction = pcall(car.getDirectionVector, car)
+    if not ok or not direction then return false end
+    local heading = math.deg(math.atan2(direction.x, direction.y))
+    local error = (heading - self:depotHeading(point, point.heading) + 180) % 360 - 180
+    return math.abs(error) < 5 and location.distance(geo, point) < 1
+  end
+
+  function a:depotPoseClear(x, y, deck, vehicleZ)
+    if not castRayStatic or not vec3 then return false end
+    local hit = castRayStatic(vec3(x, y, deck + math.max(0.9, vehicleZ - deck + 0.3)), vec3(0, 0, -1), 6)
+    return location.finite(hit) and math.abs(hit - math.max(0.9, vehicleZ - deck + 0.3)) < 0.12
+  end
+
+  function a:depotHomePad(frame, pad)
+    local angle = pad.heading + math.deg(math.atan2(frame.s, frame.c))
+    local x, y, z = require('earthFreight/depotLayout').world(frame, pad.x, pad.y)
+    local layout = require('earthFreight/depotLayout')
+    local rig = layout.frame(x, y, z, angle)
+    local function clear(across, behind)
+      local px, py = layout.world(rig, across, behind)
+      return self:depotPoseClear(px, py, z, z + 4.2)
+    end
+    for yOffset = -pad.length, 5, 5 do
+      for _, dx in ipairs({ -pad.width / 2 - 0.5, 0, pad.width / 2 + 0.5 }) do
+        if not clear(dx, yOffset) then return nil, 'The assembly lane has unverified or obstructed collision.' end
+      end
+    end
+    for _, v in ipairs(self:depotVehicles()) do
+      local vx, vy = layout.localPoint(rig, v.x, v.y)
+      if math.abs(vx) < pad.width / 2 + 5 and vy > -pad.length - 5 and vy < 10 then
+        return nil, 'A vehicle is in the assembly lane.'
+      end
+    end
+    return z + 0.8
+  end
+
+  -- Vertical terrain probes can miss a thin wall, fence or tree trunk
+  -- between samples. Sweep from both sides for one-sided static faces.
+  function a:depotArrivalClear(x,y,high,r)
+    if not castRayStatic or not vec3 then return false end
+    for _,height in ipairs({0.45,1.8,3.5}) do
+      for offset=-r,r do
+        for sign=-1,1,2 do
+          local hit=castRayStatic(vec3(x-sign*r,y+offset,high+height),vec3(sign,0,0),2*r)
+          if location.finite(hit) and hit>=0 and hit<2*r then return false end
+          hit=castRayStatic(vec3(x+offset,y-sign*r,high+height),vec3(0,sign,0),2*r)
+          if location.finite(hit) and hit>=0 and hit<2*r then return false end
+        end
+      end
+    end
+    return true
+  end
+
+  function a:depotSafeApproach(point)
+    local x, y = self:depotFrame(point)
+    if not x or not self:depotTerrainReady(x, y, 10) then return nil end
+    local low, high = math.huge, -math.huge
+    for _, dx in ipairs({ -8, 0, 8 }) do
+      for _, dy in ipairs({ -8, 0, 8 }) do
+        local ground, top = self:depotSurface(x + dx, y + dy)
+        if not ground or not top then return nil end
+        if math.abs(top - ground) > 0.25 then return false end
+        low, high = math.min(low, ground), math.max(high, ground)
+      end
+    end
+    return high - low <= 0.95
+  end
+
+  function a:depotGround(x, y)
+    if not (core_terrain and core_terrain.getTerrainHeight and vec3) then return end
+    local z = core_terrain.getTerrainHeight(vec3(x, y, 0))
+    if location.finite(z) then return z end
+  end
+
+  function a:depotSurface(x, y)
+    local ground = self:depotGround(x, y)
+    if not ground or not castRayStatic then return end
+    local top, length = ground + 100, 103
+    local hit = castRayStatic(vec3(x, y, top), vec3(0, 0, -1), length)
+    if location.finite(hit) and hit >= 0 and hit < length then return ground, top - hit end
+  end
+
+  -- Read-only broad phase for loaded Earth water volumes. Use river
+  -- centreline widths rather than the bounding box of a winding river.
+  function a:depotWater(frame)
+    local zones={}
+    if scenetree and scenetree.findClassObjects then
+      for _,name in ipairs(scenetree.findClassObjects('WaterBlock') or {}) do
+        local obj=scenetree.findObject(name)
+        if obj and obj.getWorldBox then
+          local box=obj:getWorldBox()
+          local lo,hi=box.minExtents,box.maxExtents
+          if lo and hi and lo.x<frame.x+360 and hi.x>frame.x-360 and lo.y<frame.y+360 and hi.y>frame.y-360 then
+            zones[#zones+1]={lo.x,lo.y,hi.x,hi.y,obj:getPosition().z}
+          end
+        end
+      end
+    end
+    local sea=env.module and env.module('sea')
+    local rivers=sea and sea.rivers and sea.rivers()
+    for _,river in pairs(rivers or {}) do
+      for i=2,#(river.nodes or {}) do
+        local u,v=river.nodes[i-1],river.nodes[i]
+        local pad=math.max(u[4] or 0,v[4] or 0)/2
+        if math.min(u[1],v[1])-pad<frame.x+360 and math.max(u[1],v[1])+pad>frame.x-360
+          and math.min(u[2],v[2])-pad<frame.y+360 and math.max(u[2],v[2])+pad>frame.y-360 then
+          zones[#zones+1]={u[1],u[2],v[1],v[2],math.max(u[3],v[3]),pad}
+        end
+      end
+    end
+    return function(x,y,z)
+      for _,b in ipairs(zones) do
+        if z<b[5] then
+          if b[6] then
+            local dx,dy=b[3]-b[1],b[4]-b[2]
+            local t=math.max(0,math.min(1,((x-b[1])*dx+(y-b[2])*dy)/math.max(0.01,dx*dx+dy*dy)))
+            if (x-b[1]-t*dx)^2+(y-b[2]-t*dy)^2<b[6]^2 then return true end
+          elseif x>=b[1] and x<=b[3] and y>=b[2] and y<=b[4] then return true end
+        end
+      end
+    end
+  end
+
+  a.planDepotAccess=true
+  function a:depotRoads()
+    local graph = map and map.getMap and map.getMap()
+    return graph and graph.nodes
+  end
+
+  function a:depotVehicleRadius(id)
+    local ok,r=pcall(function()
+      local obj=be:getObjectByID(id)
+      local box=obj:getSpawnWorldOOBB()
+      return (box:getCenter()-obj:getPosition()):length()+box:getHalfExtents():length()+1
+    end)
+    return ok and math.max(6,r) or 15
+  end
+
+  function a:depotVehicles()
+    local result = {}
+    if be and be.getObjectCount and be.getObject then
+      for i = 0, be:getObjectCount() - 1 do
+        local vehicle = be:getObject(i)
+        if vehicle and (not vehicle.getActive or vehicle:getActive()) then
+          local p = vehicle:getPosition()
+          result[#result + 1] = { x = p.x, y = p.y, z = p.z, id = vehicle:getID() }
+        end
+      end
+    end
+    return result
+  end
+
+  function a:watchEntranceFrame(reset)
+    local handles = {}
+    local owner = api()
+    if not owner or type(owner.on) ~= 'function' or type(owner.off) ~= 'function' then return nil end
+    for _, event in ipairs({ 'rebased', 'teleported' }) do
+      local ok, handle = pcall(owner.on, event, reset)
+      if ok and handle then handles[#handles + 1] = handle end
+    end
+    if #handles == 0 then return nil end
+    return function()
+      for _, handle in ipairs(handles) do pcall(owner.off, handle) end
+    end
+  end
 
   -- Asks Earth for the car parks within metres of a point, as findStations does for petrol stations:
   -- done(list, finished, failed), each { name, category, lat, lon, ... }, nearest first. Earth's map

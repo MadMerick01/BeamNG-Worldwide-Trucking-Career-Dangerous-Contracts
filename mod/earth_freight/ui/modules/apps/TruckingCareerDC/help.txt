@@ -62,6 +62,14 @@ Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it 
 Fell through the ground, or stuck? Press Stuck? on the dash, then Recover rig. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
+
+# freight | Business freight
+Yellow DELIVERIES HERE flags mark freight pickups. Stop within {freightVehicleMetres} m, or park within that distance and walk up to the freight door. Dispatch opens the same jobs board for either approach.
+Nearby on the Route page lists towns and businesses. Select GPS beside a business to route to its pickup. The distance filter also sets the board's delivery range.
+Business jobs work online too. They use compatible cargo and a minimum of {freightMinMetres} m straight-line separation. Businesses inside a town share that town's demand and shortage bonuses.
+Finish or abandon your current contract before taking another job or loading a dedicated fuel run.
+If you lose the route, use GPS to delivery on the Town page to restore it.
+
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
 You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Town tab lists them so you can see where they go.
@@ -110,7 +118,7 @@ To change a trailer's parts, switch into it and use the game's parts menu. A tra
 Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
 
 # trains | Road trains
-A semi truck with a fifth wheel can pull two trailers. Hitch your first trailer, then press Add to rig on Your trailers.
+A semi truck with a fifth wheel can pull two trailers. At a physical depot, connect your owned equipment in order. Use Add to rig on Your trailers if you need the manual control.
 For an A-double, add your dolly first, then the second trailer behind it. For a B-double, the first trailer has its own fifth wheel, so the second hitches straight to it.
 The base game has no dolly. Get one from a trailer mod such as TA Trailer Expansion: on MadMerick's server it comes with the mod when you join, and playing alone you install it in your mods folder. The README lists the mods we recommend.
 Back up slowly and each one hitches itself. A job fills each trailer the same share of its room, then your truck. You can't deliver until every trailer with part of the load is hitched.
@@ -163,9 +171,23 @@ You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned r
 
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
+Buy a base first: a depot goes inside your base circle. Each physical depot is priced by bay count and infrastructure. Park near open land facing the site. Select a layout and Place depot to step out and open the aerial camera.
+Drag the right toolbar by its title. Use the camera icons to pan, tilt, orbit and zoom. Choose coarse (20 m and 15 degrees) or fine (1 m and 1 degree) to adjust the site. Hold an arrow to repeat.
+Green means road access. Amber means a usable off-road ramp and can be confirmed. Red means blocked. Blue means waiting for data or construction. The search radius is 900 m but Earth may only load reliable ground closer to the truck.
+Confirm to recheck the site before payment. Cancel restores controls. After a direct arrival inside an empty yard, drive outside its footprint and ramps to allow safe reconstruction.
+Relocate Depot moves the current layout inside your base circle for free. Redevelop Depot replaces it anywhere suitable in that territory for the full listed price. Your upgrades, reserves and fleet transfer. Excess units stay in storage. Finish deliveries and move active vehicles off the old site. Your original base stays in place.
+A new $100,000 fuel station includes 500 L of diesel and 500 L of gasoline once. Refills use your reserves. Moving or rebuilding never adds fuel.
+After confirming on foot, return to your vehicle and stop so the game can save the depot.
 Your circle grows as you get richer, and never shrinks.
 Jobs pay the same in your turf as anywhere else: no part of Earth pays better because your base is there, so drive wherever the best job is.
 Your base keeps a trailer for you, and repairs there are {baseRepairOff} off.
+Depots work online too. A depot is its owner's alone: only the base owner can build one and use its bays and fuel. Other players' depots near you are built in your game as well, so you can see them and drive on them, and a new depot has to keep clear of them.
+Online, parked trailers wait in storage rather than standing in the bays, so the server isn't filled with parked vehicles. Retrieve one and it comes out in its bay.
+Stop within {pickupMetres} m of your marked depot freight pickup and use Dispatch to take and load an ordinary job.
+At a physical depot, stop and disconnect an empty trailer fully inside an available bay. Drive the truck clear and watch for the storage confirmation. Use Garage if you need to store it manually.
+Use Retrieve from the bay to collect a stored trailer, or Deliver to truck to bring it to you using the existing Garage rules.
+Park in a marked bay and walk to another owned vehicle to switch, or use Park here & switch in Garage. Finish active freight and store attached equipment before switching.
+If a saved rig cannot couple at the depot, complete the connections manually, use Recover Rig, or store an unloaded rig.
 The turf toll is switched off for now: deliver anywhere on Earth, in anyone's turf, and keep all of your pay.
 Online, others can ask to join your base as your corp. Members can keep a trailer at your base.
 On the base map and the server page's map, each base's real turf is outlined brightly in its colour. Where a bigger neighbour pushes it back, the rest of its circle is only a faint dashed line.

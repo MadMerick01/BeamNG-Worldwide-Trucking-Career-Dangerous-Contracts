@@ -111,6 +111,7 @@ function M.attach(c)
 
   -- Why a VIP can't be picked up or teleported to now, or nil.
   function c:vipProblem()
+    if self.bulkLoad then return 'Unload your bulk fuel first.' end
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'VIP Race Transit is unavailable right now.' end
     if self.vipRun then return 'You already have a VIP on board.' end
     if self.hire then return self:awayText() end

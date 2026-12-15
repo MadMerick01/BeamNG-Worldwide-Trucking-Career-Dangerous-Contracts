@@ -256,6 +256,12 @@ function M.attach(c)
     return true
   end
 
+  function c:fuelTownSpot(town)
+    if not town then return nil end
+    if not self.townSite or self.mp then return self:pickupSpot(town) end
+    return (self.fuelPickupSpots and self.fuelPickupSpots[town.id]) or town
+  end
+
   -- Whether the truck is where it loads: at the depot's spot, or at the town's pickup point when it
   -- has none.
   function c:atFuelDepot(current, hub, depot)
@@ -264,12 +270,12 @@ function M.attach(c)
       local d = location.distance(current, depot)
       return d ~= nil and d <= M.DEPOT_RADIUS
     end
-    return (self:atPickup(hub, current))
+    return (location.distance(current, self:fuelTownSpot(hub)) or math.huge) <= pickups.RADIUS
   end
 
   -- Where a run loads: the depot, or the town's pickup point.
   function c:fuelDepotSpot(hub, depot)
-    return depot or self:pickupSpot(hub)
+    return depot or self:fuelTownSpot(hub)
   end
 
   -- Whether Earth's places can be asked for stations; without them, runs go to any town in the pool.
@@ -336,7 +342,7 @@ function M.attach(c)
   -- Why a fuel run cannot be loaded now, or nil when it can.
   function c:fuelRunProblem(current, hub, depot)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'Fuel runs are unavailable right now.' end
-    if self.load then return 'Deliver or abandon your job first.' end
+    if self.load or self.bulkLoad then return 'Deliver or abandon your job first.' end
     if self.vipRun then return 'Drop your VIP off first.' end
     if self.rockets then return rockets.TAKE_PROBLEM end
     if not hub then return 'There is no fuel depot within ' .. distanceUnits.km(M.HUB_REACH_KM, '%d') .. '.' end
@@ -377,7 +383,9 @@ function M.attach(c)
     out.direction = away and away > 0 and location.compassPoint(location.bearing(current, spot)) or nil
     out.atDepot = self:atFuelDepot(current, hub, depot)
     out.gps = self.gpsDepot == hub.id or nil
-    out.teleportAllowed = not out.atDepot and self:depotTripProblem(current, hub) == nil
+    out.feedback=self.supplierFeedback
+    out.teleportProblem = self:depotTripProblem(current, hub)
+    out.teleportAllowed = not out.atDepot and out.teleportProblem == nil
     out.teleporting = self.booking ~= nil and self.booking.id == 'depot' and self.bookingTeleportAt ~= nil
       and self.clock - self.bookingTeleportAt < 30 or nil
     out.stations = self:earthStations() or nil
@@ -412,6 +420,10 @@ function M.attach(c)
     local spot = self:fuelDepotSpot(hub, depot)
     local name = depot and (depot.name .. ', ' .. hub.name) or (hub.name .. ' pickup point')
     local ok, why = self.adapter:setDestination(spot, name)
+    if ok and self.stock and not self.bulkLoad and not self.load then
+      self.depotGps=location.copy(spot)
+      self.depotGps.name=name
+    end
     self.diag:event('gps', ok and ('fuel_depot:' .. hub.id) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot = nil, nil, ok and hub.id or nil
     self.gpsMine, self.gpsPowerRun = nil, nil
@@ -441,7 +453,7 @@ function M.attach(c)
     end
     local town = places.get(job.to)
     local depot = self:fuelDepot(hub)
-    local start, stop = self:fuelDepotSpot(hub, depot), self:station(town) or self:pickupSpot(town)
+    local start, stop = self:fuelDepotSpot(hub, depot), self:station(town) or self:fuelTownSpot(town)
     local startName = depot and (depot.name .. ', ' .. hub.name) or (hub.name .. ' pickup point')
     local stopName = stop.name and (stop.name .. ', ' .. town.name) or town.name
     local ok, why, both
@@ -462,6 +474,7 @@ function M.attach(c)
 
   -- Why the truck cannot be teleported to the depot now, or nil.
   function c:depotTripProblem(current, hub)
+    if self.bulkLoad then return 'Unload your bulk fuel first.' end
     if not hub then return 'There is no fuel depot within ' .. distanceUnits.km(M.HUB_REACH_KM, '%d') .. '.' end
     if not self.adapter.teleport then return 'BeamNG.Earth cannot teleport right now.' end
     if self:atFuelDepot(current, hub, self:fuelDepot(hub)) then return 'You are at the depot.' end
@@ -482,7 +495,7 @@ function M.attach(c)
         latitude = spot.latitude, longitude = spot.longitude }, true) then problem = self.shippingFeedback end
     end
     if problem then
-      self.tradeFeedback = problem
+      self.tradeFeedback,self.supplierFeedback = problem,problem
       return false
     end
     -- The card stays on this depot while the truck is away.
@@ -490,6 +503,7 @@ function M.attach(c)
     local ok = self:teleportToBooking()
     self.tradeFeedback = ok and ('Off to the depot in ' .. hub.name .. '. The terrain takes a few seconds to load.')
       or (self.shippingFeedback or 'BeamNG.Earth did not take the teleport.')
+    self.supplierFeedback=self.tradeFeedback
     return ok
   end
 
@@ -530,6 +544,7 @@ function M.attach(c)
     local known = self:businesses()[business.key(destination.id, good.id)]
     if known and not known.none then self.load.business = business.clean(known, destination) end
     self:gpsToJob()
+    self:saveNowOrSoon('your fuel run')
     self.diag:event('job_taken', string.format('fuel run %d L %s -> %s %.0f km for %d', quote.units * good.litres, hub.id,
       destination.id, job.km, quote.pay))
     return true

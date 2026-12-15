@@ -118,6 +118,8 @@ do
   T.check(not r:deliver(), 'not 900 m out')
   F.drive(r, a, location.destination(plant, 0, 400))
   local before = r.profile.progression.balance
+  local delivery = r:view().load.business
+  T.check(delivery.inZone and delivery.delivery.allowed, 'HUD and acceptance use the same plant radius')
   T.check(r:deliver(), 'delivered 400 m from the plant'); T.eq(r.profile.progression.balance, before + run.pay, 'paid in full')
   T.check(r:view().flash.title:find('POWER RUN DELIVERED') ~= nil, 'the message says so')
 end

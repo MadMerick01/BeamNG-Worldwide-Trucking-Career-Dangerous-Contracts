@@ -196,7 +196,11 @@ function M.new(env)
     elseif path == '/basemap' then
       return json(baseMap)
     elseif path == '/navigation/config' then
-      return json(navigationPage.config)
+      return json(function()
+        local options=navigationPage.config()
+        options.measurements=require('earthFreight/measurements').read()
+        return options
+      end)
     elseif path == '/navigation/job' then
       return json(navigation and navigation.job)
     elseif path == '/navigation/earth-route' then

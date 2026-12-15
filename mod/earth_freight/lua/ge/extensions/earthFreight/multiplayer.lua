@@ -124,6 +124,18 @@ local function percent(v)
   return v and v >= 0 and v <= 100 and v or nil
 end
 
+-- A base owner's physical depot as the server sent it (its save's site): { latitude, longitude, depot }, checked the way
+-- a save's is, or nil. Every game builds the yards near it from these (depotNeighbours.lua).
+function M.cleanDepot(d)
+  local spot = spotOf(d)
+  if not spot then return nil end
+  local layout = require('earthFreight/depotLayout')
+  local data = layout.clean(d.depot)
+  if not data or not layout.savedDesign(data) then return nil end
+  spot.depot = data
+  return spot
+end
+
 function M.cleanBases(list)
   local out = {}
   for _, b in ipairs(type(list) == 'table' and list or {}) do
@@ -140,7 +152,7 @@ function M.cleanBases(list)
         corp = corp, asked = b.asked == true and not corp, yard = corp and spotOf(b.yard) or nil,
         requests = b.mine == true and people(b.requests) or nil,
         outposts = outpostsOf(b.outposts), land = percent(b.land) or 0, grown = b.grown == true,
-        fullAt = money(b.fullAt), wealth = money(b.wealth), worth = money(b.worth) }
+        fullAt = money(b.fullAt), wealth = money(b.wealth), worth = money(b.worth), depot = M.cleanDepot(b.depot) }
     end
   end
   return out

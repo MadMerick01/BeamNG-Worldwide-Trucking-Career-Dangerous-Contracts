@@ -206,6 +206,11 @@ M.html = [==[<!doctype html>
     var key = JSON.stringify(circles)
     if (key !== state.circlesKey) { state.circlesKey = key; state.circles = circles; drawCircles(circles) }
     drawPins(d.job)
+    if (d.installation) {
+      var depotAt = [d.installation.latitude, d.installation.longitude]
+      if (!state.facility) state.facility = L.circleMarker(depotAt, { radius:7, color:'#08212a', fillColor:'#ffc855', fillOpacity:1 }).addTo(map).bindTooltip(label('Physical depot'))
+      else state.facility.setLatLng(depotAt)
+    } else if (state.facility) { map.removeLayer(state.facility); state.facility = null }
     if (d.truck) {
       var at = [d.truck.latitude, d.truck.longitude]
       if (!state.truck) {

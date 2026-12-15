@@ -3,7 +3,7 @@ import { currentDestination, validPoint } from './destination.js';
 import { createGoogle, createLeaflet, createLibre } from './maps.js';
 import { calculateBrowserRoute, calculateLocalRoute, routeDiagnostic } from './routing-client.js';
 import { distance, maneuverIcon, RerouteGate, RouteTracker } from './navigation.js';
-import { VoiceGuidance } from './voice.js';
+import { VoiceGuidance, setVoiceUnits } from './voice.js';
 import { avoidanceKeys, defaultRoutePreferences, drivingProfiles, readTruckOptions, routeTypes, truckLimits } from './route-preferences.js';
 
 const $ = id => document.getElementById(id);
@@ -57,8 +57,9 @@ function guidanceIcon(maneuver = '') {
   if (/(?:EXIT|RAMP)_(LEFT|RIGHT)$/.test(key)) return 'exit-' + key.split('_').at(-1).toLowerCase();
   return maneuverIcon(maneuver);
 }
-const metres = value => !Number.isFinite(value) ? '—' : value >= 1000
-  ? (value / 1000).toFixed(value >= 100000 ? 0 : 1) + ' km' : Math.round(value / 5) * 5 + ' m';
+const metres = value => !Number.isFinite(value) ? '—' : config?.measurements?.distance === 'mi'
+  ? (value >= 305 ? (value / 1609.344).toFixed(1) + ' mi' : Math.round(value * 0.328084) * 10 + ' ft')
+  : value >= 1000 ? (value / 1000).toFixed(value >= 100000 ? 0 : 1) + ' km' : Math.round(value / 5) * 5 + ' m';
 
 let provider;
 let mapStarting = false;
@@ -225,8 +226,21 @@ function paintManeuver() {
   const warning = $('hazard-warning');
   warning.hidden = !ferry;
   warning.dataset.near = Boolean(ferry && ferry.metres <= 1000);
-  text('hazard-message', !ferry ? '' : ferry.metres === 0 ? 'Ferry crossing'
-    : 'Ferry crossing ahead — ' + metres(ferry.metres));
+  let crossing = 'Ferry crossing'
+  if (ferry && config?.ferries && route?.segments) {
+    const dock = route.segments.find(segment => segment.start >= ferry.at)?.a
+    if (dock) {
+      for (const pair of config.ferries) {
+        const index = pair.findIndex(origin => distance(origin, dock) < 75)
+        if (index >= 0) {
+          crossing = 'Ferry to ' + pair[1 - index].name
+          break
+        }
+      }
+    }
+  }
+  text('hazard-message', !ferry ? '' : ferry.metres === 0 ? crossing
+    : crossing + ' ahead — ' + metres(ferry.metres));
 }
 
 function paint() {
@@ -612,6 +626,7 @@ function requestConfig() {
   if (config) return Promise.resolve();
   configRequest ??= loadNavigationConfig().then(result => {
     config = result;
+    setVoiceUnits(config.measurements?.distance);
     routesConfigured = result.routesConfigured;
     freeRouting = result.freeRouting;
     googleIssue = '';
