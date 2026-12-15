@@ -444,9 +444,9 @@ test('the name is cleaned, kept short and only sent when it changed', () => {
   let count = a.commands.length
   a.scope.closeIntro()
   assert.equal(a.commands.filter(c => c.includes('setPlayerName')).length, 0, 'unchanged name not sent')
-  a.scope.openIntro(); a.scope.intro.name = '  Zoë   O\'Neil "); x() '
+  a.scope.openIntro(); a.scope.intro.name = '  ZoÃ«   O\'Neil "); x() '
   a.scope.closeIntro()
-  assert.equal(a.commands.at(-1), fixed('setPlayerName("Zoë O\'Neil x")'), 'quotes and brackets taken out')
+  assert.equal(a.commands.at(-1), fixed('setPlayerName("ZoÃ« O\'Neil x")'), 'quotes and brackets taken out')
   assert.equal(a.scope.cleanName('A'.repeat(30)).length, 20, 'at most 20 letters')
   assert.equal(a.scope.cleanName('\\"\n\t'), '', 'no quotes, backslashes or control characters')
   a.state({ state: 'READY', mode: 'start', playerName: 'Sam' }); a.scope.openIntro(); a.scope.intro.name = ''
@@ -696,7 +696,8 @@ test('the Distance filter sends its band to Lua, and is kept after a rebuild or 
   a.scope.setJobDistance("x'); os.exit() --")
   assert.equal(a.commands.length, sent, 'only the four choices are sent')
   a.state({ state: 'READY', town: { distance: 'long', jobs: [] } })
-  assert.equal(a.commands.length, sent, 'nothing sent while Lua agrees')
+  assert.deepEqual(a.commands.slice(sent), [fixed("setFreightPanel('')")],
+    'the first snapshot synchronises panel state without resending the agreed filter')
   assert.equal(a.remount().scope.jobDistance(), 'long', 'kept when BeamNG rebuilds the app')
   const b = app(storage)
   assert.equal(b.scope.jobDistance(), 'long', 'kept after the game restarts')
@@ -2270,4 +2271,19 @@ test('Power runs: nothing is looked up on the web for them, and a timed-out web 
   await new Promise(r => setTimeout(r, 10))
   assert.equal(asked.length, 1, 'a business search that timed out stops')
   assert.ok(!a.commands.some(c => c.includes('noBusiness')), 'and is not taken as no business')
+})
+test('freight panel reports transitions and distinguishes explicit route searches', () => {
+  const a = app()
+  const town = { id: 'gn1', name: 'Penrith', jobs: [], pickup: { inZone: true } }
+  a.state({ state: 'READY', arrived: true, town })
+  a.commands.length = 0
+  a.scope.openDesk('town')
+  a.state({ state: 'READY', arrived: true, town })
+  a.scope.setTab('route')
+  a.scope.setJobDistance('long')
+  a.scope.closeDesk()
+  assert.deepEqual(a.commands.filter(c => /setFreightPanel|setJobDistance/.test(c)), [
+    fixed("setFreightPanel('town')"), fixed("setFreightPanel('route')"),
+    fixed("setJobDistance('long', true)"), fixed("setFreightPanel('')")
+  ])
 })

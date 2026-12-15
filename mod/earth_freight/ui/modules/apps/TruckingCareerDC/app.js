@@ -276,8 +276,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         kept.maydaySeen = call.round
         storeMayday(call.round)
       }
+      var freightPanel
+      function syncFreightPanel () {
+        var panel = kept.desk.open && (scope.tab === 'town' || scope.tab === 'route') ? scope.tab : ''
+        if (panel === freightPanel) return
+        freightPanel = panel
+        core("setFreightPanel('" + panel + "')")
+      }
       scope.setTab = function (id) {
         scope.tab = kept.tab = id
+        syncFreightPanel()
         var page = scope.pageOf(id)
         if (page) kept.pageTab[page] = id
         if (id === 'mayday' && scope.data && kept.desk.open) seeMayday(scope.data.mayday)
@@ -370,9 +378,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.openDesk = function (id) {
         if (id && scope.tabs.some(function (t) { return t.id === id })) scope.setTab(id)
         kept.desk.open = true
+        syncFreightPanel()
         if (scope.tab === 'mayday' && scope.data) seeMayday(scope.data.mayday)
       }
-      scope.closeDesk = function () { kept.desk.open = false }
+      scope.closeDesk = function () { kept.desk.open = false; syncFreightPanel() }
       // Stuck? on the dash opens a card under it with Recover rig and the tow. On foot, the card stays up by itself,
       // so Tow car here is always to hand.
       if (!kept.stuck) kept.stuck = { open: false }
@@ -514,7 +523,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // it closes for the alert, and its page goes back to the top for when it opens again.
       var toTop = function () {
         if (!kept.desk.open) return
-        kept.desk.open = false
+        scope.closeDesk()
         kept.toTops = (kept.toTops || 0) + 1
         var page = deskPage && deskPage.querySelector ? deskPage.querySelector('.ef-panel') : null
         if (!page) return
@@ -1152,7 +1161,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (DISTANCES.indexOf(v) < 0) return
         restoreDistance = false
         kept.distance = v; storeDistance(v)
-        core("setJobDistance('" + v + "')")
+        core("setJobDistance('" + v + (freightPanel === 'route' ? "', true)" : "')"))
       }
       var syncDistance = function (data) {
         var distance = data && (data.jobDistance || (data.town && data.town.distance))
@@ -1896,6 +1905,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           if (disposed) return
           // Compared with the last state any app saw, so a rebuilt app does not reopen a tab.
           follow(kept.last || {}, data)
+          syncFreightPanel()
           syncDistance(data)
           kept.last = data
           scope.data = data
@@ -1921,6 +1931,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         }
       }, 3000)
       scope.$on('$destroy', function () {
+        if (freightPanel) core("setFreightPanel('')")
         disposed = true
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)

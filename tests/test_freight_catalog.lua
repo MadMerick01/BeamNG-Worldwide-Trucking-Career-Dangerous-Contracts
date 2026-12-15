@@ -52,13 +52,15 @@ local offshore = F.adapter(remote)
 function offshore:findFreightDepots() error('catalog browsing must not ask Earth for business records') end
 local offshoreCareer = F.controller({ adapter = offshore, base = remote, freightScene = {}, freightCatalog = remoteStops })
 F.advance(offshoreCareer, 3)
-offshoreCareer:setJobDistance('long')
+offshoreCareer:setFreightPanel('route')
+offshoreCareer:setJobDistance('long', true)
 local offshoreView = offshoreCareer:view()
 T.eq(#offshoreView.nearbyRows, 2, 'remote Nearby works with zero nearby towns')
 T.eq(offshoreView.nearbyRows[2].id, farId, 'a business hundreds of km away is discoverable')
 T.check(offshoreCareer:gpsToFreightCatalog(farId), 'remote business can be routed before scenery loads')
 T.near(location.distance(offshore.gps[#offshore.gps], remotePoint(299.999)), 0, 1, 'GPS gets the remote pin')
 F.drive(offshoreCareer, offshore, remotePoint(6))
+offshoreCareer:setJobDistance('long', true)
 local moved = offshoreCareer:view().nearbyRows
 T.eq(#moved, 2, 'Long refreshes by distance after moving')
 T.check(moved[1].distanceMetres < 300000 and moved[1].id ~= string.rep('e', 32), 'the old Long edge leaves the range')
@@ -80,7 +82,8 @@ T.check(town and #town.dots == 4 and town.dots[1].level, 'towns retain their fou
 for i = 2, #rows do T.check(rows[i-1].distanceMetres <= rows[i].distanceMetres, 'interleaved by distance') end
 T.check(c:gpsToFreightCatalog(nearId), 'farther pickups route before being discovered by the local API')
 T.eq(a.gps[#a.gps].name, 'Short Freight', 'GPS follows the indexed business')
-c:setJobDistance('medium')
+c:setFreightPanel('route')
+c:setJobDistance('medium', true)
 rows = c:view().nearbyRows
 local found
 for _, stop in ipairs(rows) do
@@ -90,6 +93,7 @@ end
 T.check(found, 'Medium includes the indexed business')
 T.check(c:gpsToFreightCatalog(nearId), 'a pending click after a list refresh still selects the original GERS ID')
 T.near(location.distance(a.gps[#a.gps], nearby), 0, 1, 'navigation retains the selected business coordinates')
+c:setFreightPanel('town')
 F.drive(c, a, nearby)
 F.advance(c, 1.2)
 local accepted
@@ -124,6 +128,7 @@ T.eq(#called, 0, 'commercial fallback waits until the freight search finishes')
 freightReply({ complete = true, places = {} })
 T.eq(called[1], 3000, 'try local commercial places first')
 T.eq(called[2], 10000, 'then look farther in the cached map')
+localCareer:tick(0.1)
 local localRows = localCareer:view().nearbyRows
 T.eq(localRows[1].name, 'Himalayan Kailash Hotel', 'qualifying hotel appears in the mixed distance list')
 T.eq(#called, 2, 'stop widening once a usable business is found')

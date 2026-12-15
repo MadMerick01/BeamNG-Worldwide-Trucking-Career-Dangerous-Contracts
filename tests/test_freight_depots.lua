@@ -73,14 +73,20 @@ local neighbour = { id = neighbourId, name = 'Nearby Shop', category = 'hotel',
 queried({ complete = true, places = { depot, depot, closed, other, neighbour } })
 F.advance(c, 1)
 T.check(c:gpsToFreightCatalog(c:view().nearbyRows[1].id), 'Nearby opens an independent board')
-local job = freightOffer()
+T.eq(freightOffer(), nil, 'GPS selection alone does not browse distant jobs')
+c:setFreightPanel('town')
+local job
+for _, row in ipairs(c:boardView(c.freightOrigin, false)) do
+  if row.depot and row.to == 'Destination Freight' and not row.fluid then job = row; break end
+end
 T.eq(#c.freight.towns[town.id], 3, 'closed and duplicate businesses rejected')
 T.eq(job.depot.name, depot.name, 'named pickup on the town board')
 c.lastSample.heading = 0
+c:updateFreightPanel(c.lastSample)
 local compass = c:view().freightCompass
 T.eq(compass.name, depot.name, 'compass guides to the closest discovered freight pickup')
 T.near(compass.distanceMetres, 200, 1, 'initial distance is to the business pin')
-T.near(compass.arrow, 90, 1, 'needle points east with the truck facing north')
+T.near(compass.arrow, location.bearing(c.lastSample, location.destination(atDepot, 0, 12)), 1, 'needle uses the sign access point already visible at 200 metres')
 T.check(not compass.door, 'the initial compass indicates the business pin')
 T.eq(job.toId, other.id, 'preview includes the business endpoint ID')
 T.check(c:gpsToFreightDrop(job.id), 'offer can route to the delivery business')
@@ -129,6 +135,7 @@ T.check(not c:takeJob(job.id), 'walker has to approach the door more closely')
 pos.x = 2
 T.check(c:view().town.pickup.inZone, 'door proximity exposes the terminal')
 c.lastSample.cameraHeading = 90
+c:updateFreightPanel(c.lastSample)
 compass = c:view().freightCompass
 T.check(compass.door, 'compass switches to the placed door')
 T.near(compass.distanceMetres, 12, 1, 'door coordinates replace the business pin')
@@ -155,11 +162,11 @@ local saved = c.store:load()
 T.check(saved.load.freight and saved.load.destination.name == 'Destination Freight', 'business delivery survives save and reload')
 F.advance(c, 1)
 T.check(c:view().town.pickup.inZone, 'the physical stop remains available for browsing after collection')
-T.check(not freightOffer().allowed, 'an active job locks out replacement acceptance')
+T.eq(freightOffer(), nil, 'an active job suppresses replacement offers')
 T.eq(removed, 0, 'door stays after collection and return to the truck')
 F.drive(c, a, location.destination(freightDestination, 180, 300))
 T.eq(footprintStop, destinationId, 'approaching an active destination requests its door before delivery')
-T.eq(removed, 1, 'the pickup door is cleaned up after leaving the area')
+T.eq(removed, 0, 'the pickup is retained inside the 800 m removal boundary')
 pos.x = 125
 footprints({ complete = true, buildings = { {} } })
 F.advance(c, 1)
@@ -177,7 +184,8 @@ F.advance(c, 1)
 T.eq(c:view().town.id, neighbourId, 'walking targets the nearby door rather than the active delivery')
 T.eq(c:view().town.name, 'Nearby Shop', 'the shared board browses the specific business')
 T.eq(c:view().town.problem, nil, 'business boards omit the town-only instruction')
-local another = c:view().town.jobs[1]
+T.eq(#c:view().town.jobs, 0, 'active cargo suppresses new searches')
+local another = c:boardView(c:boardOrigin(c:here(), c.lastSample), false)[1]
 T.check(not another.allowed and not c:takeJob(another.id), 'the active job must be delivered or abandoned first')
 T.check(not c:deliver(), 'a different nearby entrance cannot complete the active job')
 garage.walking = false
@@ -206,7 +214,7 @@ T.eq(requests, triedDelivery, 'successful placement stops making requests')
 garage.walking = false
 F.advance(c, 3)
 T.eq(cargo.weights[#cargo.weights].kg, 0, 'reentering clears the delivered cargo weight')
-F.drive(c, a, location.destination(freightDestination, 90, 600))
+F.drive(c, a, location.destination(freightDestination, 90, 950))
 T.eq(removed, 3, 'leaving the area clears both local doors')
 T.eq(next(signs), nil, 'leaving the area clears all local signs')
 T.eq(signsRemoved, signsMade, 'each created sign is removed once')
@@ -277,7 +285,9 @@ finishCommercial({ complete = true, places = {
   { id = templeId, name = 'Temple', category = 'buddhist_place_of_worship', lat = temple.latitude, lon = temple.longitude },
   { id = hotelId, name = 'Hotel', category = 'hotel', lat = hotel.latitude, lon = hotel.longitude },
 } })
+c2:setFreightPanel('town')
 c2:setJobDistance('short')
+c2:tick(0.1)
 local view = c2:view()
 T.eq(view.nearbyRows[1].id, hotelId, 'the nearest business comes before farther locations in Nearby')
 T.eq(view.town.id, town.id, 'town pickup remains usable away from the businesses')

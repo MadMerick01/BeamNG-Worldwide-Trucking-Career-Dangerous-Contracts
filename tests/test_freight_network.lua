@@ -46,6 +46,7 @@ local c, io, _, garage = F.controller({ adapter = a, freightScene = {}, freightC
 garage.fitted.box = 'pickup_cargo_load_box_m'
 c.now = function() return 50000 end
 F.advance(c, 3)
+c:setFreightPanel('town')
 c:setJobDistance('short')
 local function find(list, predicate)
   for _, j in ipairs(list) do if predicate(j) then return j end end
@@ -62,11 +63,11 @@ F.drive(c, a, pickup)
 local function count(set)
   local n = 0; for _ in pairs(set) do n = n + 1 end; return n
 end
-c:setJobDistance('any')
+c:setJobDistance('any'); c:tick(0.1)
 local any = {}
 for _, j in ipairs(c:view().town.jobs) do any[j.id] = j end
 for _, filter in ipairs({ 'short', 'medium', 'long' }) do
-  c:setJobDistance(filter)
+  c:setJobDistance(filter); c:tick(0.1)
   local ids, destinations, cargo = {}, {}, {}
   local view = c:view()
   T.check(view.town.pickup.inZone and view.town.id == origin.id, 'the pickup opens the board for this origin')
@@ -82,7 +83,7 @@ for _, filter in ipairs({ 'short', 'medium', 'long' }) do
   T.eq(count(cargo), 4, 'all four existing cargo types are offered')
 end
 
-c:setJobDistance('short')
+c:setJobDistance('short'); c:tick(0.1)
 local view = c:view()
 local first = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[2].id end)
 local other = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[3].id end)

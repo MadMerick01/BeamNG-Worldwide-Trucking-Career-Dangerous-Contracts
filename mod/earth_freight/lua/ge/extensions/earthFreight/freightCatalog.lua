@@ -1,7 +1,7 @@
 -- Overture business tiles use the same naming, size and local grid as GeoNames.
 local location = require('earthFreight/location')
 local places = require('earthFreight/places')
-local M = { CACHE_TILES = 12, CACHE_RECORDS = 75000 }
+local M = { CACHE_TILES = 12, CACHE_RECORDS = 75000, diagnostics = false }
 local STEP, CELL = places.TILE_DEGREES, places.CELL_DEGREES
 local COLS = 360 / CELL
 local floor = math.floor
@@ -23,17 +23,24 @@ function M.new(index, read, capacity)
   local cache, count, clock, records, evictions = {}, 0, 0, 0, 0
   local catalog = { release = index.release }
 
+  -- Keep small answers independently of the tile LRU. A dense query can span
+  -- more records than the entire cache. Never memoize arbitrary predicates.
+  local answers, cursor = {}, 0
+  local hits, misses, loads, searches, elapsed, reused = 0, 0, 0, 0, 0, 0
   function catalog:cacheStats()
-    return { tiles = count, records = records, evictions = evictions }
+    return { tiles = count, records = records, evictions = evictions, hits = hits, misses = misses,
+      loads = loads, searches = searches, seconds = elapsed, reused = reused }
   end
 
   local function tile(key)
     if not index.tiles[key] then return nil end
     clock = clock + 1
     local entry = cache[key]
-    if entry then entry.used = clock; return entry.cells end
+    if entry then hits = hits + 1; entry.used = clock; return entry.cells end
+    misses = misses + 1
     local ok, rows = pcall(read, key)
     if not ok or type(rows) ~= 'string' then return nil end
+    loads = loads + 1
     entry = { cells = {}, used = clock, records = 0 }
     for id, y, x, kind, name in rows:gmatch('([0-9a-f]+)\t([^\t]+)\t([^\t]+)\t([^\t]+)\t([^\n]+)\n') do
       local place = places.business(id, name, tonumber(y), tonumber(x), index.categories[tonumber(kind)])
@@ -61,9 +68,45 @@ function M.new(index, read, capacity)
     return entry.cells
   end
 
-  function catalog:within(point, minKm, maxKm, limit, exclude, rank, eligible)
+  local function before(rank, metres, id, b)
+    if rank ~= b.rank then return rank < b.rank end
+    return metres < b.metres or metres == b.metres and id < b.place.id
+  end
+
+  function catalog:within(point, minKm, maxKm, limit, exclude, rank, eligible, policy)
+    if not location.valid(point) then return {} end
+    local memo = limit and limit > 0 and limit <= 12 and (policy or not (rank or eligible))
+    if memo then
+      for _, q in ipairs(answers) do
+        if q.lat == point.latitude and q.lon == point.longitude and q.lo == minKm and q.hi == maxKm
+            and q.limit == limit and q.exclude == exclude and q.rank == rank and q.policy == policy then
+          reused = reused + 1
+          return q.rows
+        end
+      end
+    end
+    searches = searches + 1
+    local started = M.diagnostics and os.clock()
     local found, touched = {}, {}
-    if not location.valid(point) then return found end
+    local function consider(place, metres)
+      local score = rank and rank(place)
+      if limit and limit > 0 then
+        if #found == limit and not before(score, metres, place.id, found[limit]) then return end
+        for i, row in ipairs(found) do
+          if row.place.id == place.id then
+            if not before(score, metres, place.id, row) then return end
+            table.remove(found, i)
+            break
+          end
+        end
+        local i = #found + 1
+        while i > 1 and before(score, metres, place.id, found[i-1]) do i = i - 1 end
+        table.insert(found, i, { place = place, metres = metres, rank = score })
+        found[limit+1] = nil
+      else
+        found[#found + 1] = { place = place, metres = metres, rank = score }
+      end
+    end
     local angular = maxKm / places.ROAD_FACTOR / 6371
     local degrees = math.deg(angular)
     local south = math.max(-90, point.latitude - degrees)
@@ -86,7 +129,7 @@ function M.new(index, read, capacity)
                 local metres = places.roadEstimate(point, place)
                 if place.id ~= exclude and metres and (minKm == 0 or metres > minKm * 1000) and metres <= maxKm * 1000
                     and (not eligible or eligible(place, metres)) then
-                  found[#found + 1] = { place = place, metres = metres, rank = rank and rank(place) }
+                  consider(place, metres)
                 end
               end
             end
@@ -94,6 +137,13 @@ function M.new(index, read, capacity)
         end
       end
     end
+    if started then elapsed = elapsed + os.clock() - started end
+    if memo then
+      cursor = cursor % 24 + 1
+      answers[cursor] = { lat = point.latitude, lon = point.longitude, lo = minKm, hi = maxKm,
+        limit = limit, exclude = exclude, rank = rank, policy = policy, rows = found }
+    end
+    if limit and limit > 0 then return found end
     table.sort(found, function(a, b)
       if a.rank ~= b.rank then return a.rank < b.rank end
       return a.metres == b.metres and a.place.id < b.place.id or a.metres < b.metres

@@ -106,14 +106,21 @@ end
 
 -- Nearby uses one estimated-road distance and one ordering rule across providers.
 function M.nearby(point, band, limit, except, businesses, eligible)
-  local out, seen = {}, {}
+  local out, seen, groups = {}, {}, { town = {}, business = {} }
   local function add(place)
     if place.id == except or seen[place.id] then return end
     local metres = M.roadEstimate(point, place)
     if metres and (not band or (band[1] == 0 or metres > band[1] * 1000) and metres <= band[2] * 1000)
         and (not eligible or eligible(place, metres)) then
       seen[place.id] = true
-      out[#out + 1] = { place = place, metres = metres }
+      local rows = groups[place.type or 'town']
+      local i = #rows + 1
+      while i > 1 and (metres < rows[i-1].metres or
+          metres == rows[i-1].metres and place.id < rows[i-1].place.id) do i = i - 1 end
+      if i <= limit then
+        table.insert(rows, i, { place = place, metres = metres })
+        rows[limit+1] = nil
+      end
     end
   end
   local towns = band and M.within(point, band[2] * 1000 / M.ROAD_FACTOR) or nil
@@ -123,18 +130,13 @@ function M.nearby(point, band, limit, except, businesses, eligible)
     for _, row in ipairs(M.nearest(point, limit, except)) do add(row.place) end
   end
   for _, place in ipairs(businesses or {}) do add(place) end
+  for _, rows in pairs(groups) do
+    for _, row in ipairs(rows) do out[#out + 1] = row end
+  end
   table.sort(out, function(a, b)
     return a.metres == b.metres and a.place.id < b.place.id or a.metres < b.metres
   end)
-  local nearest, counts = {}, { town = 0, business = 0 }
-  for _, row in ipairs(out) do
-    local kind = row.place.type or 'town'
-    if counts[kind] < limit then
-      counts[kind] = counts[kind] + 1
-      nearest[#nearest + 1] = row
-    end
-  end
-  return nearest
+  return out
 end
 
 -- The loaded places within about this many metres of a point (and some a little farther).

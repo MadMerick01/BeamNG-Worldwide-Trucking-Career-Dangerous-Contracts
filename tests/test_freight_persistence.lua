@@ -94,6 +94,7 @@ for _, onFoot in ipairs({ false, true }) do
   garage.fitted.box = 'pickup_cargo_load_box_m'
   F.advance(c, 3)
   c.robbersOffSaved = true
+  c:setFreightPanel('town')
   c:setJobDistance('medium')
   F.drive(c, adapter, pickup)
   if onFoot then garage.walking = true; F.advance(c, 0.2) end

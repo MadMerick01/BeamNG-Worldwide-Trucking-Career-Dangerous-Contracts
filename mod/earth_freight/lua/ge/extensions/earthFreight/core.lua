@@ -277,6 +277,7 @@ function M.new(deps)
   function c:reload()
     if self.freight then self.freight:clear() end
     self.freightGpsPending = nil
+    self.browsing, self.nearbySnapshot, self.cachedCompass = nil, nil, nil
     self.freightBoards, self.freightOrigin, self.pendingFreightTake, self.freightRoadFailures = {}, nil, nil, {}
     self.freightOriginSelected = nil
     self.nearbyBusinessPins, self.previousNearbyBusinessPins = nil, nil
@@ -2175,8 +2176,20 @@ function M.new(deps)
 
   -- The Distance filter: 'short', 'medium' or 'long' sends every town job that far; anything else
   -- shows the usual mix. The HUD keeps the choice and sends it again when it opens.
-  function c:setJobDistance(distance)
+  function c:setFreightPanel(panel)
+    if panel ~= 'town' and panel ~= 'route' then panel = nil end
+    if panel ~= self.freightPanel then
+      self.freightPanel, self.browsing, self.nearbySnapshot = panel, nil, nil
+    end
+  end
+
+  function c:setJobDistance(distance, explicit)
     self.jobDistance = jobs.DISTANCES[distance] and distance or nil
+    self.browsing, self.nearbySnapshot = nil, nil
+    if explicit and self.freightPanel == 'route' and self.freight and not self.mp
+        and self.arrived and self.lastSample and self.lastSample.valid then
+      self:refreshNearby(self.lastSample, true)
+    end
     return true
   end
 
@@ -3401,6 +3414,9 @@ function M.new(deps)
     if self.refuelPending and self.clock - self.refuelPending.at > fuel.STALE_SECONDS then
       self.refuelPending, self.fuelFeedback = nil, 'Refuelling did not go through. You have not been charged.'
     end
+    if self.freight and not self.mp and self.arrived and self.state == 'READY' and sample.valid then
+      self:updateFreightPanel(sample)
+    end
     self.ui:publish(self:view(), self.clock)
   end
 
@@ -3421,13 +3437,14 @@ function M.new(deps)
   -- The shortages within a job's reach of a place, nearest first: at most three.
   function c:shortagesNear(anchor, now)
     local out = {}
-    local list = { { place = anchor, km = 0 } }
-    for _, d in ipairs(jobs.destinations(anchor)) do list[#list + 1] = d end
-    for _, d in ipairs(list) do
+    local destinations = jobs.destinations(anchor)
+    for i = 0, #destinations do
+      local d = i == 0 and { place = anchor, km = 0 } or destinations[i]
       for _, good in ipairs(goods.carried()) do
         local short, left = jobs.shortage(d.place, good, now)
         if short and #out < 3 then
           out[#out + 1] = { town = d.place.name, good = good.name, distanceMetres = d.km * 1000, secondsLeft = left, pays = jobs.SHORTAGE_PAY }
+          if #out == 3 then return out end
         end
       end
     end
@@ -3435,13 +3452,13 @@ function M.new(deps)
   end
 
   -- A board's jobs as the HUD shows them, with what each pays the player's car.
-  function c:boardView(place, allowed)
+  function c:boardView(place, allowed, offers)
     local out = {}
     local pickupProblem, pickupMetres, pickupDoor
     if place.type == 'business' then
       pickupProblem, pickupMetres, pickupDoor = self:freightInteractionProblem(place, place)
     end
-    for _, job in ipairs(self:board(place)) do
+    for _, job in ipairs(offers or self:board(place)) do
       local q, good, to = self:jobQuote(job), goods.get(job.good), job.destination or places.get(job.to)
       local section = job.contract and contracts.get(job.contract)
       local canTake = allowed
@@ -3737,21 +3754,12 @@ function M.new(deps)
     return { on = self.streetView.on, url = self.streetView:windowUrl('street-view'), feedback = self.streetViewFeedback }
   end
 
-  function c:tradeView(current)
-    local now = self.now()
-    local here = current and self:freightTownHere(self:here())
-    local place = self:boardOrigin(here, current)
-    local pickup = place and self:pickupView(place, current)
-    local anchor = place or (current and (places.nearest(current, 1)[1] or {}).place)
-    local sample = self.lastSample
-    local heading = sample and (self.onFoot and sample.cameraHeading or sample.heading)
-    local freightCompass = self.freight and not self.mp and not self.load and not self.hire
-      and self.freight:compass(current, heading or self.heading, self.onFoot) or nil
+  function c:nearbyView(current, here, place, pickup, now, explicit)
     local nearbyRows = {}
     if current then
       local freight = not self.mp and self.freight
-      local band = freight and (jobs.FILTERS[self.jobDistance] or { 0, jobs.LONG_KM }) or nil
-      local businesses = freight and freight:nearby(current, self.jobDistance)
+      local band = freight and explicit and (jobs.FILTERS[self.jobDistance] or { 0, jobs.LONG_KM }) or nil
+      local businesses = freight and freight:nearby(current, explicit and (self.jobDistance or 'any') or 'approach')
       local pins = {}
       local changed = false
       local currentPins = self.nearbyBusinessPins or {}
@@ -3775,6 +3783,64 @@ function M.new(deps)
       if changed then self.previousNearbyBusinessPins = currentPins end
       self.nearbyBusinessPins = pins
     end
+    return nearbyRows
+  end
+
+  function c:refreshNearby(current, explicit)
+    local here = self:freightTownHere(self:here())
+    local place = self:boardOrigin(here, current)
+    local pickup = place and self:pickupView(place, current)
+    self.nearbySnapshot = { point = location.copy(current), revision = self.freight.revision,
+      generation = self.freight.generation, explicit = explicit, at = self.clock,
+      rows = self:nearbyView(current, here, place, pickup, self.now(), explicit) }
+  end
+
+  -- The route filter is a one-shot search. Driving only updates the local
+  -- preview. The job board has a separate lifetime tied to the Dispatch tab.
+  function c:updateFreightPanel(current)
+    local heading = self.onFoot and current.cameraHeading or current.heading
+    self.cachedCompass = not self.load and not self.hire
+      and self.freight:compass(current, heading or self.heading, self.onFoot) or nil
+    local snapshot = self.nearbySnapshot
+    if not snapshot or snapshot.generation ~= self.freight.generation
+        or snapshot.revision ~= self.freight.revision
+        or not snapshot.explicit and self.clock - snapshot.at >= 1
+          and location.distance(snapshot.point, current) >= 25 then
+      self:refreshNearby(current, false)
+    end
+    if self.freightPanel ~= 'town' or self.load or self.hire then
+      self.browsing = nil
+      return
+    end
+    local here = self:freightTownHere(self:here())
+    local place = self:boardOrigin(here, current)
+    if not place then self.browsing = nil; return end
+    local previous = self.browsing
+    if previous and previous.id == place.id and previous.revision == self.freight.revision
+        and previous.generation == self.freight.generation then return end
+    self.browsing = nil
+    local pickup = self:pickupView(place, current)
+    if not pickup or not pickup.inZone then return end
+    if place.type == 'business' then
+      if self:freightInteractionProblem(place, place) then return end
+    elseif self:takeProblem(here) then return end
+    self.browsing = { id = place.id, revision = self.freight.revision, generation = self.freight.generation,
+      offers = self:board(place) }
+  end
+
+  local noOffers = {}
+  function c:tradeView(current)
+    local now = self.now()
+    local here = current and self:freightTownHere(self:here())
+    local place = self:boardOrigin(here, current)
+    local pickup = place and self:pickupView(place, current)
+    local anchor = place or (current and (places.nearest(current, 1)[1] or {}).place)
+    local freightCompass = self.freight and not self.mp and not self.load and not self.hire
+      and current and self.cachedCompass or nil
+    local nearbyRows = self.nearbySnapshot and self.nearbySnapshot.rows or {}
+    if current and (not self.freight or self.mp) then
+      nearbyRows = self:nearbyView(current, here, place, pickup, now)
+    end
     local town
     if place then
       local problem = self:tradeProblem(place)
@@ -3786,7 +3852,11 @@ function M.new(deps)
         delivery = { pay = self.load.pay, problem = why, allowed = problem == nil and why == nil }
       end
       local refuel = self:refuelQuote()
-      local board, freightProblem, metres, door = self:boardView(place, takeProblem == nil and not self.load)
+      local offers
+      if self.freight and not self.mp then
+        offers = self.browsing and self.browsing.id == place.id and self.browsing.offers or noOffers
+      end
+      local board, freightProblem, metres, door = self:boardView(place, takeProblem == nil and not self.load, offers)
       local freightBoard = place.type == 'business'
       town = {
         id = place.id, name = place.name, size = place.size, stopped = self.odometer:stopped(),
@@ -3895,6 +3965,7 @@ function M.new(deps)
       region = anchor and { name = anchor.region, boost = jobs.roadBonusFor(places.boost(anchor)) } or nil,
       where = self:whereView(current, place, anchor),
       nearbyRows = nearbyRows,
+      nearbyLocal = self.freight and not self.mp and not (self.nearbySnapshot and self.nearbySnapshot.explicit) or nil,
       freightCompass = freightCompass,
       town = town, load = loadView,
       bestJob = not self.load and place and self:bestJob(place, town and town.jobs) or nil,
@@ -4013,7 +4084,7 @@ function M.new(deps)
       fuel = self.fuel and { litres = self.fuel.litres, capacity = self.fuel.capacity, pricePerLitre = self:fuelPrice().perLitre } or nil,
       refuel = self:refuelView(),
       here = trade.here, region = trade.region, where = trade.where, town = trade.town, load = trade.load, bestJob = trade.bestJob,
-      nearbyRows = trade.nearbyRows,
+      nearbyLocal = trade.nearbyLocal, nearbyRows = trade.nearbyRows,
       jobDistance = trade.nearbyRows and (self.jobDistance or 'any') or nil,
       freightCompass = trade.freightCompass,
       -- Whose turf the truck is in, for the line under the town name (the same check as the turf messages).
@@ -4795,7 +4866,10 @@ function M.freightBoardOpened(key)
     if c.freight and not c.mp then c.diag:event('freight_board_open', (c.onFoot and 'foot ' or 'cab ') .. boardId) end
   end)
 end
-function M.setJobDistance(distance) return safely(function() return ensure():setJobDistance(distance) end) end
+function M.setFreightPanel(panel) return safely(function() ensure():setFreightPanel(panel) end) end
+function M.setJobDistance(distance, explicit)
+  return safely(function() return ensure():setJobDistance(distance, explicit == true) end)
+end
 -- The HUD's km | mi switch: whether the game's messages give distances in kilometres or miles (distanceUnits.lua).
 function M.setUnits(units) return require('earthFreight/distanceUnits').set(units) end
 function M.takeFuelRun(job, share)
@@ -4941,7 +5015,14 @@ function M.onUpdate(dtReal, dtSim)
   end)
 end
 function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info) end end) end
-function M.onBeamNGEarthTeleported() return safely(function() if active then active:trialTeleported() end end) end
+function M.onBeamNGEarthTeleported()
+  return safely(function()
+    if not active then return end
+    if active.freight then active.freight:invalidate() end
+    active.browsing, active.nearbySnapshot = nil, nil
+    active:trialTeleported()
+  end)
+end
 function M.returnToJob() return safely(function() return ensure():returnToJob() end) end
 -- A heli load's answer: what it weighs once its mass is set.
 function M.pickUpBeacon() return safely(function() return ensure():pickUpBeacon() end) end

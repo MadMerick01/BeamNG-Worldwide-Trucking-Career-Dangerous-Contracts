@@ -4,8 +4,13 @@ local places = require('earthFreight/places')
 local pickups = require('earthFreight/pickups')
 local jobs = require('earthFreight/jobs')
 local M = {}
+local catalogConfig = require('earthFreight/freightCatalog')
+-- Metres and seconds. Door lookup and collection retain their own limits.
+local LOCAL_RADIUS, REFRESH, SCENE_RANGE, REMOVE_RANGE = 1500, 500, 600, 800
+local SCAN_SECONDS, WORK_SECONDS, COMPASS_MOVE = 1, 0.25, 100
 local SEARCH_RADIUS, DOOR_RANGE = 3000, 500
-local SCENE_RANGE, SCENE_MARGIN, SCAN_SECONDS, WORK_SECONDS = 180, 45, 1, 0.25
+local EXPANSION = { 12000, 50000 }
+local TOWN_RANGE, TOWN_REMOVE = 180, 225
 local RETRY_SECONDS, MAX_PER_TOWN = 20, 3
 local DOOR_RETRY_SECONDS, DOOR_TIMEOUT = 5, 15
 local SIGN_RECHECK_SECONDS = 12
@@ -24,6 +29,14 @@ function M.new(adapter, scene, report, catalog, townPickup)
   local query, retryAt, release, scanAt, workAt, doorClock
   local markers, entrances, request = {}, {}, nil
   local catalogCache, localTown, localDepots, commercial = {}, nil, {}, {}
+  local centre, localRows, approach, outer, expanded, compass, lastScan
+  local refreshes, destinations, reportAt = 0, 0, 60
+
+  function d:invalidate()
+    centre, localRows, approach, expanded, compass, lastScan, scanAt = nil, nil, nil, nil, nil, nil, nil
+    outer, catalogCache = nil, {}
+    self.generation = (self.generation or 0) + 1
+  end
 
   local function remove(object)
     if object then pcall(function() object:delete() end) end
@@ -43,11 +56,13 @@ function M.new(adapter, scene, report, catalog, townPickup)
   end
 
   local function clearScene()
+    compass = nil
     for _, marker in pairs(markers) do releaseMarker(marker) end
     markers, entrances, request, scanAt, workAt = {}, {}, nil, nil, nil
   end
 
   function d:clear()
+    self:invalidate()
     clearScene()
     if release then release(); release = nil end
     query, retryAt = nil, nil
@@ -55,18 +70,61 @@ function M.new(adapter, scene, report, catalog, townPickup)
     catalogCache, localTown, localDepots, commercial = {}, nil, {}, {}
   end
 
+  local function search(point, radius, limit)
+    return catalog and catalog:within(point, 0, radius * places.ROAD_FACTOR / 1000, limit) or {}
+  end
+
+  local function refresh(point)
+    if centre and location.distance(centre, point) < REFRESH then return end
+    d:invalidate()
+    centre, localRows = location.copy(point), search(point, LOCAL_RADIUS)
+    refreshes = refreshes + 1
+  end
+
+  -- Filter the overlapping window at the current position, keeping the three
+  -- local interaction candidates separate from all visible signs.
+  local function closest(point, radius, limit)
+    local out = {}
+    for _, row in ipairs(localRows) do
+      local metres = location.distance(point, row.place)
+      if metres <= radius then
+        local i = #out + 1
+        while i > 1 and (metres < out[i-1].metres or
+            metres == out[i-1].metres and row.place.id < out[i-1].place.id) do i = i - 1 end
+        if i <= limit then
+          table.insert(out, i, { place = row.place, metres = metres })
+          out[limit+1] = nil
+        end
+      end
+    end
+    return out
+  end
+
   function d:catalogNearby(point, distance)
     if not catalog or not location.valid(point) then return {} end
+    refresh(point)
+    if distance == 'scene' then return localRows end
+    if distance == 'local' then return closest(point, DOOR_RANGE, 3) end
+    if distance == 'approach' then
+      if not approach or location.distance(approach.point, point) >= 10 then
+        local rows = closest(point, SCENE_RANGE, 6)
+        if #rows == 0 then rows = closest(point, LOCAL_RADIUS, 6) end
+        if #rows == 0 then
+          if not outer or location.distance(outer.point, point) >= COMPASS_MOVE then
+            outer = { point = location.copy(point), rows = search(point, SEARCH_RADIUS, 6) }
+          end
+          rows = outer.rows
+        end
+        approach = { point = location.copy(point), rows = rows }
+      end
+      return approach.rows
+    end
     local key = distance or 'any'
-    local band = key == 'scene' and { 0, SCENE_RANGE * places.ROAD_FACTOR / 1000 }
-      or key == 'local' and { 0, DOOR_RANGE * places.ROAD_FACTOR / 1000 }
-      or key == 'approach' and { 0, SEARCH_RADIUS * places.ROAD_FACTOR / 1000 }
-      or jobs.FILTERS[key] or { 0, jobs.LONG_KM }
     local cached = catalogCache[key]
-    if cached and cached.point.latitude == point.latitude and cached.point.longitude == point.longitude then return cached.rows end
-    local limit = key == 'local' and 3 or 6
-    if key == 'scene' then limit = nil end
-    local rows = catalog:within(point, band[1], band[2], limit)
+    if cached and location.distance(cached.point, point) < 0.01 then return cached.rows end
+    local band = jobs.FILTERS[key] or { 0, jobs.LONG_KM }
+    destinations = destinations + 1
+    local rows = catalog:within(point, band[1], band[2], 6)
     catalogCache[key] = { point = location.copy(point), rows = rows }
     return rows
   end
@@ -75,7 +133,9 @@ function M.new(adapter, scene, report, catalog, townPickup)
     local found = {}
     for _, row in ipairs(self:catalogNearby(current, distance)) do found[#found + 1] = row.place end
     for _, depots in pairs(self.towns) do
-      for _, depot in ipairs(depots) do found[#found + 1] = depot end
+      for _, depot in ipairs(depots) do
+        if distance ~= 'approach' or location.distance(current, depot) <= SEARCH_RADIUS then found[#found + 1] = depot end
+      end
     end
     return found
   end
@@ -154,34 +214,57 @@ function M.new(adapter, scene, report, catalog, townPickup)
   end
 
   function d:compass(current, heading, onFoot)
+    if current then refresh(current) end
     if not current or (next(self.towns) == nil and not localTown and not catalog) then return nil end
+    -- Select once per scan or meaningful movement. Direction, actual access
+    -- distance and pickup eligibility remain live between scans.
+    local function display(stop, town, catalogued)
+      local target = onFoot and self:pickupPoint(stop) or self:accessPoint(stop)
+      local view = pickups.compass(current, target, heading)
+      if not view then return end
+      local inside, _, door, radius = self:proximity(stop, current, onFoot)
+      view.id, view.town, view.name, view.catalog = stop.id, town, stop.name, catalogued
+      view.inZone, view.door, view.radiusMetres = inside, door, radius
+      return view
+    end
+    if compass and compass.foot == onFoot and compass.revision == self.revision
+        and location.distance(compass.point, current) < COMPASS_MOVE then
+      if compass.stop then return display(compass.stop, compass.town, compass.catalog) end
+      return nil
+    end
+    compass = { point = location.copy(current), foot = onFoot, revision = self.revision }
     local best, seen = nil, {}
+    local function approach(stop, town, catalogued)
+      local point = onFoot and self:pickupPoint(stop) or self:accessPoint(stop)
+      local view = pickups.compass(current, point, heading)
+      if not view or view.distanceMetres > SEARCH_RADIUS then return end
+      if best and (view.distanceMetres > best.distanceMetres
+          or view.distanceMetres == best.distanceMetres and stop.id >= best.id) then return end
+      view.id = stop.id
+      compass.stop, compass.town, compass.catalog = stop, town, catalogued
+      best = view
+    end
     -- Discovery covers 3 km around each town, so any pickup within 3 km is linked to a town within 6 km.
     for _, town in ipairs(places.within(current, 2 * SEARCH_RADIUS)) do
       for _, depot in ipairs(self:depots(town.id) or {}) do
         seen[depot.id] = true
-        local point, door = self:pickupPoint(depot)
-        if not onFoot then point = self:accessPoint(depot) end
-        local view = pickups.compass(current, point, heading)
-        if view and view.distanceMetres <= SEARCH_RADIUS and (not best or view.distanceMetres < best.distanceMetres
-            or view.distanceMetres == best.distanceMetres and depot.id < best.id) then
-          view.id, view.town, view.name, view.door = depot.id, town.id, depot.name, door ~= nil
-          best = view
-        end
+        approach(depot, town.id)
       end
     end
     for _, row in ipairs(self:catalogNearby(current, 'approach')) do
-      if not seen[row.place.id] then
-        local point, door = self:pickupPoint(row.place)
-        if not onFoot then point = self:accessPoint(row.place) end
-        local view = pickups.compass(current, point, heading)
-        if view and (not best or view.distanceMetres < best.distanceMetres) then
-          view.id, view.name, view.catalog, view.door = row.place.id, row.place.name, true, door ~= nil
-          best = view
+      if not seen[row.place.id] then approach(row.place, nil, true) end
+    end
+    if not best and catalog then
+      if not expanded or location.distance(expanded.point, current) >= REFRESH then
+        expanded = { point = location.copy(current) }
+        for i = 1, #EXPANSION do
+          local row = search(current, EXPANSION[i], 1)[1]
+          if row then expanded.stop = row.place; break end
         end
       end
+      compass.stop, compass.catalog = expanded.stop, true
     end
-    return best
+    if compass.stop then return display(compass.stop, compass.town, compass.catalog) end
   end
 
   function d:origins(townId)
@@ -209,6 +292,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
   end
 
   function d:candidates(origin, band)
+    destinations = destinations + 1
     local found, seen = {}, {}
     local function eligible(stop, metres) return jobs.freightDistanceAllowed(origin, stop, metres) end
     local function add(stop, metres, rank)
@@ -218,7 +302,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
       found[#found + 1] = { place = stop, km = metres / 1000, rank = rank }
     end
     for _, row in ipairs(catalog and catalog:within(origin, band[1], band[2], jobs.FREIGHT_LIMIT,
-        origin.id, places.businessRank, eligible) or {}) do
+        origin.id, places.businessRank, eligible, 'freight-minimum') or {}) do
       add(row.place, row.metres, row.rank)
     end
     for _, depots in pairs(self.towns) do
@@ -368,18 +452,36 @@ function M.new(adapter, scene, report, catalog, townPickup)
   function d:update(current, town, clock, load, selected)
     doorClock = clock
     if not current then
+      if centre then self:invalidate() end
       clearScene()
       query, localTown, localDepots = nil, nil, {}
       return
     end
+    if not centre or location.distance(centre, current) >= REFRESH then scanAt = nil end
     if clock >= (scanAt or 0) then
+      refresh(current)
+      if lastScan and location.distance(lastScan, current) >= 10 then
+        compass, lastScan = nil, nil
+      end
+      lastScan = lastScan or location.copy(current)
+      if catalogConfig.diagnostics and catalog and clock >= reportAt then
+        reportAt = clock + 60
+        local stats, signs = catalog:cacheStats(), 0
+        for _, marker in pairs(markers) do
+          if marker.stop.type == 'business' and (marker.sign or marker.entrance and marker.entrance.sign) then signs = signs + 1 end
+        end
+        report('freight_perf', string.format('cumulative queries=%d local=%d destinations=%d hits=%d misses=%d loads=%d evictions=%d reused=%d seconds=%.3f records=%d flags=%d',
+          stats.searches, refreshes, destinations, stats.hits, stats.misses, stats.loads, stats.evictions,
+          stats.reused, stats.seconds, stats.records, signs))
+      end
       scanAt = clock + SCAN_SECONDS
       self:discover(current, town, clock)
-      local function include(stop, radius, priority)
+      local function include(stop, radius, priority, flag)
         if not stop then return end
         local business = stop.type == 'business'
         if not business and not townPickup then return end
-        local point = stop
+        if not business and priority == 3 then radius = TOWN_RANGE end
+        local point = flag or stop
         if not business then
           local accepted = load and load.destination == stop
           local pickup = accepted and (stop.access or stop) or townPickup(stop)
@@ -404,7 +506,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
       end
       if townPickup then
         -- A town point can be snapped up to 200 m from its geographic pin.
-        for _, stop in ipairs(places.within(current, SCENE_RANGE + pickups.MAX_SNAP_METRES)) do
+        for _, stop in ipairs(places.within(current, TOWN_RANGE + pickups.MAX_SNAP_METRES)) do
           include(stop, SCENE_RANGE, 3)
         end
         -- A roadside pickup may be outside its town's discovery circle.
@@ -419,10 +521,12 @@ function M.new(adapter, scene, report, catalog, townPickup)
         if not marker.keep then
           marker.metres = location.distance(current, marker.point)
           marker.priority = 3
-          if marker.metres > SCENE_RANGE + SCENE_MARGIN then
+          local removal = marker.stop.type == 'business' and REMOVE_RANGE or TOWN_REMOVE
+          if marker.metres > removal then
             if request and request.marker == marker then request = nil end
             releaseMarker(marker)
             markers[id] = nil
+            compass = nil
           end
         end
       end
@@ -447,7 +551,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
         local checkSign = not entrance or not entrance.mounted or marker.signMoved
         if scene.signSite and clock >= (marker.signRetry or 0)
             and checkSign and before(marker, sign) then sign = marker end
-        if not request and marker.stop.type == 'business' and scene.resolve and scene.spawn and not entrance
+        if not request and marker.stop.type == 'business' and marker.metres <= DOOR_RANGE and scene.resolve and scene.spawn and not entrance
             and clock >= (marker.retry or 0) and before(marker, door) then door = marker end
       end
     end
