@@ -6,7 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 385 · 15 Dec 2026
+
 - **Every unit now follows BeamNG's own Units setting** (Options, Display). Fuel messages at the pump, tanker sizes in the trailer shop, cargo box weights, the axle limit and the help page now switch to gallons and pounds too, like the rest of the HUD. The old km | mi switch is gone for good: distances follow BeamNG's length setting. If you had picked miles there, set BeamNG to imperial. Your saves still work.
+
 ## Build 384 · 15 Dec 2026
 
 - **Depot gates open for your corp online.** A depot's gates now open for its owner and the owner's corp members, on everyone's screen, and stay shut for other players. Before, other players' gates always looked shut. Corp members still can't use the bays or the fuel station. Your saves still work.
