@@ -4367,6 +4367,7 @@ function M.new(deps)
         * (units.volume == 'gal' and 3.785411784 or 1)) .. (units.volume == 'gal' and ' a gallon' or ' a litre'),
       longTanker = require('earthFreight/measurements').litres(34000),
       depotStarterFuel = require('earthFreight/measurements').litres(500),
+      depotFuelStation = dollars(require('earthFreight/infrastructureConfig').fuelPrice),
     }
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end

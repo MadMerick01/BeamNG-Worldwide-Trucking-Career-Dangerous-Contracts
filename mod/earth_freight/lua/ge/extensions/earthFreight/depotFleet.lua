@@ -202,11 +202,11 @@ function M.attach(c)
   function c:depotAssetIssue(record)
     if not record or not (self.depotSite and self.depotSite.depot) then return nil end
     local p = record.parking
-    if not p then return 'Virtual storage' end
+    if not p then return 'In storage' end
     local state = self.depotFleetFailures and self.depotFleetFailures[p.id]
     local row = self.depotFleetObjects and self.depotFleetObjects[p.id]
     if row and row.record == record and row.verified then return 'In bay ' .. p.bay end
-    return state and state.reason or 'Waiting to stream bay ' .. p.bay .. '.'
+    return state and state.reason or 'Stored in bay ' .. p.bay
   end
 
   function c:guideDepotBay(bay, asset)
@@ -224,17 +224,17 @@ function M.attach(c)
       failures[p.id] = { reason = message, retry = now + (delay or 4), attempt = attempt }
       return nil, message
     end
-    if not f then return fail('Waiting for the depot collision to load.', 1) end
+    if not f then return fail('Waiting for your yard to load.', 1) end
     if failures[p.id] and failures[p.id].retry > now and not requested then return end
     local objects = self.depotFleetObjects or {}
     self.depotFleetObjects = objects
     local byBay, byVehicle = {}, {}
     for _, bay in ipairs(bays(self)) do byBay[bay.id] = bay end
     local bay = byBay[p.bay]
-    if not bay then return fail('The assigned bay does not exist in this layout.') end
+    if not bay then return fail('That bay isn\'t in this layout. Use Garage to bring it to you.') end
     local old = objects[p.id]
     if old and self.garage:exists(old.id) then
-      if old.record ~= record or old.frame ~= f then return fail('The bay has a conflicting physical vehicle.') end
+      if old.record ~= record or old.frame ~= f then return fail('Another vehicle is in that bay.') end
       if requested then old.retrievalUntil = now + 20 end
       old.verified, old.measured = insideMeasuredBay(self, f, bay, old.id)
       if old.verified then
@@ -243,20 +243,20 @@ function M.attach(c)
         return old.id
       end
       if old.settled then
-        return fail('The vehicle moved from bay ' .. bay.id .. '. Use Garage delivery to recall it.', 3,
+        return fail('It has moved out of bay ' .. bay.id .. '. Use Garage to bring it to you.', 3,
           { object = old.id, expected = old.expected, measured = old.measured })
       end
       if now >= old.verificationDeadline then
         local removed = self:dropDepotAsset(record, false, nil, true)
-        return fail('The vehicle could not settle safely in bay ' .. bay.id .. '.', 5,
+        return fail('It couldn\'t park safely in bay ' .. bay.id .. '.', 5,
           { object = old.id, expected = old.expected, measured = old.measured, removed = removed })
       end
       return nil, 'Checking the physical vehicle in bay ' .. p.bay .. '.'
     end
     if old then objects[p.id] = nil end
-    if not self.garage.spawnDepotAsset then return fail('BeamNG parking spawn is unavailable.') end
+    if not self.garage.spawnDepotAsset then return fail('Can\'t bring it out here.') end
     for _, item in ipairs(assignments(self, false, true)) do
-      if item.record ~= record and (item.parking.id == p.id or item.parking.bay == p.bay) then return fail('Conflicting saved bay assignment.') end
+      if item.record ~= record and (item.parking.id == p.id or item.parking.bay == p.bay) then return fail('Two trailers share that bay. Use Garage to bring it to you.') end
     end
     local objectCount = 0
     local candidate, farthest
@@ -270,7 +270,7 @@ function M.attach(c)
       end
     end
     if objectCount >= LIMIT and (not requested or not candidate or not self:dropDepotAsset(candidate.record)) then
-      return fail('Parking streaming capacity is temporarily full.')
+      return fail('Too many trailers out at once. Put one away first.')
     end
     local x, y, z = layout.world(f, bay.x, bay.y, 0)
     for _, v in ipairs(self.adapter:depotVehicles()) do
@@ -280,7 +280,7 @@ function M.attach(c)
         -- Adjacent marked bays are safely disjoint. A vehicle that moved out of its assignment
         -- or has an unverified bounding box still uses the conservative exclusion.
         local fits = other and other.id ~= p.bay and insideMeasuredBay(self, f, other, v.id)
-        if not fits then return fail('Move vehicles clear of bay ' .. p.bay .. ' and retry.', 2) end
+        if not fits then return fail('Move vehicles out of bay ' .. p.bay .. ' and try again.', 2) end
       end
     end
     local heading = bay.heading + math.deg(math.atan2(f.s, f.c))
@@ -290,7 +290,7 @@ function M.attach(c)
     self.depotSpawningAsset = nil
     if not ok or not id then return fail(why or 'BeamNG did not spawn the vehicle.', 5) end
     for _, row in pairs(objects) do
-      if row.id == id then return fail('BeamNG returned an already tracked scene vehicle.') end
+      if row.id == id then return fail('Couldn\'t bring it out. Try again.') end
     end
     failures[p.id] = nil
     local verified, measured = insideMeasuredBay(self, f, bay, id)
@@ -487,7 +487,7 @@ function M.attach(c)
       else
         local record = item.record
         status.assets[#status.assets + 1] = { id = record.assetId, kind = item.kind,
-          model = record.model or record.config and record.config.model, status = 'Virtual storage' }
+          model = record.model or record.config and record.config.model, status = 'In storage' }
       end
     end
     status.distance = self.depot and self.depot.distance

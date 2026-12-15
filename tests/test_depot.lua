@@ -182,7 +182,7 @@ T.check(c:depotCommand('fix'), 'fix again for the site checks')
 c.depot.preview.lookupDone = nil
 a.unloaded = true
 c:tick(0.5)
-T.check(c:view().home.physical.preview.status:find('terrain'), 'partial collision tile is detected')
+T.check(c:view().home.physical.preview.statusDetail:find('terrain'), 'partial collision tile is detected')
 a.unloaded = false
 a.lookupEnabled = true
 c.depot.preview.lookupDone = nil
@@ -197,7 +197,7 @@ for _, v in ipairs({ {-1, -2}, {1, -2}, {1, 2}, {-1, 2} }) do
 end
 a.answer({ buildings = { { outline = outline } }, complete = true })
 c:tick(1)
-T.check(c:view().home.physical.preview.status:find('mapped building'), 'small mapped building is caught between samples')
+T.check(c:view().home.physical.preview.statusDetail:find('mapped building'), 'small mapped building is caught between samples')
 T.check(not c:depotCommand('confirm'), 'confirm rejects building overlap')
 T.eq(built, 0, 'ghost and failed confirmation add no solid collision')
 
@@ -212,7 +212,7 @@ T.near(location.distance(old, c.depot.preview.point), 1, 0.01, 'fine movement tr
 a.roads = { a = { pos = { x = -200, y = 120 }, links = { b = {} } },
   b = { pos = { x = 200, y = 120 }, links = { a = {} } } }
 c:tick(2.1)
-T.check(c:view().home.physical.preview.status:find('obstruct an existing road'), 'crossing segment detected even when both nodes are outside')
+T.check(c:view().home.physical.preview.statusDetail:find('obstruct an existing road'), 'crossing segment detected even when both nodes are outside')
 T.check(c:depotCommand('cancel'), 'preview can be cancelled')
 T.eq(c.depot.preview, nil, 'cancel clears the ghost')
 T.eq(c.profile.progression.balance, 2800000, 'cancel does not charge')
