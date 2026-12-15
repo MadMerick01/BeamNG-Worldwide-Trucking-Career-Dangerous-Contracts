@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 383 · 15 Dec 2026
+
 - **Build a physical depot, in single player and online.** Keep your base and, if you like, add a yard inside your base circle with parking bays, sliding gates and a freight pickup. Choose from six layouts, from a Micro Depot at $300,000 to a Distribution Centre at $2,600,000. Moving it within your circle is free, and rebuilding as a different layout costs the new price. Home travel now looks for a clear spot outside the yard. Built by hobo-games.
 - **Depots online.** On a server, a depot belongs to the base owner alone. Everyone else sees your yard and can drive on it, and you see theirs. A new depot has to keep clear of other players' depots. Parked trailers wait in storage instead of standing in the bays, and come out when you retrieve one. Business jobs work online too.
 - **Store your fleet and fuel at your depot.** Park and take out trailers in the bays, put a road train together, and add an optional $100,000 fuel station. Haul bulk fuel home at a discount to fill it, then refuel from your own tank.
