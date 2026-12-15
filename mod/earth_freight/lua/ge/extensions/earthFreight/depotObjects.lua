@@ -172,8 +172,11 @@ function M.obstructs(r,f,b,across,along)
   return math.abs(along)<=y+0.8 and math.abs(across-centre)<=x+(r.width+2+r.gate.travel)/2+0.5
 end
 
-function M.update(c)
-  local d=c.depot
+-- Opens and closes a yard's gates. With no runtime: this player's own depot, opening for their own vehicle. Given
+-- another player's yard (depotNeighbours.lua), allowed(vehicleId) says whose vehicles it opens for: its owner's and
+-- their corp's.
+function M.update(c,runtime,allowed)
+  local d=runtime or c.depot
   local mesh=d.mesh
   if not mesh or not mesh.gates or not d.verified or not d.frame then return end
   local vehicles=c.adapter:depotVehicles()
@@ -192,11 +195,14 @@ function M.update(c)
       local across,along=layout.localPoint(rf,x,y)
       local radius=b and math.sqrt(b.halfLength^2+b.halfWidth^2)+2 or 15
       if math.abs(across)<r.width/2+radius and math.abs(along)<r.gate.approach+radius then
-        if c.lastSample and c.lastSample.vehicle and p.id==c.lastSample.vehicle.id and not c.suspended then approach=true end
+        if allowed then
+          if allowed(p.id) then approach=true end
+        elseif c.lastSample and c.lastSample.vehicle and p.id==c.lastSample.vehicle.id and not c.suspended then approach=true
+        elseif c.corpVehicle and c:corpVehicle(p.id) then approach=true end
       end
       if M.obstructs(r,d.frame,b,across,along) then occupied=true end
     end
-    if c.onFoot and c.lastSample and c.depotSite then
+    if not allowed and c.onFoot and c.lastSample and c.depotSite then
       local x,y=layout.geographicLocal(c.depotSite,c.lastSample)
       if x then
         local a,l=layout.localPoint(rf,x,y)
