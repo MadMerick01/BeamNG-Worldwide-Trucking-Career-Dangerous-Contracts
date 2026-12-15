@@ -36,4 +36,9 @@ T.check(N.signature(moved) ~= N.signature(bases[1].depot), 'a moved yard does no
 local circle = { latitude = home.latitude, longitude = home.longitude, radiusKm = 800 }
 T.check(I.validate(circle, home, 75, 20, d, bases[1].depot) ~= nil, 'overlapping another player\'s depot is refused')
 T.eq(I.validate(circle, G.destination(home, 0, 2000), 75, 20, d, bases[1].depot), nil, 'two kilometres away is fine')
+-- Gates open for the owner's and their corp's vehicles only, matched to who is on the server by name.
+local players = { { id = 4, name = 'Sam' }, { id = 7, name = 'Kim' }, { id = 9, name = 'Stranger' } }
+local ids = N.allowedPlayers({ name = 'Sam', members = { { id = 1, name = 'Kim' } } }, players, 12)
+T.check(ids[4] and ids[7], 'the owner and their member'); T.eq(ids[9], nil, 'not anyone else'); T.eq(ids[12], nil, 'nor me')
+T.check(N.allowedPlayers({ name = 'Sam', corp = true }, players, 12)[12], 'me too when I am in that corp')
 T.done('Other players\' depots')
