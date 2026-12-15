@@ -2371,7 +2371,7 @@ test('interaction HUD preference survives rebuilding and preserves manual access
 
 
 test('physical Base shows Lua prices and routes redevelopment and fuel commands', () => {
-  assert.ok(html.includes('Redevelop Depot') && html.includes('Relocate Depot'))
+  assert.ok(html.includes('Change layout') && html.includes('Move depot'))
   assert.ok(html.includes('depotLayout().price | number:0') && html.includes('d.price | number:0'))
   assert.ok(html.includes('preview.downsizing') && html.includes('preview.redevelop'))
   assert.ok(!html.includes('Change Depot Layout'))

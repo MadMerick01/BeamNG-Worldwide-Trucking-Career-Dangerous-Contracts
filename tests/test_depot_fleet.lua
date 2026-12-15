@@ -174,7 +174,7 @@ T.check(recovered and garage:exists(id) == false, 'explicit retrieval re-spawns 
 local virtual = { config = { model = 'pickup' }, parkingSize = { halfWidth = 1.2, halfLength = 3, offsetX = 0, offsetY = 0, height = 0.4 } }
 function c:autoSaveSoon() self.assignmentSave = true end
 c.storedCars[3] = virtual
-T.eq(c:depotAssetIssue(virtual), 'Virtual storage', 'Garage can explain an owned record without a physical bay')
+T.eq(c:depotAssetIssue(virtual), 'In storage', 'Garage can explain an owned record without a physical bay')
 c:allocateDepotBays()
 T.eq(virtual.parking.bay, bays[3].id, 'virtual vehicle of measured size is assigned the next deterministic bay')
 T.check(c.assignmentSave, 'automatic allocation queues persistence')

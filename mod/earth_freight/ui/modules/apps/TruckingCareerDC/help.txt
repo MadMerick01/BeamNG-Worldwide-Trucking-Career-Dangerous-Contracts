@@ -171,13 +171,13 @@ You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned r
 
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
-Buy a base first: a depot goes inside your base circle. Each physical depot is priced by bay count and infrastructure. Park near open land facing the site. Select a layout and Place depot to step out and open the aerial camera.
-Drag the right toolbar by its title. Use the camera icons to pan, tilt, orbit and zoom. Choose coarse (20 m and 15 degrees) or fine (1 m and 1 degree) to adjust the site. Hold an arrow to repeat.
-Green means road access. Amber means a usable off-road ramp and can be confirmed. Red means blocked. Blue means waiting for data or construction. The search radius is 900 m but Earth may only load reliable ground closer to the truck.
-Confirm to recheck the site before payment. Cancel restores controls. After a direct arrival inside an empty yard, drive outside its footprint and ramps to allow safe reconstruction.
-Relocate Depot moves the current layout inside your base circle for free. Redevelop Depot replaces it anywhere suitable in that territory for the full listed price. Your upgrades, reserves and fleet transfer. Excess units stay in storage. Finish deliveries and move active vehicles off the old site. Your original base stays in place.
-A new $100,000 fuel station includes {depotStarterFuel} of diesel and {depotStarterFuel} of gasoline once. Refills use your reserves. Moving or rebuilding never adds fuel.
-After confirming on foot, return to your vehicle and stop so the game can save the depot.
+A depot is a real yard inside your base circle, with parking bays for your trucks and trailers. Buy a base first. Each layout's price depends on its size.
+To build one: pick a layout under Your depot, drive to open ground inside your base circle and stop, then press Place depot. You step out and look down from above.
+Use the panel on the right to move the camera, and to move and turn the yard. Big steps go 20 m or 15 degrees, small steps 1 m or 1 degree. Hold a button to keep going, and drag the panel by its title.
+The outline is green when it fits with a driveway to the road, and amber when it fits with a ramp off the road. Both can be bought. Red means it doesn't fit here, and blue means it's still checking the ground.
+Press Buy to pay and build it, or Cancel to go back to your truck without paying. Then get back in your truck and stop, so the game saves your depot.
+Move depot puts the same layout somewhere else in your base circle, for free. Change layout builds a different layout for its full price, with no refund. Your fuel station, fuel and parked trailers move across, and your base stays where it is.
+A fuel station costs {depotFuelStation} and comes with {depotStarterFuel} of diesel and {depotStarterFuel} of petrol, once. After that you fill it yourself. Moving or rebuilding never adds fuel.
 Your circle grows as you get richer, and never shrinks.
 Jobs pay the same in your turf as anywhere else: no part of Earth pays better because your base is there, so drive wherever the best job is.
 Your base keeps a trailer for you, and repairs there are {baseRepairOff} off.

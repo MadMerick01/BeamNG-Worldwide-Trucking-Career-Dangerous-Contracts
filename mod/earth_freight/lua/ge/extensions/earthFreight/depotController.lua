@@ -9,6 +9,7 @@ local config = require('earthFreight/infrastructureConfig')
 local infra = require('earthFreight/infrastructure')
 local fuelService = require('earthFreight/corporationFuel')
 local arrival=require('earthFreight/depotArrival')
+local words=require('earthFreight/depotWords')
 local M = {}
 -- Survey once per committed geometry. Never let an unavailable approach
 -- interrupt payment, construction rollback or saving an existing depot.
@@ -146,12 +147,12 @@ function M.attach(c)
           or self.depotSite.depot.layout==id and self.depotSite.depot.version==4 then return false end
       if choice then
         self.infrastructure.selection=id
-        self.homeFeedback='Choose a replacement site inside your base territory.'
+        self.homeFeedback='Drive to where you want the new yard, inside your base circle, then press Choose a spot.'
         return true
       end
       if self.infrastructure.selection~=approved then return false end
     end
-    if action=='withdraw' and self.infrastructure then self.infrastructure.selection=nil; self.homeFeedback='Selection cleared.'; return true end
+    if action=='withdraw' and self.infrastructure then self.infrastructure.selection=nil; self.homeFeedback='Layout change cancelled.'; return true end
     local depot=self.depot
     if action=='socket' then
       local d=self.depotSite and depotLayout.savedDesign(self.depotSite.depot)
@@ -162,7 +163,7 @@ function M.attach(c)
         require('earthFreight/depotObjects').removeStation(depot.mesh)
         return false
       end
-      self.homeFeedback='Fuel station installed. Stop beside the dispensers and use Garage.'
+      self.homeFeedback='Fuel station built. Stop beside a pump and refuel from Garage.'
       -- Only a completed purchase includes starter stock. Inventory is stored in ml.
       local purchased=fuelService.new(true)
       purchased.diesel,purchased.gasoline=500000,500000
@@ -182,7 +183,7 @@ function M.attach(c)
     end
     if action == 'cancel' then
       depot:cancel()
-      self.homeFeedback = 'Depot placement cancelled.'
+      self.homeFeedback = 'Cancelled. Nothing was paid.'
       return true
     end
     local selected = approved or action:match('^start:(%w+)$')
@@ -226,14 +227,14 @@ function M.attach(c)
       end
       if self.adapter.planDepotAccess and not camera.open(p,self.clock,self.footCarId) then
         depot:cancel()
-        self.homeFeedback='Construction camera unavailable. Stop, exit safely and retry in the normal camera.'
+        self.homeFeedback='The placement camera couldn\'t open. Stop, get out and try again from the normal camera.'
         return false
       end
       if redevelop then
         self:clearDepotFleet()
         if next(self.depotFleetObjects or {}) then
           depot:cancel()
-          self.homeFeedback='Parked vehicles still in use.'
+          self.homeFeedback='Put away or drive off the trailers you took out first.'
           return false
         end
       end
@@ -286,7 +287,7 @@ function M.attach(c)
     data.parkingRevision=81
     local label=redevelop and 'depot_redevelopment' or moving and 'depot_relocation' or 'physical_depot'
     if not depot:use(replacement,mesh,frame,function() return cost==0 or self:spend(cost,label) end) then
-      self.homeFeedback='Could not complete construction. No payment taken.'
+      self.homeFeedback='Couldn\'t finish building. Nothing was paid.'
       return false
     end
     self.infrastructure = self.infrastructure or {version=1,parent=infra.key(self.property)}
@@ -304,7 +305,7 @@ function M.attach(c)
     self.diag:event('depot_placed', string.format('%.6f, %.6f | heading %d | %d bays', spot.latitude, spot.longitude,
       math.floor(data.heading + 0.5), data.bays))
     self:saveNowOrSoon('placing your depot')
-    if self.onFoot and not preview.aerialEntry then self.homeFeedback = 'Depot placed. Return to your vehicle and stop to save it.' end
+    if self.onFoot and not preview.aerialEntry then self.homeFeedback = 'Depot built! Get back in your truck and stop, so the game saves it.' end
     return true
   end
 
@@ -552,12 +553,13 @@ function M.attach(c)
     end
     if depot.interrupted then
       depot.interrupted=nil
-      self.homeFeedback='Construction interrupted. Check the parked vehicle and reopen placement.'
+      self.homeFeedback='Building stopped. Check your parked car and press Place depot again.'
     end
     local blocked=depot.state=='vehicle_in_unbuilt_footprint'
-    depot.guidance=blocked and ('Clear the saved yard and ramps. Vehicle '..tostring(depot.blocker and depot.blocker.id or '')..' is inside. Rebuild retries automatically.') or nil
+    depot.guidance=blocked and 'A vehicle is parked where your yard goes. Move it out and the yard builds itself.' or nil
     if blocked and not depot.warned and self.arrived then
-      self:showFlash('cancelled','CLEAR THE DEPOT',depot.guidance)
+      if log then log('I','wwDepot','Rebuild held for vehicle '..tostring(depot.blocker and depot.blocker.id or '')) end
+      self:showFlash('cancelled','MOVE OUT OF YOUR YARD',depot.guidance)
       depot.warned=true
     elseif not blocked then depot.warned=nil end
     require('earthFreight/depotRoadside').update(depot,self.clock)
@@ -654,11 +656,12 @@ function M.attach(c)
       local p=self.depot.preview
       local problem=self:depotProblem(false,p and p.relocating,p and p.design,p and p.redevelop)
       local design = self.depotSite and self.depotSite.depot and depotLayout.savedDesign(self.depotSite.depot)
-      view.physical = { rebuild=design and design.access~=nil and not self.depot.driveJob, driveway=self.depot.drivewayStatus, choice=self.infrastructure and self.infrastructure.selection,
-        guidance=self.depot.guidance, state=self:depotStatus(), centre=self.depotSite and location.copy(self.depotSite), changing=p~=nil,
+      -- Every message is in plain English for the player (depotWords.lua); the checks' own words stay in the log.
+      view.physical = { rebuild=design and design.access~=nil and not self.depot.driveJob, driveway=words.say(self.depot.drivewayStatus), choice=self.infrastructure and self.infrastructure.selection,
+        guidance=words.say(self.depot.guidance), state=words.state(self:depotStatus()), stateCode=self:depotStatus(), centre=self.depotSite and location.copy(self.depotSite), changing=p~=nil,
         installed=design and {capacity=self.depotSite.depot.bays,size=design.size or 'Existing',preview=design.preview or design.id,name=design.name,id=design.id,width=design.width,length=design.length,description=design.description},
         legacy=self.depotSite and self.depotSite.depot.version~=4, price=p and price(p.design,p.relocating,p.redevelop), fuel=fuelService.view(self), pumpCost=config.fuelPrice, socket=design and design.fuelSocket~=nil,
-        canInstall=design and design.fuelSocket~=nil and not self.stock and not self.suspended, canStart = problem == nil, problem = problem, layouts = depotLayout.options(),
+        canInstall=design and design.fuelSocket~=nil and not self.stock and not self.suspended, canStart = problem == nil, problem = words.say(problem), layouts = depotLayout.options(),
         defaultLayout = design and design.id or depotLayout.DEFAULT, bays = p and p.bays or design and self.depotSite.depot.bays or (depotLayout.design(depotLayout.DEFAULT,depotLayout.VERSION) or {}).capacity or fleet.BOUGHT_SLOTS * home.CORP_MAX,
         placed = self.depotSite and self.depotSite.depot and self.depotSite.depot.bays or nil }
       if view.physical.placed then
@@ -667,7 +670,7 @@ function M.attach(c)
       end
       if p then
         local runtime=self.depot
-        view.physical.preview = { redevelop=p.redevelop~=nil, downsizing=p.redevelop and p.bays<p.relocating.depot.bays, aerial=p.camera~=nil,adjusted=p.adjusted,relocating=p.relocating~=nil,state = p.state, status = problem or p.boundary or p.status, bays = p.bays, heading = math.floor(p.heading+0.5)%360,
+        view.physical.preview = { redevelop=p.redevelop~=nil, downsizing=p.redevelop and p.bays<p.relocating.depot.bays, aerial=p.camera~=nil,adjusted=p.adjusted,relocating=p.relocating~=nil,state = p.state, status = words.say(problem or p.boundary or p.status), statusDetail = problem or p.boundary or p.status, bays = p.bays, heading = math.floor(p.heading+0.5)%360,
           fixed = p.fixed, distance = p.distance, layout = p.design and p.design.id, name = p.design and p.design.name,
           width = p.design and p.design.width, length = p.design and p.design.length,
           clearing = p.clearing ~= nil or runtime.staged ~= nil,
