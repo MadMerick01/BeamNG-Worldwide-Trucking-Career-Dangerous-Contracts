@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 388 · 15 Dec 2026
+
 - **Resume a career saved in a depot.** Stop at the approach. If the yard cannot load in time, your saved vehicle returns outside. Your existing save still works.
 
 ## Build 387 · 15 Dec 2026
