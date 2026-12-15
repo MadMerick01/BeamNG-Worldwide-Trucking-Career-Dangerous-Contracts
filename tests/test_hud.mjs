@@ -239,7 +239,7 @@ test('a fluid job shows litres, or that it needs a tank', () => {
   assert.deepEqual({ ...a.scope.taken(water) }, { units: 20, kg: 200, pay: 660 }, 'half a tank: 200 L, 200 kg')
   assert.ok(html.includes('taken(j).units * j.unitLitres'), 'the board shows litres')
   assert.ok(html.includes('Needs a tank'), 'and says when a tank is needed')
-  assert.ok(html.includes('L of {{data.load.good | lowercase}}'), 'the job banner shows litres')
+  assert.ok(html.includes('{{volume(data.load.litres)}} of {{data.load.good | lowercase}}'), 'the job banner shows litres')
 })
 test('insurance is only claimed when Lua offers it', () => {
   const a = app()
@@ -444,9 +444,9 @@ test('the name is cleaned, kept short and only sent when it changed', () => {
   let count = a.commands.length
   a.scope.closeIntro()
   assert.equal(a.commands.filter(c => c.includes('setPlayerName')).length, 0, 'unchanged name not sent')
-  a.scope.openIntro(); a.scope.intro.name = '  ZoÃ«   O\'Neil "); x() '
+  a.scope.openIntro(); a.scope.intro.name = '  Zoë   O\'Neil "); x() '
   a.scope.closeIntro()
-  assert.equal(a.commands.at(-1), fixed('setPlayerName("ZoÃ« O\'Neil x")'), 'quotes and brackets taken out')
+  assert.equal(a.commands.at(-1), fixed('setPlayerName("Zoë O\'Neil x")'), 'quotes and brackets taken out')
   assert.equal(a.scope.cleanName('A'.repeat(30)).length, 20, 'at most 20 letters')
   assert.equal(a.scope.cleanName('\\"\n\t'), '', 'no quotes, backslashes or control characters')
   a.state({ state: 'READY', mode: 'start', playerName: 'Sam' }); a.scope.openIntro(); a.scope.intro.name = ''
@@ -747,7 +747,7 @@ test('the km | mi switch changes every distance, is kept, and tells Lua', () => 
   b.scope.setUnits('km')
   assert.equal(b.commands.at(-1), fixed("setUnits('km')"))
   assert.equal(app().scope.units(), 'km', 'km without storage')
-  assert.equal((html.match(/ng-click="setUnits\(u\)"/g) || []).length, 3, 'on both job lists and the start page')
+  assert.equal((html.match(/ng-click="setUnits\(u\)"/g) || []).length, 0, 'native distance settings replace duplicate controls')
   assert.ok(!/\}\} km\b(?!\/)/.test(html.replace(/\{\{unitsText\([^}]*\}\}/g, '')), 'no distance on the HUD is written in km by hand')
 })
 test('conflicting HUD distance filters settle and follow the next explicit selection', () => {
@@ -2272,12 +2272,152 @@ test('Power runs: nothing is looked up on the web for them, and a timed-out web 
   assert.equal(asked.length, 1, 'a business search that timed out stops')
   assert.ok(!a.commands.some(c => c.includes('noBusiness')), 'and is not taken as no business')
 })
+
+test('physical Base uses a compact right placement toolbar and restores Dispatch', () => {
+  const a = app()
+  const layouts = [{ id: 'classic', name: 'Classic Compound' }, { id: 'truckstop', name: 'Truck Stop' }]
+  const state = preview => ({ state: 'READY', home: { physical: { layouts, defaultLayout: 'classic', canStart: true, preview } } })
+  a.state(state())
+  a.scope.openDesk('base')
+  a.scope.depotCommand('start')
+  assert.equal(a.commands.at(-1), fixed("depotCommand('start:classic')"))
+  a.state(state({ layout: 'classic', fixed: false }))
+  assert.equal(a.scope.desk.open, false)
+  a.scope.openDesk('garage')
+  assert.equal(a.scope.desk.open, false)
+  a.scope.selectDepotLayout('truckstop')
+  assert.equal(a.commands.at(-1), fixed("depotCommand('layout:truckstop')"))
+  a.scope.depotCommand('fix')
+  assert.equal(a.commands.at(-1), fixed("depotCommand('fix')"))
+  a.state(state({ layout: 'truckstop', fixed: true, canConfirm: false }))
+  const calls = a.commands.length
+  a.scope.depotCommand('confirm')
+  assert.equal(a.commands.length, calls)
+  a.state(state({ layout: 'truckstop', fixed: true, canConfirm: true }))
+  a.scope.depotCommand('confirm')
+  assert.equal(a.commands.at(-1), fixed("depotCommand('confirm')"))
+  a.state(state())
+  assert.equal(a.scope.desk.open, true)
+  assert.equal(a.scope.tab, 'base')
+  assert.match(html, /placement \{ position:fixed; right:14px/)
+  a.state(state({aerial:true, fixed:true}))
+  a.scope.moveSite('forward')
+  assert.equal(a.commands.at(-1),fixed("depotCommand('forwardLarge')"))
+  a.scope.depotTools.fine=true
+  a.scope.moveSite('turnRight')
+  assert.equal(a.commands.at(-1),fixed("depotCommand('turnRight')"))
+  assert.equal(a.scope.stuckCard({...a.scope.data,tow:{onFoot:true}}),false)
+  assert.notEqual(a.scope.depotTint({state:'pending'}),a.scope.depotTint({state:'valid',adjusted:true}))
+  const panel = html.slice(html.indexOf('aria-label="Depot placement"'), html.indexOf('</section>'))
+  assert.match(panel, /ng-click="depotCommand\('confirm'\)" ng-disabled="!data.home.physical.preview.canConfirm"/)
+  assert.match(panel, /dragDepot/)
+  assert.match(panel, /holdDepot/)
+})
+
+test('Garage keeps parked vehicle details, guidance and wrapping actions in separate rows', () => {
+  const row = html.match(/ng-repeat="car in data.fleet.parked[\s\S]+?(?=ng-repeat="n in fleetEmpty)/)[0]
+  assert.match(row, /fleet-heading[\s\S]*fleet-name[\s\S]*\{\{car.name\}\}[\s\S]*fleet-guide[\s\S]*fleet-actions/)
+  assert.match(html, /fleet-actions \{ display:flex; flex-wrap:wrap/)
+  assert.match(html, /ng-click="guideDepotSwitch\(\)"/)
+  assert.ok(!html.includes('ng-click="depotParkingAction()"'))
+  const a = app()
+  const car = { index: 1, driveAllowed: true }
+  a.state({ state: 'READY', fleet: { guideBay: 'E-03', parkReady: false }, trailer: { deliveryAllowed: true } })
+  a.scope.guideDepotSwitch()
+  assert.equal(a.commands.at(-1), fixed('guideDepotSwitch()'))
+  a.scope.parkDepotVehicle(car)
+  assert.equal(a.commands.at(-1), fixed('guideDepotSwitch()'))
+  a.scope.bringOutTrailer(true)
+  assert.equal(a.commands.at(-1), fixed('bringOutTrailer(true)'))
+})
+
+test('business pickup guidance shows the real radius and yields to the arrived board', () => {
+  const a = app()
+  const compass = { name: 'Depot freight pickup', distanceMetres: 51, radiusMetres: 50, inZone: false }
+  const town = { name: 'Depot freight pickup', business: true, jobs: [], pickup: { inZone: false } }
+  a.state({ state: 'READY', freightCompass: compass, town })
+  assert.equal(a.scope.short(a.scope.pickupStrip(a.scope.data).radiusMetres), '50 m')
+  assert.match(html, /Stop within \{\{short\(pickupStrip\(data\).radiusMetres\)\}\}/)
+  a.state({ state: 'READY', freightCompass: compass, town: { ...town, pickup: { inZone: true } } })
+  assert.equal(a.scope.pickupStrip(a.scope.data), null)
+  assert.equal(a.scope.boardButton(a.scope.data), true)
+})
+
+test('completed trailer storage uses the delivery toast centred on screen', () => {
+  const a = app()
+  const flash = { kind: 'trailer_stored', title: 'Trailer stored', text: 'FPU Long Fuel Tanker\nParking bay E-08' }
+  const state = { state: 'READY', flash }
+  a.state(state)
+  assert.equal(a.scope.notice(state).text, flash.text)
+  assert.match(html, /toast\.\S*trailer-stored \{ top:50%; transform:translate\(-50%, -50%\)/)
+  assert.match(html, /data.flash.kind === 'trailer_stored'/)
+})
+
+test('interaction HUD preference survives rebuilding and preserves manual access', () => {
+  const storage = {getItem(k) { return this[k] }, setItem(k,v) { this[k]=v }}
+  const a=app(storage)
+  assert.equal(a.scope.autoHud,true)
+  a.scope.toggleAutoHud()
+  const b=app(storage)
+  const town={ id:'gn1', name:'Penrith', jobs:[{id:'food_gn1',allowed:true}], pickup:{inZone:true,distanceMetres:10} }
+  for (const t of [town,null,town]) b.state({state:'READY',arrived:true,town:t,stopped:true})
+  assert.equal(b.scope.desk.open,false)
+  assert.equal(b.scope.boardButton(b.scope.data),true)
+  b.scope.openBoard()
+  assert.equal(b.scope.desk.open,true)
+})
+
+
+test('physical Base shows Lua prices and routes redevelopment and fuel commands', () => {
+  assert.ok(html.includes('Redevelop Depot') && html.includes('Relocate Depot'))
+  assert.ok(html.includes('depotLayout().price | number:0') && html.includes('d.price | number:0'))
+  assert.ok(html.includes('preview.downsizing') && html.includes('preview.redevelop'))
+  assert.ok(!html.includes('Change Depot Layout'))
+  const a=app()
+  a.state({state:'READY',gpsAllowed:true,fuelRuns:{hub:{name:'Sydney'},teleportAllowed:true},
+    home:{physical:{placed:20,layouts:[{id:'fleet'}],fuel:{revision:5}}}})
+  a.scope.depotCommand('socket')
+  assert.equal(a.commands.at(-1),fixed("depotCommand('socket')"))
+  a.scope.redevelopDepot('fleet')
+  assert.equal(a.commands.at(-1),fixed("depotCommand('replace:fleet')"))
+  a.scope.data.home.physical.choice='fleet'
+  a.scope.redevelopDepot('fleet',true)
+  assert.equal(a.commands.at(-1),fixed("depotCommand('approve:fleet')"))
+  a.scope.depotCommand('withdraw')
+  assert.equal(a.commands.at(-1),fixed("depotCommand('withdraw')"))
+  a.scope.gpsToDepot()
+  assert.equal(a.commands.at(-1),fixed('gpsToDepot()'))
+  a.scope.teleportToDepot()
+  assert.equal(a.commands.at(-1),fixed('teleportToDepot()'))
+  a.scope.facilityFuel('diesel')
+  assert.equal(a.commands.at(-1),fixed("facilityFuel('diesel',5)"))
+  const count=a.commands.length
+  a.scope.facilityFuel('fill')
+  a.scope.depotCommand('pump')
+  a.scope.redevelopDepot('invented')
+  assert.equal(a.commands.length,count)
+  assert.ok(!html.includes("facilityFuel('fill')"))
+})
+test('depot uses independent BeamNG Custom units and one HUD preference', () => {
+  const a = app()
+  a.state({state:'READY',measurements:{distance:'mi',weight:'kg',volume:'gal',consumption:'MPG'}})
+  assert.equal(a.scope.volume(3.785411784),'1 gal')
+  assert.equal(a.scope.mass(17700),'17,700 kg')
+  assert.equal(a.scope.consumption(10),'23.5 MPG')
+  assert.equal(a.scope.short(10),'33 ft')
+  a.state({state:'READY',measurements:{distance:'km',weight:'lb',volume:'L'}})
+  assert.equal(a.scope.mass(100),'220.5 lb')
+  assert.equal(a.scope.volume(200000),'200,000 L')
+  assert.equal((html.match(/toggleAutoHud\(\)/g)||[]).length,1)
+})
+
 test('freight panel reports transitions and distinguishes explicit route searches', () => {
   const a = app()
   const town = { id: 'gn1', name: 'Penrith', jobs: [], pickup: { inZone: true } }
+  a.scope.toggleAutoHud()
   a.state({ state: 'READY', arrived: true, town })
   a.commands.length = 0
-  a.scope.openDesk('town')
+  a.scope.openBoard()
   a.state({ state: 'READY', arrived: true, town })
   a.scope.setTab('route')
   a.scope.setJobDistance('long')

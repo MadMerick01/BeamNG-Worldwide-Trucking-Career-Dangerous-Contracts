@@ -18,7 +18,10 @@ function instruction(step) {
     (maneuver.startsWith('MERGE') ? 'Merge' : maneuver === 'STRAIGHT' ? 'Continue straight' : null);
 }
 
+let miles = false;
+export function setVoiceUnits(distance) { miles = distance === 'mi'; }
 function spokenDistance(metres) {
+  if (miles) return metres >= 305 ? (metres / 1609.344).toFixed(1) + ' miles' : Math.round(metres * 0.328084) * 10 + ' feet';
   if (metres >= 1000) return (metres / 1000).toFixed(1) + ' kilometres';
   const interval = metres >= 200 ? 25 : 10;
   return Math.round(metres / interval) * interval + ' metres';

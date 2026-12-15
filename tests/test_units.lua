@@ -36,4 +36,14 @@ do
   end
 end
 
+local native=require('earthFreight/measurements')
+settings={getValue=function(k) return ({uiUnitLength='imperial',uiUnitWeight='kg',uiUnitVolume='l',uiUnitConsumptionRate='imperial'})[k] end}
+T.eq(native.read().distance,'mi','native distance')
+T.eq(native.read().weight,'kg','independent weight')
+T.eq(native.read().consumption,'MPG','independent consumption')
+T.eq(native.volume(17105899,true),'17,105.9 L','inventory display')
+T.eq(native.volume(17700000),'17,700 L','diesel quantity')
+T.eq(native.volume(200000000),'200,000 L','capacity')
+settings.getValue=function() error('unavailable') end
+T.eq(native.volume(1250),'1.25 L','volume fallback')
 T.done('km | mi switch')
