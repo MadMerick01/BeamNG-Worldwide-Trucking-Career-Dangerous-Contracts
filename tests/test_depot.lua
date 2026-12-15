@@ -443,6 +443,8 @@ end
 do
   local adapter = F.adapter()
   adapter.depotFrame = a.depotFrame
+  function adapter:depotHomePad(frame) return frame.z + 0.8 end
+  function adapter:depotRestoreVehicle() return true end
   local file = {}
   local function reloaded(mp)
     local r = F.controller({adapter = adapter})
