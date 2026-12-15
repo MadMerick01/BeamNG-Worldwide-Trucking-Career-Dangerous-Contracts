@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 388 · 15 Dec 2026
+
 - **Resume a career saved in a depot.** Stop at the approach. If the yard cannot load in time, your saved vehicle returns outside. Your existing save still works.
 - **New Respawn my truck at base button.** It appears under Teleport to last save while your career is loading. If your truck won't come back where you saved, press it and your truck comes back at your base instead, outside your yard.
 - If your depot doesn't finish loading twice in a row, the next load skips it and brings your truck back outside the yard straight away, and says why.
