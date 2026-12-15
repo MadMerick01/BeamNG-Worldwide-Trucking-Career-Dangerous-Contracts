@@ -763,7 +763,7 @@ function M.new(adapter, shared, key)
   function depot:refresh(now, sample, property)
     if site then site:sync() end
     local p = self.preview
-    if p and not camera.update(p,adapter,now) then self:cancel(); p=nil; self.interrupted=true end
+    if p and not camera.update(p,adapter,now) then local why=p.cameraStop; self:cancel(); p=nil; self.interrupted=why or true end
     if p and sample and sample.valid then
       if not p.fixed then
         p.point = aimPoint(sample, p.distance)

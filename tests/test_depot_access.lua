@@ -76,23 +76,28 @@ getPlayerVehicle=function() return walking and walker or car end
 gameplay_walk={isWalking=function() return walking end,setWalkingMode=function(v) walking=v; return true end,
   getInVehicle=function(v) walking=false; T.eq(v,car,'original vehicle') end}
 core_input_actionFilter={setActionMapPlayerMask=function(_,_,n) mask=n; return true end,clearActionMapPlayerMasks=function() mask=0 end}
-commands={setFreeCamera=function() assert(walking); free=true end,isFreeCamera=function() return free end,setGameCamera=function() free=false end}
+commands={setFreeCamera=function() free=true end,isFreeCamera=function() return free end,setGameCamera=function() free=false end}
 core_camera={getActiveCamName=function() return 'orbit' end,setByName=function(_,mode) restored=mode end,setPosRot=function() end}
 vec3=function(x,y,z) return {x=x,y=y,z=z} end
 quatFromDir=function() return {x=0,y=0,z=0,w=1} end
 local p={heading=45}
 local a={depotFrame=function() return 1,2,3 end,depotGround=function() return 2 end}
-T.check(camera.open(p,0) and mask==-2 and walking and free,'vehicle exit before camera and isolated input')
-T.check(walker.controller.isFrozen and car.controller.isFrozen,'freeze both controllers')
+T.check(camera.open(p,0) and mask==-2 and not walking and free and p.camera.fromCar,'stays in the truck, free camera and isolated input')
+T.check(car.controller.isFrozen and not walker.controller,'freeze the truck, spawn no walker')
 T.check(camera.adjust(p,'orbitLeft',1) and camera.adjust(p,'panN',2) and camera.adjust(p,'zoomIn',2) and p.heading==45,'independent controls')
 T.check(camera.update(p,a,2),'camera pose')
-T.check(not camera.update(p,a,10),'lost HUD watchdog')
+T.check(not camera.update(p,a,10) and p.cameraStop=='the HUD stopped answering','lost HUD watchdog, with its reason')
 camera.close(p)
 T.check(not walking and mask==0 and restored=='orbit' and not free,'restore vehicle and input')
-T.check(not walker.controller.isFrozen and not car.controller.isFrozen and walker.dx==0 and walker.dy==0,'clear movement and release controllers')
+T.check(not car.controller.isFrozen,'release the truck')
 walking=true
-T.check(camera.open(p,0),'start on foot')
+T.check(camera.open(p,0) and not p.camera.fromCar,'start on foot')
+T.check(walker.controller.isFrozen,'freeze the walker')
+walking=false
+T.check(not camera.update(p,a,1) and p.cameraStop=='got in or out of the vehicle','leaving walking mode closes it')
+walking=true
 camera.close(p)
+T.check(walker.dx==0 and walker.dy==0 and not walker.controller.isFrozen,'clear movement and release the walker')
 T.check(walking and mask==0 and not free,'restore walking')
 commands.setFreeCamera=function() error('missing camera') end
 T.check(not camera.open(p,0) and mask==0,'failed entry restores controls')

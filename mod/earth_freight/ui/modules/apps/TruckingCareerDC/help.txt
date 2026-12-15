@@ -172,10 +172,10 @@ You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned r
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
 A depot is a real yard inside your base circle, with parking bays for your trucks and trailers. Buy a base first. Each layout's price depends on its size.
-To build one: pick a layout under Your depot, drive to open ground inside your base circle and stop, then press Place depot. You step out and look down from above.
+To build one: pick a layout under Your depot, drive to open ground inside your base circle and stop, then press Place depot. You stay in your truck while the camera looks down from above.
 Use the panel on the right to move the camera, and to move and turn the yard. Big steps go 20 m or 15 degrees, small steps 1 m or 1 degree. Hold a button to keep going, and drag the panel by its title.
 The outline is green when it fits with a driveway to the road, and amber when it fits with a ramp off the road. Both can be bought. Red means it doesn't fit here, and blue means it's still checking the ground.
-Press Buy to pay and build it, or Cancel to go back to your truck without paying. Then get back in your truck and stop, so the game saves your depot.
+Press Buy to pay and build it, and the game saves it straight away. Press Cancel to go back to your truck without paying.
 Move depot puts the same layout somewhere else in your base circle, for free. Change layout builds a different layout for its full price, with no refund. Your fuel station, fuel and parked trailers move across, and your base stays where it is.
 A fuel station costs {depotFuelStation} and comes with {depotStarterFuel} of diesel and {depotStarterFuel} of petrol, once. After that you fill it yourself. Moving or rebuilding never adds fuel.
 Your circle grows as you get richer, and never shrinks.

@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed: Place depot no longer drops you back in your truck straight away online.** Placing a depot used to get you out of the truck, and online the game could take that walker away again, which closed the overhead view in a moment. Now you stay in your truck while the camera looks down from above. If the view ever does close, the message at the bottom of the Base tab says why. Your saves still work.
+
 ## Build 386 · 15 Dec 2026
 
 - **Placing a depot is simpler to follow.** The Your depot box on the Base tab now lists the four steps to build one, and the placement panel says what to do: move and turn the yard until it turns green, then press Buy. Its controls are labelled Move the camera and Move and turn the depot, with Big steps and Small steps, and the button shows the price.

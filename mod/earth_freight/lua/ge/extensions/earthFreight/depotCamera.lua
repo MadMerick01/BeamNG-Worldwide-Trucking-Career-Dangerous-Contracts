@@ -48,12 +48,11 @@ function M.open(p,now,parkedId)
     assert(commands and commands.isFreeCamera and not commands.isFreeCamera(0))
     local s={held={},mode=core_camera.getActiveCamName(0),yaw=p.heading,zoom=440,x=0,y=0,untilAt=now+8}
     p.camera=s
-    if not gameplay_walk.isWalking() then
-      s.car=assert(getPlayerVehicle(0))
-      assert(gameplay_walk.setWalkingMode(true))
-    end
-    assert(gameplay_walk.isWalking())
-    s.walker=getPlayerVehicle(0):getId()
+    -- The player stays in the truck, frozen, and only the camera flies. Getting out spawned a walker,
+    -- which online is a new BeamMP vehicle that can be swapped or removed under the camera and close it.
+    s.walking=gameplay_walk.isWalking()
+    s.fromCar=not s.walking
+    s.walker=assert(getPlayerVehicle(0)):getId()
     hold(s,getPlayerVehicle(0))
     hold(s,s.car or parkedId and be:getObjectByID(parkedId))
     for _,name in ipairs(maps) do assert(filter.setActionMapPlayerMask(owner,name,-2)) end
@@ -87,9 +86,11 @@ end
 function M.update(p,adapter,now)
   local s=p.camera
   if not s then return true end
-  local ok=pcall(function()
-    assert(now<s.untilAt and gameplay_walk.isWalking() and commands.isFreeCamera(0))
-    assert(getPlayerVehicle(0):getId()==s.walker)
+  local ok,why=pcall(function()
+    assert(now<s.untilAt,'the HUD stopped answering')
+    assert(commands.isFreeCamera(0),'the free camera was switched off')
+    assert(gameplay_walk.isWalking()==s.walking,'got in or out of the vehicle')
+    assert(getPlayerVehicle(0):getId()==s.walker,'the player vehicle changed')
     local x,y,z=adapter:depotFrame(p.point)
     for _,item in ipairs(s.held) do
       local pos=item.object:getPosition()
@@ -110,6 +111,10 @@ function M.update(p,adapter,now)
     core_camera.setPosRot(0,x+s.x-dir.x*s.zoom,y+s.y-dir.y*s.zoom,
       (adapter:depotGround(x,y) or z)-dir.z*s.zoom,q.x,q.y,q.z,q.w)
   end)
+  if not ok then
+    p.cameraStop=tostring(why)
+    if log then log('W','wwDepot','placement camera closed: '..tostring(why)) end
+  end
   return ok
 end
 return M

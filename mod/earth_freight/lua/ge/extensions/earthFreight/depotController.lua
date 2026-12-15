@@ -238,7 +238,7 @@ function M.attach(c)
           return false
         end
       end
-      p.aerialEntry=p.camera and p.camera.car~=nil
+      p.aerialEntry=p.camera and p.camera.fromCar or nil
       self.homeFeedback = nil
       return true
     end
@@ -552,8 +552,9 @@ function M.attach(c)
       if manual and not depot.driveJob then self.homeFeedback=depot.drivewayStatus end
     end
     if depot.interrupted then
+      local why=depot.interrupted~=true and tostring(depot.interrupted) or nil
       depot.interrupted=nil
-      self.homeFeedback='Building stopped. Check your parked car and press Place depot again.'
+      self.homeFeedback='The overhead view closed'..(why and not why:find(':') and (' because '..why) or '')..'. Press Place depot to try again.'
     end
     local blocked=depot.state=='vehicle_in_unbuilt_footprint'
     depot.guidance=blocked and 'A vehicle is parked where your yard goes. Move it out and the yard builds itself.' or nil
