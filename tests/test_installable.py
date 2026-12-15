@@ -119,12 +119,18 @@ class InstalledHooksTest(unittest.TestCase):
                 params = re.search(r'^function M\.' + name + r'\(([^)]*)\)', lua, re.M)
                 self.assertTrue(params and params.group(1).strip(), name + ' drops what the HUD sends it')
 
+    def open_jobs(self):
+        # Dispatch requests offers on demand. Read the next HUD update.
+        self.core.setFreightPanel('town')
+        self.core.onPreRender(0.1)
+        return self.core.getState()
+
     def test_save_restart_and_a_delivery_load_survive_on_disk(self):
         self.core.onExtensionLoaded()
         self.arrive()
         self.core.onPreRender(0.6)
         self.core.onPreRender(0.6)
-        state = self.core.getState()
+        state = self.open_jobs()
         job = next(j for j in state['town']['jobs'].values() if j['allowed'])
         self.assertTrue(self.core.takeJob(job['id']))
         self.assertFalse(self.core.takeJob("food') os.exit() --"), 'odd ids refused')
@@ -158,6 +164,7 @@ class InstalledHooksTest(unittest.TestCase):
         self.assertIsNone(state['load'])
         self.assertIsNotNone(state['fuelRuns'], 'native fuel discovery resumes after delivery')
         self.assertIsNotNone(state['town']['pickup'], 'native town pickup returns after delivery')
+        state = self.open_jobs()
         next_job = next(j for j in state['town']['jobs'].values() if j['allowed'])
         self.assertTrue(self.core.takeJob(next_job['id']))
         self.assertFalse(self.core.abandonJob(), 'confirmation preserves the load')
@@ -214,7 +221,7 @@ class InstalledHooksTest(unittest.TestCase):
         if on_foot:
             self.lua.execute('fakeGarage.walking = true; live.x = 1')
             self.core.onPreRender(0.1)
-        state = self.core.getState()
+        state = self.open_jobs()
         origin = self.lua.globals().originId
         self.assertEqual(state['town']['id'], origin)
         self.assertTrue(state['town']['pickup']['inZone'])

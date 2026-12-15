@@ -13,6 +13,14 @@ const desk = html.slice(html.indexOf('class="ef-desk"'))
 const jobsBoard = html.slice(html.indexOf('class="ef-jobsboard"'), html.indexOf('<div ng-if="data.town">', html.indexOf('class="ef-jobsboard"')))
 const townList = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'")).replace(jobsBoard, '')
 
+// Synchronise the initial closed freight panel before counting button commands.
+function readyApp() {
+  const a = app()
+  a.state({ state: 'READY' })
+  assert.deepEqual(a.commands, [fixed("uiMounted(true)"), fixed("setFreightPanel('')")])
+  return a
+}
+
 test('app mounts and resynchronizes', () => {
   const a = app()
   assert.match(a.commands[0], /uiMounted\(true\)/)
@@ -33,7 +41,7 @@ test('Dispatch offers Stickman GPS and launches or copies its browser hub addres
   assert.equal(a.commands.at(-1), 'setClipboard("' + url + '")')
 })
 test('buttons only send fixed commands when Lua enabled them', () => {
-  const a = app()
+  const a = readyApp()
   const buttons = {
     save: ['saveAllowed', 'save()'],
     requestRepairQuote: ['repairQuoteAllowed', 'requestRepairQuote()'], repairVehicle: ['repairAllowed', 'repairVehicle()'],
@@ -62,7 +70,7 @@ test('Buy second hand opens the list, and a car is only bought by its slot when 
 })
 
 test('Trailer buttons only call Lua when it allows them, and a trailer is bought from the vehicle menu', () => {
-  const a = app()
+  const a = readyApp()
   assert.equal(a.scope.openTrailers, undefined, 'no Buy new trailer list'); assert.equal(a.scope.buyTrailer, undefined)
   assert.ok(!html.includes('Buy new trailer'), 'no Buy new trailer button')
   // The trailer bill: Buy only when Lua allows it, Undo whenever there is a bill.
@@ -120,7 +128,7 @@ test('road trains: Add to rig, Park and the 5th trailer slot only call Lua when 
 })
 
 test('trailer parts bill: Pay only calls Lua when it allows it, and Undo needs a bill', () => {
-  const a = app()
+  const a = readyApp()
   const count = a.commands.length
   a.state({ state: 'READY' }); a.scope.buyTrailerParts(); a.scope.revertTrailerParts()
   a.state({ state: 'READY', trailerPartsChange: { cost: 1500, payAllowed: false } }); a.scope.buyTrailerParts()
@@ -145,7 +153,7 @@ test('paying a bill asks to confirm that total, and a new total asks again', () 
   assert.ok(html.includes('ng-click="cancelPay(); keepCar()"') && html.includes('ng-click="cancelPay(); claimHome()"'), 'keeping a car and buying a home confirm too')
 })
 test('Base: Buy this spot only calls Lua when it allows it, and Base is a tab', () => {
-  const a = app()
+  const a = readyApp()
   assert.ok(a.scope.tabs.some(t => t.id === 'home' && t.label === 'Base'))
   let count = a.commands.length
   a.state({ state: 'READY' }); a.scope.claimHome()
@@ -157,7 +165,7 @@ test('Base: Buy this spot only calls Lua when it allows it, and Base is a tab', 
   assert.ok(html.includes("bookShipping('home')"), 'Relocate lists home')
 })
 test('Your cars: Drive and Sell only send a plain slot number, when Lua allows them', () => {
-  const a = app()
+  const a = readyApp()
   const count = a.commands.length
   a.scope.swapCars({ index: 1, driveAllowed: false }); a.scope.sellParkedCar({ index: 1, sellAllowed: false })
   a.scope.swapCars({ index: '1); evil(', driveAllowed: true }); a.scope.sellParkedCar({ index: 0, sellAllowed: true })
@@ -177,17 +185,17 @@ test('Your cars: Drive and Sell only send a plain slot number, when Lua allows t
   assert.ok(html.includes('ng-click="cancelPay(); buyCarSlot()"'), 'buying a slot confirms first')
 })
 test('town buttons only send fixed commands, with plain ids, when Lua enabled them', () => {
-  const a = app()
+  const a = readyApp()
   const job = { id: 'food_gn1', allowed: false }
   a.state({ state: 'READY', town: { jobs: [job], delivery: { allowed: false } } })
   a.scope.takeJob(job); a.scope.deliverJob(); a.scope.refuel()
-  assert.equal(a.commands.length, 1)
+  assert.equal(a.commands.length, 2)
   a.state({ state: 'READY', town: { refuelAllowed: true, delivery: { allowed: true } } })
   a.scope.takeJob({ id: "food_gn1') os.exit() --", allowed: true }); a.scope.takeJob(null)
-  assert.equal(a.commands.length, 1, 'odd ids never sent')
+  assert.equal(a.commands.length, 2, 'odd ids never sent')
   a.state({ state: 'READY', town: {}, load: { to: 'X' } })
   a.scope.takeJob({ id: 'food_gn1', allowed: true })
-  assert.equal(a.commands.length, 1, 'not with a job on board')
+  assert.equal(a.commands.length, 2, 'not with a job on board')
   a.state({ state: 'READY', town: { delivery: { allowed: true } }, refuel: { allowed: true } })
   a.scope.takeJob({ id: 'food_gn2153471', allowed: true })
   assert.equal(a.commands.at(-1), fixed("takeJob('food_gn2153471', 100)"), 'a full load unless the slider moved')
@@ -218,10 +226,10 @@ test('the load slider shows a straight share of weight and pay as Lua works it o
   assert.ok(html.includes('type="range" min="10" max="100" step="10" ng-model="shares[j.id]"'), 'a slider on each job')
 })
 test('the off-road drop delivers from the Route tab only when Lua allows it, with its arrow turned', () => {
-  const a = app()
+  const a = readyApp()
   const drop = { distanceMetres: 1500, arrow: 90, inZone: false, radiusMetres: 100, delivery: { allowed: false, problem: 'Drive to the drop spot' } }
   a.state({ state: 'READY', load: { to: 'off-road drop', pay: 1700, drop } })
-  a.scope.deliverJob(); assert.equal(a.commands.length, 1, 'not out of the zone')
+  a.scope.deliverJob(); assert.equal(a.commands.length, 2, 'not out of the zone')
   assert.equal(a.scope.tabAlert('route'), false)
   drop.inZone = true; drop.delivery = { allowed: true }
   a.scope.deliverJob(); assert.equal(a.commands.at(-1), fixed('deliverJob()'), 'delivered in the zone')
@@ -242,24 +250,24 @@ test('a fluid job shows litres, or that it needs a tank', () => {
   assert.ok(html.includes('{{volume(data.load.litres)}} of {{data.load.good | lowercase}}'), 'the job banner shows litres')
 })
 test('insurance is only claimed when Lua offers it', () => {
-  const a = app()
+  const a = readyApp()
   a.state({ state: 'READY', insurance: { allowed: false } }); a.scope.claimInsurance()
-  assert.equal(a.commands.length, 1)
+  assert.equal(a.commands.length, 2)
   a.state({ state: 'READY', insurance: { allowed: true } }); a.scope.claimInsurance()
   assert.equal(a.commands.at(-1), fixed('claimInsurance()'))
 })
 test('an insurance debt is only paid off when Lua allows it', () => {
-  const a = app()
+  const a = readyApp()
   a.state({ state: 'READY', insuranceDebt: { owed: 5000, payAllowed: false } }); a.scope.payInsurance()
-  assert.equal(a.commands.length, 1)
+  assert.equal(a.commands.length, 2)
   a.state({ state: 'READY', insuranceDebt: { owed: 5000, payAllowed: true } }); a.scope.payInsurance()
   assert.equal(a.commands.at(-1), fixed('payInsurance()'))
   assert.ok(html.includes('ng-click="payInsurance()"'), 'a Pay off button')
 })
 test('towing is only asked for when Lua allows it, from the Repair card, with the steps shown', () => {
-  const a = app()
+  const a = readyApp()
   a.state({ state: 'READY', tow: { allowed: false, fee: 500 } }); a.scope.towHere(); a.scope.payTow(); a.scope.getOut()
-  assert.equal(a.commands.length, 1)
+  assert.equal(a.commands.length, 2)
   a.state({ state: 'READY', tow: { allowed: true, payAllowed: true, getOutAllowed: true, fee: 500 } })
   a.scope.towHere(); assert.equal(a.commands.at(-1), fixed('towHere()'))
   a.scope.payTow(); assert.equal(a.commands.at(-1), fixed('payTow()'))
@@ -660,7 +668,7 @@ test('the Heli tab hires, goes back to the car, and opens when a hire starts', (
 })
 
 test('a signal beacon shows in the middle of the screen, closes by itself, and is picked up or ignored', () => {
-  const a = app()
+  const a = readyApp()
   a.root.EarthFreightBeacon({}, { title: 'SIGNAL BEACON PICKED UP', text: 'Coordinates for a job.' })
   const box = a.document.body.children[0]
   assert.ok(box, 'box shown'); assert.equal(box.children[0].textContent, 'SIGNAL BEACON PICKED UP')
@@ -1001,7 +1009,7 @@ test('sightseeing: Go sightseeing sits under Street View, and sightseeing swaps 
 
 test('Street View: the address sits in a box with a Copy button, which only copies the local address', () => {
   assert.ok(html.includes('ng-click="copyStreetView()"'), 'Copy button for the address')
-  const a = app()
+  const a = readyApp()
   const before = a.commands.length
   a.scope.copyStreetView(); assert.equal(a.commands.length, before, 'nothing to copy before a state arrives')
   a.state({ state: 'READY', streetView: { on: true, url: 'http://evil.example/");os.exit()--' } }); a.scope.copyStreetView()
@@ -2030,7 +2038,7 @@ test('Drop-off point: close to it, the job card and the strip count the exact me
 })
 
 test('Relocate: the big map opens only when allowed, and the pop-up pays or goes back only when Lua allows it', () => {
-  const a = app()
+  const a = readyApp()
   let count = a.commands.length
   a.state({ state: 'READY', shipping: { mapAllowed: false } }); a.scope.openBigMap()
   assert.equal(a.commands.length, count, 'no map while relocating is barred')

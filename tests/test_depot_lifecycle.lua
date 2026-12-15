@@ -103,7 +103,7 @@ T.eq(d.preview.state, 'valid', 'raw collision is rechecked after reversible clea
 local point, data, mesh, frame = d:build(15.8, anchor)
 T.check(mesh and not data.connection, 'constructs four terrain ramps after validation')
 point.depot = data
-d:use(point, mesh, frame)
+T.check(d:use(point, mesh, frame, function() return true end), 'paid site is adopted')
 T.eq(d:diagnostics(point).siteClearance, 'active', 'ownership retains the clearance region')
 d:clear()
 T.check(forest.suppress == nil, 'clearing a career restores the Earth callback')
