@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Build a physical depot in single player.** Keep your base and optionally add a yard with parking, sliding gates and a freight pickup. Choose from six layouts, move within your territory for free or pay to rebuild. Home travel looks for a clear spot outside the yard.
+- **Manage your fleet and fuel.** Store and retrieve equipment, assemble a road train and add an optional fuel station. Haul discounted bulk fuel home to refill your reserves.
+- **Find jobs at businesses.** Local pickups, compass guidance and wider Dispatch searches use separate catalogue lookups. The jobs board keeps its seeded offers and existing pay rules.
+- **Choose when the HUD opens.** You can turn off automatic opening and still use Dispatch. Distance displays follow BeamNG settings.
+
 ## Build 382 · 10 Dec 2026
 
 - **Road robbers are switched off for now.** No robber will chase you down and EMP you on a long job any more, in single player or online, and the Road robbers box on the Route tab is gone while they're off. The help page's Robbers section says so. Your save still works.
