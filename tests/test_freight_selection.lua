@@ -6,7 +6,7 @@ local places = require('earthFreight/places')
 
 local catalog = require('earthFreight/freightCatalog')
 local depots = require('earthFreight/freightDepots')
-
+local depot = require('earthFreight/depotFreight')
 
 -- Compare the bounded provider with exhaustive distance ordering. Use the
 -- native board itself as reference, with town-only jobs and shortages skipped
@@ -23,7 +23,9 @@ local function exhaustive(origin, list, seed, filter)
 end
 for _, spec in ipairs({{'Belgium',50.65391,5.43912}, {'Munich',48.24042,11.63064},
     {'Alice Springs',-23.77649,133.87567}}) do
-  local origin = {id=string.rep('a',32),type='business',name='Test',latitude=spec[2],longitude=spec[3]}
+  local origin = depot.stop({latitude=spec[2],longitude=spec[3],depot={heading=0,height=10}},'Test')
+  origin.latitude, origin.longitude = spec[2], spec[3]
+  T.check(depot.isStop(origin), 'owned pickup')
   places.ensure(origin)
   local db = catalog.new()
   local provider = depots.new({}, {}, function() end, db)

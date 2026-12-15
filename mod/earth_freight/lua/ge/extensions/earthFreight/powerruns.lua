@@ -279,6 +279,7 @@ function M.attach(c)
 
   -- Why a power run cannot be loaded at this source's place now, or nil when it can.
   function c:powerRunProblem(current, spot)
+    if self.bulkLoad then return 'Unload your bulk fuel first.' end
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived then return 'Power runs are unavailable right now.' end
     if self.load then return 'Deliver or abandon your job first.' end
     if self.vipRun then return 'Drop your VIP off first.' end

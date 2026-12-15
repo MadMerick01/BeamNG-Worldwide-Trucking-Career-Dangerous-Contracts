@@ -3,6 +3,7 @@ local location = require('earthFreight/location')
 local places = require('earthFreight/places')
 local pickups = require('earthFreight/pickups')
 local jobs = require('earthFreight/jobs')
+local depotFreight = require('earthFreight/depotFreight')
 local M = {}
 local catalogConfig = require('earthFreight/freightCatalog')
 -- Metres and seconds. Door lookup and collection retain their own limits.
@@ -29,6 +30,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
   local query, retryAt, release, scanAt, workAt, doorClock
   local markers, entrances, request = {}, {}, nil
   local catalogCache, localTown, localDepots, commercial = {}, nil, {}, {}
+  local ownedDepot, ownedProperty, ownedName
   local centre, localRows, approach, outer, expanded, compass, lastScan
   local refreshes, destinations, reportAt = 0, 0, 60
 
@@ -67,7 +69,20 @@ function M.new(adapter, scene, report, catalog, townPickup)
     if release then release(); release = nil end
     query, retryAt = nil, nil
     self.towns = {}
+    ownedDepot, ownedProperty, ownedName = nil, nil, nil
     catalogCache, localTown, localDepots, commercial = {}, nil, {}, {}
+  end
+
+  function d:setOwnedDepot(property, name)
+    if ownedProperty == property and ownedName == name then return end
+    if ownedDepot and markers[ownedDepot.id] then
+      releaseMarker(markers[ownedDepot.id])
+      markers[ownedDepot.id] = nil
+    end
+    ownedProperty, ownedName = property, name
+    ownedDepot = depotFreight.stop(property, name)
+    scanAt = nil
+    self.revision = self.revision + 1
   end
 
   local function search(point, radius, limit)
@@ -131,6 +146,9 @@ function M.new(adapter, scene, report, catalog, townPickup)
 
   function d:nearby(current, distance)
     local found = {}
+    if ownedDepot and (distance ~= 'approach' or location.distance(current, ownedDepot) <= SEARCH_RADIUS) then
+      found[1] = ownedDepot
+    end
     for _, row in ipairs(self:catalogNearby(current, distance)) do found[#found + 1] = row.place end
     for _, depots in pairs(self.towns) do
       for _, depot in ipairs(depots) do
@@ -215,7 +233,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
 
   function d:compass(current, heading, onFoot)
     if current then refresh(current) end
-    if not current or (next(self.towns) == nil and not localTown and not catalog) then return nil end
+    if not current or (not ownedDepot and next(self.towns) == nil and not localTown and not catalog) then return nil end
     -- Select once per scan or meaningful movement. Direction, actual access
     -- distance and pickup eligibility remain live between scans.
     local function display(stop, town, catalogued)
@@ -244,6 +262,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
       compass.stop, compass.town, compass.catalog = stop, town, catalogued
       best = view
     end
+    if ownedDepot and not onFoot then approach(ownedDepot) end
     -- Discovery covers 3 km around each town, so any pickup within 3 km is linked to a town within 6 km.
     for _, town in ipairs(places.within(current, 2 * SEARCH_RADIUS)) do
       for _, depot in ipairs(self:depots(town.id) or {}) do
@@ -269,6 +288,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
 
   function d:origins(townId)
     local out, seen = {}, {}
+    if ownedDepot then out[1], seen[ownedDepot.id] = ownedDepot, true end
     for _, stop in ipairs(self:depots(townId) or localDepots) do
       out[#out + 1], seen[stop.id] = stop, true
     end
@@ -279,7 +299,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
   end
 
   function d:hasLocations()
-    return catalog ~= nil or next(self.towns) ~= nil
+    return ownedDepot ~= nil or catalog ~= nil or next(self.towns) ~= nil
   end
 
   function d:context(stop)
@@ -380,6 +400,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
     for _, depots in pairs(self.towns) do
       for _, stop in ipairs(depots) do add(stop, places.roadEstimate(origin, stop)) end
     end
+    if ownedDepot then add(ownedDepot, places.roadEstimate(origin, ownedDepot)) end
     if #found == 0 then found = far
     elseif bestHaul then found[#found+1] = bestHaul end
     if #found == 0 and origin.type == 'business' then
@@ -578,10 +599,16 @@ function M.new(adapter, scene, report, catalog, townPickup)
         -- A roadside pickup may be outside its town's discovery circle.
         include(town, SCENE_RANGE, 3)
       end
-      include(selected, DOOR_RANGE, 2)
-      include(load and (load.origin or places.get(load.from)), DOOR_RANGE, 2)
+      if ownedDepot then
+        local target=load and (load.destination or load.business)
+        local delivering=type(target)=='table' and target.id==ownedDepot.id
+        include(ownedDepot, SCENE_RANGE, 2, delivering and ownedDepot.deliveryFlag or ownedDepot.pickupFlag)
+      end
+      local function ordinary(stop) return not depotFreight.isStop(stop) and stop or nil end
+      include(ordinary(selected), DOOR_RANGE, 2)
+      include(ordinary(load and (load.origin or places.get(load.from))), DOOR_RANGE, 2)
       if load and not load.drop and not load.business then
-        include(load.destination or places.get(load.to), DOOR_RANGE, 1)
+        include(ordinary(load.destination or places.get(load.to)), DOOR_RANGE, 1)
       end
       for id, marker in pairs(markers) do
         if not marker.keep then
@@ -617,7 +644,7 @@ function M.new(adapter, scene, report, catalog, townPickup)
         local checkSign = not entrance or not entrance.mounted or marker.signMoved
         if scene.signSite and clock >= (marker.signRetry or 0)
             and checkSign and before(marker, sign) then sign = marker end
-        if not request and marker.stop.type == 'business' and marker.metres <= DOOR_RANGE and scene.resolve and scene.spawn and not entrance
+        if not request and marker.stop.type == 'business' and not depotFreight.isStop(marker.stop) and marker.metres <= DOOR_RANGE and scene.resolve and scene.spawn and not entrance
             and clock >= (marker.retry or 0) and before(marker, door) then door = marker end
       end
     end
@@ -625,7 +652,17 @@ function M.new(adapter, scene, report, catalog, townPickup)
       sign.signRetry = clock + DOOR_RETRY_SECONDS
       local entrance = sign.entrance
       local signOwner = entrance or sign
-      local site = scene.signSite(adapter, sign.point, entrance and entrance.hit)
+      local site
+      if ownedDepot and sign.stop == ownedDepot then
+        local x, y, z
+        if adapter.depotFrame then x, y, z = adapter:depotFrame(sign.point, ownedDepot.foundation) end
+        if x and z then
+          local heading = math.rad(ownedDepot.flagHeading + 180)
+          site = { pos = { x = x, y = y, z = z }, outward = { x = math.sin(heading), y = math.cos(heading), z = 0 } }
+        end
+      else
+        site = scene.signSite(adapter, sign.point, entrance and entrance.hit)
+      end
       if site and site.pos and not entrance then
         for _, other in pairs(markers) do
           local p = other.signPosition
