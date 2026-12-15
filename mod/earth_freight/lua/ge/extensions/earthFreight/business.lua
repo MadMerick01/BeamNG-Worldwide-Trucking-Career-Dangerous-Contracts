@@ -25,7 +25,8 @@ M.MAX_NAME = 60
 M.KINDS = {
   supermarket = 'Supermarket', hardware = 'Hardware store', builders = "Builders' merchant",
   car_parts = 'Car parts', garage = 'Garage', warehouse = 'Warehouse', factory = 'Factory',
-  fuel = 'Fuel station', farm = 'Farm', garden = 'Garden centre', depot = 'Depot', terminal = 'Fuel terminal',
+  fuel = 'Fuel station', farm = 'Farm', garden = 'Garden centre', depot = 'Depot', terminal = 'Fuel terminal', business = 'Business',
+  worship = 'Place of worship',
   -- Power runs (powerruns.lua): the places they load at and the power plant they deliver to.
   coal_mine = 'Coal mine', power_plant = 'Power plant', works = 'Factory', town_pickup = 'Pickup point',
 }
