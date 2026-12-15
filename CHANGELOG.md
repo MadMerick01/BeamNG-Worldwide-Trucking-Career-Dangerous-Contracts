@@ -6,10 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
-- **Build a physical depot in single player.** Keep your base and optionally add a yard with parking, sliding gates and a freight pickup. Choose from six layouts, move within your territory for free or pay to rebuild. Home travel looks for a clear spot outside the yard.
-- **Manage your fleet and fuel.** Store and retrieve equipment, assemble a road train and add an optional fuel station. Haul discounted bulk fuel home to refill your reserves.
-- **Find jobs at businesses.** Local pickups, compass guidance and wider Dispatch searches use separate catalogue lookups. The jobs board keeps its seeded offers and existing pay rules.
-- **Choose when the HUD opens.** You can turn off automatic opening and still use Dispatch. Distance displays follow BeamNG settings.
+- **Build a physical depot in single player.** Keep your base and, if you like, add a yard inside your base circle with parking bays, sliding gates and a freight pickup. Choose from six layouts, from a Micro Depot at $300,000 to a Distribution Centre at $2,600,000. Moving it within your circle is free, and rebuilding as a different layout costs the new price. Home travel now looks for a clear spot outside the yard. Depots are single player for now and don't appear online yet. Built by hobo-games.
+- **Store your fleet and fuel at your depot.** Park and take out trailers in the bays, put a road train together, and add an optional $100,000 fuel station. Haul bulk fuel home at a discount to fill it, then refuel from your own tank.
+- **Pick up jobs at real businesses near you in single player.** They use BeamNG.Earth's own search, so a new area can take a moment to fill. The jobs board keeps its usual offers and pay.
+- **Choose when the HUD opens.** You can turn off automatic opening and still use Dispatch. Distances follow your BeamNG unit settings.
+- Your saves still work.
 
 ## Build 382 · 10 Dec 2026
 

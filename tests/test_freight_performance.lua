@@ -101,25 +101,6 @@ for _, distance in ipairs({ 300, 9000, 90000 }) do
   T.eq(sparse:cacheStats().searches, n, 'positive and negative compass answers persist')
 end
 
--- Compare the bounded selector against a full ordered scan of the shipped data.
-for _, sample in ipairs({ {'Belgium', 50.65391, 5.43912, 35322}, {'Munich', 48.24042, 11.63064},
-    {'Alice Springs', -23.77649, 133.87567, 16} }) do
-  local point = { latitude = sample[2], longitude = sample[3] }
-  local db = assert(catalog.new())
-  local full = db:within(point, 0, 300)
-  if sample[4] then T.eq(#full, sample[4], sample[1] .. ' coverage') end
-  for _, ranked in ipairs({false, true}) do
-    local rank = ranked and places.businessRank or nil
-    if ranked then full = db:within(point, 0, 300, nil, nil, rank) end
-    local function query() return db:within(point, 0, 300, 6, nil, rank, nil, ranked and 'ranked') end
-    local first = query()
-    for i = 1, 6 do T.eq(first[i].place.id, full[i].place.id, sample[1] .. ' ordered result ' .. i) end
-    local stats = db:cacheStats()
-    for i = 1, 30 do query() end
-    T.eq(db:cacheStats().loads, stats.loads, 'no warm tile reconstruction')
-    T.eq(db:cacheStats().evictions, stats.evictions, 'no warm eviction')
-    T.check(stats.records <= catalog.CACHE_RECORDS, 'bounded record count')
-  end
-  print(sample[1], #full, db:cacheStats().records, db:cacheStats().reused)
-end
+-- The business catalogue is not shipped for now, so there is no bundled data to scan.
+T.eq(catalog.new(), nil, 'no bundled catalogue')
 T.done('Freight performance')
