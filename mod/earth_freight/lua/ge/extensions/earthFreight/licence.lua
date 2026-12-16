@@ -1,0 +1,399 @@
+-- Licence classes, after Australia's heavy vehicle licences (C, LR, MR, HR, HC, MC) with three of
+-- our own: Learner and Light Commercial split up the light vehicles, and Road Train Master tops
+-- the ladder. Every career starts on Learner. A licence lets the player buy, and take jobs in, a
+-- rig of its class or any class below it.
+--
+-- KM are career totals: the km driven in earlier classes carry over. A player's km only grow
+-- while they drive their highest class (for Heavy Combination, Medium Rigid counts as well as
+-- Heavy Rigid, as in the real rule), so nobody can drive a car up to the road train number.
+-- The numbers come from how far online players drove in season 1 (MadMerick).
+-- Pure maths; no game globals.
+local M = {}
+
+M.CLASSES = {
+  { id = 'L', name = 'Learner', km = 0 },
+  { id = 'C', name = 'Car', km = 100 },
+  { id = 'LC', name = 'Light Commercial', km = 175 },
+  { id = 'LR', name = 'Light Rigid', km = 275 },
+  { id = 'MR', name = 'Medium Rigid', km = 450 },
+  { id = 'HR', name = 'Heavy Rigid', km = 750 },
+  { id = 'HC', name = 'Heavy Combination', km = 1200 },
+  { id = 'MC', name = 'Multi Combination', km = 2000 },
+  { id = 'RT', name = 'Road Train Master', km = 3300 },
+}
+
+local BY_ID = {}
+for i, c in ipairs(M.CLASSES) do BY_ID[c.id] = i end
+
+-- Weights that split the classes, in kg. A rig's weight is what it weighs empty plus what its
+-- cargo boxes or tank can carry: like a real GVM, fitting more boxes can move it up a class.
+M.LEARNER_KG = 2500
+M.CAR_KG = 3500
+M.LIGHT_COMMERCIAL_KG = 4500
+M.LIGHT_RIGID_KG = 8000
+-- A trailer this heavy loaded makes a Car trailer a Light Commercial one, and one over the heavy
+-- limit makes the rig a Heavy Combination.
+M.CAR_TRAILER_KG = 3500
+M.HEAVY_TRAILER_KG = 9000
+-- Any rig this heavy, trailers and all, is a Road Train Master's.
+M.ROAD_TRAIN_KG = 100000
+
+function M.index(id) return BY_ID[id] end
+function M.get(id) return M.CLASSES[BY_ID[id] or 0] end
+
+local function num(n) return type(n) == 'number' and n == n and n ~= math.huge and n ~= -math.huge end
+
+-- The class index of a rig: { kg, axles, fifthWheel, trailers = { { kg, hitch, dolly } } }. kg is
+-- the truck's loaded weight; nil when unknown, which reads as light. hitch is ball, gooseneck,
+-- fifthwheel or pintle; a dolly carries the trailer behind it and is not counted as a trailer.
+function M.classify(rig)
+  rig = type(rig) == 'table' and rig or {}
+  local kg = num(rig.kg) and rig.kg or 0
+  local axles = num(rig.axles) and rig.axles or 2
+  local count, total, heavyTrailer, semi, gooseneck, carTrailer = 0, kg, false, false, false, false
+  for _, t in ipairs(type(rig.trailers) == 'table' and rig.trailers or {}) do
+    local tkg = num(t.kg) and t.kg or 0
+    total = total + tkg
+    if not t.dolly then
+      count = count + 1
+      if t.hitch == 'fifthwheel' then semi = true end
+      if t.hitch == 'gooseneck' then gooseneck = true end
+      if tkg > M.HEAVY_TRAILER_KG then heavyTrailer = true
+      elseif tkg > M.CAR_TRAILER_KG then carTrailer = true end
+    end
+  end
+  if count >= 3 or total > M.ROAD_TRAIN_KG then return BY_ID.RT end
+  if count == 2 then return BY_ID.MC end
+  if semi or heavyTrailer then return BY_ID.HC end
+  local truck
+  if kg > M.LIGHT_RIGID_KG or (rig.fifthWheel and kg > M.LIGHT_COMMERCIAL_KG) then
+    -- A prime mover running without a trailer counts as a Heavy Rigid.
+    truck = (axles >= 3 or rig.fifthWheel) and BY_ID.HR or BY_ID.MR
+  elseif kg > M.LIGHT_COMMERCIAL_KG then truck = BY_ID.LR
+  elseif kg > M.CAR_KG then truck = BY_ID.LC
+  elseif kg > M.LEARNER_KG then truck = BY_ID.C
+  else truck = BY_ID.L end
+  if count == 1 then
+    if gooseneck or carTrailer then truck = math.max(truck, BY_ID.LC) else truck = math.max(truck, BY_ID.C) end
+  end
+  return truck
+end
+
+-- The next class up from this one, or nil at the top.
+function M.nextOf(held)
+  return M.CLASSES[(BY_ID[held] or 1) + 1]
+end
+
+-- Whether driving a rig of class index rig counts toward the next licence for a player who holds held.
+function M.counts(held, rig)
+  local h = BY_ID[held] or 1
+  if rig == h then return true end
+  -- Heavy Combination opens from Medium or Heavy Rigid.
+  return h == BY_ID.HR and rig == BY_ID.MR
+end
+
+-- Adds km driven in a rig of class index rig to a licence { class, km }. Returns the class newly
+-- earned, or nil. The km stop at the next licence's number until the player drives their highest
+-- class, and one class is earned at a time.
+function M.drive(state, rig, km)
+  if type(state) ~= 'table' or not num(km) or km <= 0 then return nil end
+  local nextClass = M.nextOf(state.class)
+  if not M.counts(state.class, rig) then return nil end
+  state.km = (num(state.km) and state.km or 0) + km
+  if nextClass and state.km >= nextClass.km then
+    state.class = nextClass.id
+    return nextClass
+  end
+  return nil
+end
+
+-- The licence for a career that had none: the class of the biggest rig the player owns, and the
+-- km they had driven, up to the next licence's number. km a career drove beyond it wait for the
+-- player's highest class, as they would have.
+function M.existing(totalKm, ownedIndex)
+  local i = math.max(1, math.min(#M.CLASSES, tonumber(ownedIndex) or 1))
+  local held = M.CLASSES[i]
+  local km = num(totalKm) and math.max(0, totalKm) or 0
+  local nextClass = M.CLASSES[i + 1]
+  if nextClass then km = math.min(km, nextClass.km) end
+  return { class = held.id, km = math.max(km, held.km) }
+end
+
+-- A clean copy of a saved licence, or nil.
+function M.clean(saved)
+  if type(saved) ~= 'table' or not BY_ID[saved.class] or not num(saved.km) or saved.km < 0 or saved.km > 1e9 then return nil end
+  return { class = saved.class, km = saved.km }
+end
+
+-- Why a licence does not cover a rig of class index rig, or nil when it does.
+function M.problem(held, rig, doing)
+  local h = BY_ID[held] or 1
+  if not rig or rig <= h then return nil end
+  local need = M.CLASSES[rig]
+  return 'You need a ' .. need.name .. ' (' .. need.id .. ') licence ' .. (doing or 'for this') .. '. Yours is '
+    .. M.CLASSES[h].name .. ' (' .. M.CLASSES[h].id .. '). See Licence on the Garage page.'
+end
+
+-- What the HUD shows: the class held, the km, the next class and how far to it, and every badge.
+function M.view(state, rig)
+  local h = BY_ID[state and state.class] or 1
+  local held, nextClass = M.CLASSES[h], M.CLASSES[h + 1]
+  local km = state and num(state.km) and state.km or 0
+  local badges = {}
+  for i, c in ipairs(M.CLASSES) do badges[i] = { id = c.id, name = c.name, km = c.km, held = i <= h } end
+  local out = { id = held.id, name = held.name, km = math.floor(km), badges = badges }
+  if nextClass then
+    out.next = { id = nextClass.id, name = nextClass.name, km = nextClass.km }
+    local from = held.km
+    out.share = math.max(0, math.min(1, (km - from) / math.max(1, nextClass.km - from)))
+  end
+  if rig then
+    local r = M.CLASSES[rig]
+    out.rig = { id = r.id, name = r.name, allowed = rig <= h, counts = M.counts(held.id, rig) }
+  end
+  return out
+end
+
+-- How often the class of the rig being driven is worked out again, in seconds.
+M.RECHECK_SECONDS = 3
+
+-- The controller's side: measuring rigs, counting km, the locks on buying and on jobs, and the
+-- Licence card. Attached last, so it can wrap the buy and take functions the other modules add.
+function M.attach(c)
+  local cargo = require('earthFreight/cargo')
+  local trailers = require('earthFreight/trailers')
+
+  local function garage(self) return self.garage end
+
+  -- A trailer of the rig: its loaded weight (empty plus what a job may put on it) and its hitch.
+  local function trailerUnit(self, record, out, car)
+    if type(record) ~= 'table' then return nil end
+    local g = garage(self)
+    local empty = out and out.id and g and g.mass and g:mass(out.id) or 0
+    local limit = record.maxKg
+      or trailers.limitFor(record.model, record.config, out and out.id and g and g.axles and g:axles(out.id) or nil) or 0
+    local hitch = trailers.hitchOf(record.model, record.config)
+    if not hitch then
+      local has = car and trailers.hitches(car) or {}
+      hitch = has.fifthwheel and 'fifthwheel' or has.gooseneck and 'gooseneck' or has.pintle and 'pintle' or 'ball'
+    end
+    return { kg = empty + limit, hitch = hitch, dolly = trailers.isDolly(record.model) or nil }
+  end
+
+  -- The rig of a car (a parts snapshot with the id of the car in the world): its loaded weight,
+  -- axles and fifth wheel, and the trailers given.
+  local function rigOf(self, snapshot, units)
+    if type(snapshot) ~= 'table' then return nil end
+    local g = garage(self)
+    local empty = snapshot.id and g and g.mass and g:mass(snapshot.id)
+      or (g and g.configMass and g:configMass(snapshot.model, snapshot.configFile)) or nil
+    if not empty then return nil end
+    local space = cargo.capacity(snapshot)
+    local carry = (space.kg or 0) + (space.tankKg or 0)
+    if snapshot == self.ownedParts and self.tankReading and self.tankReading.vehicleId == snapshot.id then
+      carry = math.max(carry, (space.kg or 0) + (self.tankReading.litres or 0))
+    end
+    return { kg = empty + carry, axles = snapshot.id and g and g.axles and g:axles(snapshot.id) or nil,
+      fifthWheel = trailers.hitches(snapshot).fifthwheel or nil, trailers = units or {} }
+  end
+
+  -- The trailers behind the player's car: the lead trailer and the road train behind it, hitched
+  -- ones only unless all is set (a trailer bill, while the new trailer waits to be hitched).
+  local function hitched(self, all)
+    local units, car = {}, self.ownedParts
+    local out = self.trailerOut
+    if self.trailer and out and (out.hitched or all) then units[#units + 1] = trailerUnit(self, self.trailer, out, car) end
+    for _, el in ipairs(self.train or {}) do
+      if el.out and (el.out.hitched or all) then units[#units + 1] = trailerUnit(self, el.t, el.out, car) end
+    end
+    return units
+  end
+
+  -- The class index of the rig the player drives now, or nil when it cannot be read. Worked out
+  -- again every RECHECK_SECONDS, and at once when the car or its parts change.
+  function c:rigClass()
+    local owned = self.ownedParts
+    if not owned or not owned.id then return nil end
+    local now, cache = self.clock or 0, self.licenceRig
+    if cache and cache.parts == owned and now - cache.at < M.RECHECK_SECONDS then return cache.class end
+    local rig = rigOf(self, owned, hitched(self, false))
+    local class = rig and M.classify(rig) or nil
+    self.licenceRig = { parts = owned, at = now, class = class }
+    return class
+  end
+
+  -- The class of the biggest rig the player owns, for a career saved before licences: the car they
+  -- drive with its trailers, the cars they keep in Your cars by their game weight, and the
+  -- trailers they own.
+  local function ownedClass(self)
+    local best = self:rigClass() or 1
+    local g = garage(self)
+    for _, car in ipairs(self.storedCars or {}) do
+      local config = type(car) == 'table' and car.config or nil
+      local kg = config and g and g.configMass and g:configMass(config.model, config.partConfigFilename) or nil
+      if kg then best = math.max(best, M.classify({ kg = kg, axles = kg > M.LIGHT_RIGID_KG and 3 or 2 })) end
+    end
+    local owned = {}
+    if self.trailer then owned[#owned + 1] = self.trailer end
+    for _, t in ipairs(self.spareTrailers or {}) do owned[#owned + 1] = t end
+    for _, el in ipairs(self.train or {}) do owned[#owned + 1] = el.t end
+    for _, t in ipairs(owned) do
+      local unit = trailerUnit(self, t, nil, self.ownedParts)
+      if unit then best = math.max(best, M.classify({ trailers = { unit } })) end
+    end
+    if #(self.train or {}) > 0 then best = math.max(best, M.index('MC')) end
+    return best
+  end
+
+  -- The player's licence { class, km }, kept in the save's progression. A career saved before
+  -- licences gets one once its car can be measured; until then there is none and nothing is locked.
+  function c:licence()
+    local progression = self.profile and self.profile.progression
+    if not progression then return nil end
+    if progression.licence then return progression.licence end
+    if not self.arrived or not self.ownedParts or self:rigClass() == nil then return nil end
+    progression.licence = M.existing(progression.totalDistanceKm, ownedClass(self))
+    if self.diag then self.diag:event('licence_existing', progression.licence.class .. ' ' .. math.floor(progression.licence.km)) end
+    if self.autoSaveSoon then self:autoSaveSoon('your licence') end
+    return progression.licence
+  end
+
+  -- Counts km driven toward the next licence. Called with each stretch the odometer counts.
+  function c:licenceDrive(km)
+    local state = self:licence()
+    if not state or self.onFoot or self.hire then return end
+    local earned = M.drive(state, self:rigClass(), km)
+    if earned then
+      local nextClass = M.nextOf(earned.id)
+      self:showFlash('delivered', 'NEW LICENCE: ' .. earned.id, 'You now hold a ' .. earned.name .. ' licence. You can buy and drive '
+        .. earned.name:lower() .. ' rigs.' .. (nextClass and (' Next: ' .. nextClass.name .. ' at ' .. nextClass.km .. ' km.') or ' That is the top class.'))
+      if self.diag then self.diag:event('licence_earned', earned.id) end
+      if self.autoSaveSoon then self:autoSaveSoon('your new licence') end
+    end
+  end
+
+  -- Why the licence does not cover a rig of class index rig, or nil.
+  function c:licenceProblem(rig, doing)
+    local state = self:licence()
+    if not state or not rig then return nil end
+    return M.problem(state.class, rig, doing)
+  end
+
+  -- The class of what a bill buys: the car on the car bill, the car with its new parts on the parts
+  -- bill, the car and its trailers on the trailer bill. Nil when there is no such bill.
+  function c:billClass(kind)
+    if kind == 'car' and self.pendingCar then
+      local snapshot = self.fittedParts and self.fittedParts.id == self.pendingCar.id and self.fittedParts
+        or { id = self.pendingCar.id, model = self.pendingCar.model }
+      local rig = rigOf(self, snapshot, {})
+      return rig and M.classify(rig) or nil
+    elseif kind == 'parts' and self.pendingParts and self.fittedParts then
+      local rig = rigOf(self, self.fittedParts, hitched(self, false))
+      return rig and M.classify(rig) or nil
+    elseif kind == 'trailer' and self.pendingTrailer then
+      local rig = rigOf(self, self.ownedParts, hitched(self, true))
+      return rig and M.classify(rig) or nil
+    end
+    return nil
+  end
+
+  -- Worked out at most once a second for each bill, as the HUD asks many times a second.
+  function c:billLicenceProblem(kind)
+    local bill = kind == 'car' and self.pendingCar or kind == 'parts' and self.pendingParts or kind == 'trailer' and self.pendingTrailer or nil
+    if not bill then return nil end
+    self.licenceBills = self.licenceBills or {}
+    local now, cache = self.clock or 0, self.licenceBills[kind]
+    if not (cache and cache.bill == bill and cache.parts == self.fittedParts and now - cache.at < 1) then
+      cache = { bill = bill, parts = self.fittedParts, at = now, class = self:billClass(kind) }
+      self.licenceBills[kind] = cache
+    end
+    return self:licenceProblem(cache.class, 'to buy this')
+  end
+
+  -- Why the rig the player drives cannot take a job, or nil.
+  function c:jobLicenceProblem()
+    return self:licenceProblem(self:rigClass(), 'to take jobs in this rig')
+  end
+
+  function c:licenceView()
+    local state = self:licence()
+    if not state then return nil end
+    local view = M.view(state, self:rigClass())
+    view.car, view.parts, view.trailer = self:billLicenceProblem('car'), self:billLicenceProblem('parts'), self:billLicenceProblem('trailer')
+    return view
+  end
+
+  -- The locks. Each wraps the function another module added, so its own checks still run first.
+  local function guard(name, kind, field)
+    local original = c[name]
+    if not original then return end
+    c[name] = function(self, ...)
+      local problem = self:billLicenceProblem(kind)
+      if problem then
+        self[field] = problem
+        return false
+      end
+      return original(self, ...)
+    end
+  end
+  local function allowed(name, kind)
+    local original = c[name]
+    if not original then return end
+    c[name] = function(self, ...)
+      return original(self, ...) and self:billLicenceProblem(kind) == nil
+    end
+  end
+  guard('buyCar', 'car', 'carFeedback')
+  allowed('buyCarAllowed', 'car')
+  allowed('keepCarAllowed', 'car')
+  guard('buyParts', 'parts', 'partsFeedback')
+  allowed('buyPartsAllowed', 'parts')
+  guard('buyPickedTrailer', 'trailer', 'trailerFeedback')
+  allowed('buyPickedTrailerAllowed', 'trailer')
+
+  -- Jobs: the board says why, and taking one is refused, in a rig above the licence.
+  local takeProblem = c.takeProblem
+  c.takeProblem = function(self, place)
+    return takeProblem(self, place) or self:jobLicenceProblem()
+  end
+  for _, name in ipairs({ 'takeJob', 'takeFuelRun', 'takePowerRun' }) do
+    local original = c[name]
+    if original then
+      c[name] = function(self, ...)
+        local problem = self:jobLicenceProblem()
+        if problem then
+          self.tradeFeedback = problem
+          return false
+        end
+        return original(self, ...)
+      end
+    end
+  end
+
+  -- Road trains: a second trailer needs Multi Combination, a third Road Train Master.
+  local rigAddProblem = c.rigAddProblem
+  if rigAddProblem then
+    local function addProblem(self, index)
+      local t = self.spareTrailers and self.spareTrailers[index]
+      if not t or trailers.isDolly(t.model) then return nil end
+      local units = hitched(self, true)
+      units[#units + 1] = trailerUnit(self, t, nil, self.ownedParts)
+      local rig = rigOf(self, self.ownedParts, units)
+      return rig and self:licenceProblem(M.classify(rig), 'to tow this many trailers') or nil
+    end
+    c.rigAddProblem = function(self, index, delivery)
+      return rigAddProblem(self, index, delivery) or addProblem(self, index)
+    end
+    local addToRig = c.addToRig
+    c.addToRig = function(self, index, delivery)
+      local problem = addProblem(self, index)
+      if problem then
+        self.trailerFeedback = problem
+        return false
+      end
+      return addToRig(self, index, delivery)
+    end
+  end
+end
+
+return M

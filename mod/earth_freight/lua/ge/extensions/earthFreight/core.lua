@@ -1184,6 +1184,7 @@ function M.new(deps)
     if metres <= 0 then return end
     local progression = self.profile.progression
     progression.totalDistanceKm = progression.totalDistanceKm + metres / 1000
+    if self.licenceDrive then self:licenceDrive(metres / 1000) end
     -- Away chasing a thief, the job waits where it was left (thief.lua).
     if self.load and not self:awayFromJob() then self.load.drivenKm = self.load.drivenKm + metres / 1000 end
     self:roadPuncture(sample, metres, dt)
@@ -4364,6 +4365,8 @@ function M.new(deps)
       robbery = self:robberyView(),
       robMe = self:robMeView(),
       rules = self:rulesView(),
+      -- The Licence card on the Garage page, and why a bill or the jobs board is locked (licence.lua).
+      licence = self.licenceView and self:licenceView() or nil,
       admin = self:adminView(),
       empSound = self.empSounds or 0,
       gateSound = self.gateSounds or 0,
@@ -4442,6 +4445,15 @@ function M.new(deps)
       depotStarterFuel = require('earthFreight/measurements').litres(500),
       depotFuelStation = dollars(require('earthFreight/infrastructureConfig').fuelPrice),
     }
+    -- Licence classes (licence.lua): the km of each, such as {licenceHC}, and the weights that split them.
+    local licence, tonnes = require('earthFreight/licence'), require('earthFreight/measurements').tonnes
+    local function km(id) return (tostring(licence.get(id).km):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
+    rules.licenceC = km('C'); rules.licenceLC = km('LC'); rules.licenceLR = km('LR'); rules.licenceMR = km('MR')
+    rules.licenceHR = km('HR'); rules.licenceHC = km('HC'); rules.licenceMC = km('MC'); rules.licenceRT = km('RT')
+    rules.licenceLearnerKg = tonnes(licence.LEARNER_KG); rules.licenceCarKg = tonnes(licence.CAR_KG)
+    rules.licenceCommercialKg = tonnes(licence.LIGHT_COMMERCIAL_KG); rules.licenceRigidKg = tonnes(licence.LIGHT_RIGID_KG)
+    rules.licenceTrailerKg = tonnes(licence.CAR_TRAILER_KG); rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
+    rules.licenceRoadTrainKg = tonnes(licence.ROAD_TRAIN_KG)
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end
     return rules
@@ -4532,7 +4544,7 @@ function M.new(deps)
       base = self.profile.base, resume = self:careerSavePose(fresh),
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm, lastPunctureKm = progression.lastPunctureKm,
         jobsDone = progression.jobsDone, contractsDone = copy(progression.contractsDone),
-        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed },
+        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence) },
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),
         -- The car's name, for the start page before the car is back and for the car once it is.
         name = self:savedVehicleName(),
@@ -4677,7 +4689,7 @@ function M.new(deps)
       return false
     end
     local saved, why = self:record({ base = start, resume = start,
-      progression = { balance = STARTING_MONEY, totalDistanceKm = 0 }, vehicle = {}, atStart = true,
+      progression = { balance = STARTING_MONEY, totalDistanceKm = 0, licence = { class = 'L', km = 0 } }, vehicle = {}, atStart = true,
       playerName = self.playerName })
     if not saved then
       self.newGameArmed = false
@@ -4731,6 +4743,8 @@ function M.new(deps)
     local ok, saved = pcall(function() return deps.io.exists(STREET_VIEW_FILE) and deps.io.read(STREET_VIEW_FILE) end)
     if ok and type(saved) == 'table' and saved.on == true then c.streetView:start() end
   end
+  -- Licence classes (licence.lua): attached last, as it wraps the buy and take functions above.
+  require('earthFreight/licence').attach(c)
   return c
 end
 

@@ -2032,7 +2032,7 @@ test('Help page: cannot be read, says so and tries again next time', async () =>
   const a = app(null, null, { fetch: () => Promise.resolve(ok ? { ok: true, text: () => Promise.resolve(help) } : { ok: false }), Promise })
   a.scope.help('fuel'); await settle()
   assert.equal(a.scope.helpState.status, 'failed')
-  assert.ok(a.scope.introSteps.length === 6, 'the start page keeps its steps')
+  assert.ok(a.scope.introSteps.length === 7, 'the start page keeps its steps')
   ok = true; a.scope.help('fuel'); await settle()
   assert.equal(a.scope.helpState.status, 'ready'); assert.equal(a.scope.helpState.at, 'fuel')
 })

@@ -1,0 +1,112 @@
+local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
+local L = require('earthFreight/licence')
+
+local function class(rig) return L.CLASSES[L.classify(rig)].id end
+
+-- The ladder: Car at 100 km and Multi Combination at 2,000 km, the steps in between growing by the same share.
+local km = {}
+for _, c in ipairs(L.CLASSES) do km[#km + 1] = c.id .. '=' .. c.km end
+T.eq(table.concat(km, ' '), 'L=0 C=100 LC=175 LR=275 MR=450 HR=750 HC=1200 MC=2000 RT=3300', 'the ladder')
+
+-- Which class a rig is.
+T.eq(class({ kg = 1700 }), 'L', 'a small car is a Learner')
+T.eq(class({}), 'L', 'an unknown weight reads as light')
+T.eq(class({ kg = 2600 }), 'C', 'a ute is a Car')
+T.eq(class({ kg = 1700, trailers = { { kg = 900, hitch = 'ball' } } }), 'C', 'any trailer needs a Car licence')
+T.eq(class({ kg = 2600, trailers = { { kg = 3600, hitch = 'ball' } } }), 'LC', 'a trailer over 3.5 t is Light Commercial')
+T.eq(class({ kg = 2600, trailers = { { kg = 2000, hitch = 'gooseneck' } } }), 'LC', 'a gooseneck is Light Commercial')
+T.eq(class({ kg = 4000 }), 'LC', 'a heavy dually is Light Commercial')
+T.eq(class({ kg = 6000 }), 'LR', 'a light truck is a Light Rigid')
+T.eq(class({ kg = 12000, axles = 2 }), 'MR', 'a 2-axle truck over 8 t is a Medium Rigid')
+T.eq(class({ kg = 20000, axles = 3 }), 'HR', 'a 3-axle truck is a Heavy Rigid')
+T.eq(class({ kg = 9000, axles = 3, fifthWheel = true }), 'HR', 'a prime mover alone is a Heavy Rigid')
+T.eq(class({ kg = 9000, axles = 3, fifthWheel = true, trailers = { { kg = 30000, hitch = 'fifthwheel' } } }), 'HC', 'a semi is a Heavy Combination')
+T.eq(class({ kg = 12000, axles = 2, trailers = { { kg = 20000, hitch = 'pintle' } } }), 'HC', 'a rigid with a heavy drawbar trailer is a Heavy Combination')
+T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 30000, hitch = 'fifthwheel' }, { kg = 1500, dolly = true },
+  { kg = 30000, hitch = 'fifthwheel' } } }), 'MC', 'an A-double is a Multi Combination; the dolly is not a trailer')
+T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 20000, hitch = 'fifthwheel' }, { kg = 20000, hitch = 'fifthwheel' },
+  { kg = 20000, hitch = 'fifthwheel' } } }), 'RT', 'a triple is a Road Train Master')
+T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 95000, hitch = 'fifthwheel' } } }), 'RT', 'over 100 t is a Road Train Master')
+
+-- Km count only in the highest class held, and carry over from class to class.
+local L_, C, LC, LR, MR, HR, HC = 1, 2, 3, 4, 5, 6, 7
+local s = { class = 'L', km = 0 }
+T.eq(L.drive(s, L_, 99), nil, 'not yet a Car licence')
+T.eq(L.drive(s, L_, 1).id, 'C', 'Car at 100 km')
+T.eq(L.drive(s, L_, 500), nil, 'a Learner car no longer counts')
+T.eq(s.km, 100, 'so the km stay put')
+T.eq(L.drive(s, LC, 500), nil, 'nor does a rig above the licence')
+T.eq(L.drive(s, C, 75).id, 'LC', 'Light Commercial at 175 km in all')
+s = { class = 'HR', km = 750 }
+T.eq(L.drive(s, MR, 449), nil, 'with Heavy Rigid, a Medium Rigid still counts')
+T.eq(L.drive(s, MR, 1).id, 'HC', 'toward Heavy Combination')
+T.eq(L.drive({ class = 'RT', km = 3300 }, 9, 10), nil, 'nothing past the top')
+T.eq(L.drive(s, HC, -5), nil, 'no km back')
+
+-- A career from before licences: the class of the biggest rig owned, with its km up to the next number.
+local e = L.existing(760, HC)
+T.eq(e.class, 'HC', 'a semi owner gets Heavy Combination')
+T.eq(e.km, 1200, 'with at least its number')
+e = L.existing(760, C)
+T.eq(e.class .. ' ' .. e.km, 'C 175', 'a ute owner who drove far gets Car, ready to move up')
+e = L.existing(40, L_)
+T.eq(e.class .. ' ' .. e.km, 'L 40', 'a new player keeps their km')
+T.eq(L.clean({ class = 'XX', km = 3 }), nil, 'an unknown class is dropped')
+T.eq(L.clean({ class = 'MC', km = 2100 }).class, 'MC', 'a good one is kept')
+
+-- Locks and the HUD's view.
+T.eq(L.problem('C', C), nil, 'a Car licence covers a car')
+T.check(L.problem('C', HC, 'to buy this'):find('Heavy Combination %(HC%) licence to buy this') ~= nil, 'and says what is needed')
+local v = L.view({ class = 'LR', km = 340 }, HC)
+T.eq(v.next.id .. ' ' .. v.next.km, 'MR 450', 'the next class')
+T.near(v.share, (340 - 275) / (450 - 275), 1e-9, 'the bar to it')
+T.eq(v.rig.allowed, false, 'the semi is not allowed')
+T.eq(#v.badges, 9, 'every badge')
+T.eq(v.badges[4].held, true, 'LR held')
+T.eq(v.badges[5].held, false, 'MR not yet')
+
+-- The controller side, with a pretend garage.
+local masses, axles = {}, {}
+local flashes = {}
+local c = {
+  clock = 0, arrived = true,
+  profile = { progression = { totalDistanceKm = 30, balance = 0 } },
+  garage = {
+    mass = function(_, id) return masses[id] end,
+    axles = function(_, id) return axles[id] end,
+    configMass = function() return nil end,
+  },
+  showFlash = function(_, kind, title) flashes[#flashes + 1] = title end,
+  autoSaveSoon = function() end,
+  takeProblem = function() return nil end,
+  takeJob = function() return true end,
+  buyCar = function() return true end,
+  buyCarAllowed = function() return true end,
+}
+masses[1], axles[1] = 1500, 2
+c.ownedParts = { id = 1, model = 'burnside', parts = {} }
+L.attach(c)
+T.eq(c:licence().class, 'L', 'an old save in the starter gets Learner')
+T.eq(c.profile.progression.licence.km, 30, 'with its km')
+c:licenceDrive(80)
+T.eq(c.profile.progression.licence.class, 'C', 'driving earns the Car licence')
+T.eq(flashes[1], 'NEW LICENCE: C', 'with a big note')
+-- A semi on the car bill.
+masses[2], axles[2] = 9000, 3
+c.pendingCar = { id = 2, model = 'us_semi' }
+c.fittedParts = { id = 2, model = 'us_semi', parts = { 'us_semi_fifthwheel' } }
+T.eq(c:buyCarAllowed(), false, 'a Car licence cannot buy a prime mover')
+T.eq(c:buyCar(), false, 'and paying is refused')
+T.check(type(c.carFeedback) == 'string' and c.carFeedback:find('Heavy Rigid') ~= nil, 'with why')
+c.pendingCar, c.fittedParts = nil, nil
+T.eq(c:buyCarAllowed(), true, 'no bill, no lock')
+-- Jobs in a rig above the licence (a friend's semi).
+c.ownedParts = { id = 2, model = 'us_semi', parts = { 'us_semi_fifthwheel' } }
+c.clock = 10
+T.check(c:takeProblem({}) ~= nil, 'the jobs board says why')
+T.eq(c:takeJob('x'), false, 'and the job is refused')
+T.check(c.tradeFeedback:find('to take jobs') ~= nil, 'with why')
+c:licenceDrive(500)
+T.eq(c.profile.progression.licence.km, 110, 'and its km do not count')
+
+T.done('licence classes')

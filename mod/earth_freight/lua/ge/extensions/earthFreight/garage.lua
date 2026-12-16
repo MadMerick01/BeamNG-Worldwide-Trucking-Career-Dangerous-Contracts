@@ -196,6 +196,31 @@ function M.new(environment)
     return #places > 0 and #places or nil
   end
 
+  -- What the vehicle with this id weighs empty, in kg: the sum of its jbeam node weights. Nil when unreadable.
+  function g:mass(id)
+    local data = vehicleData(id)
+    local nodes = data and type(data.vdata) == 'table' and data.vdata.nodes or nil
+    if type(nodes) ~= 'table' then return nil end
+    local kg = 0
+    for _, node in pairs(nodes) do
+      local w = type(node) == 'table' and tonumber(node.nodeWeight) or nil
+      if w and w == w and w > 0 and w < 1e6 then kg = kg + w end
+    end
+    return kg > 0 and kg or nil
+  end
+
+  -- What a car config weighs empty by the game's own info (its Weight), for a car that is not
+  -- out in the world. Nil when the info has none.
+  function g:configMass(model, configFile)
+    if type(model) ~= 'string' or model == '' then return nil end
+    local key = type(configFile) == 'string' and configFile:match('([^/\\]+)%.pc$') or nil
+    local vehicles = env.vehicles()
+    if not key or type(vehicles) ~= 'table' or type(vehicles.getConfig) ~= 'function' then return nil end
+    local ok, info = pcall(vehicles.getConfig, model, key)
+    local kg = ok and type(info) == 'table' and tonumber(info.Weight) or nil
+    return kg and kg == kg and kg > 0 and kg < 1e6 and kg or nil
+  end
+
   -- Returns the game's price (the Value in the config's info file) and a display name for a car
   -- config, given its .pc path. The price is nil when the config has none.
   function g:carValue(model, configFile)
