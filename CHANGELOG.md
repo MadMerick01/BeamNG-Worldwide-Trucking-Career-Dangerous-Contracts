@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Depot gates now make their sound as they close too**, not only as they open. Your saves still work.
+
 ## Build 390 · 16 Dec 2026
 
 - **Depot gates now make a sound as they open.** You hear it when a gate near you starts to open, at your own depot and at other players' depots. Your saves still work.

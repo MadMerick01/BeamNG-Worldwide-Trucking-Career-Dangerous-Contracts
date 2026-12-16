@@ -15,7 +15,7 @@ function M.attach(c)
 
   -- The EMP sound (the HUD's emp.wav): played once for each, when the player fires and when a robber's EMP hits them.
   function c:empSound() self.empSounds = (self.empSounds or 0) + 1 end
-  -- The depot gate sound (the HUD's gate_open.wav): once each time a gate near the player starts to open (depotObjects.lua).
+  -- The depot gate sound (the HUD's gate_open.wav): once each time a gate near the player starts to open or to close (depotObjects.lua).
   function c:gateSound() self.gateSounds = (self.gateSounds or 0) + 1 end
 
   -- Seconds until the EMP is charged again, 0 when ready.

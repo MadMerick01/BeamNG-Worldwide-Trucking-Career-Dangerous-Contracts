@@ -146,8 +146,9 @@ end
 
 -- Gate panels have ordinary static collision only once closed and clear.
 -- Never rebuild the global collision tree for each animation frame.
--- How near the player has to be to a gate to hear it open.
-M.GATE_SOUND_METRES=60
+-- How near the player has to be to a gate to hear it open or close. A gate closes once the player is past its approach
+-- (gateApproach), so this reaches further than that.
+M.GATE_SOUND_METRES=100
 
 function M.step(g,now,dt,authorised,inside,occupied)
   if authorised or inside or (occupied and g.offset>0) then g.untilAt=now+cfg.gateDwell end
@@ -230,8 +231,11 @@ function M.update(c,runtime,allowed)
     end
     local old=g.offset
     M.step(g,c.clock,c.clock-(g.at or c.clock-0.1),approach,inside,occupied)
-    -- The gate sound (the HUD's gate_open.wav): once as a closed gate starts to open, when the player is near it.
-    if old==0 and g.offset>0 and heard and c.gateSound then c:gateSound() end
+    -- The gate sound (the HUD's gate_open.wav): once as a closed gate starts to open, and once as it starts to close,
+    -- when the player is near it.
+    local closing=g.offset<old
+    if heard and c.gateSound and ((old==0 and g.offset>0) or (closing and not g.closing)) then c:gateSound() end
+    if g.offset~=old then g.closing=closing end
     g.at=c.clock
     local solid=g.offset==0 and (g.solid or not occupied) and not approach and not inside
     local rebuild=g.solid~=solid
