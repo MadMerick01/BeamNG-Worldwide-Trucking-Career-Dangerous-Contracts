@@ -715,6 +715,24 @@ function M.attach(c)
     end
   end
 
+  -- Fit cargo boxes on the HUD: puts the player in the hitched trailer, as pressing Tab to it would, so the game's
+  -- parts menu opens for the trailer. trailerPartsMenuClosed puts them back in the truck.
+  function c:enterTrailerForParts()
+    local out = self.trailerOut
+    if not out or out.id == nil or self.onFoot or not self.ownedParts or not self.garage.enter then return false end
+    if not self.garage:enter(out.id) then return false end
+    self.trailerPartsTruck = self.ownedParts.id
+    return true
+  end
+
+  -- The parts menu closed after Fit cargo boxes: back in the truck.
+  function c:trailerPartsMenuClosed()
+    local truck = self.trailerPartsTruck
+    if truck == nil then return false end
+    self.trailerPartsTruck = nil
+    return self.garage:enter(truck)
+  end
+
   function c:watchTrailerParts()
     local out, t = self.trailerOut, self.trailer
     if not out or not t or not self.garage.parts then return end

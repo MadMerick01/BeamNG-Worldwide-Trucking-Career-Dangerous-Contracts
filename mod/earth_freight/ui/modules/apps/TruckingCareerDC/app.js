@@ -1840,6 +1840,17 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.sellTrailer = function () { if (scope.data.trailer && scope.data.trailer.sellAllowed) core('sellTrailer()') }
       scope.repairTrailer = function () { if (scope.data.trailer && scope.data.trailer.repairAllowed) core('repairTrailer()') }
       // Open the game's own parts menu (Ctrl+W) and car selector (Ctrl+E); the bill then shows up on the Garage tab.
+      // A hitched trailer with no room for cargo: no Cargo Load boxes (or tank) fitted yet.
+      scope.trailerEmpty = function (d) {
+        var t = d && d.trailer && d.trailer.owned
+        return !!(t && t.out && t.hitched && t.space && !(t.space.slots > 0) && !(t.space.litres > 0))
+      }
+      // Fit cargo boxes: Lua puts the player in the trailer and opens the parts menu for it, as pressing Tab to the
+      // trailer would, and puts them back in the truck when the menu closes.
+      scope.openTrailerParts = function () {
+        if (scope.data.garageLocked) return
+        core('trailerPartsMenu()')
+      }
       scope.openPartsMenu = function () {
         if (scope.data.garageLocked) return
         // Lua notes the camera first, so it can put the player back on it when the menu closes.

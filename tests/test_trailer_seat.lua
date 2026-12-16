@@ -53,4 +53,26 @@ do
   T.eq(c.pendingCar, nil, 'no car bill')
 end
 
+-- Fit cargo boxes on the HUD: the player goes into their hitched trailer for the parts menu, is not billed for a
+-- car while there, and is back in the truck when the menu closes.
+do
+  local c, _, a, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  local car = g.vehicleId
+  c.trailer = { model = 'tiltdeck', config = 'vehicles/tiltdeck/x.pc', maxKg = 3000, paid = 5000 }
+  T.check(c:spawnTrailer(), 'out')
+  local id = c.trailerOut.id
+  for _ = 1, 3 do c:tick(0.6) end
+  T.check(c:enterTrailerForParts(), 'in the trailer for its parts')
+  T.eq(g.vehicleId, id, 'sitting in the trailer')
+  a.vehicle = { id = id, model = 'tiltdeck' }
+  for _ = 1, 4 do c:tick(0.6) end
+  T.eq(c.pendingCar, nil, 'no car bill for the trailer')
+  T.check(c:trailerPartsMenuClosed(), 'the menu closed')
+  T.eq(g.vehicleId, car, 'back in the truck')
+  T.check(not c:trailerPartsMenuClosed(), 'only once')
+  c.onFoot = true
+  T.check(not c:enterTrailerForParts(), 'not on foot')
+end
+
 T.done('trailer seat')
