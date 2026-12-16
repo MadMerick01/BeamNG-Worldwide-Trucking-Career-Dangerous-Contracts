@@ -1337,7 +1337,7 @@ test('EMP sound: plays once for each EMP the game counts, never for the count a 
   quiet.state({ state: 'READY', arrived: true, empSound: 1 })
   assert.equal(quiet.scope.empBangs(), 1, 'without Audio it still counts, silently')
 })
-test('Title music: loops at 80% while the start page is open, stops when it closes, and Music: Off turns it off for good', () => {
+test('Title music: loops at 80% while the start page is open, fades out over six seconds when it closes, and Music: Off turns it off for good', () => {
   const made = []
   class Audio {
     constructor(src) { this.src = src; this.paused = true; this.plays = 0; made.push(this) }
@@ -1353,9 +1353,20 @@ test('Title music: loops at 80% while the start page is open, stops when it clos
   a.scope.openIntro()
   assert.equal(m.plays, 1, 'not started twice')
   a.scope.closeIntro()
-  assert.ok(m.paused, 'stops when the page closes')
+  assert.ok(!m.paused, 'closing the page does not cut it off')
+  const fade = () => { while (a.timeouts.length) a.timeouts.shift().fn() }
+  a.timeouts.shift().fn()
+  assert.ok(!m.paused && m.volume < 0.8 && m.volume > 0.75, 'it fades down')
+  let ticks = 1
+  while (a.timeouts.length) { a.timeouts.shift().fn(); ticks++ }
+  assert.equal(ticks, 60, 'over six seconds')
+  assert.ok(m.paused && m.volume === 0.8, 'then stops, ready at 80% for next time')
   a.scope.openIntro()
   assert.ok(!m.paused && music().length === 1, 'plays again when it opens again')
+  a.scope.closeIntro(); a.timeouts.shift().fn(); a.scope.openIntro()
+  assert.ok(!m.paused && m.volume === 0.8, 'opened again mid-fade: back to full volume')
+  fade()
+  assert.ok(!m.paused && m.volume === 0.8, 'and the old fade does not stop it')
   assert.ok(html.includes('toggleMusic()') && html.includes("Music: {{music.on ? 'On' : 'Off'}}"), 'the start page has the switch')
   a.scope.toggleMusic()
   assert.ok(m.paused && a.scope.music.on === false, 'Music: Off stops it')
