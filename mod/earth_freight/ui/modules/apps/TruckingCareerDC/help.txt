@@ -28,21 +28,21 @@ Press Dispatch on the dash to open it: every page of the game, down its side. Jo
 A dot on the Dispatch button means a page has something for you. Close Dispatch with ✕ or a click outside it.
 
 # jobs | Jobs and pay
-Every town's jobs are listed on its Town tab, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, which way (such as NE), how far and what it pays. A job to a business also names the town it's in or near. Open a job and press GPS to see the route before you take it.
+Every town's jobs are listed on its Town tab, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, which way (such as NE), how far and what it pays. A job to a business also names the town it's in or near. Press GPS on a job's line to see the route before you take it.
 Green pay is better than usual, red is worse. A shortage pays double, and a jackpot pays even more.
 Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one with the buttons next to Jobs.
 Prefer miles? Press mi on the km | mi switch next to those buttons, or pick Miles on the start page. Every distance and speed then shows in miles, feet and mph, on the HUD and in the game's messages. It stays set on this PC for every save, and online play works the same either way.
 Every board also has a long haul of parts or bricks to a town {longHaulMinKm} to {longHaulMaxKm} km away, for bigger pay.
 Too big for your car? Use the Load slider on the jobs board to take part of a job, for part of the pay.
 Rough roads and steep ground pay more. The number next to the town's name shows how much, such as ×2.7.
-Tap a job to see its details and press GPS to see the route before you take it.
+Press GPS on a job's line to see the route before you take it. The button turns yellow and the GPS says where it's set.
 A distance with ~ is a guess. Press the job's GPS in town and the GPS measures the real road: the job then shows "km by road" and is paid for it. Winding roads pay much more.
 Measured roads are remembered, so the board shows the real distance next time too. A job you take without measuring is measured once the GPS plans its route.
 Pay only goes up when a road is measured: a job never pays less than the board showed.
 
 # depot | Pickup points and the jobs board
 Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Town page with the jobs board at the top.
-The board has the town's jobs, off-road drops and dangerous contracts, one line each with where it goes, how far and the pay. Tap a job to open its details, Load slider, GPS and Take job. Press Take job and Dispatch closes so you can drive.
+The board has the town's jobs, off-road drops and dangerous contracts, one line each with where it goes, how far and the pay. Each line has a GPS button. Tap a job to open its details, Load slider and Take job. Press Take job and Dispatch closes so you can drive.
 The chips at the top of the Town tab show one kind of job at a time: Freight (with fuel runs and power runs), Dangerous or VIP, with how many there are. All shows everything again, and your choice is kept for next time.
 Closed it? Press the "At the pickup" line on the dash to open it again. It opens by itself once each time you stop there.
 A garage bill or an unpaid relocation hides the board until you settle it. A crash doesn't: you can still take a job with a damaged car.

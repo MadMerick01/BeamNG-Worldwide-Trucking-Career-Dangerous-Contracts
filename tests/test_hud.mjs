@@ -855,7 +855,18 @@ test('each town job and dangerous contract has a GPS button to see where it goes
   assert.equal(a.commands.filter(c => c.includes('takeJob')).length, 0, 'without taking the job')
   a.scope.gpsToContract('death_road')
   assert.ok(a.commands.includes(fixed("gpsToContract('death_road')")), 'a dangerous contract sends its road')
-  assert.ok(html.includes('ng-click="j.network ? gpsToFreightDrop(j.id) : (j.contract ? gpsToContract(j.contract.id) : gpsToTown(j.toId))"') && html.includes('ng-if="!j.drop && !(j.contract && j.contract.special)" aria-label="Set the GPS'), 'no button on off-road drops or the special delivery')
+  assert.equal(html.split('ng-click="gpsJob(j, $event)"').length - 1, 2, 'on each job row, on the jobs board and the Town page')
+  assert.equal(html.split('ng-if="!j.drop && !(j.contract && j.contract.special)" aria-label="Set the GPS').length - 1, 2, 'no button on off-road drops or the special delivery')
+  const sent = a.commands.length
+  a.scope.gpsJob({ id: 'drop_1', drop: true })
+  a.scope.gpsJob({ id: 'x', contract: { id: 'death_road', special: true } })
+  assert.equal(a.commands.length, sent, 'nothing for an off-road drop or the special delivery')
+  let stopped = false
+  a.scope.gpsJob({ id: 'route_ab12_food_cd34', network: true }, { stopPropagation: () => { stopped = true } })
+  assert.equal(a.commands.at(-1), fixed("gpsToFreightDrop('route_ab12_food_cd34')"), 'a business job routes to its business')
+  assert.ok(stopped, 'pressing GPS does not open or close the job')
+  a.scope.gpsJob({ id: 'food_gn1', toId: 'gn1' })
+  assert.equal(a.commands.at(-1), fixed("gpsToTown('gn1')"))
 })
 
 test('folding sections remember how the player left them, and open by themselves when they need the player', () => {
@@ -992,7 +1003,6 @@ test('a hitched trailer with no cargo boxes says so, with Fit cargo boxes taking
 test('each job on the board says which way it goes and, for a business, its town', () => {
   assert.equal(html.split('{{j.compass}}').length - 1, 2, 'on the jobs board and the Town page')
   assert.equal(html.split("{{j.town.near ? 'near ' : ''}}{{j.town.name}}").length - 1, 2)
-  assert.equal(html.split('gpsToFreightDrop(j.id)').length - 1, 2, 'GPS in each opened job')
 })
 test('on a new game the page sends the player to the map, with Start here under the dash', () => {
   const a = app()
@@ -2036,7 +2046,7 @@ test('Fuel runs sit on the Town tab, not the Route tab', () => {
 test('the jobs board is on the desk\'s Town page, and opens there by itself once each time the player stops at a pickup point', () => {
   assert.ok(html.indexOf("tab === 'town'") < html.indexOf('class="ef-jobsboard"') && html.indexOf('class="ef-jobsboard"') < html.indexOf("tab === 'garage'"), 'on the Town page')
   assert.ok(html.includes('<div ng-if="boardButton(data)" class="ef-jobsboard"'), 'only at a pickup point or depot, with nothing in the way')
-  for (const part of ['ng-click="takeJob(j)"', 'ng-click="takeFuelRun(r)"', 'type="range"', 'gpsToContract(j.contract.id)',
+  for (const part of ['ng-click="takeJob(j)"', 'ng-click="takeFuelRun(r)"', 'type="range"', 'ng-click="gpsJob(j, $event)"',
     'ng-click="gpsToRun(r)"', 'data.town.takeProblem', 'data.fuelRuns.problem', "help('depot')"]) {
     assert.ok(jobsBoard.includes(part), part + ' on the jobs board')
   }

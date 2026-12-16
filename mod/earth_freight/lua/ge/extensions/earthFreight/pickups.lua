@@ -282,7 +282,7 @@ function M.attach(c)
     local spot = place.type == 'business' and self.freight:accessPoint(place) or self:pickupSpot(place)
     local ok, why = self.adapter:setDestination(spot, name)
     self.diag:event('gps', ok and ('pickup:' .. place.id) or tostring(why), ok and 'I' or 'W')
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, nil; self.gpsJob = nil
     self.gpsPickup = ok and place.id or nil
     self.vipGpsId = nil
     self.gpsFeedback = ok and ('The GPS is set to the ' .. name .. '.') or 'Could not set the GPS.'

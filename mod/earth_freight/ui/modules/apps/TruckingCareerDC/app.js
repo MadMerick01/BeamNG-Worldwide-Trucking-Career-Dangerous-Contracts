@@ -1392,6 +1392,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       scope.gpsToFreightJob = function (job) { if (scope.data.gpsAllowed && plainId(job)) core("gpsToFreightJob('" + job + "')") }
       scope.gpsToFreightDrop = function (job) { if (scope.data.gpsAllowed && plainId(job)) core("gpsToFreightDrop('" + job + "')") }
+      // The GPS button on a job's row: a business job, a dangerous contract or a town. It sits on the row, so
+      // pressing it doesn't open or close the job.
+      scope.gpsJob = function (j, event) {
+        if (event && event.stopPropagation) event.stopPropagation()
+        if (!j || j.drop) return
+        if (j.network) scope.gpsToFreightDrop(j.id)
+        else if (j.contract) { if (!j.contract.special) scope.gpsToContract(j.contract.id) }
+        else scope.gpsToTown(j.toId)
+      }
       scope.bookShipping = function (destination) {
         if (scope.data.shipping && !scope.data.shipping.booking && plainId(destination)) core("bookShipping('" + destination + "')")
       }

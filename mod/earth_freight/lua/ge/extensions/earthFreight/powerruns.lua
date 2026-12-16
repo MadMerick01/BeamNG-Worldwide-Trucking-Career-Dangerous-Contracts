@@ -364,7 +364,7 @@ function M.attach(c)
     end
     local ok, why = self.adapter:setDestination(spot, spot.name)
     self.diag:event('gps', ok and ('power_source:' .. key) or tostring(why), ok and 'I' or 'W')
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPowerRun = nil, nil, nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPowerRun = nil, nil, nil, nil, nil; self.gpsJob = nil
     self.gpsMine = ok and key or nil
     self.gpsPickup, self.vipGpsId = nil, nil
     self.gpsFeedback = ok and ('The GPS is set to ' .. spot.name .. '.')
@@ -435,7 +435,7 @@ function M.attach(c)
     end
     if not ok then ok, why = self.adapter:setDestination(job.plant, job.plant.name) end
     self.diag:event('gps', ok and ('power_run:' .. job.id .. (both and ':route' or '')) or tostring(why), ok and 'I' or 'W')
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsMine = nil, nil, nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsMine = nil, nil, nil, nil, nil; self.gpsJob = nil
     self.gpsPowerRun = ok and job.id or nil
     self.gpsPickup, self.vipGpsId = nil, nil
     self.gpsFeedback = ok and (both and ('The GPS shows the whole run: ' .. spot.name .. ', then ' .. job.plant.name .. '.')

@@ -131,7 +131,7 @@ function M.attach(c)
       return false
     end
     local ok = self.adapter:setDestination(j.from.point, 'VIP pickup: ' .. j.from.name)
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil; self.gpsJob = nil
     self.vipGpsId = ok and id or nil
     self.vipFeedback = ok and ('The GPS is set to the pickup at ' .. j.from.name .. '. Stop there and ' .. j.vip.name
       .. ' gets in, then the GPS goes on to ' .. j.to.name .. '.')
@@ -212,7 +212,7 @@ function M.attach(c)
     local run = self.vipRun
     if not run or not self.adapter.setDestination then return false end
     local ok = self.adapter:setDestination(run.job.to.point, 'VIP drop-off: ' .. run.job.to.name) == true
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil; self.gpsJob = nil
     run.gps = ok
     return ok
   end

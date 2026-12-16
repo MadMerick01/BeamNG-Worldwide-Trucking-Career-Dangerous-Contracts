@@ -304,7 +304,7 @@ function M.new(deps)
     self.pump, self.pumpBill = nil, nil
     self.ourRespawn, self.rawDamage = nil, nil
     self.rockets, self.rocketsOnCar, self.rocketsCheckedAt = nil, nil, nil
-    self.autoSave, self.gpsTown, self.gpsContract, self.gpsFeedback = nil, nil, nil, nil
+    self.autoSave, self.gpsTown, self.gpsContract, self.gpsFeedback = nil, nil, nil, nil; self.gpsJob = nil
     self.configuration, self.configError = config.load(deps.io)
     self.diag:event('configuration', self.configuration and 'loaded' or self.configError, self.configuration and 'I' or 'W')
     -- A trailer still in the world from before is taken away: the save says where it is.
@@ -2215,9 +2215,26 @@ function M.new(deps)
     return self.adapter:setDestination(point, job.origin.name)
   end
 
+  -- GPS on a job to a business, like GPS on a fuel run: shows the route, lights the job's GPS button and
+  -- says where the GPS is set.
   function c:gpsToFreightDrop(jobId)
     local job = self:freightOffer(self:boardOrigin(self:here(), self.lastSample), jobId)
-    return job and self:routeFreightOffer(job) or false
+    if not job or self.hire or self.pendingFreightTake or not self.adapter.setDestination then
+      self.gpsFeedback = 'The GPS cannot be set right now.'
+      return false
+    end
+    local ok = self:routeFreightOffer(job) == true
+    self.diag:event('gps', ok and ('job:' .. job.id) or 'job_failed', ok and 'I' or 'W')
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, nil
+    self.gpsMine, self.gpsPowerRun = nil, nil
+    self.gpsPickup = nil
+    self.vipGpsId = nil
+    self.gpsJob = ok and job.id or nil
+    local town = job.destination and self:jobTown(job.destination)
+    local name = job.destination and job.destination.name or 'the delivery'
+    if town and town.name ~= name then name = name .. ', ' .. (town.near and 'near ' or '') .. town.name end
+    self.gpsFeedback = ok and ('The GPS shows the route to ' .. name .. '.') or 'Could not set the GPS.'
+    return ok
   end
 
   function c:withSpecialJobs(place, list)
@@ -2473,7 +2490,7 @@ function M.new(deps)
       self.freightGpsAccess = access
       if load.estimateKm then self:measureRoad(load.from, load.to, spot) end
     end
-    self.gpsTown, self.gpsContract, self.gpsFeedback = ok and not load.business and town.id or nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsFeedback = ok and not load.business and town.id or nil, nil, nil; self.gpsJob = nil
     self.gpsPickup = nil
     self.vipGpsId = nil
     if not ok then self.tradeFeedback = 'Set the GPS yourself: copy the drop-off coordinates on the Route tab.' end
@@ -2784,7 +2801,7 @@ function M.new(deps)
     local here = ok and self:here()
     if here and here.id ~= place.id then self:measureRoad(here.id, place.id, spot)
     elseif ok then self.roadMeasure = nil end
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = ok and place.id or nil, nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = ok and place.id or nil, nil, nil, nil; self.gpsJob = nil
     self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
@@ -2803,7 +2820,7 @@ function M.new(deps)
     end
     local ok, why = self.adapter:setDestination(section.start, section.name .. ' start')
     self.diag:event('gps', ok and ('contract_start:' .. section.id) or tostring(why), ok and 'I' or 'W')
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, ok and section.id or nil, nil, nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, ok and section.id or nil, nil, nil; self.gpsJob = nil
     self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
@@ -2816,7 +2833,7 @@ function M.new(deps)
   function c:gpsToFinish(section)
     if not self.adapter.setDestination then return false end
     local ok, why = self.adapter:setDestination(section.finish, section.name .. ' finish')
-    if ok then self.gpsTown, self.gpsContract, self.gpsFeedback, self.vipGpsId = nil, nil, nil, nil end
+    if ok then self.gpsTown, self.gpsContract, self.gpsFeedback, self.vipGpsId = nil, nil, nil, nil; self.gpsJob = nil end
     self.diag:event('gps', ok and ('contract:' .. section.id) or tostring(why), ok and 'I' or 'W')
     return ok == true
   end
@@ -3635,7 +3652,7 @@ function M.new(deps)
         to = section and section.name or job.drop and 'Off-road drop' or to.name, toId = to.id,
         -- A job's GPS button, before it is taken: a town job's goes to the drop-off town, a dangerous
         -- contract's to the start of its road. Off-road drops have no road to route along.
-        gps = (section and self.gpsContract == section.id or not job.drop and not section and self.gpsTown == to.id) or nil,
+        gps = (section and self.gpsContract == section.id or not job.drop and not section and self.gpsTown == to.id or job.origin ~= nil and self.gpsJob == job.id) or nil,
         size = not job.drop and to.size or nil, drop = job.drop ~= nil and not section or nil,
         contract = section and { id = section.id, name = section.name, region = section.region, summary = section.summary,
           fee = not section.special and contracts.FEE or nil, pays = section.pay,
