@@ -93,6 +93,12 @@ T.check(not compass.door, 'the initial compass indicates the business pin')
 T.eq(job.toId, other.id, 'preview includes the business endpoint ID')
 T.check(c:gpsToFreightDrop(job.id), 'offer can route to the delivery business')
 T.eq(a.gps[#a.gps].name, 'Destination Freight', 'delivery GPS uses the named business')
+T.check(tostring(c.gpsFeedback):find('^The GPS shows the route to Destination Freight') ~= nil, 'job GPS says where it is set, like a fuel run')
+T.eq(c.gpsJob, job.id, 'job GPS remembers its job')
+T.check(c.gpsTown == nil and c.gpsRun == nil, 'job GPS replaces the other GPS targets')
+local lit
+for _, j in ipairs(c:boardView(c:boardOrigin(c:here(), c.lastSample))) do if j.id == job.id then lit = j.gps end end
+T.check(lit, "the job's GPS button lights up")
 T.eq(c:view().nearbyRows[1].name, depot.name, 'discovered pickup appears under Nearby')
 T.check(c:gpsToFreightCatalog(c:view().nearbyRows[1].id), 'Nearby GPS routes to the selected business')
 T.check(not c:takeJob(job.id), 'town pickup does not authorize a business job')

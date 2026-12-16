@@ -7,6 +7,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **Every job on the jobs board now says which way it goes and which town it's in.** Each job shows a compass direction, such as NE, next to its distance. A job to a business also names its town, or the nearest town, so you can tell where it goes before you take it. Open a job and press GPS to see the whole route. Your saves still work.
+- **Every job now has its own GPS button on its line**, like fuel runs, on the jobs board and the Town page. You no longer have to open the job first. GPS on a job to a business now works like GPS on a fuel run: the button turns yellow, a line under the board says where the GPS is set (for example "The GPS shows the route to Smith Freight, Penrith"), and it says so when the GPS can't be set. Before, it set the route without any sign that it had. Your saves still work.
 
 ## Build 397 · 16 Dec 2026
 

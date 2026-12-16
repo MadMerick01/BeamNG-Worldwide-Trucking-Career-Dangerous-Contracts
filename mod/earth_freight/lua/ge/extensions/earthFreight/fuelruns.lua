@@ -425,7 +425,7 @@ function M.attach(c)
       self.depotGps.name=name
     end
     self.diag:event('gps', ok and ('fuel_depot:' .. hub.id) or tostring(why), ok and 'I' or 'W')
-    self.gpsTown, self.gpsContract, self.gpsDepot = nil, nil, ok and hub.id or nil
+    self.gpsTown, self.gpsContract, self.gpsDepot = nil, nil, ok and hub.id or nil; self.gpsJob = nil
     self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
@@ -463,7 +463,7 @@ function M.attach(c)
     end
     if not ok then ok, why = self.adapter:setDestination(stop, stopName) end
     self.diag:event('gps', ok and ('fuel_run:' .. job.id .. (both and ':route' or '')) or tostring(why), ok and 'I' or 'W')
-    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, ok and job.id or nil
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, ok and job.id or nil; self.gpsJob = nil
     self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
     self.vipGpsId = nil
