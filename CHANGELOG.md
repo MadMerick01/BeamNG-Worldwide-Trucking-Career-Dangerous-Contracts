@@ -7,6 +7,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **A trailer with no cargo boxes now tells you what to do.** When your hitched trailer has no cargo space yet, the jobs board and the Garage tab say so, with a **Fit cargo boxes** button. It puts you in the trailer with its parts menu open, and closing the menu puts you back in your truck. Then pay for the boxes on the Garage tab as usual. Your saves still work.
+
+## Build 396 · 16 Dec 2026
+
 - **The start page has a new heading** to match the trucking server's website: A TRUCKING CAREER BY MM, with "Truck anywhere on the real Earth, from Alaska to Australia. Start in a rust bucket, finish in a rig." Online, the small line above it reads Worldwide Trucking Career Server. Your saves still work.
 
 ## Build 395 · 16 Dec 2026
