@@ -989,6 +989,11 @@ test('a hitched trailer with no cargo boxes says so, with Fit cargo boxes taking
   assert.match(a.commands.at(-1), /trailerPartsMenu\(\)/)
   assert.equal(html.split('ng-click="openTrailerParts()"').length - 1, 2, 'on the jobs board and the Garage tab')
 })
+test('each job on the board says which way it goes and, for a business, its town', () => {
+  assert.equal(html.split('{{j.compass}}').length - 1, 2, 'on the jobs board and the Town page')
+  assert.equal(html.split("{{j.town.near ? 'near ' : ''}}{{j.town.name}}").length - 1, 2)
+  assert.equal(html.split('gpsToFreightDrop(j.id)').length - 1, 2, 'GPS in each opened job')
+})
 test('on a new game the page sends the player to the map, with Start here under the dash', () => {
   const a = app()
   a.state({ state: 'READY', mode: 'free' })

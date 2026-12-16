@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Every job on the jobs board now says which way it goes and which town it's in.** Each job shows a compass direction, such as NE, next to its distance. A job to a business also names its town, or the nearest town, so you can tell where it goes before you take it. Open a job and press GPS to see the whole route. Your saves still work.
+
 ## Build 397 · 16 Dec 2026
 
 - **A trailer with no cargo boxes now tells you what to do.** When your hitched trailer has no cargo space yet, the jobs board and the Garage tab say so, with a **Fit cargo boxes** button. It puts you in the trailer with its parts menu open, and closing the menu puts you back in your truck. Then pay for the boxes on the Garage tab as usual. Your saves still work.
