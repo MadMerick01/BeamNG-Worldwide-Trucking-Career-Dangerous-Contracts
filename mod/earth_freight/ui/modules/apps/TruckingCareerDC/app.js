@@ -77,6 +77,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var MUSIC = '/ui/modules/apps/TruckingCareerDC/title_music.ogg'
   var MUSIC_KEY = 'earthFreight.titleMusic'
   var MUSIC_VOLUME = 0.8
+  var MUSIC_FADE_MS = 6000
   // MadMerick's small alerts: cha-ching for money in, and the EMP reaching full charge.
   var CASH_SOUND = '/ui/modules/apps/TruckingCareerDC/cha_ching.wav'
   var EMP_CHARGED_SOUND = '/ui/modules/apps/TruckingCareerDC/emp_charged.wav'
@@ -782,7 +783,28 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.music = { on: true }
       try { scope.music.on = window.localStorage.getItem(MUSIC_KEY) !== 'off' } catch (e) {}
       var music = null
-      var syncMusic = function () {
+      // Closing the start page fades the music out over MUSIC_FADE_MS instead of cutting it off.
+      // fading is the number of the fade under way; a new number makes an older fade's next step do nothing.
+      var fading = 0, fades = 0
+      var stopFade = function () { fading = 0 }
+      var fadeMusic = function () {
+        var mine = fading = ++fades
+        var start = music.volume, steps = Math.max(1, Math.round(MUSIC_FADE_MS / 100)), step = 0
+        var tick = function () {
+          if (fading !== mine) return
+          step++
+          if (step >= steps) {
+            fading = 0
+            try { music.pause() } catch (e) {}
+            music.volume = MUSIC_VOLUME
+            return
+          }
+          music.volume = Math.max(0, start * (1 - step / steps))
+          setTimeout(tick, 100)
+        }
+        setTimeout(tick, 100)
+      }
+      var syncMusic = function (fade) {
         var want = scope.music.on && scope.intro && scope.intro.open
         if (want) {
           if (!music) {
@@ -793,13 +815,18 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
               music.volume = MUSIC_VOLUME
             } catch (e) { music = null; return }
           }
+          // Opened again while fading out: back to full volume and carry on.
+          if (fading) { stopFade(); music.volume = MUSIC_VOLUME }
           if (music.paused === false) return
           try {
             var played = music.play()
             if (played && played.catch) played.catch(function (e) { soundFailed(MUSIC, e) })
           } catch (e) { soundFailed(MUSIC, e) }
-        } else if (music) {
+        } else if (music && music.paused === false) {
+          if (fade && scope.music.on) { if (!fading) fadeMusic(); return }
+          stopFade()
           try { music.pause() } catch (e) {}
+          music.volume = MUSIC_VOLUME
         }
       }
       scope.toggleMusic = function () {
@@ -831,7 +858,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (name !== ((scope.data && scope.data.playerName) || '')) core('setPlayerName("' + name + '")')
         scope.typing(false)
         scope.intro.open = false
-        syncMusic()
+        syncMusic(true)
         fit()
         scope.cancelNewGame()
       }
