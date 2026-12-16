@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The start page now opens every time you load in, online too.** Before, joining a server put you straight back at your save and skipped the start page and its music. Now your profile page opens first with the title music playing, and Back to the road takes you into the game. Your saves still work.
+
 ## Build 392 · 16 Dec 2026
 
 - **The start page has title music.** The Worldwide Trucking title track loops quietly in the background while the start page is open, when your career loads and when you open it from Profile. Press Music: Off on the start page to turn it off, and it stays off. Your saves still work.
