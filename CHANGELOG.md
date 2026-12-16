@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Fixed the title music not playing.** The start page's music is now the same kind of sound file as the HUD's other sounds, and it's loaded as soon as the HUD starts, so it plays the moment the start page opens. The download is about 9 MB bigger for it.
+- **Online, the name box on the start page is filled in with the name you joined the server with**, if you haven't typed a name yet. Change it there if you want, and it's kept when you press Save. Your saves still work.
+
 ## Build 394 · 16 Dec 2026
 
 - **The title music fades out** over six seconds when you press Back to the road, instead of stopping dead. Music: Off still stops it straight away. Your saves still work.

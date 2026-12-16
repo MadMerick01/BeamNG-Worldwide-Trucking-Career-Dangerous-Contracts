@@ -74,7 +74,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var EMP_SOUND = '/ui/modules/apps/TruckingCareerDC/emp.wav'
   var GATE_SOUND = '/ui/modules/apps/TruckingCareerDC/gate_open.wav'
   // The title music (MadMerick's title track), looping on the start page at 80% volume.
-  var MUSIC = '/ui/modules/apps/TruckingCareerDC/title_music.ogg'
+  var MUSIC = '/ui/modules/apps/TruckingCareerDC/title_music.wav'
   var MUSIC_KEY = 'earthFreight.titleMusic'
   var MUSIC_VOLUME = 0.8
   var MUSIC_FADE_MS = 6000
@@ -804,17 +804,23 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         }
         setTimeout(tick, 100)
       }
+      // A WAV, like every other HUD sound (the game's browser didn't play it as Ogg), loaded as the HUD starts so it is
+      // ready the moment the start page opens.
+      var loadMusic = function () {
+        if (music || typeof Audio === 'undefined') return music
+        try {
+          music = new Audio(MUSIC)
+          music.loop = true
+          music.preload = 'auto'
+          music.volume = MUSIC_VOLUME
+          if (typeof music.load === 'function') music.load()
+        } catch (e) { music = null }
+        return music
+      }
       var syncMusic = function (fade) {
         var want = scope.music.on && scope.intro && scope.intro.open
         if (want) {
-          if (!music) {
-            if (typeof Audio === 'undefined') return
-            try {
-              music = new Audio(MUSIC)
-              music.loop = true
-              music.volume = MUSIC_VOLUME
-            } catch (e) { music = null; return }
-          }
+          if (!loadMusic()) return
           // Opened again while fading out: back to full volume and carry on.
           if (fading) { stopFade(); music.volume = MUSIC_VOLUME }
           if (music.paused === false) return
@@ -834,13 +840,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         try { window.localStorage.setItem(MUSIC_KEY, scope.music.on ? 'on' : 'off') } catch (e) {}
         syncMusic()
       }
+      if (scope.music.on) loadMusic()
       // A HUD rebuilt while the start page is open carries on with it.
       syncMusic()
       fit()
       scope.openIntro = function (d) {
         if (scope.closeHelp) scope.closeHelp()
         if (loadHelp) loadHelp()
-        scope.intro.name = ((d || scope.data || {}).playerName) || ''
+        // The name the player typed before, or online the name they joined the server with, kept when they close the page.
+        var known = d || scope.data || {}
+        scope.intro.name = known.playerName || scope.cleanName(known.onlineName) || ''
         scope.intro.open = true
         syncMusic()
         fit()

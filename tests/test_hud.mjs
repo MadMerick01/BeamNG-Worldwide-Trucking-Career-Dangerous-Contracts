@@ -967,6 +967,16 @@ test('loading straight back at the save, as online does, still opens the start p
   b.state({ state: 'READY', mode: 'resume', arrived: true, resume: {}, stranded: true })
   assert.equal(b.scope.intro.open, false, 'not over something that needs the HUD')
 })
+test('online, the name box starts with the name the player joined the server with, until they type their own', () => {
+  const a = app()
+  a.state({ state: 'READY', mode: 'resume', arrived: true, resume: {}, onlineName: 'Knight<08>KR' })
+  assert.equal(a.scope.intro.name, 'Knight08KR', 'filled in, tidied like a typed name')
+  a.scope.closeIntro()
+  assert.ok(a.commands.some(c => c.includes('setPlayerName("Knight08KR")')), 'and kept when the page closes')
+  const b = app()
+  b.state({ state: 'READY', mode: 'resume', arrived: true, resume: {}, playerName: 'Merick', onlineName: 'Other' })
+  assert.equal(b.scope.intro.name, 'Merick', 'a name they typed comes first')
+})
 test('on a new game the page sends the player to the map, with Start here under the dash', () => {
   const a = app()
   a.state({ state: 'READY', mode: 'free' })
@@ -1345,7 +1355,8 @@ test('Title music: loops at 80% while the start page is open, fades out over six
   }
   const storage = { getItem(k) { return this[k] }, setItem(k, v) { this[k] = v } }
   const a = app(storage, undefined, { Audio })
-  const music = () => made.filter(x => x.src.endsWith('/title_music.ogg'))
+  const music = () => made.filter(x => x.src.endsWith('/title_music.wav'))
+  assert.ok(music().length === 1 && music()[0].preload === 'auto' && music()[0].paused, 'a WAV, loaded as the HUD starts')
   a.scope.openIntro()
   assert.equal(music().length, 1, 'the start page plays the title music')
   const m = music()[0]
