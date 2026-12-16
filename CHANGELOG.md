@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 394 · 16 Dec 2026
+
 - **The title music fades out** over six seconds when you press Back to the road, instead of stopping dead. Music: Off still stops it straight away. Your saves still work.
 
 ## Build 393 · 16 Dec 2026
