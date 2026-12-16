@@ -380,7 +380,7 @@ for i,data in ipairs(saved) do
   local g=mesh.gates[1]
   local vehicles={}
   local sim={clock=0,lastSample={vehicle={id=17}},adapter={depotVehicles=function() return vehicles end},
-    depot={mesh=mesh,verified=true,frame=frame}}
+    depot={mesh=mesh,verified=true,frame=frame},gateSound=function(self) self.sounds=(self.sounds or 0)+1 end}
   objects.update(sim)
   T.eq(#g.panels,5,'five gate sections')
   T.eq(g.panels[1].collisionType,'Collision Mesh','closed collision')
@@ -389,9 +389,11 @@ for i,data in ipairs(saved) do
   for j=1,27 do sim.clock=j/4; objects.update(sim) end
   T.near(math.abs(g.panels[1].x-start),26,0.001,'full gate travel')
   T.eq(g.panels[1].collisionType,'None','clear while moving')
+  T.eq(sim.sounds,1,'the gate sound plays once as it starts to open')
   vehicles[1]=nil
   for j=1,27 do sim.clock=30+j/4; objects.update(sim) end
   T.eq(g.panels[1].collisionType,'Collision Mesh','closed again')
+  T.eq(sim.sounds,1,'not as it closes')
   objects.clear(mesh)
   T.eq(alive,0,'no leaked detail')
 end

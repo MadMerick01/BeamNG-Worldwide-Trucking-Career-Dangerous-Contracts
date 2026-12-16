@@ -1324,6 +1324,19 @@ test('EMP sound: plays once for each EMP the game counts, never for the count a 
   quiet.state({ state: 'READY', arrived: true, empSound: 1 })
   assert.equal(quiet.scope.empBangs(), 1, 'without Audio it still counts, silently')
 })
+test('Gate sound: plays once each time a depot gate near the player starts to open', () => {
+  const played = [], made = []
+  class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
+  const a = app(undefined, undefined, { Audio })
+  assert.equal(made.filter(x => x.src.endsWith('/gate_open.wav')).length, 1, 'loaded as the HUD starts')
+  a.state({ state: 'READY', arrived: true, gateSound: 2 })
+  assert.equal(played.length, 0, 'the first count is old news')
+  a.state({ state: 'READY', arrived: true, gateSound: 3 })
+  assert.equal(played.length, 1, 'a gate opening: the sound plays')
+  assert.equal(played[0].src, '/ui/modules/apps/TruckingCareerDC/gate_open.wav')
+  a.state({ state: 'READY', arrived: true, gateSound: 3 })
+  assert.equal(played.length, 1, 'no change: no sound')
+})
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }

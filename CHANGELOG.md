@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Depot gates now make a sound as they open.** You hear it when a gate near you starts to open, at your own depot and at other players' depots. Your saves still work.
+
 ## Build 389 · 16 Dec 2026
 
 - **New Respawn my truck at base button.** It appears under Teleport to last save while your career is loading. If your truck won't come back where you saved, press it and your truck comes back at your base instead, outside your yard.

@@ -72,6 +72,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   // MadMerick's alert, played once when a new call's card shows.
   var MAYDAY_SOUND = '/ui/modules/apps/TruckingCareerDC/mayday_alert.wav'
   var EMP_SOUND = '/ui/modules/apps/TruckingCareerDC/emp.wav'
+  var GATE_SOUND = '/ui/modules/apps/TruckingCareerDC/gate_open.wav'
   // MadMerick's small alerts: cha-ching for money in, and the EMP reaching full charge.
   var CASH_SOUND = '/ui/modules/apps/TruckingCareerDC/cha_ching.wav'
   var EMP_CHARGED_SOUND = '/ui/modules/apps/TruckingCareerDC/emp_charged.wav'
@@ -580,6 +581,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         } catch (e) { soundFailed(path, e) }
       }
       loadSound(EMP_SOUND, 0.8)
+      loadSound(GATE_SOUND, 0.7)
       loadSound(CASH_SOUND, 0.6)
       loadSound(EMP_CHARGED_SOUND, 0.6)
       loadSound(LIGHT_SOUND, 0.8)
@@ -622,6 +624,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (scope.atDestination(next) && !scope.atDestination(previous)) chime()
         // Only a new one: never for the count a rebuilt HUD first sees.
         if (previous && typeof previous.empSound === 'number' && next.empSound > previous.empSound) empBang()
+        // A depot gate near the player starting to open.
+        if (previous && typeof previous.gateSound === 'number' && next.gateSound > previous.gateSound) playSound(GATE_SOUND, 0.7)
         if (previous && typeof previous.cashSound === 'number' && next.cashSound > previous.cashSound) cashIn()
         if (empReady(previous) === 'charging' && empReady(next) === 'ready') empCharged()
         // Reading the Mayday Rescue page when a new call comes in: it is seen there, so the desk stays open.
