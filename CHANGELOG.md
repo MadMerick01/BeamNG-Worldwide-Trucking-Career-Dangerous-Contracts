@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The start page has title music.** The Worldwide Trucking title track loops quietly in the background while the start page is open, when your career loads and when you open it from Profile. Press Music: Off on the start page to turn it off, and it stays off. Your saves still work.
+
 ## Build 391 · 16 Dec 2026
 
 - **Depot gates now make their sound as they close too**, not only as they open. Your saves still work.

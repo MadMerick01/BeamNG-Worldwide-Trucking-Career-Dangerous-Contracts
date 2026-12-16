@@ -73,6 +73,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var MAYDAY_SOUND = '/ui/modules/apps/TruckingCareerDC/mayday_alert.wav'
   var EMP_SOUND = '/ui/modules/apps/TruckingCareerDC/emp.wav'
   var GATE_SOUND = '/ui/modules/apps/TruckingCareerDC/gate_open.wav'
+  // The title music (MadMerick's title track), looping on the start page at 80% volume.
+  var MUSIC = '/ui/modules/apps/TruckingCareerDC/title_music.ogg'
+  var MUSIC_KEY = 'earthFreight.titleMusic'
+  var MUSIC_VOLUME = 0.8
   // MadMerick's small alerts: cha-ching for money in, and the EMP reaching full charge.
   var CASH_SOUND = '/ui/modules/apps/TruckingCareerDC/cha_ching.wav'
   var EMP_CHARGED_SOUND = '/ui/modules/apps/TruckingCareerDC/emp_charged.wav'
@@ -767,12 +771,45 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var d = scope.data
         if (d && d.gpsAllowed && d.load && !d.load.drop) core('gpsToDelivery()')
       }
+      // The title music: loops quietly in the background while the start page is open, as a career loads and whenever
+      // the player opens it from Profile. Music: On / Off on the start page turns it off for good on this PC.
+      scope.music = { on: true }
+      try { scope.music.on = window.localStorage.getItem(MUSIC_KEY) !== 'off' } catch (e) {}
+      var music = null
+      var syncMusic = function () {
+        var want = scope.music.on && scope.intro && scope.intro.open
+        if (want) {
+          if (!music) {
+            if (typeof Audio === 'undefined') return
+            try {
+              music = new Audio(MUSIC)
+              music.loop = true
+              music.volume = MUSIC_VOLUME
+            } catch (e) { music = null; return }
+          }
+          if (music.paused === false) return
+          try {
+            var played = music.play()
+            if (played && played.catch) played.catch(function (e) { soundFailed(MUSIC, e) })
+          } catch (e) { soundFailed(MUSIC, e) }
+        } else if (music) {
+          try { music.pause() } catch (e) {}
+        }
+      }
+      scope.toggleMusic = function () {
+        scope.music.on = !scope.music.on
+        try { window.localStorage.setItem(MUSIC_KEY, scope.music.on ? 'on' : 'off') } catch (e) {}
+        syncMusic()
+      }
+      // A HUD rebuilt while the start page is open carries on with it.
+      syncMusic()
       fit()
       scope.openIntro = function (d) {
         if (scope.closeHelp) scope.closeHelp()
         if (loadHelp) loadHelp()
         scope.intro.name = ((d || scope.data || {}).playerName) || ''
         scope.intro.open = true
+        syncMusic()
         fit()
         checkServer()
       }
@@ -788,6 +825,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (name !== ((scope.data && scope.data.playerName) || '')) core('setPlayerName("' + name + '")')
         scope.typing(false)
         scope.intro.open = false
+        syncMusic()
         fit()
         scope.cancelNewGame()
       }
@@ -2087,6 +2125,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (scope.data.home && scope.data.home.physical && scope.data.home.physical.preview) core("depotCommand('cancel')")
         scope.stopDepotHold()
         if (dragEnd) dragEnd()
+        if (music) { try { music.pause() } catch (e) {} }
         disposed = true
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)
