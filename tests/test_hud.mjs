@@ -1324,6 +1324,35 @@ test('EMP sound: plays once for each EMP the game counts, never for the count a 
   quiet.state({ state: 'READY', arrived: true, empSound: 1 })
   assert.equal(quiet.scope.empBangs(), 1, 'without Audio it still counts, silently')
 })
+test('Title music: loops at 80% while the start page is open, stops when it closes, and Music: Off turns it off for good', () => {
+  const made = []
+  class Audio {
+    constructor(src) { this.src = src; this.paused = true; this.plays = 0; made.push(this) }
+    load() {} play() { this.paused = false; this.plays++; return { catch() {} } } pause() { this.paused = true }
+  }
+  const storage = { getItem(k) { return this[k] }, setItem(k, v) { this[k] = v } }
+  const a = app(storage, undefined, { Audio })
+  const music = () => made.filter(x => x.src.endsWith('/title_music.ogg'))
+  a.scope.openIntro()
+  assert.equal(music().length, 1, 'the start page plays the title music')
+  const m = music()[0]
+  assert.ok(m.loop && !m.paused && m.volume === 0.8, 'looping, at 80%')
+  a.scope.openIntro()
+  assert.equal(m.plays, 1, 'not started twice')
+  a.scope.closeIntro()
+  assert.ok(m.paused, 'stops when the page closes')
+  a.scope.openIntro()
+  assert.ok(!m.paused && music().length === 1, 'plays again when it opens again')
+  assert.ok(html.includes('toggleMusic()') && html.includes("Music: {{music.on ? 'On' : 'Off'}}"), 'the start page has the switch')
+  a.scope.toggleMusic()
+  assert.ok(m.paused && a.scope.music.on === false, 'Music: Off stops it')
+  a.scope.closeIntro(); a.scope.openIntro()
+  assert.ok(m.paused, 'and it stays off')
+  const b = app(storage, undefined, { Audio })
+  assert.equal(b.scope.music.on, false, 'remembered after a restart')
+  b.scope.toggleMusic()
+  assert.equal(storage['earthFreight.titleMusic'], 'on', 'and turned back on')
+})
 test('Gate sound: plays once each time a depot gate near the player starts to open', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
