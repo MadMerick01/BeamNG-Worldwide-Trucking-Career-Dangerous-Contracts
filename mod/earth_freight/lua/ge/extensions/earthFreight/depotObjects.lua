@@ -146,6 +146,9 @@ end
 
 -- Gate panels have ordinary static collision only once closed and clear.
 -- Never rebuild the global collision tree for each animation frame.
+-- How near the player has to be to a gate to hear it open.
+M.GATE_SOUND_METRES=60
+
 function M.step(g,now,dt,authorised,inside,occupied)
   if authorised or inside or (occupied and g.offset>0) then g.untilAt=now+cfg.gateDwell end
   local opening=g.untilAt and g.untilAt>now
@@ -189,11 +192,14 @@ function M.update(c,runtime,allowed)
     local r=g.r
     local rf=layout.rampFrame(r)
     local approach,occupied,inside=false,false,false
+    local heard=false
     for _,p in ipairs(vehicles) do
       local b=geometry[p.id]
       local x,y=layout.localPoint(d.frame,b and b.cx or p.x,b and b.cy or p.y)
       local across,along=layout.localPoint(rf,x,y)
       local radius=b and math.sqrt(b.halfLength^2+b.halfWidth^2)+2 or 15
+      if c.lastSample and c.lastSample.vehicle and p.id==c.lastSample.vehicle.id
+          and across*across+along*along<=M.GATE_SOUND_METRES^2 then heard=true end
       if math.abs(across)<r.width/2+radius and math.abs(along)<r.gate.approach+radius then
         if allowed then
           if allowed(p.id) then approach=true end
@@ -207,6 +213,7 @@ function M.update(c,runtime,allowed)
       if x then
         local a,l=layout.localPoint(rf,x,y)
         if math.abs(a)<r.width and math.abs(l)<r.gate.approach then approach=true; occupied=true end
+        if a*a+l*l<=M.GATE_SOUND_METRES^2 then heard=true end
       else occupied=true end
     end
     -- An Earth scene reset may remove just the panel, leaving its
@@ -223,6 +230,8 @@ function M.update(c,runtime,allowed)
     end
     local old=g.offset
     M.step(g,c.clock,c.clock-(g.at or c.clock-0.1),approach,inside,occupied)
+    -- The gate sound (the HUD's gate_open.wav): once as a closed gate starts to open, when the player is near it.
+    if old==0 and g.offset>0 and heard and c.gateSound then c:gateSound() end
     g.at=c.clock
     local solid=g.offset==0 and (g.solid or not occupied) and not approach and not inside
     local rebuild=g.solid~=solid

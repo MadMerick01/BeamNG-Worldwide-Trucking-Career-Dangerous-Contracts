@@ -4312,6 +4312,7 @@ function M.new(deps)
       rules = self:rulesView(),
       admin = self:adminView(),
       empSound = self.empSounds or 0,
+      gateSound = self.gateSounds or 0,
       cashSound = self.cashSounds or 0,
       away = self:awayView(),
       home = self:infrastructureView(self:homeView(current)),
