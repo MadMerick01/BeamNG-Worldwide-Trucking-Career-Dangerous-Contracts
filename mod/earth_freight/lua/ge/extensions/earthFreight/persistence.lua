@@ -81,8 +81,10 @@ local function progression(p)
       done[i] = id
     end
   end
+  -- The licence (licence.lua): a career saved before licences, or with an unreadable one, gets one
+  -- worked out again from the rigs it owns.
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, lastPunctureKm = p.lastPunctureKm, jobsDone = p.jobsDone,
-    contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed}
+    contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed, licence = require('earthFreight/licence').clean(p.licence) }
 end
 
 -- A saved position, with the altitude and heading when present. Returns a clean copy, or nil and why.
@@ -515,7 +517,7 @@ function M.newProfile(base, pose, vehicle, balance)
   return {
     schemaVersion = M.SCHEMA, profileId = 'default', generation = 0,
     base = location.copy(base), resume = location.copy(pose),
-    progression = { balance = balance or 0, totalDistanceKm = 0 },
+    progression = { balance = balance or 0, totalDistanceKm = 0, licence = { class = 'L', km = 0 } },
     vehicle = { model = vehicle and vehicle.model, configuration = vehicle and vehicle.configuration },
   }
 end

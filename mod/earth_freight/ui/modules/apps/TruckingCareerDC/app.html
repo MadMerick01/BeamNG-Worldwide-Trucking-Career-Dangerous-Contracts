@@ -1253,6 +1253,7 @@
           <div ng-if="data.balance >= data.carChange.cost" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.carChange.cost | number:0}}.</div>
           <div ng-if="data.balance < data.carChange.cost" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.carChange.cost - data.balance | number:0}} short.</div>
           <div ng-if="data.load" style="font-size:13px;color:#eb5757;">Deliver or abandon your job before you change cars.</div>
+          <div ng-if="data.licence.car" style="font-size:13px;color:#eb5757;">{{data.licence.car}}</div>
           <div ng-if="data.carChange.keepCost != null" style="margin-top:6px;font-size:13px;color:#c9d6d2;">Or keep your {{data.carChange.oldName || 'old car'}} in slot {{data.carChange.keepSlot}} of Your cars: no trade-in, ${{data.carChange.keepCost | number:0}}.</div>
           <div ng-if="data.carChange.slotsFull" style="margin-top:6px;font-size:13px;color:#c9d6d2;">Every slot in Your cars is taken, so your old car can only be traded in. Sell a parked car to free a slot.<span ng-if="data.carChange.slotHint"> {{data.carChange.slotHint}}</span></div>
           <div ng-if="!isConfirming('car', data.carChange.cost) && !isConfirming('keep', data.carChange.keepCost)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
@@ -1281,6 +1282,7 @@
           <div style="display:flex;gap:8px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(242,201,76,.5);font-weight:bold;"><span style="flex:1;">Total</span><span>${{data.partsChange.cost | number:0}}</span></div>
           <div ng-if="data.balance >= data.partsChange.cost" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.partsChange.cost | number:0}}.</div>
           <div ng-if="data.balance < data.partsChange.cost" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.partsChange.cost - data.balance | number:0}} short.</div>
+          <div ng-if="data.licence.parts" style="font-size:13px;color:#eb5757;">{{data.licence.parts}}</div>
           <div ng-if="!isConfirming('parts', data.partsChange.cost)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button type="button" ng-click="askToPay('parts', data.partsChange.cost)" ng-disabled="!data.buyPartsAllowed" ng-style="data.buyPartsAllowed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Pay ${{data.partsChange.cost | number:0}}</button>
             <button type="button" ng-click="revertParts()" ng-disabled="!data.revertPartsAllowed" style="padding:7px 12px;">Undo changes</button>
@@ -1299,6 +1301,7 @@
           <div style="font-size:13px;color:#c9d6d2;">Carries up to {{mass(data.trailer.bill.maxKg)}}<span ng-if="data.trailer.bill.loads">. The load it came with was taken off, and is not in the price</span>.</div>
           <div ng-if="!data.trailer.bill.short" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.trailer.bill.price | number:0}}.</div>
           <div ng-if="data.trailer.bill.short" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.trailer.bill.short | number:0}} short.</div>
+          <div ng-if="data.licence.trailer" style="font-size:13px;color:#eb5757;">{{data.licence.trailer}}</div>
           <div ng-if="!isConfirming('trailer', data.trailer.bill.price)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button type="button" ng-click="askToPay('trailer', data.trailer.bill.price)" ng-disabled="!data.trailer.bill.payAllowed" ng-style="data.trailer.bill.payAllowed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Buy ${{data.trailer.bill.price | number:0}}</button>
             <button type="button" ng-click="undoPickedTrailer()" style="padding:7px 12px;">Undo</button>
@@ -1358,6 +1361,21 @@
           </div>
           <div ng-if="data.garageLocked" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.garageLocked}}</div>
           <div style="margin-top:4px;font-size:12px;color:#7d8b88;">Nothing is paid until you see the bill here. <button type="button" class="ef-q" ng-click="help('car')" title="How this works" aria-label="How this works">?</button></div>
+        </div>
+        <div ng-if="data.licence && !data.partsChange && !data.usedCars" class="ef-sec">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('licence')" aria-expanded="{{isOpen('licence')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('licence') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Licence</div><span class="ef-sum"><b style="padding:0 6px;border-radius:3px;background:#f2c94c;color:#0c1318;">{{data.licence.id}}</b> {{data.licence.name}} &middot; {{distKm(data.licence.km)}}</span></div><button type="button" class="ef-q" ng-click="help('licence')" title="How licences work" aria-label="How licences work">?</button></div>
+          <div ng-if="isOpen('licence')" class="ef-sb">
+            <div style="display:flex;flex-wrap:wrap;gap:4px;">
+              <span ng-repeat="b in data.licence.badges track by b.id" title="{{b.name}}{{b.km ? ', ' + distKm(b.km) : ''}}" ng-style="b.held ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c'} : {color:'#7d8b88'}" style="min-width:30px;padding:2px 6px;border:1px solid #568d7a;border-radius:4px;text-align:center;font-weight:bold;font-size:13px;">{{b.id}}</span>
+            </div>
+            <div ng-if="data.licence.next" style="margin-top:6px;">
+              <div style="height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;"><div ng-style="{width: (data.licence.share * 100) + '%'}" style="height:100%;background:#f2c94c;"></div></div>
+              <div style="margin-top:3px;font-size:13px;">{{distKm(data.licence.km)}} of {{distKm(data.licence.next.km)}} to {{data.licence.next.name}} ({{data.licence.next.id}})</div>
+            </div>
+            <div ng-if="!data.licence.next" style="margin-top:6px;font-size:13px;color:#f2c94c;">You hold every class. Nothing is out of reach.</div>
+            <div ng-if="data.licence.rig && !data.licence.rig.allowed" style="margin-top:4px;font-size:13px;color:#eb5757;">Your rig is {{data.licence.rig.name}} ({{data.licence.rig.id}}), above your licence: no jobs in it, and its km don't count.</div>
+            <div ng-if="data.licence.rig && data.licence.rig.allowed && !data.licence.rig.counts && data.licence.next" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Your rig is {{data.licence.rig.name}} ({{data.licence.rig.id}}). Drive a {{data.licence.name}} rig for your km to count.</div>
+          </div>
         </div>
         <div ng-if="data.fleet && !data.partsChange && !data.usedCars" class="ef-sec">
           <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('fleet')" aria-expanded="{{isOpen('fleet')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('fleet') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Your cars</div><span class="ef-sum">{{data.fleet.used}} of {{data.fleet.slots}} slots used<span ng-if="data.fleet.worth > 0"> &middot; ${{data.fleet.worth | number:0}}</span></span></div></div>
