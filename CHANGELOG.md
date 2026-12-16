@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 400 · 16 Dec 2026
+
 - **Licences: earn your way from a Learner car to road trains.** Every career now starts on a Learner (L) licence, and you move up by driving: Car (C) at 100 km, Light Commercial (LC) at 175 km, Light Rigid (LR) at 275 km, Medium Rigid (MR) at 450 km, Heavy Rigid (HR) at 750 km, Heavy Combination (HC) at 1,200 km, Multi Combination (MC) at 2,000 km and Road Train Master (RT) at 3,300 km. The km carry over from class to class, but they only grow while you drive a rig of your highest class. A big note at the top of the screen tells you when you earn a new class.
 - **What you drive decides its class:** its weight with what its cargo boxes, tank and trailers can carry, its axles and its trailers. A semi trailer needs Heavy Combination, two trailers need Multi Combination and three need Road Train Master. You can't pay a bill for a car, parts or a trailer above your licence, and the jobs board won't give you a job in a rig above it. The new **Licence** card on the Garage page shows your class, every badge and how far it is to the next one, and the **?** on it explains it all.
 - Your saves still work. A career from before licences gets the licence for the biggest rig it owns, and your km so far count toward the next class.
