@@ -114,7 +114,7 @@ Buy a trailer with Buy new truck or trailer on the Garage tab, which opens the g
 Any trailer in the game can be bought, mod ones and dollies too, at its price in the menu. One sold with a load, such as logs or steel coils, has the load taken off and costs less.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
 No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it. A tanker trailer's tank always carries its full size, such as {longTanker} on the long Randolph tanker.
-To change a trailer's parts, switch into it and use the game's parts menu. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
+A new trailer may have no cargo space until you fit Cargo Load boxes on it. While it is hitched, the jobs board and the Garage tab say so: press Fit cargo boxes, and you are put in the trailer with its parts menu open. Close the menu and you are back in your truck. You can also press Tab to switch into the trailer and open the parts menu yourself. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
 Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
 
 # trains | Road trains

@@ -4894,6 +4894,18 @@ function M.repairVehicle() return safely(function() return ensure():repairVehicl
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
 -- The HUD's Buy parts button is about to open the parts menu.
 function M.partsMenuOpening() return safely(function() return ensure():partsMenuOpening(false) end) end
+-- The HUD's Fit cargo boxes: the player goes into the hitched trailer and the game's parts menu opens for it.
+function M.trailerPartsMenu()
+  return safely(function()
+    local c = ensure()
+    if not c:enterTrailerForParts() then return false end
+    c:partsMenuOpening(false)
+    local vehicles, hooks = rawget(_G, 'core_vehicles'), rawget(_G, 'guihooks')
+    if vehicles and vehicles.openPartsSelectorUI then vehicles.openPartsSelectorUI()
+    elseif hooks then hooks.trigger('ChangeState', { state = 'menu.vehicleconfig.parts' }) end
+    return true
+  end)
+end
 -- Pit prep's Tune the car is about to open the game's tuning screen: the panel over it (Back to grid) shows, and
 -- leaving the tuning screen goes straight back to driving.
 local tuningRaceCar = false
@@ -4934,7 +4946,12 @@ function M.onUiChangedState(to, from)
         end
       end
     end
-    return safely(function() if active then active:partsMenuClosed(true) end end)
+    return safely(function()
+      if active then
+        active:partsMenuClosed(true)
+        active:trailerPartsMenuClosed()
+      end
+    end)
   end
 end
 function M.revertParts() return safely(function() return ensure():revertParts(false) end) end

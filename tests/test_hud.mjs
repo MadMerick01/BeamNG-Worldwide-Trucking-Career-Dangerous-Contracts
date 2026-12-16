@@ -977,6 +977,18 @@ test('online, the name box starts with the name the player joined the server wit
   b.state({ state: 'READY', mode: 'resume', arrived: true, resume: {}, playerName: 'Merick', onlineName: 'Other' })
   assert.equal(b.scope.intro.name, 'Merick', 'a name they typed comes first')
 })
+test('a hitched trailer with no cargo boxes says so, with Fit cargo boxes taking the player to its parts', () => {
+  const a = app()
+  const trailer = space => ({ owned: { name: 'Dry Van', out: true, hitched: true, space } })
+  a.state({ state: 'READY', mode: 'free', trailer: trailer({ slots: 0, kg: 0 }) })
+  assert.equal(a.scope.trailerEmpty(a.scope.data), true, 'no room yet')
+  assert.equal(a.scope.trailerEmpty({ trailer: trailer({ slots: 4, kg: 2000 }) }), false, 'boxes fitted')
+  assert.equal(a.scope.trailerEmpty({ trailer: trailer({ slots: 0, litres: 30000 }) }), false, 'a tanker has room')
+  assert.equal(a.scope.trailerEmpty({ trailer: { owned: { out: true, hitched: false, space: { slots: 0 } } } }), false, 'only once hitched')
+  a.scope.openTrailerParts()
+  assert.match(a.commands.at(-1), /trailerPartsMenu\(\)/)
+  assert.equal(html.split('ng-click="openTrailerParts()"').length - 1, 2, 'on the jobs board and the Garage tab')
+})
 test('on a new game the page sends the player to the map, with Start here under the dash', () => {
   const a = app()
   a.state({ state: 'READY', mode: 'free' })
