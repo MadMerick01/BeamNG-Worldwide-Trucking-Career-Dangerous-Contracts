@@ -390,10 +390,11 @@ for i,data in ipairs(saved) do
   T.near(math.abs(g.panels[1].x-start),26,0.001,'full gate travel')
   T.eq(g.panels[1].collisionType,'None','clear while moving')
   T.eq(sim.sounds,1,'the gate sound plays once as it starts to open')
-  vehicles[1]=nil
+  -- Driven on through and away: past the approach, still in earshot.
+  vehicles[1]={id=17,x=g.r.x,y=g.r.y+70}
   for j=1,27 do sim.clock=30+j/4; objects.update(sim) end
   T.eq(g.panels[1].collisionType,'Collision Mesh','closed again')
-  T.eq(sim.sounds,1,'not as it closes')
+  T.eq(sim.sounds,2,'and once more as it starts to close')
   objects.clear(mesh)
   T.eq(alive,0,'no leaked detail')
 end
