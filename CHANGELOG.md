@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The start page has a new heading** to match the trucking server's website: A TRUCKING CAREER BY MM, with "Truck anywhere on the real Earth, from Alaska to Australia. Start in a rust bucket, finish in a rig." Online, the small line above it reads Worldwide Trucking Career Server. Your saves still work.
+
 ## Build 395 · 16 Dec 2026
 
 - **Fixed the title music not playing.** The start page's music is now the same kind of sound file as the HUD's other sounds, and it's loaded as soon as the HUD starts, so it plays the moment the start page opens. The download is about 9 MB bigger for it.
