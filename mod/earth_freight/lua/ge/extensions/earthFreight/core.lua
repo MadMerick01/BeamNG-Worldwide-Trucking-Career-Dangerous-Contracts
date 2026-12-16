@@ -961,6 +961,17 @@ function M.new(deps)
     return self.playerName and (greeting .. ', ' .. self.playerName) or greeting
   end
 
+  -- Online, the name the player joined the BeamMP server with; nil offline or where BeamMP doesn't say.
+  function c:onlineName()
+    if not self.mp then return nil end
+    local mp = rawget(_G, 'MPConfig')
+    if type(mp) ~= 'table' or type(mp.getNickname) ~= 'function' then return nil end
+    local ok, name = pcall(mp.getNickname)
+    if not ok or type(name) ~= 'string' then return nil end
+    name = name:gsub('%s+', ' '):match('^ ?(.-) ?$')
+    return name ~= '' and name or nil
+  end
+
   -- Sets the player's name. Spaces are tidied, and an empty name clears it. Returns false when the
   -- name is too long or has characters a save cannot hold.
   function c:setPlayerName(name)
@@ -4205,6 +4216,8 @@ function M.new(deps)
       -- On a BeamMP server: the start page then calls the career the server's, not the offline one on this PC.
       online = self.mp ~= nil or nil,
       playerName = self.playerName,
+      -- Online, with no name typed yet: the name the player joined the server with, to fill in the name box.
+      onlineName = not self.playerName and self:onlineName() or nil,
       nameUnsaved = self.playerName ~= self.savedName,
       newGameAllowed = self:newGameAllowed(),
       newGameArmed = self.newGameArmed,
