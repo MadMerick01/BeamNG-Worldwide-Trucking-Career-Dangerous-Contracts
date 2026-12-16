@@ -954,6 +954,19 @@ test('the start page opens in a big window in the middle of the screen, with the
     'YOUR CAREER', 'data.career.jobsDone', 'data.career.contractsDone', 'climbAt(data.car.climb)', 'RUST BUCKET', 'Welcome back', 'ng-model="intro.name"',
     'ng-click="newGame()"', 'openMap() : closeIntro()', 'earth_freight_starter.jpg']) assert.ok(page.includes(part), part)
 })
+test('loading straight back at the save, as online does, still opens the start page once', () => {
+  const a = app()
+  a.state({ state: 'READY', mode: 'resume', arrived: true, resume: {} })
+  assert.equal(a.scope.intro.open, true, 'the start page opens, so the title music plays')
+  a.scope.closeIntro()
+  a.state({ state: 'READY', mode: 'resume', arrived: true, resume: {} })
+  assert.equal(a.scope.intro.open, false, 'only once each load')
+  a.remount(); a.state({ state: 'READY', mode: 'resume', arrived: true, resume: {} })
+  assert.equal(a.scope.intro.open, false, 'not again when a menu rebuilds the HUD')
+  const b = app()
+  b.state({ state: 'READY', mode: 'resume', arrived: true, resume: {}, stranded: true })
+  assert.equal(b.scope.intro.open, false, 'not over something that needs the HUD')
+})
 test('on a new game the page sends the player to the map, with Start here under the dash', () => {
   const a = app()
   a.state({ state: 'READY', mode: 'free' })

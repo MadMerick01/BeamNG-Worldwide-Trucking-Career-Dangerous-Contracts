@@ -645,6 +645,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           return !!(d && d.thief && ((d.thief.phase === 'stolen' && !d.thief.road) || (d.thief.road && d.thief.phase === 'chasing')))
         }
         if (previous && previous.state && stolen(next) && !stolen(previous)) { maydayAlert(); toTop() }
+        // Each time the game is loaded the start page opens once, even when the player is already back at their save
+        // (online, the server puts them there), so the title music plays and Back to the road takes them in.
+        if ((next.mode === 'start' || next.mode === 'resume') && !kept.loadShown && !urgent(next)) {
+          kept.loadShown = true
+          if (next.arrived && !scope.intro.open) scope.openIntro(next)
+        }
         if ((next.mode === 'start' || next.mode === 'resume') && !next.arrived && !kept.introShown) {
           kept.introShown = true; scope.openIntro(next)
         }
