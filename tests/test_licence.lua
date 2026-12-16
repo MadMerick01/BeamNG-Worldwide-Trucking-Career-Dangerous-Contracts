@@ -3,10 +3,10 @@ local L = require('earthFreight/licence')
 
 local function class(rig) return L.CLASSES[L.classify(rig)].id end
 
--- The ladder: Car at 100 km and Multi Combination at 2,000 km, the steps in between growing by the same share.
+-- The ladder: Car at 100 km up to Road Train Master at 1,850 km.
 local km = {}
 for _, c in ipairs(L.CLASSES) do km[#km + 1] = c.id .. '=' .. c.km end
-T.eq(table.concat(km, ' '), 'L=0 C=100 LC=175 LR=275 MR=450 HR=750 HC=1200 MC=2000 RT=3300', 'the ladder')
+T.eq(table.concat(km, ' '), 'L=0 C=100 LC=175 LR=275 MR=450 HR=650 HC=950 MC=1350 RT=1850', 'the ladder')
 
 -- Which class a rig is.
 T.eq(class({ kg = 1700 }), 'L', 'a small car is a Learner')
@@ -37,16 +37,16 @@ T.eq(L.drive(s, L_, 500), nil, 'a Learner car no longer counts')
 T.eq(s.km, 100, 'so the km stay put')
 T.eq(L.drive(s, LC, 500), nil, 'nor does a rig above the licence')
 T.eq(L.drive(s, C, 75).id, 'LC', 'Light Commercial at 175 km in all')
-s = { class = 'HR', km = 750 }
-T.eq(L.drive(s, MR, 449), nil, 'with Heavy Rigid, a Medium Rigid still counts')
+s = { class = 'HR', km = 650 }
+T.eq(L.drive(s, MR, 299), nil, 'with Heavy Rigid, a Medium Rigid still counts')
 T.eq(L.drive(s, MR, 1).id, 'HC', 'toward Heavy Combination')
-T.eq(L.drive({ class = 'RT', km = 3300 }, 9, 10), nil, 'nothing past the top')
+T.eq(L.drive({ class = 'RT', km = 1850 }, 9, 10), nil, 'nothing past the top')
 T.eq(L.drive(s, HC, -5), nil, 'no km back')
 
 -- A career from before licences: the class of the biggest rig owned, with its km up to the next number.
 local e = L.existing(760, HC)
 T.eq(e.class, 'HC', 'a semi owner gets Heavy Combination')
-T.eq(e.km, 1200, 'with at least its number')
+T.eq(e.km, 950, 'with at least its number')
 e = L.existing(760, C)
 T.eq(e.class .. ' ' .. e.km, 'C 175', 'a ute owner who drove far gets Car, ready to move up')
 e = L.existing(40, L_)

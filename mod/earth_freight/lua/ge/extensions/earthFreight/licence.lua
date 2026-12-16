@@ -16,10 +16,10 @@ M.CLASSES = {
   { id = 'LC', name = 'Light Commercial', km = 175 },
   { id = 'LR', name = 'Light Rigid', km = 275 },
   { id = 'MR', name = 'Medium Rigid', km = 450 },
-  { id = 'HR', name = 'Heavy Rigid', km = 750 },
-  { id = 'HC', name = 'Heavy Combination', km = 1200 },
-  { id = 'MC', name = 'Multi Combination', km = 2000 },
-  { id = 'RT', name = 'Road Train Master', km = 3300 },
+  { id = 'HR', name = 'Heavy Rigid', km = 650 },
+  { id = 'HC', name = 'Heavy Combination', km = 950 },
+  { id = 'MC', name = 'Multi Combination', km = 1350 },
+  { id = 'RT', name = 'Road Train Master', km = 1850 },
 }
 
 local BY_ID = {}
