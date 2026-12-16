@@ -93,6 +93,7 @@ local ROADS_FILE = '/settings/earthFreight/roads.json'
 -- Time Trials ghosts kept on this PC: the player's fastest path on each track, and which ghost they race.
 local GHOSTS_FILE = '/settings/earthFreight/ghosts.json'
 M.GHOSTS_FILE = GHOSTS_FILE
+M.DEPOT_LOADS_FILE = '/settings/earthFreight/depotloads.json'
 M.ROADS_FILE = ROADS_FILE
 M.AUTOSAVE_SECONDS, M.TIMED_SAVE_SECONDS = AUTOSAVE_SECONDS, TIMED_SAVE_SECONDS
 -- A puncture's tyre repair, as damage points, so every repair quote and bill includes it. Like
@@ -2469,6 +2470,19 @@ function M.new(deps)
     return ok == true
   end
 
+  -- The depot loads file (depotController.lua): how many reloads in a row didn't finish inside the depot, on this PC.
+  function c:depotLoadFile(write)
+    if not deps.io then return nil end
+    if write then
+      return pcall(function()
+        deps.io.mkdir('/settings/earthFreight')
+        deps.io.write(M.DEPOT_LOADS_FILE, write)
+      end)
+    end
+    local ok, value = pcall(function() return deps.io.exists(M.DEPOT_LOADS_FILE) and deps.io.read(M.DEPOT_LOADS_FILE) end)
+    return ok and type(value) == 'table' and value or {}
+  end
+
   -- The Time Trials ghosts file (trialRuns.lua): read once, written when a new best path is kept or the choice changes.
   function c:ghostFile(write)
     if not deps.io then return nil end
@@ -4179,6 +4193,9 @@ function M.new(deps)
       resumeRadiusMetres = self.configuration and self.configuration.resumeRadiusMetres or nil,
       -- Teleport there is offered until arrival, and rests while Earth carries out the last press.
       teleportAllowed = resume ~= nil and self.state == 'READY' and self.adapter.teleport ~= nil and not teleporting,
+      -- Respawn my truck at base (depotController.lua): for a saved career that won't come back where it was.
+      rescueAllowed = resume ~= nil and self.rescueTarget ~= nil and self:rescueTarget() ~= nil and self.adapter.teleport ~= nil
+        and not teleporting or nil,
       teleportFeedback = resume and (self.teleportAskedAt and not teleporting
         and 'Not there yet? Press Teleport there again, or copy the coordinates into the BeamNG.Earth map.'
         or self.teleportFeedback) or nil,
@@ -5005,6 +5022,7 @@ function M.newGame() return safely(function() return ensure():newGame() end) end
 function M.cancelNewGame() return safely(function() return ensure():cancelNewGame() end) end
 function M.startHere() return safely(function() return ensure():startHere() end) end
 function M.teleportToResume() return safely(function() return ensure():teleportToResume() end) end
+function M.rescueAtBase() return safely(function() return ensure():rescueAtBase() end) end
 function M.teleportToContract() return safely(function() return ensure():teleportToContract() end) end
 function M.teleportToBooking() return safely(function() return ensure():teleportToBooking() end) end
 -- count is how many slots to buy; anything but a whole number from 1 to 999 buys as many as fit and are affordable.
