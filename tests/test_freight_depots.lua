@@ -81,6 +81,8 @@ for _, row in ipairs(c:boardView(c.freightOrigin, false)) do
 end
 T.eq(#c.freight.towns[town.id], 3, 'closed and duplicate businesses rejected')
 T.eq(job.depot.name, depot.name, 'named pickup on the town board')
+T.eq(job.compass, 'N', 'a job says which way its drop-off is: the business is north of the depot')
+T.eq(job.town and job.town.name, town.name, 'a business job names the town it is in or near')
 c.lastSample.heading = 0
 c:updateFreightPanel(c.lastSample)
 local compass = c:view().freightCompass

@@ -3588,6 +3588,27 @@ function M.new(deps)
     return out
   end
 
+  -- The town a business job goes to, for the jobs board: the town it is in, or else the nearest one ('near').
+  -- Remembered for each business, as it never changes.
+  function c:jobTown(to)
+    if not to or to.type ~= 'business' then return nil end
+    self.jobTowns = self.jobTowns or {}
+    local known = self.jobTowns[to.id]
+    if known == nil then
+      known = false
+      local town = places.economicTown(to)
+      if town and town.type ~= 'business' then
+        known = { name = town.name }
+      else
+        for _, n in ipairs(places.nearest(to, 3) or {}) do
+          if n.place and n.place.type ~= 'business' then known = { name = n.place.name, near = true }; break end
+        end
+      end
+      self.jobTowns[to.id] = known
+    end
+    return known or nil
+  end
+
   -- A board's jobs as the HUD shows them, with what each pays the player's car.
   function c:boardView(place, allowed, offers)
     local out = {}
@@ -3626,6 +3647,9 @@ function M.new(deps)
           short = section.special and not self:canAfford(contracts.special.unitPrice(good))
             and ('You need ' .. dollars(contracts.special.unitPrice(good)) .. ' to buy even one unit.') or nil } or nil,
         direction = job.drop and not section and location.compassPoint(location.bearing(place, job.drop)) or nil,
+        -- Which way the drop-off is from here, as letters (NE), and a business's town, so a player can tell where it goes.
+        compass = not job.drop and not section and location.valid(to) and location.compassLetters(location.bearing(place, to)) or nil,
+        town = not job.drop and not section and self:jobTown(to) or nil,
         -- The measured road where there is one (byRoad), else the estimate; measuring while Earth plans it.
         distanceMetres = (q.roadKm or job.km) * 1000, byRoad = q.roadKm ~= nil or nil,
         measuring = not q.roadKm and self.roadMeasure ~= nil and roadLengths.key(self.roadMeasure.from, self.roadMeasure.to)
