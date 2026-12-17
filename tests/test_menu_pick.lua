@@ -80,6 +80,10 @@ do
   w.gate:uiState('menu.vehicleconfig.parts')
   w.vehicles.spawnNewVehicle('c', {})
   T.eq(w.calls[3][1], 'new', 'parts menu leaves it off')
+  -- Nor does the game's newer parts menu, in the pause menu.
+  w.gate:uiState('pause.vehicle.configurationcombined')
+  w.vehicles.spawnNewVehicle('d', {})
+  T.eq(w.calls[4][1], 'new', 'the new parts menu leaves it off too')
 end
 
 -- Never closed: the catch ends by itself.

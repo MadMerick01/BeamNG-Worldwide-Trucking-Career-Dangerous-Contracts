@@ -1115,6 +1115,80 @@ do
   T.check(pcall(Core.onUiChangedState, 'play', 'menu.vehicleconfig.parts'), 'leaving the menu is safe to call')
 end
 
+-- The game's newer pause menu (MadMerick, 17 Dec): the parts menu is pause.vehicle.configurationcombined and the
+-- vehicle menu pause.vehicle.vehicleSelector. Leaving either puts back the camera the player had when they opened it,
+-- and a car bought there, or with Second hand, starts on that camera too.
+do
+  local Camera = require('earthFreight/camera')
+  T.eq(Camera.menuRoute('pause.vehicle.configurationcombined'), 'parts', 'the new parts menu')
+  T.eq(Camera.menuRoute('menu.vehicleconfig.parts'), 'parts', 'the old parts menu')
+  T.eq(Camera.menuRoute('pause.vehicle.vehicleSelector'), 'cars', 'the new vehicle menu')
+  T.eq(Camera.menuRoute('pause.vehicle.vehicleSelector.vehicle'), 'cars', 'a car in it')
+  T.eq(Camera.menuRoute('menu.vehicles'), 'cars', 'the old vehicle menu')
+  T.eq(Camera.menuRoute('play'), nil, 'driving is no menu'); T.eq(Camera.menuRoute(nil), nil, 'nor is nothing')
+  T.check(Camera.playRoute('play'), 'play is driving')
+  T.check(not Camera.playRoute('pause.vehicle'), 'the pause menu is not'); T.check(not Camera.playRoute('menu'), 'nor the old menu')
+
+  local c, _, a = F.controller()
+  local cam = { free = false, name = 'driver', backs = 0 }
+  c.camera = { isFree = function() return cam.free end, name = function() return cam.name end,
+    backToCar = function(wanted)
+      cam.backs = cam.backs + 1; cam.free = false
+      if wanted then cam.name = wanted end
+      return true
+    end }
+  F.advance(c, 12)
+  cam.name = 'relative'; F.advance(c, 1)
+  T.eq(c.cameras['1|pickup'], 'relative', 'the player drives on the relative camera')
+
+  -- Buy parts: the new menu shows the car on its orbit and close-up cameras, never the free camera.
+  c:partsMenuOpening(false); c:partsMenuOpening(true, 'parts'); cam.name = 'partFocus'
+  F.advance(c, Camera.MENU_GONE_SECONDS + 5)
+  T.check(c.partsCamera ~= nil, 'a menu the game said opened is waited for, though the free camera never came on')
+  T.eq(c.cameras['1|pickup'], 'relative', 'its cameras are not remembered')
+  cam.name = 'orbit'; c:vehicleSpawned(1); F.advance(c, 1)
+  -- Closing it: the game puts the orbit camera on, then the free camera a moment later.
+  T.check(c:partsMenuClosed(true), 'the menu closed'); F.advance(c, 0.1)
+  T.eq(cam.name, 'relative', 'back on the camera the player had when they pressed Buy parts')
+  cam.name = 'orbit'; F.advance(c, 2.5)
+  T.eq(cam.name, 'relative', 'even when the game swaps to the orbit camera after a moment')
+  cam.free = true; F.advance(c, 1)
+  T.check(not cam.free, 'and off the free camera')
+  F.advance(c, 10)
+
+  -- A camera that is only the menu's is never remembered, even if the game leaves it on.
+  cam.name = 'partFocus'; F.advance(c, 1)
+  T.eq(c.cameras['1|pickup'], 'relative', 'the close-up camera is not the player\'s')
+  cam.name = 'chase'; F.advance(c, 1)
+
+  -- Buy new truck or trailer: the new truck replaces the car and arrives on its default camera.
+  c:partsMenuOpening(false, 'cars'); cam.free = true; cam.name = 'free'
+  c:partsMenuOpening(true, 'cars'); F.advance(c, 3)
+  a.vehicle = { id = 1, model = 'us_semi' }; cam.free, cam.name = false, 'orbit'; F.advance(c, 0.2)
+  T.eq(c.cameras['1|us_semi'], 'chase', 'the new truck takes the camera the player had')
+  T.check(c:partsMenuClosed(true), 'the vehicle menu closed'); cam.free = true; F.advance(c, 0.2)
+  T.check(not cam.free, 'off the free camera'); T.eq(cam.name, 'chase', 'and on the chase camera in the new truck')
+  F.advance(c, 12)
+  T.eq(c.cameraCarry, nil, 'carried only for the buy')
+
+  -- Second hand: the car comes out on its default camera, and gets the player's.
+  cam.name = 'driver'; F.advance(c, 1)
+  T.check(c:carryCamera(), 'a second-hand car carries the camera')
+  a.vehicle = { id = 1, model = 'etk800' }; cam.name = 'orbit'; F.advance(c, 0.2)
+  T.eq(cam.name, 'driver', 'the second-hand car starts on the driver camera')
+  F.advance(c, Camera.CARRY_SECONDS + 1)
+  -- Later swaps, such as into the helicopter, are left to that car's own camera.
+  a.vehicle = { id = 1, model = 'heli' }; cam.name = 'orbit'; F.advance(c, 1)
+  T.eq(cam.name, 'orbit', 'nothing carried long after')
+
+  -- The player's own free camera before Buy new truck stays on.
+  a.vehicle = { id = 1, model = 'pickup' }; F.advance(c, 12)
+  cam.free, cam.name = true, 'free'; F.advance(c, Camera.TELEPORT_FREE_SECONDS + 1)
+  c:partsMenuOpening(false, 'cars'); c:partsMenuOpening(true, 'cars'); F.advance(c, 2)
+  c:partsMenuClosed(true); F.advance(c, 4)
+  T.check(cam.free, 'the free camera chosen before stays on')
+end
+
 -- Pit prep's Tune the car: leaving the race car's tuning screen closes the panel over it, and Escape lands back in the
 -- car, not on the game's pause menu. Only for that tuning screen.
 do
