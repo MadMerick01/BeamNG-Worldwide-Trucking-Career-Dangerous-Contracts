@@ -116,7 +116,7 @@ When you reach the next number, the licence is ready: a note says so, and the da
 Until you buy it your km wait at its number, so you can't skip a class by driving the one below. You buy one class at a time.
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
 Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free.
-Your licence is on the start page and on the Licence card on the Garage page: your class, every badge and how far it is to the next one.
+Your licence is always on the dash, under your money: your class, the next one and a bar for how far you've got. When a licence is ready you can get it right there. It's also on the start page and on the Licence card on the Garage page, with every badge.
 Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a ute past {licenceCarKg}.
 
 # cars | Your cars and trailers
