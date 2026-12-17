@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **The top licences are quicker to earn.** Medium Rigid (MR) now comes at 450 km, Heavy Rigid (HR) at 650 km, Heavy Combination (HC) at 950 km, Multi Combination (MC) at 1,350 km and Road Train Master (RT) at 1,850 km. The first classes are the same as before.
+- **Your driver licence is on the start page**, in place of the Rust bucket to Rig line: your class, every badge you hold and how far it is to the next one. Every parts bill, on the Garage page and in the box over the parts menu, now says what class your car will be with the new parts and which licence you hold, in red when the parts would take it above your licence.
+- **The live server page shows licences.** Each driver's class badge sits before their name in the Online now list and on the leaderboard, and the news feed announces it in gold when someone earns a Heavy Combination licence or higher.
+- Your saves still work. If you already drove far enough for a higher class under the new numbers, you get it the next time you drive in your top class.
+
 ## Build 403 · 17 Dec 2026
 
 - **Paying a parts bill now plays the cha-ching.** When you buy parts for your truck or your trailer at the garage and the money leaves your account, you hear the same cash sound as when you get paid. A change that costs nothing stays quiet. Saves still work.
@@ -22,8 +27,6 @@ Changes that are finished but not in a download yet. They move into a numbered b
 
 - **Licences: earn your way from a Learner car to road trains.** Every career now starts on a Learner (L) licence, and you move up by driving: Car (C) at 100 km, Light Commercial (LC) at 175 km, Light Rigid (LR) at 275 km, Medium Rigid (MR) at 450 km, Heavy Rigid (HR) at 750 km, Heavy Combination (HC) at 1,200 km, Multi Combination (MC) at 2,000 km and Road Train Master (RT) at 3,300 km. The km carry over from class to class, but they only grow while you drive a rig of your highest class. A big note at the top of the screen tells you when you earn a new class.
 - **What you drive decides its class:** its weight with what its cargo boxes, tank and trailers can carry, its axles and its trailers. A semi trailer needs Heavy Combination, two trailers need Multi Combination and three need Road Train Master. You can't pay a bill for a car, parts or a trailer above your licence, and the jobs board won't give you a job in a rig above it. The new **Licence** card on the Garage page shows your class, every badge and how far it is to the next one, and the **?** on it explains it all.
-- **Your driver licence is on the start page**, in place of the Rust bucket to Rig line: your class, every badge you hold and how far it is to the next one. Every parts bill, on the Garage page and in the box over the parts menu, now says what class your car will be with the new parts and which licence you hold, in red when the parts would take it above your licence.
-- **The live server page shows licences.** Each driver's class badge sits before their name in the Online now list and on the leaderboard, and the news feed announces it in gold when someone earns a Heavy Combination licence or higher.
 - Your saves still work. A career from before licences gets the licence for the biggest rig it owns, and your km so far count toward the next class.
 
 ## Build 398 · 16 Dec 2026
