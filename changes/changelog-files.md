@@ -1,1 +1,0 @@
-- No changes in the game. Each update's notes for players are now gathered from small files, so updates can be put together without clashing over this list.
