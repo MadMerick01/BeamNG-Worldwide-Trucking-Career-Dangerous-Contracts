@@ -564,6 +564,7 @@
             <div style="margin-top:3px;font-size:12px;font-weight:bold;">{{distKm(data.licence.km)}} of {{distKm(data.licence.next.km)}} to {{data.licence.next.name}} ({{data.licence.next.id}})</div>
           </div>
           <div ng-if="!data.licence.next" style="margin-top:8px;font-size:12px;font-weight:bold;">Every class held. Road Train Master.</div>
+          <div ng-if="data.licence.terrain && data.licence.next" style="margin-top:3px;font-size:12px;color:#4a5a57;">Rough roads here: km count &times;{{data.licence.terrain | number:1}}</div>
         </div>
         <div ng-if="!data.licence" style="flex:1 1 280px;min-width:0;">
           <div aria-hidden="true" style="position:relative;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:bold;color:#f2c94c;">RUST BUCKET
@@ -1392,6 +1393,7 @@
               <div style="margin-top:3px;font-size:13px;">{{distKm(data.licence.km)}} of {{distKm(data.licence.next.km)}} to {{data.licence.next.name}} ({{data.licence.next.id}})</div>
             </div>
             <div ng-if="!data.licence.next" style="margin-top:6px;font-size:13px;color:#f2c94c;">You hold every class. Nothing is out of reach.</div>
+            <div ng-if="data.licence.terrain && data.licence.next" style="margin-top:4px;font-size:13px;color:#f2c94c;">Rough roads here: every km counts &times;{{data.licence.terrain | number:1}} toward your licence.</div>
             <div ng-if="data.licence.rig && !data.licence.rig.allowed" style="margin-top:4px;font-size:13px;color:#eb5757;">Your rig is {{data.licence.rig.name}} ({{data.licence.rig.id}}), above your licence: no jobs in it, and its km don't count.</div>
             <div ng-if="data.licence.rig && data.licence.rig.allowed && !data.licence.rig.counts && data.licence.next" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Your rig is {{data.licence.rig.name}} ({{data.licence.rig.id}}). Drive a {{data.licence.name}} rig for your km to count.</div>
           </div>
