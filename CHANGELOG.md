@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Paying a parts bill now plays the cha-ching.** When you buy parts for your truck or your trailer at the garage and the money leaves your account, you hear the same cash sound as when you get paid. A change that costs nothing stays quiet. Saves still work.
+
 ## Build 402 · 17 Dec 2026
 
 - **The Shed in the Desert is switched off for now.** Its two orange precursor contracts no longer appear on the jobs boards, and its section is gone from the help page. A run you have already started still works to the end, and it still pays at the shed. Saves still work.
