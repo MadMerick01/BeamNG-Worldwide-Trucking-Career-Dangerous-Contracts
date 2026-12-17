@@ -3,9 +3,10 @@ name: Release
 # Every push to main is tested, packaged and published as a new GitHub
 # Release. The ZIP asset always has the same name, so
 # releases/latest/download/worldwide-trucking-dangerous-contracts.zip points at the newest build.
-# The release notes are the "Coming next" entries from CHANGELOG.md, then every
-# earlier build under "Earlier builds". The entries are then moved under
-# "## Build N" and pushed back to main.
+# The release notes are the waiting entries (the files in changes/ and any
+# "Coming next" entries in CHANGELOG.md), then every earlier build under
+# "Earlier builds". The entries are then added to CHANGELOG.md under
+# "## Build N", the change files deleted, and both pushed back to main.
 on:
   push:
     branches: [main]
@@ -46,7 +47,9 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: |
           cp CHANGELOG.md "$RUNNER_TEMP/released-changelog.md"
-          python tools/changelog.py --build "$BUILD" --released "$RUNNER_TEMP/released-changelog.md" --notes "$RUNNER_TEMP/zip-notes.md"
+          mkdir -p changes "$RUNNER_TEMP/released-changes"
+          cp changes/*.md "$RUNNER_TEMP/released-changes/" 2>/dev/null || true
+          python tools/changelog.py --build "$BUILD" --released "$RUNNER_TEMP/released-changelog.md" --released-changes "$RUNNER_TEMP/released-changes" --notes "$RUNNER_TEMP/zip-notes.md"
 
       - name: Build mod ZIP
         env:
@@ -60,9 +63,10 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: |
           git checkout -- CHANGELOG.md
+          git checkout -- changes 2>/dev/null || true
           git fetch origin main
           git checkout -B main origin/main
-          python tools/changelog.py --build "$BUILD" --released "$RUNNER_TEMP/released-changelog.md" --notes "$RUNNER_TEMP/changes.md"
+          python tools/changelog.py --build "$BUILD" --released "$RUNNER_TEMP/released-changelog.md" --released-changes "$RUNNER_TEMP/released-changes" --notes "$RUNNER_TEMP/changes.md"
 
       - name: Publish release
         env:
@@ -98,16 +102,17 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898283+github-actions[bot]@users.noreply.github.com'
           for attempt in 1 2 3 4; do
-            if git diff --quiet CHANGELOG.md; then
+            if [ -z "$(git status --porcelain -- CHANGELOG.md changes)" ]; then
               echo 'Nothing to number in CHANGELOG.md'
               exit 0
             fi
-            git commit -m "Changelog: number build $BUILD" CHANGELOG.md
+            git add -A -- CHANGELOG.md changes
+            git commit -m "Changelog: number build $BUILD"
             git push origin main && exit 0
             # main moved on: number the same entries on top of it and retry.
             sleep $((attempt * 2))
             git fetch origin main
             git reset --hard origin/main
-            python tools/changelog.py --build "$BUILD" --released "$RUNNER_TEMP/released-changelog.md" --notes "$RUNNER_TEMP/retry-notes.md"
+            python tools/changelog.py --build "$BUILD" --released "$RUNNER_TEMP/released-changelog.md" --released-changes "$RUNNER_TEMP/released-changes" --notes "$RUNNER_TEMP/retry-notes.md"
           done
           exit 1

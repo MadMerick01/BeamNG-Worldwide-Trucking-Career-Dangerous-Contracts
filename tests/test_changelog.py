@@ -1,5 +1,6 @@
 """Check CHANGELOG.md's shape and the release step that numbers its builds."""
 import datetime
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -81,3 +82,49 @@ class ChangelogTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ChangeFilesTest(unittest.TestCase):
+    def test_change_files_are_released_and_coming_next_still_works(self):
+        text = make('- Old style.')
+        files = {'b-trucks.md': ['- **Bigger trucks.**'], 'a-fix.md': ['- A fix:\n  - detail']}
+        notes, updated = changelog.release(text, text, 11, DATE, files, files)
+        self.assertTrue(notes.startswith('- A fix:\n  - detail\n- **Bigger trucks.**\n- Old style.\n'))
+        self.assertIn('## Build 11 · 25 Oct 2026\n\n- A fix:\n  - detail\n- **Bigger trucks.**\n- Old style.\n', updated)
+        self.assertEqual(changelog.entries(updated), [])
+
+    def test_files_merged_after_the_released_commit_wait(self):
+        text = make()
+        released = {'a.md': ['- A']}
+        current = {'a.md': ['- A'], 'b.md': ['- B']}
+        notes, updated = changelog.release(text, text, 11, DATE, released, current)
+        self.assertTrue(notes.startswith('- A\n\n<details>'))
+        self.assertEqual(changelog.shipped_files(released, current), ['a.md'])
+
+    def test_files_already_numbered_are_not_listed_again(self):
+        text = make()
+        notes, updated = changelog.release(text, text, 12, DATE, {'a.md': ['- A']}, {})
+        self.assertEqual(notes, changelog.NO_CHANGES + '\n')
+        self.assertEqual(updated, text)
+
+    def test_main_numbers_the_files_and_deletes_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / 'changes').mkdir()
+            (tmp / 'changes' / changelog.CHANGES_README).write_text('How to add a change.\n- not a change\n')
+            (tmp / 'changes' / 'trucks.md').write_text('- **Bigger trucks.**\n')
+            released = tmp / 'released'
+            released.mkdir()
+            (released / 'trucks.md').write_text('- **Bigger trucks.**\n')
+            (tmp / 'CHANGELOG.md').write_text(make())
+            (tmp / 'released.md').write_text(make())
+            changelog.main(['--build', '11', '--date', '2026-10-25', '--released', str(tmp / 'released.md'),
+                            '--changelog', str(tmp / 'CHANGELOG.md'), '--notes', str(tmp / 'notes.md'),
+                            '--released-changes', str(released), '--changes', str(tmp / 'changes')])
+            self.assertIn('## Build 11 · 25 Oct 2026\n\n- **Bigger trucks.**\n', (tmp / 'CHANGELOG.md').read_text())
+            self.assertFalse((tmp / 'changes' / 'trucks.md').exists())
+            self.assertTrue((tmp / 'changes' / changelog.CHANGES_README).exists())
+
+    def test_every_waiting_change_file_has_an_entry(self):
+        for name, found in changelog.read_changes(changelog.CHANGES).items():
+            self.assertTrue(found, name + ' has no "- " entry for players')
