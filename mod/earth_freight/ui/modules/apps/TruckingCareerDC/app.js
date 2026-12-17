@@ -1013,7 +1013,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // runs out of jobs falls back to All, so the page is never left empty by a filter.
       if (!kept.kind) kept.kind = storedKind()
       scope.kindChips = [
-        { id: 'all', label: 'All', color: '#a7e5c9' }, { id: 'freight', label: 'Freight', color: '#a7e5c9' },
+        { id: 'all', label: 'All', color: '#f5c542' }, { id: 'freight', label: 'Freight', color: '#f5c542' },
         { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
       scope.kindCount = function (id, d) {
         d = d || scope.data
@@ -1061,7 +1061,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.fuelStyle = function (f) {
         var share = f && f.capacity > 0 ? Math.max(0, Math.min(1, f.litres / f.capacity)) : 0
         gauge.width = Math.round(share * 100) + '%'
-        gauge.background = share < 1 / 6 ? '#eb5757' : '#a7e5c9'
+        gauge.background = share < 1 / 6 ? '#eb5757' : '#6fcf97'
         return gauge
       }
       // A short distance: metres (or feet) close by, else as dist() gives it.
@@ -1164,7 +1164,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         }
         if (!d.stateLabel && !d.sessionStatus) return null
         if (d.state === 'READY' && d.arrived && !d.sessionStatus) return null
-        notice.title = d.stateLabel || ''; notice.text = d.sessionStatus; notice.color = '#a7e5c9'; notice.alert = false; notice.flash = false
+        notice.title = d.stateLabel || ''; notice.text = d.sessionStatus; notice.color = '#9ccbe8'; notice.alert = false; notice.flash = false
         return notice
       }
       // The dash's arrow on a job: to the drop-off point or the off-road spot, once there is one to point at.

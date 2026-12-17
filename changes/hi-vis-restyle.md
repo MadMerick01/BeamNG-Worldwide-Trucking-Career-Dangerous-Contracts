@@ -1,0 +1,4 @@
+- **A fresh hi-vis look for the HUD.** Dispatch, the start page and the dash now have a bold yellow frame. The open tab, Dispatch and the main buttons are filled in yellow, while headings and borders are steel blue. Green is now only used for money and good news.
+- The Dispatch tabs on the left are now chunky outlined buttons, and the open tab is filled yellow.
+- Plain white buttons and text boxes, such as GPS, Copy, Ask to join and your name, now match the dark HUD.
+- Nothing works differently and your saves are fine.
