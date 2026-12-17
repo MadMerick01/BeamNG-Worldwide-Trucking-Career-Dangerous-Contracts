@@ -32,6 +32,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   // The Town tab's Distance filter, kept the same way: any, short, medium or long.
   var DISTANCE = 'earthFreight.jobDistance'
   var DISTANCES = ['any', 'short', 'medium', 'long']
+  // Lua sends an empty list as {} (an object), which has no .some or .length: treat anything that is not an array
+  // as empty, so the HUD never throws on it every time it refreshes.
+  var listOf = function (v) { return Array.isArray(v) ? v : [] }
   var storedDistance = function (fallback) {
     fallback = fallback || 'any'
     try { var v = window.localStorage.getItem(DISTANCE); return DISTANCES.indexOf(v) >= 0 ? v : fallback } catch (e) { return fallback }
@@ -340,7 +343,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           var t = d.town
           if (!t) return false
           if (t.delivery && t.delivery.allowed) return true
-          return !d.load && (t.jobs || []).some(function (j) { return j.allowed })
+          return !d.load && listOf(t.jobs).some(function (j) { return j.allowed })
         },
         garage: function (d) {
           return !!d.partsChange || !!d.carChange || d.repairOwed > 0 || !!d.puncture || !!d.insurance ||
@@ -1019,7 +1022,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         d = d || scope.data
         if (!d) return 0
         if (id === 'all') return KINDS.slice(1).reduce(function (n, k) { return n + scope.kindCount(k, d) }, 0)
-        var jobs = (d.town && d.town.jobs) || [], n = 0, i
+        var jobs = listOf(d.town && d.town.jobs), n = 0, i
         if (id === 'freight' || id === 'dangerous') {
           for (i = 0; i < jobs.length; i++) if (!!jobs[i].contract === (id === 'dangerous')) n++
           if (id === 'dangerous' && d.beacon && !(scope.boardButton(d) && scope.boardTown(d))) n++
@@ -1031,7 +1034,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var count = function (list) { return Array.isArray(list) ? list.length : 0 }
         if (id === 'fuel') return count(d.fuelRuns && d.fuelRuns.runs)
         if (id === 'power') return count(d.powerRuns && d.powerRuns.runs)
-        var vip = (d.vip && d.vip.jobs) || []
+        var vip = listOf(d.vip && d.vip.jobs)
         for (i = 0; i < vip.length; i++) if (!vip[i].done) n++
         return n
       }
@@ -1290,7 +1293,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         restoreDistance = false
         kept.distance = distance
       }
-      scope.hasOutside = function (list) { return (list || []).some(function (j) { return !!j.outside }) }
+      scope.hasOutside = function (list) { return listOf(list).some(function (j) { return !!j.outside }) }
       scope.takeJob = function (job) {
         if (!scope.data.town || scope.data.load || !job || !job.allowed || !plainId(job.id)) return
         core("takeJob('" + job.id + "', " + scope.shareOf(job) + ')')

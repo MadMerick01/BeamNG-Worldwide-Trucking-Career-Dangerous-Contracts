@@ -305,6 +305,14 @@ test('a serious crash opens the Garage tab, and a shortage marks the Route tab w
   a.state({ state: 'READY', arrived: true, town: { jobs: [{ id: 'x', allowed: true }] } })
   assert.equal(a.scope.tabAlert('town'), true, 'a job to take marks the Town tab')
 })
+test('an empty job list sent by Lua as {} does not break the Town tab', () => {
+  const a = app()
+  a.state({ state: 'READY', arrived: true, town: { id: 'gn1', name: 'Depot', jobs: {} }, vip: { jobs: {} } })
+  assert.equal(a.scope.tabAlert('town'), false)
+  assert.equal(a.scope.hasOutside({}), false)
+  assert.equal(a.scope.kindCount('freight'), 0)
+  assert.equal(a.scope.kindCount('vip'), 0)
+})
 test('arriving in a town opens the Town tab once, and leaving goes back to Route', () => {
   const a = app()
   a.state({ state: 'READY', arrived: true })
