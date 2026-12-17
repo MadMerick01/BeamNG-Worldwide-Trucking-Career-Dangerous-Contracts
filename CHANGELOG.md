@@ -7,6 +7,7 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
 - **The Shed in the Desert is switched off for now.** Its two orange precursor contracts no longer appear on the jobs boards, and its section is gone from the help page. A run you have already started still works to the end, and it still pays at the shed. Saves still work.
+- **Time Trials prizes are 70% smaller.** When the week ends, 1st on each track now wins $150,000 (was $500,000), 2nd $75,000 (was $250,000) and 3rd $30,000 (was $100,000). Prizes already paid are kept, and your save still works.
 
 ## Build 400 · 16 Dec 2026
 

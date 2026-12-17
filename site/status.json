@@ -39,14 +39,14 @@
     { "name": "MadMerick", "town": "Parramatta", "latitude": -33.82, "longitude": 151.0, "radiusKm": 966.0, "land": 1.1 }
   ],
   "trials": {
-    "week": 2970, "endsAt": "2026-11-08T23:00:00Z", "prizes": [500000, 250000, 100000],
+    "week": 2970, "endsAt": "2026-11-08T23:00:00Z", "prizes": [150000, 75000, 30000],
     "tracks": [
       { "id": "pikes", "name": "Pikes Peak Highway Ascent (Long)", "type": "sprint", "km": 17.9, "board": [{ "name": "Ruby", "time": 742.318 }, { "name": "Sam", "time": 768.004 }] },
       { "id": "bushey", "name": "Le Bushey", "type": "circuit", "km": 10.7, "board": [{ "name": "Jonno", "time": 431.442 }, { "name": "Ruby", "time": 433.9 }, { "name": "Sam", "time": 440.27 }] },
       { "id": "turini", "name": "Route du Col de Turini, Côte d'Azur", "type": "sprint", "km": 9.8, "board": [] }
     ],
     "lastWeek": [
-      { "track": "vesuvius", "name": "Get to the Volcano! (Mt Vesuvius)", "winners": [{ "name": "Sam", "time": 402.11, "prize": 500000 }, { "name": "Jonno", "time": 415.6, "prize": 250000 }] }
+      { "track": "vesuvius", "name": "Get to the Volcano! (Mt Vesuvius)", "winners": [{ "name": "Sam", "time": 402.11, "prize": 150000 }, { "name": "Jonno", "time": 415.6, "prize": 75000 }] }
     ]
   },
   "race": { "win": 50, "left": 7257600, "leader": "Sam", "leaderLand": 1.6 },
