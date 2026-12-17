@@ -4980,16 +4980,31 @@ local pickGate = menuPick.new({
     return trailers.pickKind(g and g.vehicleType and g:vehicleType(model), model) ~= nil
   end,
 })
--- The HUD's Buy new truck or trailer button is about to open the vehicle menu.
-function M.carMenuOpening() pcall(pickGate.open, pickGate) end
--- The game's UI moved from one screen to another: entering the parts menu (Buy parts or Ctrl+W) is
--- it opening, and leaving it is the menu closing. The vehicle menu opening and closing turns the catch on and off.
+-- The HUD's Buy new truck or trailer button is about to open the vehicle menu: the camera is noted, as for Buy parts,
+-- and the car picked there gets it.
+function M.carMenuOpening()
+  pcall(pickGate.open, pickGate)
+  return safely(function() return ensure():partsMenuOpening(false, 'cars') end)
+end
+-- The game's UI moved from one screen to another: entering the parts menu (Buy parts or Ctrl+W) or the vehicle menu
+-- (Buy new truck or trailer or Ctrl+E) is it opening, and back to driving is it closing (camera.lua's menuRoute; the
+-- game's newer pause menu names them pause.vehicle.configurationcombined and pause.vehicle.vehicleSelector). The
+-- vehicle menu opening and closing turns the catch on and off.
 function M.onUiChangedState(to, from)
   pcall(pickGate.uiState, pickGate, to)
-  local inTo = type(to) == 'string' and to:find('vehicleconfig', 1, true) ~= nil
-  local inFrom = type(from) == 'string' and from:find('vehicleconfig', 1, true) ~= nil
-  if inTo and not inFrom then return safely(function() if active then active:partsMenuOpening(true) end end) end
-  if inFrom and not inTo then
+  local kindTo, kindFrom = camera.menuRoute(to), camera.menuRoute(from)
+  if kindTo then
+    if kindTo ~= kindFrom then return safely(function() if active then active:partsMenuOpening(true, kindTo) end end) end
+    return
+  end
+  -- Back to driving from any of the game's menus: an open one has closed (nothing to do when none was). Out of the
+  -- old parts menu to anywhere is it closing too; out of the new one back into the pause menu is not yet.
+  local inFrom = kindFrom == 'parts'
+  local toPause = type(to) == 'string' and to:lower():find('pause', 1, true) == 1
+  if active and (camera.playRoute(to) or (inFrom and not toPause)) then
+    safely(function() active:partsMenuClosed(true) end)
+  end
+  if inFrom then
     -- Out of the race car's tuning: the panel over it goes, and Escape lands back in the car with pit prep open,
     -- not on the game's pause menu.
     if tuningRaceCar then
@@ -5001,12 +5016,7 @@ function M.onUiChangedState(to, from)
         end
       end
     end
-    return safely(function()
-      if active then
-        active:partsMenuClosed(true)
-        active:trailerPartsMenuClosed()
-      end
-    end)
+    return safely(function() if active then active:trailerPartsMenuClosed() end end)
   end
 end
 function M.revertParts() return safely(function() return ensure():revertParts(false) end) end

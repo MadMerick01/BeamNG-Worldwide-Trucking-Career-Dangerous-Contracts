@@ -54,7 +54,9 @@ function M.new(env)
     if type(to) ~= 'string' then return end
     if to == 'play' then return self:closed() end
     local lower = to:lower()
-    if lower:find('vehicle', 1, true) and not lower:find('vehicleconfig', 1, true) then return self:open() end
+    -- The parts menu is not the vehicle menu: menu.vehicleconfig.* before, pause.vehicle.configurationcombined now.
+    if lower:find('vehicle', 1, true) and not lower:find('vehicleconfig', 1, true)
+      and not lower:find('configuration', 1, true) then return self:open() end
   end
 
   -- Spawn new from the menu: Replace the truck the player is in, keeping the menu's config, paint and plate.

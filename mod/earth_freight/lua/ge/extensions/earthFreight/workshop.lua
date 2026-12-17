@@ -1169,6 +1169,8 @@ function M.attach(c)
       self.carFeedback = 'Not enough money. You need ' .. dollars(cost - self.profile.progression.balance) .. ' more.'
       return false
     end
+    -- The car keeps the camera the player has now (camera.lua).
+    if self.carryCamera then self:carryCamera() end
     -- Set before the spawn: the game may report it before spawnConfig returns.
     self.secondHand = { id = offer.id, model = offer.model, name = offer.name, price = offer.price, newPrice = offer.newPrice,
       km = offer.km, at = self.clock }
