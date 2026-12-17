@@ -179,35 +179,45 @@ end
 -- Opens and closes a yard's gates. With no runtime: this player's own depot, opening for their own vehicle. Given
 -- another player's yard (depotNeighbours.lua), allowed(vehicleId) says whose vehicles it opens for: its owner's and
 -- their corp's.
-function M.update(c,runtime,allowed)
-  local d=runtime or c.depot
-  local mesh=d.mesh
-  if not mesh or not mesh.gates or not d.verified or not d.frame then return end
+-- How often the gates look for vehicles (the panels still move every frame), and how far outside a gate's approach a
+-- vehicle has to be before its size is no longer read: no vehicle reaches that far from its middle.
+M.SCAN_SECONDS=0.1
+M.SCAN_MARGIN=60
+local function scanGates(c,d,mesh,allowed)
   local vehicles=c.adapter:depotVehicles()
-  local geometry={}
-  for _,p in ipairs(vehicles) do
-    if c.garage and c.garage.depotVehicleGeometry then geometry[p.id]=c.garage:depotVehicleGeometry(p.id) end
+  local player=c.lastSample and c.lastSample.vehicle and c.lastSample.vehicle.id
+  local geometry,near={},{}
+  for i,p in ipairs(vehicles) do
+    local x,y=layout.localPoint(d.frame,p.x,p.y)
+    for _,g in ipairs(mesh.gates) do
+      local across,along=layout.localPoint(layout.rampFrame(g.r),x,y)
+      if math.abs(across)<g.r.width/2+M.SCAN_MARGIN and math.abs(along)<g.r.gate.approach+M.SCAN_MARGIN then
+        near[i]=true
+        break
+      end
+    end
+    if near[i] and c.garage and c.garage.depotVehicleGeometry then geometry[p.id]=c.garage:depotVehicleGeometry(p.id) end
   end
-  local dirty=false
   for _,g in ipairs(mesh.gates) do
     local r=g.r
     local rf=layout.rampFrame(r)
     local approach,occupied,inside=false,false,false
     local heard=false
-    for _,p in ipairs(vehicles) do
+    for i,p in ipairs(vehicles) do
       local b=geometry[p.id]
       local x,y=layout.localPoint(d.frame,b and b.cx or p.x,b and b.cy or p.y)
       local across,along=layout.localPoint(rf,x,y)
       local radius=b and math.sqrt(b.halfLength^2+b.halfWidth^2)+2 or 15
-      if c.lastSample and c.lastSample.vehicle and p.id==c.lastSample.vehicle.id
-          and across*across+along*along<=M.GATE_SOUND_METRES^2 then heard=true end
-      if math.abs(across)<r.width/2+radius and math.abs(along)<r.gate.approach+radius then
-        if allowed then
-          if allowed(p.id) then approach=true end
-        elseif c.lastSample and c.lastSample.vehicle and p.id==c.lastSample.vehicle.id and not c.suspended then approach=true
-        elseif c.corpVehicle and c:corpVehicle(p.id) then approach=true end
+      if player and p.id==player and across*across+along*along<=M.GATE_SOUND_METRES^2 then heard=true end
+      if near[i] then
+        if math.abs(across)<r.width/2+radius and math.abs(along)<r.gate.approach+radius then
+          if allowed then
+            if allowed(p.id) then approach=true end
+          elseif player and p.id==player and not c.suspended then approach=true
+          elseif c.corpVehicle and c:corpVehicle(p.id) then approach=true end
+        end
+        if M.obstructs(r,d.frame,b,across,along) then occupied=true end
       end
-      if M.obstructs(r,d.frame,b,across,along) then occupied=true end
     end
     if not allowed and c.onFoot and c.lastSample and c.depotSite then
       local x,y=layout.geographicLocal(c.depotSite,c.lastSample)
@@ -217,6 +227,7 @@ function M.update(c,runtime,allowed)
         if a*a+l*l<=M.GATE_SOUND_METRES^2 then heard=true end
       else occupied=true end
     end
+    g.seen={approach=approach,occupied=occupied,inside=inside,heard=heard}
     -- An Earth scene reset may remove just the panel, leaving its
     -- animation state intact. Recreate only the missing panel.
     if g.panels[1] and scenetree and scenetree.findObjectById then
@@ -229,6 +240,26 @@ function M.update(c,runtime,allowed)
       end)
       if not ok or not live then release(g.panels); g.panels={}; g.solid=nil end
     end
+  end
+end
+
+function M.update(c,runtime,allowed)
+  local d=runtime or c.depot
+  local mesh=d.mesh
+  if not mesh or not mesh.gates or not d.verified or not d.frame then return end
+  -- Vehicles are looked for 10 times a second, not every frame, and only those near a gate have their size read:
+  -- every vehicle in the game, every frame, for each yard nearby was a lot of work online.
+  local now=c.clock or 0
+  if not d.gateScanAt or now-d.gateScanAt>=M.SCAN_SECONDS or now<d.gateScanAt or d.gateMesh~=mesh then
+    d.gateScanAt,d.gateMesh=now,mesh
+    scanGates(c,d,mesh,allowed)
+  end
+  local dirty=false
+  for _,g in ipairs(mesh.gates) do
+    local r=g.r
+    local rf=layout.rampFrame(r)
+    local seen=g.seen or {}
+    local approach,occupied,inside,heard=seen.approach,seen.occupied,seen.inside,seen.heard
     local old=g.offset
     M.step(g,c.clock,c.clock-(g.at or c.clock-0.1),approach,inside,occupied)
     -- The gate sound (the HUD's gate_open.wav): once as a closed gate starts to open, and once as it starts to close,

@@ -395,6 +395,17 @@ for i,data in ipairs(saved) do
   for j=1,27 do sim.clock=30+j/4; objects.update(sim) end
   T.eq(g.panels[1].collisionType,'Collision Mesh','closed again')
   T.eq(sim.sounds,2,'and once more as it starts to close')
+  -- Vehicles are looked for 10 times a second, and only a vehicle near a gate has its size read.
+  local reads,scans=0,0
+  sim.garage={depotVehicleGeometry=function() reads=reads+1 end}
+  sim.adapter.depotVehicles=function() scans=scans+1; return vehicles end
+  vehicles[1]={id=17,x=g.r.x+5000,y=g.r.y+5000}
+  for j=1,60 do sim.clock=60+j/60; objects.update(sim) end
+  T.check(scans>=9 and scans<=11,'ten looks a second, not one a frame (got '..scans..')')
+  T.eq(reads,0,'a far vehicle is not measured')
+  vehicles[1]={id=17,x=g.r.x,y=g.r.y+4}
+  sim.clock=62; objects.update(sim)
+  T.eq(reads,1,'a vehicle at the gate is measured')
   objects.clear(mesh)
   T.eq(alive,0,'no leaked detail')
 end
