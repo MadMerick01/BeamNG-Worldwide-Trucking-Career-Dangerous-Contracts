@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 404 · 17 Dec 2026
+
 - **The top licences are quicker to earn.** Medium Rigid (MR) now comes at 450 km, Heavy Rigid (HR) at 650 km, Heavy Combination (HC) at 950 km, Multi Combination (MC) at 1,350 km and Road Train Master (RT) at 1,850 km. The first classes are the same as before.
 - **Your driver licence is on the start page**, in place of the Rust bucket to Rig line: your class, every badge you hold and how far it is to the next one. Every parts bill, on the Garage page and in the box over the parts menu, now says what class your car will be with the new parts and which licence you hold, in red when the parts would take it above your licence.
 - **The live server page shows licences.** Each driver's class badge sits before their name in the Online now list and on the leaderboard, and the news feed announces it in gold when someone earns a Heavy Combination licence or higher.
