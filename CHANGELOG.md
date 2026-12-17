@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Time Trials prizes are 70% smaller.** When the week ends, 1st on each track now wins $150,000 (was $500,000), 2nd $75,000 (was $250,000) and 3rd $30,000 (was $100,000). Prizes already paid are kept, and your save still works.
+
 ## Build 400 · 16 Dec 2026
 
 - **Licences: earn your way from a Learner car to road trains.** Every career now starts on a Learner (L) licence, and you move up by driving: Car (C) at 100 km, Light Commercial (LC) at 175 km, Light Rigid (LR) at 275 km, Medium Rigid (MR) at 450 km, Heavy Rigid (HR) at 750 km, Heavy Combination (HC) at 1,200 km, Multi Combination (MC) at 2,000 km and Road Train Master (RT) at 3,300 km. The km carry over from class to class, but they only grow while you drive a rig of your highest class. A big note at the top of the screen tells you when you earn a new class.
