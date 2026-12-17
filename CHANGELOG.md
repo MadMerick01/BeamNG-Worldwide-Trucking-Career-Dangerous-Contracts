@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 412 · 17 Dec 2026
+
+- **Fixed the HUD getting stuck in an error loop at a freight depot with no jobs.** It threw an error every time it refreshed, dozens of times a second, which used extra CPU and filled the game's log. The Town tab now just shows no jobs there. Your saves still work.
+
 ## Build 411 · 17 Dec 2026
 
 - **A fresh hi-vis look for the HUD.** Dispatch, the start page and the dash now have a bold yellow frame. The open tab, Dispatch and the main buttons are filled in yellow, while headings and borders are steel blue. Green is now only used for money and good news.
