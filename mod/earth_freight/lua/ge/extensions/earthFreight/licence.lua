@@ -315,11 +315,26 @@ function M.attach(c)
     return self:licenceProblem(self:rigClass(), 'to take jobs in this rig')
   end
 
+  -- The line on the parts bill: the class the car is with the new parts, and the licence held.
+  -- Returns the text and whether the parts take the car above the licence; nil without a parts
+  -- bill or a licence.
+  function c:partsLicenceLine()
+    local state = self:licence()
+    local rig = state and self.pendingParts and self:billClass('parts') or nil
+    if not rig then return nil end
+    local r, h = M.CLASSES[rig], M.get(state.class)
+    local over = rig > M.index(state.class)
+    return 'With these parts your car is ' .. r.name .. ' (' .. r.id .. '). Your licence: ' .. h.name .. ' (' .. h.id .. ').'
+      .. (over and ' You need a ' .. r.name .. ' licence to pay for them.' or ''), over
+  end
+
   function c:licenceView()
     local state = self:licence()
     if not state then return nil end
     local view = M.view(state, self:rigClass())
     view.car, view.parts, view.trailer = self:billLicenceProblem('car'), self:billLicenceProblem('parts'), self:billLicenceProblem('trailer')
+    view.partsLine = self:partsLicenceLine()
+    if self.playerName then view.holder = self.playerName end
     return view
   end
 

@@ -109,4 +109,20 @@ T.check(c.tradeFeedback:find('to take jobs') ~= nil, 'with why')
 c:licenceDrive(500)
 T.eq(c.profile.progression.licence.km, 110, 'and its km do not count')
 
+-- The parts bill says what class the car is with the new parts.
+c.ownedParts = { id = 1, model = 'burnside', parts = {} }
+c.pendingParts = { cost = 500 }
+c.fittedParts = { id = 1, model = 'burnside', parts = {} }
+local text, over = c:partsLicenceLine()
+T.check(text:find('your car is Learner %(L%)') and text:find('Your licence: Car %(C%)'), 'the parts bill names both classes')
+T.eq(over, false, 'and is not over the licence')
+masses[1] = 5000
+c.clock, c.licenceBills = 20, nil
+text, over = c:partsLicenceLine()
+T.eq(over, true, 'parts that make it a Light Rigid are over a Car licence')
+T.check(text:find('need a Light Rigid licence') ~= nil, 'and it says so')
+T.eq(c:licenceView().partsLine, text, 'the Garage tab shows the same line')
+c.pendingParts = nil
+T.eq(c:partsLicenceLine(), nil, 'no bill, no line')
+
 T.done('licence classes')

@@ -544,9 +544,27 @@
         <div style="flex:1 1 540px;min-width:0;">
           <div style="font-size:12px;font-weight:bold;letter-spacing:4px;color:#f2c94c;">WORLDWIDE TRUCKING CAREER<span ng-if="data.online"> SERVER</span></div>
           <h1 style="margin:4px 0 0;font-family:'Arial Black',Arial,sans-serif;font-style:italic;font-size:44px;font-weight:900;letter-spacing:1px;line-height:1.05;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6);">A TRUCKING <span style="color:#f2c94c;">CAREER</span> <span style="font-size:20px;letter-spacing:2px;color:#f2c94c;white-space:nowrap;">BY MM</span></h1>
-          <div style="margin-top:6px;font-weight:bold;color:#fff;">Truck anywhere on the real Earth, from Alaska to Australia. Start in a rust bucket, finish in a rig.</div>
+          <div style="margin-top:6px;font-weight:bold;color:#fff;">Truck anywhere on the real Earth, from Alaska to Australia. Start in a rust bucket on L plates, earn your licences and finish in a road train.</div>
         </div>
-        <div style="flex:1 1 280px;min-width:0;">
+        <div ng-if="data.licence" class="ef-licence" aria-label="Your licence" style="flex:1 1 280px;min-width:0;max-width:360px;padding:10px 12px;background:#f2f6f5;color:#0c1318;border:2px solid #0c1318;border-radius:10px;box-shadow:0 6px 0 -2px rgba(242,201,76,.85);">
+          <div style="display:flex;align-items:baseline;gap:8px;padding-bottom:5px;margin-bottom:8px;border-bottom:2px solid #0c1318;"><b style="flex:1;font-size:13px;letter-spacing:1px;">DRIVER LICENCE</b><span style="font-size:12px;color:#4a5a57;">{{data.online ? 'Server career' : 'Career'}}</span></div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="flex:none;min-width:54px;padding:8px 6px;background:#0c1318;color:#f2c94c;border-radius:6px;text-align:center;font:900 22px 'Arial Black',Arial,sans-serif;">{{data.licence.id}}</div>
+            <div style="min-width:0;">
+              <div style="font-weight:bold;font-size:16px;overflow-wrap:anywhere;">{{data.licence.holder || data.playerName || 'Driver'}}</div>
+              <div style="font-size:13px;color:#4a5a57;">{{data.licence.name}} &middot; {{distKm(data.licence.km)}} driven</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;">
+            <span ng-repeat="b in data.licence.badges track by b.id" title="{{b.name}}" ng-style="b.held ? {background:'#0c1318',color:'#f2c94c',borderColor:'#0c1318'} : {color:'#9aa6a3',borderColor:'#c9d1cf'}" style="min-width:26px;padding:1px 4px;border:2px solid;border-radius:4px;text-align:center;font-weight:bold;font-size:12px;">{{b.id}}</span>
+          </div>
+          <div ng-if="data.licence.next" style="margin-top:8px;">
+            <div style="height:8px;border-radius:4px;background:#dfe5e3;overflow:hidden;"><div ng-style="{width: (data.licence.share * 100) + '%'}" style="height:100%;background:#0c1318;"></div></div>
+            <div style="margin-top:3px;font-size:12px;font-weight:bold;">{{distKm(data.licence.km)}} of {{distKm(data.licence.next.km)}} to {{data.licence.next.name}} ({{data.licence.next.id}})</div>
+          </div>
+          <div ng-if="!data.licence.next" style="margin-top:8px;font-size:12px;font-weight:bold;">Every class held. Road Train Master.</div>
+        </div>
+        <div ng-if="!data.licence" style="flex:1 1 280px;min-width:0;">
           <div aria-hidden="true" style="position:relative;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:bold;color:#f2c94c;">RUST BUCKET
             <span style="position:relative;flex:1;height:14px;">
               <span style="position:absolute;left:0;right:0;top:6px;border-top:2px dashed rgba(242,201,76,.6);"></span>
@@ -1282,7 +1300,7 @@
           <div style="display:flex;gap:8px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(242,201,76,.5);font-weight:bold;"><span style="flex:1;">Total</span><span>${{data.partsChange.cost | number:0}}</span></div>
           <div ng-if="data.balance >= data.partsChange.cost" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.partsChange.cost | number:0}}.</div>
           <div ng-if="data.balance < data.partsChange.cost" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.partsChange.cost - data.balance | number:0}} short.</div>
-          <div ng-if="data.licence.parts" style="font-size:13px;color:#eb5757;">{{data.licence.parts}}</div>
+          <div ng-if="data.licence.partsLine" ng-style="{color: data.licence.parts ? '#eb5757' : '#c9d6d2', fontWeight: data.licence.parts ? 'bold' : 'normal'}" style="font-size:13px;">{{data.licence.partsLine}}</div>
           <div ng-if="!isConfirming('parts', data.partsChange.cost)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
             <button type="button" ng-click="askToPay('parts', data.partsChange.cost)" ng-disabled="!data.buyPartsAllowed" ng-style="data.buyPartsAllowed ? {background:'#f2c94c',color:'#0c1318',fontWeight:'bold',borderColor:'#f2c94c'} : {}" style="padding:7px 12px;border:1px solid #568d7a;border-radius:4px;">Pay ${{data.partsChange.cost | number:0}}</button>
             <button type="button" ng-click="revertParts()" ng-disabled="!data.revertPartsAllowed" style="padding:7px 12px;">Undo changes</button>
