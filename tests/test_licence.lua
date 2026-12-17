@@ -125,4 +125,33 @@ T.eq(c:licenceView().partsLine, text, 'the Garage tab shows the same line')
 c.pendingParts = nil
 T.eq(c:partsLicenceLine(), nil, 'no bill, no line')
 
+-- Rough roads and hills: km count times the rough roads number of the nearest town.
+T.eq(L.terrainFactor(nil), 1, 'no number counts once')
+T.eq(L.terrainFactor(2.46), 2.5, 'the number is rounded to one decimal, as the HUD shows it')
+T.eq(L.terrainFactor(7), 3, 'at most three times')
+T.eq(L.terrainFactor(0.5), 1, 'never less than once')
+local P = require('earthFreight/places')
+local at, nearest = P.at, P.nearest
+local here = { id = 'h', name = 'Hilltown', region = 'Hills', boost = 2.5, latitude = -33, longitude = 150 }
+P.at = function() return nil end
+P.nearest = function() return { { place = here, metres = 4000 } } end
+c.ownedParts = { id = 1, model = 'burnside', parts = {} }
+masses[1], axles[1] = 3000, 2
+c.profile.progression.licence = { class = 'C', km = 100 }
+c.clock, c.licenceRig, c.licenceTerrainCache = 30, nil, nil
+T.eq(c:licenceView().rig.id, 'C', 'a Car rig, so its km count')
+local hills = { latitude = -33, longitude = 150 }
+T.eq(c:licenceView().terrain, nil, 'no number shows before driving')
+c:licenceDrive(2, hills)
+T.check(math.abs(c.profile.progression.licence.km - 105) < 1e-9, '2 km in a x2.5 region count as 5')
+T.eq(c:licenceView().terrain, 2.5, 'and the Licence card shows x2.5')
+here.boost = 1
+c:licenceDrive(2, hills)
+T.check(math.abs(c.profile.progression.licence.km - 110) < 1e-9, 'the number is kept for a few seconds in the same spot')
+c.clock = 40
+c:licenceDrive(2, hills)
+T.check(math.abs(c.profile.progression.licence.km - 112) < 1e-9, 'then flat ground counts 1 for 1')
+T.eq(c:licenceView().terrain, nil, 'and the card shows no number')
+P.at, P.nearest = at, nearest
+
 T.done('licence classes')

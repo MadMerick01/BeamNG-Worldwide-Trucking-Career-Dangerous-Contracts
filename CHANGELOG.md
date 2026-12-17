@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **Rough roads and hills now count more toward your licence.** Every km you drive counts times the rough roads number of the town you're in or nearest to, the same number its jobs pay, up to ×3. A km in a ×2.5 region counts as 2.5 km toward your next class, and a km on flat ground still counts as 1. The Licence card on the Garage page and the licence on the start page show the number while it's above ×1.
+- Your saves still work, and the km you already have stay as they are.
+
 ## Build 405 · 17 Dec 2026
 
 - **The mod is much lighter on your computer.** It used to put together everything the HUD shows on every frame and then throw most of it away. Now it does that only when the HUD is about to update, four times a second. That leaves more time for the game and should mean fewer small stutters, especially with the HUD closed.

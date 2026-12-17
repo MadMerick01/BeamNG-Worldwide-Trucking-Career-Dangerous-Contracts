@@ -1184,7 +1184,7 @@ function M.new(deps)
     if metres <= 0 then return end
     local progression = self.profile.progression
     progression.totalDistanceKm = progression.totalDistanceKm + metres / 1000
-    if self.licenceDrive then self:licenceDrive(metres / 1000) end
+    if self.licenceDrive then self:licenceDrive(metres / 1000, sample) end
     -- Away chasing a thief, the job waits where it was left (thief.lua).
     if self.load and not self:awayFromJob() then self.load.drivenKm = self.load.drivenKm + metres / 1000 end
     self:roadPuncture(sample, metres, dt)
@@ -4461,6 +4461,7 @@ function M.new(deps)
     rules.licenceCommercialKg = tonnes(licence.LIGHT_COMMERCIAL_KG); rules.licenceRigidKg = tonnes(licence.LIGHT_RIGID_KG)
     rules.licenceTrailerKg = tonnes(licence.CAR_TRAILER_KG); rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
     rules.licenceRoadTrainKg = tonnes(licence.ROAD_TRAIN_KG)
+    rules.licenceMaxTerrain = tostring(licence.MAX_TERRAIN)
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end
     return rules
