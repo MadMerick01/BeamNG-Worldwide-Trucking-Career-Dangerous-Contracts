@@ -564,6 +564,7 @@
             <div style="margin-top:3px;font-size:12px;font-weight:bold;">{{distKm(data.licence.km)}} of {{distKm(data.licence.next.km)}} to {{data.licence.next.name}} ({{data.licence.next.id}})</div>
           </div>
           <div ng-if="!data.licence.next" style="margin-top:8px;font-size:12px;font-weight:bold;">Every class held. Road Train Master.</div>
+          <div ng-if="data.licence.ready" style="margin-top:4px;padding:2px 6px;background:#0c1318;color:#f2c94c;border-radius:4px;font-size:12px;font-weight:bold;">{{data.licence.next.name}} licence ready: get it on the Garage page for ${{data.licence.next.price | number:0}}</div>
           <div ng-if="data.licence.terrain && data.licence.next" style="margin-top:3px;font-size:12px;color:#4a5a57;">Rough roads here: km count &times;{{data.licence.terrain | number:1}}</div>
         </div>
         <div ng-if="!data.licence" style="flex:1 1 280px;min-width:0;">
@@ -716,6 +717,22 @@
         <button type="button" ng-click="payRelocation()" ng-disabled="!data.relocateHere.payAllowed" ng-style="{opacity: data.relocateHere.payAllowed ? 1 : 0.5}" style="flex:1;padding:8px 12px;font-size:16px;font-weight:bold;background:#f2c94c;color:#0c1318;border:1px solid #f2c94c;border-radius:6px;">Pay ${{data.relocateHere.fee | number:0}}</button>
         <button type="button" ng-click="goBackUnpaid()" ng-disabled="!data.relocateHere.backAllowed" ng-style="{opacity: data.relocateHere.backAllowed ? 1 : 0.5}" style="flex:1;padding:8px 12px;font-size:16px;border:1px solid #568d7a;border-radius:6px;">Go back (free)</button>
       </div>
+    </div>
+  </div>
+  <div class="ef-congrats" ng-if="data.licence.congrats && !intro.open" style="position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:2147483646;pointer-events:auto;color:#0c1318;font:15px/1.45 sans-serif;">
+    <div role="alertdialog" aria-label="New licence" style="width:440px;max-width:92vw;box-sizing:border-box;padding:16px 18px;background:#f2f6f5;border:3px solid #0c1318;border-radius:12px;box-shadow:0 8px 0 -2px rgba(242,201,76,.9),0 0 30px rgba(0,0,0,.8);">
+      <div style="font:900 20px 'Arial Black',Arial,sans-serif;letter-spacing:.5px;">CONGRATULATIONS!</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:10px;">
+        <div style="flex:none;min-width:64px;padding:10px 6px;background:#0c1318;color:#f2c94c;border-radius:8px;text-align:center;font:900 26px 'Arial Black',Arial,sans-serif;">{{data.licence.congrats.id}}</div>
+        <div style="min-width:0;">
+          <div style="font-weight:bold;font-size:17px;">You now hold a {{data.licence.congrats.name}} licence.</div>
+          <div style="font-size:14px;color:#2b3936;">{{data.licence.holder || data.playerName || 'Driver'}}, well driven.</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;"><b>You can now buy and drive</b> {{data.licence.congrats.unlocks}} Every class below it stays yours, and jobs in these rigs are open to you.</div>
+      <div ng-if="data.licence.congrats.next" style="margin-top:8px;font-size:14px;color:#2b3936;">Next: {{data.licence.congrats.next.name}} ({{data.licence.congrats.next.id}}) at {{distKm(data.licence.congrats.next.km)}}, for ${{data.licence.congrats.next.price | number:0}}. Drive a {{data.licence.congrats.name}} rig for your km to count.</div>
+      <div ng-if="!data.licence.congrats.next" style="margin-top:8px;font-size:14px;font-weight:bold;">That's the top of the ladder. Every rig in the game is yours to drive.</div>
+      <div style="margin-top:12px;text-align:right;"><button type="button" ng-click="closeLicenceCongrats()" style="padding:7px 20px;font-weight:bold;background:#0c1318;color:#f2c94c;border:none;border-radius:4px;">Let's drive</button></div>
     </div>
   </div>
   <div class="ef-caught" ng-if="data.raiderCaught" style="position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:2147483646;pointer-events:auto;color:#f2f6f5;font:15px/1.45 sans-serif;">
@@ -1393,6 +1410,13 @@
               <div style="margin-top:3px;font-size:13px;">{{distKm(data.licence.km)}} of {{distKm(data.licence.next.km)}} to {{data.licence.next.name}} ({{data.licence.next.id}})</div>
             </div>
             <div ng-if="!data.licence.next" style="margin-top:6px;font-size:13px;color:#f2c94c;">You hold every class. Nothing is out of reach.</div>
+            <div ng-if="data.licence.ready" style="margin-top:6px;padding:6px 8px;border:2px solid #f2c94c;border-radius:6px;">
+              <div style="font-weight:bold;color:#f2c94c;">Your {{data.licence.next.name}} ({{data.licence.next.id}}) licence is ready.</div>
+              <div style="font-size:13px;color:#c9d6d2;">Your km wait at {{distKm(data.licence.next.km)}} until you get it.</div>
+              <button type="button" ng-click="buyLicence()" ng-disabled="!data.licence.canBuy" ng-style="data.licence.canBuy ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c'} : {}" style="margin-top:5px;padding:7px 12px;font-weight:bold;border:1px solid #568d7a;border-radius:4px;">Get licence &middot; ${{data.licence.next.price | number:0}}</button>
+              <div ng-if="!data.licence.canBuy" style="margin-top:3px;font-size:13px;color:#eb5757;">You need ${{data.licence.next.price | number:0}}. Deliver a few more loads.</div>
+              <div ng-if="data.licence.feedback" style="margin-top:3px;font-size:13px;color:#eb5757;">{{data.licence.feedback}}</div>
+            </div>
             <div ng-if="data.licence.terrain && data.licence.next" style="margin-top:4px;font-size:13px;color:#f2c94c;">Rough roads here: every km counts &times;{{data.licence.terrain | number:1}} toward your licence.</div>
             <div ng-if="data.licence.rig && !data.licence.rig.allowed" style="margin-top:4px;font-size:13px;color:#eb5757;">Your rig is {{data.licence.rig.name}} ({{data.licence.rig.id}}), above your licence: no jobs in it, and its km don't count.</div>
             <div ng-if="data.licence.rig && data.licence.rig.allowed && !data.licence.rig.counts && data.licence.next" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Your rig is {{data.licence.rig.name}} ({{data.licence.rig.id}}). Drive a {{data.licence.name}} rig for your km to count.</div>

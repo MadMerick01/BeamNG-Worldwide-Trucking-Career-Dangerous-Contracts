@@ -28,20 +28,32 @@ T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 20000, hitch = 'f
   { kg = 20000, hitch = 'fifthwheel' } } }), 'RT', 'a triple is a Road Train Master')
 T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 95000, hitch = 'fifthwheel' } } }), 'RT', 'over 100 t is a Road Train Master')
 
--- Km count only in the highest class held, and carry over from class to class.
+-- Km count only in the highest class held, and carry over from class to class. Reaching the next
+-- number makes it ready to buy; the km wait there until it's bought.
 local L_, C, LC, LR, MR, HR, HC = 1, 2, 3, 4, 5, 6, 7
 local s = { class = 'L', km = 0 }
 T.eq(L.drive(s, L_, 99), nil, 'not yet a Car licence')
-T.eq(L.drive(s, L_, 1).id, 'C', 'Car at 100 km')
+T.eq(L.ready(s), nil, 'nothing to buy yet')
+T.eq(L.drive(s, L_, 1).id, 'C', 'the Car licence is ready at 100 km')
+T.eq(s.class, 'L', 'but not held until it is bought')
+T.eq(L.ready(s).price, 1000, 'it costs $1,000')
+T.eq(L.drive(s, L_, 500), nil, 'driving on says nothing new')
+T.eq(s.km, 100, 'and the km wait at its number')
+T.eq(L.buy(s).id, 'C', 'buying it')
+T.eq(s.class, 'C', 'makes it yours')
+T.eq(L.buy(s), nil, 'and there is nothing more to buy')
 T.eq(L.drive(s, L_, 500), nil, 'a Learner car no longer counts')
 T.eq(s.km, 100, 'so the km stay put')
 T.eq(L.drive(s, LC, 500), nil, 'nor does a rig above the licence')
-T.eq(L.drive(s, C, 75).id, 'LC', 'Light Commercial at 175 km in all')
+T.eq(L.drive(s, C, 75).id, 'LC', 'Light Commercial is ready at 175 km in all')
 s = { class = 'HR', km = 650 }
 T.eq(L.drive(s, MR, 299), nil, 'with Heavy Rigid, a Medium Rigid still counts')
 T.eq(L.drive(s, MR, 1).id, 'HC', 'toward Heavy Combination')
+T.eq(L.drive(s, MR, 900), nil, 'and km saved up past it')
+T.eq(s.km, 950, 'do not count, so no class is skipped')
 T.eq(L.drive({ class = 'RT', km = 1850 }, 9, 10), nil, 'nothing past the top')
 T.eq(L.drive(s, HC, -5), nil, 'no km back')
+for i = 2, #L.CLASSES do T.check(L.CLASSES[i].price > L.CLASSES[i - 1].price, L.CLASSES[i].id .. ' costs more than the class below') end
 
 -- A career from before licences: the class of the biggest rig owned, with its km up to the next number.
 local e = L.existing(760, HC)
@@ -82,6 +94,12 @@ local c = {
   takeJob = function() return true end,
   buyCar = function() return true end,
   buyCarAllowed = function() return true end,
+  canAfford = function(self, n) return n <= self.profile.progression.balance end,
+  spend = function(self, n)
+    if n > self.profile.progression.balance then return false end
+    self.profile.progression.balance = self.profile.progression.balance - n
+    return true
+  end,
 }
 masses[1], axles[1] = 1500, 2
 c.ownedParts = { id = 1, model = 'burnside', parts = {} }
@@ -89,8 +107,25 @@ L.attach(c)
 T.eq(c:licence().class, 'L', 'an old save in the starter gets Learner')
 T.eq(c.profile.progression.licence.km, 30, 'with its km')
 c:licenceDrive(80)
-T.eq(c.profile.progression.licence.class, 'C', 'driving earns the Car licence')
-T.eq(flashes[1], 'NEW LICENCE: C', 'with a big note')
+T.eq(c.profile.progression.licence.class, 'L', 'driving far enough makes the Car licence ready')
+T.eq(flashes[1], 'LICENCE READY: C', 'with a big note')
+local view = c:licenceView()
+T.eq(view.ready, true, 'the Licence card offers it')
+T.eq(view.canBuy, false, 'with no money it cannot be bought')
+T.eq(c:buyLicence(), false, 'and pressing Get licence does nothing')
+T.check(c.licenceFeedback:find('%$1,000') ~= nil, 'but says what it costs')
+c.profile.progression.balance = 1500
+T.eq(c:licenceView().canBuy, true, 'with $1,500 it can be bought')
+T.eq(c:buyLicence(), true, 'Get licence buys it')
+T.eq(c.profile.progression.balance, 500, 'for $1,000')
+T.eq(c.profile.progression.licence.class, 'C', 'the Car licence is yours')
+view = c:licenceView()
+T.eq(view.congrats.id, 'C', 'a card congratulates you')
+T.check(view.congrats.unlocks:find('utes and vans') ~= nil, 'and says what you can now drive')
+T.eq(view.congrats.next.id, 'LC', 'and what comes next')
+T.eq(view.ready, nil, 'nothing else is ready')
+c:closeLicenceCongrats()
+T.eq(c:licenceView().congrats, nil, 'the card closes')
 -- A semi on the car bill.
 masses[2], axles[2] = 9000, 3
 c.pendingCar = { id = 2, model = 'us_semi' }
@@ -107,7 +142,7 @@ T.check(c:takeProblem({}) ~= nil, 'the jobs board says why')
 T.eq(c:takeJob('x'), false, 'and the job is refused')
 T.check(c.tradeFeedback:find('to take jobs') ~= nil, 'with why')
 c:licenceDrive(500)
-T.eq(c.profile.progression.licence.km, 110, 'and its km do not count')
+T.eq(c.profile.progression.licence.km, 100, 'and its km do not count')
 
 -- The parts bill says what class the car is with the new parts.
 c.ownedParts = { id = 1, model = 'burnside', parts = {} }

@@ -4462,6 +4462,10 @@ function M.new(deps)
     rules.licenceTrailerKg = tonnes(licence.CAR_TRAILER_KG); rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
     rules.licenceRoadTrainKg = tonnes(licence.ROAD_TRAIN_KG)
     rules.licenceMaxTerrain = tostring(licence.MAX_TERRAIN)
+    local function price(id) return dollars(licence.get(id).price) end
+    rules.licencePriceC = price('C'); rules.licencePriceLC = price('LC'); rules.licencePriceLR = price('LR')
+    rules.licencePriceMR = price('MR'); rules.licencePriceHR = price('HR'); rules.licencePriceHC = price('HC')
+    rules.licencePriceMC = price('MC'); rules.licencePriceRT = price('RT')
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end
     return rules
@@ -4955,6 +4959,8 @@ end) end
 function M.requestRepairQuote() return safely(function() return ensure():requestRepairQuote() end) end
 function M.repairVehicle() return safely(function() return ensure():repairVehicle() end) end
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
+function M.buyLicence() return safely(function() return ensure():buyLicence() end) end
+function M.closeLicenceCongrats() return safely(function() return ensure():closeLicenceCongrats() end) end
 -- The HUD's Buy parts button is about to open the parts menu.
 function M.partsMenuOpening() return safely(function() return ensure():partsMenuOpening(false) end) end
 -- The HUD's Fit cargo boxes: the player goes into the hitched trailer and the game's parts menu opens for it.

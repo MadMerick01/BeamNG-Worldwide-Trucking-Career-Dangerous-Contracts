@@ -6,6 +6,9 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **You now buy each licence once you've driven enough for it.** When your km reach the next class, a note says the licence is ready and the dash reminds you. Press **Get licence** on the Licence card on the Garage page to pay for it, from anywhere: Car $1,000, Light Commercial $2,500, Light Rigid $5,000, Medium Rigid $10,000, Heavy Rigid $20,000, Heavy Combination $40,000, Multi Combination $75,000 and Road Train Master $150,000.
+- A congratulations card then shows your new badge, what you can now buy and drive, and your next goal. Until you buy a licence that's ready, your km wait at its number, so you can't skip a class.
+- Your saves still work. Every licence you already hold stays yours for free, and if you've already driven far enough for the next one, it shows as ready to buy.
 ## Build 407 · 17 Dec 2026
 
 - **Closing Buy parts or Buy new truck or trailer puts you back on your camera again.** Since the game's new pause menu, leaving either menu could drop you into the free camera. Now you're back on the camera you had when you pressed the button, such as the driver's seat or chase view. A truck or car you buy there, or with **Second hand**, starts on that camera too. If you were on the free camera yourself before, you stay on it. Your saves still work.
