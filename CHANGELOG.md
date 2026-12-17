@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 403 · 17 Dec 2026
+
 - **Paying a parts bill now plays the cha-ching.** When you buy parts for your truck or your trailer at the garage and the money leaves your account, you hear the same cash sound as when you get paid. A change that costs nothing stays quiet. Saves still work.
 
 ## Build 402 · 17 Dec 2026
