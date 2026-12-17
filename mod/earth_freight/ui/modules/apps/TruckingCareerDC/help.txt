@@ -110,6 +110,7 @@ Learner: small cars up to {licenceLearnerKg} loaded, with no trailer. Car: cars,
 Light Rigid: trucks up to {licenceRigidKg}. Medium Rigid: 2-axle trucks over that. Heavy Rigid: 3 or more axles, or a prime mover with no trailer.
 Heavy Combination: a semi trailer, or any trailer over {licenceHeavyTrailerKg}. Multi Combination: two trailers (a dolly doesn't count). Road Train Master: three or more, or a rig over {licenceRoadTrainKg}.
 A rig's weight is what it weighs empty plus what its cargo boxes, tank and trailers can carry, so fitting more boxes can move it up a class.
+Rough roads and hills count more. Each km counts times the rough roads number of the town you're in or nearest to, the same number the jobs there pay, such as ×2.5, up to ×{licenceMaxTerrain}. On flat ground a km is a km. The Licence card shows the number while it's above ×1.
 Your km carry over from class to class, but they only grow while you drive a rig of your highest class. With Heavy Rigid, a Medium Rigid counts too. Teleports, relocations, the tow and the heli add nothing.
 When you reach the next number, the new class is yours: a note at the top of the screen says so.
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
