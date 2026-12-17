@@ -883,7 +883,11 @@ function M.attach(c)
       popup.lines[#popup.lines + 1] = { label = '- ' .. part.name .. ' (sold back)', amount = '-' .. dollars(part.refund) }
     end
     if repair > 0 then popup.lines[#popup.lines + 1] = { label = 'Repair (damage before the change)', amount = dollars(repair) } end
-    if not popup.payAllowed and not short then
+    -- The licence class the car is with these parts, and the licence held (licence.lua).
+    local licenceLine, overLicence
+    if not trailer and self.partsLicenceLine then licenceLine, overLicence = self:partsLicenceLine() end
+    popup.licence, popup.licenceOver = licenceLine, overLicence or nil
+    if not popup.payAllowed and not short and not overLicence then
       popup.payWhy = trailer and (self:trailerPartsProblem() or 'You cannot pay for these parts right now.')
         or 'Your job would not fit with these parts. Deliver it first, or undo the changes.'
     end
