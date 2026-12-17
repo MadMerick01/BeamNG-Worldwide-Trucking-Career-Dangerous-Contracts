@@ -6,9 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 405 · 17 Dec 2026
+
 - **The mod is much lighter on your computer.** It used to put together everything the HUD shows on every frame and then throw most of it away. Now it does that only when the HUD is about to update, four times a second. That leaves more time for the game and should mean fewer small stutters, especially with the HUD closed.
 - Yard gates check for vehicles ten times a second instead of every frame, and ignore cars that aren't near a gate. This helps most online, near other players' yards and in traffic. The gates open and close just as before.
 - The Help button's glow now pulses four times and stops, and stays yellow until you open Help. The dash flashes a few times when you reach a delivery, then stays lit instead of flashing the whole time you're there. Endless flashing made the game redraw the HUD on every frame. Saves still work.
+
 ## Build 404 · 17 Dec 2026
 
 - **The top licences are quicker to earn.** Medium Rigid (MR) now comes at 450 km, Heavy Rigid (HR) at 650 km, Heavy Combination (HC) at 950 km, Multi Combination (MC) at 1,350 km and Road Train Master (RT) at 1,850 km. The first classes are the same as before.
