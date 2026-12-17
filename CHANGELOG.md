@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 410 · 17 Dec 2026
+
+- **Your licence is now always on the dash**, under your money. It shows your class badge, the class you're working towards and a gold bar with your km so far, such as 812 km / 950 km. It also says when rough roads are counting extra, or when the rig you're in doesn't count. When a licence is ready, a **Get it** button there buys it. Press the card to open the Licence card on the Garage page.
+- The "Licence ready" line no longer appears among the dash notes, since the card shows it. Your saves still work.
+
 ## Build 409 · 17 Dec 2026
 
 - No changes in the game. Each update's notes for players are now gathered from small files, so updates can be put together without clashing over this list.
