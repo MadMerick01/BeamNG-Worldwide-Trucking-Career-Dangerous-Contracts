@@ -17,10 +17,16 @@ function M.new(trigger)
     if fresh and on then previous = nil end
     return fresh and on
   end
+  -- Whether publish would send now: the HUD is mounted and a quarter of a second has passed. The game asks before
+  -- building the view, so the whole HUD state is put together 4 times a second, not every frame.
+  function h:due(now)
+    return now <= self.mountedUntil and now - self.lastSend >= 0.25
+  end
   function h:publish(view, now)
-    if now > self.mountedUntil or now - self.lastSend < 0.25 then return false end
+    if not self:due(now) then return false end
     local nextKey = key(view)
-    if nextKey == previous and now - self.lastFull < 2 then return false end
+    -- An unchanged view counts as a look too, so the next one is a quarter of a second away, not next frame.
+    if nextKey == previous and now - self.lastFull < 2 then self.lastSend = now; return false end
     if trigger then
       local ok = pcall(trigger, 'EarthFreightState', view)
       if not ok then return false end

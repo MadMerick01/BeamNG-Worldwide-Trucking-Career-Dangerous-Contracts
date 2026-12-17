@@ -3572,7 +3572,14 @@ function M.new(deps)
     if self.freight and self.arrived and self.state == 'READY' and sample.valid then
       self:updateFreightPanel(sample)
     end
-    self.ui:publish(self:view(), self.clock)
+    -- The HUD state is only built when the HUD will take it (4 times a second while it is mounted): building it every
+    -- frame was most of the mod's time and garbage. The game's messages still follow the player's distance unit.
+    if self.ui:due(self.clock) then
+      self.ui:publish(self:view(), self.clock)
+    elseif not self.unitsAt or self.clock - self.unitsAt >= 1 then
+      self.unitsAt = self.clock
+      require('earthFreight/distanceUnits').set(require('earthFreight/measurements').read().distance)
+    end
   end
 
   -- What a town is known for, as the Town tab says it.
