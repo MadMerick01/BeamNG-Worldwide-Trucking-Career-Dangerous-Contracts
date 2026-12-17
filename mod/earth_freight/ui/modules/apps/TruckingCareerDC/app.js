@@ -1193,7 +1193,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (lowFuel(d)) return note('Low fuel.', 'Fill up at a petrol station, or press Refuel on the Garage page.', '#eb5757', 'garage', true)
         if (d.tow && d.tow.owed > 0) return note('Tow fee owed:', dollars(d.tow.owed) + ' on the Garage page.', '#f2c94c', 'garage')
         if (d.shipping && d.shipping.booking) return note('Relocation booked.', 'Teleport on the Relocate tab.', '#f2c94c', 'relocate')
-        if (d.licence && d.licence.ready) return note('Licence ready:', d.licence.next.name + ' for ' + dollars(d.licence.next.price) + ' on the Garage page.', '#f2c94c', 'garage')
         var asks = corpAsks(d)
         if (asks) return note(asks === 1 ? '1 trucker' : asks + ' truckers', 'asking to join your corp, on the Base page.', '#a7e5c9', 'home')
         var s = d.shortages && d.shortages[0]

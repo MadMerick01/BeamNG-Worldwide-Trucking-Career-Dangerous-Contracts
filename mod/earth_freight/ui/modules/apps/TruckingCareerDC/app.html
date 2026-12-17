@@ -61,6 +61,10 @@
     .ef-dby { white-space: nowrap; font-size: 11px; letter-spacing: 0; color: #c9ad5f }
     .ef-dbtn.ef-desk-btn { padding: 3px 20px; font-size: 17px; font-weight: 900; letter-spacing: 1px; background: #a7e5c9; border: 2px solid #a7e5c9; color: #0c1318; border-radius: 6px; box-shadow: 0 0 10px rgba(167,229,201,.45) }
     .ef-dbtn.ef-desk-btn:hover { background: #c4f0dc; border-color: #c4f0dc }
+    .ef-lic { display: flex; align-items: center; gap: 9px }
+    .ef-lic-badge { flex: none; min-width: 30px; padding: 3px 5px; border-radius: 5px; background: #f2c94c; color: #0c1318; text-align: center; font: 900 15px/1.1 'Arial Black', Arial, sans-serif; box-shadow: inset 0 0 0 2px #0c1318, 0 0 0 1px #f2c94c }
+    .ef-lic-bar { flex: 1; height: 6px; border-radius: 3px; background: #33423f; overflow: hidden }
+    .ef-lic-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c9a227, #f2c94c) }
     .ef-dline { margin-top: 5px; padding-top: 5px; border-top: 1px solid rgba(86,141,122,.35); cursor: pointer }
     .ef-dbtn { flex: none; padding: 1px 8px; font-size: 13px; border: 1px solid #568d7a; border-radius: 4px; cursor: pointer }
     .ef-corner > div { box-sizing: border-box; max-width: 440px; margin: 6px 0 0 !important; background: rgba(12,19,24,.94); color: #f2f6f5; font: 13px/1.4 sans-serif; pointer-events: auto }
@@ -113,6 +117,22 @@
       <button type="button" ng-click="help()" ng-class="{'ef-help-new': !helpState.seen}" title="How to play: every part of the game explained" aria-label="Help: how to play" class="ef-dbtn">?</button>
       <button type="button" ng-click="openDesk()" title="Open Dispatch: jobs, garage, travel, your base and races" class="ef-dbtn ef-desk-btn">Dispatch<span ng-if="hudAlert(data) && !atDestination(data)" ng-style="{color: hudAlert(data) === 'waiting' ? '#8a6d00' : '#b3261e'}" aria-label="needs attention"> &#9679;</span></button>
       </span>
+    </div>
+    <div ng-if="data.licence" class="ef-dline ef-lic" role="button" tabindex="0" ng-click="openDesk('garage')" title="Your licence: open the Licence card on the Garage page">
+      <span class="ef-lic-badge" aria-label="Licence {{data.licence.name}}">{{data.licence.id}}</span>
+      <div style="flex:1;min-width:0;">
+        <div class="ef-line" style="font-size:12px;"><b>{{data.licence.name}}</b><span ng-if="data.licence.next" style="color:#c9d6d2;"> &rarr; <b style="color:#f2c94c;">{{data.licence.next.name}} ({{data.licence.next.id}})</b></span><span ng-if="!data.licence.next" style="color:#f2c94c;"> &middot; every class held</span></div>
+        <div ng-if="data.licence.next && !data.licence.ready" style="display:flex;align-items:center;gap:7px;margin-top:2px;">
+          <div class="ef-lic-bar"><span ng-style="{width: (data.licence.share * 100) + '%'}"></span></div>
+          <span style="flex:none;font-size:11px;color:#c9d6d2;">{{distKm(data.licence.km)}} / {{distKm(data.licence.next.km)}}</span>
+        </div>
+        <div ng-if="data.licence.ready" style="display:flex;align-items:center;gap:7px;margin-top:2px;">
+          <span class="ef-line" style="flex:1;min-width:0;font-size:12px;font-weight:bold;color:#f2c94c;">Licence ready</span>
+          <button type="button" ng-click="$event.stopPropagation(); buyLicence()" ng-disabled="!data.licence.canBuy" ng-attr-title="{{data.licence.canBuy ? 'Pay for your new licence' : 'You need more money first'}}" class="ef-dbtn" ng-style="data.licence.canBuy ? {background:'#f2c94c',color:'#0c1318',borderColor:'#f2c94c',fontWeight:'bold'} : {}">Get it &middot; ${{data.licence.next.price | number:0}}</button>
+        </div>
+        <div ng-if="data.licence.next && !data.licence.ready && data.licence.rig && !data.licence.rig.counts" class="ef-line" style="font-size:11px;color:#c9d6d2;">Drive a {{data.licence.name}} rig for your km to count</div>
+        <div ng-if="data.licence.next && !data.licence.ready && (!data.licence.rig || data.licence.rig.counts) && data.licence.terrain" class="ef-line" style="font-size:11px;color:#f2c94c;">Rough roads: km count &times;{{data.licence.terrain | number:1}}</div>
+      </div>
     </div>
     <div ng-if="data.depotRigWaiting" class="ef-dline" role="status">
       {{data.depotRigWaiting}}
