@@ -1357,6 +1357,8 @@ function M.attach(c)
       self.partsFeedback = 'Not enough money. You need ' .. dollars(pending.cost - self.profile.progression.balance) .. ' more.'
       return false
     end
+    -- Money spent on the bill plays the cha-ching; a change that costs nothing stays quiet.
+    if pending.cost > 0 then self:cashSound() end
     self:adoptParts(self.fittedParts)
     -- The bill paid the repair owed when it opened; a reset since then is still owed.
     self.owedDamage, self.punctureDamage = math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage)), 0

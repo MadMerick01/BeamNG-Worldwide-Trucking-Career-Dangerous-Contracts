@@ -1261,7 +1261,9 @@ do
   g.starter = { engine = 'burnside_engine_i6' }
   a.pose = F.copy(F.PENRITH); c:tick(0.1); c:vehicleSpawned(); c:tick(0.1)
   c:addMoney(10000); g:fit('turbo', 'pickup_turbo'); c:vehicleSpawned(); c:tick(0.1)
-  T.check(c:buyParts(), 'turbo paid for'); c:tick(0.1); T.eq(c.ownedParts.parts.turbo, 'pickup_turbo', 'turbo owned')
+  local cash = c:view().cashSound
+  T.check(c:buyParts(), 'turbo paid for'); T.eq(c:view().cashSound, cash + 1, 'paying plays the cha-ching')
+  c:tick(0.1); T.eq(c.ownedParts.parts.turbo, 'pickup_turbo', 'turbo owned')
   T.check(c:manualSave(), 'saved'); c:newGame(); T.check(c:newGame(), 'new game')
   c:tick(0.1)
   T.check(c:view().arrived, 'arrives straight away on the start spot')
@@ -2516,7 +2518,8 @@ do
   T.check(c.partsBill and c.partsBill.trailer, 'the bill box shows over the parts menu')
   T.check(c:payHereProblem(nil, 0) ~= nil, 'paying for a relocation waits for the bill')
   T.check(c:trailerProblem() ~= nil, 'and so do trailer moves')
-  T.check(c:buyTrailerParts(), 'paid')
+  local cash = c:view().cashSound
+  T.check(c:buyTrailerParts(), 'paid'); T.eq(c:view().cashSound, cash + 1, 'paying plays the cha-ching')
   T.eq(c:view().balance, balance - 1500, 'charged its price'); T.eq(c.trailer.paid, paid + 1500, 'the trailer is worth more')
   T.eq(c:trailerWorth(), paid + 1500, 'and so is the player')
   T.eq(c.pendingTrailerParts, nil, 'the bill is closed'); T.eq(g.vehicleId, 1, 'back in the truck')

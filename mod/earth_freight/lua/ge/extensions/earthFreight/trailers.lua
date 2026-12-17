@@ -825,6 +825,7 @@ function M.attach(c)
       self.trailerFeedback = 'Not enough money.'
       return false
     end
+    if bill.cost > 0 then self:cashSound() end
     t.config, t.paid = config, math.max(0, (t.paid or 0) + bill.worth)
     if not t.maxKg then t.maxKg = M.limitOf(t.model, config) end
     out.paid, out.parts = snapshot, snapshot.parts
