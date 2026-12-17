@@ -181,7 +181,7 @@ do
   T.eq(v.space.slots, 4, 'the box gives 4 slots')
   T.eq(#v.nearbyRows, 6, 'nearby list shows 6 places'); T.check(v.nearbyRows[1].distanceMetres > 3000 * places.ROAD_FACTOR, 'distances are road estimates')
   T.eq(#v.nearbyRows[1].dots, 4, 'a dot per good: parts, bricks, water and fuel')
-  T.eq(#v.town.jobs, 7, 'the board lists parts, bricks, a fluid, a long haul, the off-road drop and the Shed in the Desert\'s two')
+  T.eq(#v.town.jobs, 5, 'the board lists parts, bricks, a fluid, a long haul and the off-road drop (the Shed in the Desert is off for now)')
   T.eq(v.town.jobs[1].goodId, 'parts', 'parts first'); T.eq(v.town.jobs[2].goodId, 'bricks', 'then bricks')
   T.eq(v.town.jobs[3].goodId, jobs.fluid(penrith).id, 'then the town fluid')
   T.check(v.town.jobs[4].long and v.town.jobs[4].distanceMetres > 20000, 'then a long haul past 20 km')
@@ -3275,14 +3275,15 @@ do
     for _, j in ipairs(c:view().town.jobs) do if j.contract and j.contract.special then out[#out + 1] = j end end
     return out
   end
-  T.eq(special.OPEN, true, 'open to everyone (MadMerick, 27 Nov)')
+  T.eq(special.OPEN, false, 'switched off for now (MadMerick, 17 Dec)')
+  special.OPEN = true
   T.near(location.distance(special.START, special.FINISH), 20000, 1, 'the shed is 20 km from the start')
   T.near((location.bearing(special.START, special.FINISH) + 180) % 360 - 180, 0, 1e-6, 'due north')
   T.check(special.visible(true, false, false) and special.visible(false, false, false), 'shown to everyone, online or not')
   special.OPEN = false
   T.check(special.visible(true, true, false) and not special.visible(true, false, true), 'hidden: online, admins only, the switch does not count')
   T.check(special.visible(false, false, true) and not special.visible(false, false, false), 'hidden: in single player, the switch')
-  special.OPEN = true
+  special.OPEN = true -- the rest of the run is tested as if open; put back to false at the end of this block
   for _, g in ipairs(goods.carried()) do T.check(not g.special, g.id .. ': precursors are never posted on a board') end
 
   local desertRunRocks = require('earthFreight/desertRun')
@@ -3649,6 +3650,7 @@ do
   local before = #kHits
   for _ = 1, 6 do k:tick(0.5) end
   T.eq(#kHits, before, 'no Raider fires twice')
+  special.OPEN = false
 end
 
 

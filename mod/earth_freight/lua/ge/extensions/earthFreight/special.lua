@@ -14,8 +14,9 @@ local location = require('earthFreight/location')
 local M = {}
 
 -- One-line settings. Tune these after testing in game.
--- true shows the special delivery to everyone.
-M.OPEN = true
+-- true shows the special delivery to everyone. Off since 17 Dec (MadMerick: switched off for now), so only the
+-- server's admins online, and single player with the config.json switch, see it.
+M.OPEN = false
 -- What the shed pays, as a multiple of what the load cost.
 M.PAY_TIMES = 6
 -- What the precursors cost, by the kg, solid or fluid alike (MadMerick, 28 Nov: $6, down from $60 a kg and $45 a
