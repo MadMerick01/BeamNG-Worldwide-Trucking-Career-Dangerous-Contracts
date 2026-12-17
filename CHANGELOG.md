@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+- **You now buy each licence once you've driven enough for it.** When your km reach the next class, a note says the licence is ready and the dash reminds you. Press **Get licence** on the Licence card on the Garage page to pay for it, from anywhere: Car $1,000, Light Commercial $2,500, Light Rigid $5,000, Medium Rigid $10,000, Heavy Rigid $20,000, Heavy Combination $40,000, Multi Combination $75,000 and Road Train Master $150,000.
+- A congratulations card then shows your new badge, what you can now buy and drive, and your next goal. Until you buy a licence that's ready, your km wait at its number, so you can't skip a class.
+- Your saves still work. Every licence you already hold stays yours for free, and if you've already driven far enough for the next one, it shows as ready to buy.
+
 ## Build 406 · 17 Dec 2026
 
 - **Rough roads and hills now count more toward your licence.** Every km you drive counts times the rough roads number of the town you're in or nearest to, the same number its jobs pay, up to ×3. A km in a ×2.5 region counts as 2.5 km toward your next class, and a km on flat ground still counts as 1. The Licence card on the Garage page and the licence on the start page show the number while it's above ×1.

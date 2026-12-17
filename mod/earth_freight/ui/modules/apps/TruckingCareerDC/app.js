@@ -898,7 +898,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         'Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.',
         'Drive to a town\'s pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on Dispatch. Pick a job and press Take job: it fills your car.',
         'Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.',
-        'You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km to earn your Car licence, then keep driving to move up, class by class, to semis and road trains. See Licence on the Garage page.',
+        'You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.',
         'The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.'
       ]
       scope.introSteps = FALLBACK_STEPS
@@ -1193,6 +1193,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (lowFuel(d)) return note('Low fuel.', 'Fill up at a petrol station, or press Refuel on the Garage page.', '#eb5757', 'garage', true)
         if (d.tow && d.tow.owed > 0) return note('Tow fee owed:', dollars(d.tow.owed) + ' on the Garage page.', '#f2c94c', 'garage')
         if (d.shipping && d.shipping.booking) return note('Relocation booked.', 'Teleport on the Relocate tab.', '#f2c94c', 'relocate')
+        if (d.licence && d.licence.ready) return note('Licence ready:', d.licence.next.name + ' for ' + dollars(d.licence.next.price) + ' on the Garage page.', '#f2c94c', 'garage')
         var asks = corpAsks(d)
         if (asks) return note(asks === 1 ? '1 trucker' : asks + ' truckers', 'asking to join your corp, on the Base page.', '#a7e5c9', 'home')
         var s = d.shortages && d.shortages[0]
@@ -1678,6 +1679,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.isConfirming = function (kind, cost) { return scope.confirming.kind === kind && scope.confirming.cost === cost }
       scope.cancelPay = function () { scope.confirming.kind = null; scope.confirming.cost = null }
       scope.buyParts = function () { if (scope.data.buyPartsAllowed) core('buyParts()') }
+      scope.buyLicence = function () { if (scope.data.licence && scope.data.licence.canBuy) core('buyLicence()') }
+      scope.closeLicenceCongrats = function () { if (scope.data.licence && scope.data.licence.congrats) core('closeLicenceCongrats()') }
       scope.revertParts = function () { if (scope.data.revertPartsAllowed) core('revertParts()') }
       scope.buyTrailerParts = function () { if (scope.data.trailerPartsChange && scope.data.trailerPartsChange.payAllowed) core('buyTrailerParts()') }
       scope.revertTrailerParts = function () { if (scope.data.trailerPartsChange) core('revertTrailerParts()') }

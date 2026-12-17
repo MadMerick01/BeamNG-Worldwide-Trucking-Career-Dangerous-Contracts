@@ -16,7 +16,7 @@ Fit a radiator first: the starter car needs one. Press Dispatch on the dash, the
 Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.
 Drive to a town's pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on Dispatch. Pick a job and press Take job: it fills your car.
 Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.
-You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km to earn your Car licence, then keep driving to move up, class by class, to semis and road trains. See Licence on the Garage page.
+You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
 # hud | The dash and Dispatch
@@ -105,16 +105,17 @@ After the parts menu, a teleport or coming back from the helicopter, you're put 
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
-The classes, with the km you need in all: Learner, Car (C) {licenceC} km, Light Commercial (LC) {licenceLC} km, Light Rigid (LR) {licenceLR} km, Medium Rigid (MR) {licenceMR} km, Heavy Rigid (HR) {licenceHR} km, Heavy Combination (HC) {licenceHC} km, Multi Combination (MC) {licenceMC} km and Road Train Master (RT) {licenceRT} km.
+The classes, with the km you need in all and what each licence costs: Learner, Car (C) {licenceC} km for {licencePriceC}, Light Commercial (LC) {licenceLC} km for {licencePriceLC}, Light Rigid (LR) {licenceLR} km for {licencePriceLR}, Medium Rigid (MR) {licenceMR} km for {licencePriceMR}, Heavy Rigid (HR) {licenceHR} km for {licencePriceHR}, Heavy Combination (HC) {licenceHC} km for {licencePriceHC}, Multi Combination (MC) {licenceMC} km for {licencePriceMC} and Road Train Master (RT) {licenceRT} km for {licencePriceRT}.
 Learner: small cars up to {licenceLearnerKg} loaded, with no trailer. Car: cars, utes and vans up to {licenceCarKg}, and a trailer up to {licenceTrailerKg}. Light Commercial: up to {licenceCommercialKg}, a gooseneck, and a trailer up to {licenceHeavyTrailerKg}.
 Light Rigid: trucks up to {licenceRigidKg}. Medium Rigid: 2-axle trucks over that. Heavy Rigid: 3 or more axles, or a prime mover with no trailer.
 Heavy Combination: a semi trailer, or any trailer over {licenceHeavyTrailerKg}. Multi Combination: two trailers (a dolly doesn't count). Road Train Master: three or more, or a rig over {licenceRoadTrainKg}.
 A rig's weight is what it weighs empty plus what its cargo boxes, tank and trailers can carry, so fitting more boxes can move it up a class.
 Rough roads and hills count more. Each km counts times the rough roads number of the town you're in or nearest to, the same number the jobs there pay, such as ×2.5, up to ×{licenceMaxTerrain}. On flat ground a km is a km. The Licence card shows the number while it's above ×1.
 Your km carry over from class to class, but they only grow while you drive a rig of your highest class. With Heavy Rigid, a Medium Rigid counts too. Teleports, relocations, the tow and the heli add nothing.
-When you reach the next number, the new class is yours: a note at the top of the screen says so.
+When you reach the next number, the licence is ready: a note says so, and the dash reminds you. Press Get licence on the Licence card on the Garage page to pay for it, from anywhere. A card then tells you what you can now drive.
+Until you buy it your km wait at its number, so you can't skip a class by driving the one below. You buy one class at a time.
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
-Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one.
+Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free.
 Your licence is on the start page and on the Licence card on the Garage page: your class, every badge and how far it is to the next one.
 Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a ute past {licenceCarKg}.
 

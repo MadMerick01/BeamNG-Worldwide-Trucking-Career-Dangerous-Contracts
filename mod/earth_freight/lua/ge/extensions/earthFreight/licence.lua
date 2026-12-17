@@ -7,20 +7,24 @@
 -- while they drive their highest class (for Heavy Combination, Medium Rigid counts as well as
 -- Heavy Rigid, as in the real rule), so nobody can drive a car up to the road train number.
 -- The numbers come from how far online players drove in season 1 (MadMerick).
+--
+-- Driving the km makes the player eligible; they buy the licence for its price (MadMerick, 18 Dec), and
+-- a card congratulates them and says what they can now drive. Until they buy it their km stop at its
+-- number, so nobody skips driving a class by saving up km in the one below.
 -- Pure maths; no game globals.
 local M = {}
 local location = require('earthFreight/location')
 
 M.CLASSES = {
-  { id = 'L', name = 'Learner', km = 0 },
-  { id = 'C', name = 'Car', km = 100 },
-  { id = 'LC', name = 'Light Commercial', km = 175 },
-  { id = 'LR', name = 'Light Rigid', km = 275 },
-  { id = 'MR', name = 'Medium Rigid', km = 450 },
-  { id = 'HR', name = 'Heavy Rigid', km = 650 },
-  { id = 'HC', name = 'Heavy Combination', km = 950 },
-  { id = 'MC', name = 'Multi Combination', km = 1350 },
-  { id = 'RT', name = 'Road Train Master', km = 1850 },
+  { id = 'L', name = 'Learner', km = 0, price = 0 },
+  { id = 'C', name = 'Car', km = 100, price = 1000 },
+  { id = 'LC', name = 'Light Commercial', km = 175, price = 2500 },
+  { id = 'LR', name = 'Light Rigid', km = 275, price = 5000 },
+  { id = 'MR', name = 'Medium Rigid', km = 450, price = 10000 },
+  { id = 'HR', name = 'Heavy Rigid', km = 650, price = 20000 },
+  { id = 'HC', name = 'Heavy Combination', km = 950, price = 40000 },
+  { id = 'MC', name = 'Multi Combination', km = 1350, price = 75000 },
+  { id = 'RT', name = 'Road Train Master', km = 1850, price = 150000 },
 }
 
 local BY_ID = {}
@@ -93,19 +97,36 @@ function M.counts(held, rig)
   return h == BY_ID.HR and rig == BY_ID.MR
 end
 
--- Adds km driven in a rig of class index rig to a licence { class, km }. Returns the class newly
--- earned, or nil. The km stop at the next licence's number until the player drives their highest
--- class, and one class is earned at a time.
+-- Adds km driven in a rig of class index rig to a licence { class, km }. Returns the next class
+-- when these km make the player eligible for it, or nil. The km only grow while the player drives
+-- their highest class, and stop at the next licence's number until they buy it.
 function M.drive(state, rig, km)
   if type(state) ~= 'table' or not num(km) or km <= 0 then return nil end
   local nextClass = M.nextOf(state.class)
   if not M.counts(state.class, rig) then return nil end
-  state.km = (num(state.km) and state.km or 0) + km
+  local before = num(state.km) and state.km or 0
+  state.km = before + km
   if nextClass and state.km >= nextClass.km then
-    state.class = nextClass.id
-    return nextClass
+    state.km = math.max(before, nextClass.km)
+    if before < nextClass.km then return nextClass end
   end
   return nil
+end
+
+-- The next class when the player has driven enough for it and can buy it, or nil.
+function M.ready(state)
+  if type(state) ~= 'table' then return nil end
+  local nextClass = M.nextOf(state.class)
+  if nextClass and num(state.km) and state.km >= nextClass.km then return nextClass end
+  return nil
+end
+
+-- Moves a licence up to the class that is ready. Returns that class, or nil when none is ready.
+-- The caller takes the money.
+function M.buy(state)
+  local nextClass = M.ready(state)
+  if nextClass then state.class = nextClass.id end
+  return nextClass
 end
 
 -- The licence for a career that had none: the class of the biggest rig the player owns, and the
@@ -144,7 +165,8 @@ function M.view(state, rig)
   for i, c in ipairs(M.CLASSES) do badges[i] = { id = c.id, name = c.name, km = c.km, held = i <= h } end
   local out = { id = held.id, name = held.name, km = math.floor(km), badges = badges }
   if nextClass then
-    out.next = { id = nextClass.id, name = nextClass.name, km = nextClass.km }
+    out.next = { id = nextClass.id, name = nextClass.name, km = nextClass.km, price = nextClass.price }
+    if km >= nextClass.km then out.ready = true end
     local from = held.km
     out.share = math.max(0, math.min(1, (km - from) / math.max(1, nextClass.km - from)))
   end
@@ -172,6 +194,7 @@ end
 -- The controller's side: measuring rigs, counting km, the locks on buying and on jobs, and the
 -- Licence card. Attached last, so it can wrap the buy and take functions the other modules add.
 function M.attach(c)
+  local dollars = require('earthFreight/pricing').dollars
   local cargo = require('earthFreight/cargo')
   local trailers = require('earthFreight/trailers')
 
@@ -294,14 +317,50 @@ function M.attach(c)
   function c:licenceDrive(km, sample)
     local state = self:licence()
     if not state or self.onFoot or self.hire then return end
-    local earned = M.drive(state, self:rigClass(), km * self:licenceTerrain(sample))
-    if earned then
-      local nextClass = M.nextOf(earned.id)
-      self:showFlash('delivered', 'NEW LICENCE: ' .. earned.id, 'You now hold a ' .. earned.name .. ' licence. You can buy and drive '
-        .. earned.name:lower() .. ' rigs.' .. (nextClass and (' Next: ' .. nextClass.name .. ' at ' .. nextClass.km .. ' km.') or ' That is the top class.'))
-      if self.diag then self.diag:event('licence_earned', earned.id) end
-      if self.autoSaveSoon then self:autoSaveSoon('your new licence') end
+    local ready = M.drive(state, self:rigClass(), km * self:licenceTerrain(sample))
+    if ready then
+      self:showFlash('delivered', 'LICENCE READY: ' .. ready.id, 'You have driven enough for a ' .. ready.name
+        .. ' licence. Get it for ' .. dollars(ready.price) .. ' on the Garage page.')
+      if self.diag then self.diag:event('licence_ready', ready.id) end
+      if self.autoSaveSoon then self:autoSaveSoon('your licence') end
     end
+  end
+
+  -- What a class lets the player drive, for the congratulations card.
+  local function unlocks(id)
+    local t = require('earthFreight/measurements').tonnes
+    if id == 'C' then return 'cars, utes and vans up to ' .. t(M.CAR_KG) .. ', with a trailer up to ' .. t(M.CAR_TRAILER_KG) .. '.' end
+    if id == 'LC' then return 'vehicles up to ' .. t(M.LIGHT_COMMERCIAL_KG) .. ', goosenecks, and trailers up to ' .. t(M.HEAVY_TRAILER_KG) .. '.' end
+    if id == 'LR' then return 'trucks up to ' .. t(M.LIGHT_RIGID_KG) .. '.' end
+    if id == 'MR' then return 'two-axle trucks over ' .. t(M.LIGHT_RIGID_KG) .. '.' end
+    if id == 'HR' then return 'trucks with three or more axles, and prime movers with no trailer.' end
+    if id == 'HC' then return 'semi trailers, and any trailer over ' .. t(M.HEAVY_TRAILER_KG) .. '.' end
+    if id == 'MC' then return 'two trailers at once: B-doubles and A-doubles.' end
+    if id == 'RT' then return 'three trailers or more, and rigs over ' .. t(M.ROAD_TRAIN_KG) .. ': every rig in the game.' end
+    return ''
+  end
+
+  -- The HUD's Get licence button: pays for the licence that is ready and opens the congratulations card.
+  function c:buyLicence()
+    local state = self:licence()
+    local ready = state and M.ready(state)
+    if not ready then return false end
+    if not self:spend(ready.price, 'licence ' .. ready.id) then
+      self.licenceFeedback = 'You need ' .. dollars(ready.price) .. ' for the ' .. ready.name .. ' licence.'
+      return false
+    end
+    M.buy(state)
+    self.licenceFeedback = nil
+    local nextClass = M.nextOf(ready.id)
+    self.licenceCongrats = { id = ready.id, name = ready.name, price = ready.price, unlocks = unlocks(ready.id),
+      next = nextClass and { id = nextClass.id, name = nextClass.name, km = nextClass.km, price = nextClass.price } or nil }
+    if self.diag then self.diag:event('licence_bought', ready.id .. ' ' .. ready.price) end
+    if self.autoSaveSoon then self:autoSaveSoon('your new licence') end
+    return true
+  end
+
+  function c:closeLicenceCongrats()
+    self.licenceCongrats = nil
   end
 
   -- Why the licence does not cover a rig of class index rig, or nil.
@@ -364,6 +423,11 @@ function M.attach(c)
     local state = self:licence()
     if not state then return nil end
     local view = M.view(state, self:rigClass())
+    if view.ready then
+      view.canBuy = self:canAfford(view.next.price)
+      view.feedback = self.licenceFeedback
+    end
+    view.congrats = self.licenceCongrats
     local terrain = self:licenceTerrain(nil)
     if terrain > 1 then view.terrain = terrain end
     view.car, view.parts, view.trailer = self:billLicenceProblem('car'), self:billLicenceProblem('parts'), self:billLicenceProblem('trailer')
