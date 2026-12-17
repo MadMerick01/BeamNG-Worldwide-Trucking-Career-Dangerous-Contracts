@@ -134,6 +134,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     if (data.money) line(box, String(data.money), 'font-weight:bold;margin-top:6px;')
     if (data.short) line(box, String(data.short), 'font-weight:bold;color:#eb5757;margin-top:4px;')
     if (data.payWhy) line(box, String(data.payWhy), 'color:#eb5757;margin-top:4px;')
+    // The licence class the car is with these parts, red when it is above the player's licence.
+    if (data.licence) line(box, String(data.licence), 'margin-top:4px;font-size:13px;color:' + (data.licenceOver ? '#eb5757;font-weight:bold;' : '#c9d6d2;'))
     var serial = parseInt(data.serial, 10)
     var lua = function (body) {
       if (typeof bngApi !== 'undefined' && bngApi.engineLua) bngApi.engineLua('if earthFreight_core then earthFreight_core.' + body + ' end')

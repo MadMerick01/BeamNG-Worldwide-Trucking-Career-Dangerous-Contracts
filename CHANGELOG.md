@@ -8,6 +8,19 @@ Changes that are finished but not in a download yet. They move into a numbered b
 
 - **Closing Buy parts or Buy new truck or trailer puts you back on your camera again.** Since the game's new pause menu, leaving either menu could drop you into the free camera. Now you're back on the camera you had when you pressed the button, such as the driver's seat or chase view. A truck or car you buy there, or with **Second hand**, starts on that camera too. If you were on the free camera yourself before, you stay on it. Your saves still work.
 
+## Build 405 · 17 Dec 2026
+
+- **The mod is much lighter on your computer.** It used to put together everything the HUD shows on every frame and then throw most of it away. Now it does that only when the HUD is about to update, four times a second. That leaves more time for the game and should mean fewer small stutters, especially with the HUD closed.
+- Yard gates check for vehicles ten times a second instead of every frame, and ignore cars that aren't near a gate. This helps most online, near other players' yards and in traffic. The gates open and close just as before.
+- The Help button's glow now pulses four times and stops, and stays yellow until you open Help. The dash flashes a few times when you reach a delivery, then stays lit instead of flashing the whole time you're there. Endless flashing made the game redraw the HUD on every frame. Saves still work.
+
+## Build 404 · 17 Dec 2026
+
+- **The top licences are quicker to earn.** Medium Rigid (MR) now comes at 450 km, Heavy Rigid (HR) at 650 km, Heavy Combination (HC) at 950 km, Multi Combination (MC) at 1,350 km and Road Train Master (RT) at 1,850 km. The first classes are the same as before.
+- **Your driver licence is on the start page**, in place of the Rust bucket to Rig line: your class, every badge you hold and how far it is to the next one. Every parts bill, on the Garage page and in the box over the parts menu, now says what class your car will be with the new parts and which licence you hold, in red when the parts would take it above your licence.
+- **The live server page shows licences.** Each driver's class badge sits before their name in the Online now list and on the leaderboard, and the news feed announces it in gold when someone earns a Heavy Combination licence or higher.
+- Your saves still work. If you already drove far enough for a higher class under the new numbers, you get it the next time you drive in your top class.
+
 ## Build 403 · 17 Dec 2026
 
 - **Paying a parts bill now plays the cha-ching.** When you buy parts for your truck or your trailer at the garage and the money leaves your account, you hear the same cash sound as when you get paid. A change that costs nothing stays quiet. Saves still work.

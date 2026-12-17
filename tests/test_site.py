@@ -31,7 +31,7 @@ class SiteTest(unittest.TestCase):
 
     def test_page_reads_every_field_it_needs(self):
         for field in ('players', 'feed', 'leaderboard', 'mayday', 'movesAt', 'nextAt', 'winner', 'deliveries', 'earned', 'truckers',
-                      'trials', 'endsAt', 'lastWeek', 'paused'):
+                      'trials', 'endsAt', 'lastWeek', 'paused', 'licence'):
             self.assertIn(field, self.html)
         self.assertIn("statsUrls('MadMerick01/trucking-server-stats'", self.html, 'live stats come from the stats repo')
         self.assertIn("'https://raw.githubusercontent.com/' + repo + '/main/status.json'", self.html)

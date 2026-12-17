@@ -28,6 +28,8 @@
   .kicker { font: 700 14px/1.2 var(--head); letter-spacing: 4px; text-transform: uppercase; color: var(--gold); }
   .magnate h2 { margin: 4px 0 6px; font: italic 900 clamp(34px, 7vw, 66px)/1 var(--head); letter-spacing: 1px; text-transform: uppercase; }
   .magnate h2 span, .gold { color: var(--gold); }
+  .nowrap { white-space: nowrap; }
+  .lic { display: inline-block; min-width: 22px; margin-right: 6px; padding: 0 5px; border-radius: 4px; background: #0c1318; border: 1px solid var(--gold); color: var(--gold); font: 700 12px/18px var(--font); text-align: center; vertical-align: 1px; }
   /* The server's name over a picture that fills the whole hero: MadMerick's road train, or a guest server's own banner (MadMerick's tanker shot until it sends one). */
   .hero.named { background-size: cover; background-position: center; }
   /* MadMerick's own page: the whole road train shows above the panel, fading into the page below it. */
@@ -502,6 +504,17 @@ function renderTiles() {
   if (s.server && s.server.earthVersion) $('earth-version').textContent = text(s.server.earthVersion)
 }
 
+// The licence class a player holds, as the game's black and yellow badge before their name.
+var LICENCE_NAMES = { L: 'Learner', C: 'Car', LC: 'Light Commercial', LR: 'Light Rigid', MR: 'Medium Rigid', HR: 'Heavy Rigid',
+  HC: 'Heavy Combination', MC: 'Multi Combination', RT: 'Road Train Master' }
+function licenceBadge(id) {
+  id = text(id)
+  if (!Object.prototype.hasOwnProperty.call(LICENCE_NAMES, id)) return null
+  var b = el('span', 'lic', id)
+  b.title = LICENCE_NAMES[id] + ' licence'
+  return b
+}
+
 function renderOnline() {
   var list = $('online')
   clear(list)
@@ -510,7 +523,10 @@ function renderOnline() {
   players.forEach(function (p) {
     var li = el('li')
     var box = el('div', 'grow')
-    var who = el('div', 'who', p.name)
+    var who = el('div', 'who')
+    var badge = licenceBadge(p.licence)
+    if (badge) who.appendChild(badge)
+    who.appendChild(document.createTextNode(text(p.name)))
     if (num(p.wins) > 0) {
       var cup = el('span', 'gold', ' \u{1F3C6}' + (p.wins > 1 ? ' \u00d7' + p.wins : ''))
       cup.title = p.wins > 1 ? 'Won ' + p.wins + ' seasons' : 'Won a season'
@@ -674,6 +690,7 @@ function renderFeed(now) {
     if (e.kind === 'season') t.style.color = 'var(--warn)'
     if (e.kind === 'trial') t.style.color = 'var(--gold)'
     if (e.kind === 'vip') t.style.color = '#bb6bd9'
+    if (e.kind === 'licence') t.style.color = 'var(--gold)'
     li.appendChild(t)
     list.appendChild(li)
   })
@@ -686,7 +703,7 @@ function renderBoard() {
   // Wealth is cash plus what the truck, trailer and base are worth; a page from an older server sorts by it too.
   rows = rows.map(function (r) {
     var cash = Number(r.balance) || 0, truck = Number(r.truckValue) || 0, trailer = Number(r.trailerValue) || 0, base = Number(r.baseValue) || 0
-    return { name: r.name, wins: num(r.wins) || 0, balance: cash, truckValue: truck, baseTown: r.baseTown, corp: typeof r.corp === 'string' ? r.corp : '', hasBase: base > 0, wealth: r.wealth != null ? Number(r.wealth) || 0 : cash + truck + trailer + base, deliveries: r.deliveries }
+    return { name: r.name, wins: num(r.wins) || 0, balance: cash, truckValue: truck, licence: r.licence, baseTown: r.baseTown, corp: typeof r.corp === 'string' ? r.corp : '', hasBase: base > 0, wealth: r.wealth != null ? Number(r.wealth) || 0 : cash + truck + trailer + base, deliveries: r.deliveries }
   })
   rows.sort(function (a, b) { return b.wealth - a.wealth })
   if (!rows.length) {
@@ -697,7 +714,12 @@ function renderBoard() {
   rows.forEach(function (r, i) {
     var tr = el('tr')
     tr.appendChild(el('td', '', i + 1))
-    var who = el('td', '', r.name)
+    var who = el('td')
+    var badge = licenceBadge(r.licence)
+    var named = el('span', 'nowrap')
+    if (badge) named.appendChild(badge)
+    named.appendChild(document.createTextNode(text(r.name)))
+    who.appendChild(named)
     if (r.wins > 0) {
       var cup = el('span', 'gold', ' \u{1F3C6}' + (r.wins > 1 ? ' \u00d7' + r.wins : ''))
       cup.title = r.wins > 1 ? 'Won ' + r.wins + ' seasons' : 'Won a season'

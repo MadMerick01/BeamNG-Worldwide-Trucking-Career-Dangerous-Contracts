@@ -114,7 +114,8 @@ Your km carry over from class to class, but they only grow while you drive a rig
 When you reach the next number, the new class is yours: a note at the top of the screen says so.
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
 Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one.
-The Licence card on the Garage page shows your class, every badge and how far it is to the next one.
+Your licence is on the start page and on the Licence card on the Garage page: your class, every badge and how far it is to the next one.
+Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a ute past {licenceCarKg}.
 
 # cars | Your cars and trailers
 You start with {startSlots} car slots. A base or a corp gives you {baseSlots}, and then you can buy a {boughtSlots}th for {slotPrice}.
