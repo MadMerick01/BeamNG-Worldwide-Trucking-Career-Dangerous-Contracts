@@ -6,6 +6,8 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 401 · 17 Dec 2026
+
 - **Time Trials prizes are 70% smaller.** When the week ends, 1st on each track now wins $150,000 (was $500,000), 2nd $75,000 (was $250,000) and 3rd $30,000 (was $100,000). Prizes already paid are kept, and your save still works.
 
 ## Build 400 · 16 Dec 2026
