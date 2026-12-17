@@ -597,7 +597,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
       }
-      // Cha-ching: once each time Lua counts money earned or won back.
+      // Cha-ching: once each time Lua counts money earned, won back or spent on garage parts.
       var cashIn = function () {
         kept.cashIns = (kept.cashIns || 0) + 1
         playSound(CASH_SOUND, 0.6)
