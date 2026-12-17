@@ -1,0 +1,1 @@
+- **Fixed the HUD getting stuck in an error loop at a freight depot with no jobs.** It threw an error every time it refreshed, dozens of times a second, which used extra CPU and filled the game's log. The Town tab now just shows no jobs there. Your saves still work.
