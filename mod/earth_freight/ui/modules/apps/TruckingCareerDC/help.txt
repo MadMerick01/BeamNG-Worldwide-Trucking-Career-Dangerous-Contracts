@@ -170,18 +170,19 @@ The helicopter is a free mod from the BeamNG forum. The Heli tab says which one 
 // You pay {contractFee} to be relocated to the start. Then drive the section with your load and stop at the finish.
 // A crash ends the contract.
 
-# desert | The Shed in the Desert
-Every jobs board has two orange dangerous contracts: precursor chemicals for a sheikh, as crates or liquid.
-You buy the load with your own money, as much as your car carries, up to {desertMaxCost} of precursors. So a run pays at most {desertMaxPay}. You are moved to the Rub' al Khali with a full tank.
-Precursors cost {desertPerKg}, crates or liquid. A crate weighs {desertCrateKg} and costs {desertCratePrice}; liquid is {desertLitrePrice}. A full load is heavy: it takes 10 XL cargo boxes on your truck, or a big tanker. A trailer stays behind.
-BeamNG.Earth's rocks are off for the run, so the Raiders don't crash into them, and come back on after.
-Drive {desertKm} km north across the dunes, following the arrow on the Route tab, and stop at the rusty shed. It pays {desertPayTimes} times what you paid.
-Once you deliver, the Raiders drive off. Press Close on the message to be taken back to where you took the job.
-Rival clans' Raiders hunt you all the way. Your EMP has {desertEmps} charges for the whole run: press EMP to stop the nearest Raider within {empRange} m. Every press uses a charge, hit or miss.
-If a Raider within {raiderEmpMetres} m catches you at {raiderEmpKmh} km/h or less, its EMP ends the run. You lose the load and what you paid, and are taken back.
-In the last {raiderEmpCloseKm} km a Raider fires at any speed. Above {raiderEmpKmh} km/h it only kills your engine for {raiderStallSeconds} s. Each Raider has one EMP.
-No repairs or insurance once you set off. Give up loses the load and takes you back.
-You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned runs don't count, so try as often as you like until you make it. After a paid drop the contracts stay on the jobs board, but Take job is off and the card counts down the time to your next precursor drop.
+// The Shed in the Desert is switched off for now (OPEN in special.lua). Take the // off these lines when it comes back.
+// # desert | The Shed in the Desert
+// Every jobs board has two orange dangerous contracts: precursor chemicals for a sheikh, as crates or liquid.
+// You buy the load with your own money, as much as your car carries, up to {desertMaxCost} of precursors. So a run pays at most {desertMaxPay}. You are moved to the Rub' al Khali with a full tank.
+// Precursors cost {desertPerKg}, crates or liquid. A crate weighs {desertCrateKg} and costs {desertCratePrice}; liquid is {desertLitrePrice}. A full load is heavy: it takes 10 XL cargo boxes on your truck, or a big tanker. A trailer stays behind.
+// BeamNG.Earth's rocks are off for the run, so the Raiders don't crash into them, and come back on after.
+// Drive {desertKm} km north across the dunes, following the arrow on the Route tab, and stop at the rusty shed. It pays {desertPayTimes} times what you paid.
+// Once you deliver, the Raiders drive off. Press Close on the message to be taken back to where you took the job.
+// Rival clans' Raiders hunt you all the way. Your EMP has {desertEmps} charges for the whole run: press EMP to stop the nearest Raider within {empRange} m. Every press uses a charge, hit or miss.
+// If a Raider within {raiderEmpMetres} m catches you at {raiderEmpKmh} km/h or less, its EMP ends the run. You lose the load and what you paid, and are taken back.
+// In the last {raiderEmpCloseKm} km a Raider fires at any speed. Above {raiderEmpKmh} km/h it only kills your engine for {raiderStallSeconds} s. Each Raider has one EMP.
+// No repairs or insurance once you set off. Give up loses the load and takes you back.
+// You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned runs don't count, so try as often as you like until you make it. After a paid drop the contracts stay on the jobs board, but Take job is off and the card counts down the time to your next precursor drop.
 
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
