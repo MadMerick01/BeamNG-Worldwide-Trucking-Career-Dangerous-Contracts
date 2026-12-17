@@ -9,6 +9,7 @@
 -- The numbers come from how far online players drove in season 1 (MadMerick).
 -- Pure maths; no game globals.
 local M = {}
+local location = require('earthFreight/location')
 
 M.CLASSES = {
   { id = 'L', name = 'Learner', km = 0 },
@@ -156,6 +157,17 @@ end
 
 -- How often the class of the rig being driven is worked out again, in seconds.
 M.RECHECK_SECONDS = 3
+-- A move this far makes the terrain multiplier be looked up again before RECHECK_SECONDS are up.
+M.TERRAIN_RECHECK_METRES = 1000
+-- Licence km count up to this many times over on the roughest roads.
+M.MAX_TERRAIN = 3
+
+-- The terrain multiplier for a rough roads × (1 when missing), to one decimal, from 1 to MAX_TERRAIN.
+function M.terrainFactor(boost)
+  local b = num(boost) and boost or 1
+  b = math.floor(b * 10 + 0.5) / 10
+  return math.max(1, math.min(M.MAX_TERRAIN, b))
+end
 
 -- The controller's side: measuring rigs, counting km, the locks on buying and on jobs, and the
 -- Licence card. Attached last, so it can wrap the buy and take functions the other modules add.
@@ -258,11 +270,31 @@ function M.attach(c)
     return progression.licence
   end
 
-  -- Counts km driven toward the next licence. Called with each stretch the odometer counts.
-  function c:licenceDrive(km)
+  -- The terrain multiplier where the player is: the rough roads × of the town they're in or nearest
+  -- to, the same number the HUD and the jobs board show, to one decimal. Rough roads and hills count
+  -- more toward a licence, so flat ground isn't the quickest way up (MadMerick, 18 Dec). Looked up
+  -- again every RECHECK_SECONDS, or straight away after a move of more than TERRAIN_RECHECK_METRES.
+  function c:licenceTerrain(sample)
+    local cache = self.licenceTerrainCache
+    if not sample then return cache and cache.factor or 1 end
+    local now = self.clock or 0
+    if cache and now - cache.at < M.RECHECK_SECONDS
+        and (location.distance(cache.point, sample) or math.huge) < M.TERRAIN_RECHECK_METRES then
+      return cache.factor
+    end
+    local places, jobs = require('earthFreight/places'), require('earthFreight/jobs')
+    local place = places.at(sample) or (places.nearest(sample, 1)[1] or {}).place
+    local factor = M.terrainFactor(place and jobs.roadBonusFor(places.boost(place)) or 1)
+    self.licenceTerrainCache = { at = now, point = location.copy(sample), factor = factor }
+    return factor
+  end
+
+  -- Counts km driven toward the next licence, times the terrain multiplier where they were driven.
+  -- Called with each stretch the odometer counts, and where the car is.
+  function c:licenceDrive(km, sample)
     local state = self:licence()
     if not state or self.onFoot or self.hire then return end
-    local earned = M.drive(state, self:rigClass(), km)
+    local earned = M.drive(state, self:rigClass(), km * self:licenceTerrain(sample))
     if earned then
       local nextClass = M.nextOf(earned.id)
       self:showFlash('delivered', 'NEW LICENCE: ' .. earned.id, 'You now hold a ' .. earned.name .. ' licence. You can buy and drive '
@@ -332,6 +364,8 @@ function M.attach(c)
     local state = self:licence()
     if not state then return nil end
     local view = M.view(state, self:rigClass())
+    local terrain = self:licenceTerrain(nil)
+    if terrain > 1 then view.terrain = terrain end
     view.car, view.parts, view.trailer = self:billLicenceProblem('car'), self:billLicenceProblem('parts'), self:billLicenceProblem('trailer')
     view.partsLine = self:partsLicenceLine()
     if self.playerName then view.holder = self.playerName end
