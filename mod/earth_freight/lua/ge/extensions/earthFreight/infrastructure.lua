@@ -38,7 +38,19 @@ function M.clean(s)
         or (record.stock.shipment and s.load) then return nil,'invalid_fuel_reserve' end
     out.stock=record.stock
   end
+  out.worth=M.worth(out)
   return out
+end
+
+-- What a player's depot is worth, as a base is (what it costs to buy, home.lua's wealth): its layout's price and the
+-- fuel station's, when it has them. Worked out from what is built, so every save carries it for a server's
+-- leaderboard (issue 391); a worth in the save itself is never read.
+function M.worth(record)
+  if type(record)~='table' then return 0 end
+  local site=record.site
+  local total=site and site.depot and layout.price(layout.savedDesign(site.depot)) or 0
+  if record.stock and (record.stock.socket or record.pump) then total=total+config.fuelPrice end
+  return math.floor(total)
 end
 
 function M.validate(circle,point,heading,count,design,other)

@@ -20,6 +20,26 @@ local function survey(c)
   local ok,point=pcall(arrival.find,c,site,true)
   if not ok and log then log('W','wwDepot',tostring(point)) end
 end
+-- Whether a vehicle stands on a yard's slab or ramps (bounds: depotLayout.rectangles, in the yard's frame). Its own
+-- box is used when the game can measure it, so a truck parked just outside no longer counts as on it; otherwise a
+-- circle around it, as before.
+function M.onFoundation(c,frame,bounds,v)
+  local g=c.garage and c.garage.depotVehicleGeometry and c.garage:depotVehicleGeometry(v.id)
+  if g and location.finite(g.cx) and location.finite(g.cy) and location.finite(g.heading)
+      and location.finite(g.halfWidth) and location.finite(g.halfLength) then
+    local r=math.rad(g.heading)
+    local s,k=math.sin(r),math.cos(r)
+    for _,p in ipairs({{0,0},{-1,-1},{1,-1},{1,1},{-1,1},{0,-1},{0,1}}) do
+      local a,l=p[1]*g.halfWidth,p[2]*g.halfLength
+      local x,y=depotLayout.localPoint(frame,g.cx+a*k+l*s,g.cy-a*s+l*k)
+      if depotLayout.contains(bounds,x,y,1) then return true end
+    end
+    return false
+  end
+  local x,y=depotLayout.localPoint(frame,v.x,v.y)
+  return depotLayout.contains(bounds,x,y,c.adapter.depotVehicleRadius and c.adapter:depotVehicleRadius(v.id) or 12)
+end
+
 function M.attach(c)
   depotFleet.attach(c)
   require('earthFreight/depotNeighbours').attach(c)
@@ -60,9 +80,7 @@ function M.attach(c)
     if c.depot.frame then
       local bounds=depotLayout.rectangles(old.depot.bays,depotLayout.savedDesign(old.depot))
       for _,v in ipairs(c.adapter:depotVehicles()) do
-        local x,y=depotLayout.localPoint(c.depot.frame,v.x,v.y)
-        if not c:depotParkedVehicle(v.id) and depotLayout.contains(bounds,x,y,
-            c.adapter.depotVehicleRadius and c.adapter:depotVehicleRadius(v.id) or 12) then
+        if not c:depotParkedVehicle(v.id) and M.onFoundation(c,c.depot.frame,bounds,v) then
           return 'Move active vehicles off the old foundation and approaches.'
         end
       end

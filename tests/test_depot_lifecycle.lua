@@ -163,4 +163,64 @@ do
   cold:clear()
   scene.exists=exists
 end
+-- Issue 391: a yard whose collision never confirms is rebuilt only MAX_REBUILDS times a visit, then stays standing
+-- and keeps being checked, instead of flashing in and out for ever.
+do
+  local player = location.destination(point, 0, 470)
+  player.valid = true
+  local cold = placement.new(adapter)
+  local before = created
+  adapter.noSupport = true
+  local t = 100
+  for _ = 1, 40 do cold:update(t, player, point); t = t + 0.5 end
+  T.eq(created - before, 1 + placement.MAX_REBUILDS, 'an unconfirmed yard is rebuilt only a few times')
+  T.check(cold.mesh ~= nil, 'and then stays standing')
+  T.eq(cold.state, 'checking_collision', 'while it keeps being checked')
+  local standing = created
+  for _ = 1, 20 do cold:update(t, player, point); t = t + 0.5 end
+  T.eq(created, standing, 'no more flashing in and out')
+  adapter.noSupport = false
+  cold:update(t, player, point); cold:update(t + 2.5, player, point)
+  T.check(cold.verified and created == standing, 'it comes online once its collision confirms, without a rebuild')
+  T.eq(cold.rebuilds, nil, 'and the count starts again')
+  cold:clear()
+  -- A vehicle on an unconfirmed standing yard keeps it up, and isn't told to move out of a yard that is built.
+  local x, y = xy(point)
+  adapter.noSupport, adapter.vehicles = true, { { x = x, y = y, id = 7 } }
+  local held = placement.new(adapter)
+  adapter.vehicles = nil
+  held:update(200, player, point)
+  adapter.vehicles = { { x = x, y = y, id = 7 } }
+  held:update(204, player, point)
+  T.check(held.mesh ~= nil and held.state == 'checking_collision', 'a truck on a standing yard is not told to move out')
+  adapter.vehicles, adapter.noSupport = nil, false
+  held:clear()
+end
+
+-- Support probes: ground or a fixed object at deck height holds a vehicle up too; nothing at deck height does not.
+do
+  T.check(placement.covered(10, nil, 10.02), 'ground a few centimetres through the deck holds')
+  T.check(placement.covered(10, 10.3, 9), 'a fixed object on the deck holds')
+  T.check(not placement.covered(10, nil, 9), 'bare ground below the deck does not')
+  T.check(not placement.covered(10, 9, 9), 'hitting the ground under a missing deck does not')
+  T.check(not placement.covered(10, nil, 12), 'a deck buried deep under the ground does not')
+  local probe = placement.new(adapter)
+  local f = layout.frame(0, 0, 17, 0)
+  local data, built = point.depot, layout.savedDesign(point.depot)
+  local old = adapter.depotSupport
+  local calls = 0
+  adapter.depotSupport = function(_, _, _, z)
+    calls = calls + 1
+    if calls == 1 then return true end
+    return false, 'terrain too close', nil, z
+  end
+  T.check(probe:supports(f, data, built), 'a yard with the deck found and ground level elsewhere is supported')
+  adapter.depotSupport = function(_, _, _, z) return false, 'terrain too close', nil, z end
+  local ok, why = probe:supports(f, data, built)
+  T.check(not ok and why:find('deck itself'), 'a yard where no probe finds the deck is not')
+  adapter.depotSupport = function(_, _, _, z) return false, 'missing collision', nil, z - 2 end
+  ok, why = probe:supports(f, data, built)
+  T.check(not ok and why:find('missing collision'), 'missing collision says why')
+  adapter.depotSupport = old
+end
 T.done('Depot construction, clearance leases and directional reconstruction')

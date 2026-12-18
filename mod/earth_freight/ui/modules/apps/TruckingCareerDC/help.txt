@@ -211,16 +211,17 @@ The outline is green when it fits with a driveway to the road, and amber when it
 Press Buy to pay and build it, and the game saves it straight away. Press Cancel to go back to your truck without paying.
 Move depot puts the same layout somewhere else in your base circle, for free. Change layout builds a different layout for its full price, with no refund. Your fuel station, fuel and parked trailers move across, and your base stays where it is.
 A fuel station costs {depotFuelStation} and comes with {depotStarterFuel} of diesel and {depotStarterFuel} of petrol, once. After that you fill it yourself. Moving or rebuilding never adds fuel.
-Your circle grows as you get richer, and never shrinks.
+Your circle grows as you get richer, and never shrinks. Your depot and its fuel station count towards your wealth at what they cost, like your base.
 Jobs pay the same in your turf as anywhere else: no part of Earth pays better because your base is there, so drive wherever the best job is.
 Your base keeps a trailer for you, and repairs there are {baseRepairOff} off.
 Depots work online too. A depot is its owner's alone: only the base owner can build one and use its bays and fuel. Other players' depots near you are built in your game as well, so you can see them, and a new depot has to keep clear of them. A depot's gates open for its owner and their corp members, and stay shut for everyone else.
-Online, parked trailers wait in storage rather than standing in the bays, so the server isn't filled with parked vehicles. Retrieve one and it comes out in its bay.
+Online, parked trucks and trailers wait in storage rather than standing in the bays, so the server isn't filled with parked vehicles. Their bay shows as taken, and Retrieve brings one out in its bay.
 Stop within {pickupMetres} m of your marked depot freight pickup and use Dispatch to take and load an ordinary job.
 At a physical depot, stop and disconnect an empty trailer fully inside an available bay. Drive the truck clear and watch for the storage confirmation. Use Garage if you need to store it manually.
 Use Retrieve from the bay to collect a stored trailer, or Deliver to truck to bring it to you using the existing Garage rules.
 Park in a marked bay and walk to another owned vehicle to switch, or use Park here & switch in Garage. Finish active freight and store attached equipment before switching.
 If you saved inside a depot, teleport to the approach and stop outside the yard. If the assembly lane is unavailable, your vehicle can return there after a 12-second check.
+As you arrive, your yard builds itself and the game checks its ground before the bays, jobs, pumps and gates come on. If the check doesn't pass, the yard is rebuilt at most twice, then stays standing while the game keeps checking.
 If your depot doesn't finish loading twice in a row, the next time you load your truck comes back outside the yard, without waiting. The time after that, it tries inside again.
 Stuck while loading, or your truck won't come back? Press Respawn my truck at base, under Teleport to last save. Your truck comes back at your base instead, outside your yard.
 Online, the server can switch depots off for a while. Then no yards are built and your truck comes back outside yours, but your depot and everything in it are kept.
