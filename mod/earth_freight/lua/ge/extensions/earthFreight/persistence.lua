@@ -522,17 +522,111 @@ function M.newProfile(base, pose, vehicle, balance)
   }
 end
 
+-- Backups: up to BACKUPS older saves kept in the career's backups/ folder, which the start page can restore. At the
+-- first save of each session the career as it was when the session started is kept, then a save every BACKUP_EVERY
+-- seconds, and the career as it was just before it is replaced (New game, Restore, the server's career). Each file is
+-- { seq, at, why, save }; the oldest goes when all BACKUPS are used.
+M.BACKUPS = 5
+M.BACKUP_EVERY = 30 * 60
+M.BACKUP_DIR = 'backups/'
+
+-- A backup's line on the start page: no save fields beyond what it shows.
+local function backupSummary(id, b)
+  local s = b.save
+  local car = type(s.vehicle) == 'table' and (s.vehicle.name or s.vehicle.model) or nil
+  return { id = id, seq = b.seq, at = b.at, why = b.why, generation = s.generation, balance = s.progression.balance,
+    totalDistanceKm = s.progression.totalDistanceKm, jobsDone = s.progression.jobsDone, car = type(car) == 'string' and car or nil }
+end
+
 -- The store of one career: the two slots in directory (the single-player folder when none is given; a multiplayer
--- career has a folder of its own, see multiplayer.lua).
-function M.new(io, directory)
+-- career has a folder of its own, see multiplayer.lua). now (optional) gives the wall clock in seconds for backups.
+function M.new(io, directory, now)
   directory = directory or M.DIRECTORY
-  local store = { generation = 0, slot = nil, blocked = true }
+  now = now or os.time
+  local store = { generation = 0, slot = nil, blocked = true, backups = {} }
   local paths = { a = directory .. 'save-a.json', b = directory .. 'save-b.json' }
+  local backupDir = directory .. M.BACKUP_DIR
+  local function backupPath(i) return backupDir .. 'backup-' .. i .. '.json' end
+
+  -- Reads the backups kept, newest first, into self.backups (summaries); returns the raw ones by slot number too.
+  function store:readBackups()
+    local list, raw = {}, {}
+    for i = 1, M.BACKUPS do
+      local ok, present = pcall(io.exists, backupPath(i))
+      if ok and present then
+        local readOK, data = pcall(io.read, backupPath(i))
+        local save = readOK and type(data) == 'table' and M.validate(data.save) or nil
+        if save and type(data.seq) == 'number' then
+          raw[i] = { seq = data.seq, at = tonumber(data.at), why = type(data.why) == 'string' and data.why or nil, save = save }
+          list[#list + 1] = backupSummary('backup-' .. i, raw[i])
+        end
+      end
+    end
+    table.sort(list, function(a, b) return a.seq > b.seq end)
+    self.backups = list
+    return raw
+  end
+
+  -- Keeps save as a backup, in place of the oldest when all BACKUPS are used. why: 'session', 'timed', 'new_game',
+  -- 'restore' or 'server'. Returns true when it is written and reads back.
+  function store:keepBackup(save, why)
+    local clean = M.validate(save)
+    if not clean then return false end
+    local raw = self:readBackups()
+    local newest = self.backups[1]
+    -- The same save twice is kept once.
+    if newest and newest.generation == clean.generation and newest.balance == clean.progression.balance then
+      self.backedUpAt = self.backedUpAt or newest.at
+      return true
+    end
+    local slot, oldest, seq = nil, nil, 0
+    for i = 1, M.BACKUPS do
+      local b = raw[i]
+      if not b then slot = slot or i
+      else
+        seq = math.max(seq, b.seq)
+        if not oldest or b.seq < raw[oldest].seq then oldest = i end
+      end
+    end
+    slot = slot or oldest or 1
+    local at = now()
+    local dirOK = pcall(io.mkdir, backupDir)
+    if not dirOK then return false end
+    local ok, result = pcall(io.write, backupPath(slot), { seq = seq + 1, at = at, why = why, save = clean })
+    if not ok or result == false then return false end
+    local readOK, back = pcall(io.read, backupPath(slot))
+    local checked = readOK and type(back) == 'table' and M.validate(back.save) or nil
+    if not checked or checked.generation ~= clean.generation then return false end
+    self.backedUpAt = at
+    self:readBackups()
+    return true
+  end
+
+  -- The save in backup id ('backup-3'), checked, or nil.
+  function store:backup(id)
+    local i = type(id) == 'string' and tonumber(id:match('^backup%-(%d+)$'))
+    if not i or i < 1 or i > M.BACKUPS then return nil end
+    local ok, present = pcall(io.exists, backupPath(i))
+    if not ok or not present then return nil end
+    local readOK, data = pcall(io.read, backupPath(i))
+    return readOK and type(data) == 'table' and M.validate(data.save) or nil
+  end
+
+  -- Makes backup id the career again: the career now is kept as a backup first, so a restore can itself be undone.
+  -- The restored save is written as the next generation, as Save would. Returns it, or nil and why.
+  function store:restore(id)
+    if self.blocked then return nil, 'storage_locked' end
+    local save = self:backup(id)
+    if not save then return nil, 'backup_unreadable' end
+    if self.current and not self:keepBackup(self.current, 'restore') then return nil, 'backup_failed' end
+    return self:save(save)
+  end
 
   -- Returns the newest readable save, or nil and why: 'missing' (no save files), 'unreadable'
   -- (files exist but none can be read; saving replaces them), 'newer_version' or 'storage_unavailable'.
   function store:load()
-    self.generation, self.slot, self.blocked = 0, nil, true
+    self.generation, self.slot, self.blocked, self.current = 0, nil, true, nil
+    self:readBackups()
     local valid, unreadable = {}, false
     for _, slot in ipairs({ 'a', 'b' }) do
       local ok, present = pcall(io.exists, paths[slot])
@@ -554,7 +648,7 @@ function M.new(io, directory)
       return a.slot < b.slot
     end)
     local best = valid[1]
-    self.generation, self.slot = best.data.generation, best.slot
+    self.generation, self.slot, self.current = best.data.generation, best.slot, best.data
     return best.data, 'loaded'
   end
 
@@ -591,7 +685,17 @@ function M.new(io, directory)
         or checked.progression.balance ~= clean.progression.balance then
       return nil, 'verification_failed'
     end
-    self.slot, self.generation = slot, clean.generation
+    local before = self.current
+    self.slot, self.generation, self.current = slot, clean.generation, clean
+    -- At the first save of the session, the career as it was when the session started is kept as a backup (the two
+    -- slots soon hold only the last two saves); after that a save every BACKUP_EVERY seconds. A backup that fails
+    -- doesn't fail the save: it is tried again at the next one.
+    if not self.sessionKept then
+      if before and self:keepBackup(before, 'session') then self.sessionKept = true end
+      if not before then self.sessionKept, self.backedUpAt = true, self.backedUpAt or now() end
+    elseif not self.backedUpAt or now() - self.backedUpAt >= M.BACKUP_EVERY then
+      self:keepBackup(clean, 'timed')
+    end
     return clean, 'saved'
   end
   return store

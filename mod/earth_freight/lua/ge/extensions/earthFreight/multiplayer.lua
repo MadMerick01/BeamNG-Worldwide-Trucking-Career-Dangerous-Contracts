@@ -21,6 +21,13 @@ local M = {
   -- connection): their saves then never reach the server, and joining again used to bring back the server's older
   -- career over the newer one on their PC.
   CONFIRM_SECONDS = 30, RESEND_EVERY = 30,
+  -- Once the server has answered, the join is sent again every JOIN_EVERY seconds until the career comes, for
+  -- JOIN_FOR seconds: a join or a career frame lost on the way left the game waiting for ever. After CAREER_SLOW
+  -- seconds the HUD says it is still asking; after JOIN_FOR it asks the player to join again.
+  JOIN_EVERY = 15, JOIN_FOR = 600, CAREER_SLOW = 30,
+  -- The server's career is written here and read back before it replaces the save slots, so a failed write keeps
+  -- the copy this PC had.
+  INCOMING = 'incoming.json',
   -- Next to the career's save slots: the generation and money of the newest save sent and not yet confirmed. A
   -- save on this PC newer than the server's is only kept on joining when it matches this, so a copy edited by hand
   -- still loses to the server's.
@@ -267,6 +274,43 @@ function M.unsent(io, dir, serverSave)
   return save
 end
 
+-- Makes the server's career (serverSave; nil for a new career) the one kept in dir. The old copy is only touched once
+-- the new one has been written and read back: it is kept as a backup, then the slots are replaced. Returns true, or
+-- false and why: 'bad_save' (the server's career can't be read by this game) or 'write_failed'. On false nothing this
+-- PC kept is lost.
+function M.replaceWith(io, dir, serverSave, now)
+  local store = persistence.new(io, dir, now)
+  local old = store:load()
+  local clean
+  if serverSave then
+    clean = persistence.validate(serverSave)
+    if not clean then return false, 'bad_save' end
+    local function written(path)
+      local ok, result = pcall(io.write, path, clean)
+      if not ok or result == false then return false end
+      local readOK, back = pcall(io.read, path)
+      local checked = readOK and persistence.validate(back) or nil
+      return checked ~= nil and checked.generation == clean.generation
+        and checked.progression.balance == clean.progression.balance
+    end
+    if not written(dir .. M.INCOMING) then
+      if io.remove then pcall(io.remove, dir .. M.INCOMING) end
+      return false, 'write_failed'
+    end
+    if old then store:keepBackup(old, 'server') end
+    -- save-b and the unsent marker go only once save-a holds the server's career.
+    if not written(dir .. 'save-a.json') then return false, 'write_failed' end
+  elseif old then
+    store:keepBackup(old, 'server')
+  end
+  local gone = { 'save-b.json', M.INCOMING, M.UNCONFIRMED }
+  if not clean then gone[#gone + 1] = 'save-a.json' end
+  for _, name in ipairs(gone) do
+    if io.remove then pcall(io.remove, dir .. name) end
+  end
+  return true
+end
+
 -- Splits text into frames ('v|id|i|n|piece'), as the server does.
 function M.frames(id, text, size)
   size = size or M.CHUNK
@@ -302,13 +346,19 @@ function M.new(deps)
   local s = { state = 'waiting', inbox = {}, sent = 0 }
   local io = deps.io
 
+  local function keysOf()
+    local ok, present = pcall(io.exists, M.KEYS)
+    local list = ok and present and select(2, pcall(io.read, M.KEYS)) or nil
+    return type(list) == 'table' and list or {}
+  end
+
   local function decode(text)
     local ok, value = pcall(deps.decode, text)
     if ok and type(value) == 'table' then return value end
   end
 
   function s:start(clock)
-    self.askedAt, self.helloAt = clock or 0, clock or 0
+    self.askedAt, self.helloAt, self.now = clock or 0, clock or 0, clock or 0
     deps.send('wwtcHello', tostring(M.PROTO))
   end
 
@@ -318,7 +368,8 @@ function M.new(deps)
     clock = clock or 0
     self.now = clock
     if self.state == 'server' then return self:resend(clock) end
-    if self.server or not self.askedAt then return end
+    if self.server then return self:askCareer(clock) end
+    if not self.askedAt then return end
     local since = clock - self.askedAt
     if self.state == 'waiting' and since > M.WAIT_SECONDS then self.state, self.dir = 'local', M.LOCAL end
     local every = self.state == 'waiting' and M.HELLO_EVERY or M.LATE_EVERY
@@ -328,14 +379,37 @@ function M.new(deps)
     end
   end
 
+  -- The server answered but its career hasn't come (or couldn't be kept): the join is sent again every JOIN_EVERY
+  -- seconds for JOIN_FOR seconds. A career the server sent that this game can't read isn't asked for again.
+  function s:askCareer(clock)
+    if self.careerProblem == 'bad_save' or not self.joinedAt then return end
+    if clock - self.joinedAt > M.JOIN_FOR then
+      self.careerProblem = self.careerProblem or 'lost'
+      return
+    end
+    if clock - (self.joinAt or self.joinedAt) >= M.JOIN_EVERY then self:join(clock, true) end
+  end
+
+  function s:join(clock, retry)
+    self.joinAt = clock or self.now or 0
+    self.joinedAt = self.joinedAt or self.joinAt
+    local key = keysOf()[self.server]
+    deps.send('wwtcJoin', deps.encode({ v = M.PROTO, key = validId(key) and key or nil, build = M.BUILD, retry = retry or nil }))
+  end
+
+  -- While waiting for the server's career, what the HUD should say about it: nil (all normal), 'slow' (still
+  -- asking), 'lost' (gave up: join again), 'write_failed' or 'bad_save'.
+  function s:waitingProblem(clock)
+    if self.state ~= 'waiting' or not self.server then return nil end
+    if self.careerProblem then return self.careerProblem end
+    clock = clock or self.now or 0
+    if self.joinedAt and clock - self.joinedAt >= M.CAREER_SLOW then return 'slow' end
+    return nil
+  end
+
   function s:ready() return self.state ~= 'waiting' end
   function s:directory() return self.dir end
 
-  local function keys()
-    local ok, present = pcall(io.exists, M.KEYS)
-    local list = ok and present and select(2, pcall(io.read, M.KEYS)) or nil
-    return type(list) == 'table' and list or {}
-  end
 
   function s:receive(event, data)
     if event == 'wwtcServer' then
@@ -347,16 +421,17 @@ function M.new(deps)
       -- Asked more than once, the server answers each time: the game joins once.
       if self.server then return true end
       self.server, self.season = d.server, d.season
-      local key = keys()[d.server]
-      deps.send('wwtcJoin', deps.encode({ v = M.PROTO, key = validId(key) and key or nil, build = M.BUILD }))
+      self:join(self.now)
       return true
     elseif event == 'wwtcCareer' then
-      if not self.server then return false end
+      -- Once the server's career is in, another (a join sent again, answered twice, or an old message arriving late)
+      -- is ignored: it could be older than saves made since, and would roll them back.
+      if not self.server or self.state == 'server' then return false end
       local text = M.receive(self.inbox, data)
       local d = text and decode(text)
       if not d or not validId(d.key) or d.season ~= self.season then return false end
       -- The key is kept first: losing it loses the career on a guest's next join.
-      local list = keys()
+      local list = keysOf()
       if list[self.server] ~= d.key then
         list[self.server] = d.key
         pcall(io.mkdir, M.ROOT)
@@ -370,12 +445,15 @@ function M.new(deps)
       -- Saves made here that never reached the server (a lost connection) are kept and sent to it now.
       local unsent = M.unsent(io, dir, serverSave)
       if not unsent then
-        -- The server's career replaces whatever this PC kept of it; none on the server means a new career.
-        for _, slot in ipairs({ 'save-a.json', 'save-b.json', M.UNCONFIRMED }) do
-          if io.remove then pcall(io.remove, dir .. slot) end
+        -- The server's career replaces whatever this PC kept of it; none on the server means a new career. If it
+        -- can't be written, this PC's copy stays as it was and the join is asked again (askCareer).
+        local ok, why = M.replaceWith(io, dir, serverSave, deps.now)
+        if not ok then
+          self.careerProblem = why
+          return true
         end
-        if serverSave then pcall(io.write, dir .. 'save-a.json', serverSave) end
       end
+      self.careerProblem = nil
       self.key, self.dir, self.state = d.key, dir, 'server'
       if unsent then
         self.recovered = { balance = unsent.progression.balance, from = self.confirmedBalance }
@@ -736,23 +814,37 @@ end
 
 -- The career store for a session: the usual two save slots, in the session's folder. Loading waits for the server
 -- ('mp_waiting'), and every save is also sent to the server.
-function M.store(session, io)
+function M.store(session, io, now)
   local inner
-  local store = { blocked = true }
+  local store = { blocked = true, backups = {} }
   function store:load()
     if not session:ready() then
       self.blocked = true
       return nil, 'mp_waiting'
     end
-    inner = persistence.new(io, session:directory())
+    inner = persistence.new(io, session:directory(), now)
     local save, why = inner:load()
-    self.blocked = inner.blocked
+    self.blocked, self.backups, self.current = inner.blocked, inner.backups, inner.current
     return save, why
   end
   function store:save(candidate)
     if not inner then return nil, 'storage_locked' end
     local saved, why = inner:save(candidate)
+    self.backups, self.current = inner.backups, inner.current
     if saved then session:push(saved) end
+    return saved, why
+  end
+  function store:keepBackup(save, why)
+    if not inner then return false end
+    local ok = inner:keepBackup(save, why)
+    self.backups = inner.backups
+    return ok
+  end
+  -- Restoring a backup is for a career kept on this PC only: on a trucking server the career is the server's.
+  function store:restore(id)
+    if not inner or session.state == 'server' then return nil, 'online' end
+    local saved, why = inner:restore(id)
+    self.backups, self.current = inner.backups, inner.current
     return saved, why
   end
   return store

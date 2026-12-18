@@ -237,8 +237,15 @@ Now and then a Mayday call goes out somewhere on Earth. The first trucker to rea
 Pick an edge of the circle to start from, free, with an empty car. There's no GPS: head off road and follow the arrow.
 Any teleport, the heli or changing cars ends your run, but you can start again from any edge.
 
+# backups | Saves and backups
+The game keeps your last {backups} backups as well as your save: one of your career as it was when you started playing, one every {backupMinutes} minutes while you play, and one just before New game or a restore.
+To go back, open the start page and press Restore… on a backup under Backups, then Yes, restore. Your career now is kept as a backup first, so you can change your mind.
+If your save can't be read, the start page says so and offers your backups instead of a fresh start.
+Online on a trucking server, the server keeps your career, so Backups don't show there.
+
 # online | Playing online and the land race | online
 Online, everyone trucks on the same Earth. Your single player career stays on this PC.
+While the server's career is on its way, the HUD says so. If it doesn't come, the game asks again by itself, and your career on this PC is only replaced once the server's has arrived safely.
 The server gives you its own copy of the mod. Your copy steps aside while you're on, and is turned back on when you leave.
 Each HUD layout has its own apps, and a server usually shows a different layout from single player. The first time the HUD is missing, a pop-up offers to add it: press Add the HUD. It only asks once, so for another layout, add it yourself in Esc > System > HUD Apps.
 Bases grow into turf, and the first corp to cover the server's goal wins the season, such as 15% of Earth's land. The goal is in the Land Race heading, and each corp shows how close it is, like 7.9% of 15%. Then everyone starts again.

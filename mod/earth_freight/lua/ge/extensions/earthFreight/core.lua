@@ -127,6 +127,13 @@ local errorMessages = {
   newer_version = 'Your save was made by a newer version of Worldwide Trucking Career. Update the mod to keep playing.',
   storage_unavailable = 'Worldwide Trucking Career could not open its save folder. Load the level again to try again.',
   mp_waiting = 'Getting your trucking career from the server. This takes a few seconds.',
+  -- While waiting, when the career is slow or can't be kept (multiplayer.lua's waitingProblem).
+  mp_slow = 'Still waiting for your trucking career from the server. Asking it again.',
+  mp_lost = 'The server never sent your trucking career. Leave the server and join again. Nothing you saved is lost.',
+  mp_write_failed = 'Your career came from the server but could not be written to this PC, so the copy here is kept as it'
+    .. ' was. Trying again.',
+  mp_bad_save = 'The server sent a career this version of Worldwide Trucking Career can\'t read, so the copy on this PC is'
+    .. ' kept as it was. Update the mod, then join again.',
   internal_error = 'Worldwide Trucking Career hit a problem and paused. Load the level again to carry on from your last save.'
     .. ' What went wrong is in beamng.log: search it for internal_error.',
 }
@@ -134,6 +141,9 @@ local loadMessages = {
   loaded = 'Loaded your last save.',
   missing = 'No save yet. Press Save to keep your progress.',
   unreadable = 'Your save file could not be read, so this is a fresh start. Saving will replace it.',
+  -- With a backup to go back to (persistence.lua's backups).
+  unreadable_backup = 'Your save file could not be read. Restore a backup on the start page, or carry on with a fresh'
+    .. ' start: saving will replace the unreadable file.',
 }
 
 -- How much of a good, as the player reads it: '20 parts', or '400 L of water' for a fluid.
@@ -173,7 +183,7 @@ function M.new(deps)
   local c = {
     state = 'CONFIG_REQUIRED', clock = 0, sessionVerified = false,
     diag = diagnostics.new(deps.log), adapter = deps.adapter,
-    store = persistence.new(deps.io), ui = hud.new(deps.trigger),
+    store = persistence.new(deps.io, nil, deps.now), ui = hud.new(deps.trigger),
     feedback = 'Not saved this session.', garage = deps.garage,
     paused = deps.paused or function() return false end,
     random = deps.random or math.random,
@@ -320,11 +330,12 @@ function M.new(deps)
     elseif not self.mp then
       mp.listen(function(event, data) self:multiplayerEvent(event, data) end)
       self.mpGame = mp
-      self.mp = multiplayer.new({ send = mp.send, encode = mp.encode, decode = mp.decode, io = deps.io })
+      self.mp = multiplayer.new({ send = mp.send, encode = mp.encode, decode = mp.decode, io = deps.io, now = deps.now })
       self.mp:start(self.clock)
       self.diag:event('multiplayer', 'asking the server for the career')
     end
-    self.store = self.mp and multiplayer.store(self.mp, deps.io) or persistence.new(deps.io)
+    self.store = self.mp and multiplayer.store(self.mp, deps.io, deps.now) or persistence.new(deps.io, nil, deps.now)
+    self.restoreArmed = nil
     self.profile, self.loadStatus = self.store:load()
     -- The trailers owned: one saved out comes back behind the car once it is back (watchTrailer). The
     -- others are parked (Your trailers); an older save kept one as spareTrailer.
@@ -380,6 +391,7 @@ function M.new(deps)
     if self.profile then places.ensure(self.profile.resume) end
     self.diag:event('save_loaded_or_rejected', self.loadStatus, self.profile and 'I' or 'W')
     self.feedback = loadMessages[self.loadStatus] or ''
+    if self.loadStatus == 'unreadable' and self:restoreAllowed() then self.feedback = loadMessages.unreadable_backup end
     if self.mp and self.mp.state == 'server' then
       self.feedback = self.loadStatus == 'loaded' and 'Loaded your career from this server.'
         or self.loadStatus == 'missing' and 'A new career on this server. Every Save is kept on the server.' or self.feedback
@@ -4231,7 +4243,8 @@ function M.new(deps)
     if self.state == 'CONFIG_REQUIRED' then
       status = 'Set valid base coordinates in the Worldwide Trucking Career configuration, then load the level again.'
     elseif self.state == 'ERROR' then
-      status = errorMessages[self.error] or errorMessages.internal_error
+      local waitingProblem = self.error == 'mp_waiting' and self.mp and self.mp:waitingProblem(self.clock)
+      status = waitingProblem and errorMessages['mp_' .. waitingProblem] or errorMessages[self.error] or errorMessages.internal_error
     elseif self.state == 'READY' and not self.arrived then
       status = self.depotResume and 'Resume at the depot approach. Stop clear of the yard. Your truck can return outside if the yard is not ready.'
         or goMessages[(self.mode == 'start' and not resume) and 'choose' or self.mode]
@@ -4279,6 +4292,10 @@ function M.new(deps)
       nameUnsaved = self.playerName ~= self.savedName,
       newGameAllowed = self:newGameAllowed(),
       newGameArmed = self.newGameArmed,
+      -- Backups on the start page, newest first (persistence.lua): on a trucking server the career is the server's.
+      backups = self:restoreAllowed() and self.store.backups or nil,
+      restoreArmed = self.restoreArmed,
+      restoreFeedback = self.restoreFeedback,
       vehicle = current and self.lastSample.vehicle and {
         model = self.lastSample.vehicle.model, id = self.lastSample.vehicle.id,
       } or nil,
@@ -4414,6 +4431,8 @@ function M.new(deps)
     local percent = function(share) return math.floor(share * 100 + 0.5) .. '%' end
     local rules = {
       online = self.mp ~= nil and self.mp.state == 'server',
+      -- Backups on the start page (persistence.lua).
+      backups = persistence.BACKUPS, backupMinutes = math.floor(persistence.BACKUP_EVERY / 60 + 0.5),
       -- What robbers and thieves take is kept off the help page on purpose (MadMerick): the alerts show the amount.
       robberMinKm = math.floor(roadRobber.MIN_JOB_METRES / 1000 + 0.5),
       thiefMinutes = math.floor(thief.HOUR_SECONDS / 60 + 0.5), thiefAwayKm = math.floor(thief.MIN_AWAY_METRES / 1000 + 0.5),
@@ -4704,11 +4723,13 @@ function M.new(deps)
     end
     local town = self:startTown() or 'your start'
     if not self.newGameArmed then
-      self.newGameArmed = true
+      self.newGameArmed, self.restoreArmed, self.restoreFeedback = true, nil, nil
       self.feedback = 'Press Yes, start over to start over in ' .. town .. ' in the starter car with '
         .. dollars(STARTING_MONEY) .. '. Your car, job and every dollar you have now are lost.'
       return false
     end
+    -- The career now is kept as a backup first, so a new game can be undone on the start page.
+    if self.store.current and self.store.keepBackup then self.store:keepBackup(self.store.current, 'new_game') end
     local saved, why = self:record({ base = start, resume = start,
       progression = { balance = STARTING_MONEY, totalDistanceKm = 0, licence = { class = 'L', km = 0 } }, vehicle = {}, atStart = true,
       playerName = self.playerName })
@@ -4734,6 +4755,58 @@ function M.new(deps)
     self:reload()
     self.feedback = string.format('New game started. Teleport to %s at %.8f, %.8f (Copy is just below) to get your starter car,'
       .. ' or teleport anywhere in the BeamNG.Earth map and press Start here.', town, start.latitude, start.longitude)
+    return true
+  end
+
+  -- Restore on the start page: backups are offered for a career kept on this PC, not one a trucking server keeps.
+  function c:restoreAllowed()
+    if not self.store.restore or not self.store.backups or #self.store.backups == 0 then return false end
+    if self.mp and self.mp.state == 'server' then return false end
+    return self.configuration ~= nil and not self.store.blocked
+  end
+
+  -- The first press on a backup asks; the second restores it, as New game does. The career now is backed up first
+  -- (persistence.lua), so a restore can be undone.
+  function c:restoreBackup(id)
+    local chosen
+    for _, b in ipairs(self:restoreAllowed() and self.store.backups or {}) do if b.id == id then chosen = b end end
+    if not chosen then
+      self.restoreArmed = nil
+      self.restoreFeedback = 'That backup can\'t be restored right now.'
+      return false
+    end
+    if self.restoreArmed ~= id then
+      self.newGameArmed, self.restoreArmed = false, id
+      self.restoreFeedback = 'Press Yes, restore to go back to this backup with ' .. dollars(chosen.balance)
+        .. '. Your career now is kept as a backup, so you can come back to it.'
+      return false
+    end
+    self.restoreArmed = nil
+    local saved, why = self.store:restore(id)
+    if not saved then
+      self.restoreFeedback = 'Could not restore that backup. Your save is unchanged.'
+      self.diag:event('restore_failed', tostring(why), 'E')
+      return false
+    end
+    self.diag:event('restore', 'generation ' .. saved.generation)
+    -- As for New game: the bills and readings of the career left behind don't carry over.
+    self.pendingParts, self.pendingCar, self.secondHand, self.lastDamage = nil, nil, nil, nil
+    if self.partsBill and self.trigger then pcall(self.trigger, 'EarthFreightPartsBill', { open = false }) end
+    self.partsBill = nil
+    if self.garage and self.garage.removePhoto and self.ownedParts and self.ownedParts.model then
+      self.garage:removePhoto(self.ownedParts.model)
+    end
+    self.photoAt, self.photoStamp, self.photoModel = nil, nil, nil
+    self:reload()
+    self.feedback = 'Backup restored with ' .. dollars(saved.progression.balance)
+      .. '. Press Teleport to last save to carry on from there.'
+    self.restoreFeedback = self.feedback
+    return true
+  end
+
+  function c:cancelRestore()
+    if not self.restoreArmed then return false end
+    self.restoreArmed, self.restoreFeedback = nil, nil
     return true
   end
 
@@ -5139,6 +5212,8 @@ function M.onCouplerAttached(a, b) return safely(function() if active then activ
 function M.onCouplerDetached(a, b) return safely(function() if active then active:couplerChanged(a, b, false) end end) end
 function M.newGame() return safely(function() return ensure():newGame() end) end
 function M.cancelNewGame() return safely(function() return ensure():cancelNewGame() end) end
+function M.restoreBackup(id) return safely(function() return ensure():restoreBackup(id) end) end
+function M.cancelRestore() return safely(function() return ensure():cancelRestore() end) end
 function M.startHere() return safely(function() return ensure():startHere() end) end
 function M.teleportToResume() return safely(function() return ensure():teleportToResume() end) end
 function M.rescueAtBase() return safely(function() return ensure():rescueAtBase() end) end

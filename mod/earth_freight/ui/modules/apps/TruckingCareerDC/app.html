@@ -669,6 +669,17 @@
               <button type="button" ng-if="data.newGameArmed" ng-click="cancelNewGame()" style="padding:5px 12px;">Keep my game</button>
             </div>
           </div>
+          <div ng-if="data.backups.length" style="margin-top:12px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+            <div style="font-weight:bold;color:#9ccbe8;">Backups <button type="button" class="ef-q" ng-click="help('backups')" title="About backups" aria-label="About backups">?</button></div>
+            <div style="margin-top:2px;font-size:13px;color:#c9d6d2;">Go back to an earlier save. Your career now is kept as a backup first.</div>
+            <div ng-repeat="b in data.backups track by b.id" ng-style="data.restoreArmed === b.id ? {background:'rgba(156,203,232,.12)'} : {}" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:6px;padding:4px;border-radius:4px;font-size:13px;">
+              <div style="flex:1;min-width:180px;"><b>{{backupWhen(b) || backupWhy(b)}}</b> &middot; ${{b.balance | number:0}} &middot; {{distKm(b.totalDistanceKm)}}<span ng-if="b.car"> &middot; {{b.car}}</span>
+                <div style="font-size:12px;color:#7d8b88;">{{backupWhy(b)}}</div></div>
+              <button type="button" ng-click="restoreBackup(b.id)" ng-style="data.restoreArmed === b.id ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {}" style="padding:4px 10px;font-weight:bold;border:1px solid #9ccbe8;border-radius:4px;">{{data.restoreArmed === b.id ? 'Yes, restore' : 'Restore…'}}</button>
+              <button type="button" ng-if="data.restoreArmed === b.id" ng-click="cancelRestore()" style="padding:4px 10px;">Keep my game</button>
+            </div>
+            <div ng-if="data.restoreFeedback" role="status" style="margin-top:6px;font-size:13px;color:#c9d6d2;">{{data.restoreFeedback}}</div>
+          </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:14px;">
             <button type="button" ng-click="firstLaunch(data) ? openMap() : closeIntro()" style="padding:9px 20px;background:#f5c542;color:#0a0f15;font-weight:bold;font-size:16px;border:1px solid #f5c542;border-radius:4px;">{{firstLaunch(data) ? 'Choose my start on the map' : 'Back to the road'}}</button>
             <div ng-if="firstLaunch(data)" style="flex:1;min-width:200px;font-size:13px;color:#c9d6d2;">This opens the BeamNG.Earth map. Teleport anywhere, then press Start here on the HUD. If the map doesn't open, press M.</div>
