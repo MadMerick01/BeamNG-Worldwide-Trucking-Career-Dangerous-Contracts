@@ -160,15 +160,15 @@ end
 do
   local c, a, g = game(true)
   local v = c:view().heli
-  T.check(v.truck, 'the flying truck'); T.eq(v.craft, 'Rhino', 'named so'); T.check(v.installed, 'nothing to install')
+  T.check(v.truck, 'the flying truck'); T.eq(v.craft, 'Hover Rhino', 'named so'); T.check(v.installed, 'nothing to install')
   T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 1000, 'for $1,000')
   T.check(not c:hireHeli(), 'the first press asks')
-  T.check(c:view().heli.feedback:find('Rhino', 1, true) ~= nil, 'and says Rhino')
+  T.check(c:view().heli.feedback:find('Hover Rhino', 1, true) ~= nil, 'and says Hover Rhino')
   T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
   T.eq(g.spawns[#g.spawns].config, heli.FLYING_TRUCK.config, 'the flying truck spawned'); T.eq(g.model, 'us_semi', 'in place of the car')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c.hire.stage, 'flying', 'flying'); T.check(c.hire.truck, 'a truck hire')
-  T.eq(c:view().flash.title, 'RHINO HIRED', 'told so')
+  T.eq(c:view().flash.title, 'HOVER RHINO HIRED', 'told so')
   T.check(c:view().flash.text:find('Thrust up', 1, true) ~= nil, 'with the controls to bind')
   local n = #g.vehicleLuas
   T.check(n >= 1 and g.vehicleLuas[n].command == heli.START_COMMAND, 'its hover started in the truck')
@@ -176,10 +176,10 @@ do
   F.advance(c, heli.START_SECONDS + 0.5)
   T.check(#g.vehicleLuas > n, 'started again in case a reset dropped it')
   T.eq(c.pendingCar, nil, 'no car bill for the truck'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
-  T.check(c:awayText():find('Rhino', 1, true) ~= nil, 'career buttons say so')
+  T.check(c:awayText():find('Hover Rhino', 1, true) ~= nil, 'career buttons say so')
   -- A crash: the same insurance as the helicopter's.
   g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
-  T.eq(c:view().flash.title, 'RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+  T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
 T.done('test_flying_truck')

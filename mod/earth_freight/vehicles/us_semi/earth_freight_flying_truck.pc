@@ -1,5 +1,5 @@
 {
-  "Configuration":"Rhino",
+  "Configuration":"Hover Rhino",
   "coupledNodes":{},
   "format":2,
   "mainPartName":"us_semi",
