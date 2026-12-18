@@ -2599,3 +2599,25 @@ test('the Jobs page shows your job, the board and nearby together, and folds job
   assert.ok(html.indexOf('class="ef-myjob"') < townStart && townStart < html.indexOf("toggle('nearby')"), 'your job, then the board, then nearby')
   assert.ok(html.includes('ng-click="toggleBlocked()"'))
 })
+
+test('Deliver shows whenever Lua allows it, and greyed with the reason at the drop-off when it does not', () => {
+  const a = app()
+  // Online, the marker's circle can be smaller than the one delivery checks: Lua allows it, so the button is there.
+  a.state({ state: 'READY', arrived: true, stopped: true,
+    load: { pay: 900, to: 'Acme', business: { name: 'Acme', inZone: false, delivery: { allowed: true } } } })
+  assert.equal(a.scope.bigAction().kind, 'deliver')
+  assert.equal(a.scope.bigAction().allowed, true)
+  assert.equal(a.scope.dashAction().label, 'Deliver \u00b7 $900', 'the dash offers Deliver too')
+  // A town job at its drop-off point, held back by something: greyed out, with the reason under it.
+  a.state({ state: 'READY', arrived: true, stopped: true, load: { pay: 500, to: 'Ely', point: { inZone: true } },
+    town: { name: 'Ely', delivery: { pay: 500, allowed: false, problem: 'Settle your garage bill first.' } } })
+  assert.equal(a.scope.bigAction().allowed, false)
+  assert.equal(a.scope.bigAction().sub, 'Settle your garage bill first.')
+  const n = a.commands.length
+  a.scope.runBigAction()
+  assert.equal(a.commands.length, n, 'a greyed Deliver sends nothing')
+  // Still on the way into town: no button yet.
+  a.state({ state: 'READY', arrived: true, stopped: true, load: { pay: 500, to: 'Ely', point: { inZone: false } },
+    town: { name: 'Ely', delivery: { pay: 500, allowed: false, problem: 'Drive to the drop-off point.' } } })
+  assert.equal(a.scope.bigAction(), null)
+})
