@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 423 · 18 Dec 2026
+
+- With the **VIP** chip picked, the **Map** button now sits at the end of the All, Freight and VIP chips, so the map is still there when the distance buttons are hidden. Your saves still work.
+
 ## Build 422 · 18 Dec 2026
 
 - **The Jobs page map now works before you reach the pickup point.** Press **Map** next to Any, Short, Medium and Long to see the pickup point, the fuel depot and the Nearby towns around you, with how far each one is. Click a place to set the GPS there. Once you stop at the pickup and the jobs board opens, the map shows the jobs and their pay as before. Your saves still work.
