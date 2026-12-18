@@ -1,0 +1,7 @@
+- **The dash puts the road first.** Your money, fuel and car share the top line, your licence is a slim bar under them, and the middle shows where you're going, how far and what it pays. The title bar is gone.
+- One big button on the dash changes with the moment: Open jobs board at a pickup point, Deliver at the drop-off, the bill when one is waiting, or your next licence when it's ready. Dispatch sits beside it.
+- Save, Stuck?, Help and Buy MadMerick a coffee have moved into the new ⋯ button on the dash. The game still saves itself as before.
+- Dispatch shows its main pages first: Jobs, Garage, Relocate and Base. Time Trials, Land Race, Street View, Radio and Stickman GPS are in a smaller More list under them, and Help is a link at the bottom.
+- **Jobs is one page now.** The Town and Route buttons are gone: your job sits on top with GPS to delivery and Abandon, the town's jobs board and jobs come next, and the towns nearby are at the bottom.
+- Jobs your rig can't carry, such as water with no tank, fold into one line at the bottom of the list. Press it to see them.
+- Your saves still work, and there is nothing to do: replace the old ZIP with the new one as usual.

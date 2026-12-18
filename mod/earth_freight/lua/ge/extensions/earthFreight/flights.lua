@@ -173,7 +173,7 @@ function M.attach(c)
     end
     self.beacon, self.lastBeaconLine = found, found.line
     local text = 'You just received signal beacon coordinates for a "don\'t ask questions" job. ' .. dollars(beacons.PAY)
-      .. ', no weight, no questions. Check the job board: it is on the Route tab. It goes quiet in 1 hour.'
+      .. ', no weight, no questions. Check the job board: it is on the Jobs page. It goes quiet in 1 hour.'
     self:showFlash('delivered', 'SIGNAL BEACON PICKED UP', text)
     if self.trigger then pcall(self.trigger, 'EarthFreightBeacon', { title = 'SIGNAL BEACON PICKED UP', text = text }) end
     self.diag:event('beacon_found', string.format('%.5f,%.5f -> %.5f,%.5f', found.pickup.latitude, found.pickup.longitude,
@@ -331,7 +331,7 @@ function M.attach(c)
       elseif back then
         self.hire = nil
         self:showFlash('delivered', 'BACK IN YOUR CAR', 'Your car is just as you left it.'
-          .. (self.beacon and ' Your beacon is on the Route tab. Save to keep it.' or ''))
+          .. (self.beacon and ' Your beacon is on the Jobs page. Save to keep it.' or ''))
         self.diag:event('heli_returned', string.format('%.0f s up', h.airborne))
       elseif self.clock - h.swapAt >= heli.SPAWN_SECONDS then
         self.arrivingModel, self.arrivingValue, self.arrivingUsed, self.ourRespawn = nil, nil, nil, nil

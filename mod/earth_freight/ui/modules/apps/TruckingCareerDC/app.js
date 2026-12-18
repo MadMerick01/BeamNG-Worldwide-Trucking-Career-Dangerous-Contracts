@@ -265,13 +265,17 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
-      scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] },
-        { id: 'garage', label: 'Garage', tabs: ['garage'] }, { id: 'base', label: 'Base', tabs: ['home'] },
-        { id: 'trials', label: 'Time Trials', tabs: ['trials'] }, { id: 'race', label: 'Land Race', tabs: ['race'] },
+      // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
+      // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
+      scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
-        { id: 'streetview', label: 'Street View', tabs: ['streetview'] }, { id: 'radio', label: 'Radio', tabs: ['radio'] },
-        { id: 'stickman_gps', label: 'Stickman GPS', tabs: ['stickman_gps'] }]
+        { id: 'trials', label: 'Time Trials', tabs: ['trials'], minor: true }, { id: 'race', label: 'Land Race', tabs: ['race'], minor: true },
+        { id: 'streetview', label: 'Street View', tabs: ['streetview'], minor: true }, { id: 'radio', label: 'Radio', tabs: ['radio'], minor: true },
+        { id: 'stickman_gps', label: 'Stickman GPS', tabs: ['stickman_gps'], minor: true }]
+      scope.mainPages = scope.pages.filter(function (p) { return !p.minor })
+      scope.minorPages = scope.pages.filter(function (p) { return p.minor })
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
@@ -281,8 +285,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         storeMayday(call.round)
       }
       var freightPanel
-      function syncFreightPanel () {
-        var panel = kept.desk.open && (scope.tab === 'town' || scope.tab === 'route') ? scope.tab : ''
+      // The Jobs page shows the town's board whenever there is one, so Lua is told 'town' then, and 'route' otherwise.
+      function syncFreightPanel (d) {
+        d = d || scope.data || {}
+        var panel = kept.desk.open && (scope.tab === 'town' || scope.tab === 'route') ? (scope.hasTownPage(d) ? 'town' : 'route') : ''
         if (panel === freightPanel) return
         freightPanel = panel
         core("setFreightPanel('" + panel + "')")
@@ -306,6 +312,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (!page) return []
         var d = scope.data || {}
         return page.tabs.filter(function (id) { return scope.tabShown(id) && (id !== 'town' || scope.hasTownPage(d)) }).map(function (id) { return byId[id] })
+      }
+      // Which part of the Jobs page shows: 'route' (your job, nearby towns) always, 'town' (the board) in a town.
+      scope.jobsPane = function (id) {
+        if (scope.pageOf(scope.tab) !== 'jobs') return false
+        return scope.pageTabs('jobs').some(function (t) { return t.id === id })
       }
       scope.pageShown = function (page) { return scope.pageTabs(page.id).length > 0 }
       scope.pageAlert = function (page) { return page.tabs.some(function (id) { return scope.tabAlert(id) }) }
@@ -747,8 +758,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       scope.boardPowerRuns = function (d) {
         var p = d && d.powerRuns
-        if (!p || !p.atSource) return []
-        return (p.runs || []).filter(function (r) { return r.source === p.atSource })
+        if (!p || !p.atSource || !Array.isArray(p.runs)) return []
+        return p.runs.filter(function (r) { return r.source === p.atSource })
       }
       scope.boardPower = function (d) {
         return !!(d && !d.load && scope.boardPowerRuns(d).length)
@@ -1057,7 +1068,28 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         var k = scope.jobKind(scope.data)
         return k === 'all' || k === id || (k === 'freight' && (id === 'fuel' || id === 'power'))
       }
-      scope.showJob = function (j) { return scope.showKind(j && j.contract ? 'dangerous' : 'freight') }
+      // Jobs the car can't carry (no tank, no cargo box) fold into one line until the player opens it.
+      if (!kept.blocked) kept.blocked = { on: false }
+      scope.blocked = kept.blocked
+      scope.canCarry = function (j) { return !j || j.units !== 0 || kept.blocked.on }
+      scope.showJob = function (j) { return scope.showKind(j && j.contract ? 'dangerous' : 'freight') && scope.canCarry(j) }
+      // One object for each list, reused, so the page's watches see the same thing each time it is asked.
+      var folded = { true: { count: 0, names: '' }, false: { count: 0, names: '' } }
+      scope.blockedJobs = function (d, board) {
+        d = d || scope.data || {}
+        var n = 0, names = []
+        var add = function (r) { if (r && r.units === 0) { n++; if (names.length < 3) names.push(String(r.good || 'fuel').toLowerCase() + ' to ' + r.to) } }
+        var list = function (x) { return Array.isArray(x) ? x : [] }
+        list(d.town && d.town.jobs).forEach(function (j) { if (scope.showKind(j.contract ? 'dangerous' : 'freight')) add(j) })
+        if (board && scope.boardFuel(d) && scope.showKind('fuel')) list(d.fuelRuns.runs).forEach(add)
+        if (board && scope.boardPower(d) && scope.showKind('power')) scope.boardPowerRuns(d).forEach(add)
+        if (!n) return null
+        var out = folded[!!board]
+        out.count = n; out.names = names.join(', ') + (n > names.length ? ' and more' : '')
+        return out
+      }
+      scope.anyCarried = function (list) { return Array.isArray(list) && list.some(scope.canCarry) }
+      scope.toggleBlocked = function () { kept.blocked.on = !kept.blocked.on }
       scope.goodNames = function (dots) { return (dots || []).map(function (g) { return g.name }).join(', ') }
       // The fuel gauge's fill: red under a sixth of a tank.
       var gauge = {}
@@ -1250,6 +1282,45 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         else if (b.kind === 'deliver') scope.deliverJob()
         else if (b.kind === 'again') scope.trialAgain()
       }
+      // The dash's one big button: the thing to press next, whatever it is. Delivering or picking up comes first, then
+      // a crash or a bill, then the jobs board at a pickup point, then a licence that is ready. One object, reused.
+      var dashGo = { label: '', allowed: false, kind: '', color: '' }
+      var go = function (label, allowed, kind, color) {
+        dashGo.label = label; dashGo.allowed = !!allowed; dashGo.kind = kind; dashGo.color = color || ''
+        return dashGo
+      }
+      scope.dashAction = function (d) {
+        d = d || scope.data
+        if (!d || d.state !== 'READY' && !(d.beacon && d.beacon.inZone)) return null
+        var b = scope.bigAction(d)
+        if (b) return go(b.label, b.allowed, 'big', b.kind === 'again' ? '' : 'green')
+        if (d.insurance) return go('Serious crash: claim insurance', true, 'garage', 'red')
+        if (d.partsChange) return go('Parts bill \u00b7 ' + dollars(d.partsChange.cost) + ': pay or undo', true, 'garage')
+        if (d.carChange) return go('A bill is waiting: pay or undo', true, 'garage')
+        if (scope.boardButton(d)) return go('Open jobs board', true, 'board')
+        var lic = d.licence
+        if (lic && lic.ready && lic.next) return go('Get ' + lic.next.name + ' licence \u00b7 ' + dollars(lic.next.price), lic.canBuy, 'licence')
+        return null
+      }
+      // The dash's news line: dashAlert, unless the big button already says it (a crash or a bill).
+      scope.dashNews = function (d) {
+        d = d || scope.data
+        var n = scope.dashAlert(d), a = n && scope.dashAction(d)
+        if (n && a && a.kind === 'garage' && (d.insurance || d.partsChange || d.carChange)) return null
+        return n
+      }
+      scope.runDashAction = function () {
+        var a = scope.dashAction(scope.data)
+        if (!a || !a.allowed) return
+        if (a.kind === 'big') scope.runBigAction()
+        else if (a.kind === 'garage') scope.openDesk('garage')
+        else if (a.kind === 'board') scope.openBoard()
+        else if (a.kind === 'licence') scope.buyLicence()
+      }
+      // The dash's ⋯ menu: Save, Stuck?, Help and the coffee link, kept off the dash until they're wanted.
+      if (!kept.dashMenu) kept.dashMenu = { open: false }
+      scope.dashMenu = kept.dashMenu
+      scope.toggleDashMenu = function () { kept.dashMenu.open = !kept.dashMenu.open }
       // True when there is money, spending or mileage that a Save would keep.
       scope.unsaved = function (d) {
         return !!d && (!!d.nameUnsaved || d.unsavedBalance > 0 || d.unsavedSpending > 0 || d.unsavedDistanceKm >= 0.005)
@@ -1323,7 +1394,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       // The sources shown on the card: the ones with a place found, or still being looked for.
       scope.powerSources = function (d) {
-        return ((d && d.powerRuns && d.powerRuns.sources) || []).filter(function (s) { return s.name || s.searching })
+        return listOf(d && d.powerRuns && d.powerRuns.sources).filter(function (s) { return s.name || s.searching })
       }
       // The places on the jobs board's power list: every one but the one the board is at, whose runs it loads.
       scope.otherPowerSources = function (d) {
@@ -1331,7 +1402,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         return scope.powerSources(d).filter(function (s) { return s.id !== at })
       }
       scope.sourceRuns = function (d, s) {
-        return ((d && d.powerRuns && d.powerRuns.runs) || []).filter(function (r) { return r.source === s.id })
+        return listOf(d && d.powerRuns && d.powerRuns.runs).filter(function (r) { return r.source === s.id })
       }
       // VIP Race Transit (vipRuns.lua): job ids are whole numbers.
       var vipId = function (j) { return j && typeof j.id === 'number' && isFinite(j.id) && j.id === Math.floor(j.id) && j.id >= 0 }
@@ -2158,7 +2229,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           if (disposed) return
           // Compared with the last state any app saw, so a rebuilt app does not reopen a tab.
           follow(kept.last || {}, data)
-          syncFreightPanel()
+          syncFreightPanel(data)
           syncDistance(data)
           kept.last = data
           scope.data = data
