@@ -1,0 +1,13 @@
+{
+  "Config Type":"Custom",
+  "Configuration":"Hover Rhino",
+  "Population":0,
+  "defaultMultiPaintSetup":{
+    "name":"earth_freight_flying_truck Multi Paint Setup",
+    "paint1":"Cream",
+    "paint2":"Black",
+    "paint3":"Black"
+  },
+  "vehicleSelectorSubCluster":"vehiclesData.us_semi.vehicleSelectorSubGroup",
+  "vehicleSelectorSubGroup":"vehiclesData.us_semi.vehicleSelectorSubGroup"
+}

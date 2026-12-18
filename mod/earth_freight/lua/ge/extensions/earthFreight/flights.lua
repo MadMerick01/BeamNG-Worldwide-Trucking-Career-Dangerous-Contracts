@@ -25,8 +25,17 @@ M.SIGHTSEEING = { model = 'moonhawk', key = 'earth_freight_sightseeing',
 function M.attach(c)
   -- The race car is a hire too (trialRuns.lua).
   trialRuns.attach(c)
-  -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod.
+  -- Online the hire is the flying truck (heli.FLYING_TRUCK), shipped with this mod, instead of the Bell 407.
+  function c:flyingTruck() return self.mp ~= nil end
+  -- What the player hires, in words: 'Hover Rhino' online, else 'helicopter'.
+  function c:craftName()
+    if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.truck and 'Hover Rhino' or 'helicopter' end
+    return self:flyingTruck() and 'Hover Rhino' or 'helicopter'
+  end
+
+  -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. Online, the flying truck.
   function c:heliConfig()
+    if self:flyingTruck() then return heli.FLYING_TRUCK end
     if self.heliFound == nil and self.garage and self.garage.configs then
       local list = self.garage:configs()
       if #list > 0 then self.heliFound = heli.findHeli(list) or false end
@@ -40,8 +49,8 @@ function M.attach(c)
       return 'Heli flights are unavailable right now.'
     end
     if not self:heliConfig() then return 'Install the ' .. heli.MOD_NAME .. ' mod to hire a helicopter.' end
-    if self.hire then return self.hire.trial and self:awayText() or self.hire.sightseeing and 'Return to your job first.' or 'You already have a helicopter.' end
-    local problem = self:leaveCarProblem('hire a helicopter')
+    if self.hire then return self.hire.trial and self:awayText() or self.hire.sightseeing and 'Return to your job first.' or 'You already have a ' .. self:craftName() .. '.' end
+    local problem = self:leaveCarProblem('hire a ' .. self:craftName())
     if problem then return problem end
     if not self:canAfford(heli.HIRE_FEE) then
       return 'Not enough money. A hire costs ' .. dollars(heli.HIRE_FEE) .. ': you need '
@@ -114,7 +123,7 @@ function M.attach(c)
   function c:awayText()
     if self.hire and self.hire.trial then return 'You are in the race car. Press Back to my car on the Time Trials tab first.' end
     if self.hire and self.hire.sightseeing then return 'You are sightseeing. Press Return to your job first.' end
-    return 'You are flying a hired helicopter. Press Back to my car on the Heli tab first.'
+    return 'You are flying a hired ' .. self:craftName() .. '. Press Back to my car on the Heli tab first.'
   end
 
   -- Hire helicopter: the first press asks to confirm. The helicopter takes the car's place where it
@@ -127,7 +136,7 @@ function M.attach(c)
     end
     if not self.heliArmed then
       self.heliArmed = true
-      self.heliFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the helicopter until you go back to your car.'
+      self.heliFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the ' .. self:craftName() .. ' until you go back to your car.'
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'
       return false
     end
@@ -136,14 +145,15 @@ function M.attach(c)
     local config, owned = self:heliConfig(), self.ownedParts
     self.hire = { stage = 'spawning', at = self.clock, model = config.model, name = config.name, carModel = owned.model,
       spot = location.copy(self.lastSample), carDamage = self:carDamageNow(),
-      fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0 }
+      fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0,
+      truck = config == heli.FLYING_TRUCK or nil }
     -- The car's weight and tank reading go with it.
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(config.model, config.config)
     if not ok then
       self.hire, self.ourRespawn = nil, nil
       self:applyWeight(true)
-      self.heliFeedback = 'Could not bring the helicopter out. You have not been charged.'
+      self.heliFeedback = 'Could not bring the ' .. self:craftName() .. ' out. You have not been charged.'
       self.diag:event('heli_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
@@ -188,7 +198,7 @@ function M.attach(c)
     local fee = math.min(heli.CRASH_FEE, self.profile.progression.balance)
     if fee > 0 then self:spend(fee, 'heli_crash') end
     self.diag:event('heli_crashed', tostring(fee))
-    self:showFlash('cancelled', 'HELICOPTER CRASHED', 'The insurance cost ' .. dollars(fee) .. ' and your hire is over.'
+    self:showFlash('cancelled', self:craftName():upper() .. ' CRASHED', 'The insurance cost ' .. dollars(fee) .. ' and your hire is over.'
       .. ' Taking you back to your car.')
     self:backToCar(true)
   end
@@ -205,7 +215,7 @@ function M.attach(c)
     end
     if not forced and not h.sightseeing and not self.backArmed then
       self.backArmed = true
-      self.heliFeedback = 'Press Confirm: the helicopter goes back and your hire ends. Hiring again costs ' .. dollars(heli.HIRE_FEE) .. '.'
+      self.heliFeedback = 'Press Confirm: the ' .. self:craftName() .. ' goes back and your hire ends. Hiring again costs ' .. dollars(heli.HIRE_FEE) .. '.'
       return false
     end
     self.backArmed = false
@@ -214,7 +224,7 @@ function M.attach(c)
     if away and away <= heli.RETURN_METRES then
       local height = not h.sightseeing and self.aircraft and self.aircraft:height()
       if not forced and height and height > heli.LANDED_METRES then
-        self.heliFeedback = 'Land first: your car comes back where the helicopter stands.'
+        self.heliFeedback = 'Land first: your car comes back where the ' .. self:craftName() .. ' stands.'
         return false
       end
       return self:swapBack()
@@ -297,6 +307,14 @@ function M.attach(c)
             .. ' teleport, and Street View to look around. Nothing here costs money. Press Return to your job when you are done.')
           return
         end
+        if h.truck then
+          self:startFlyingTruck()
+          self:showFlash('delivered', 'HOVER RHINO HIRED', 'Drive it like any truck: the accelerator, brake, steering and'
+            .. ' gears work as usual, and it leans to turn. Bind Thrust up and Thrust down in Options, Controls to climb and'
+            .. ' drop. Scout the towns and their jobs on the Heli tab, and keep your eyes open for signal beacons.'
+            .. ' Press Back to my car there when you are done.')
+          return
+        end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
           .. ' jobs on the Heli tab. Keep your eyes open for signal beacons. Press Back to my car there when you are done.')
       elseif self.clock - h.at >= heli.SPAWN_SECONDS and h.sightseeing then
@@ -309,7 +327,7 @@ function M.attach(c)
         self.hire, self.ourRespawn = nil, nil
         self:addMoney(heli.HIRE_FEE)
         self:applyWeight(true)
-        self.heliFeedback = 'The helicopter did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded.'
+        self.heliFeedback = 'The ' .. self:craftName() .. ' did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded.'
         self.diag:event('heli_missing', '', 'W')
       end
       return
@@ -358,7 +376,23 @@ function M.attach(c)
       return
     end
     if self.backArmed and h.stage ~= 'flying' then self.backArmed = false end
+    if h.stage == 'flying' and h.truck and vehicle and model == h.model and self.clock - (h.startedAt or 0) >= heli.START_SECONDS then
+      self:startFlyingTruck()
+    end
     if h.stage == 'flying' and not h.sightseeing then self:watchBeacons() end
+  end
+
+  -- Starts the flying truck's hover in the truck (again: a reset of the truck can drop it).
+  function c:startFlyingTruck()
+    local h = self.hire
+    h.startedAt = self.clock
+    if not (self.garage and self.garage.vehicleLua) then return false end
+    local ok, why = self.garage:vehicleLua(heli.START_COMMAND)
+    if not ok and not h.startFailed then
+      h.startFailed = true
+      self.diag:event('flying_truck_start_failed', tostring(why), 'W')
+    end
+    return ok
   end
 
   -- The sightseeing button and, while sightseeing, the HUD's sightseeing panel.
@@ -385,6 +419,8 @@ function M.attach(c)
     local out = {
       fee = heli.HIRE_FEE, crashFee = heli.CRASH_FEE, installed = config ~= nil, modName = heli.MOD_NAME, modAuthor = heli.MOD_AUTHOR,
       modPage = heli.MOD_PAGE, name = config and config.name or nil, feedback = self.heliFeedback,
+      -- Online the hire is the flying truck: the tab says so, and nothing needs installing.
+      truck = self:flyingTruck() or nil, craft = self:craftName(),
       beaconPay = beacons.PAY, beaconMinutes = beacons.FIND_SECONDS / 60, beaconChance = beacons.FIND_CHANCE * 100,
       beaconHeight = beacons.MIN_HEIGHT, beaconKm = beacons.CAR_METRES / 1000,
     }
