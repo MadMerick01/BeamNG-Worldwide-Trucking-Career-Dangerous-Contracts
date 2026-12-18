@@ -1,2 +1,0 @@
-- **Fixed the Deliver button going missing at some drop-offs**, mostly online. When you stopped a little way from a shop or yard, the game would allow the delivery and the dash said DELIVER HERE, but no Deliver button showed. The button now shows whenever the delivery can be made.
-- At a drop-off, if something still stops you delivering (a garage bill to settle, a trailer to hitch, not stopped yet), the Deliver button now shows greyed out with the reason under it, instead of not showing at all. Your saves still work.

@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 416 · 18 Dec 2026
+
+- **Fixed the Deliver button going missing at some drop-offs**, mostly online. When you stopped a little way from a shop or yard, the game would allow the delivery and the dash said DELIVER HERE, but no Deliver button showed. The button now shows whenever the delivery can be made.
+- At a drop-off, if something still stops you delivering (a garage bill to settle, a trailer to hitch, not stopped yet), the Deliver button now shows greyed out with the reason under it, instead of not showing at all. Your saves still work.
+
 ## Build 415 · 18 Dec 2026
 
 - No changes in the game. The README now says the mod needs BeamNG.drive 0.41, explains licences and depots, and no longer lists the switched-off Shed in the Desert and road robbers.
