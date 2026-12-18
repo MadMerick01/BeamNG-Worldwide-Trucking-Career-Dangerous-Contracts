@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 421 · 18 Dec 2026
+
+- **A vehicle config you saved yourself no longer costs whatever price you typed in.** Before, you could build any truck in the parts menu, save it with a price of $1 and buy it for $1, on your own or on a server. Now a config you made costs what the game's own version of that vehicle costs, plus the parts you added, the same as on a parts bill. The game's own cars and trucks, and those from add-on mods, still cost what they did. The same goes for a trailer you saved yourself.
+- Changing the price in a vehicle's info file in your own game folder doesn't change what it costs in the game any more either.
+- Your saves still work. A car you already bought from your own config keeps going, but it is now worth what its parts are worth, so its repairs and trade-in follow that.
+
 ## Build 420 · 18 Dec 2026
 
 - **Your career now has backups you can restore.** The game keeps your last 5 backups next to your save: your career as it was when you started playing, one every 30 minutes while you play, and one just before New game or a restore. Open the start page and press Restore… on a backup under Backups, then Yes, restore. Your career at that moment is backed up first, so you can change your mind.
