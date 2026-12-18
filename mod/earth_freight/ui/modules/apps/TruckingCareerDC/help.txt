@@ -56,7 +56,7 @@ A garage bill or an unpaid relocation hides the board until you settle it. A cra
 The jobs board lists fuel runs and power runs too, with GPS and Teleport to where they load. The jobs board is the only place to take a job. Away from the pickup point the Jobs page still lists every town's jobs, so you can see what each one has and wants before you drive there.
 Online it's all on your own screen, like the rest of Dispatch.
 In town, a needle on the Jobs page points to the pickup point and says how far it is. Press GPS next to it for a route there. The dash shows the distance too.
-A job with no real business to go to is delivered at its town's pickup point: stop within {pickupMetres} m and press Deliver. The dash counts down the metres and shows a needle when you're close.
+A job with no real business to go to is delivered at its town's pickup point: stop within {pickupMetres} m and press Deliver. The dash counts down the metres.
 Jobs that go to a real shop, yard or warehouse are delivered there, as before. Fuel runs still end at a real petrol station.
 The pickup point moves onto the nearest road a few seconds after you get close to a town, once its roads have loaded. Everyone playing online has the same pickup point in a town.
 
@@ -64,7 +64,7 @@ The pickup point moves onto the nearest road a few seconds after you get close t
 The GPS is set when you take a job. If it goes missing, copy the drop-off coordinates under Drop-off on the Jobs page into the BeamNG.Earth map.
 Nearby, at the bottom of the Jobs page, lists the closest towns. Their dots show what each one pays well for, and GPS takes you there.
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
-The dash keeps a needle turning toward your job or the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
+The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
 Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
