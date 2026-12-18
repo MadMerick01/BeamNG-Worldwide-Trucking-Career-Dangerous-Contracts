@@ -17,6 +17,12 @@ end
 T.near(hover.gearAccel(1), hover.FIRST_ACCEL, 1e-9, '1st pushes hardest'); T.near(hover.gearAccel(10), hover.TOP_ACCEL, 1e-9, '10th least')
 T.eq(hover.topSpeed(0), nil, 'neutral has no top speed'); T.near(hover.topSpeed(-1), 25 / 3.6, 1e-9, 'reverse 25 km/h')
 
+-- The T-Series' range box: Low 1 to 5 are gears 1 to 5, High 1 to 5 are 6 to 10 (5th High is 250 km/h).
+T.eq(hover.effectiveGear(5, true, 5), 10, '5th High is 10th'); T.eq(hover.effectiveGear(1, true, 5), 6, '1st High is 6th')
+T.eq(hover.effectiveGear(5, false, 5), 5, '5th Low is 5th'); T.eq(hover.effectiveGear(3, false, nil), 3, 'no range box')
+T.eq(hover.effectiveGear(0, true, 5), 0, 'neutral stays neutral'); T.eq(hover.effectiveGear(-1, true, 5), -1, 'reverse stays reverse')
+T.eq(hover.effectiveGear(12, false, nil), 10, 'never past 10th')
+
 -- The push: full below the gear's top, none past it, none in neutral or with the accelerator up; reverse backs up.
 T.near(hover.forward(1, 0, 1), hover.FIRST_ACCEL, 1e-9, 'full push from a standstill')
 T.eq(hover.forward(1, 50 / 3.6, 1), 0, 'no push past 1st\'s top speed')
