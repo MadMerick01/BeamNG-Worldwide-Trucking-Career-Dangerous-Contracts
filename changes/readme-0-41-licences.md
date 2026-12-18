@@ -1,0 +1,1 @@
+- No changes in the game. The README now says the mod needs BeamNG.drive 0.41, explains licences and depots, and no longer lists the switched-off Shed in the Desert and road robbers.

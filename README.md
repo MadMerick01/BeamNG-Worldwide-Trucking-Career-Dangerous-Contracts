@@ -21,7 +21,7 @@ Your money and trucks are kept on the server, apart from your single-player care
 
 ## What you need
 
-- **BeamNG.drive 0.40.**
+- **BeamNG.drive 0.41.**
 - **[BeamNG.Earth](https://github.com/TecnaGamer/BeamNG.Earth) 1.11 or later**, installed and working, with its companion app running. Follow its own install guide first.
 - Optional, for heli flights: the **[Revamped Bell 407](https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/)** by stefan750.
 
@@ -29,27 +29,27 @@ Your money and trucks are kept on the server, apart from your single-player care
 
 ### Freight
 
-- **178,700 real towns, each with a jobs board.** Stop at a town's pickup point and pick a job. The chips on the **Town** tab sort them into **All**, **Freight**, **Dangerous** and **VIP**.
+- **178,700 real towns, each with a jobs board.** Stop at a town's pickup point and pick a job on the **Jobs** page. Its chips sort them into **All**, **Freight**, **Dangerous** and **VIP**.
 - **Real businesses.** Many jobs end at a real shop, yard or warehouse found on OpenStreetMap. Others are off-road drops with no road at the end: follow the needle.
-- **Long hauls, fuel runs and power runs.** Every board has a long haul to a town 20 to 60 km away. Fuel runs take a tanker load from a regional depot to a country petrol station. Power runs take coal from a mine, or plant supplies from a factory, to real BeamNG.Earth power plants.
+- **Long hauls, fuel runs and power runs.** Every board has a long haul to a town 20 to 60 km away. Fuel runs take a tanker load from a regional depot to a country petrol station. Power runs take plant supplies from the town you're in to real BeamNG.Earth power plants.
 - **A living economy.** Towns want different goods, repeat runs pay less, shortages pay double, and steep, remote and notorious roads pay up to 3 times as much. Measured roads pay for every winding kilometre.
-- **Kilometres or miles.** The **km | mi** switch on the Jobs board changes every distance and speed.
 
 ### Contracts
 
 - **VIP Race Transit.** Get a star driver, team boss or their family between an airport and a racetrack against the clock. Online, everyone races for the same two jobs.
-- **Dangerous contracts: the Shed in the Desert.** Buy a load of precursors, cross the Rub' al Khali dunes to a rusty shed and get paid many times over, with rival Raiders hunting you and only a few EMP charges to stop them.
 - **Heli flights.** Hire a Bell 407 to scout towns from the air, and pick up "Don't ask questions" beacons.
 
 ### Your rig
 
+- **Licences, from Learner to Road Train Master.** Start on a Learner licence for small cars, drive to earn km, then buy the next class, up to semis and road trains. Your licence decides which rigs you can buy and take jobs in.
 - **Garage.** Upgrade parts, buy new and second-hand trucks, and keep up to 4 cars, each with its own parts, fuel and damage.
 - **Trailers and road trains.** Buy any trailer in the game, mod ones and dollies too. A semi can pull an A-double or B-double: each trailer carries its share of the load.
-- **Fuel, damage and insurance.** Refuel at the pump, get repair quotes, tow yourself out of a ditch and claim insurance after a big crash. Road robbers may hit long jobs with an EMP: chase them down to get your money back.
+- **Fuel, damage and insurance.** Refuel at the pump, get repair quotes, tow yourself out of a ditch and claim insurance after a big crash.
 
 ### Online
 
 - **Bases, turf and corps.** Buy a base and a circle of turf grows around it as you get richer, and repairs there are cheaper. Online, other truckers can join your base as your corp.
+- **Depots.** Build a yard in your base circle with parking bays, gates and a fuel station, and put your road trains together there.
 - **Land Race seasons.** The first corp whose turf covers the server's goal, such as 15% of Earth's land, wins the season. Winners go in the **Hall of Fame** and drive with **S1 CHAMP** plates for everyone to see.
 - **Mayday Rescue.** When a Mayday call goes out, the first trucker to reach the scene off road wins the reward.
 - **Weekly Time Trials.** Race player-made real-world tracks in a free race car for prizes each week, or build your own track.
@@ -57,8 +57,8 @@ Your money and trucks are kept on the server, apart from your single-player care
 
 ### Extras
 
-- **Help page.** Press **?** at the top of the HUD for a How to play window that explains every part of the game.
-- **Browser window with Street View, Earth Radio and Stickman GPS.** Follow your truck in Google Street View, listen to live local radio stations that change as you drive, and plan truck routes with turn-by-turn directions on [Stickman GPS](docs/STICKMAN.md). Open them from Dispatch.
+- **Help page.** Press **⋯** on the dash, then **Help**, for a How to play window that explains every part of the game.
+- **Browser window with Street View, Earth Radio and Stickman GPS.** Follow your truck in Google Street View, listen to live local radio stations that change as you drive, and plan truck routes with turn-by-turn directions on [Stickman GPS](docs/STICKMAN.md). Open them from **More** in Dispatch.
 - **Relocate and go sightseeing.** Pay to move anywhere on Earth, or swap your truck for a free car to look around and come back to your job.
 
 ## Play alone: install
@@ -70,10 +70,11 @@ Your money and trucks are kept on the server, apart from your single-player care
 ## How to start
 
 1. Load the BeamNG.Earth Freeroam level and type your name. Open the BeamNG.Earth map, teleport anywhere on Earth, such as your home town, and press **Start here**. A rusty starter car and $6,000 are waiting.
-2. Fit a radiator first: press **Dispatch**, then **Buy parts** on the Garage page.
+2. Fit a radiator first: press **Dispatch** on the dash, then **Buy parts** on the Garage page.
 3. Fit cargo boxes: in **Buy parts**, put **Cargo Load** boxes in the rear seat slot. More boxes carry bigger loads, and bigger loads pay more.
 4. Drive to a town's pickup point (the needle on the dash points the way), pick a job and press **Take job**.
 5. Follow the GPS to the drop-off and press **Deliver**.
+6. Keep driving to earn your licences. After 100 km you can buy your Car licence, and each class after it lets you drive something bigger, up to road trains.
 
 ## Recommended mods
 
