@@ -9,7 +9,7 @@
 --   speed (GEAR_KPH, up to 250 km/h in 10th), and low gears push harder. Reverse backs it up gently, neutral coasts.
 --   The T-Series' 10-speed is 5 gears and a Low/High range box: Low 1 to 5 are gears 1 to 5, High 1 to 5 are 6 to 10.
 --   With the gearbox on Arcade (automatic), the truck picks its own gear from its speed.
--- - Steering doesn't turn it on the spot: it rolls it up to MAX_BANK, and the tipped lift pushes it sideways, which
+-- - Steering doesn't turn it on the spot: it rolls it up to MAX_BANK (60 degrees at full lock since MadMerick's first flight), and the tipped lift pushes it sideways, which
 --   bends its path. The nose swings round to follow the way it's moving. Nearly stopped, steering turns it gently.
 -- - The real engine makes the noise. With no wheels nothing holds it back, so a governor in its rev limiter keeps it
 --   at the rpm its speed and gear call for.
@@ -39,7 +39,7 @@ M.HOVER_METRES, M.CUSHION_SPRING, M.CUSHION_DAMP, M.CUSHION_REACH = 1, 30, 5, 3
 M.UP_ACCEL, M.DOWN_ACCEL, M.VERTICAL_DRAG = 9, 7, 1.2
 M.HOLD_SPRING, M.HOLD_DAMP, M.HOLD_MAX = 2, 2.5, 6
 -- Leaning: the most it rolls to turn, and how far its nose dips speeding up or lifts braking, in degrees.
-M.MAX_BANK, M.MAX_PITCH = 30, 6
+M.MAX_BANK, M.MAX_PITCH = 60, 6
 -- Turning on the spot: rad/s at full lock when stopped, fading out by PIVOT_FADE_MPS. Above FOLLOW_MPS the nose
 -- follows the way it moves, at FOLLOW_GAIN per radian off.
 M.PIVOT_YAW, M.PIVOT_FADE_MPS, M.FOLLOW_MPS, M.FOLLOW_GAIN = 0.8, 12, 4, 1.5
