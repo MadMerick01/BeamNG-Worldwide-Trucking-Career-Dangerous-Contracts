@@ -11,7 +11,11 @@ const corner = html.slice(html.indexOf('class="ef-corner"'), html.indexOf('class
 const desk = html.slice(html.indexOf('class="ef-desk"'))
 // The jobs board, at the top of the desk's Town page, and the rest of that page, which only lists jobs.
 const jobsBoard = html.slice(html.indexOf('class="ef-jobsboard"'), html.indexOf('<div ng-if="data.town">', html.indexOf('class="ef-jobsboard"')))
-const townList = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'")).replace(jobsBoard, '')
+// The Jobs page: your job on top (a route pane), the town's board and list (the town pane), then nearby (a route pane).
+const townStart = html.indexOf(`ng-if="jobsPane('town')"`), routeRest = html.indexOf(`ng-if="jobsPane('route')"`, townStart)
+const townPane = html.slice(townStart, routeRest)
+const routePanes = html.slice(html.indexOf(`ng-if="jobsPane('route')"`), townStart) + html.slice(routeRest, html.indexOf(`ng-if="tab === 'garage'"`))
+const townList = townPane.replace(jobsBoard, '')
 
 // Synchronise the initial closed freight panel before counting button commands.
 function readyApp() {
@@ -367,7 +371,8 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
   for (const always of ['ng-click="save()"', 'data.balance', 'notice(data)', 'trip(data).to', 'data.fuel.litres', 'copyCoordinates(data.resume)']) {
     assert.ok(html.indexOf(always) > -1 && html.indexOf(always) < panels, always)
   }
-  for (const id of ['route', 'town', 'garage', 'relocate', 'heli']) assert.ok(html.includes(`ng-if="tab === '${id}'"`), id)
+  for (const id of ['route', 'town']) assert.ok(html.includes(`ng-if="jobsPane('${id}')"`), id)
+  for (const id of ['garage', 'relocate', 'heli']) assert.ok(html.includes(`ng-if="tab === '${id}'"`), id)
   for (const action of ['cancelPay(); buyParts()', 'revertParts()', 'cancelPay(); buyCar()', 'revertCar()', 'requestRepairQuote()', 'repairVehicle()',
     'newGame()', 'cancelNewGame()', 'deliverJob()', 'refuel()', 'abandonJob()', 'takeJob(j)', 'claimInsurance()', 'teleportToResume()', 'startHere()']) {
     assert.ok(html.includes(`ng-click="${action}"`), action)
@@ -497,7 +502,7 @@ test('With only the boot, the Town tab and the start steps say to fit cargo boxe
 })
 test('Refuel sits on the Garage tab, and the Town tab has no cargo slots card', () => {
   const a = app()
-  const town = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
+  const town = townPane
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
   assert.ok(!town.includes('ng-click="refuel()"') && garage.includes('ng-click="refuel()"'), 'Refuel moved to the Garage tab')
   assert.ok(garage.includes('{{data.fuelFeedback}}'), 'refuel messages show by the button')
@@ -1147,33 +1152,37 @@ test('Street View has its own tab with sightseeing, and the header only shows a 
 
 test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race, Mayday Rescue, Street View and Radio have their own', () => {
   const a = app()
-  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Relocate', ['relocate', 'heli']],
-    ['Garage', ['garage']], ['Base', ['home']], ['Time Trials', ['trials']], ['Land Race', ['race']], ['Mayday Rescue', ['mayday']],
+  const pg = id => a.scope.pages.find(p => p.id === id)
+  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage']],
+    ['Relocate', ['relocate', 'heli']], ['Base', ['home']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
     ['Street View', ['streetview']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
+  assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'Mayday Rescue'], 'the main pages, big')
+  assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
-  assert.ok(desk.includes('ng-repeat="p in pages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))
+  assert.ok(desk.includes('ng-repeat="p in mainPages"') && desk.includes('ng-repeat="p in minorPages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))
+  assert.ok(desk.includes("pageOf(tab) !== 'jobs'"), 'the Jobs page has no Town and Route buttons: it shows both')
   a.state({ state: 'READY', arrived: true })
   assert.deepEqual([...a.scope.pageTabs('jobs').map(t => t.id)], ['route'], 'out of town: no Town tab')
   a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
   assert.deepEqual([...a.scope.pageTabs('jobs').map(t => t.id)], ['town', 'route'], 'in a town: Town first')
-  a.scope.setPage(a.scope.pages[1]); assert.equal(a.scope.tab, 'relocate', 'a page opens on its first tab')
-  a.scope.setTab('heli'); a.scope.setPage(a.scope.pages[2]); a.scope.setPage(a.scope.pages[1])
+  a.scope.setPage(pg('travel')); assert.equal(a.scope.tab, 'relocate', 'a page opens on its first tab')
+  a.scope.setTab('heli'); a.scope.setPage(pg('garage')); a.scope.setPage(pg('travel'))
   assert.equal(a.scope.tab, 'heli', 'or the one the player last had there')
-  a.scope.setPage(a.scope.pages[4]); assert.equal(a.scope.tab, 'trials', 'Time Trials is its own page')
-  a.scope.setPage(a.scope.pages[5]); assert.equal(a.scope.tab, 'race', 'and so is Land Race')
-  assert.equal(a.scope.pageShown(a.scope.pages[6]), false, 'no Mayday call: no Mayday Rescue page')
+  a.scope.setPage(pg('trials')); assert.equal(a.scope.tab, 'trials', 'Time Trials is its own page')
+  a.scope.setPage(pg('race')); assert.equal(a.scope.tab, 'race', 'and so is Land Race')
+  assert.equal(a.scope.pageShown(pg('mayday')), false, 'no Mayday call: no Mayday Rescue page')
   a.state({ state: 'READY', arrived: true, town: { jobs: [] }, mayday: { open: true, round: 3 } })
-  assert.equal(a.scope.pageShown(a.scope.pages[6]), true, 'a call out: the Mayday Rescue page shows')
-  assert.equal(a.scope.pageAlert(a.scope.pages[6]), true, 'marked until the player looks')
-  a.scope.setPage(a.scope.pages[6]); assert.equal(a.scope.tab, 'mayday')
-  a.scope.setPage(a.scope.pages[7]); assert.equal(a.scope.tab, 'streetview', 'Street View is its own page')
-  a.scope.setPage(a.scope.pages[8]); assert.equal(a.scope.tab, 'radio', 'and so is Radio')
+  assert.equal(a.scope.pageShown(pg('mayday')), true, 'a call out: the Mayday Rescue page shows')
+  assert.equal(a.scope.pageAlert(pg('mayday')), true, 'marked until the player looks')
+  a.scope.setPage(pg('mayday')); assert.equal(a.scope.tab, 'mayday')
+  a.scope.setPage(pg('streetview')); assert.equal(a.scope.tab, 'streetview', 'Street View is its own page')
+  a.scope.setPage(pg('radio')); assert.equal(a.scope.tab, 'radio', 'and so is Radio')
   a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
   assert.equal(a.scope.pageOf('heli'), 'travel')
-  assert.equal(a.scope.pageAlert(a.scope.pages[0]), false, 'no jobs: no mark')
+  assert.equal(a.scope.pageAlert(pg('jobs')), false, 'no jobs: no mark')
   a.state({ state: 'READY', arrived: true, town: { jobs: [{ allowed: true }] } })
-  assert.equal(a.scope.pageAlert(a.scope.pages[0]), true, 'a page is marked when one of its tabs is')
+  assert.equal(a.scope.pageAlert(pg('jobs')), true, 'a page is marked when one of its tabs is')
   assert.equal(a.scope.helpFor('garage'), 'car')
 })
 test('Mayday Rescue: its tab shows only while a call is out, and the edge buttons send fixed commands', () => {
@@ -1543,7 +1552,7 @@ test('Relocate to a player: a Join button for each player, sent by number only, 
 })
 test('Admin robber: the Route tab list sends Rob by number only, and his EMP and Stop only while they are allowed', () => {
   const a = app()
-  const route = html.slice(html.indexOf('Road robbers'), html.indexOf(`ng-if="tab === 'town'"`))
+  const route = html.slice(html.indexOf('Road robbers'), html.indexOf(`ng-if="tab === 'garage'"`))
   for (const part of ['Admin robber', 'adminRob(p)', 'ng-if="data.admin && !data.admin.drive"']) assert.ok(route.includes(part), part)
   assert.ok(html.includes('<div ng-if="data.admin.drive"') && html.includes('YOU ARE THE ROBBER'), 'his own panel while robbing')
   const sam = { id: 3, name: 'Sam', allowed: true }
@@ -1609,18 +1618,19 @@ test('the While you were away card: places read as 1st, 2nd, 3rd, and Got it clo
   assert.equal(a.commands.at(-1), fixed('dismissAway()'))
   assert.ok(html.includes('WHILE YOU WERE AWAY') && html.includes('ng-click="dismissAway()"'), 'the card and its button')
 })
-test('the coffee line sits under the title and its Buy MadMerick a coffee button copies the Ko-fi link without opening anything', () => {
+test('Buy MadMerick a coffee sits in the dash\'s ⋯ menu and at the foot of Dispatch, and copies the Ko-fi link without opening anything', () => {
   const a = app()
   const count = a.commands.length
   a.scope.copySupport()
   assert.equal(a.commands.length, count + 1, 'one command')
   assert.equal(a.commands.at(-1), 'setClipboard("https://ko-fi.com/madmerick")')
   assert.equal(a.scope.hud.supportCopied, true)
-  const rail = desk.slice(desk.indexOf('ng-repeat="p in pages"'), desk.indexOf('class="ef-panel"'))
+  const rail = desk.slice(desk.indexOf('ng-repeat="p in mainPages"'), desk.indexOf('class="ef-panel"'))
   assert.ok(rail.indexOf('openIntro()') < rail.indexOf('ng-click="copySupport()"'), 'at the foot of the desk\'s side, under the profile')
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
-  const head = dash.slice(dash.indexOf('class="ef-dhead"'), dash.indexOf('</div>', dash.indexOf('class="ef-dhead"')))
-  assert.ok(head.includes('A TRUCKING CAREER') && head.includes('ng-click="copySupport()"'), 'in the HUD\'s title bar, beside the mod\'s name')
+  const menu = dash.slice(dash.indexOf('class="ef-dmenu"'))
+  assert.ok(menu.includes('ng-click="copySupport()"') && menu.includes('ng-click="save()"') && menu.includes('ng-click="help()"'), 'in the dash\'s ⋯ menu, with Save and Help')
+  assert.ok(!dash.includes('A TRUCKING CAREER'), 'the dash has no title bar: the money comes first')
   assert.equal(html.split('copySupport()').length, 3, 'on the HUD and the desk, nowhere else')
   for (const part of ['This mod will always be free to play', 'Buy MadMerick a coffee', 'Ko-fi link copied', 'Paste it into your web browser. Thank you!']) assert.ok(html.includes(part), part)
 })
@@ -2045,14 +2055,14 @@ test('Help page: cannot be read, says so and tries again next time', async () =>
   assert.equal(a.scope.helpState.status, 'ready'); assert.equal(a.scope.helpState.at, 'fuel')
 })
 test('Fuel runs sit on the Town tab, not the Route tab', () => {
-  const route = html.slice(html.indexOf("tab === 'route'"), html.indexOf("tab === 'town'"))
+  const route = routePanes
   assert.ok(!route.includes('data.fuelRuns'), 'not on Route')
   for (const part of ['ng-click="teleportToDepot()"', 'ng-click="gpsToDepot()"', 'ng-click="gpsToRun(r)"']) assert.ok(townList.includes(part), part + ' on Town')
   assert.ok(!townList.includes('takeFuelRun('), 'loaded on the jobs board, not from the list')
 })
 
 test('the jobs board is on the desk\'s Town page, and opens there by itself once each time the player stops at a pickup point', () => {
-  assert.ok(html.indexOf("tab === 'town'") < html.indexOf('class="ef-jobsboard"') && html.indexOf('class="ef-jobsboard"') < html.indexOf("tab === 'garage'"), 'on the Town page')
+  assert.ok(townPane.includes('class="ef-jobsboard"'), 'on the Jobs page, in its town pane')
   assert.ok(html.includes('<div ng-if="boardButton(data)" class="ef-jobsboard"'), 'only at a pickup point or depot, with nothing in the way')
   for (const part of ['ng-click="takeJob(j)"', 'ng-click="takeFuelRun(r)"', 'type="range"', 'ng-click="gpsJob(j, $event)"',
     'ng-click="gpsToRun(r)"', 'data.town.takeProblem', 'data.fuelRuns.problem', "help('depot')"]) {
@@ -2291,7 +2301,7 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   assert.equal(s.kindsShown(s.data), false, 'one kind only: no chips')
   s.setJobKind('nonsense'); assert.equal(store['earthFreight.jobKind'], 'dangerous')
   assert.ok(html.includes('ng-click="setJobKind(c.id)"') && townList.includes('ng-if="showJob(j)"'), 'the list follows the chips')
-  const townTab = html.slice(html.indexOf("tab === 'town'"), html.indexOf("tab === 'garage'"))
+  const townTab = townPane
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
 })
 
@@ -2537,7 +2547,55 @@ test('freight panel reports transitions and distinguishes explicit route searche
   a.scope.setJobDistance('long')
   a.scope.closeDesk()
   assert.deepEqual(a.commands.filter(c => /setFreightPanel|setJobDistance/.test(c)), [
-    fixed("setFreightPanel('town')"), fixed("setFreightPanel('route')"),
-    fixed("setJobDistance('long', true)"), fixed("setFreightPanel('')")
+    fixed("setFreightPanel('town')"), fixed("setJobDistance('long')"), fixed("setFreightPanel('')")
+  ], 'in a town the Jobs page shows the board, so it stays the town panel')
+  // Out of town the Jobs page has no board: the route panel, and the distance buttons search nearby.
+  a.state({ state: 'READY', arrived: true })
+  a.commands.length = 0
+  a.scope.openDesk('route')
+  a.scope.setJobDistance('short')
+  assert.deepEqual(a.commands.filter(c => /setFreightPanel|setJobDistance/.test(c)), [
+    fixed("setFreightPanel('route')"), fixed("setJobDistance('short', true)")
   ])
+})
+
+test('the dash\'s big button is the one thing to press next, and its news line does not repeat it', () => {
+  const a = app()
+  const town = { id: 'gn1', name: 'Penrith', jobs: [], pickup: { inZone: true } }
+  assert.equal(a.scope.dashAction({ state: 'READY' }), null, 'nothing waiting: no button, Dispatch takes the row')
+  a.state({ state: 'READY', arrived: true, stopped: true, town })
+  assert.equal(a.scope.dashAction().label, 'Open jobs board', 'at a pickup: the jobs board')
+  a.scope.runDashAction()
+  assert.equal(a.scope.desk.open, true); assert.equal(a.scope.tab, 'town')
+  a.state({ state: 'READY', town, partsChange: { cost: 3610 } })
+  assert.equal(a.scope.dashAction().label, 'Parts bill \u00b7 $3,610: pay or undo', 'a bill comes before the board')
+  assert.equal(a.scope.dashNews(), null, 'and the line under it does not say it again')
+  a.scope.closeDesk(); a.scope.runDashAction()
+  assert.equal(a.scope.desk.open, true); assert.equal(a.scope.tab, 'garage', 'it opens the Garage page')
+  a.state({ state: 'READY', licence: { ready: true, canBuy: true, next: { name: 'Car', price: 1000 } } })
+  assert.equal(a.scope.dashAction().label, 'Get Car licence \u00b7 $1,000')
+  a.commands.length = 0; a.scope.runDashAction()
+  assert.deepEqual(a.commands, [fixed('buyLicence()')], 'it buys the licence')
+  a.state({ state: 'READY', town: { name: 'Servoz', delivery: { allowed: true, pay: 7300 } } })
+  assert.equal(a.scope.dashAction().label, 'Deliver \u00b7 $7,300', 'at the drop-off: Deliver, first of all')
+  assert.equal(a.scope.dashAction().color, 'green')
+  const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
+  assert.ok(dash.indexOf('ng-click="runDashAction()"') < dash.indexOf('ng-click="openDesk()"'), 'the big button, then Dispatch')
+  assert.ok(dash.includes('ng-click="toggleDashMenu()"') && dash.includes('ng-if="dashMenu.open" class="ef-dmenu"'), 'and the ⋯ menu')
+  a.scope.toggleDashMenu(); assert.equal(a.scope.dashMenu.open, true); a.scope.toggleDashMenu(); assert.equal(a.scope.dashMenu.open, false)
+})
+
+test('the Jobs page shows your job, the board and nearby together, and folds jobs the rig can\'t carry', () => {
+  const a = app()
+  const jobs = [{ id: 'a', good: 'Bricks', to: 'Servoz', units: 3 }, { id: 'b', good: 'Water', to: 'Passy', units: 0, fluid: true }]
+  a.state({ state: 'READY', arrived: true, town: { id: 'gn1', name: 'Penrith', jobs, pickup: { inZone: true } } })
+  a.scope.openDesk('route')
+  assert.equal(a.scope.jobsPane('route'), true); assert.equal(a.scope.jobsPane('town'), true, 'in a town both show, whichever tab')
+  a.scope.openDesk('garage'); assert.equal(a.scope.jobsPane('route'), false, 'not on other pages')
+  assert.equal(a.scope.showJob(jobs[0]), true); assert.equal(a.scope.showJob(jobs[1]), false, 'no tank: folded')
+  assert.deepEqual({ ...a.scope.blockedJobs(a.scope.data, true) }, { count: 1, names: 'water to Passy' })
+  a.scope.toggleBlocked(); assert.equal(a.scope.showJob(jobs[1]), true, 'opened: listed again')
+  a.scope.toggleBlocked()
+  assert.ok(html.indexOf('class="ef-myjob"') < townStart && townStart < html.indexOf("toggle('nearby')"), 'your job, then the board, then nearby')
+  assert.ok(html.includes('ng-click="toggleBlocked()"'))
 })

@@ -20,16 +20,19 @@ You start on a Learner licence, which covers small cars with no trailer. Drive {
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
 # hud | The dash and Dispatch
-The dash in the top corner shows your money, fuel and car, and while you have a job, where it goes, how far, which way and what it pays.
-Its bottom line shows the one thing waiting for you, such as a bill, low fuel, a trailer that isn't hitched or a booking. Press it to go there.
-Stuck? on the dash opens Recover rig and the tow right under the dash, so you don't need Dispatch for them.
-When you can deliver, pick up a beacon or start a race, a big button shows in the middle of the screen. Press it.
+The dash in the top corner shows your money, fuel and car on its top line, your licence under them, and in the middle where you're going: the job's drop-off with how far, which way and what it pays, or the nearest pickup point.
+Under that is one big button for the one thing to do next: Deliver, Open jobs board, a bill to pay or undo, or a licence that is ready to buy. Beside it, Dispatch opens every page of the game.
+Its bottom line shows other news waiting for you, such as low fuel, a trailer that isn't hitched or a shortage nearby. Press it to go there.
+Press ⋯ on the dash for Save, Stuck? (Recover rig and the tow, right under the dash), Help and Buy MadMerick a coffee.
+When you can deliver, pick up a beacon or start a race, a big button also shows in the middle of the screen. Press either one.
 Robbers, Mayday calls, beacons and other news show as cards under the dash, and short news shows as a note at the top of the screen.
-Press Dispatch on the dash to open it: every page of the game, down its side. Jobs and Relocate have tabs along the top. Time Trials, Land Race, Street View, Radio and Stickman GPS have their own pages, and Mayday Rescue gets one while a call is out.
+Dispatch has its main pages down its side: Jobs, Garage, Relocate and Base, and Mayday Rescue while a call is out. Under More are Time Trials, Land Race, Street View, Radio and Stickman GPS. Help is at the bottom.
+The Jobs page shows everything about jobs at once: your job on top, with GPS and Abandon, then the town's jobs board and jobs, then the towns nearby.
+Jobs your rig can't carry, such as water with no tank, fold into one line at the bottom of the list. Press it to see them.
 A dot on the Dispatch button means a page has something for you. Close Dispatch with ✕ or a click outside it.
 
 # jobs | Jobs and pay
-Every town's jobs are listed on its Town tab, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, which way (such as NE), how far and what it pays. A job to a business also names the town it's in or near. Press GPS on a job's line to see the route before you take it.
+Every town's jobs are listed on the Jobs page, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, which way (such as NE), how far and what it pays. A job to a business also names the town it's in or near. Press GPS on a job's line to see the route before you take it.
 Green pay is better than usual, red is worse. A shortage pays double, and a jackpot pays even more.
 Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one with the buttons next to Jobs.
 Prefer miles? Press mi on the km | mi switch next to those buttons, or pick Miles on the start page. Every distance and speed then shows in miles, feet and mph, on the HUD and in the game's messages. It stays set on this PC for every save, and online play works the same either way.
@@ -42,50 +45,50 @@ Measured roads are remembered, so the board shows the real distance next time to
 Pay only goes up when a road is measured: a job never pays less than the board showed.
 
 # depot | Pickup points and the jobs board
-Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Town page with the jobs board at the top.
+Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Jobs page with the jobs board.
 The board has the town's jobs, off-road drops and dangerous contracts, one line each with where it goes, how far and the pay. Each line has a GPS button. Tap a job to open its details, Load slider and Take job. Press Take job and Dispatch closes so you can drive.
-The chips at the top of the Town tab show one kind of job at a time: Freight (with fuel runs and power runs), Dangerous or VIP, with how many there are. All shows everything again, and your choice is kept for next time.
-Closed it? Press the "At the pickup" line on the dash to open it again. It opens by itself once each time you stop there.
+The chips above the jobs board show one kind of job at a time: Freight (with fuel runs and power runs), Dangerous or VIP, with how many there are. All shows everything again, and your choice is kept for next time.
+Closed it? Press Open jobs board on the dash to open it again. It opens by itself once each time you stop there.
 A garage bill or an unpaid relocation hides the board until you settle it. A crash doesn't: you can still take a job with a damaged car.
-The jobs board lists fuel runs and power runs too, with GPS and Teleport to where they load. The jobs board is the only place to take a job. Away from the pickup point the Town page still lists every town's jobs, so you can see what each one has and wants before you drive there.
+The jobs board lists fuel runs and power runs too, with GPS and Teleport to where they load. The jobs board is the only place to take a job. Away from the pickup point the Jobs page still lists every town's jobs, so you can see what each one has and wants before you drive there.
 Online it's all on your own screen, like the rest of Dispatch.
-In town, a needle on the Town tab points to the pickup point and says how far it is. Press GPS next to it for a route there. The dash shows the distance too.
+In town, a needle on the Jobs page points to the pickup point and says how far it is. Press GPS next to it for a route there. The dash shows the distance too.
 A job with no real business to go to is delivered at its town's pickup point: stop within {pickupMetres} m and press Deliver. The dash counts down the metres and shows a needle when you're close.
 Jobs that go to a real shop, yard or warehouse are delivered there, as before. Fuel runs still end at a real petrol station.
 The pickup point moves onto the nearest road a few seconds after you get close to a town, once its roads have loaded. Everyone playing online has the same pickup point in a town.
 
 # route | On the road
-The GPS is set when you take a job. If it goes missing, copy the drop-off coordinates on the Route tab into the BeamNG.Earth map.
-Nearby on the Route tab lists the closest towns. Their dots show what each one pays well for, and GPS takes you there.
+The GPS is set when you take a job. If it goes missing, copy the drop-off coordinates under Drop-off on the Jobs page into the BeamNG.Earth map.
+Nearby, at the bottom of the Jobs page, lists the closest towns. Their dots show what each one pays well for, and GPS takes you there.
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
 The dash keeps a needle turning toward your job or the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
-Fell through the ground, or stuck? Press Stuck? on the dash, then Recover rig. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
+Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
 
 # freight | Business freight
 Yellow DELIVERIES HERE flags mark freight pickups. Stop within {freightVehicleMetres} m, or park within that distance and walk up to the freight door. Dispatch opens the same jobs board for either approach.
-Nearby on the Route page lists towns and businesses. Select GPS beside a business to route to its pickup. The distance filter also sets the board's delivery range.
+Nearby, on the Jobs page, lists towns and businesses. Select GPS beside a business to route to its pickup. The distance filter also sets the board's delivery range.
 Business jobs work online too. They use compatible cargo and a minimum of {freightMinMetres} m straight-line separation. Businesses inside a town share that town's demand and shortage bonuses.
 Finish or abandon your current contract before taking another job or loading a dedicated fuel run.
-If you lose the route, use GPS to delivery on the Town page to restore it.
+If you lose the route, use GPS to delivery on your job on the Jobs page to restore it.
 
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
-You'll find them on the Town tab. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Town tab lists them so you can see where they go.
+You'll find them on the Jobs page. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Jobs page lists them so you can see where they go.
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer: any tanker from the vehicle menu, its tank empty or full. A tank also lets you take water jobs.
 
 # power | Power runs
 Power runs take real loads to real working power plants, {powerRunMinKm} to {powerRunMaxKm} km away. The further you go, the more they pay.
 They carry plant supplies (spare parts, salt, lime and the like) from the town you're in to plants of every kind: coal, gas, oil, biomass, nuclear and geothermal.
-You'll find them on the Town tab under Freight, with the fuel runs. Load them at the town's pickup point, on its jobs board with the town's jobs.
+You'll find them on the Jobs page under Freight, with the fuel runs. Load them at the town's pickup point, on its jobs board with the town's jobs.
 They go in cargo boxes, so fit a box first.
 Deliver by stopping within {plantMetres} m of the plant. Look for the cooling towers and steam with BeamNG.Earth's Power plants setting on.
 Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.
 
 # vip | VIP Race Transit
-VIP Race Transit jobs are on the Town tab: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
+VIP Race Transit jobs are on the Jobs page: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
 There are always two jobs. Online, everyone sees the same two. When someone finishes one, a new job takes its place {vipNextMinutes} minutes later, and anyone already on the old one can still finish it.
 Each job names its pickup and its drop-off. Press GPS to drive to the pickup: stop within {vipCircle} m of it and the VIP gets in by themselves. Or press Teleport to pickup to go there for free. After a teleport the VIP always waits for you: take as long as you like to let the world load and look at the route, then press Pick up passenger at the top of the HUD or on the Jobs page, which shows a purple card while you are at a VIP pickup. The button comes on once the ground around you has loaded. The clock starts as they get in, and the GPS is set to the drop-off. If you lose the route, press GPS on the timing panel.
 The time to beat is {vipStart} to get going plus the road at the VIP pace, the same for every job. The pace starts at {vipKmh} km/h, so it takes a quick car driven hard. Online, the server raises it as players finish runs faster: once a day it takes the speed the fastest quarter of recent runs reached, up to {vipMaxKmh} km/h. Every km pays {vipPerKm}, whatever the pace. Arrive {vipEarly} early for {vipBonus} more. Up to {vipLate} late pays half, and later than that pays nothing.
@@ -116,7 +119,7 @@ When you reach the next number, the licence is ready: a note says so, and the da
 Until you buy it your km wait at its number, so you can't skip a class by driving the one below. You buy one class at a time.
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
 Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free.
-Your licence is always on the dash, under your money: your class, the next one and a bar for how far you've got. When a licence is ready you can get it right there. It's also on the start page and on the Licence card on the Garage page, with every badge.
+Your licence is always on the dash, under your money: your class, a bar for how far you've got and the next one. When a licence is ready, the dash's big button gets it. It's also on the start page and on the Licence card on the Garage page, with every badge.
 Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a ute past {licenceCarKg}.
 
 # cars | Your cars and trailers
@@ -145,7 +148,7 @@ Finish your job before you add or park a trailer: the load is split between them
 
 # repair | Repairs, towing, insurance and fuel
 Press Get repair quote on the Garage tab, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off.
-Stuck? Press Stuck? on the dash, then Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job. Towing doesn't fix damage.
+Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job. Towing doesn't fix damage.
 After a serious crash you can claim insurance: your car is fixed and put back on the road, but the job is lost. A claim costs at least {insuranceMin}, and more the richer you are.
 If you're short, what you owe comes out of your next deliveries, {debtShare} of each, and buying is off until it's paid.
 Fuel is cheapest at a petrol station: drive slowly up to a pump. Refuelling anywhere else costs {townFuelTimes} times the pump price.
@@ -179,7 +182,7 @@ The helicopter is a free mod from the BeamNG forum. The Heli tab says which one 
 // You buy the load with your own money, as much as your car carries, up to {desertMaxCost} of precursors. So a run pays at most {desertMaxPay}. You are moved to the Rub' al Khali with a full tank.
 // Precursors cost {desertPerKg}, crates or liquid. A crate weighs {desertCrateKg} and costs {desertCratePrice}; liquid is {desertLitrePrice}. A full load is heavy: it takes 10 XL cargo boxes on your truck, or a big tanker. A trailer stays behind.
 // BeamNG.Earth's rocks are off for the run, so the Raiders don't crash into them, and come back on after.
-// Drive {desertKm} km north across the dunes, following the arrow on the Route tab, and stop at the rusty shed. It pays {desertPayTimes} times what you paid.
+// Drive {desertKm} km north across the dunes, following the arrow on the Jobs page, and stop at the rusty shed. It pays {desertPayTimes} times what you paid.
 // Once you deliver, the Raiders drive off. Press Close on the message to be taken back to where you took the job.
 // Rival clans' Raiders hunt you all the way. Your EMP has {desertEmps} charges for the whole run: press EMP to stop the nearest Raider within {empRange} m. Every press uses a charge, hit or miss.
 // If a Raider within {raiderEmpMetres} m catches you at {raiderEmpKmh} km/h or less, its EMP ends the run. You lose the load and what you paid, and are taken back.

@@ -1243,7 +1243,7 @@ function M.new(deps)
       if section.special then
         self.load.emps = contracts.special.EMP_CHARGES
         self:showFlash('delivered', 'DANGEROUS CONTRACT: THE SHED IN THE DESERT', section.summary
-          .. ' No roads: follow the arrow on the Route tab and stop within ' .. contracts.FINISH_RADIUS
+          .. ' No roads: follow the arrow on the Jobs page and stop within ' .. contracts.FINISH_RADIUS
           .. ' m of the shed. Your tank is filled. Fail to make the drop and you lose the lot.')
         self.diag:event('special_started', section.id)
         self:reportDesert('set off', self.load.cost)
@@ -1252,7 +1252,7 @@ function M.new(deps)
       end
       local gps = self:gpsToFinish(section)
       self:showFlash('delivered', 'DANGEROUS CONTRACT: ' .. section.name:upper(), section.summary
-        .. (gps and ' The GPS is set to the finish.' or ' Follow the arrow on the Route tab to the finish.')
+        .. (gps and ' The GPS is set to the finish.' or ' Follow the arrow on the Jobs page to the finish.')
         .. ' Stop there to deliver. A crash ends the contract.')
       self.diag:event('contract_started', section.id)
       return
@@ -2031,7 +2031,7 @@ function M.new(deps)
               and ((self.depotResume.reason or '') .. ' Your truck resumed at a clear depot entrance.')
               or self.insideDepotRigHold and 'Restoring your vehicle in the depot.' or 'You are where you last saved.')
             .. (self.refunded and (' Buying cargo has been replaced by job boards, so the cargo you bought was taken off and its '
-              .. dollars(self.refunded) .. ' refunded. Find a job on the Town tab.') or ''))
+              .. dollars(self.refunded) .. ' refunded. Find a job on the Jobs page.') or ''))
         end
         self.diag:event('arrived', string.format('%.1f m', away))
       end
@@ -2494,7 +2494,7 @@ function M.new(deps)
     self.gpsTown, self.gpsContract, self.gpsFeedback = ok and not load.business and town.id or nil, nil, nil; self.gpsJob = nil
     self.gpsPickup = nil
     self.vipGpsId = nil
-    if not ok then self.tradeFeedback = 'Set the GPS yourself: copy the drop-off coordinates on the Route tab.' end
+    if not ok then self.tradeFeedback = 'Set the GPS yourself: copy the drop-off coordinates on the Jobs page.' end
     self.diag:event('gps', ok and (load.business and ('business:' .. town.id) or town.id) or tostring(why), ok and 'I' or 'W')
     return ok == true
   end
@@ -2781,7 +2781,7 @@ function M.new(deps)
     -- when Earth is not taking the car there now (teleportToContract may already have said why).
     self.tradeFeedback = nil
     if not self:teleportToContract() and not self.tradeFeedback then
-      self.tradeFeedback = 'Press Teleport to the start on the Route tab, or copy its coordinates into the BeamNG.Earth map.'
+      self.tradeFeedback = 'Press Teleport to the start on the Jobs page, or copy its coordinates into the BeamNG.Earth map.'
     end
     return true
   end
