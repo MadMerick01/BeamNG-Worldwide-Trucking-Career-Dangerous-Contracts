@@ -6,6 +6,16 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 424 · 18 Dec 2026
+
+- **Depots no longer flash in and out as you arrive.** A yard whose ground check doesn't pass straight away is rebuilt at most twice, then stays standing while the game keeps checking, instead of appearing and disappearing for ever.
+- Your depot now comes online (bays, depot jobs, fuel pumps, gates and their sounds) when the ground under it is level with the yard in places, or a fixed object stands on it. Before, either of these could stop it ever finishing loading.
+- You are no longer told to move out of your yard when you drive onto one that is already built and still being checked.
+- Move depot works again when your truck or trailer is parked just outside the old yard. Only a vehicle that is actually on the old yard or its ramps stops the move now.
+- Online, a truck or trailer parked in a bay now says it is waiting in storage and that Retrieve brings it out, so an empty bay no longer looks like a lost vehicle.
+- Your depot and its fuel station now count towards your wealth at what they cost, the same way your base does. That grows your base circle and, online, your place on the leaderboard once the server is updated.
+- Your saves still work, and there is nothing to do: install the new ZIP as usual.
+
 ## Build 423 · 18 Dec 2026
 
 - With the **VIP** chip picked, the **Map** button now sits at the end of the All, Freight and VIP chips, so the map is still there when the distance buttons are hidden. Your saves still work.
