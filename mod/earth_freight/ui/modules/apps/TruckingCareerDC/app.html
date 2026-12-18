@@ -959,7 +959,9 @@
         </div>
         <div ng-if="kindsShown(data)" class="ef-kinds" role="group" aria-label="Show jobs">
           <button type="button" ng-repeat="c in kindChips" ng-if="kindShown(c, data)" ng-click="setJobKind(c.id)" aria-pressed="{{jobKind(data) === c.id}}" class="ef-kind" ng-class="{'ef-kind-on': jobKind(data) === c.id}" ng-style="jobKind(data) === c.id ? {background: c.color, borderColor: c.color, color: '#0a0f15'} : {color: c.id === 'all' ? '#f2f6f5' : c.color}" title="{{c.id === 'all' ? 'Every job here' : 'Only ' + c.label + ' jobs'}}">{{c.label}} <b>{{kindCount(c.id, data)}}</b></button>
+          <button type="button" ng-if="!jobsListShown() && hasJobsMap(data)" ng-click="toggleJobsMap()" aria-pressed="{{jobsMapOn()}}" title="{{jobsMapOn() ? 'Hide the map' : 'Where to go, on a map: click a place for GPS'}}" ng-style="jobsMapOn() ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {color:'#9ccbe8',borderColor:'#9ccbe8'}" class="ef-kind" style="margin-left:auto;font-weight:bold;">{{jobsMapOn() ? '&#9662;' : '&#9656;'}} Map</button>
         </div>
+        <div ng-if="!jobsListShown() && jobsMapOn() && hasJobsMap(data)" earth-freight-jobs-map></div>
         <div ng-if="boardButton(data)" class="ef-jobsboard" style="margin:8px 0;padding:10px 12px;border:2px solid #6fcf97;border-radius:8px;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="flex:1;min-width:0;"><span style="font-size:11px;font-weight:bold;letter-spacing:3px;color:#86b4d2;">JOBS BOARD</span> <b style="color:#6fcf97;">&middot; you're at the {{boardName(data)}} pickup</b></div><button type="button" class="ef-q" ng-click="help('depot')" title="How this works" aria-label="How the jobs board works">?</button></div>
           <p role="status" ng-if="data.tradeFeedback" style="margin:0 0 8px;color:#f2c94c;">{{data.tradeFeedback}}</p>

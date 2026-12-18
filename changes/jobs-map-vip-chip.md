@@ -1,0 +1,1 @@
+- With the **VIP** chip picked, the **Map** button now sits at the end of the All, Freight and VIP chips, so the map is still there when the distance buttons are hidden. Your saves still work.

@@ -56,8 +56,9 @@ test('labels next to each other do not overlap', () => {
 })
 
 test('the Map button is on both job lists and remembered', () => {
-  assert.equal((html.match(/ng-click="toggleJobsMap\(\)"/g) || []).length, 2)
-  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 2)
+  assert.equal((html.match(/ng-click="toggleJobsMap\(\)"/g) || []).length, 3, 'two job lists, and the chips row when only VIP is picked')
+  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 3)
+  assert.match(html, /ng-if="!jobsListShown\(\) && hasJobsMap\(data\)" ng-click="toggleJobsMap\(\)"/)
   assert.equal((html.match(/data-job="\{\{j\.id\}\}"/g) || []).length, 2, 'rows say which job they are, for a pin to find')
   const stored = {}
   const storage = { getItem: k => (k in stored ? stored[k] : null), setItem: (k, v) => { stored[k] = v } }
