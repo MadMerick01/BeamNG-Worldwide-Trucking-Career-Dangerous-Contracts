@@ -112,6 +112,26 @@ do
   T.check(hover.governor(1900, 2000, 1) > 0 and hover.governor(1900, 2000, 1) < 1, 'fading just under')
 end
 
+-- The governor in the engine's rev limiter: started, reset (a teleport resets the truck) and started again many times,
+-- the engine's own limiter is still called once, never the governor itself (that was a stack overflow in game).
+do
+  local calls = 0
+  local function own(device, av, throttle) calls = calls + 1; return throttle end
+  local e = { idleAV = 60, maxAV = 260, applyRevLimiter = own }
+  _G.powertrain = { getDevice = function(name) return name == 'mainEngine' and e or nil end }
+  for _ = 1, 5 do hover.start(); hover.onReset(); hover.start() end
+  T.eq(e.applyRevLimiter, hover.governed, 'the governor is in'); T.eq(e.earthFreightLimiter, own, 'the engine\'s own kept')
+  local ok, out = pcall(e.applyRevLimiter, e, 100, 0.8, 0.0005)
+  T.check(ok, 'no stack overflow (' .. tostring(out) .. ')'); T.eq(calls, 1, 'the own limiter called once')
+  -- An earlier copy of this file left its governor in: the new one takes over, still calling the engine's own once.
+  e.applyRevLimiter = function(device, av, t) return hover.governed(device, av, t) end
+  hover.start(); calls = 0
+  T.check(pcall(e.applyRevLimiter, e, 100, 0.8, 0.0005), 'still fine'); T.eq(calls, 1, 'once')
+  hover.stop()
+  T.eq(e.applyRevLimiter, own, 'stopped: the engine\'s own limiter is back'); T.eq(e.earthFreightLimiter, nil, 'and nothing left over')
+  _G.powertrain = nil
+end
+
 -- ===== The controls =================================================================================================
 do
   local f = assert(io.open(dir .. '/../mod/earth_freight/lua/ge/extensions/core/input/actions/earthFreight.json'))

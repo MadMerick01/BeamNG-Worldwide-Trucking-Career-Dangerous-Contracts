@@ -174,7 +174,7 @@ local on, up, down, gear = false, 0, 0, 1
 -- The height it holds (world z), or nil while Thrust up or down is held.
 local holdZ
 local nodes, lastF, lastU, lastS
-local engine, originalLimiter, governed, wantAV
+local engine, wantAV
 
 -- The Thrust up and Thrust down keys (lua/ge/extensions/core/input/actions/earthFreight.json). Each press and let-go
 -- is told to the game, which has the HUD play MadMerick's thrust sounds (flights.lua, rhinoThrust).
@@ -215,28 +215,38 @@ local function mainEngine()
   return engine
 end
 
--- Wraps the engine's rev limiter in the governor (again after a reset swaps it back).
+-- The governor in the engine's rev limiter: the engine's own limiter first, kept on the engine itself
+-- (device.earthFreightLimiter), so a reset or a reload of this file never wraps the governor in itself. (Wrapping a
+-- wrapper made the governor call itself after the teleport back to the car: a stack overflow that broke the truck.)
+local function governed(device, engineAV, throttle, dt)
+  local original = device.earthFreightLimiter
+  if type(original) == 'function' and original ~= governed then throttle = original(device, engineAV, throttle, dt) end
+  if not wantAV then return throttle end
+  return M.governor(engineAV / RPM_TO_AV, wantAV / RPM_TO_AV, throttle)
+end
+M.governed = governed
+
+-- Puts the governor in the engine's rev limiter (again if a reset put the engine's own back).
 local function governEngine()
   local e = mainEngine()
   if not e or type(e.applyRevLimiter) ~= 'function' then return end
   if e.applyRevLimiter == governed then return end
-  originalLimiter = e.applyRevLimiter
-  governed = function(device, engineAV, throttle, dt)
-    throttle = originalLimiter(device, engineAV, throttle, dt)
-    if not wantAV then return throttle end
-    return M.governor(engineAV / RPM_TO_AV, wantAV / RPM_TO_AV, throttle)
-  end
+  -- The engine's own limiter, never a governor (one left by an earlier copy of this file has the original kept).
+  if not e.earthFreightLimiter then e.earthFreightLimiter = e.applyRevLimiter end
   e.applyRevLimiter = governed
 end
+M.governEngine = governEngine
 
 local function releaseEngine()
-  if engine and governed and engine.applyRevLimiter == governed and originalLimiter then engine.applyRevLimiter = originalLimiter end
-  governed, originalLimiter, wantAV = nil, nil, nil
+  if engine and engine.earthFreightLimiter then
+    engine.applyRevLimiter, engine.earthFreightLimiter = engine.earthFreightLimiter, nil
+  end
+  wantAV = nil
 end
 
 function M.start() on = true; governEngine() end
 function M.stop() on = false; up, down = 0, 0; releaseEngine() end
-function M.onReset() nodes, lastF, lastU, lastS, engine, holdZ = nil, nil, nil, nil, nil, nil; governed = nil end
+function M.onReset() nodes, lastF, lastU, lastS, engine, holdZ = nil, nil, nil, nil, nil, nil end
 function M.onExtensionUnloaded() releaseEngine() end
 
 local function input(name) return electrics and electrics.values and tonumber(electrics.values[name]) or 0 end
