@@ -7,6 +7,7 @@
 --   real: the game's own pulls on it, and the lift only ever adds to it, so a knock still drops it for a moment.
 -- - The accelerator pushes it along its nose, the brake slows it. Each of the gearbox's 10 gears has its own top
 --   speed (GEAR_KPH, up to 250 km/h in 10th), and low gears push harder. Reverse backs it up gently, neutral coasts.
+--   The T-Series' 10-speed is 5 gears and a Low/High range box: Low 1 to 5 are gears 1 to 5, High 1 to 5 are 6 to 10.
 --   With the gearbox on Arcade (automatic), the truck picks its own gear from its speed.
 -- - Steering doesn't turn it on the spot: it rolls it up to MAX_BANK, and the tipped lift pushes it sideways, which
 --   bends its path. The nose swings round to follow the way it's moving. Nearly stopped, steering turns it gently.
@@ -80,6 +81,14 @@ function M.gearFor(speed, current)
   while g < n and speed >= M.topSpeed(g) * M.UPSHIFT do g = g + 1 end
   while g > 1 and speed < M.topSpeed(g - 1) * M.DOWNSHIFT do g = g - 1 end
   return g
+end
+
+-- The gear the flying counts: the gearbox's, and with a range box in High, that plus the gearbox's gears (5th High
+-- on a 5-speed with a range box is 10th).
+function M.effectiveGear(gearbox, rangeHigh, gearboxGears)
+  gearbox = math.floor(tonumber(gearbox) or 0)
+  if gearbox > 0 and rangeHigh and (gearboxGears or 0) > 0 then gearbox = gearbox + gearboxGears end
+  return math.min(gearbox, #M.GEAR_KPH)
 end
 
 -- The push along the nose, m/s² (negative backs it up), for gear g, the speed along the nose (m/s, negative when
@@ -216,6 +225,19 @@ function M.onExtensionUnloaded() releaseEngine() end
 
 local function input(name) return electrics and electrics.values and tonumber(electrics.values[name]) or 0 end
 
+-- Whether the range box is in High, and how many forward gears the gearbox has; false and nil with no range box.
+local function rangeState()
+  local ok, high, gears = pcall(function()
+    local boxes = powertrain.getDevicesByType('rangeBox')
+    local box = boxes and boxes[1]
+    if not box then return false, nil end
+    local gearbox = powertrain.getDevice('gearbox')
+    return box.mode == 'high', gearbox and gearbox.maxGearIndex or nil
+  end)
+  if not ok then return false, nil end
+  return high, gears
+end
+
 -- How high its lowest node is above the ground, or nil with nothing below within 50 m.
 local function heightAboveGround(pos, lowest)
   local ok, d = pcall(function() return obj:castRayStatic(pos, vec3(0, 0, -1), 50) end)
@@ -240,13 +262,14 @@ function M.updateGFX(dt)
   -- The player's controls.
   local throttle, brake, steer = input('throttle_input'), input('brake_input'), input('steering_input')
   local arcade = controller and controller.mainController and controller.mainController.gearboxBehavior == 'arcade'
-  local realGear = math.floor(input('gearIndex'))
+  local realGear = M.effectiveGear(input('gearIndex'), rangeState())
+  if input('gearIndex') < 0 then realGear = -1 end
   local along = vel:dot(h)
   local g = realGear
   if realGear > 0 and arcade then
     gear = M.gearFor(along, gear); g = gear
   elseif realGear > 0 then
-    g = math.min(realGear, #M.GEAR_KPH)
+    g = realGear
   end
   -- Arcade swaps the pedals in reverse: the brake backs it up.
   local pedal = throttle

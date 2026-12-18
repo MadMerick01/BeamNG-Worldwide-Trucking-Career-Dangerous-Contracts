@@ -1,0 +1,1 @@
+- **Fixed: the Hover Rhino now reaches 250 km/h.** Its gearbox has 5 gears and a Low/High range, and the High range was being ignored, so it topped out around 100 km/h. Low 1st to 5th now goes up to 90 km/h, and High 1st to 5th goes on up to 250 km/h in 5th High.
