@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 415 · 18 Dec 2026
+
+- No changes in the game. The README now says the mod needs BeamNG.drive 0.41, explains licences and depots, and no longer lists the switched-off Shed in the Desert and road robbers.
+
 ## Build 414 · 18 Dec 2026
 
 - **The jobs board has a map.** Press **Map** at the end of the distance buttons to see where every job goes, with you as the white arrow in the middle and each job as a pin with its pay. Click a pin to pick that job: its line opens with Take job and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Short, Medium and Long zoom the map to fit, and + and − zoom it yourself. It stays open or closed the way you left it.
