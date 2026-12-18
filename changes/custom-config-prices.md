@@ -1,0 +1,3 @@
+- **A vehicle config you saved yourself no longer costs whatever price you typed in.** Before, you could build any truck in the parts menu, save it with a price of $1 and buy it for $1, on your own or on a server. Now a config you made costs what the game's own version of that vehicle costs, plus the parts you added, the same as on a parts bill. The game's own cars and trucks, and those from add-on mods, still cost what they did. The same goes for a trailer you saved yourself.
+- Changing the price in a vehicle's info file in your own game folder doesn't change what it costs in the game any more either.
+- Your saves still work. A car you already bought from your own config keeps going, but it is now worth what its parts are worth, so its repairs and trade-in follow that.

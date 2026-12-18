@@ -751,7 +751,11 @@ function M.attach(c)
     if self.arrivingModel and snapshot.model == self.arrivingModel then
       -- A respawned car may not know its .pc file, or say our photo config: it keeps the name and
       -- config it was saved with.
-      if not snapshot.configFile or snapshot.photo then snapshot.configFile, snapshot.photo = self.arrivingConfigFile, nil end
+      if not snapshot.configFile or snapshot.photo then
+        snapshot.configFile, snapshot.photo = self.arrivingConfigFile, nil
+        -- A config the player made is priced from its parts, not the Value they gave it.
+        if self.garage.reprice then pcall(self.garage.reprice, self.garage, snapshot) end
+      end
       snapshot.name = self.arrivingName or snapshot.name
       snapshot.value = snapshot.value or self.arrivingValue
       -- A second-hand car is worth what was paid for it, not the price of a new one.
@@ -801,6 +805,8 @@ function M.attach(c)
     if snapshot.photo then
       snapshot.configFile, snapshot.name, snapshot.photo = owned.configFile, owned.name, nil
       snapshot.value = snapshot.value or owned.value
+      -- A car from a config the player made keeps being priced from its parts.
+      if owned.homemade and self.garage.reprice then pcall(self.garage.reprice, self.garage, snapshot) end
     end
     -- Part changes keep a second-hand car's value and kilometres.
     if owned.used then snapshot.value, snapshot.used, snapshot.km = owned.value, true, owned.km end
