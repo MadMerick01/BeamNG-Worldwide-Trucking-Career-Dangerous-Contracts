@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 422 · 18 Dec 2026
+
+- **The Jobs page map now works before you reach the pickup point.** Press **Map** next to Any, Short, Medium and Long to see the pickup point, the fuel depot and the Nearby towns around you, with how far each one is. Click a place to set the GPS there. Once you stop at the pickup and the jobs board opens, the map shows the jobs and their pay as before. Your saves still work.
+
 ## Build 421 · 18 Dec 2026
 
 - **A vehicle config you saved yourself no longer costs whatever price you typed in.** Before, you could build any truck in the parts menu, save it with a price of $1 and buy it for $1, on your own or on a server. Now a config you made costs what the game's own version of that vehicle costs, plus the parts you added, the same as on a parts bill. The game's own cars and trucks, and those from add-on mods, still cost what they did. The same goes for a trailer you saved yourself.

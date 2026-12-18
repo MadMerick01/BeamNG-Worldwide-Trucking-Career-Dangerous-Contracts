@@ -1,1 +1,0 @@
-- **The Jobs page map now works before you reach the pickup point.** Press **Map** next to Any, Short, Medium and Long to see the pickup point, the fuel depot and the Nearby towns around you, with how far each one is. Click a place to set the GPS there. Once you stop at the pickup and the jobs board opens, the map shows the jobs and their pay as before. Your saves still work.
