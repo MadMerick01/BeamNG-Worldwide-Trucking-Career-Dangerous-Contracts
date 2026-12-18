@@ -22,6 +22,8 @@ M.TELEPORT_FREE_SECONDS = 30
 M.NAME_SECONDS = 2
 -- Buy parts noted, but the car's own camera still on this long after: the menu never opened.
 M.MENU_GONE_SECONDS = 5
+-- A menu the game said opened is waited for until the game says it closed, but no longer than this.
+M.MENU_MAX_SECONDS = 600
 -- A HUD rebuilt this soon after Buy parts was pressed is the menu opening, not closing.
 M.PARTS_MENU_MIN_SECONDS = 1
 -- After a menu closes, the camera the player had when they opened it is put back by name for this long, even over
@@ -40,7 +42,8 @@ function M.menuRoute(name)
   if type(name) ~= 'string' then return nil end
   local lower = name:lower()
   if lower:find('vehicleconfig', 1, true) or lower:find('vehicle.configuration', 1, true) then return 'parts' end
-  if lower:find('vehicleselector', 1, true) or lower == 'menu.vehicles' or lower:find('menu.vehicles.', 1, true) == 1 then
+  -- menu.vehicles (older games), menu.vehiclesnew (the vehicle menu outside the new pause menu).
+  if lower:find('vehicleselector', 1, true) or lower:find('menu.vehicles', 1, true) == 1 then
     return 'cars'
   end
   return nil
@@ -146,7 +149,8 @@ function M.attach(c)
     -- Buy parts pressed but no menu came up (the old menu turns the free camera on, the new one tells us it opened):
     -- nothing is open.
     local p = self.partsCamera
-    if p and not p.seen and self.clock - p.at >= M.MENU_GONE_SECONDS and not self:cameraFree() then
+    if p and ((not p.seen and self.clock - p.at >= M.MENU_GONE_SECONDS and not self:cameraFree())
+      or self.clock - p.at >= M.MENU_MAX_SECONDS) then
       self.partsCamera = nil
       if p.cars then self.cameraCarry = nil end
     end
@@ -196,6 +200,9 @@ function M.attach(c)
     local p = self.partsCamera
     if not p then return false end
     if not fromGame and self.clock - p.at < M.PARTS_MENU_MIN_SECONDS then return false end
+    -- The HUD is built again while the game's menu is still up, such as when the vehicle menu swaps the car: a menu
+    -- the game said opened has closed only when the game says so.
+    if not fromGame and p.seen then return false end
     self.partsCamera = nil
     if self.cameraChosenFree then return false end
     -- A car picked in the vehicle menu can still be arriving: it takes the camera for a moment more.

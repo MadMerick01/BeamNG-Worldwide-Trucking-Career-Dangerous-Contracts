@@ -1179,6 +1179,21 @@ do
   F.advance(c, 12)
   T.eq(c.cameraCarry, nil, 'carried only for the buy')
 
+  -- The vehicle menu swaps the car while it is still open, and the HUD is built again then: that is not the menu
+  -- closing, and the menu's free camera is not taken as the player's choice (MadMerick, 18 Dec).
+  T.eq(Camera.menuRoute('menu.vehiclesnew'), 'cars', 'the vehicle menu outside the pause menu')
+  cam.name = 'driver'; F.advance(c, 1)
+  c:partsMenuOpening(false, 'cars'); c:partsMenuOpening(true, 'cars'); cam.free, cam.name = true, 'free'
+  F.advance(c, 2); c:mount(false); c:mount(true)
+  T.check(c.partsCamera ~= nil, 'the HUD rebuilt inside the menu is not it closing')
+  a.vehicle = { id = 1, model = 'us_semi_h' }; F.advance(c, Camera.FREE_CHOICE_SECONDS + 10)
+  T.check(not c.cameraChosenFree, 'the menu\'s free camera is not the player\'s choice')
+  T.check(c:partsMenuClosed(true), 'the game says the menu closed'); F.advance(c, 0.2)
+  T.check(not cam.free, 'off the free camera'); T.eq(cam.name, 'driver', 'and on the driver camera in the new truck')
+  F.advance(c, 12)
+  a.vehicle = { id = 1, model = 'us_semi' }; F.advance(c, 12)
+  cam.name = 'chase'; F.advance(c, 1)
+
   -- Second hand: the car comes out on its default camera, and gets the player's.
   cam.name = 'driver'; F.advance(c, 1)
   T.check(c:carryCamera(), 'a second-hand car carries the camera')
