@@ -6,7 +6,7 @@
 --   it holds the height it is at (MadMerick, 18 Dec), never lower than the cushion, so it rises over hills. Gravity is
 --   real: the game's own pulls on it, and the lift only ever adds to it, so a knock still drops it for a moment.
 -- - The accelerator pushes it along its nose, the brake slows it. Each of the gearbox's 10 gears has its own top
---   speed (GEAR_KPH, up to 250 km/h in 10th), and low gears push harder. Reverse backs it up gently, neutral coasts.
+--   speed (GEAR_KPH, up to 500 km/h in 10th (MadMerick, 18 Dec)), and low gears push harder. Reverse backs it up gently, neutral coasts.
 --   The T-Series' 10-speed is 5 gears and a Low/High range box: Low 1 to 5 are gears 1 to 5, High 1 to 5 are 6 to 10.
 --   With the gearbox on Arcade (automatic), the truck picks its own gear from its speed.
 -- - Steering doesn't turn it on the spot: it rolls it up to MAX_BANK (60 degrees at full lock since MadMerick's first flight), and the tipped lift pushes it sideways, which
@@ -21,16 +21,16 @@ local M = {}
 -- One-line settings. Tune these after flying it.
 M.G = 9.81
 -- Each gear's top speed in km/h, 1st to 10th, and reverse's.
-M.GEAR_KPH = { 40, 49, 60, 74, 90, 111, 136, 166, 204, 250 }
+M.GEAR_KPH = { 40, 53, 70, 93, 123, 163, 215, 285, 378, 500 }
 M.REVERSE_KPH = 25
 -- How hard it can push in 1st and in 10th, m/s² (the gears between fall evenly), and in reverse.
-M.FIRST_ACCEL, M.TOP_ACCEL, M.REVERSE_ACCEL = 6, 2.5, 3
+M.FIRST_ACCEL, M.TOP_ACCEL, M.REVERSE_ACCEL = 6, 3.5, 3
 -- The push fades out over the last FADE share of a gear's top speed.
 M.FADE = 0.08
 -- Slowing: the brake (m/s² at full brake), engine braking in gear with the accelerator up, and the air
 -- (QUAD_DRAG × speed², LINEAR_DRAG × speed). Sideways, the air slows a slide by SIDE_DRAG of it a second.
 M.BRAKE_ACCEL, M.ENGINE_BRAKE = 5, 0.6
-M.QUAD_DRAG, M.LINEAR_DRAG, M.SIDE_DRAG = 0.00015, 0.005, 0.6
+M.QUAD_DRAG, M.LINEAR_DRAG, M.SIDE_DRAG = 0.00003, 0.002, 0.6
 -- Height: the cushion's height above the ground, how hard it springs and damps (per metre, per m/s), and how far up
 -- it reaches. Thrust up and Thrust down push UP_ACCEL and DOWN_ACCEL m/s², slowed by VERTICAL_DRAG (so it climbs at
 -- about 7 m/s and drops at about 6). Let go, and it holds its height: HOLD_SPRING per metre off and HOLD_DAMP per m/s,

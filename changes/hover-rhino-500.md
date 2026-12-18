@@ -1,0 +1,1 @@
+- **The Hover Rhino now tops out at 500 km/h** in 5th High, up from 250 km/h. All its gears are spread further apart: Low 1st to 5th go up to about 120 km/h, and High 1st to 5th go from about 160 km/h up to 500 km/h. There's also less air drag, so it keeps its speed for longer when you ease off.
