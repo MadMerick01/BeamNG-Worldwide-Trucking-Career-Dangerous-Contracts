@@ -4048,7 +4048,8 @@ function M.new(deps)
       local delivery
       if self.load and not self.load.drop and self.load.to == place.id then
         local why = self:deliveryProblem(place)
-        delivery = { pay = self.load.pay, problem = why, allowed = problem == nil and why == nil }
+        -- The reason Deliver is off, whichever check stopped it, so the HUD can say why.
+        delivery = { pay = self.load.pay, problem = problem or why, allowed = problem == nil and why == nil }
       end
       local refuel = self:refuelQuote()
       local offers
@@ -4143,7 +4144,8 @@ function M.new(deps)
         local problem = self:businessProblem()
         loadView.business = { name = b.name, kind = business.label(b) or (b.type == 'town' and 'Town pickup point' or 'Freight stop'),
           distanceMetres = point.distanceMetres,
-          near = point.near == true, inZone = point.inZone == true, door = point.door, id = b.id,
+          -- In range whenever Deliver works: the marker's radius online can be smaller than the one delivery checks.
+          near = point.near == true or problem == nil, inZone = point.inZone == true or problem == nil, door = point.door, id = b.id,
           radiusMetres = point.radiusMetres, delivery = { allowed = problem == nil, problem = problem } }
       end
     end

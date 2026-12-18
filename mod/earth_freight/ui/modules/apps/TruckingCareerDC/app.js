@@ -1254,15 +1254,20 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (!d) return null
         var l = d.load, run = d.trials && d.trials.run
         if (d.beacon && d.beacon.inZone) return action('Pick it up \u00b7 ' + dollars(d.beacon.pay), d.beacon.problem, d.beacon.pickUpAllowed, 'beacon')
-        if (l && l.business && l.business.inZone) {
-          var shop = l.business.delivery || {}
+        // Whenever Lua says the job can be delivered, the button is there, even if the marker says the truck is
+        // a little outside the circle. At the drop-off but held back, it shows greyed out with the reason.
+        var shop = l && l.business && (l.business.delivery || {})
+        if (shop && (l.business.inZone || shop.allowed)) {
           return action(l.bulk ? 'Unload tanker' : 'Deliver \u00b7 ' + dollars(l.pay), shop.problem || l.business.name, shop.allowed, 'deliver')
         }
-        if (l && l.drop && l.drop.inZone && (!l.contract || l.contract.started)) {
-          var drop = l.drop.delivery || {}
+        var drop = l && l.drop && (l.drop.delivery || {})
+        if (drop && (drop.allowed || l.drop.inZone && (!l.contract || l.contract.started))) {
           return action('Deliver \u00b7 ' + dollars(l.pay), drop.problem, drop.allowed, 'deliver')
         }
-        if (d.town && d.town.delivery && d.town.delivery.allowed) return action('Deliver \u00b7 ' + dollars(d.town.delivery.pay), d.town.name, true, 'deliver')
+        var town = d.town && d.town.delivery
+        if (town && (town.allowed || l && l.point && l.point.inZone)) {
+          return action('Deliver \u00b7 ' + dollars(town.pay), town.allowed ? d.town.name : (town.problem || d.town.name), town.allowed, 'deliver')
+        }
         // (A time trial's Start sits under the ON THE LINE banner at the top of the screen instead.)
         // After a run: go again without opening the HUD.
         if (run && (run.state === 'finished' || run.state === 'cancelled') && run.againAllowed) return action('Run again', run.track, true, 'again')
