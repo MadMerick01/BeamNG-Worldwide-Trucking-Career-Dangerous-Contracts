@@ -28,6 +28,14 @@ T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 20000, hitch = 'f
   { kg = 20000, hitch = 'fifthwheel' } } }), 'RT', 'a triple is a Road Train Master')
 T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 95000, hitch = 'fifthwheel' } } }), 'RT', 'over 100 t is a Road Train Master')
 
+-- Learner is for cars: a light van, ute or truck needs a Car licence.
+T.eq(class({ kg = 2300, body = 'Van' }), 'C', 'a light van is not a Learner car')
+T.eq(class({ kg = 2300, body = 'Pickup' }), 'C', 'nor is a pickup')
+T.eq(class({ kg = 2300, body = 'Box Truck' }), 'C', 'nor a small box truck')
+T.eq(class({ kg = 2300, body = 'Sedan' }), 'L', 'a sedan that light is')
+T.eq(class({ kg = 2300, body = 'Cabriolet' }), 'L', 'and a cabriolet is a car, not a cab')
+T.eq(class({ kg = 4000, body = 'Van' }), 'LC', 'a heavier van goes by its weight')
+
 -- Km count only in the highest class held, and carry over from class to class. Reaching the next
 -- number makes it ready to buy; the km wait there until it's bought.
 local L_, C, LC, LR, MR, HR, HC = 1, 2, 3, 4, 5, 6, 7
@@ -188,5 +196,21 @@ c:licenceDrive(2, hills)
 T.check(math.abs(c.profile.progression.licence.km - 112) < 1e-9, 'then flat ground counts 1 for 1')
 T.eq(c:licenceView().terrain, nil, 'and the card shows no number')
 P.at, P.nearest = at, nearest
+
+-- A light van on the car bill needs a Car licence (an H-Series could be bought on L plates).
+c.garage.bodyStyle = function(_, model) return model == 'van' and 'Van' or 'Sedan' end
+c.profile.progression.licence = { class = 'L', km = 10 }
+masses[9], axles[9] = 2200, 2
+c.pendingCar = { id = 9, model = 'van' }
+c.fittedParts = { id = 9, model = 'van', parts = {} }
+c.clock, c.licenceBills = 200, nil
+T.eq(c:buyCarAllowed(), false, 'a Learner cannot buy a light van')
+T.check(c:billLicenceProblem('car'):find('Car %(C%) licence') ~= nil, 'and the bill says a Car licence is needed')
+c.pendingCar = { id = 10, model = 'sunburst' }
+c.fittedParts = { id = 10, model = 'sunburst', parts = {} }
+masses[10], axles[10] = 1400, 2
+c.licenceBills = nil
+T.eq(c:buyCarAllowed(), true, 'but can buy a small car')
+c.pendingCar, c.fittedParts = nil, nil
 
 T.done('licence classes')

@@ -42,13 +42,28 @@ M.CAR_TRAILER_KG = 3500
 M.HEAVY_TRAILER_KG = 9000
 -- Any rig this heavy, trailers and all, is a Road Train Master's.
 M.ROAD_TRAIN_KG = 100000
+-- Learner is for cars. A vehicle the game calls one of these body styles (any word of it) is a
+-- work vehicle and needs at least a Car licence, however light it is (MadMerick, 18 Dec: an
+-- H-Series van could be bought on L plates).
+M.WORK_BODIES = { van = true, pickup = true, ute = true, utility = true, truck = true, bus = true,
+  flatbed = true, cabover = true, chassis = true, tow = true, wrecker = true }
+
+-- Whether a Body Style names a work vehicle (van, ute, truck...).
+function M.workBody(style)
+  if type(style) ~= 'string' then return false end
+  for word in style:lower():gmatch('%a+') do
+    if M.WORK_BODIES[word] then return true end
+  end
+  return false
+end
 
 function M.index(id) return BY_ID[id] end
 function M.get(id) return M.CLASSES[BY_ID[id] or 0] end
 
 local function num(n) return type(n) == 'number' and n == n and n ~= math.huge and n ~= -math.huge end
 
--- The class index of a rig: { kg, axles, fifthWheel, trailers = { { kg, hitch, dolly } } }. kg is
+-- The class index of a rig: { kg, axles, fifthWheel, body, trailers = { { kg, hitch, dolly } } }. body is
+-- the game's Body Style; a work vehicle (workBody) is never a Learner's. kg is
 -- the truck's loaded weight; nil when unknown, which reads as light. hitch is ball, gooseneck,
 -- fifthwheel or pintle; a dolly carries the trailer behind it and is not counted as a trailer.
 function M.classify(rig)
@@ -76,7 +91,7 @@ function M.classify(rig)
     truck = (axles >= 3 or rig.fifthWheel) and BY_ID.HR or BY_ID.MR
   elseif kg > M.LIGHT_COMMERCIAL_KG then truck = BY_ID.LR
   elseif kg > M.CAR_KG then truck = BY_ID.LC
-  elseif kg > M.LEARNER_KG then truck = BY_ID.C
+  elseif kg > M.LEARNER_KG or M.workBody(rig.body) then truck = BY_ID.C
   else truck = BY_ID.L end
   if count == 1 then
     if gooseneck or carTrailer then truck = math.max(truck, BY_ID.LC) else truck = math.max(truck, BY_ID.C) end
@@ -229,7 +244,8 @@ function M.attach(c)
       carry = math.max(carry, (space.kg or 0) + (self.tankReading.litres or 0))
     end
     return { kg = empty + carry, axles = snapshot.id and g and g.axles and g:axles(snapshot.id) or nil,
-      fifthWheel = trailers.hitches(snapshot).fifthwheel or nil, trailers = units or {} }
+      fifthWheel = trailers.hitches(snapshot).fifthwheel or nil, trailers = units or {},
+      body = g and g.bodyStyle and g:bodyStyle(snapshot.model, snapshot.configFile) or nil }
   end
 
   -- The trailers behind the player's car: the lead trailer and the road train behind it, hitched
@@ -266,7 +282,8 @@ function M.attach(c)
     for _, car in ipairs(self.storedCars or {}) do
       local config = type(car) == 'table' and car.config or nil
       local kg = config and g and g.configMass and g:configMass(config.model, config.partConfigFilename) or nil
-      if kg then best = math.max(best, M.classify({ kg = kg, axles = kg > M.LIGHT_RIGID_KG and 3 or 2 })) end
+      local body = config and g and g.bodyStyle and g:bodyStyle(config.model, config.partConfigFilename) or nil
+      if kg then best = math.max(best, M.classify({ kg = kg, axles = kg > M.LIGHT_RIGID_KG and 3 or 2, body = body })) end
     end
     local owned = {}
     if self.trailer then owned[#owned + 1] = self.trailer end

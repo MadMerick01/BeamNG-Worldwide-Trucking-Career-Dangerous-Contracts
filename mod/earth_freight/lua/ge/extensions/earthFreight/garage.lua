@@ -222,6 +222,22 @@ function M.new(environment)
     return kg > 0 and kg or nil
   end
 
+  -- The game's Body Style for a car, such as Sedan, Van or Pickup: the config's own, else its
+  -- model's. Nil when the game has none.
+  function g:bodyStyle(model, configFile)
+    if type(model) ~= 'string' or model == '' then return nil end
+    local key = type(configFile) == 'string' and configFile:match('([^/\\]+)%.pc$') or nil
+    local vehicles = env.vehicles()
+    if key and type(vehicles) == 'table' and type(vehicles.getConfig) == 'function' then
+      local ok, info = pcall(vehicles.getConfig, model, key)
+      local style = ok and type(info) == 'table' and info['Body Style'] or nil
+      if type(style) == 'string' and style ~= '' then return style end
+    end
+    local info = modelInfo(model)
+    local style = info and info['Body Style'] or nil
+    return type(style) == 'string' and style ~= '' and style or nil
+  end
+
   -- What a car config weighs empty by the game's own info (its Weight), for a car that is not
   -- out in the world. Nil when the info has none.
   function g:configMass(model, configFile)
