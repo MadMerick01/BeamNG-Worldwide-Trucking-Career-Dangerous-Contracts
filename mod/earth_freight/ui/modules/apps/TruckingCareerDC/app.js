@@ -1428,6 +1428,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         try { kept.jobsMap = window.localStorage.getItem(JOBS_MAP) === 'on' } catch (e) { kept.jobsMap = false }
       }
       scope.jobsMapOn = function () { return !!kept.jobsMap }
+      // With only VIP jobs picked there is no distance row for the Map button, so it sits at the end of the chips.
+      scope.jobsListShown = function () { return scope.showKind('freight') || scope.showKind('dangerous') }
       scope.toggleJobsMap = function () {
         kept.jobsMap = !kept.jobsMap
         try { window.localStorage.setItem(JOBS_MAP, kept.jobsMap ? 'on' : 'off') } catch (e) {}
