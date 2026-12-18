@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 418 · 18 Dec 2026
+
+- **Fixed: the Hover Rhino now reaches 250 km/h.** Its gearbox has 5 gears and a Low/High range, and the High range was being ignored, so it topped out around 100 km/h. Low 1st to 5th now goes up to 90 km/h, and High 1st to 5th goes on up to 250 km/h in 5th High.
+- **The Hover Rhino leans twice as far for the same steering**, up to 60 degrees at full lock, so it turns much tighter.
+
 ## Build 417 · 18 Dec 2026
 
 - **Online, the Heli tab now hires the Hover Rhino, a flying truck, instead of the helicopter**, for the same $1,000. It's MadMerick's cream and black semi with no wheels, and it comes with the mod, so there's nothing to install. Single player still uses the Bell 407.
