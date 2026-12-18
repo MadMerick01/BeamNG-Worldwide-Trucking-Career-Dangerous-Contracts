@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 417 · 18 Dec 2026
+
+- **Online, the Heli tab now hires the Hover Rhino, a flying truck, instead of the helicopter**, for the same $1,000. It's MadMerick's cream and black semi with no wheels, and it comes with the mod, so there's nothing to install. Single player still uses the Bell 407.
+- The Hover Rhino floats just above the ground. You drive it with your usual accelerator, brake, steering and gears. Each of its 10 gears has its own top speed, up to 250 km/h in 10th. On Arcade gears it changes gear by itself.
+- It turns by leaning into the bend, like a hovercraft with tilting thrusters, so at speed you need to start turning early. When stopped, it turns on the spot.
+- **Bind the new Thrust up (Hover Rhino) and Thrust down (Hover Rhino) controls** in Options, Controls, under Gameplay. They start with no key. Hold one to climb or drop, and let go to hold your height.
+- The real engine makes the noise, but it's held to the revs your speed and gear call for, so it won't sit on the limiter.
+- Beacons, Back to my car and the $1,000 crash insurance work just like they do with the helicopter. Your save still works.
+
 ## Build 416 · 18 Dec 2026
 
 - **Fixed the Deliver button going missing at some drop-offs**, mostly online. When you stopped a little way from a shop or yard, the game would allow the delivery and the dash said DELIVER HERE, but no Deliver button showed. The button now shows whenever the delivery can be made.
