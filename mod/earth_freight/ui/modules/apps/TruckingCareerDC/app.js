@@ -2043,6 +2043,19 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // The first press asks Lua to confirm; the second wipes the save.
       scope.newGame = function () { if (scope.data.newGameAllowed) core('newGame()') }
       scope.cancelNewGame = function () { if (scope.data && scope.data.newGameArmed) core('cancelNewGame()') }
+      // Backups on the start page: the first press on one asks Lua to confirm, the second restores it.
+      scope.restoreBackup = function (id) {
+        if (typeof id === 'string' && /^backup-\d+$/.test(id)) core('restoreBackup("' + id + '")')
+      }
+      scope.cancelRestore = function () { if (scope.data && scope.data.restoreArmed) core('cancelRestore()') }
+      var BACKUP_WHY = { session: 'Start of a session', timed: 'During play', new_game: 'Before New game',
+        restore: 'Before a restore', server: 'Before the server\'s career' }
+      scope.backupWhy = function (b) { return (b && BACKUP_WHY[b.why]) || 'Backup' }
+      scope.backupWhen = function (b) {
+        if (!b || typeof b.at !== 'number' || !isFinite(b.at)) return ''
+        var when = new Date(b.at * 1000)
+        return isNaN(when.getTime()) ? '' : when.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
+      }
       scope.coordinates = function (position) {
         if (!position || typeof position.latitude !== 'number' || typeof position.longitude !== 'number' ||
             !isFinite(position.latitude) || !isFinite(position.longitude) ||
