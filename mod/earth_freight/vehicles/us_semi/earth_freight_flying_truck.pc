@@ -1,5 +1,5 @@
 {
-  "Configuration":"Flying Truck",
+  "Configuration":"Rhino",
   "coupledNodes":{},
   "format":2,
   "mainPartName":"us_semi",

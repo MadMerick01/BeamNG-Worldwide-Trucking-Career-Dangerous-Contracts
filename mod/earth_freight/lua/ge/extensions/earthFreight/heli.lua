@@ -25,7 +25,7 @@ M.SPAWN_SECONDS = 10
 -- no wheels, shipped with this mod, so nothing needs installing. It flies with lua/vehicle/extensions/earthFreightHover.lua,
 -- started in the truck once it turns up and again every START_SECONDS, in case a reset of the truck dropped it.
 M.FLYING_TRUCK = { model = 'us_semi', key = 'earth_freight_flying_truck',
-  config = 'vehicles/us_semi/earth_freight_flying_truck.pc', name = 'Flying truck' }
+  config = 'vehicles/us_semi/earth_freight_flying_truck.pc', name = 'Rhino' }
 M.START_SECONDS = 2
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'

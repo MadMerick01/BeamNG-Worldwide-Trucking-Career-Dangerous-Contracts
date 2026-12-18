@@ -37,8 +37,8 @@
     "ctx": "vlua",
     "onDown": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustUp(1) end",
     "onUp": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustUp(0) end",
-    "title": "Thrust up (flying truck)",
-    "desc": "Online, while you fly the flying truck from the Heli tab: hold to climb."
+    "title": "Thrust up (Rhino)",
+    "desc": "Online, while you fly the Rhino from the Heli tab: hold to climb."
   },
   "earthFreightThrustDown": {
     "cat": "gameplay",
@@ -46,7 +46,7 @@
     "ctx": "vlua",
     "onDown": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustDown(1) end",
     "onUp": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustDown(0) end",
-    "title": "Thrust down (flying truck)",
-    "desc": "Online, while you fly the flying truck from the Heli tab: hold to drop faster."
+    "title": "Thrust down (Rhino)",
+    "desc": "Online, while you fly the Rhino from the Heli tab: hold to drop faster."
   }
 }

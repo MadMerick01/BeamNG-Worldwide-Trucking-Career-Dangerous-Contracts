@@ -27,10 +27,10 @@ function M.attach(c)
   trialRuns.attach(c)
   -- Online the hire is the flying truck (heli.FLYING_TRUCK), shipped with this mod, instead of the Bell 407.
   function c:flyingTruck() return self.mp ~= nil end
-  -- What the player hires, in words: 'flying truck' online, else 'helicopter'.
+  -- What the player hires, in words: 'Rhino' online, else 'helicopter'.
   function c:craftName()
-    if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.truck and 'flying truck' or 'helicopter' end
-    return self:flyingTruck() and 'flying truck' or 'helicopter'
+    if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.truck and 'Rhino' or 'helicopter' end
+    return self:flyingTruck() and 'Rhino' or 'helicopter'
   end
 
   -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. Online, the flying truck.
@@ -309,7 +309,7 @@ function M.attach(c)
         end
         if h.truck then
           self:startFlyingTruck()
-          self:showFlash('delivered', 'FLYING TRUCK HIRED', 'Drive it like any truck: the accelerator, brake, steering and'
+          self:showFlash('delivered', 'RHINO HIRED', 'Drive it like any truck: the accelerator, brake, steering and'
             .. ' gears work as usual, and it leans to turn. Bind Thrust up and Thrust down in Options, Controls to climb and'
             .. ' drop. Scout the towns and their jobs on the Heli tab, and keep your eyes open for signal beacons.'
             .. ' Press Back to my car there when you are done.')
