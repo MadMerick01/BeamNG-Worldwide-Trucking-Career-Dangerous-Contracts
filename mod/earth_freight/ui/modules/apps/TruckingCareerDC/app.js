@@ -1267,11 +1267,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         notice.title = d.stateLabel || ''; notice.text = d.sessionStatus; notice.color = '#9ccbe8'; notice.alert = false; notice.flash = false
         return notice
       }
-      // The dash's arrow on a job: to the drop-off point or the off-road spot, once there is one to point at.
+      // The dash's arrow on a job: to the drop-off point or the off-road spot, all the way there, until you're in its circle.
       scope.dashArrow = function (d) {
         var l = d && d.load
         if (!l) return null
-        if (l.point && l.point.near && !l.point.inZone && l.point.arrow != null) return l.point
+        if (l.point && !l.point.inZone && l.point.arrow != null) return l.point
         if (l.drop && (!l.contract || l.contract.started) && !l.drop.inZone && l.drop.arrow != null) return l.drop
         return null
       }

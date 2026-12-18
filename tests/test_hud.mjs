@@ -940,17 +940,19 @@ test('the turning arrows: the dash and the cards under it point to the job, the 
   const a = app()
   assert.equal(a.scope.dashArrow({ load: { drop: { arrow: 35 }, contract: { name: 'Desert', started: false } } }), null, 'not before a contract starts')
   assert.equal(a.scope.dashArrow({ load: { drop: { arrow: 35 }, contract: { name: 'Desert', started: true } } }).arrow, 35, 'then to its finish')
-  assert.equal(a.scope.dashArrow({ load: { to: 'Servoz' } }), null, 'a road job far out has no needle, just the GPS')
+  assert.equal(a.scope.dashArrow({ load: { to: 'Servoz', point: { near: false, arrow: 200 } } }).arrow, 200, 'a road job far out points to its drop-off too')
+  assert.equal(a.scope.dashArrow({ load: { to: 'Servoz', point: { near: true, inZone: true, arrow: 200 } } }), null, 'but not once in the drop-off circle')
 })
 
-test('while on a job, the dash shows where to, how far and the pay, with a needle close to the drop-off', () => {
+test('while on a job, the dash shows where to, how far and the pay, with a needle to the drop-off', () => {
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   const card = dash.slice(dash.indexOf('ng-if="!atDestination(data) && data.load'))
   assert.ok(card.indexOf('distance(trip(data).metres)') > 0, 'the distance left')
   assert.ok(card.includes('ng-if="trip(data).metres != null"'), 'hidden until there is a distance, such as before a dangerous contract starts')
   assert.ok(card.includes('data.load.pay') && card.includes('ng-style="arrowStyle(dashArrow(data))"'), 'the pay, and a needle')
   const a = app()
-  assert.equal(a.scope.dashArrow({ load: { point: { near: true, arrow: 30 } } }).arrow, 30, 'to the drop-off point once close')
+  assert.equal(a.scope.dashArrow({ load: { point: { near: true, arrow: 30 } } }).arrow, 30, 'to the drop-off point close by')
+  assert.equal(a.scope.dashArrow({ load: { point: { near: false, arrow: 30 } } }).arrow, 30, 'and far out')
   assert.equal(a.scope.dashArrow({ load: { drop: { arrow: 10 } } }).arrow, 10, 'or to an off-road spot')
   assert.equal(a.scope.dashArrow({ load: { contract: { started: false }, drop: { arrow: 10 } } }), null, 'not before a contract starts')
   assert.equal(a.scope.dashArrow({ load: {} }), null, 'nothing to point at on the road')
