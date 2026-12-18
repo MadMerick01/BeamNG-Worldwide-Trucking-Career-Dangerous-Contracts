@@ -1,6 +1,0 @@
-- **Your career now has backups you can restore.** The game keeps your last 5 backups next to your save: your career as it was when you started playing, one every 30 minutes while you play, and one just before New game or a restore. Open the start page and press Restore… on a backup under Backups, then Yes, restore. Your career at that moment is backed up first, so you can change your mind.
-- If your save can't be read, the start page now says so and offers your backups, instead of only a fresh start.
-- Online: if your career from the server couldn't be written to your PC, the game used to delete your saves on this PC anyway and could leave you with a career it couldn't read. Your old copy is now only replaced once the server's career has been safely written, and the HUD says what happened.
-- Online: an old copy of your career arriving from the server a second time could undo saves you had made since joining. It is now ignored.
-- Online: if the server answered but your career never arrived, the loading message stayed up for ever. The game now asks the server again by itself, says it's still waiting, and after 10 minutes asks you to leave and join again.
-- Your saves still work. Backups start with your next session, and Backups don't show on a trucking server, which keeps your career itself.
