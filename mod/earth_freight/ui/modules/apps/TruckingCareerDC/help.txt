@@ -47,6 +47,8 @@ Pay only goes up when a road is measured: a job never pays less than the board s
 # depot | Pickup points and the jobs board
 Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Jobs page with the jobs board.
 The board has the town's jobs, off-road drops and dangerous contracts, one line each with where it goes, how far and the pay. Each line has a GPS button. Tap a job to open its details, Load slider and Take job. Press Take job and Dispatch closes so you can drive.
+Press Map, at the end of the distance buttons, to see where the jobs go. You're the white arrow in the middle and each job is a pin with its pay. Click a pin to pick that job: its line opens below with Take job, and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Short, Medium and Long zoom the map to fit, and + and - zoom it yourself. Press Map again to hide it.
+When BeamNG.Earth has satellite pictures for the area, they show under the map. Otherwise it's a dark map.
 The chips above the jobs board show one kind of job at a time: Freight (with fuel runs and power runs), Dangerous or VIP, with how many there are. All shows everything again, and your choice is kept for next time.
 Closed it? Press Open jobs board on the dash to open it again. It opens by itself once each time you stop there.
 A garage bill or an unpaid relocation hides the board until you settle it. A crash doesn't: you can still take a job with a damaged car.
