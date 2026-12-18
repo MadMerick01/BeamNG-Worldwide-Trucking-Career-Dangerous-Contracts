@@ -284,6 +284,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.mainPages = scope.pages.filter(function (p) { return !p.minor })
       scope.minorPages = scope.pages.filter(function (p) { return p.minor })
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
+      // Online the Heli tab hires the Hover Rhino, so its button says Rhino Fly.
+      scope.tabLabel = function (t, d) { return t && t.id === 'heli' && d && d.heli && d.heli.truck ? 'Rhino Fly' : (t && t.label) }
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
       var seeMayday = function (call) {

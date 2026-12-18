@@ -1,1 +1,2 @@
 - **The Hover Rhino has its own sounds, made by MadMerick.** A hover hum plays on a loop the whole time you fly it. Pressing Thrust up or Thrust down plays a thrust sound from the start each time, and it fades out when you let go of the key.
+- Online, the **Heli** button on the Relocate page now says **Rhino Fly**. While you fly the Hover Rhino, its card shows how to climb and drop with Thrust up and Thrust down, and where to bind them.

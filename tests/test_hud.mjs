@@ -1482,6 +1482,17 @@ test('Hover Rhino sounds: the hum loops while it flies; each thrust press restar
   a.state({ state: 'READY', arrived: true, heli: { installed: true } })
   assert.ok(hum.paused, 'back in the car: the hum stops')
 })
+test('Rhino Fly: online the Heli button says Rhino Fly, and the hired card shows the Thrust keys', () => {
+  const a = app()
+  const heli = a.scope.tabs.find(t => t.id === 'heli')
+  assert.equal(a.scope.tabLabel(heli, { heli: { installed: true } }), 'Heli', 'single player: Heli')
+  assert.equal(a.scope.tabLabel(heli, { heli: { truck: true } }), 'Rhino Fly', 'online: Rhino Fly')
+  assert.equal(a.scope.tabLabel(a.scope.tabs.find(t => t.id === 'relocate'), { heli: { truck: true } }), 'Relocate', 'others as they are')
+  const html = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/app.html', import.meta.url), 'utf8')
+  assert.match(html, /\{\{tabLabel\(t, data\)\}\}/, 'the page buttons use it')
+  const keys = html.slice(html.indexOf('ef-rhino-keys'), html.indexOf('ef-rhino-keys') + 700)
+  assert.match(keys, /Thrust up \(Hover Rhino\)/); assert.match(keys, /Thrust down \(Hover Rhino\)/); assert.match(keys, /Gameplay/)
+})
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
