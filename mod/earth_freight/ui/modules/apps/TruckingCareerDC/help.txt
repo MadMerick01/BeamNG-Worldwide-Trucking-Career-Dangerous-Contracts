@@ -177,7 +177,7 @@ Online, the Heli tab hires the Hover Rhino, a flying truck, instead of the helic
 It floats just above the ground. Drive it with your usual accelerator, brake, steering and gears.
 Each gear has its own top speed, and top gear is the fastest by far. Its gearbox has 5 gears with a Low and High range: switch to High for the fast gears. On Arcade gears it picks its own gear.
 To turn, it leans into the bend and swings round, so start turning early at speed. Stopped, it turns on the spot.
-Bind Thrust up and Thrust down in Options, Controls (Gameplay). Hold one to climb or drop; let go and it holds that height.
+Bind Thrust up and Thrust down in Options, Controls (Gameplay). Hold one to climb or drop; let go and it holds that height. Each has its own thrust sound over the hover hum.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.

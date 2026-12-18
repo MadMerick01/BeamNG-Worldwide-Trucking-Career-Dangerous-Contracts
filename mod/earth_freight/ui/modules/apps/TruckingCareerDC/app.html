@@ -906,7 +906,7 @@
       <div role="status" ng-if="data.saveProblem || data.manualSaveStatus" style="padding:4px 18px 0;color:#c9d6d2;font-size:12px;">{{data.saveProblem || data.manualSaveStatus.message}}</div>
       <div ng-if="data.saveFeedback && data.saveFeedback !== (data.manualSaveStatus && data.manualSaveStatus.message)" style="padding:4px 18px 0;color:#c9d6d2;font-size:12px;">{{data.saveFeedback}}</div>
       <div ng-if="pageTabs(pageOf(tab)).length > 1 && pageOf(tab) !== 'jobs' && !data.sightseeing.on" role="group" aria-label="Views" style="display:flex;flex-wrap:wrap;gap:5px;padding:8px 18px 0;">
-        <button type="button" ng-repeat="t in pageTabs(pageOf(tab))" ng-click="setTab(t.id)" aria-pressed="{{tab === t.id}}" class="ef-chip" ng-class="{'ef-chip-on': tab === t.id}">{{t.label}}<span ng-if="tabAlert(t.id)" aria-label="needs attention"> &#9679;</span></button>
+        <button type="button" ng-repeat="t in pageTabs(pageOf(tab))" ng-click="setTab(t.id)" aria-pressed="{{tab === t.id}}" class="ef-chip" ng-class="{'ef-chip-on': tab === t.id}">{{tabLabel(t, data)}}<span ng-if="tabAlert(t.id)" aria-label="needs attention"> &#9679;</span></button>
       </div>
       <div ng-if="data.sightseeing.on" style="padding:16px 18px;color:#c9d6d2;">You're sightseeing. Press Return to your job on the card under your dash to come back to your truck, its job and the rest of Dispatch.</div>
       <div class="ef-panel" role="tabpanel" ng-if="!data.sightseeing.on" ng-class="'ef-p-' + (pageOf(tab) === 'jobs' ? 'jobs' : tab)">
@@ -2294,6 +2294,11 @@
             <div style="font-size:13px;">Your car is <span ng-if="data.heli.hired.car.near">right here</span><span ng-if="!data.heli.hired.car.near">{{dist(data.heli.hired.car.distanceMetres)}} {{data.heli.hired.car.direction}}</span>.</div>
           </div>
           <div ng-if="data.beacon" style="margin-top:6px;font-size:13px;color:#eb5757;"><b>Beacon:</b> <span ng-if="data.beacon.distanceMetres >= 1000">{{dist(data.beacon.distanceMetres)}}</span><span ng-if="data.beacon.distanceMetres < 1000">{{distance(data.beacon.distanceMetres)}}</span> {{data.beacon.direction}}. Fly over to look at it; pick it up in your car.</div>
+          <div ng-if="data.heli.truck && data.heli.hired.stage === 'flying'" class="ef-rhino-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
+            <div style="font-weight:bold;color:#9ccbe8;">Up and down</div>
+            <div>Hold <b>Thrust up (Hover Rhino)</b> to climb and <b>Thrust down (Hover Rhino)</b> to drop. Let go and it holds its height.</div>
+            <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">They start with no key: bind them in Options &gt; Controls &gt; Bindings, under Gameplay (type Thrust in the search). Drive, steer and change gear as usual; it leans into turns.</div>
+          </div>
           <div ng-if="!data.beacon && data.heli.hired.stage === 'flying'" style="margin-top:6px;font-size:12px;color:#c9d6d2;">Next chance of a beacon in {{clock(data.heli.hired.nextChanceSeconds)}} flying over {{short(data.heli.beaconHeight)}} up.</div>
           <div ng-if="data.heli.hired.towns.length" class="ef-sec" style="margin-top:8px;">
             <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('helitowns')" aria-expanded="{{isOpen('helitowns')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('helitowns') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Towns around you</div><span class="ef-sum">{{data.heli.hired.towns.length}}</span></div></div>

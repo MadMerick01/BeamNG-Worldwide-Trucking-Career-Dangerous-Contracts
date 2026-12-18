@@ -5212,6 +5212,8 @@ function M.payInsurance() return safely(function() return ensure():payInsurance(
 function M.getOut() return safely(function() return ensure():getOut() end) end
 function M.refuel() return safely(function() return ensure():refuel() end) end
 function M.hireHeli() return safely(function() return ensure():hireHeli() end) end
+-- Called from inside the Hover Rhino when Thrust up or Thrust down is pressed or let go (earthFreightHover.lua).
+function M.rhinoThrust(which, held) return safely(function() return ensure():rhinoThrust(which, held) end) end
 function M.backToCar() return safely(function() return ensure():backToCar(false) end) end
 function M.goSightseeing() return safely(function() return ensure():goSightseeing() end) end
 -- Time Trials (trialRuns.lua).

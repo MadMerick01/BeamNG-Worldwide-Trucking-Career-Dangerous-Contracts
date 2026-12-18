@@ -8,8 +8,8 @@ local hover = dofile(dir .. '/../mod/earth_freight/lua/vehicle/extensions/earthF
 
 -- ===== The flight maths (the truck's own Lua, earthFreightHover.lua) ==============================================
 
--- Gears: 10, topping out at 250 km/h in 10th; low gears push harder.
-T.eq(#hover.GEAR_KPH, 10, 'ten gears'); T.eq(hover.GEAR_KPH[10], 250, '250 km/h in 10th')
+-- Gears: 10, topping out at 500 km/h in 10th; low gears push harder.
+T.eq(#hover.GEAR_KPH, 10, 'ten gears'); T.eq(hover.GEAR_KPH[10], 500, '500 km/h in 10th')
 for g = 2, 10 do
   T.check(hover.GEAR_KPH[g] > hover.GEAR_KPH[g - 1], 'gear ' .. g .. ' is faster')
   T.check(hover.gearAccel(g) < hover.gearAccel(g - 1), 'gear ' .. g .. ' pushes less')
@@ -17,7 +17,7 @@ end
 T.near(hover.gearAccel(1), hover.FIRST_ACCEL, 1e-9, '1st pushes hardest'); T.near(hover.gearAccel(10), hover.TOP_ACCEL, 1e-9, '10th least')
 T.eq(hover.topSpeed(0), nil, 'neutral has no top speed'); T.near(hover.topSpeed(-1), 25 / 3.6, 1e-9, 'reverse 25 km/h')
 
--- The T-Series' range box: Low 1 to 5 are gears 1 to 5, High 1 to 5 are 6 to 10 (5th High is 250 km/h).
+-- The T-Series' range box: Low 1 to 5 are gears 1 to 5, High 1 to 5 are 6 to 10 (5th High is 500 km/h).
 T.eq(hover.effectiveGear(5, true, 5), 10, '5th High is 10th'); T.eq(hover.effectiveGear(1, true, 5), 6, '1st High is 6th')
 T.eq(hover.effectiveGear(5, false, 5), 5, '5th Low is 5th'); T.eq(hover.effectiveGear(3, false, nil), 3, 'no range box')
 T.eq(hover.effectiveGear(0, true, 5), 0, 'neutral stays neutral'); T.eq(hover.effectiveGear(-1, true, 5), -1, 'reverse stays reverse')
@@ -30,19 +30,19 @@ T.eq(hover.forward(0, 0, 1), 0, 'none in neutral'); T.eq(hover.forward(3, 5, 0),
 T.check(hover.forward(-1, 0, 1) < 0, 'reverse backs it up'); T.eq(hover.forward(-1, -30 / 3.6, 1), 0, 'up to 25 km/h')
 T.near(hover.forward(2, 10, 0.5), hover.gearAccel(2) * 0.5, 1e-9, 'half the pedal, half the push')
 
--- Top speed in 10th, with the air against it: close to 250 km/h, and never past it.
+-- Top speed in 10th, with the air against it: close to 500 km/h, and never past it.
 do
   local v, dt = 0, 0.05
   for _ = 1, 20000 do v = v + (hover.forward(10, v, 1) - hover.drag(v, 0, true, 1)) * dt end
-  T.check(v * 3.6 > 235 and v * 3.6 <= 250, 'about 250 km/h flat out in 10th (' .. v * 3.6 .. ')')
+  T.check(v * 3.6 > 480 and v * 3.6 <= 500, 'about 500 km/h flat out in 10th (' .. v * 3.6 .. ')')
   -- Coasting slows it; the brake slows it more.
   T.check(hover.drag(30, 0, true, 0) > hover.drag(30, 0, true, 1), 'engine braking with the pedal up')
   T.check(hover.drag(30, 1, true, 0) > hover.drag(30, 0, true, 0) + 4, 'the brake')
 end
 
 -- Arcade picks gears from the speed, with a gap so it doesn't hunt.
-T.eq(hover.gearFor(0, 5), 1, 'stopped: 1st'); T.eq(hover.gearFor(245 / 3.6, 1), 10, 'flat out: 10th')
-T.eq(hover.gearFor(80 / 3.6, 4), 5, 'up past 4th\'s top'); T.eq(hover.gearFor(70 / 3.6, 5), 5, 'holds 5th a little slower')
+T.eq(hover.gearFor(0, 5), 1, 'stopped: 1st'); T.eq(hover.gearFor(490 / 3.6, 1), 10, 'flat out: 10th')
+T.eq(hover.gearFor(90 / 3.6, 4), 5, 'up past 4th\'s top'); T.eq(hover.gearFor(80 / 3.6, 5), 5, 'holds 5th a little slower')
 T.eq(hover.gearFor(20 / 3.6, 5), 1, 'down when slow')
 for g = 1, 9 do
   T.check(hover.topSpeed(g) * hover.UPSHIFT > hover.topSpeed(g) * hover.DOWNSHIFT, 'a gap between up and down in ' .. g)
@@ -103,13 +103,33 @@ do
   T.near(hover.targetRpm(idle, red, 1, 0, 0), idle * 1.15, 1e-9, 'just over idle, stopped')
   T.check(hover.targetRpm(idle, red, 1, 0, 1) > hover.targetRpm(idle, red, 1, 0, 0), 'the pedal lifts it a little')
   T.check(hover.targetRpm(idle, red, 1, 0, 1) < red * 0.5, 'but only a little')
-  T.near(hover.targetRpm(idle, red, 5, 90 / 3.6, 1), red * hover.REDLINE_SHARE, 1e-6, 'at a gear\'s top: just under the redline')
+  T.near(hover.targetRpm(idle, red, 5, hover.topSpeed(5), 1), red * hover.REDLINE_SHARE, 1e-6, 'at a gear\'s top: just under the redline')
   T.check(hover.targetRpm(idle, red, 5, 200 / 3.6, 1) <= red, 'never past the redline')
   T.check(hover.targetRpm(idle, red, 6, 90 / 3.6, 1) < hover.targetRpm(idle, red, 5, 90 / 3.6, 1), 'a higher gear: lower rpm')
   T.near(hover.targetRpm(idle, red, 0, 0, 1), red * hover.NEUTRAL, 1e-9, 'neutral free revs, part way')
   T.eq(hover.governor(1000, 2000, 1), 1, 'full throttle well under')
   T.eq(hover.governor(2000, 2000, 1), 0, 'none at the rpm wanted')
   T.check(hover.governor(1900, 2000, 1) > 0 and hover.governor(1900, 2000, 1) < 1, 'fading just under')
+end
+
+-- The governor in the engine's rev limiter: started, reset (a teleport resets the truck) and started again many times,
+-- the engine's own limiter is still called once, never the governor itself (that was a stack overflow in game).
+do
+  local calls = 0
+  local function own(device, av, throttle) calls = calls + 1; return throttle end
+  local e = { idleAV = 60, maxAV = 260, applyRevLimiter = own }
+  _G.powertrain = { getDevice = function(name) return name == 'mainEngine' and e or nil end }
+  for _ = 1, 5 do hover.start(); hover.onReset(); hover.start() end
+  T.eq(e.applyRevLimiter, hover.governed, 'the governor is in'); T.eq(e.earthFreightLimiter, own, 'the engine\'s own kept')
+  local ok, out = pcall(e.applyRevLimiter, e, 100, 0.8, 0.0005)
+  T.check(ok, 'no stack overflow (' .. tostring(out) .. ')'); T.eq(calls, 1, 'the own limiter called once')
+  -- An earlier copy of this file left its governor in: the new one takes over, still calling the engine's own once.
+  e.applyRevLimiter = function(device, av, t) return hover.governed(device, av, t) end
+  hover.start(); calls = 0
+  T.check(pcall(e.applyRevLimiter, e, 100, 0.8, 0.0005), 'still fine'); T.eq(calls, 1, 'once')
+  hover.stop()
+  T.eq(e.applyRevLimiter, own, 'stopped: the engine\'s own limiter is back'); T.eq(e.earthFreightLimiter, nil, 'and nothing left over')
+  _G.powertrain = nil
 end
 
 -- ===== The controls =================================================================================================
@@ -160,6 +180,7 @@ do
   local v = c:view().heli
   T.check(not v.truck, 'not the flying truck'); T.eq(v.craft, 'helicopter', 'a helicopter')
   T.check(not v.installed, 'the Bell 407 needs its mod')
+  T.check(not c:rhinoThrust('up', true), 'no thrust sounds without the Rhino')
 end
 
 -- Online: the flying truck, no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
@@ -183,6 +204,15 @@ do
   T.check(#g.vehicleLuas > n, 'started again in case a reset dropped it')
   T.eq(c.pendingCar, nil, 'no car bill for the truck'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   T.check(c:awayText():find('Hover Rhino', 1, true) ~= nil, 'career buttons say so')
+  -- The sounds: the hum loops on the HUD while it flies, and each thrust press or let-go goes straight to the HUD.
+  T.check(c:view().heli.hired.hum, 'the hum is on')
+  local sent = {}
+  c.trigger = function(name, data) sent[#sent + 1] = { name = name, data = data } end
+  T.check(c:rhinoThrust('up', true), 'Thrust up pressed')
+  T.eq(sent[#sent].name, 'EarthFreightRhinoThrust', 'told to the HUD'); T.eq(sent[#sent].data.which, 'up', 'up')
+  T.eq(sent[#sent].data.held, true, 'held')
+  T.check(c:rhinoThrust('down', false), 'Thrust down let go'); T.eq(sent[#sent].data.held, false, 'let go')
+  T.check(not c:rhinoThrust('sideways', true), 'nothing else'); T.eq(#sent, 2, 'nothing sent for it')
   -- A crash: the same insurance as the helicopter's.
   g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
