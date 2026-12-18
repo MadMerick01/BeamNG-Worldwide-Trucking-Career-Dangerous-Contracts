@@ -6,8 +6,6 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
-- **Buy new truck or trailer now puts you back on your camera too.** After picking a truck in the vehicle menu, you could still end up in the free camera, because the HUD redrawing while the menu was open was taken as the menu closing. Now the camera you had when you pressed the button comes back once you leave the menu, in your new truck as well. Your saves still work.
-
 ## Build 425 · 18 Dec 2026
 
 - **The dash now points to your drop-off the whole way there.** The yellow arrow next to the job on the dash turns with your truck to show which way the delivery is, from the moment you take the job, instead of only appearing in the last stretch. It goes away once you're inside the drop-off circle. Saves still work.

@@ -1,0 +1,1 @@
+- **Buy new truck or trailer now puts you back on your camera too.** After picking a truck in the vehicle menu, you could still end up in the free camera, because the HUD redrawing while the menu was open was taken as the menu closing. Now the camera you had when you pressed the button comes back once you leave the menu, in your new truck as well. Your saves still work.
