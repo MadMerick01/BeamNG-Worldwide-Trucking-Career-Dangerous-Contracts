@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 419 · 18 Dec 2026
+
+- **The Hover Rhino now tops out at 500 km/h** in 5th High, up from 250 km/h. All its gears are spread further apart: Low 1st to 5th go up to about 120 km/h, and High 1st to 5th go from about 160 km/h up to 500 km/h. There's also less air drag, so it keeps its speed for longer when you ease off.
+- **The Hover Rhino has its own sounds, made by MadMerick.** A hover hum plays on a loop the whole time you fly it. Pressing Thrust up or Thrust down plays a thrust sound from the start each time, and it fades out when you let go of the key.
+- Online, the **Heli** button on the Relocate page now says **Rhino Fly**. While you fly the Hover Rhino, its card shows how to climb and drop with Thrust up and Thrust down, and where to bind them.
+- **Fixed: going back to your car from the Hover Rhino no longer shows "Error loading vehicle us_semi".** When the Rhino was teleported back to your car, it reset and broke itself, so the swap failed. Your car now comes back as it should.
+
 ## Build 418 · 18 Dec 2026
 
 - **Fixed: the Hover Rhino now reaches 250 km/h.** Its gearbox has 5 gears and a Low/High range, and the High range was being ignored, so it topped out around 100 km/h. Low 1st to 5th now goes up to 90 km/h, and High 1st to 5th goes on up to 250 km/h in 5th High.
