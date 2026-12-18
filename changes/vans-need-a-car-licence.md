@@ -1,2 +1,0 @@
-- **Fixed: a light van, such as the Gavril H-Series, could be bought on a Learner licence.** Learner now covers small cars only. Vans, utes, pickups and trucks need at least a Car licence, however light they are, and the car bill says so.
-- If you already own one on a Learner licence you can still drive it, but it won't take jobs or count toward your km until you hold a Car licence. Your saves still work.
