@@ -323,6 +323,15 @@ function M.new(environment)
     return out
   end
 
+  -- Runs Lua inside the player vehicle (the flying truck's hover, flights.lua). Returns true once queued.
+  function g:vehicleLua(command)
+    local vehicle = current()
+    if not vehicle then return false, 'vehicle_required' end
+    local ok, why = pcall(function() vehicle:queueLuaCommand(command) end)
+    if not ok then return false, 'lua_failed', tostring(why) end
+    return true
+  end
+
   -- Makes the player vehicle look used: the game's part condition is set to this many kilometres,
   -- with the paint faded to look (1 is new). Only the looks change. Returns true once queued.
   function g:wear(km, look)

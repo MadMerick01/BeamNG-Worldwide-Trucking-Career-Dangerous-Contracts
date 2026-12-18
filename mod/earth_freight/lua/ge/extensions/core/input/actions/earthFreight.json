@@ -30,5 +30,23 @@
     "onDown": "if earthFreight_core and earthFreight_core.trialRestartKey then earthFreight_core.trialRestartKey() end",
     "title": "Restart (Time Trials)",
     "desc": "Takes you straight back to the start line on the same tyres: during a run, or after it ends."
+  },
+  "earthFreightThrustUp": {
+    "cat": "gameplay",
+    "order": 5,
+    "ctx": "vlua",
+    "onDown": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustUp(1) end",
+    "onUp": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustUp(0) end",
+    "title": "Thrust up (flying truck)",
+    "desc": "Online, while you fly the flying truck from the Heli tab: hold to climb."
+  },
+  "earthFreightThrustDown": {
+    "cat": "gameplay",
+    "order": 6,
+    "ctx": "vlua",
+    "onDown": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustDown(1) end",
+    "onUp": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustDown(0) end",
+    "title": "Thrust down (flying truck)",
+    "desc": "Online, while you fly the flying truck from the Heli tab: hold to drop faster."
   }
 }
