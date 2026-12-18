@@ -3,6 +3,7 @@
 -- or changed game function makes the quote or repair fail without touching the balance.
 local rockets = require('earthFreight/rockets')
 local modPrices = require('earthFreight/modPrices')
+local pricing = require('earthFreight/pricing')
 local M = {}
 
 local function defaults()
@@ -49,6 +50,18 @@ local function defaults()
     -- Reads a JSON file, such as a car config's .pc, as a table.
     read = function(path) return jsonReadFile(path) end,
     remove = function(path) return FS:removeFile(path) end,
+    -- Whether a file sits loose in the player's own folder, as the parts menu's Save writes it: not
+    -- the game's own and not from a mod. Nil when the game can't say.
+    fromPlayer = function(path)
+      local origin = FS:getFileOriginInfo(path)
+      if type(origin) ~= 'table' then return nil end
+      local game = FS:getGamePath()
+      if type(game) == 'string' and game ~= '' and (origin.mountPath or ''):sub(1, #game) == game then return false end
+      if type(origin.archivePath) == 'string' and origin.archivePath:lower():match('%.zip$') then return false end
+      local mods = extensions and extensions.core_modmanager
+      if type(mods) ~= 'table' or type(mods.getModFromOriginArchivePath) ~= 'function' then return nil end
+      return mods.getModFromOriginArchivePath(origin.archivePath) == nil
+    end,
   }
 end
 
@@ -221,8 +234,58 @@ function M.new(environment)
     return kg and kg == kg and kg > 0 and kg < 1e6 and kg or nil
   end
 
+  -- Whether a config's own Value is its price. Not for a config the player made themselves with
+  -- the parts menu's Save (the game calls its source Custom), nor one whose info file the player
+  -- wrote over the game's: anyone can type any Value into those.
+  local function ownPrice(info)
+    if type(info) ~= 'table' then return true end
+    if info.Source == 'Custom' then return false end
+    if type(info.infoFilename) == 'string' and type(env.fromPlayer) == 'function' then
+      local ok, mine = pcall(env.fromPlayer, info.infoFilename)
+      if ok and mine == true then return false end
+    end
+    return true
+  end
+
+  -- The config a player-made config of this model is priced from: the model's default config, else
+  -- its cheapest, of those whose Value can be trusted. Returns its price and .pc path, or false
+  -- when the model has none. Read once per model.
+  local bases = {}
+  local function basePrice(model)
+    if bases[model] then return bases[model].value, bases[model].config end
+    local vehicles, data = env.vehicles(), nil
+    if type(vehicles) == 'table' and type(vehicles.getModel) == 'function' then
+      local ok, result = pcall(vehicles.getModel, model)
+      data = ok and type(result) == 'table' and result or nil
+    end
+    local configs = data and type(data.configs) == 'table' and data.configs or {}
+    local default = data and type(data.model) == 'table' and data.model.default_pc or nil
+    local function priced(name, info)
+      local key = type(info) == 'table' and type(info.key) == 'string' and info.key or name
+      if type(key) ~= 'string' or key == M.PHOTO_KEY or not ownPrice(info) then return nil end
+      local value = modPrices.car(model, key, type(info) == 'table' and tonumber(info.Value) or nil)
+      if not value then return nil end
+      local pc = type(info.pcFilename) == 'string' and info.pcFilename or ('vehicles/' .. model .. '/' .. key .. '.pc')
+      return value, pc, key
+    end
+    local value, config = nil, nil
+    if default ~= nil and configs[default] ~= nil then value, config = priced(default, configs[default]) end
+    if not value then
+      local bestKey
+      for name, info in pairs(configs) do
+        local v, pc, key = priced(name, info)
+        if v and (not value or v < value or (v == value and key < bestKey)) then value, config, bestKey = v, pc, key end
+      end
+    end
+    if data then bases[model] = { value = value or false, config = config or false } end
+    return value or false, config or false
+  end
+
   -- Returns the game's price (the Value in the config's info file) and a display name for a car
-  -- config, given its .pc path. The price is nil when the config has none.
+  -- config, given its .pc path. The price is nil when the config has none. For a config the player
+  -- made themselves, its own Value is ignored: the price is the model's base config's (false when
+  -- it has none), and the third result is that config's .pc path (false when none), so g:parts can
+  -- add what the player's parts are worth beyond it.
   function g:carValue(model, configFile)
     if type(model) ~= 'string' or model == '' then return nil end
     local key = type(configFile) == 'string' and configFile:match('([^/\\]+)%.pc$') or nil
@@ -231,6 +294,11 @@ function M.new(environment)
     if key and type(vehicles) == 'table' and type(vehicles.getConfig) == 'function' then
       local ok, result = pcall(vehicles.getConfig, model, key)
       info = ok and type(result) == 'table' and result or nil
+    end
+    -- Our photo config has no price: the car keeps the one it had.
+    if info and key ~= M.PHOTO_KEY and not ownPrice(info) then
+      local value, base = basePrice(model)
+      return value or nil, carName(model, key, info), base
     end
     -- A few add-on mods' prices are fixed, and a Value of $0 is no price (modPrices.lua).
     return modPrices.car(model, key, info and tonumber(info.Value)), carName(model, key, info)
@@ -313,7 +381,8 @@ function M.new(environment)
       if type(model) == 'string' and model ~= '' and type(key) == 'string' and key ~= '' and key ~= M.PHOTO_KEY then
         out[#out + 1] = { model = model, key = key, config = 'vehicles/' .. model .. '/' .. key .. '.pc', name = carName(model, key, info),
           -- A config may not carry its model's Type (Car, Truck, Trailer, Prop...), so the model's is asked too.
-          value = modPrices.car(model, key, tonumber(info.Value)), type = type(info.Type) == 'string' and info.Type
+          -- A config the player made, or whose info file they wrote, has no price of its own here.
+          value = ownPrice(info) and modPrices.car(model, key, tonumber(info.Value)) or nil, type = type(info.Type) == 'string' and info.Type
             or (modelInfo(model) and type(modelInfo(model).Type) == 'string' and modelInfo(model).Type) or nil,
           source = type(info.Source) == 'string' and info.Source or nil,
           preview = type(info.preview) == 'string' and info.preview or nil }
@@ -386,11 +455,37 @@ function M.new(environment)
       model = ok and filename or nil
     end
     local configFile = type(data.config.partConfigFilename) == 'string' and data.config.partConfigFilename or nil
-    local value, name = g:carValue(model, configFile)
+    local value, name, base = g:carValue(model, configFile)
     -- After a photo the game may say the car came from our photo config, which has no name or price.
     local photo = type(configFile) == 'string' and configFile:match('([^/\\]+)%.pc$') == M.PHOTO_KEY or nil
-    return { id = id, model = model, config = copy(data.config), parts = parts, values = values, names = names,
+    local snapshot = { id = id, model = model, config = copy(data.config), parts = parts, values = values, names = names,
       slots = slots, parents = parents, configFile = configFile, value = value, name = name or model, photo = photo }
+    if base ~= nil then g:priceHomemade(snapshot, value, base) end
+    return snapshot
+  end
+
+  -- Prices a car from a config the player made (g:carValue gave base, the model's base config, or
+  -- false) as that base config's price plus what the fitted parts add beyond its parts, like a
+  -- parts bill; with no base config, as all its parts. Marks the snapshot homemade.
+  function g:priceHomemade(snapshot, value, base)
+    local stock = {}
+    if base then
+      stock = g:stockParts({ id = snapshot.id, parts = snapshot.parts, slots = snapshot.slots, parents = snapshot.parents,
+        configFile = base, values = snapshot.values, names = snapshot.names }) or {}
+    end
+    snapshot.value = math.max(0, math.floor((value or 0)
+      + pricing.partsWorth({ stock = stock, parts = snapshot.parts, values = snapshot.values }) + 0.5))
+    snapshot.homemade = true
+  end
+
+  -- Prices a snapshot again once its .pc file is known (a respawned car may not say it): only a car
+  -- from a config the player made changes. True when it did.
+  function g:reprice(snapshot)
+    if type(snapshot) ~= 'table' or type(snapshot.parts) ~= 'table' then return false end
+    local value, _, base = g:carValue(snapshot.model, snapshot.configFile)
+    if base == nil then return false end
+    g:priceHomemade(snapshot, value, base)
+    return true
   end
 
   -- The parts the car's own config (its .pc file) comes with, lined up with the fitted slots of
@@ -401,6 +496,8 @@ function M.new(environment)
   -- snapshot.values and names. Nil when the config file can't be read.
   function g:stockParts(snapshot)
     if type(snapshot) ~= 'table' or type(snapshot.parts) ~= 'table' or type(snapshot.configFile) ~= 'string' then return nil end
+    -- A car from a config the player made was priced from the parts it had then: those are its stock.
+    if snapshot.homemade then return copy(snapshot.parts) end
     if type(env.read) ~= 'function' then return nil end
     local ok, pc = pcall(env.read, snapshot.configFile)
     if not ok or type(pc) ~= 'table' then return nil end

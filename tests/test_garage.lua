@@ -394,4 +394,57 @@ do
   T.eq(respawned, nil, 'online: the truck is not respawned in place'); T.eq(replaced.veh:getID(), 7, 'online: the truck through replaceVehicle')
 end
 
+-- A config the player made with the parts menu's Save, or whose info file they wrote over, can say
+-- any Value: it is priced as the model's base config plus what its parts add beyond that config's.
+do
+  local function homeEnv(opts)
+    local configs = opts.configs or {
+      base = { key = 'base', Value = 20000, Source = 'BeamNG - Official', pcFilename = 'vehicles/pickup/base.pc',
+        infoFilename = '/vehicles/pickup/info_base.json' },
+      race = { key = 'race', Value = 9000, Source = 'BeamNG - Official', infoFilename = '/vehicles/pickup/info_race.json' },
+      mine = { key = 'mine', Value = 1, Source = 'Custom' },
+      faked = { key = 'faked', Value = 2, Source = 'BeamNG - Official', infoFilename = '/vehicles/pickup/info_faked.json' },
+    }
+    return env({
+      manager = function() return { getVehicleData = function() return { ioCtx = {}, config = {
+        model = 'pickup', partsTree = tree, partConfigFilename = opts.pc } } end } end,
+      jbeam = stockEnv.jbeam, read = stockEnv.read,
+      fromPlayer = function(path) return path == '/vehicles/pickup/info_faked.json' end,
+      vehicles = function() return {
+        getModel = function() return { model = { default_pc = opts.default or 'base' }, configs = configs } end,
+        getConfig = function(_, key) return configs[key] end,
+        getConfigList = function() local out = {}; for k, c in pairs(configs) do c.model_key = 'pickup'; out[k] = c end; return out end,
+      } end,
+    })
+  end
+  local worth = 250 + 800 - 3000 - 250 - 250
+  local hg = G.new(homeEnv({ pc = 'vehicles/pickup/mine.pc' }))
+  local value, _, base = hg:carValue('pickup', 'vehicles/pickup/mine.pc')
+  T.eq(value, 20000, 'a homemade config: the base config\'s price'); T.eq(base, 'vehicles/pickup/base.pc', 'and that config')
+  local car = hg:parts()
+  T.eq(car.value, 20000 + worth, 'its own $1 is ignored: the base price and what its parts add')
+  T.check(car.homemade, 'marked homemade')
+  T.eq(hg:stockParts(car)['/pickup_engine/'], 'pickup_engine_v8', 'its stock is the parts it was priced with')
+  car.stock = hg:stockParts(car)
+  T.eq(require('earthFreight/pricing').carWorth(car), 20000 + worth, 'so its worth is not counted twice')
+  local faked = G.new(homeEnv({ pc = 'vehicles/pickup/faked.pc' })):parts()
+  T.eq(faked.value, 20000 + worth, 'an info file the player wrote over the game\'s is not trusted either')
+  T.eq((G.new(homeEnv({})):carValue('pickup', 'vehicles/pickup/race.pc')), 9000, 'the game\'s own configs keep their Value')
+  T.eq((G.new(homeEnv({ default = 'mine' })):carValue('pickup', 'vehicles/pickup/mine.pc')), 9000,
+    'with no trusted default, the cheapest trusted config')
+  local alone = G.new(homeEnv({ pc = 'vehicles/pickup/mine.pc', configs = { mine = { key = 'mine', Value = 1, Source = 'Custom' } } })):parts()
+  T.eq(alone.value, 250 + 250 + 800, 'with no base config at all, every part is paid for')
+  local listed = {}
+  for _, c in ipairs(G.new(homeEnv({})):configs()) do listed[c.key] = c.value or false end
+  T.eq(listed.mine, false, 'the car list gives a homemade config no price'); T.eq(listed.faked, false, 'nor a faked info file')
+  T.eq(listed.base, 20000, 'the game\'s configs keep theirs')
+  local respawned = G.new(homeEnv({})):parts()
+  T.eq(respawned.homemade, nil, 'a car that does not say its config is not homemade yet')
+  respawned.configFile = 'vehicles/pickup/mine.pc'
+  T.check(hg:reprice(respawned), 'priced again once its config is known'); T.eq(respawned.value, 20000 + worth, 'from its parts')
+  respawned.configFile = 'vehicles/pickup/race.pc'
+  T.check(not hg:reprice(respawned), 'a game config is left alone')
+  T.eq((G.new(homeEnv({})):carValue('pickup', 'vehicles/pickup/' .. G.PHOTO_KEY .. '.pc')), nil, 'our photo config still has no price')
+end
+
 T.done('garage')
