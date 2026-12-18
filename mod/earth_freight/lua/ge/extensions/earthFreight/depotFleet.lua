@@ -206,6 +206,9 @@ function M.attach(c)
     local state = self.depotFleetFailures and self.depotFleetFailures[p.id]
     local row = self.depotFleetObjects and self.depotFleetObjects[p.id]
     if row and row.record == record and row.verified then return 'In bay ' .. p.bay end
+    -- Online, parked vehicles wait in storage rather than standing in their bays (watchDepotFleet): say so, so an
+    -- empty bay isn't taken for a lost vehicle (issue 391).
+    if self.mp and not row and not state then return 'Waiting in storage for bay ' .. p.bay .. '. Retrieve brings it out.' end
     return state and state.reason or 'Stored in bay ' .. p.bay
   end
 

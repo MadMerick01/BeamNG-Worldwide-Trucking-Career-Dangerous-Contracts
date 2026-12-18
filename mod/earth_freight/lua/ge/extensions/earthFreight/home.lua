@@ -51,7 +51,7 @@ function M.attach(c)
   end
 
   -- What the player is worth: cash, plus what their truck and parked cars are worth, plus what they paid
-  -- for their trailers (and their parts) and their base.
+  -- for their trailers (and their parts), their base and their depot.
   function c:wealth()
     local progression = self.profile and self.profile.progression
     if not progression then return 0 end
@@ -62,7 +62,10 @@ function M.attach(c)
     end
     local trailer = self.trailerWorth and self:trailerWorth() or 0
     local parked = self.parkedWorth and self:parkedWorth() or 0
-    return progression.balance + math.max(0, truck) + parked + trailer + (self.property and self.property.paid or 0)
+    -- The depot counts like the base: at what it costs (infrastructure.worth), while the base it belongs to is theirs.
+    local depot = self.property and self.infrastructure and not self.suspended
+      and require('earthFreight/infrastructure').worth(self.infrastructure) or 0
+    return progression.balance + math.max(0, truck) + parked + trailer + (self.property and self.property.paid or 0) + depot
   end
 
   -- The town a spot belongs to, for a base's circle: { latitude, longitude, name, boost }, or nil until

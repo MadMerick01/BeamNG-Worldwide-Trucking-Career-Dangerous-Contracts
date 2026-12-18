@@ -68,4 +68,25 @@ q.revision=1
 T.eq(A.request(service,q,result),'busy','exclusive reservation')
 q.action='returnVehicle'
 T.eq(A.request(service,q,result),2,'release')
+-- Issue 391: a depot counts in wealth like a base, at what its layout and fuel station cost.
+do
+  local cfg=require('earthFreight/infrastructureConfig')
+  local site={latitude=-27,longitude=179.999,depot=old.depot}
+  local price=L.price(L.savedDesign(old.depot)) or 0
+  local record=I.clean({infrastructure={version=1,parent='home/x',site=site,worth=999999999}})
+  T.eq(record.worth,price,'a depot is worth its layout price, never what the save says')
+  local fuelled=I.clean({infrastructure={version=1,parent='home/x',site=site,stock=F.new(true)}})
+  if fuelled then T.eq(fuelled.worth,price+cfg.fuelPrice,'and the fuel station on top') end
+  T.eq(I.worth(nil),0,'no depot is worth nothing')
+  local ctl=require('earthFreight/depotController')
+  local frame=L.frame(0,0,0,0)
+  local bounds={{-10,-10,10,10}}
+  local c={garage={depotVehicleGeometry=function(_,id)
+    if id==1 then return {cx=0,cy=14,heading=0,halfWidth=1.5,halfLength=8} end
+    if id==2 then return {cx=0,cy=25,heading=90,halfWidth=1.5,halfLength=8} end
+  end},adapter={depotVehicleRadius=function() return 30 end}}
+  T.check(ctl.onFoundation(c,frame,bounds,{id=1,x=0,y=14}),'a trailer reaching onto the slab is on it')
+  T.check(not ctl.onFoundation(c,frame,bounds,{id=2,x=0,y=25}),'a truck parked just outside is not, whatever its radius')
+  T.check(ctl.onFoundation(c,frame,bounds,{id=3,x=0,y=25}),'without its measurements, the old circle still decides')
+end
 T.done('Infrastructure')

@@ -5,7 +5,9 @@ local scene = require('earthFreight/depotScene')
 local roads = require('earthFreight/depotRoad')
 local entrance = require('earthFreight/freightEntrance')
 local camera=require('earthFreight/depotCamera')
-local M = {SEARCH_RADIUS=900}
+-- MAX_REBUILDS: how many times a yard whose collision isn't confirmed is taken down and built again on one visit.
+-- After that it stays standing and keeps being checked, so it never flashes in and out.
+local M = {SEARCH_RADIUS=900, MAX_REBUILDS=2}
 
 local function roadOverlaps(frame, rects, nodes)
   for id, n in pairs(nodes) do
@@ -291,6 +293,12 @@ local function planAccess(adapter,p,frame,site)
   return best.frame,best.toes,nil,best.provisional
 end
 
+-- Whether a support probe that missed the deck still finds something solid at or above deck height (expected z):
+-- the ground poking through a few centimetres, or a fixed object standing on the deck.
+function M.covered(z, measured, ground)
+  return (ground ~= nil and ground >= z - 0.045 and ground <= z + 0.6) or (measured ~= nil and measured >= z - 0.035)
+end
+
 function M.new(adapter, shared, key)
   local owned, previewKey = key or "owned", key and key.."_preview" or "preview"
   local depot = { state = 'no_depot' }
@@ -436,7 +444,7 @@ function M.new(adapter, shared, key)
     if site then site:remove(owned) end
     scene.remove(self.mesh)
     self.mesh, self.spawned, self.preview = nil, nil, nil
-    self.frame, self.restoreAt, self.verified, self.lastAttempt = nil, nil, nil, nil
+    self.frame, self.restoreAt, self.verified, self.lastAttempt, self.rebuilds = nil, nil, nil, nil, nil
     self.state, self.terrain, self.distance, self.target = 'no_depot', nil, nil, nil
   end
 
@@ -786,6 +794,7 @@ function M.new(adapter, shared, key)
       scene.remove(self.mesh)
       if site then site:remove(owned) end
       self.mesh, self.spawned, self.frame, self.verified, self.probeAt, self.restoreAt, self.probeSince = nil, nil, nil, nil, nil, nil, nil
+      self.rebuilds = nil
     end
     if not data then self.state,self.stream = 'no_depot',nil; return end
     if not distance then self.state,self.verified,self.probeAt = 'waiting_for_player',nil,nil; return end
@@ -842,8 +851,14 @@ function M.new(adapter, shared, key)
       -- The saved profile still describes the retired surface during a swap.
       if self.staged or self.driveJob and self.driveJob.pending then return end
       self:checkSupport(now, data, design)
-      if self.verified or not self.probeSince or now < self.probeSince + 3 then return end
-      if occupied() then self.state='vehicle_in_unbuilt_footprint'; return end
+      if self.verified then self.rebuilds = nil; return end
+      if not self.probeSince or now < self.probeSince + 3 then return end
+      -- A standing yard is never taken down under a vehicle, and only rebuilt a few times a visit: past that it
+      -- stays up (it is drivable) and keeps being checked, rather than flashing in and out (issue 391).
+      if occupied() or (self.rebuilds or 0) >= M.MAX_REBUILDS then return end
+      self.rebuilds = (self.rebuilds or 0) + 1
+      if log then log('W','wwDepot',string.format('Rebuilding the yard (%d of %d): %s',self.rebuilds,M.MAX_REBUILDS,
+        tostring(self.lastAttempt and self.lastAttempt.detail))) end
       scene.remove(self.mesh)
       self.mesh, self.frame, self.probeSince, self.probeAt = nil, nil, nil, nil
       self.restoreAt, self.state = now + 2, 'retrying_collision'
@@ -931,6 +946,7 @@ function M.new(adapter, shared, key)
         if #probes==before then probe(0,true) end
       end
     end
+    local deck=0
     for _,p in ipairs(probes) do
       local x,y,z=layout.world(frame,p[1],p[2],p[3])
       local ready,reason,measured,ground=adapter:depotSupport(x,y,z)
@@ -938,25 +954,33 @@ function M.new(adapter, shared, key)
         -- A smaller staged deck can sit just below the retiring surface.
         ready=adapter:depotSupport(x,y,z,0.03)
       end
-      if not ready then
-        if not driveOnly then return false end
+      if ready then
+        deck=deck+1
+      elseif not driveOnly and M.covered(z,measured,ground) then
+        -- The ground or a fixed object is level with or above the deck here, so a vehicle is held up all the same.
+        -- Only a probe that finds nothing at deck height (missing collision, or bare ground below the deck) fails.
+      else
         local function height(v) return v and string.format('%.4f',v) or 'missing' end
         return false,string.format('%s gate=%s segment=%s local=(%.3f,%.3f) world=(%.3f,%.3f) expected=%.4f measured=%s terrain=%s',
-          reason or 'unsupported',p.gate,tostring(p.segment),p[1],p[2],x,y,z,height(measured),height(ground))
+          reason or 'unsupported',tostring(p.gate),tostring(p.segment),p[1],p[2],x,y,z,height(measured),height(ground))
       end
     end
+    -- At least one probe has to find the deck itself, so a slab buried under the ground doesn't count as built.
+    if not driveOnly and #probes>0 and deck==0 then return false,'no probe found the deck itself' end
     return true
   end
 
   function depot:checkSupport(now, data, design)
     if not self.probeAt or now >= self.probeAt then
-      local ready = self:supports(self.frame, data, design)
+      local ready, why = self:supports(self.frame, data, design)
       self.verified, self.probeAt = ready or nil, now + (ready and 2 or 0.5)
       if ready then
         self.probeSince = nil
       else
         self.probeSince = self.probeSince or now
-        self.lastAttempt = { at = now, result = 'slab support ray not ready' }
+        -- What failed goes in the log once per reason, so a report can say why a yard won't finish.
+        if log and why and why ~= (self.lastAttempt and self.lastAttempt.detail) then log('W','wwDepot','Yard support not ready: '..why) end
+        self.lastAttempt = { at = now, result = 'slab support ray not ready', detail = why }
       end
     end
     self.state = self.verified and 'ready' or 'checking_collision'
