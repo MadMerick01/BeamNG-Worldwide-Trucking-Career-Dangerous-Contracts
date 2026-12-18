@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 425 · 18 Dec 2026
+
+- **The dash now points to your drop-off the whole way there.** The yellow arrow next to the job on the dash turns with your truck to show which way the delivery is, from the moment you take the job, instead of only appearing in the last stretch. It goes away once you're inside the drop-off circle. Saves still work.
+
 ## Build 424 · 18 Dec 2026
 
 - **Depots no longer flash in and out as you arrive.** A yard whose ground check doesn't pass straight away is rebuilt at most twice, then stays standing while the game keeps checking, instead of appearing and disappearing for ever.
