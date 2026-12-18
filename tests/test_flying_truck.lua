@@ -160,6 +160,7 @@ do
   local v = c:view().heli
   T.check(not v.truck, 'not the flying truck'); T.eq(v.craft, 'helicopter', 'a helicopter')
   T.check(not v.installed, 'the Bell 407 needs its mod')
+  T.check(not c:rhinoThrust('up', true), 'no thrust sounds without the Rhino')
 end
 
 -- Online: the flying truck, no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
@@ -183,6 +184,15 @@ do
   T.check(#g.vehicleLuas > n, 'started again in case a reset dropped it')
   T.eq(c.pendingCar, nil, 'no car bill for the truck'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   T.check(c:awayText():find('Hover Rhino', 1, true) ~= nil, 'career buttons say so')
+  -- The sounds: the hum loops on the HUD while it flies, and each thrust press or let-go goes straight to the HUD.
+  T.check(c:view().heli.hired.hum, 'the hum is on')
+  local sent = {}
+  c.trigger = function(name, data) sent[#sent + 1] = { name = name, data = data } end
+  T.check(c:rhinoThrust('up', true), 'Thrust up pressed')
+  T.eq(sent[#sent].name, 'EarthFreightRhinoThrust', 'told to the HUD'); T.eq(sent[#sent].data.which, 'up', 'up')
+  T.eq(sent[#sent].data.held, true, 'held')
+  T.check(c:rhinoThrust('down', false), 'Thrust down let go'); T.eq(sent[#sent].data.held, false, 'let go')
+  T.check(not c:rhinoThrust('sideways', true), 'nothing else'); T.eq(#sent, 2, 'nothing sent for it')
   -- A crash: the same insurance as the helicopter's.
   g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')

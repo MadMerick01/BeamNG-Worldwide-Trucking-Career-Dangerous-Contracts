@@ -91,6 +91,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   var SLOWER_SOUND = '/ui/modules/apps/TruckingCareerDC/slower.wav'
   // And a cheer from the pit wall when it beats the best, or sets the first time on a track.
   var NEW_BEST_SOUND = '/ui/modules/apps/TruckingCareerDC/new_best.wav'
+  // MadMerick's Hover Rhino sounds (online, the Heli tab's flying truck): the hum loops all the time it flies; a thrust
+  // sound starts from the beginning on each press of Thrust up or Thrust down and fades out over RHINO_FADE_MS when the
+  // key is let go.
+  var RHINO_HUM_SOUND = '/ui/modules/apps/TruckingCareerDC/rhino_hover.wav'
+  var RHINO_UP_SOUND = '/ui/modules/apps/TruckingCareerDC/rhino_thrust_up.wav'
+  var RHINO_DOWN_SOUND = '/ui/modules/apps/TruckingCareerDC/rhino_thrust_down.wav'
+  var RHINO_HUM_VOLUME = 0.6, RHINO_THRUST_VOLUME = 0.8, RHINO_FADE_MS = 400
   // The parts bill box. The HUD is hidden while the game's parts menu is open, so Lua sends each new
   // bill here and the box goes on the page itself, over the menu. It stays until the player closes
   // it, Lua says the bill was paid or undone, or the menu closes and the HUD is built again.
@@ -609,6 +616,62 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       loadSound(GO_SOUND, 0.9)
       loadSound(SLOWER_SOUND, 0.9)
       loadSound(NEW_BEST_SOUND, 0.9)
+      // The Hover Rhino: its hum loops while data.heli.hired.hum is on (checked with every state), and each thrust
+      // press from Lua (EarthFreightRhinoThrust) restarts its sound; let go, it fades.
+      var rhinoHum = null
+      var syncRhinoHum = function (d) {
+        var want = !!(d && d.heli && d.heli.hired && d.heli.hired.hum)
+        if (want) {
+          if (!rhinoHum && typeof Audio !== 'undefined') {
+            try { rhinoHum = new Audio(RHINO_HUM_SOUND); rhinoHum.loop = true; rhinoHum.volume = RHINO_HUM_VOLUME } catch (e) { rhinoHum = null }
+          }
+          if (rhinoHum && rhinoHum.paused !== false) {
+            try {
+              var played = rhinoHum.play()
+              if (played && played.catch) played.catch(function (e) { soundFailed(RHINO_HUM_SOUND, e) })
+            } catch (e) { soundFailed(RHINO_HUM_SOUND, e) }
+          }
+        } else if (rhinoHum && rhinoHum.paused === false) {
+          try { rhinoHum.pause(); rhinoHum.currentTime = 0 } catch (e) {}
+        }
+      }
+      var rhinoThrust = { up: { path: RHINO_UP_SOUND }, down: { path: RHINO_DOWN_SOUND } }
+      var stopThrust = function (t, fade) {
+        var sound = t.sound
+        if (!sound) return
+        var mine = t.fade = (t.fade || 0) + 1
+        if (!fade) { try { sound.pause() } catch (e) {} return }
+        var start = sound.volume, steps = Math.max(1, Math.round(RHINO_FADE_MS / 50)), step = 0
+        var tick = function () {
+          if (t.fade !== mine) return
+          step++
+          if (step >= steps) { try { sound.pause() } catch (e) {} return }
+          sound.volume = Math.max(0, start * (1 - step / steps))
+          setTimeout(tick, 50)
+        }
+        setTimeout(tick, 50)
+      }
+      var playThrust = function (which, held) {
+        var t = rhinoThrust[which]
+        if (!t) return
+        if (!held) { stopThrust(t, true); return }
+        kept.rhinoThrusts = (kept.rhinoThrusts || 0) + 1
+        // Thrust up cuts Thrust down short, and the other way round.
+        stopThrust(rhinoThrust[which === 'up' ? 'down' : 'up'], true)
+        try {
+          var sound = loadSound(t.path, RHINO_THRUST_VOLUME)
+          if (!sound) return
+          t.sound = sound
+          t.fade = (t.fade || 0) + 1
+          sound.volume = RHINO_THRUST_VOLUME
+          try { sound.currentTime = 0 } catch (e) {}
+          var played = sound.play()
+          if (played && played.catch) played.catch(function (e) { soundFailed(t.path, e) })
+        } catch (e) { soundFailed(t.path, e) }
+      }
+      scope.rhinoThrusts = function () { return kept.rhinoThrusts || 0 }
+      loadSound(RHINO_UP_SOUND, RHINO_THRUST_VOLUME)
+      loadSound(RHINO_DOWN_SOUND, RHINO_THRUST_VOLUME)
       var empBang = function () {
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
@@ -2240,6 +2303,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           } else core('noBusiness("' + want.key + '")')
         }, function () { /* No answer from the web: the town's usual drop-off stays for this game. */ })
       }
+      scope.$on('EarthFreightRhinoThrust', function (event, data) {
+        if (disposed || !data) return
+        playThrust(data.which, data.held === true)
+      })
       scope.$on('EarthFreightManualSave', function (event, status) {
         scope.$evalAsync(function () { scope.data.manualSaveStatus = status })
       })
@@ -2250,6 +2317,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
           if (disposed) return
           // Compared with the last state any app saw, so a rebuilt app does not reopen a tab.
           follow(kept.last || {}, data)
+          syncRhinoHum(data)
           syncFreightPanel(data)
           syncDistance(data)
           kept.last = data
@@ -2288,6 +2356,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         scope.stopDepotHold()
         if (dragEnd) dragEnd()
         if (music) { try { music.pause() } catch (e) {} }
+        if (rhinoHum) { try { rhinoHum.pause() } catch (e) {} }
+        stopThrust(rhinoThrust.up, false); stopThrust(rhinoThrust.down, false)
         disposed = true
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)

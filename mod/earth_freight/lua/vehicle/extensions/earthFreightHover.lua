@@ -176,9 +176,25 @@ local holdZ
 local nodes, lastF, lastU, lastS
 local engine, originalLimiter, governed, wantAV
 
--- The Thrust up and Thrust down keys (lua/ge/extensions/core/input/actions/earthFreight.json).
-function M.thrustUp(v) up = clamp(tonumber(v) or 0, 0, 1) end
-function M.thrustDown(v) down = clamp(tonumber(v) or 0, 0, 1) end
+-- The Thrust up and Thrust down keys (lua/ge/extensions/core/input/actions/earthFreight.json). Each press and let-go
+-- is told to the game, which has the HUD play MadMerick's thrust sounds (flights.lua, rhinoThrust).
+local function tellGame(which, held)
+  if not (obj and obj.queueGameEngineLua) then return end
+  pcall(function()
+    obj:queueGameEngineLua(string.format('if earthFreight_core and earthFreight_core.rhinoThrust then '
+      .. 'earthFreight_core.rhinoThrust(%q, %s) end', which, held and 'true' or 'false'))
+  end)
+end
+function M.thrustUp(v)
+  local was = up > 0
+  up = clamp(tonumber(v) or 0, 0, 1)
+  if (up > 0) ~= was then tellGame('up', up > 0) end
+end
+function M.thrustDown(v)
+  local was = down > 0
+  down = clamp(tonumber(v) or 0, 0, 1)
+  if (down > 0) ~= was then tellGame('down', down > 0) end
+end
 
 local function nodeList()
   if nodes then return nodes end

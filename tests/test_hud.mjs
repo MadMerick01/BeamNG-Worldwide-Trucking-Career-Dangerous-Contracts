@@ -1445,6 +1445,43 @@ test('Gate sound: plays once each time a depot gate near the player starts to op
   a.state({ state: 'READY', arrived: true, gateSound: 3 })
   assert.equal(played.length, 1, 'no change: no sound')
 })
+test('Hover Rhino sounds: the hum loops while it flies; each thrust press restarts its sound, and let go it fades', () => {
+  const made = []
+  class Audio {
+    constructor(src) { this.src = src; this.paused = true; this.plays = 0; this.currentTime = 0; made.push(this) }
+    load() {} play() { this.paused = false; this.plays++; return { catch() {} } } pause() { this.paused = true }
+  }
+  const a = app(undefined, undefined, { Audio })
+  const one = name => made.filter(x => x.src.endsWith('/' + name))
+  assert.equal(one('rhino_thrust_up.wav').length, 1, 'thrust up loaded as the HUD starts')
+  assert.equal(one('rhino_thrust_down.wav').length, 1, 'thrust down too')
+  a.state({ state: 'READY', arrived: true, heli: { hired: { stage: 'spawning' } } })
+  assert.equal(one('rhino_hover.wav').length, 0, 'no hum before it flies')
+  a.state({ state: 'READY', arrived: true, heli: { truck: true, hired: { stage: 'flying', hum: true } } })
+  const hum = one('rhino_hover.wav')[0]
+  assert.ok(hum && hum.loop && !hum.paused, 'the hum loops while it flies')
+  a.state({ state: 'READY', arrived: true, heli: { truck: true, hired: { stage: 'flying', hum: true } } })
+  assert.equal(hum.plays, 1, 'and is not restarted on every update')
+  const up = one('rhino_thrust_up.wav')[0], down = one('rhino_thrust_down.wav')[0]
+  a.handlers.EarthFreightRhinoThrust({}, { which: 'up', held: true })
+  assert.ok(!up.paused && up.plays === 1, 'Thrust up pressed: its sound plays')
+  up.currentTime = 3
+  a.handlers.EarthFreightRhinoThrust({}, { which: 'up', held: false })
+  a.handlers.EarthFreightRhinoThrust({}, { which: 'up', held: true })
+  assert.equal(up.plays, 2, 'each press starts it again'); assert.equal(up.currentTime, 0, 'from the beginning')
+  a.handlers.EarthFreightRhinoThrust({}, { which: 'down', held: true })
+  assert.ok(!down.paused, 'Thrust down pressed: its sound plays')
+  const fades = a.timeouts.length
+  assert.ok(fades > 0, 'and Thrust up fades out')
+  for (let i = 0; i < 50 && a.timeouts.length; i++) a.timeouts.shift().fn()
+  assert.ok(up.paused, 'faded to a stop'); assert.ok(!down.paused, 'Thrust down carries on')
+  a.handlers.EarthFreightRhinoThrust({}, { which: 'down', held: false })
+  for (let i = 0; i < 50 && a.timeouts.length; i++) a.timeouts.shift().fn()
+  assert.ok(down.paused, 'let go: it fades to a stop')
+  assert.equal(a.scope.rhinoThrusts(), 3, 'three presses')
+  a.state({ state: 'READY', arrived: true, heli: { installed: true } })
+  assert.ok(hum.paused, 'back in the car: the hum stops')
+})
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }

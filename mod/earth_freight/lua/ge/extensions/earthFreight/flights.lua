@@ -382,6 +382,15 @@ function M.attach(c)
     if h.stage == 'flying' and not h.sightseeing then self:watchBeacons() end
   end
 
+  -- Thrust up or Thrust down pressed (held) or let go in the Hover Rhino (earthFreightHover.lua): the HUD plays
+  -- MadMerick's thrust sound from the start on each press and fades it on let-go. Ignored unless flying the Rhino.
+  function c:rhinoThrust(which, held)
+    local h = self.hire
+    if not (h and h.truck and h.stage == 'flying') or (which ~= 'up' and which ~= 'down') then return false end
+    if self.trigger then pcall(self.trigger, 'EarthFreightRhinoThrust', { which = which, held = held == true }) end
+    return true
+  end
+
   -- Starts the flying truck's hover in the truck (again: a reset of the truck can drop it).
   function c:startFlyingTruck()
     local h = self.hire
@@ -439,6 +448,8 @@ function M.attach(c)
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
         near = away ~= nil and away <= heli.RETURN_METRES, radiusMetres = heli.RETURN_METRES },
       height = h.stage == 'flying' and self.aircraft:height() or nil,
+      -- The Hover Rhino's hum loops on the HUD while it flies.
+      hum = (h.truck and h.stage == 'flying') or nil,
       -- Every FIND_SECONDS up high may bring a beacon: how long until the next chance.
       nextChanceSeconds = math.max(0, (h.rolls + 1) * beacons.FIND_SECONDS - h.airborne),
       towns = {},
