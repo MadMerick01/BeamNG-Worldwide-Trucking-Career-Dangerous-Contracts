@@ -69,6 +69,9 @@ test('the Map button is on both job lists and remembered', () => {
   assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1 }] } }), false, 'no place for any job: no button')
   assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1, at: servoz }] } }), true)
   assert.equal(a.scope.hasJobsMap({ town: { jobs: {} } }), false, 'an empty list sent as {}')
+  assert.equal(a.scope.hasJobsMap({ town: { jobs: [], me: chamonix, pickup: { at: servoz } } }), true,
+    'before the jobs board opens: the map shows the pickup point and the places around')
+  assert.equal(a.scope.hasJobsMap({ town: { jobs: [], pickup: { at: servoz } } }), false, 'not without the player')
 })
 
 test('the help page explains the map', () => {

@@ -1422,7 +1422,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         { id: 'medium', label: 'Medium' }, { id: 'long', label: 'Long' }]
       scope.jobDistance = function () { return kept.distance }
       // The jobs map's Map button (earthFreightJobsMap, at the end of this file): closed until the player opens it, and
-      // remembered. It only shows when a job on the board has a place on the map.
+      // remembered. It shows when a job on the board, or else the town's pickup point, has a place on the map.
       var JOBS_MAP = 'earthFreight.jobsMap'
       if (kept.jobsMap === undefined) {
         try { kept.jobsMap = window.localStorage.getItem(JOBS_MAP) === 'on' } catch (e) { kept.jobsMap = false }
@@ -1432,10 +1432,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         kept.jobsMap = !kept.jobsMap
         try { window.localStorage.setItem(JOBS_MAP, kept.jobsMap ? 'on' : 'off') } catch (e) {}
       }
+      // Before the jobs board opens it maps the pickup point and the places around instead.
       scope.hasJobsMap = function (data) {
-        var jobs = data && data.town && Array.isArray(data.town.jobs) ? data.town.jobs : []
+        var town = data && data.town
+        var jobs = town && Array.isArray(town.jobs) ? town.jobs : []
         for (var i = 0; i < jobs.length; i++) if (jobs[i] && jobs[i].at && typeof jobs[i].at.latitude === 'number') return true
-        return false
+        return !!(town && town.me && town.pickup && town.pickup.at && typeof town.pickup.at.latitude === 'number')
       }
       scope.setJobDistance = function (v) {
         if (DISTANCES.indexOf(v) < 0) return
@@ -2475,8 +2477,8 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
     return can[0]
   }
   // Where each pin's label goes: to the right, left, below or above, the first spot clear of the others.
-  function placeLabels(items, w, h) {
-    var taken = []
+  function placeLabels(items, w, h, reserved) {
+    var taken = (reserved || []).slice()
     var clear = function (r) {
       if (r.x < 2 || r.y < 2 || r.x + r.w > w - 2 || r.y + r.h > h - 2) return false
       for (var i = 0; i < taken.length; i++) {
@@ -2524,6 +2526,30 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
           return j && valid(j.at) && scope.showKind(j.contract ? 'dangerous' : 'freight')
         })
       }
+      // Before the jobs board opens there are no jobs yet (a town deals them when you stop at its pickup point), so
+      // the map shows where to go instead: the pickup point, the fuel depot and the Nearby towns and businesses. A
+      // click on one sets the GPS to it, as its GPS button does.
+      var NEARBY_PINS = 8
+      var places = function () {
+        var d = scope.data || {}, t = town(), out = []
+        if (t && t.pickup && valid(t.pickup.at)) {
+          out.push({ key: 'pickup', at: t.pickup.at, name: 'Pickup point', sub: scope.dist(t.pickup.distanceMetres), color: '#9ccbe8',
+            picked: !!t.pickup.gps, big: true, go: function () { scope.gpsToPickup() } })
+        }
+        var f = d.fuelRuns
+        if (f && f.hub && valid(f.spot) && !f.atDepot) {
+          out.push({ key: 'depot', at: f.spot, name: 'Fuel depot', sub: scope.dist(f.distanceMetres), color: '#f2994a',
+            picked: !!f.gps, go: function () { scope.gpsToDepot() } })
+        }
+        ;(Array.isArray(d.nearbyRows) ? d.nearbyRows : []).slice(0, NEARBY_PINS).forEach(function (p) {
+          var at = { latitude: p.latitude, longitude: p.longitude }
+          if (!p || !valid(at) || (t && p.id === t.id)) return
+          var business = p.type === 'business'
+          out.push({ key: 'n' + p.id, at: at, name: p.name, sub: scope.dist(p.distanceMetres), color: business ? '#56ccf2' : '#e6ecea',
+            picked: !!p.gps, go: function () { if (business) scope.gpsToFreightCatalog(p.id); else scope.gpsToTown(p.id) } })
+        })
+        return out
+      }
       var centre = function () {
         var t = town()
         if (t && valid(t.me)) return t.me
@@ -2534,7 +2560,8 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
         var t = town()
         if (!t) return ''
         var me = valid(t.me) ? t.me.latitude.toFixed(4) + ',' + t.me.longitude.toFixed(4) + ',' + Math.round(t.me.heading || 0) : ''
-        return pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' + me + '#' + scope.jobDistance() +
+        return pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' +
+          places().map(function (p) { return p.key + (p.picked ? '*' : '') }).join('|') + '#' + me + '#' + scope.jobDistance() +
           '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom
       }
       var zoomKey = function () { return (town() && town().id) + '|' + scope.jobDistance() }
@@ -2577,6 +2604,55 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
         })
       }
 
+      function drawMe(me, h, anyTile) {
+        // You: a white arrow the way you face.
+        ctx.save(); ctx.translate(me.x, me.y); ctx.rotate(((town().me && town().me.heading) || 0) * Math.PI / 180)
+        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4); ctx.lineTo(-8, 9); ctx.closePath()
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#000'; ctx.stroke()
+        ctx.restore()
+        ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#86b4d2'; ctx.fillText('N \u2191', 8, 18)
+        if (anyTile) { ctx.font = '10px sans-serif'; ctx.fillStyle = 'rgba(242,246,245,.75)'; ctx.fillText('Satellite: BeamNG.Earth', 8, h - 8) }
+      }
+      // The places before the jobs board opens: a dashed line to each, a pin, its name and how far.
+      function drawPlaces(v, me, spots, w, h, anyTile) {
+        ctx.font = 'bold 12px sans-serif'
+        var items = spots.map(function (p) {
+          var q = v.at(p.at)
+          return { place: p, x: q.x, y: q.y, can: true, picked: p.picked, name: p.name, pay: p.sub, color: p.color,
+            labelWidth: Math.max(ctx.measureText(p.name).width, ctx.measureText(p.sub).width) + 14 }
+        })
+        items.forEach(function (it) {
+          ctx.beginPath(); ctx.moveTo(me.x, me.y); ctx.lineTo(it.x, it.y)
+          if (it.picked) { ctx.setLineDash([]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#f5c542' } else { ctx.setLineDash([3, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(201,214,210,.35)' }
+          ctx.stroke()
+        })
+        ctx.setLineDash([])
+        // The pickup point and the GPS's place get their labels first.
+        items.sort(function (a, b) { return (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || (b.place.big ? 1 : 0) - (a.place.big ? 1 : 0) })
+        ctx.font = '12px sans-serif'
+        var note = 'Jobs show here at the pickup point. Click a place for GPS.'
+        var nw = ctx.measureText(note).width
+        var noteBox = { x: w - nw - 18, y: h - 24, w: nw + 12, h: 18 }
+        ctx.font = 'bold 12px sans-serif'
+        placeLabels(items, w, h, [noteBox, { x: w - 110, y: 0, w: 110, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
+        items.slice().reverse().forEach(function (it) {
+          if (it.picked) { ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke() }
+          ctx.beginPath(); ctx.arc(it.x, it.y, it.place.big ? 9 : 6, 0, Math.PI * 2)
+          ctx.fillStyle = it.color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0a0f15'; ctx.stroke()
+          if (it.label) {
+            var r = it.label
+            ctx.fillStyle = it.picked ? '#f5c542' : 'rgba(10,15,21,.88)'; ctx.fillRect(r.x, r.y, r.w, r.h)
+            if (!it.picked) { ctx.lineWidth = 1; ctx.strokeStyle = '#4d6f86'; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1) }
+            ctx.fillStyle = it.picked ? '#0a0f15' : it.place.big ? '#9ccbe8' : '#f2f6f5'; ctx.fillText(it.name, r.x + 7, r.y + 14)
+            ctx.fillStyle = it.picked ? '#0a0f15' : '#c9d6d2'; ctx.fillText(it.pay, r.x + 7, r.y + 28)
+          }
+          hits.push({ place: it.place, x: it.x, y: it.y, r: it.label })
+        })
+        ctx.font = '12px sans-serif'
+        ctx.fillStyle = 'rgba(10,15,21,.8)'; ctx.fillRect(noteBox.x, noteBox.y, noteBox.w, noteBox.h)
+        ctx.fillStyle = '#c9d6d2'; ctx.fillText(note, noteBox.x + 6, h - 11)
+      }
+
       function draw() {
         if (disposed || !ctx || !canvas) return
         var w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
@@ -2591,8 +2667,8 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
         var c = centre()
         if (!c) return
         if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
-        var list = pins()
-        var v = view(c, list, w, h, kept.zoom)
+        var list = pins(), spots = list.length ? [] : places()
+        var v = view(c, list.length ? list : spots, w, h, kept.zoom)
         // Satellite tiles where Earth has them, darkened so the pins stand out.
         lastTiles = tilesFor(v)
         var anyTile = false
@@ -2622,6 +2698,11 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
         })
         ctx.setLineDash([])
         var open = list.filter(function (j) { return scope.jobOpen(j.id) })[0]
+        if (spots.length) {
+          drawPlaces(v, me, spots, w, h, anyTile)
+          drawMe(me, h, anyTile)
+          return
+        }
         // Faint lines out to each job, and a gold one to the job picked.
         groupPins(list).forEach(function (g) {
           var j = g.jobs.indexOf(open) >= 0 ? open : g.jobs[0]
@@ -2647,7 +2728,7 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
             labelWidth: Math.max(ctx.measureText(name).width, ctx.measureText(pay).width) + 14 }
         })
         items.sort(function (a, b) { return (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || (b.can ? 1 : 0) - (a.can ? 1 : 0) || (b.job.pay || 0) - (a.job.pay || 0) })
-        placeLabels(items, w, h)
+        placeLabels(items, w, h, [{ x: w - 110, y: 0, w: 110, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
         items.slice().reverse().forEach(function (it) {
           if (it.picked) { ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke() }
           ctx.beginPath(); ctx.arc(it.x, it.y, it.picked ? 9 : 7, 0, Math.PI * 2)
@@ -2661,13 +2742,7 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
           }
           if (it.can) hits.push({ group: it.group, x: it.x, y: it.y, r: it.label })
         })
-        // You: a white arrow the way you face.
-        ctx.save(); ctx.translate(me.x, me.y); ctx.rotate(((town().me && town().me.heading) || 0) * Math.PI / 180)
-        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4); ctx.lineTo(-8, 9); ctx.closePath()
-        ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#000'; ctx.stroke()
-        ctx.restore()
-        ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#86b4d2'; ctx.fillText('N \u2191', 8, 18)
-        if (anyTile) { ctx.font = '10px sans-serif'; ctx.fillStyle = 'rgba(242,246,245,.75)'; ctx.fillText('Satellite: BeamNG.Earth', 8, h - 8) }
+        drawMe(me, h, anyTile)
       }
 
       // A pin (or its label) picks its job: its row opens below, with Take job, and comes into view.
@@ -2680,6 +2755,7 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
             if (d < best) { best = d; hit = p }
           })
           if (!hit) hits.forEach(function (p) { if (!hit && p.r && x >= p.r.x && x <= p.r.x + p.r.w && y >= p.r.y && y <= p.r.y + p.r.h) hit = p })
+          if (hit && hit.place) { scope.$evalAsync(function () { hit.place.go() }); return }
           var job = hit && nextJob(hit.group, scope.jobOpen)
           if (!job) return
           scope.$evalAsync(function () {

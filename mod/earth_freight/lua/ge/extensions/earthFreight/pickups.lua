@@ -223,6 +223,8 @@ function M.attach(c)
     local view = M.compass(current, spot, heading)
     if not view then return nil end
     view.name, view.radiusMetres = place.name, M.RADIUS
+    -- Where it is, for the Jobs page's map before the jobs board opens.
+    view.at = location.copy(spot)
     view.inZone = view.distanceMetres <= M.RADIUS
     if freight then
       local inZone, metres, door, radius = freight:proximity(place, current, self.onFoot)
