@@ -186,6 +186,13 @@ do
   T.eq(v.town.jobs[3].goodId, jobs.fluid(penrith).id, 'then the town fluid')
   T.check(v.town.jobs[4].long and v.town.jobs[4].distanceMetres > 20000, 'then a long haul past 20 km')
   T.check(v.town.jobs[5].drop, 'then the drop')
+  -- The jobs board's map: each job's drop-off, the board's town and the player.
+  for _, j in ipairs(v.town.jobs) do
+    if not (j.contract and j.contract.special) then T.check(location.valid(j.at), 'job ' .. j.goodId .. ' has a place on the map') end
+  end
+  T.check(location.distance(v.town.at, v.town.jobs[4].at) > 20000, "the long haul's pin is out past 20 km")
+  T.check(location.valid(v.town.at), "the board's town is on the map")
+  T.check(location.valid(v.town.me), 'so is the player')
   for _, j in ipairs(v.town.jobs) do T.check(j.contract == nil or j.contract.special, 'no road dangerous contract: they are off for now') end
   T.eq(v.career.contractsOn, nil, 'and the start page leaves out the Dangerous count')
   T.check(v.town.jobs[3].fluid and v.town.jobs[3].units == 0 and not v.town.jobs[3].allowed, 'a fluid needs a tank')

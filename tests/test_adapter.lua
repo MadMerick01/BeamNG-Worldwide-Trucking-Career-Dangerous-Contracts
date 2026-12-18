@@ -309,4 +309,30 @@ do
   T.eq(earth:navigationRoute().ok, false, 'discard superseded native route')
 end
 
+-- The jobs board map's satellite tiles, asked of Earth's settings extension as its own big map does.
+do
+  local asked
+  local settings = { MAP_TILES_DIR = '/temp/beamngEarth/maptiles2/', mapTiles = function(list)
+    asked = list
+    return { 'sat/10/531/362', 'satp/10/532/362', 'map/10/1/1', 'sat/../../x' }
+  end }
+  local t = Adapter.new({ settings = function() return settings end })
+  local r = t:mapTiles({ { 10, 531, 362 }, { 10, 532, 362 }, { 'x', 1, 2 }, { 10, 1.5, 2 } })
+  T.eq(#asked, 2, 'only whole tile numbers are asked for')
+  T.eq(asked[1][4], 'sat', 'satellite tiles asked for')
+  T.eq(r.dir, '/temp/beamngEarth/maptiles2/', "Earth's tile folder")
+  T.eq(#r.ready, 2, 'only satellite tiles with tile numbers come back')
+  T.eq(r.ready[2], 'satp/10/532/362', 'a stand-in tile comes back as one')
+  local many = {}
+  for i = 1, 200 do many[i] = { 12, i, 7 } end
+  t:mapTiles(many); T.eq(#asked, Adapter.MAP_TILES_MAX, 'at most MAP_TILES_MAX asked at once')
+  settings.MAP_TILES_DIR = 'C:/somewhere/'
+  T.eq(t:mapTiles({}).dir, Adapter.MAP_TILES_DIR, 'a folder outside the temp folder is not used')
+  settings.mapTiles = function() error('changed') end
+  T.eq(t:mapTiles({ { 1, 1, 1 } }), nil, 'a changed Earth leaves the map dark')
+  settings.mapTiles = nil
+  T.eq(t:mapTiles({ { 1, 1, 1 } }), nil, 'an Earth without it leaves the map dark')
+  T.eq(Adapter.new({}):mapTiles({ { 1, 1, 1 } }), nil, 'no Earth at all leaves the map dark')
+end
+
 T.done('Earth adapter (mocked engine)')

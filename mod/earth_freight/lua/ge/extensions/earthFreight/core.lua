@@ -3658,6 +3658,9 @@ function M.new(deps)
       out[#out + 1] = { id = job.id, good = good.name, goodId = good.id,
         depot = depot, network = job.origin ~= nil,
         to = section and section.name or job.drop and 'Off-road drop' or to.name, toId = to.id,
+        -- Where the job goes, for the jobs board's map: the drop-off, an off-road drop's spot or a contract's start
+        -- (none for the Shed in the Desert, a world away).
+        at = location.copy(section and section.start or not section and (job.drop or to) or nil),
         -- A job's GPS button, before it is taken: a town job's goes to the drop-off town, a dangerous
         -- contract's to the start of its road. Off-road drops have no road to route along.
         gps = (section and self.gpsContract == section.id or not job.drop and not section and self.gpsTown == to.id or job.origin ~= nil and self.gpsJob == job.id) or nil,
@@ -4060,6 +4063,10 @@ function M.new(deps)
         problem = not freightBoard and (problem == ON_FOOT and 'Get back in your truck for town pickup and delivery.' or problem) or nil,
         region = place.region, boost = jobs.roadBonusFor(places.boost(place)), character = characterText[kind],
         jobs = board, distance = self.jobDistance or 'any',
+        -- The board's town and the player (with the way they face), for the jobs board's map.
+        at = location.copy(place),
+        me = location.valid(current) and { latitude = current.latitude, longitude = current.longitude,
+          heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading } or nil,
         -- Why the jobs can't be taken here, such as not being at the pickup point.
         takeProblem = freightBoard and freightProblem or (not freightBoard and takeProblem or nil),
         pickup = pickup,
@@ -5434,6 +5441,12 @@ function M.stopStreetView() return safely(function() return ensure():stopStreetV
 function M.openBaseMap() return safely(function() return ensure():openBaseMap() end) end
 function M.openNavigation() return safely(function() return ensure():openNavigation() end) end
 function M.openRadio() return safely(function() return ensure():openRadio() end) end
+-- The jobs board's map asks for satellite tiles (earthAdapter.mapTiles). Never through safely: a tile is not worth
+-- the career, so anything wrong only leaves the map dark.
+function M.mapTiles(list)
+  local ok, result = pcall(function() return active and active.adapter and active.adapter:mapTiles(list) end)
+  return ok and result or nil
+end
 function M.openTrackMaker() return safely(function() return ensure():openTrackMaker() end) end
 function M.onExtensionUnloaded()
   if active and active.freight then active.freight:clear() end

@@ -24,7 +24,10 @@ function app(storage, element, extra) {
   vm.runInNewContext(source, {
     angular: { module(name) {
       assert.equal(name, 'beamng.apps')
-      return { directive(id, factory) { assert.equal(id, 'earthFreightHud'); definition = factory.at(-1)({ $on: (name, fn) => { root[name] = fn } }) } }
+      return { directive(id, factory) {
+        // The jobs board's map is a directive of its own in the same file (test_jobs_map.mjs).
+        if (id === 'earthFreightJobsMap') return
+        assert.equal(id, 'earthFreightHud'); definition = factory.at(-1)({ $on: (name, fn) => { root[name] = fn } }) } }
     } },
     bngApi: { engineLua: command => commands.push(command) },
     setInterval: fn => { timers.set(1, fn); return 1 },
@@ -45,4 +48,14 @@ function app(storage, element, extra) {
   return a
 }
 
-export { app, fixed, help, html, source }
+// The jobs board map's directive, linked to a scope with no canvas: its pure maths is in definition.math.
+function jobsMap() {
+  let definition
+  vm.runInNewContext(source, {
+    angular: { module() { return { directive(id, factory) { if (id === 'earthFreightJobsMap') definition = factory.at(-1)() } } } },
+    window: {}, setInterval: () => 1, clearInterval: () => {}, Date
+  })
+  return definition
+}
+
+export { app, fixed, help, html, jobsMap, source }

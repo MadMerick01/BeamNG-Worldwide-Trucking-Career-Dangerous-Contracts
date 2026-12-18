@@ -12,6 +12,9 @@ local M = {}
 M.GPS_MATCH_METRES = 100
 -- Earth's rock groups, which its Rocks setting turns off (its settings.lua and trees.lua).
 M.ROCK_GROUPS = { 'rock', 'desert_rock' }
+-- The jobs board map's satellite tiles: the most asked for at once, and Earth's folder for them (its settings.lua).
+M.MAP_TILES_MAX = 64
+M.MAP_TILES_DIR = '/temp/beamngEarth/maptiles2/'
 
 local function findCore()
   local core = rawget(_G, 'beamngEarth_core')
@@ -40,6 +43,8 @@ local function defaults()
     -- Loads one of Earth's modules that is not loaded yet; only asked once Earth's core is found.
     load = function(name) return require('beamngEarth/' .. name) end,
     vehicle = function() return getPlayerVehicle(0) end,
+    -- Earth's settings extension, which hands its big map its satellite tiles (mapTiles); not in the modding API.
+    settings = function() return rawget(_G, 'beamngEarth_settings') end,
     -- Which way the game's camera looks, for the Street View page; nil if the game cannot say.
     cameraForward = function()
       local f = rawget(_G, 'getCameraForward')
@@ -195,6 +200,33 @@ function M.new(environment)
     if ok and g and g.lat and g.lon and (location.distance(point,{latitude=g.lat,longitude=g.lon}) or math.huge)<1 then
       call('gpsClear')
     end
+  end
+
+  -- Satellite tiles for the jobs board's map, the way Earth's own big map gets them. The game's UI can't fetch
+  -- anything from the internet, so Earth's server downloads each tile into the game's temp folder and the map shows
+  -- the file. list is { { z, x, y }, ... }, most wanted first; Earth asks its server for the missing ones and says
+  -- which are there now. Returns { dir = the tiles' folder, ready = { 'sat/z/x/y' or 'satp/z/x/y', ... } }, or nil
+  -- when this Earth can't (not running, its server not connected, or changed): the map then stays dark.
+  function a:mapTiles(list)
+    if type(list) ~= 'table' or not env.settings then return nil end
+    local okS, settings = pcall(env.settings)
+    if not okS or type(settings) ~= 'table' or type(settings.mapTiles) ~= 'function' then return nil end
+    local asked = {}
+    for _, t in ipairs(list) do
+      local z, x, y = tonumber(type(t) == 'table' and t[1]), tonumber(type(t) == 'table' and t[2]), tonumber(type(t) == 'table' and t[3])
+      if z and x and y and z >= 0 and z <= 19 and z == math.floor(z) and x == math.floor(x) and y == math.floor(y) then
+        asked[#asked + 1] = { z, x, y, 'sat' }
+        if #asked >= M.MAP_TILES_MAX then break end
+      end
+    end
+    local ok, ready = pcall(settings.mapTiles, asked)
+    if not ok or type(ready) ~= 'table' then return nil end
+    local keys = {}
+    for _, k in ipairs(ready) do
+      if type(k) == 'string' and (k:find('^sat/%d+/%d+/%d+$') or k:find('^satp/%d+/%d+/%d+$')) then keys[#keys + 1] = k end
+    end
+    local dir = type(settings.MAP_TILES_DIR) == 'string' and settings.MAP_TILES_DIR:find('^/temp/') and settings.MAP_TILES_DIR or M.MAP_TILES_DIR
+    return { dir = dir, ready = keys }
   end
 
   function a:setDestination(point, name)

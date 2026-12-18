@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+
+import { app, help, html, jobsMap } from './hud_fixture.mjs'
+
+const map = jobsMap()
+const m = map.math
+const chamonix = { latitude: 45.9237, longitude: 6.8694 }
+const servoz = { latitude: 45.9300, longitude: 6.7600 }     // about 8.5 km west
+const oyace = { latitude: 45.8500, longitude: 7.3800 }      // about 40 km east
+
+test('the map fits the farthest job, so a shorter filter zooms in', () => {
+  const near = m.view(chamonix, [{ at: servoz }], 600, 250, 0)
+  const far = m.view(chamonix, [{ at: servoz }, { at: oyace }], 600, 250, 0)
+  assert.ok(near.z > far.z + 1, 'only near jobs: zoomed in further')
+  for (const v of [near, far]) {
+    const me = v.at(chamonix)
+    assert.ok(Math.abs(me.x - 300) < 0.01 && Math.abs(me.y - 125) < 0.01, 'you are in the middle')
+  }
+  const p = far.at(oyace)
+  assert.ok(p.x > 300 && p.x < 600 - 20, 'the far job is on the map, to the east')
+  const q = near.at(servoz)
+  assert.ok(q.x < 300 && q.x > 20, 'the near job is on the map, to the west')
+  assert.ok(m.view(chamonix, [{ at: oyace }], 600, 250, 1).z > far.z, 'the + button zooms in')
+  assert.ok(m.view(chamonix, [], 600, 250, 0).z <= 17, 'no jobs: not zoomed in past the tiles')
+})
+
+test('the tiles cover the map, nearest the middle first', () => {
+  const v = m.view(chamonix, [{ at: oyace }], 600, 250, 0)
+  const tiles = m.tilesFor(v)
+  assert.ok(tiles.length >= 2 && tiles.length <= 12)
+  const c = m.project(chamonix.latitude, chamonix.longitude, v.zi)
+  assert.equal(tiles[0].x, Math.floor(c.x / 256), 'the first tile holds the middle')
+  assert.equal(tiles[0].y, Math.floor(c.y / 256))
+  for (const t of tiles) assert.equal(t.z, v.zi)
+})
+
+test('the rings are round distances', () => {
+  const v = m.view(chamonix, [{ at: oyace }], 600, 250, 0)
+  const ring = m.ringMetres(v)
+  const lead = ring / Math.pow(10, Math.floor(Math.log10(ring)))
+  assert.ok([1, 2, 5].includes(Math.round(lead)), 'a 1, 2 or 5 of a power of ten: ' + ring)
+  assert.ok(ring / v.metresPerPixel <= 125, 'the outer ring fits on the map')
+})
+
+test('labels next to each other do not overlap', () => {
+  const items = m.placeLabels([{ x: 200, y: 120, labelWidth: 90 }, { x: 205, y: 125, labelWidth: 90 }, { x: 210, y: 118, labelWidth: 90 }], 600, 250)
+  const placed = items.filter(i => i.label).map(i => i.label)
+  assert.ok(placed.length >= 2)
+  for (let i = 0; i < placed.length; i++) {
+    for (let j = i + 1; j < placed.length; j++) {
+      const a = placed[i], b = placed[j]
+      assert.ok(!(a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h), 'labels overlap')
+    }
+  }
+})
+
+test('the Map button is on both job lists and remembered', () => {
+  assert.equal((html.match(/ng-click="toggleJobsMap\(\)"/g) || []).length, 2)
+  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 2)
+  assert.equal((html.match(/data-job="\{\{j\.id\}\}"/g) || []).length, 2, 'rows say which job they are, for a pin to find')
+  const stored = {}
+  const storage = { getItem: k => (k in stored ? stored[k] : null), setItem: (k, v) => { stored[k] = v } }
+  const a = app(storage)
+  assert.equal(a.scope.jobsMapOn(), false, 'closed until opened')
+  a.scope.toggleJobsMap()
+  assert.equal(a.scope.jobsMapOn(), true)
+  assert.equal(stored['earthFreight.jobsMap'], 'on')
+  assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1 }] } }), false, 'no place for any job: no button')
+  assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1, at: servoz }] } }), true)
+  assert.equal(a.scope.hasJobsMap({ town: { jobs: {} } }), false, 'an empty list sent as {}')
+})
+
+test('the help page explains the map', () => {
+  assert.match(help, /Map/)
+  assert.match(help, /pin/)
+})
+
+test('jobs to the same place share a pin, and clicking it again picks the next one', () => {
+  const a = { id: 'a', at: servoz, units: 3, pay: 2230 }, b = { id: 'b', at: servoz, units: 3, pay: 3860 }
+  const c = { id: 'c', at: { ...servoz }, units: 0, pay: 5000 }, d = { id: 'd', at: oyace, units: 2, pay: 22940 }
+  const groups = m.groupPins([a, b, c, d])
+  assert.equal(groups.length, 2)
+  assert.equal(groups[0].jobs.map(j => j.id).join(), 'b,a,c', 'takeable first, best pay first')
+  assert.equal(m.nextJob(groups[0], () => false), b, 'the best first')
+  assert.equal(m.nextJob(groups[0], id => id === 'b'), a, 'then the next')
+  assert.equal(m.nextJob(groups[0], id => id === 'a'), b, 'and round again')
+  assert.equal(m.nextJob({ jobs: [c] }, () => false), null, 'a pin of jobs the car cannot take picks nothing')
+})

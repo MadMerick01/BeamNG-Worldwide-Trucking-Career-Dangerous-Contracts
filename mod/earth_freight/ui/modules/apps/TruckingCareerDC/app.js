@@ -1351,6 +1351,22 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.distances = [{ id: 'any', label: 'Any' }, { id: 'short', label: 'Short' },
         { id: 'medium', label: 'Medium' }, { id: 'long', label: 'Long' }]
       scope.jobDistance = function () { return kept.distance }
+      // The jobs map's Map button (earthFreightJobsMap, at the end of this file): closed until the player opens it, and
+      // remembered. It only shows when a job on the board has a place on the map.
+      var JOBS_MAP = 'earthFreight.jobsMap'
+      if (kept.jobsMap === undefined) {
+        try { kept.jobsMap = window.localStorage.getItem(JOBS_MAP) === 'on' } catch (e) { kept.jobsMap = false }
+      }
+      scope.jobsMapOn = function () { return !!kept.jobsMap }
+      scope.toggleJobsMap = function () {
+        kept.jobsMap = !kept.jobsMap
+        try { window.localStorage.setItem(JOBS_MAP, kept.jobsMap ? 'on' : 'off') } catch (e) {}
+      }
+      scope.hasJobsMap = function (data) {
+        var jobs = data && data.town && Array.isArray(data.town.jobs) ? data.town.jobs : []
+        for (var i = 0; i < jobs.length; i++) if (jobs[i] && jobs[i].at && typeof jobs[i].at.latitude === 'number') return true
+        return false
+      }
       scope.setJobDistance = function (v) {
         if (DISTANCES.indexOf(v) < 0) return
         restoreDistance = false
@@ -2278,6 +2294,323 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         clearInterval(heartbeat)
         mount(false)
       })
+    }
+  }
+}])
+
+// The jobs board's map (the Map button on the jobs' filter row; MadMerick, 18 Dec: "an overall perspective of their
+// location without going to the big map"). You are the white arrow in the middle and each job a pin with its pay;
+// the map zooms to fit the jobs shown, so the distance filter zooms it too. A pin picks its job on the board below,
+// as a click on its row does, and the job picked has a gold ring. Under it, BeamNG.Earth's satellite tiles where Earth
+// has them: the game's UI can't fetch from the internet, so Earth's server saves each tile in the game's temp folder
+// for its own big map and this map shows those files (earthAdapter.mapTiles). Without them it stays a dark map.
+angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
+  var TILE = 256
+  var MAX_Z = 17, MIN_Z = 3
+  // What it remembers between rebuilds of the HUD: tiles already there, and the zoom the +/- buttons set.
+  var kept = { ready: {}, dir: null, zoom: 0, zoomFor: null, images: {} }
+  // Web Mercator: world pixels at zoom z.
+  function project(lat, lon, z) {
+    var n = TILE * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180)
+    s = Math.max(-0.9999, Math.min(0.9999, s))
+    return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }
+  }
+  function valid(p) {
+    return p && typeof p.latitude === 'number' && typeof p.longitude === 'number' && isFinite(p.latitude) && isFinite(p.longitude)
+  }
+  function metresBetween(a, b) {
+    var r = Math.PI / 180, dLat = (b.latitude - a.latitude) * r, dLon = (b.longitude - a.longitude) * r
+    var h = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.pow(Math.sin(dLon / 2), 2)
+    return 2 * 6371008.8 * Math.atan2(Math.sqrt(h), Math.sqrt(Math.max(0, 1 - h)))
+  }
+  // The view: centred on the player (else the board's town), zoomed so every pin fits, east-west across the map's
+  // width and north-south across its height, with room for the labels.
+  function view(centre, pins, w, h, zoomBy) {
+    var cosLat = Math.cos(centre.latitude * Math.PI / 180)
+    var roomX = Math.max(40, w / 2 - 70), roomY = Math.max(30, h / 2 - 28)
+    var metresPerPixel = 1500 / Math.max(40, Math.min(w, h) / 2 - 30)
+    pins.forEach(function (p) {
+      var east = Math.abs(p.at.longitude - centre.longitude) * 111320 * cosLat
+      var north = Math.abs(p.at.latitude - centre.latitude) * 110574
+      metresPerPixel = Math.max(metresPerPixel, east / roomX, north / roomY)
+    })
+    var z = Math.log(156543.034 * Math.cos(centre.latitude * Math.PI / 180) / metresPerPixel) / Math.LN2 + (zoomBy || 0)
+    z = Math.max(MIN_Z, Math.min(MAX_Z, z))
+    var zi = Math.floor(z), scale = Math.pow(2, z - zi), c = project(centre.latitude, centre.longitude, zi)
+    return {
+      z: z, zi: zi, scale: scale, c: c, w: w, h: h,
+      metresPerPixel: 156543.034 * Math.cos(centre.latitude * Math.PI / 180) / Math.pow(2, z),
+      at: function (p) { var q = project(p.latitude, p.longitude, zi); return { x: w / 2 + (q.x - c.x) * scale, y: h / 2 + (q.y - c.y) * scale } }
+    }
+  }
+  // The tiles a view covers, nearest the middle first.
+  function tilesFor(v) {
+    var out = [], n = Math.pow(2, v.zi)
+    var x0 = Math.floor((v.c.x - v.w / 2 / v.scale) / TILE), x1 = Math.floor((v.c.x + v.w / 2 / v.scale) / TILE)
+    var y0 = Math.max(0, Math.floor((v.c.y - v.h / 2 / v.scale) / TILE)), y1 = Math.min(n - 1, Math.floor((v.c.y + v.h / 2 / v.scale) / TILE))
+    for (var x = x0; x <= x1; x++) {
+      for (var y = y0; y <= y1; y++) out.push({ z: v.zi, x: ((x % n) + n) % n, sx: x, y: y })
+    }
+    var cx = v.c.x / TILE - 0.5, cy = v.c.y / TILE - 0.5
+    out.sort(function (a, b) { return Math.hypot(a.sx - cx, a.y - cy) - Math.hypot(b.sx - cx, b.y - cy) })
+    return out
+  }
+  // A ring distance in metres that reads well (1, 2 or 5 of a power of ten), about two thirds of the way out.
+  function ringMetres(v) {
+    var want = Math.min(v.w, v.h) / 2 * 0.66 * v.metresPerPixel
+    var p = Math.pow(10, Math.floor(Math.log(want) / Math.LN10)), best = p
+    ;[1, 2, 5, 10].forEach(function (m) { if (m * p <= want) best = m * p })
+    return best
+  }
+  // Jobs to the same place share one pin (a town often has two or three jobs to the same neighbour): the ones the car
+  // can take first, best pay first.
+  function groupPins(jobs) {
+    var groups = [], byKey = {}
+    jobs.forEach(function (j) {
+      var key = j.at.latitude.toFixed(4) + ',' + j.at.longitude.toFixed(4) + (j.drop ? 'd' : '')
+      var g = byKey[key]
+      if (!g) { g = byKey[key] = { at: j.at, jobs: [] }; groups.push(g) }
+      g.jobs.push(j)
+    })
+    groups.forEach(function (g) {
+      g.jobs.sort(function (a, b) { return ((b.units > 0) ? 1 : 0) - ((a.units > 0) ? 1 : 0) || (b.pay || 0) - (a.pay || 0) })
+    })
+    return groups
+  }
+  // The job a click on a pin picks: its best, or, when one of its jobs is picked already, the next one.
+  function nextJob(group, isOpen) {
+    var can = group.jobs.filter(function (j) { return j.units > 0 })
+    if (!can.length) return null
+    for (var i = 0; i < can.length; i++) if (isOpen(can[i].id)) return can[(i + 1) % can.length]
+    return can[0]
+  }
+  // Where each pin's label goes: to the right, left, below or above, the first spot clear of the others.
+  function placeLabels(items, w, h) {
+    var taken = []
+    var clear = function (r) {
+      if (r.x < 2 || r.y < 2 || r.x + r.w > w - 2 || r.y + r.h > h - 2) return false
+      for (var i = 0; i < taken.length; i++) {
+        var t = taken[i]
+        if (r.x < t.x + t.w && t.x < r.x + r.w && r.y < t.y + t.h && t.y < r.y + r.h) return false
+      }
+      return true
+    }
+    items.forEach(function (it) { taken.push({ x: it.x - 9, y: it.y - 9, w: 18, h: 18 }) })
+    items.forEach(function (it) {
+      var lw = it.labelWidth, lh = 34
+      var spots = [{ x: it.x + 12, y: it.y - lh / 2 }, { x: it.x - 12 - lw, y: it.y - lh / 2 },
+        { x: it.x - lw / 2, y: it.y + 12 }, { x: it.x - lw / 2, y: it.y - 12 - lh }]
+      it.label = null
+      for (var i = 0; i < spots.length; i++) {
+        var r = { x: spots[i].x, y: spots[i].y, w: lw, h: lh }
+        if (clear(r)) { it.label = r; taken.push(r); return }
+      }
+    })
+    return items
+  }
+
+  return {
+    restrict: 'A',
+    scope: true,
+    template: '<div style="position:relative;height:250px;margin:6px 0;border:1px solid #2c4252;border-radius:6px;overflow:hidden;background:#0f1a1f;">' +
+      '<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:pointer;" aria-label="Map of the jobs: click a pin to pick its job"></canvas>' +
+      '<div style="position:absolute;top:6px;right:6px;display:flex;gap:4px;">' +
+      '<button type="button" ng-click="mapZoom(1)" title="Zoom in" aria-label="Zoom the map in" style="padding:0 8px;font-weight:bold;">+</button>' +
+      '<button type="button" ng-click="mapZoom(-1)" title="Zoom out" aria-label="Zoom the map out" style="padding:0 8px;font-weight:bold;">&minus;</button>' +
+      '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" title="Back to fit every job" style="padding:0 8px;">Fit</button></div>' +
+      '</div>',
+    math: { project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
+    link: function (scope, element) {
+      'use strict'
+      var root = element[0] && element[0].firstChild && element[0].firstChild.nodeType === 1 ? element[0].firstChild : element[0]
+      var canvas = root && root.querySelector && root.querySelector('canvas')
+      var ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null
+      var disposed = false, hits = [], lastTiles = [], asking = false, askedAt = 0
+      var town = function () { return scope.data && scope.data.town }
+      // The pins: the jobs on the board with a place on the map, as the list below shows them (its kind filter too).
+      var pins = function () {
+        var t = town(), jobs = t && Array.isArray(t.jobs) ? t.jobs : []
+        return jobs.filter(function (j) {
+          return j && valid(j.at) && scope.showKind(j.contract ? 'dangerous' : 'freight')
+        })
+      }
+      var centre = function () {
+        var t = town()
+        if (t && valid(t.me)) return t.me
+        if (t && valid(t.at)) return t.at
+        return null
+      }
+      var signature = function () {
+        var t = town()
+        if (!t) return ''
+        var me = valid(t.me) ? t.me.latitude.toFixed(4) + ',' + t.me.longitude.toFixed(4) + ',' + Math.round(t.me.heading || 0) : ''
+        return pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' + me + '#' + scope.jobDistance() +
+          '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom
+      }
+      var zoomKey = function () { return (town() && town().id) + '|' + scope.jobDistance() }
+      scope.mapZoom = function (by) {
+        kept.zoom = by === 0 ? 0 : Math.max(-4, Math.min(4, kept.zoom + by))
+        kept.zoomFor = zoomKey()
+        draw()
+      }
+      scope.mapZoomed = function () { return kept.zoom !== 0 }
+
+      function image(src) {
+        var im = kept.images[src]
+        if (!im && typeof Image !== 'undefined') {
+          im = kept.images[src] = new Image()
+          im.onload = function () { if (!disposed) draw() }
+          im.onerror = function () { im.failed = true }
+          im.src = src
+        }
+        return im
+      }
+      // Asks Lua for the tiles the map covers (Earth's server fetches the missing ones), every second while some are
+      // missing; nothing comes back when Earth can't, and the map stays dark.
+      function askTiles() {
+        if (asking || !lastTiles.length || typeof bngApi === 'undefined' || !bngApi.engineLua) return
+        var missing = lastTiles.filter(function (t) { return !kept.ready['sat/' + t.z + '/' + t.x + '/' + t.y] })
+        if (!missing.length || Date.now() - askedAt < 900) return
+        asking = true; askedAt = Date.now()
+        var list = JSON.stringify(missing.slice(0, 64).map(function (t) { return [t.z, t.x, t.y] }))
+        bngApi.engineLua("earthFreight_core and earthFreight_core.mapTiles and earthFreight_core.mapTiles(jsonDecode('" + list + "')) or nil", function (r) {
+          asking = false
+          if (disposed || !r || typeof r !== 'object' || typeof r.dir !== 'string') return
+          kept.dir = r.dir
+          var added = false
+          ;(Array.isArray(r.ready) ? r.ready : []).forEach(function (k) {
+            if (typeof k !== 'string') return
+            var real = k.indexOf('sat/') === 0, key = real ? k : 'sat/' + k.slice(5)
+            if (real || !kept.ready[key]) { if (kept.ready[key] !== (real ? 'sat' : 'satp')) added = true; kept.ready[key] = real ? 'sat' : 'satp' }
+          })
+          if (added) draw()
+        })
+      }
+
+      function draw() {
+        if (disposed || !ctx || !canvas) return
+        var w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
+        if (!w || !h) return
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+          canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
+        }
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+        ctx.fillStyle = '#0f1a1f'
+        ctx.fillRect(0, 0, w, h)
+        hits = []
+        var c = centre()
+        if (!c) return
+        if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
+        var list = pins()
+        var v = view(c, list, w, h, kept.zoom)
+        // Satellite tiles where Earth has them, darkened so the pins stand out.
+        lastTiles = tilesFor(v)
+        var anyTile = false
+        if (kept.dir) {
+          var size = TILE * v.scale
+          lastTiles.forEach(function (t) {
+            var kind = kept.ready['sat/' + t.z + '/' + t.x + '/' + t.y]
+            if (!kind) return
+            var im = image(kept.dir + (kind === 'satp' ? 'prov/' : '') + t.z + '/' + t.x + '/' + t.y + '.jpg')
+            if (im && im.complete && im.naturalWidth && !im.failed) {
+              ctx.drawImage(im, w / 2 + (t.sx * TILE - v.c.x) * v.scale, h / 2 + (t.y * TILE - v.c.y) * v.scale, size + 0.5, size + 0.5)
+              anyTile = true
+            }
+          })
+          if (anyTile) { ctx.fillStyle = 'rgba(10,15,21,.35)'; ctx.fillRect(0, 0, w, h) }
+        }
+        askTiles()
+        var me = v.at(c)
+        // Two rings round you, with their distance.
+        var ring = ringMetres(v)
+        ctx.setLineDash([5, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = anyTile ? 'rgba(242,246,245,.45)' : '#2c4252'
+        ctx.font = '12px sans-serif'; ctx.fillStyle = anyTile ? '#dfe7e4' : '#5f7d90'
+        ;[ring / 2, ring].forEach(function (m) {
+          var r = m / v.metresPerPixel
+          ctx.beginPath(); ctx.arc(me.x, me.y, r, 0, Math.PI * 2); ctx.stroke()
+          if (r > 26) ctx.fillText(scope.dist ? scope.dist(m) : Math.round(m / 1000) + ' km', me.x + 4, me.y - r - 4)
+        })
+        ctx.setLineDash([])
+        var open = list.filter(function (j) { return scope.jobOpen(j.id) })[0]
+        // Faint lines out to each job, and a gold one to the job picked.
+        groupPins(list).forEach(function (g) {
+          var j = g.jobs.indexOf(open) >= 0 ? open : g.jobs[0]
+          var q = v.at(g.at)
+          ctx.beginPath(); ctx.moveTo(me.x, me.y); ctx.lineTo(q.x, q.y)
+          if (j === open) { ctx.setLineDash([]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#f5c542' } else { ctx.setLineDash([3, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(201,214,210,.45)' }
+          ctx.stroke()
+        })
+        ctx.setLineDash([])
+        // Pins, those the car can't take grey; then their labels where they fit (the picked one first).
+        ctx.font = 'bold 12px sans-serif'
+        var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US') }
+        var items = groupPins(list).map(function (g) {
+          var q = v.at(g.at), best = g.jobs[0], can = best.units > 0
+          var takeable = g.jobs.filter(function (j) { return j.units > 0 })
+          var name = best.drop ? 'Off-road drop' : best.to
+          var pay = !can ? (best.fluid ? 'needs a tank' : 'needs a cargo box')
+            : takeable.length > 1 ? takeable.length + ' jobs, up to ' + money(best.pay) : money(best.pay)
+          var picked = g.jobs.indexOf(open) >= 0
+          if (picked && takeable.length > 1) pay = money(open.pay) + ' (' + (takeable.indexOf(open) + 1) + ' of ' + takeable.length + ')'
+          return { group: g, job: best, x: q.x, y: q.y, can: can, name: name, pay: pay, picked: picked,
+            color: best.contract ? '#eb5757' : can ? (scope.dotColor(best.level) === '#7d8b88' ? '#e6ecea' : scope.dotColor(best.level)) : '#56636b',
+            labelWidth: Math.max(ctx.measureText(name).width, ctx.measureText(pay).width) + 14 }
+        })
+        items.sort(function (a, b) { return (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || (b.can ? 1 : 0) - (a.can ? 1 : 0) || (b.job.pay || 0) - (a.job.pay || 0) })
+        placeLabels(items, w, h)
+        items.slice().reverse().forEach(function (it) {
+          if (it.picked) { ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke() }
+          ctx.beginPath(); ctx.arc(it.x, it.y, it.picked ? 9 : 7, 0, Math.PI * 2)
+          ctx.fillStyle = it.color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0a0f15'; ctx.stroke()
+          if (it.label) {
+            var r = it.label
+            ctx.fillStyle = it.picked ? '#f5c542' : 'rgba(10,15,21,.88)'; ctx.fillRect(r.x, r.y, r.w, r.h)
+            if (!it.picked) { ctx.lineWidth = 1; ctx.strokeStyle = it.can ? '#4d6f86' : '#2c3a42'; ctx.strokeRect(r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1) }
+            ctx.fillStyle = it.picked ? '#0a0f15' : it.can ? '#f2f6f5' : '#7d8b88'; ctx.fillText(it.name, r.x + 7, r.y + 14)
+            ctx.fillStyle = it.picked ? '#0a0f15' : it.can ? it.color : '#7d8b88'; ctx.fillText(it.pay, r.x + 7, r.y + 28)
+          }
+          if (it.can) hits.push({ group: it.group, x: it.x, y: it.y, r: it.label })
+        })
+        // You: a white arrow the way you face.
+        ctx.save(); ctx.translate(me.x, me.y); ctx.rotate(((town().me && town().me.heading) || 0) * Math.PI / 180)
+        ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4); ctx.lineTo(-8, 9); ctx.closePath()
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#000'; ctx.stroke()
+        ctx.restore()
+        ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#86b4d2'; ctx.fillText('N \u2191', 8, 18)
+        if (anyTile) { ctx.font = '10px sans-serif'; ctx.fillStyle = 'rgba(242,246,245,.75)'; ctx.fillText('Satellite: BeamNG.Earth', 8, h - 8) }
+      }
+
+      // A pin (or its label) picks its job: its row opens below, with Take job, and comes into view.
+      if (canvas && canvas.addEventListener) {
+        canvas.addEventListener('click', function (ev) {
+          var box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top
+          var hit = null, best = 16
+          hits.forEach(function (p) {
+            var d = Math.hypot(p.x - x, p.y - y)
+            if (d < best) { best = d; hit = p }
+          })
+          if (!hit) hits.forEach(function (p) { if (!hit && p.r && x >= p.r.x && x <= p.r.x + p.r.w && y >= p.r.y && y <= p.r.y + p.r.h) hit = p })
+          var job = hit && nextJob(hit.group, scope.jobOpen)
+          if (!job) return
+          scope.$evalAsync(function () {
+            if (!scope.jobOpen(job.id)) scope.toggleJob(job.id)
+            setTimeout(function () {
+              var rows = document.querySelectorAll ? document.querySelectorAll('[data-job]') : []
+              for (var i = 0; i < rows.length; i++) {
+                if (rows[i].getAttribute('data-job') === String(job.id) && rows[i].offsetParent !== null) {
+                  if (rows[i].scrollIntoView) rows[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+                  break
+                }
+              }
+            }, 50)
+          })
+        })
+      }
+      scope.$watch(function () { return signature() + '#' + (scope.data && scope.data.town && pins().filter(function (j) { return scope.jobOpen(j.id) }).map(function (j) { return j.id }).join()) }, function () { draw() })
+      // Tiles keep coming after the board stops changing, and the map's size can change with the window.
+      var tick = setInterval(function () { if (!disposed) draw() }, 1000)
+      scope.$on('$destroy', function () { disposed = true; clearInterval(tick) })
+      draw()
     }
   }
 }])

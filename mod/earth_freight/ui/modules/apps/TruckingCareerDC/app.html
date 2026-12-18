@@ -956,10 +956,12 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:#c9d6d2;" role="group" aria-label="Distance">
               <span style="flex:1;min-width:0;font-size:18px;font-weight:bold;color:#9ccbe8;">Jobs from {{data.town.name}}</span>
               <button type="button" ng-repeat="o in distances" ng-click="setJobDistance(o.id)" aria-pressed="{{jobDistance() === o.id}}" title="{{distanceTitle(o.id)}}" ng-style="jobDistance() === o.id ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:1px 7px;border:1px solid #4d6f86;border-radius:4px;">{{o.label}}</button>
+              <button type="button" ng-if="hasJobsMap(data)" ng-click="toggleJobsMap()" aria-pressed="{{jobsMapOn()}}" title="{{jobsMapOn() ? 'Hide the map' : 'Where the jobs go, on a map: click a pin to pick its job'}}" ng-style="jobsMapOn() ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {color:'#9ccbe8'}" style="padding:1px 8px;border:1px solid #9ccbe8;border-radius:4px;font-weight:bold;">{{jobsMapOn() ? '&#9662;' : '&#9656;'}} Map</button>
             </div>
+            <div ng-if="jobsMapOn() && hasJobsMap(data)" earth-freight-jobs-map></div>
             <div ng-if="data.town.takeProblem" style="margin-top:4px;color:#f2c94c;">{{data.town.takeProblem}}</div>
             <div ng-if="hasOutside(data.town.jobs)" style="margin-top:4px;font-size:13px;color:#f2c94c;">No towns that far from {{data.town.name}}, so the jobs marked "nearest" go to the closest towns instead.</div>
-            <div ng-repeat="j in data.town.jobs track by $index" ng-if="showJob(j)">
+            <div ng-repeat="j in data.town.jobs track by $index" ng-if="showJob(j)" data-job="{{j.id}}">
               <div class="ef-jr" ng-class="{'ef-jr-on': jobOpen(j.id)}" role="button" tabindex="0" ng-click="toggleJob(j.id)" aria-expanded="{{jobOpen(j.id)}}" title="Details, load and Take job">
                 <span class="ef-ar" aria-hidden="true">{{jobOpen(j.id) ? '&#9660;' : '&#9654;'}}</span>
                 <div class="ef-jl" ng-if="j.contract && j.contract.special"><span class="ef-tag" style="background:#f2994a;">DANGEROUS</span> <b>{{j.good}}</b> to {{j.to}} <small>{{dist(j.distanceMetres)}} north, no roads</small></div>
@@ -1104,7 +1106,9 @@
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:#c9d6d2;" role="group" aria-label="Distance">
               <span style="flex:1;min-width:0;font-size:14px;font-weight:bold;color:#f2f6f5;">Jobs</span>
               <button type="button" ng-repeat="o in distances" ng-click="setJobDistance(o.id)" aria-pressed="{{jobDistance() === o.id}}" title="{{distanceTitle(o.id)}}" ng-style="jobDistance() === o.id ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:1px 7px;border:1px solid #4d6f86;border-radius:4px;">{{o.label}}</button>
+              <button type="button" ng-if="hasJobsMap(data)" ng-click="toggleJobsMap()" aria-pressed="{{jobsMapOn()}}" title="{{jobsMapOn() ? 'Hide the map' : 'Where the jobs go, on a map: click a pin to pick its job'}}" ng-style="jobsMapOn() ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {color:'#9ccbe8'}" style="padding:1px 8px;border:1px solid #9ccbe8;border-radius:4px;font-weight:bold;">{{jobsMapOn() ? '&#9662;' : '&#9656;'}} Map</button>
             </div>
+            <div ng-if="jobsMapOn() && hasJobsMap(data)" earth-freight-jobs-map></div>
             <div ng-if="data.load" style="font-size:12px;color:#c9d6d2;">Deliver or abandon your job to take another.</div>
             <div ng-if="data.town.pickup && !data.town.pickup.inZone" style="display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 8px;border:1px solid #9ccbe8;border-radius:6px;">
               <div ng-if="data.town.pickup.arrow != null" aria-hidden="true" title="Where the pickup point is: straight up is the way you're facing" ng-style="arrowStyle(data.town.pickup)" style="flex:none;width:36px;height:36px;color:#9ccbe8;"><svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block;"><polygon points="12,1 18.5,22.5 12,17.5 5.5,22.5" fill="currentColor" stroke="#0a0f15" stroke-width="1.2" stroke-linejoin="round" /><circle cx="12" cy="14" r="1.6" fill="#0a0f15" /></svg></div>
@@ -1114,7 +1118,7 @@
             <div ng-if="data.town.pickup.inZone" style="margin:6px 0;font-size:13px;font-weight:bold;color:#6fcf97;">At the {{data.town.name}} pickup point<div ng-if="!boardButton(data) && !data.load" style="font-weight:normal;font-size:12px;color:#f2c94c;">{{data.town.takeProblem || 'The jobs board opens once this is sorted.'}}</div></div>
             <div ng-if="hasOutside(data.town.jobs)" style="font-size:12px;color:#f2c94c;">No towns that far from {{data.town.name}}, so the jobs marked "nearest" go to the closest towns instead.</div>
             <div ng-if="data.beacon && showKind('dangerous')" style="padding:5px 0;border-bottom:1px solid rgba(77,111,134,.3);font-size:13px;"><span style="color:#eb5757;font-weight:bold;">Don't ask questions</span> &middot; ${{data.beacon.pay | number:0}} <span style="color:#7d8b88;font-size:12px;">beacon {{dist(data.beacon.distanceMetres)}} {{data.beacon.direction}}, quiet in {{clock(data.beacon.secondsLeft)}}. Follow it on the Route tab.</span></div>
-            <div ng-repeat="j in data.town.jobs track by $index" ng-if="showJob(j)" ng-style="jobOpen(j.id) ? {background:'rgba(156,203,232,.06)'} : {}" style="padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
+            <div ng-repeat="j in data.town.jobs track by $index" ng-if="showJob(j)" data-job="{{j.id}}" ng-style="jobOpen(j.id) ? {background:'rgba(156,203,232,.06)'} : {}" style="padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
              <div style="display:flex;align-items:center;gap:6px;">
               <div class="ef-hit" role="button" tabindex="0" ng-click="toggleJob(j.id)" aria-expanded="{{jobOpen(j.id)}}" title="Details and load" style="font-size:13px;">
                 <span class="ef-ar" aria-hidden="true">{{jobOpen(j.id) ? '&#9660;' : '&#9654;'}}</span>
