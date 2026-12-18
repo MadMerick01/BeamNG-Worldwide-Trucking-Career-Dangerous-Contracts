@@ -193,6 +193,7 @@ do
   T.check(location.distance(v.town.at, v.town.jobs[4].at) > 20000, "the long haul's pin is out past 20 km")
   T.check(location.valid(v.town.at), "the board's town is on the map")
   T.check(location.valid(v.town.me), 'so is the player')
+  T.check(location.valid(v.town.pickup.at), 'and the pickup point, for the map before the jobs board opens')
   for _, j in ipairs(v.town.jobs) do T.check(j.contract == nil or j.contract.special, 'no road dangerous contract: they are off for now') end
   T.eq(v.career.contractsOn, nil, 'and the start page leaves out the Dangerous count')
   T.check(v.town.jobs[3].fluid and v.town.jobs[3].units == 0 and not v.town.jobs[3].allowed, 'a fluid needs a tank')
