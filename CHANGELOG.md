@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 414 · 18 Dec 2026
+
+- **The jobs board has a map.** Press **Map** at the end of the distance buttons to see where every job goes, with you as the white arrow in the middle and each job as a pin with its pay. Click a pin to pick that job: its line opens with Take job and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Short, Medium and Long zoom the map to fit, and + and − zoom it yourself. It stays open or closed the way you left it.
+- When BeamNG.Earth has satellite pictures for the area, the jobs map shows them underneath, the same pictures as Earth's big map. Without them it's a dark map. Your saves still work.
+
 ## Build 413 · 18 Dec 2026
 
 - **The dash puts the road first.** Your money, fuel and car share the top line, your licence is a slim bar under them, and the middle shows where you're going, how far and what it pays. The title bar is gone.
