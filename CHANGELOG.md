@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 429 · 19 Dec 2026
+
+- **The Jobs page is now a big square map of the town's jobs.** The buttons at the top are Any, Short, Medium and Long. Each one shows the map with that distance's jobs as pins and zooms the map to fit them all, even far ones. Pressing the same distance again zooms back out to fit. Tap a pin and that job's card opens under the map with its details, GPS, Load slider and Take job. There is no long job list any more, and no Map button to press.
+- **New Contracts button** at the end of the row, with how many there are. It has no map, only cards: fuel runs, power runs, VIP Race Transit and any job that moves you to its start. Fuel runs, power runs and VIP jobs used to be under the Freight, VIP and All chips, which are gone.
+- Your saves work as before. The page remembers whether you last had a distance or Contracts open.
+
 ## Build 428 · 19 Dec 2026
 
 - **Picking a truck in the vehicle menu now takes you straight back to it.** When your licence covers the truck you picked, the menu closes, you're back in the driver's seat and its bill opens on the Garage tab, ready to pay or undo. If it's above your licence, the menu stays open and a box over it shows the licence the truck needs, the one you hold and how to get there, with a Pick another button and a Get my car back button.
