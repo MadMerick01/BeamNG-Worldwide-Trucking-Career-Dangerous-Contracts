@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 438 · 19 Dec 2026
+
+- **Delivering a Power Run no longer sends your truck back to where you last reset it.** The game could reset the truck as the load came off, putting it back at your last reset point (often where you last fixed a flat), leaving your trailers at the plant and asking for a relocation fee. Now, whenever a load goes on or comes off, the spot where your truck and trailers stand becomes their reset point, so a reset leaves them where they are. This works for every kind of job, not just Power Runs. Your save still works.
+- After a delivery or loading a job, pressing the game's reset puts your truck back where that happened, not at an older reset point.
+
 ## Build 437 · 19 Dec 2026
 
 - **Two tankers behind a dolly now need only a Multi Combination licence**, the same as a tanker and a dry van. Adding the second tanker on Your trailers used to ask for Road Train Master, because the dolly was weighed as if it carried a full load of its own and pushed the rig over 100 t. A dolly now counts only its own weight. A tanker and a dolly on their own still count as Heavy Combination, since a dolly isn't a trailer. Your save still works.
