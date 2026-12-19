@@ -1695,6 +1695,23 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (p) scope.copyCoordinates(p)
       }
       scope.bookOffer = function () { if (scope.data.shipping && scope.data.shipping.offer && scope.data.shipping.offer.allowed) core('bookOffer()') }
+      // The Relocate tab is a loading dock: its tiles and buttons open one drawer at a time, like the Garage's tool board.
+      scope.rTool = function (id) { kept.relocateTool = kept.relocateTool === id ? null : id }
+      scope.rToolOpen = function (id) { return kept.relocateTool === id }
+      // Your base: one base is booked at once; several open the list to pick from.
+      scope.pickBase = function () {
+        var list = scope.data.shipping && scope.data.shipping.bases
+        if (!list || !list.length) return
+        if (list.length === 1) scope.bookShipping(list[0].id)
+        else scope.rTool('bases')
+      }
+      // Dollars in a few characters, for the price ladder: $300, $1.4k, $30k.
+      scope.shortMoney = function (n) {
+        if (typeof n !== 'number' || !isFinite(n)) return ''
+        if (n < 1000) return '$' + Math.round(n)
+        var k = n / 1000
+        return '$' + (k < 10 && Math.round(k * 10) % 10 ? k.toFixed(1) : String(Math.round(k))) + 'k'
+      }
       scope.clock = function (seconds) {
         if (typeof seconds !== 'number' || !isFinite(seconds)) return ''
         var s = Math.max(0, Math.ceil(seconds))

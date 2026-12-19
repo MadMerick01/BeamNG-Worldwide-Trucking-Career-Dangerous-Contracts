@@ -171,6 +171,33 @@
     .ef-invoice button[style*="background:#f2c94c"], .ef-invoice button[style*="background:#f5c542"] { background: #1b1f24 !important; color: #f5c542 !important }
     .ef-invoice button:not([disabled])[ng-click^="askToPay"] { background: #1b1f24 !important; color: #f5c542 !important }
     @media (max-width: 700px) { .ef-bay-car, .ef-tools { flex-basis: 100% } .ef-shop { grid-template-columns: 1fr } }
+    /* The Relocate tab: a loading dock. The rig and its price class, then where to as tiles, like the Garage's shop. */
+    .ef-dock { align-items: center }
+    .ef-dock .ef-dock-badge { min-width: 44px; padding: 6px 8px; font-size: 22px }
+    .ef-ladder { display: flex; gap: 3px; margin-top: 6px }
+    .ef-ladder > div { flex: 1; min-width: 0; padding: 3px 0; border: 1px solid #2a3744; border-radius: 4px; background: rgba(77,111,134,.15); text-align: center; font-size: 10px; color: #7d8b88 }
+    .ef-ladder b { display: block; font-size: 11px; color: #c9d6d2 }
+    .ef-ladder > div.ef-ladder-me { border-color: #f5c542; background: #f5c542; color: #0a0f15 } .ef-ladder-me b { color: #0a0f15 }
+    .ef-reloc .ef-tile { position: relative; overflow: hidden }
+    .ef-tile-price { font: 900 17px 'Arial Black', Arial, sans-serif; color: #f2f6f5 }
+    .ef-reloc .ef-tile-free { border: 2px solid #6fcf97; background: linear-gradient(180deg, rgba(111,207,151,.26), rgba(111,207,151,.05)) }
+    .ef-reloc .ef-tile-free:hover { border-color: #8fe0b0; background: linear-gradient(180deg, rgba(111,207,151,.36), rgba(111,207,151,.08)) }
+    .ef-tile-free svg { stroke: #6fcf97 } .ef-tile-free b { color: #6fcf97 }
+    .ef-ribbon { position: absolute; top: 7px; right: -26px; transform: rotate(35deg); padding: 1px 28px; background: #6fcf97; color: #0a0f15; font: 900 10px sans-serif; font-style: normal; letter-spacing: 1px }
+    .ef-rtools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px }
+    .ef-reloc .ef-rtools .ef-tool { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 7px 10px; text-align: left }
+    .ef-rtools .ef-tool svg { flex: none; stroke: #9ccbe8 } .ef-rtools .ef-tool b { display: block }
+    .ef-ticket { display: flex; border-radius: 5px; background: #f3efe3; color: #1b1f24; box-shadow: 0 6px 18px rgba(0,0,0,.5); transform: rotate(-.4deg); overflow: hidden }
+    .ef-ticket-l { flex: 1; min-width: 0; padding: 12px 16px }
+    .ef-ticket-r { flex: 0 0 170px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 12px 14px; border-left: 2px dashed #b8ae93; text-align: center }
+    .ef-ticket-k { font: bold 10px sans-serif; letter-spacing: 2px; color: #9a6b00; text-transform: uppercase }
+    .ef-ticket-to { font: 900 21px 'Arial Black', Arial, sans-serif; text-transform: uppercase; overflow-wrap: anywhere }
+    .ef-ticket-s { font-size: 12px; color: #5f5949 }
+    .ef-ticket-fee { font: bold 22px "Courier New", monospace }
+    .ef-ticket button { color: #1b1f24 !important; background: transparent !important; border: 1px solid #1b1f24 !important }
+    .ef-ticket .ef-ticket-go { padding: 7px; background: #1b1f24 !important; color: #f5c542 !important; font-weight: bold }
+    .ef-ticket input { color: #1b1f24 !important; background: #fff !important; border-color: #b8ae93 !important }
+    @media (max-width: 700px) { .ef-ticket { flex-direction: column } .ef-ticket-r { flex-basis: auto; border-left: none; border-top: 2px dashed #b8ae93 } .ef-rtools { grid-template-columns: 1fr } }
   </style>
   <section class="ef-placement" ng-show="data.home.physical.preview" role="region" aria-label="Depot placement">
     <header ng-mousedown="dragDepot($event)" title="Drag to move this panel">&#8942;&#8942; Placing: {{data.home.physical.preview.name}} <span style="float:right">{{data.home.physical.preview.heading}}&deg;</span></header>
@@ -825,7 +852,7 @@
       <div style="font-size:11px;font-weight:bold;letter-spacing:3px;color:#f2c94c;">RELOCATE HERE?</div>
       <div style="font-size:22px;font-weight:900;line-height:1.15;">{{data.relocateHere.name}}</div>
       <div ng-if="data.relocateHere.region !== data.relocateHere.name" style="font-size:13px;color:#c9d6d2;">{{data.relocateHere.region}}</div>
-      <div style="margin-top:6px;font-size:14px;"><span ng-if="data.relocateHere.distanceMetres != null">{{dist(data.relocateHere.distanceMetres)}} from where you left. </span>Pay <b style="color:#f2c94c;">${{data.relocateHere.fee | number:0}}</b> to relocate here, or go back for free. Deliveries and driving don't count until you choose.</div>
+      <div style="margin-top:6px;font-size:14px;"><span ng-if="data.relocateHere.distanceMetres != null">{{dist(data.relocateHere.distanceMetres)}} from where you left. </span><span ng-if="data.relocateHere.sponsor">{{data.relocateHere.sponsor}} pays for relocating here. Stay, or go back.</span><span ng-if="!data.relocateHere.sponsor">Pay <b style="color:#f2c94c;">${{data.relocateHere.fee | number:0}}</b> to relocate here, or go back for free.</span> Deliveries and driving don't count until you choose.</div>
       <div ng-if="data.relocateHere.landing" role="status" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Landing. The terrain takes a few seconds to load.</div>
       <div ng-if="data.relocateHere.goingBack" role="status" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Going back. The terrain takes a few seconds to load.</div>
       <div ng-if="data.relocateHere.problem" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.relocateHere.problem}}</div>
@@ -836,7 +863,7 @@
         <button type="button" aria-label="Copy where you left" ng-click="copyCoordinates(data.relocateHere)">Copy</button>
       </div>
       <div style="margin-top:10px;display:flex;gap:8px;">
-        <button type="button" ng-click="payRelocation()" ng-disabled="!data.relocateHere.payAllowed" ng-style="{opacity: data.relocateHere.payAllowed ? 1 : 0.5}" style="flex:1;padding:8px 12px;font-size:16px;font-weight:bold;background:#f2c94c;color:#0a0f15;border:1px solid #f2c94c;border-radius:6px;">Pay ${{data.relocateHere.fee | number:0}}</button>
+        <button type="button" ng-click="payRelocation()" ng-disabled="!data.relocateHere.payAllowed" ng-style="{opacity: data.relocateHere.payAllowed ? 1 : 0.5}" style="flex:1;padding:8px 12px;font-size:16px;font-weight:bold;background:#f2c94c;color:#0a0f15;border:1px solid #f2c94c;border-radius:6px;"><span ng-if="data.relocateHere.sponsor">Stay here (free)</span><span ng-if="!data.relocateHere.sponsor">Pay ${{data.relocateHere.fee | number:0}}</span></button>
         <button type="button" ng-click="goBackUnpaid()" ng-disabled="!data.relocateHere.backAllowed" ng-style="{opacity: data.relocateHere.backAllowed ? 1 : 0.5}" style="flex:1;padding:8px 12px;font-size:16px;border:1px solid #4d6f86;border-radius:6px;">Go back (free)</button>
       </div>
     </div>
@@ -1760,10 +1787,89 @@
         </div>
         <p role="status" ng-repeat="text in [data.carChange || data.usedCars ? null : data.carFeedback, data.partsChange ? null : data.partsFeedback, data.repairFeedback] track by $index" ng-if="text" style="margin:6px 0;">{{text}}</p>
       </div>
-      <div ng-if="tab === 'relocate'">
-        <div ng-if="data.shipping.players && !data.shipping.booking" style="margin:0 0 8px;padding:10px;border:1px solid #56ccf2;border-radius:6px;">
-          <div style="font-weight:bold;color:#56ccf2;">Relocate to a player</div>
-          <div style="font-size:13px;color:#c9d6d2;">Join another trucker on this server and work near them. Same fee as any relocation, with an empty car.</div>
+      <div ng-if="tab === 'relocate'" class="ef-garage ef-reloc">
+        <div ng-if="data.shipping.booking" class="ef-ticket">
+          <div class="ef-ticket-l">
+            <div class="ef-ticket-k">Relocation ticket<span ng-if="data.shipping.rig"> &middot; {{data.shipping.rig.name}}</span></div>
+            <div class="ef-ticket-to">{{data.shipping.booking.name}}</div>
+            <div class="ef-ticket-s">{{data.shipping.booking.region}}<span ng-if="data.shipping.booking.distanceMetres != null"> &middot; {{dist(data.shipping.booking.distanceMetres)}} from here</span> &middot; your car goes, cargo can't</div>
+            <div ng-if="data.shipping.booking.offer" class="ef-ticket-s">{{data.shipping.booking.name}} pays for this relocation.</div>
+            <div ng-if="data.shipping.booking.kind === 'base'" class="ef-ticket-s">Half price: it's your base.</div>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <input aria-label="Relocation coordinates (latitude, longitude)" type="text" readonly ng-value="coordinates(data.shipping.booking)" style="box-sizing:border-box;width:100%;min-width:0;flex:1;user-select:text;" />
+              <button type="button" aria-label="Copy relocation coordinates" ng-click="copyCoordinates(data.shipping.booking)">Copy</button>
+            </div>
+            <div ng-if="data.shipping.booking.teleporting" role="status" class="ef-ticket-s" style="margin-top:4px;">Teleporting. The terrain takes a few seconds to load.</div>
+            <div class="ef-ticket-s" style="margin-top:4px;">Press Teleport, or paste the coordinates into the BeamNG.Earth map and teleport there.</div>
+          </div>
+          <div class="ef-ticket-r">
+            <div class="ef-ticket-k">Paid</div>
+            <div class="ef-ticket-fee">${{data.shipping.booking.fee | number:0}}</div>
+            <button type="button" class="ef-ticket-go" aria-label="Teleport to {{data.shipping.booking.name}}" ng-click="teleportToBooking()" ng-disabled="!data.shipping.booking.teleportAllowed">Teleport</button>
+            <button type="button" ng-click="cancelShipping()">Cancel<span ng-if="data.shipping.booking.fee > 0"> (refund ${{data.shipping.booking.fee | number:0}})</span></button>
+          </div>
+        </div>
+        <div ng-if="data.shipping.pending" style="color:#f2c94c;font-size:13px;">Deliver within {{distKm(data.shipping.pending.radiusKm)}} of {{data.shipping.pending.name}} and it pays back your ${{data.shipping.pending.fee | number:0}} relocation<span ng-if="data.shipping.pending.distanceMetres != null"> ({{dist(data.shipping.pending.distanceMetres)}} away)</span>.</div>
+        <div ng-if="data.shipping.rig && !data.shipping.booking" class="ef-bay ef-dock">
+          <div class="ef-lic-badge ef-dock-badge" title="{{data.shipping.rig.name}}">{{data.shipping.rig.id}}</div>
+          <div class="ef-bay-info">
+            <div class="ef-bay-tag">ON THE LOADING DOCK <button type="button" class="ef-q" ng-click="help('relocate')" title="How relocating works" aria-label="How relocating works">?</button></div>
+            <div class="ef-bay-name">{{data.car.name || 'Your car'}}</div>
+            <div class="ef-bay-sub">{{data.shipping.rig.name}} rig. Relocating is priced by the class of what you move, trailers and all. Cargo stays behind.</div>
+            <div class="ef-ladder" aria-label="Relocation price of each licence class">
+              <div ng-repeat="k in data.shipping.ladder track by k.id" ng-class="{'ef-ladder-me': k.mine}" title="{{k.name}}">{{k.id}}<b>{{shortMoney(k.fee)}}</b></div>
+            </div>
+          </div>
+        </div>
+        <div ng-if="data.shipping && !data.shipping.booking" class="ef-gpanel">
+          <div class="ef-gph">Where to?<span ng-if="data.rules">Farther costs a bit more: +{{data.rules.relocateKmShare}} each {{distKm(data.rules.relocateKmStep)}}, at most , at most &times;{{data.rules.relocateMaxTimes}}</span>times;{{data.rules.relocateMaxTimes}}</span></div>
+          <div ng-if="data.shipping.problem" style="margin:-2px 0 8px;color:#f2c94c;">{{data.shipping.problem}}</div>
+          <div class="ef-shop">
+            <button type="button" ng-if="data.shipping.offer" class="ef-tile ef-tile-free" ng-click="bookOffer()" ng-disabled="!data.shipping.offer.allowed" title="The town pays for your relocation">
+              <i class="ef-ribbon">FREE</i>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6"/></svg>
+              <b>Sponsored: {{data.shipping.offer.name}}</b><span class="ef-tile-price">$0</span>
+              <small>{{data.shipping.offer.region}} &middot; rough roads pay &times;{{data.shipping.offer.boost | number:1}}<br>The town pays<span ng-if="data.shipping.offer.here">. You're already here</span>. New town in {{clock(data.shipping.offer.secondsLeft)}}</small>
+            </button>
+            <button type="button" ng-if="data.shipping.bases.length" class="ef-tile" ng-class="{'ef-tool-on': rToolOpen('bases')}" ng-click="pickBase()" ng-disabled="data.shipping.bases.length === 1 && !data.shipping.bases[0].allowed">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>
+              <b>{{data.shipping.bases.length > 1 ? 'Your bases' : 'Your base'}}</b>
+              <span ng-if="data.shipping.bases.length === 1 && !data.shipping.bases[0].here" class="ef-tile-price">${{data.shipping.bases[0].fee | number:0}}</span>
+              <span ng-if="data.shipping.bases.length === 1 && data.shipping.bases[0].here" class="ef-tile-price">You're here</span>
+              <span ng-if="data.shipping.bases.length > 1" class="ef-tile-price">{{data.shipping.bases.length}} bases</span>
+              <small>Half price<span ng-if="data.shipping.bases.length === 1"> &middot; {{data.shipping.bases[0].region}}</span><span ng-if="data.shipping.bases.length > 1">: pick one</span></small>
+            </button>
+            <button type="button" class="ef-tile" ng-class="{'ef-tool-on': rToolOpen('map')}" ng-click="rTool('map')">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+              <b>Anywhere</b><span ng-if="data.shipping.rig" class="ef-tile-price">from ${{data.shipping.rig.fee | number:0}}</span>
+              <small>Open the big map, right-click,<br>Teleport here, then pay</small>
+            </button>
+          </div>
+          <div class="ef-rtools">
+            <button type="button" ng-if="data.shipping.players" class="ef-tool" ng-class="{'ef-tool-on': rToolOpen('players')}" ng-click="rTool('players')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6M17 11l2 2 4-4"/></svg><span><b>Join a player</b>{{data.shipping.players.list.length ? (data.shipping.players.list.length + ' on this server') : 'Nobody else on right now'}}</span></button>
+            <button type="button" class="ef-tool" ng-class="{'ef-tool-on': rToolOpen('coords')}" ng-click="rTool('coords')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span><b>Type coordinates</b>If the big map doesn't work</span></button>
+          </div>
+        </div>
+        <div ng-if="data.shipping && !data.shipping.booking && data.shipping.bases.length > 1 && rToolOpen('bases')" class="ef-drawer">
+          <div class="ef-drawer-h"><span>Your bases, at half price</span><button type="button" class="ef-drawer-x" ng-click="rTool('bases')" aria-label="Close">&times;</button></div>
+          <div ng-repeat="b in data.shipping.bases track by b.id" style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
+            <div style="flex:1;min-width:0;"><b>{{b.name}}</b> <span style="color:#7d8b88;font-size:12px;">{{b.region}}<span ng-if="b.distanceMetres != null && !b.here"> &middot; {{dist(b.distanceMetres)}}</span></span></div>
+            <div ng-if="b.here" style="color:#7d8b88;font-size:12px;">You are here</div>
+            <div ng-if="!b.here">${{b.fee | number:0}}</div>
+            <button type="button" aria-label="Book {{b.name}}" ng-click="bookShipping(b.id)" ng-disabled="!b.allowed" style="padding:4px 8px;">Book</button>
+          </div>
+        </div>
+        <div ng-if="data.shipping && !data.shipping.booking && rToolOpen('map')" class="ef-drawer">
+          <div class="ef-drawer-h"><span>Anywhere</span><button type="button" class="ef-drawer-x" ng-click="rTool('map')" aria-label="Close">&times;</button></div>
+          <div style="color:#c9d6d2;">Opens BeamNG.Earth's world map. Right-click any spot and press Teleport here. A pop-up then asks you to pay for the relocation, or to go back for free.</div>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+            <button type="button" ng-click="openBigMap()" ng-disabled="!data.shipping.mapAllowed" style="padding:6px 14px;background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:5px;">Open the big map</button>
+            <span ng-if="data.shipping.rig" style="color:#7d8b88;font-size:12px;">Your rig: ${{data.shipping.rig.fee | number:0}} nearby, up to ${{data.shipping.rig.farFee | number:0}} across the world<span ng-if="data.shipping.offer">. Free within {{distKm(data.rules.offerKm)}} of {{data.shipping.offer.name}}</span></span>
+          </div>
+        </div>
+        <div ng-if="data.shipping.players && !data.shipping.booking && rToolOpen('players')" class="ef-drawer">
+          <div class="ef-drawer-h"><span>Relocate to a player</span><button type="button" class="ef-drawer-x" ng-click="rTool('players')" aria-label="Close">&times;</button></div>
+          <div style="font-size:13px;color:#c9d6d2;">Join another trucker on this server and work near them. Same price as any relocation, with an empty car.</div>
           <div ng-if="!data.shipping.players.list.length" style="font-size:13px;color:#7d8b88;margin-top:4px;">Nobody else is trucking on this server right now.</div>
           <div ng-repeat="p in data.shipping.players.list track by p.id" style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
             <div style="flex:1;min-width:0;"><b>{{p.name}}</b> <span ng-if="p.wins" style="font-size:11px;color:#f2c94c;" title="Season wins">&#127942;{{p.wins > 1 ? ' \u00d7' + p.wins : ''}}</span> <span style="color:#7d8b88;font-size:12px;">{{p.town ? ('near ' + p.town) : 'somewhere'}}<span ng-if="p.doing"> &middot; {{p.doing}}</span></span></div>
@@ -1776,51 +1882,17 @@
             Let other players relocate to me
           </label>
         </div>
-        <div ng-if="data.shipping.offer && !data.shipping.booking" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
-          <div style="font-weight:bold;color:#f2c94c;">Relocation paid: {{data.shipping.offer.name}}</div>
-          <div>The town of {{data.shipping.offer.name}} ({{data.shipping.offer.region}}, rough roads pay &times;{{data.shipping.offer.boost | number:1}}) will pay your relocation if you come and deliver in its difficult region.</div>
-          <div style="font-size:13px;color:#c9d6d2;margin-top:2px;">You pay ${{data.shipping.offer.fee | number:0}} now; your first delivery within {{unitsText('50 km')}} of {{data.shipping.offer.name}} pays it back. A new town in {{clock(data.shipping.offer.secondsLeft)}}.</div>
-          <button type="button" ng-click="bookOffer()" ng-disabled="!data.shipping.offer.allowed" style="margin-top:6px;padding:6px 12px;background:#f2c94c;color:#0a0f15;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Book ${{data.shipping.offer.fee | number:0}}</button>
-          <div ng-if="data.shipping.offer.here" style="color:#7d8b88;font-size:12px;">You are already here.</div>
+        <div ng-if="data.shipping && !data.shipping.booking && rToolOpen('coords')" class="ef-drawer">
+          <div class="ef-drawer-h"><span>Type coordinates</span><button type="button" class="ef-drawer-x" ng-click="rTool('coords')" aria-label="Close">&times;</button></div>
+          <div style="font-size:12px;color:#c9d6d2;">If the big map doesn't work, paste coordinates here and press Teleport. The pop-up then asks you to pay, as with the big map.</div>
+          <form ng-submit="relocateTo()" style="display:flex;gap:6px;margin-top:4px;">
+            <input aria-label="Coordinates to relocate to (latitude, longitude)" type="text" ng-model="ship.coords" ng-focus="typing(true)" ng-blur="typing(false)" placeholder="-16.19, -67.73" style="box-sizing:border-box;width:100%;min-width:0;flex:1;" />
+            <button type="button" aria-label="Copy these coordinates" ng-click="copyPasted()" style="padding:4px 8px;">Copy</button>
+            <button type="submit" ng-disabled="!data.shipping.mapAllowed" style="padding:4px 8px;">Teleport</button>
+          </form>
+          <div ng-if="ship.error" style="color:#f2c94c;">{{ship.error}}</div>
         </div>
-        <div ng-if="data.shipping" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
-          <div style="font-weight:bold;color:#9ccbe8;">Book relocation</div>
-          <div ng-if="data.shipping.pending" style="color:#f2c94c;">Deliver within {{distKm(data.shipping.pending.radiusKm)}} of {{data.shipping.pending.name}} and it pays back your ${{data.shipping.pending.fee | number:0}} relocation<span ng-if="data.shipping.pending.distanceMetres != null"> ({{dist(data.shipping.pending.distanceMetres)}} away)</span>.</div>
-          <div ng-if="data.shipping.booking">
-            <div>Booked to <b>{{data.shipping.booking.name}}</b>, {{data.shipping.booking.region}} (${{data.shipping.booking.fee | number:0}}).</div>
-            <div style="display:flex;gap:6px;margin-top:4px;">
-              <input aria-label="Relocation coordinates (latitude, longitude)" type="text" readonly ng-value="coordinates(data.shipping.booking)" style="box-sizing:border-box;width:100%;min-width:0;flex:1;user-select:text;" />
-              <button type="button" aria-label="Copy relocation coordinates" ng-click="copyCoordinates(data.shipping.booking)">Copy</button>
-              <button type="button" aria-label="Teleport to {{data.shipping.booking.name}}" ng-click="teleportToBooking()" ng-disabled="!data.shipping.booking.teleportAllowed" ng-style="{opacity: data.shipping.booking.teleportAllowed ? 1 : 0.5}" style="background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:4px;">Teleport</button>
-            </div>
-            <div ng-if="data.shipping.booking.teleporting" role="status" style="margin-top:4px;color:#c9d6d2;">Teleporting. The terrain takes a few seconds to load.</div>
-            <div style="font-size:13px;color:#c9d6d2;margin-top:4px;">Press Teleport, or paste the coordinates into the BeamNG.Earth map and teleport there. Your car goes with you; cargo cannot.</div>
-            <button type="button" ng-click="cancelShipping()" style="margin-top:6px;padding:5px 10px;">Cancel booking (refund ${{data.shipping.booking.fee | number:0}})</button>
-          </div>
-          <div ng-if="!data.shipping.booking">
-            <div style="font-size:13px;color:#c9d6d2;">Move your empty car anywhere in the world. <button type="button" class="ef-q" ng-click="help('relocate')" title="How this works" aria-label="How this works">?</button></div>
-            <div ng-if="data.shipping.problem" style="color:#f2c94c;">{{data.shipping.problem}}</div>
-            <div ng-if="data.shipping.home" style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
-              <div style="flex:1;min-width:0;"><b>Base</b> <span style="color:#7d8b88;font-size:12px;">{{data.shipping.home.region}}</span></div>
-              <div ng-if="data.shipping.home.here" style="color:#7d8b88;font-size:12px;">You are here</div>
-              <div ng-if="!data.shipping.home.here">${{data.shipping.home.fee | number:0}}</div>
-              <button type="button" ng-click="bookShipping('home')" ng-disabled="!data.shipping.home.allowed" style="padding:4px 8px;">Book</button>
-            </div>
-            <div style="display:flex;align-items:center;gap:8px;padding:6px 0 0;">
-              <div style="flex:1;min-width:0;"><b>Anywhere else</b> <span ng-if="data.rules" style="color:#7d8b88;font-size:12px;">{{data.rules.relocateBase}} plus {{data.rules.relocatePerKm}} a km</span></div>
-              <button type="button" ng-click="openBigMap()" ng-disabled="!data.shipping.mapAllowed" style="padding:4px 8px;background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:4px;">Open the big map</button>
-            </div>
-            <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Right-click any spot and press Teleport here. A pop-up then asks you to pay for the relocation, or to go back for free.</div>
-            <div style="margin-top:6px;font-size:12px;color:#c9d6d2;">If the big map doesn't work, paste coordinates here:</div>
-            <form ng-submit="relocateTo()" style="display:flex;gap:6px;margin-top:2px;">
-              <input aria-label="Coordinates to relocate to (latitude, longitude)" type="text" ng-model="ship.coords" ng-focus="typing(true)" ng-blur="typing(false)" placeholder="-16.19, -67.73" style="box-sizing:border-box;width:100%;min-width:0;flex:1;" />
-              <button type="button" aria-label="Copy these coordinates" ng-click="copyPasted()" style="padding:4px 8px;">Copy</button>
-              <button type="submit" ng-disabled="!data.shipping.mapAllowed" style="padding:4px 8px;">Teleport</button>
-            </form>
-            <div ng-if="ship.error" style="color:#f2c94c;">{{ship.error}}</div>
-          </div>
-          <div ng-if="data.shipping.feedback" style="margin-top:4px;color:#c9d6d2;">{{data.shipping.feedback}}</div>
-        </div>
+        <div ng-if="data.shipping.feedback" role="status" style="color:#c9d6d2;font-size:13px;">{{data.shipping.feedback}}</div>
       </div>
       <div ng-if="tab === 'home'">
         <div ng-if="!data.home" style="color:#c9d6d2;">Base opens once you are in your car at your start or last save.</div>

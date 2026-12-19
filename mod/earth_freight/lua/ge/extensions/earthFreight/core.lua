@@ -1335,12 +1335,7 @@ function M.new(deps)
       self.diag:event('shipped', 'mayday:' .. b.mayday.edge)
       return
     end
-    local paid = ''
-    if b.offer then
-      self.offer = { latitude = b.latitude, longitude = b.longitude, name = b.name, fee = b.fee }
-      paid = ' ' .. b.name .. ' pays back your ' .. dollars(b.fee) .. ' relocation when you deliver within '
-        .. distanceUnits.km(math.floor(shipping.OFFER_RADIUS_METRES / 1000), '%d') .. ' of it.'
-    end
+    local paid = b.offer and (' ' .. b.name .. ' paid for your relocation.') or ''
     self:showFlash(lost ~= '' and 'cancelled' or 'delivered', 'RELOCATED TO ' .. b.name:upper(),
       'Welcome to ' .. b.region .. '. Find a load in town.' .. paid .. lost)
     self:autoSaveSoon('your relocation')
@@ -1372,10 +1367,54 @@ function M.new(deps)
     return nil
   end
 
-  -- Books the relocation to the base: the one place booked from the Relocate tab. Anywhere else is
-  -- reached with the big map's Teleport here, and paid for in the pop-up after (payRelocation).
+  -- The class index of the rig a relocation moves (the truck and its hitched trailers, licence.lua), which sets
+  -- its price: the licence held when the rig can't be read yet, else Learner.
+  function c:relocationClass()
+    local licence = require('earthFreight/licence')
+    local class = self.rigClass and self:rigClass() or nil
+    if class then return class end
+    local held = self.profile and self.profile.progression and self.profile.progression.licence
+    return held and licence.index(held.class) or 1
+  end
+
+  -- What relocating the rig from one point to another costs. kind: 'base' (half), 'sponsored' (free) or nil.
+  function c:relocationFee(from, to, kind)
+    return shipping.fee(from, to, self:relocationClass(), kind)
+  end
+
+  -- The relocation to a spot reached with the big map: free when it's within reach of the town sponsoring
+  -- relocations now. Returns the fee and that town, or nil.
+  function c:mapRelocationFee(from, here)
+    local offer = self:currentOffer()
+    local sponsored = offer and shipping.offerPays(here, offer) and offer or nil
+    return self:relocationFee(from, here, sponsored and 'sponsored' or nil), sponsored
+  end
+
+  -- The player's bases to relocate to, at half price: their base (or their corp's yard), then their corp's further
+  -- bases (Magnate 4), each by its town.
+  function c:baseDestinations()
+    local list = {}
+    local home = self:homeDestination()
+    if home then
+      home.kind = 'base'
+      list[1] = home
+    end
+    local mine = self.myCorpEntry and self:myCorpEntry() or nil
+    for i, o in ipairs(mine and mine.outposts or {}) do
+      if location.valid(o) then
+        list[#list + 1] = { id = 'outpost_' .. i, name = o.town or ('Base ' .. (i + 1)), region = (o.town and (o.town .. ', ') or '') .. 'your corp\'s base',
+          latitude = o.latitude, longitude = o.longitude, kind = 'base' }
+      end
+    end
+    return list
+  end
+
+  -- Books the relocation to one of the player's bases (baseDestinations), the places booked from the Relocate tab.
+  -- Anywhere else is reached with the big map's Teleport here, and paid for in the pop-up after (payRelocation).
   function c:bookShipping(destinationId)
-    if destinationId == 'home' then return self:book(self:homeDestination()) end
+    for _, b in ipairs(self:baseDestinations()) do
+      if b.id == destinationId then return self:book(b) end
+    end
     self.shippingFeedback = 'Open the big map to go anywhere else.'
     return false
   end
@@ -1385,7 +1424,7 @@ function M.new(deps)
     return shipping.offer(self.now(), places.hardest())
   end
 
-  -- Books the offer showing now. The fee is paid as usual and paid back by a delivery there.
+  -- Books the offer showing now: the town pays, so it's free.
   function c:bookOffer()
     local offer = self:currentOffer()
     if not offer then
@@ -1393,9 +1432,9 @@ function M.new(deps)
       return false
     end
     if not self:book({ id = offer.id, name = offer.name, region = offer.region,
-      latitude = offer.latitude, longitude = offer.longitude }) then return false end
+      latitude = offer.latitude, longitude = offer.longitude, kind = 'sponsored' }) then return false end
     self.booking.offer = true
-    self.shippingFeedback = self.shippingFeedback .. ' ' .. offer.name .. ' pays it back when you deliver there.'
+    self.shippingFeedback = 'Booked to ' .. offer.name .. ': the town pays. Press Teleport there, or copy the coordinates into the BeamNG.Earth map.'
     return true
   end
 
@@ -1407,7 +1446,7 @@ function M.new(deps)
     if not problem and not destination then problem = 'Pick a destination.' end
     if not problem then problem = self:maydayBars(destination) end
     if not problem and not anywhere and shipping.arrived(here, destination) then problem = destination.id == 'home' and 'You are already at your base.' or ('You are already in ' .. destination.name .. '.') end
-    local fee = not problem and (free and 0 or shipping.fee(here, destination)) or nil
+    local fee = not problem and (free and 0 or self:relocationFee(here, destination, destination.kind)) or nil
     -- Quote and check eligibility against the original base. Only the
     -- booked coordinates change, including those shown for manual entry.
     if not problem and destination.id=='home' and self.depotSite then
@@ -1419,7 +1458,7 @@ function M.new(deps)
       return false
     end
     self.booking = { id = destination.id, name = destination.name, region = destination.region, fee = fee,
-      latitude = destination.latitude, longitude = destination.longitude }
+      latitude = destination.latitude, longitude = destination.longitude, kind = destination.kind }
     self.bookingTeleportAt = nil
     self.shippingFeedback = 'Booked to ' .. destination.name .. ' for ' .. dollars(fee) .. '. Press Teleport there, or copy the coordinates into the BeamNG.Earth map.'
     self.diag:event('shipping_booked', destination.id .. ':' .. fee)
@@ -1463,7 +1502,7 @@ function M.new(deps)
     local from, here = self.stranded, self.lastSample
     if not from or self.booking or not (here and here.valid and location.valid(here)) then return false end
     if self.strandedAt and self.clock - self.strandedAt < M.PAY_WAIT_SECONDS then return false end
-    local fee = shipping.fee(from, here)
+    local fee, sponsor = self:mapRelocationFee(from, here)
     local problem = self:payHereProblem(here, fee)
     if not problem and not self:spend(fee, 'shipping') then problem = 'Not enough money: relocating here costs ' .. dollars(fee) .. '.' end
     if problem then
@@ -1473,16 +1512,9 @@ function M.new(deps)
     local name, region = spotName(here)
     self.stranded, self.strandedAt, self.goingBackAt, self.shippingFeedback = nil, nil, nil, nil
     self.landing = { latitude = here.latitude, longitude = here.longitude, at = self.clock, name = name, region = region }
-    -- Within reach of the town paying relocations back: this one is paid back too, by a delivery near it.
-    local paid = ''
-    local offer = self:currentOffer()
-    if offer and shipping.offerPays(here, offer) then
-      self.offer = { latitude = offer.latitude, longitude = offer.longitude, name = offer.name, fee = fee }
-      paid = ' ' .. offer.name .. ' pays back your ' .. dollars(fee) .. ' relocation when you deliver within '
-        .. distanceUnits.km(math.floor(shipping.OFFER_RADIUS_METRES / 1000), '%d') .. ' of it.'
-    end
-    self:showFlash('delivered', 'RELOCATED TO ' .. name:upper(), 'You paid ' .. dollars(fee) .. '. Welcome to ' .. region
-      .. '. Find a load in town.' .. paid)
+    -- Within reach of the town sponsoring relocations, the town paid.
+    local paid = sponsor and (sponsor.name .. ' paid for your relocation.') or ('You paid ' .. dollars(fee) .. '.')
+    self:showFlash('delivered', 'RELOCATED TO ' .. name:upper(), paid .. ' Welcome to ' .. region .. '. Find a load in town.')
     self:autoSaveSoon('your relocation')
     self.diag:event('shipped', 'map:' .. fee .. ' at ' .. coordinates(here))
     return true
@@ -1568,12 +1600,12 @@ function M.new(deps)
     local from = self.stranded
     if not from or self.booking or not current or self.hire or self.state ~= 'READY' or not self.arrived then return nil end
     local goingBack = self.goingBackAt ~= nil and self.clock - self.goingBackAt < TELEPORT_WAIT_SECONDS
-    local fee = shipping.fee(from, current)
+    local fee, sponsor = self:mapRelocationFee(from, current)
     local landing = self.strandedAt ~= nil and self.clock - self.strandedAt < M.PAY_WAIT_SECONDS
     local problem = not landing and self:payHereProblem(current, fee) or nil
     local name, region = spotName(current)
     return {
-      name = name, region = region, fee = fee, distanceMetres = location.distance(current, from),
+      name = name, region = region, fee = fee, sponsor = sponsor and sponsor.name or nil, distanceMetres = location.distance(current, from),
       latitude = from.latitude, longitude = from.longitude,
       landing = landing or nil, problem = problem, payAllowed = not landing and not goingBack and problem == nil,
       goingBack = goingBack or nil, backAllowed = not goingBack and self.adapter.teleport ~= nil,
@@ -1927,7 +1959,7 @@ function M.new(deps)
     if not list then return nil end
     local rows = {}
     for _, p in ipairs(list) do
-      local fee = p.near and shipping.fee(current, p.near) or nil
+      local fee = p.near and self:relocationFee(current, p.near) or nil
       rows[#rows + 1] = { id = p.id, name = p.name, town = p.town, region = p.region, doing = p.doing, fee = fee, wins = p.wins,
         distanceMetres = p.near and location.distance(current, p.near) or nil,
         allowed = problem == nil and not self.finding and (fee == nil or self:canAfford(fee)) }
@@ -4200,30 +4232,42 @@ function M.new(deps)
   function c:shippingView(current)
     if not current or self.state ~= 'READY' or not self.arrived then return nil end
     local problem = self:shippingProblem()
-    -- Home, at the usual fee.
-    local homeSpot, homeView = self:homeDestination(), nil
-    if homeSpot then
-      local here, fee = shipping.arrived(current, homeSpot), shipping.fee(current, homeSpot)
-      homeView = { id = 'home', name = homeSpot.name, region = homeSpot.region, fee = fee, here = here,
+    -- The rig being moved sets the price (relocationClass): its class, and what each class costs before distance.
+    local licence = require('earthFreight/licence')
+    local class = self:relocationClass()
+    local ladder = {}
+    for i, k in ipairs(licence.CLASSES) do ladder[i] = { id = k.id, name = k.name, fee = shipping.classFee(i), mine = i == class or nil } end
+    -- The player's bases, at half price. home: the first, as before.
+    local bases = {}
+    for _, spot in ipairs(self:baseDestinations()) do
+      local here, fee = shipping.arrived(current, spot), self:relocationFee(current, spot, 'base')
+      bases[#bases + 1] = { id = spot.id, name = spot.name, region = spot.region, fee = fee, here = here,
+        fullFee = self:relocationFee(current, spot), distanceMetres = location.distance(current, spot),
         allowed = problem == nil and not here and self:canAfford(fee) }
     end
+    local homeView = bases[1]
+    -- The town sponsoring relocations: free.
     local offer, left = self:currentOffer()
     local offerView
     if offer then
-      local here, fee = shipping.arrived(current, offer), shipping.fee(current, offer)
-      offerView = { id = offer.id, name = offer.name, region = offer.region, boost = jobs.roadBonusFor(offer.boost), fee = fee,
-        secondsLeft = left, here = here, allowed = problem == nil and not here and self:canAfford(fee) }
+      local here = shipping.arrived(current, offer)
+      offerView = { id = offer.id, name = offer.name, region = offer.region, boost = jobs.roadBonusFor(offer.boost), fee = 0,
+        fullFee = self:relocationFee(current, offer), distanceMetres = location.distance(current, offer),
+        secondsLeft = left, here = here, allowed = problem == nil and not here }
     end
     local playersView = self:playersView(current, problem)
     local b = self.booking
     -- Teleport there rests while Earth carries out the last press.
     local teleporting = self.bookingTeleportAt ~= nil and self.clock - self.bookingTeleportAt < TELEPORT_WAIT_SECONDS
     return {
-      offer = offerView, home = homeView, players = playersView, mapAllowed = problem == nil,
+      offer = offerView, home = homeView, bases = bases, players = playersView, mapAllowed = problem == nil,
+      rig = { id = licence.CLASSES[class].id, name = licence.CLASSES[class].name, fee = shipping.classFee(class),
+        farFee = math.floor(shipping.classFee(class) * shipping.MAX_TIMES + 0.5) },
+      ladder = ladder,
       problem = problem, feedback = self.shippingFeedback,
       pending = self.offer and { name = self.offer.name, fee = self.offer.fee, radiusKm = shipping.OFFER_RADIUS_METRES / 1000,
         distanceMetres = location.distance(current, self.offer) } or nil,
-      booking = b and { id = b.id, name = b.name, region = b.region, fee = b.fee, offer = b.offer == true, latitude = b.latitude, longitude = b.longitude,
+      booking = b and { id = b.id, name = b.name, region = b.region, fee = b.fee, offer = b.offer == true, kind = b.kind, latitude = b.latitude, longitude = b.longitude,
         distanceMetres = location.distance(current, b),
         teleportAllowed = self.adapter.teleport ~= nil and not teleporting, teleporting = teleporting or nil } or nil,
     }
@@ -4460,8 +4504,10 @@ function M.new(deps)
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2],
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE),
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
-      contractFee = dollars(contracts.FEE), relocateBase = dollars(shipping.BASE_FEE),
-      relocatePerKm = string.format('$%.2f', shipping.FEE_PER_KM), offerKm = math.floor(shipping.OFFER_RADIUS_METRES / 1000),
+      contractFee = dollars(contracts.FEE), relocateLearner = dollars(shipping.classFee(1)),
+      relocateRoadTrain = dollars(shipping.classFee(#shipping.CLASS_FEES)), relocateKmStep = shipping.KM_STEP,
+      relocateKmShare = math.floor(shipping.KM_SHARE * 100 + 0.5) .. '%', relocateMaxTimes = shipping.MAX_TIMES,
+      relocateBaseShare = math.floor(shipping.BASE_SHARE * 100 + 0.5) .. '%', offerKm = math.floor(shipping.OFFER_RADIUS_METRES / 1000),
       fuelRunMinKm = fuelruns.MIN_KM, fuelRunMaxKm = fuelruns.MAX_KM,
       powerRunMinKm = require('earthFreight/powerruns').MIN_KM, powerRunMaxKm = require('earthFreight/powerruns').MAX_KM, mineReachKm = require('earthFreight/powerruns').MINE_REACH_KM,
       plantMetres = business.RADII.power_plant, mineMetres = business.RADII.coal_mine, townFuelTimes = fuel.TOWN_PRICE_TIMES,
