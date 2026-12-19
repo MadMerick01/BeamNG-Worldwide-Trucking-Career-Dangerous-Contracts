@@ -680,6 +680,23 @@ function M.new(environment)
     return true
   end
 
+  -- Makes where a vehicle stands now its reset point: the place the game puts it back when it resets it (its
+  -- "original transform"). That point is otherwise where it was last reset or spawned, which after a long drive can be
+  -- far away: a reset the player didn't ask for, such as BeamMP's when it sees a physics hiccup (multiplayer.lua
+  -- onInstabilityDetected: obj:requestReset), then took the truck back there and left its trailers behind (#419).
+  -- Done as BeamNG.Earth does when it moves the world (rebase.lua updateResetState): the vehicle's position and the
+  -- rotation of its bounding box. Returns true when it was set.
+  function g:pinReset(id)
+    local found, vehicle = pcall(env.objectById, id)
+    if not found or not vehicle then return false end
+    local ok = pcall(function()
+      local p = vehicle:getPosition()
+      local r = vehicle:getSpawnWorldOOBB():getMatrix():toQuatF()
+      vehicle:setOriginalTransform(p.x, p.y, p.z, r.x, r.y, r.z, r.w)
+    end)
+    return ok
+  end
+
   -- Puts the player vehicle back on the road it was last on, as the game's recovery menu does.
   -- Returns true once the game was asked; the move happens a moment later.
   function g:toRoad()

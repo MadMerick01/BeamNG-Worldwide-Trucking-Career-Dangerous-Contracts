@@ -120,7 +120,11 @@ do
   local before = r.profile.progression.balance
   local delivery = r:view().load.business
   T.check(delivery.inZone and delivery.delivery.allowed, 'HUD and acceptance use the same plant radius')
-  T.check(r:deliver(), 'delivered 400 m from the plant'); T.eq(r.profile.progression.balance, before + run.pay, 'paid in full')
+  local pins = #g.pins
+  T.check(r:deliver(), 'delivered 400 m from the plant')
+  -- Taking the load off makes where the truck stands its reset point, so a reset the player didn't ask for can't take
+  -- it back to where it was last reset, away from its trailers (#419).
+  T.check(#g.pins > pins and g.pins[#g.pins] == r.ownedParts.id, 'the truck stays where it delivered if the game resets it'); T.eq(r.profile.progression.balance, before + run.pay, 'paid in full')
   T.check(r:view().flash.title:find('POWER RUN DELIVERED') ~= nil, 'the message says so')
 end
 
