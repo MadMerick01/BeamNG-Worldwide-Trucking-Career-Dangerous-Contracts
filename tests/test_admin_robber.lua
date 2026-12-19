@@ -8,6 +8,18 @@ local flights = require('earthFreight/flights')
 local location = require('earthFreight/location')
 local places = require('earthFreight/places')
 
+-- Admin robber is switched off in the game (admin.ON); these tests check it still works for when it comes back.
+admin.ON = false
+do
+  local c = F.controller()
+  c.mp = { state = 'server', admin = { targets = { { id = 1, name = 'Sam' } } } }
+  T.check(c:adminTargets() == nil and c:adminView() == nil, 'switched off: no admin panel')
+  T.check(c:adminRobProblem() == 'off', 'switched off: nobody is offered to a robber')
+  admin.ON = true
+  T.check(c:adminTargets() ~= nil, 'switched on: the panel is back')
+end
+admin.ON = true
+
 -- A server link that keeps what the game sends: { event, body } each.
 local function server()
   -- Messages are kept as they are: encode hands back a name for each, which send looks up.

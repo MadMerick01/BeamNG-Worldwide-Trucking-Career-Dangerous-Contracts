@@ -1211,6 +1211,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (id !== kept.distance) scope.setJobDistance(id)
       }
       scope.mapFit = function () { return kept.mapFit }
+      // In a town with no job on board the Jobs page is only the filters, the map and the picked job's card (MadMerick,
+      // 19 Dec: "why so much additional stuff here on jobs board"): Nearby and the robber panels show away from towns or
+      // with a job on board. Recover rig is on the dash and the Garage tab, not here.
+      scope.townQuiet = function (d) { return scope.jobsPane('town') && !!(d && d.town) && !d.load }
+      // A picked job's card already shows its GPS turned on, so the GPS line under the page is left out then.
+      scope.mapHasCard = function (d) {
+        return scope.mapMode() && listOf(d && d.town && d.town.jobs).some(function (j) { return scope.jobOpen(j.id) })
+      }
       // Whether a kind, or one town job, shows under the chosen filter.
       scope.showKind = function (id) {
         return scope.mapMode() ? id === 'freight' : id !== 'freight'
@@ -2649,8 +2657,15 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
           places().map(function (p) { return p.key + (p.picked ? '*' : '') }).join('|') + '#' + me + '#' + scope.jobDistance() +
           '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom + '#' + zoomKey()
       }
-      // The +/- zoom lasts until another town, another distance, or the same distance pressed again (scope.mapFit).
-      var zoomKey = function () { return (town() && town().id) + '|' + scope.jobDistance() + '|' + (scope.mapFit ? scope.mapFit() : 0) }
+      // The +/- zoom lasts until another town, another distance, the same distance pressed again (scope.mapFit) or a new
+      // set of jobs. Each time the map opens it starts fitted too: the HUD keeps its zoom across loading a save, which
+      // left the map zoomed in on the jobs of the last game (MadMerick, 19 Dec: "when i first log in the map has not
+      // reset to show all jobs").
+      var zoomKey = function () {
+        return (town() && town().id) + '|' + scope.jobDistance() + '|' + (scope.mapFit ? scope.mapFit() : 0) + '|' +
+          pins().map(function (j) { return j.id }).join(',')
+      }
+      kept.zoom = 0; kept.zoomFor = null
       scope.mapZoom = function (by) {
         kept.zoom = by === 0 ? 0 : Math.max(-4, Math.min(4, kept.zoom + by))
         kept.zoomFor = zoomKey()

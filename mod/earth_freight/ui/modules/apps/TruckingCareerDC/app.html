@@ -1097,8 +1097,8 @@
           <button type="button" ng-if="!mapMode() && blockedJobs(data, true)" ng-click="toggleBlocked()" aria-expanded="{{blocked.on}}" class="ef-blocked"><span ng-if="!blocked.on">&#9654; {{blockedJobs(data, true).count}} more need a tank, tanker or cargo box: {{blockedJobs(data, true).names}}</span><span ng-if="blocked.on">&#9660; Hide the jobs your rig can&#39;t carry</span></button>
         </div>
         <div ng-if="data.town">
-          <div style="font-weight:bold;color:#9ccbe8;">{{data.town.name}} <span style="color:#7d8b88;font-weight:normal;font-size:12px;">{{data.town.size}}</span> <span ng-if="data.town.boost > 1.02" style="color:#f2c94c;font-size:12px;">{{data.town.region}}: rough roads &times;{{data.town.boost | number:1}} pay</span></div>
-          <div ng-if="data.town.character" style="font-size:12px;color:#c9d6d2;">{{data.town.character}}</div>
+          <div ng-if="!boardTown(data)" style="font-weight:bold;color:#9ccbe8;">{{data.town.name}} <span style="color:#7d8b88;font-weight:normal;font-size:12px;">{{data.town.size}}</span> <span ng-if="data.town.boost > 1.02" style="color:#f2c94c;font-size:12px;">{{data.town.region}}: rough roads &times;{{data.town.boost | number:1}} pay</span></div>
+          <div ng-if="data.town.character && !boardTown(data)" style="font-size:12px;color:#c9d6d2;">{{data.town.character}}</div>
           <div ng-if="data.town.problem" style="color:#f2c94c;">{{data.town.problem}}</div>
           <div ng-if="data.town.delivery" style="margin:8px 0;padding:10px;border:1px solid #6fcf97;border-radius:6px;">
             <div style="font-weight:bold;color:#6fcf97;">Deliver here: ${{data.town.delivery.pay | number:0}}</div>
@@ -1234,7 +1234,7 @@
           </div>
         </div>
         <p role="status" ng-if="data.tradeFeedback && !boardButton(data)" style="margin:6px 0;">{{data.tradeFeedback}}</p>
-        <p role="status" ng-if="data.gpsFeedback" style="margin:6px 0;">{{data.gpsFeedback}}</p>
+        <p role="status" ng-if="data.gpsFeedback && !mapHasCard(data)" style="margin:6px 0;">{{data.gpsFeedback}}</p>
       </div>
       <div ng-if="jobsPane('route')">
         <div ng-if="data.load.destination" class="ef-sec">
@@ -1248,7 +1248,7 @@
             <div style="margin-top:4px;font-size:12px;color:#c9d6d2;">If the GPS is missing, paste these into the BeamNG.Earth map. <button type="button" class="ef-q" ng-click="help('route')" title="How this works" aria-label="How this works">?</button></div>
           </div>
         </div>
-        <div ng-if="data.nearbyRows" class="ef-sec">
+        <div ng-if="data.nearbyRows && !townQuiet(data)" class="ef-sec">
           <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('nearby')" aria-expanded="{{isOpen('nearby')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('nearby') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Nearby</div><span class="ef-sum" ng-if="data.nearbyRows.length">Nearest {{data.nearbyRows[0].name}}, {{distance(data.nearbyRows[0].distanceMetres)}}</span></div></div>
           <div ng-if="isOpen('nearby')" style="padding-bottom:6px;">
             <div ng-if="data.nearbyLocal" class="ef-line">Local preview. Choose a distance to search from here.</div>
@@ -1280,7 +1280,7 @@
             </div>
           </div>
         </div>
-        <p role="status" ng-if="data.gpsFeedback" style="margin:6px 0;">{{data.gpsFeedback}}</p>
+        <p role="status" ng-if="data.gpsFeedback && !jobsPane('town')" style="margin:6px 0;">{{data.gpsFeedback}}</p>
         <div ng-if="data.desert" style="margin:8px 0;padding:8px 10px;border:1px solid #f2c94c;border-radius:6px;font-size:13px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <div style="flex:1;min-width:0;"><b style="color:#f2c94c;">Raiders</b> <span style="color:#c9d6d2;">{{data.desert.up}} of {{data.desert.max}} out</span></div>
@@ -1294,16 +1294,6 @@
           <div ng-if="data.desert.noRepairs" style="margin-top:4px;font-size:12px;color:#c9d6d2;">No repairs or insurance on this run.</div>
           <div role="status" ng-if="data.desert.emp.feedback" style="margin-top:4px;color:#c9d6d2;">{{data.desert.emp.feedback}}</div>
         </div>
-        <p role="status" ng-if="data.gpsFeedback" style="margin:6px 0;">{{data.gpsFeedback}}</p>
-        <div ng-if="data.recover" class="ef-sec">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('recover')" aria-expanded="{{isOpen('recover')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('recover') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#c9d6d2;">Recover rig</div><span class="ef-sum">fell through the ground?</span></div></div>
-          <div ng-if="isOpen('recover')" class="ef-sb">
-            <button type="button" ng-click="recoverRig()" ng-disabled="data.recover.problem" style="padding:5px 10px;">Recover rig</button>
-            <span style="font-size:12px;color:#c9d6d2;"> Puts your truck back on the last road it was on, for free. You keep your job, and your trailer comes back behind you with its load. <button type="button" class="ef-q" ng-click="help('route')" title="How this works" aria-label="How this works">?</button></span>
-            <div ng-if="data.recover.problem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.recover.problem}}</div>
-            <div role="status" ng-if="data.recover.feedback" style="margin-top:4px;">{{data.recover.feedback}}</div>
-          </div>
-        </div>
         <div ng-if="data.abandonAllowed && data.giveUp" class="ef-sec">
           <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('abandon')" aria-expanded="{{isOpen('abandon', data.abandonArmed)}}"><span class="ef-ar" aria-hidden="true">{{isOpen('abandon', data.abandonArmed) ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#c9d6d2;">Give up</div><span class="ef-sum">{{data.giveUp.started ? 'lose the load' : 'get your money back'}}</span></div></div>
           <div ng-if="isOpen('abandon', data.abandonArmed)" class="ef-sb">
@@ -1313,7 +1303,7 @@
           </div>
         </div>
         <p role="status" ng-if="data.tradeFeedback" style="margin:6px 0;">{{data.tradeFeedback}}</p>
-        <div ng-if="data.robMe" style="margin:8px 0 0;padding:8px 10px;border:1px solid #eb5757;border-radius:6px;font-size:13px;">
+        <div ng-if="data.robMe && !townQuiet(data)" style="margin:8px 0 0;padding:8px 10px;border:1px solid #eb5757;border-radius:6px;font-size:13px;">
           <div style="display:flex;align-items:center;gap:8px;">
             <div style="flex:1;min-width:0;"><b style="color:#eb5757;">Road robbers</b> <button type="button" class="ef-q" ng-click="help('robbers')" title="How this works" aria-label="How this works">?</button><div style="color:#c9d6d2;">On a job of {{unitsText('5 km')}} or more, a robber may EMP you and take some of your money. Catch them with yours to get it back, plus a bonus from their trunk.</div></div>
           </div>
@@ -1322,7 +1312,7 @@
             Road robbers (single player only)
           </label>
         </div>
-        <div ng-if="data.admin && !data.admin.drive" style="margin:8px 0 0;padding:8px 10px;border:1px dashed #eb5757;border-radius:6px;font-size:13px;">
+        <div ng-if="data.admin && !data.admin.drive && !townQuiet(data)" style="margin:8px 0 0;padding:8px 10px;border:1px dashed #eb5757;border-radius:6px;font-size:13px;">
           <b style="color:#eb5757;">Admin robber</b> <span style="color:#7d8b88;font-size:12px;">only the server's admins see this</span>
           <div style="color:#c9d6d2;">Drive the robber yourself. You're dropped in 100 m behind the player on the road they just drove, facing their way, and taken back to your car afterwards. They only find out it was you if they catch you.</div>
           <div ng-if="!data.admin.targets.length" style="margin-top:4px;color:#c9d6d2;">Nobody can be robbed right now: no one is on a job with robbers allowed.</div>
@@ -1334,6 +1324,15 @@
         </div>
       </div>
       <div ng-if="tab === 'garage'">
+        <div ng-if="data.recover" class="ef-sec" style="margin:0 0 8px;">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('recover')" aria-expanded="{{isOpen('recover')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('recover') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#c9d6d2;">Recover rig</div><span class="ef-sum">fell through the ground?</span></div></div>
+          <div ng-if="isOpen('recover')" class="ef-sb">
+            <button type="button" ng-click="recoverRig()" ng-disabled="data.recover.problem" style="padding:5px 10px;">Recover rig</button>
+            <span style="font-size:12px;color:#c9d6d2;"> Puts your truck back on the last road it was on, for free. You keep your job, and your trailer comes back behind you with its load. <button type="button" class="ef-q" ng-click="help('route')" title="How this works" aria-label="How this works">?</button></span>
+            <div ng-if="data.recover.problem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.recover.problem}}</div>
+            <div role="status" ng-if="data.recover.feedback" style="margin-top:4px;">{{data.recover.feedback}}</div>
+          </div>
+        </div>
         <div ng-if="data.insurance" role="alert" style="margin:0 0 8px;padding:10px;border:2px solid #eb5757;border-radius:6px;">
           <div style="font-weight:bold;color:#eb5757;">Serious crash</div>
           <div>Claim insurance for ${{data.insurance.fee | number:0}}: your car is fixed and put back on the nearest road<span ng-if="data.insurance.loseJob">, but your job and its cargo are lost</span>.</div>

@@ -93,3 +93,10 @@ test('jobs to the same place share a pin, and clicking it again picks the next o
   assert.equal(m.nextJob(groups[0], id => id === 'a'), b, 'and round again')
   assert.equal(m.nextJob({ jobs: [c] }, () => false), null, 'a pin of jobs the car cannot take picks nothing')
 })
+
+test('the map opens fitted to every job, even after the zoom was changed in an earlier game', () => {
+  m.kept.zoom = 3; m.kept.zoomFor = 'gn1|any|0|a'
+  const scope = { data: { town: { id: 'gn1', jobs: [] } }, $watch() {}, $on() {}, jobDistance: () => 'any', showKind: () => true, mapFit: () => 0 }
+  map.link(scope, [{ querySelector: () => null }])
+  assert.equal(m.kept.zoom, 0, 'back to fitting the jobs')
+})
