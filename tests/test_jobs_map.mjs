@@ -100,3 +100,31 @@ test('the map opens fitted to every job, even after the zoom was changed in an e
   map.link(scope, [{ querySelector: () => null }])
   assert.equal(m.kept.zoom, 0, 'back to fitting the jobs')
 })
+
+test('the road route is drawn only when it goes to the job picked', () => {
+  const job = { id: 'a', at: oyace }
+  const route = { version: 2, points: [[chamonix.latitude, chamonix.longitude], [45.88, 7.1], [oyace.latitude + 0.01, oyace.longitude]] }
+  assert.equal(m.routeFits(route, job, chamonix), true, 'it ends about a km from the job')
+  assert.equal(m.routeFits({ points: [[chamonix.latitude, chamonix.longitude], [servoz.latitude, servoz.longitude]] }, job, chamonix), false, 'the GPS goes elsewhere')
+  assert.equal(m.routeFits(null, job, chamonix), false)
+  assert.equal(m.routeFits({ points: {} }, job, chamonix), false, 'an empty list sent as {}')
+})
+
+test('full screen grows Dispatch and the map, and only while the map shows', () => {
+  const a = app()
+  const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a', at: servoz, units: 2 }] }
+  a.state({ state: 'READY', town })
+  const s = a.scope
+  s.openDesk('town')
+  assert.equal(s.mapBig(), false)
+  s.toggleMapBig()
+  assert.equal(s.mapBig(), true)
+  assert.equal(s.deskStyle().width, '98vw', 'Dispatch nearly fills the screen')
+  s.toggleMapBig()
+  assert.equal(s.mapBig(), false, 'and back')
+  assert.equal(Object.keys(s.deskStyle()).length, 0)
+  s.toggleMapBig(); s.closeDesk()
+  assert.equal(s.mapBig(), false, 'not with Dispatch closed')
+  assert.match(html, /aria-label="Dispatch" ng-style="deskStyle\(\)"/)
+  assert.match(map.template, /toggleMapBig\(\)/)
+})

@@ -10,6 +10,8 @@ local location = require('earthFreight/location')
 local M = {}
 -- Earth's GPS destination counts as the one asked for within this many metres.
 M.GPS_MATCH_METRES = 100
+-- The most points of the GPS route the jobs map is sent: plenty for a line on a small map.
+M.MAP_ROUTE_POINTS = 300
 -- Earth's rock groups, which its Rocks setting turns off (its settings.lua and trees.lua).
 M.ROCK_GROUPS = { 'rock', 'desert_rock' }
 -- The jobs board map's satellite tiles: the most asked for at once, and Earth's folder for them (its settings.lua).
@@ -305,6 +307,30 @@ function M.new(environment)
     end
     if location.finite(g.remaining) and g.remaining > 0 then return g.remaining end
     return nil, 'planning'
+  end
+
+  -- The road route Earth's GPS has planned, for the jobs map: { version, points = { { lat, lon }, ... } } with at most
+  -- M.MAP_ROUTE_POINTS points (every nth kept, and the last), or nil while there is none (API 1.6, routeGeometry).
+  function a:gpsRoutePoints()
+    if not has('routeGeometry') then return nil end
+    local ok, g = call('gps')
+    if not ok or type(g) ~= 'table' or g.planning == true or not location.finite(g.routeVersion) or g.routeVersion <= 0 then return nil end
+    local good, route = call('gpsRoute')
+    if not good or type(route) ~= 'table' or type(route.points) ~= 'table' or #route.points < 2 then return nil end
+    if route.version ~= nil and route.version ~= g.routeVersion then return nil end
+    local n = #route.points
+    local step = math.max(1, math.ceil(n / M.MAP_ROUTE_POINTS))
+    local out = {}
+    for i = 1, n, step do
+      local p = route.points[i]
+      local lat, lon = type(p) == 'table' and tonumber(p[1] or p.lat), type(p) == 'table' and tonumber(p[2] or p.lon)
+      if location.finite(lat) and location.finite(lon) then out[#out + 1] = { lat, lon } end
+    end
+    local last = route.points[n]
+    local lat, lon = type(last) == 'table' and tonumber(last[1] or last.lat), type(last) == 'table' and tonumber(last[2] or last.lon)
+    if (n - 1) % step ~= 0 and location.finite(lat) and location.finite(lon) then out[#out + 1] = { lat, lon } end
+    if #out < 2 then return nil end
+    return { version = g.routeVersion, points = out }
   end
 
   local endpointVersion, gpsEndpoint

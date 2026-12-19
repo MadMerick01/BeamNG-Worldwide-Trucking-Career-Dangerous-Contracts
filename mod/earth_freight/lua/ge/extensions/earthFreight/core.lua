@@ -5531,6 +5531,12 @@ function M.mapTiles(list)
   local ok, result = pcall(function() return active and active.adapter and active.adapter:mapTiles(list) end)
   return ok and result or nil
 end
+-- The jobs map asks for the GPS's road route to draw it (earthAdapter.gpsRoutePoints), the same way: nothing wrong
+-- here is worth the career, so a failure only leaves the straight line.
+function M.mapRoute()
+  local ok, result = pcall(function() return active and active.adapter and active.adapter.gpsRoutePoints and active.adapter:gpsRoutePoints() end)
+  return ok and result or nil
+end
 function M.openTrackMaker() return safely(function() return ensure():openTrackMaker() end) end
 function M.onExtensionUnloaded()
   if active and active.freight then active.freight:clear() end
