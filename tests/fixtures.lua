@@ -168,6 +168,15 @@ function F.garage()
     end
     return true
   end
+  -- A car put down for a player who has none (BeamMP's free camera): recorded, and the player is in it.
+  g.firsts = {}
+  function g:spawnFirst(model, config)
+    self.firsts[#self.firsts + 1] = { model = model, config = F.copy(config) }
+    self.model = model
+    if type(config) == 'table' then self.fitted = F.copy(config.parts) end
+    self.damage = 0
+    return true
+  end
   -- The game's car list, as garage:configs() gives it, and the parts each .pc file fits.
   g.configList = {
     { model = 'sport', key = 'gt', config = 'vehicles/sport/gt.pc', name = 'Sport GT', value = 40000, type = 'Car', source = 'BeamNG - Official' },

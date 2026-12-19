@@ -855,6 +855,22 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (scope.tab === 'town' && !scope.hasTownPage(next)) scope.setTab('route')
         if (scope.tab === 'mayday' && !next.mayday) scope.setTab('route')
       }
+      // The loading curtain (core.lua's loadIn): the title card over the whole screen while BeamNG.Earth's level loads, with
+      // one line saying what is happening and the title music. It fades away by itself once the player can take over;
+      // Show the game lifts it straight away. Moved onto the page body like the start page, and over it.
+      scope.curtain = function (d) { return !!(d && d.loadIn) }
+      scope.curtainText = function (d) {
+        var text = d && d.loadIn && d.loadIn.text
+        return typeof text === 'string' && text ? text : 'Loading'
+      }
+      scope.skipCurtain = function () {
+        if (scope.data) scope.data.loadIn = null
+        if (kept.last) kept.last.loadIn = null
+        core('skipLoadIn()')
+        syncMusic(true)
+      }
+      var curtainPage = element && element[0] && element[0].querySelector ? element[0].querySelector('.ef-curtain') : null
+      if (curtainPage && typeof document !== 'undefined' && document.body) document.body.appendChild(curtainPage)
       // The start page: the player's name, how to play, their truck and their career. It fills a big
       // window in the middle of the screen, so it is moved onto the page body, out of the small app
       // box, and the HUD is hidden until Back to the road. Parts bills and beacons still show over it.
@@ -978,7 +994,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         return music
       }
       var syncMusic = function (fade) {
-        var want = scope.music.on && scope.intro && scope.intro.open
+        var want = scope.music.on && ((scope.intro && scope.intro.open) || scope.curtain(scope.data))
         if (want) {
           if (!loadMusic()) return
           // Opened again while fading out: back to full volume and carry on.
@@ -2469,12 +2485,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.$evalAsync(function () {
           if (disposed) return
           // Compared with the last state any app saw, so a rebuilt app does not reopen a tab.
+          var curtainWas = scope.curtain(kept.last)
           follow(kept.last || {}, data)
           syncRhinoHum(data)
           syncFreightPanel(data)
           syncDistance(data)
           kept.last = data
           scope.data = data
+          // The curtain going up starts the title music; lifting fades it out, unless the start page carries on with it.
+          if (scope.curtain(data) !== curtainWas) syncMusic(true)
           if (!placingDepot(data)) { scope.stopDepotHold(); if (dragEnd) dragEnd() }
           if (data.home && data.home.physical && data.home.physical.preview && data.home.physical.preview.aerial &&
               (!scope.lastConstruction || Date.now() - scope.lastConstruction > 1000)) {
@@ -2514,6 +2533,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         disposed = true
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)
+        if (curtainPage && curtainPage.parentNode) curtainPage.parentNode.removeChild(curtainPage)
         if (helpPage && helpPage.parentNode) helpPage.parentNode.removeChild(helpPage)
         if (boardPage && boardPage.parentNode) boardPage.parentNode.removeChild(boardPage)
         if (deskPage && deskPage.parentNode) deskPage.parentNode.removeChild(deskPage)

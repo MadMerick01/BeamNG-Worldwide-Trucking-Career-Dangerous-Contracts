@@ -1,0 +1,3 @@
+- **Loading in is smoother.** While BeamNG.Earth loads the world, a title card with the title music now covers the screen and says what's happening, such as "Loading the world" or "Bringing out your car". It fades away once your car is ready and the game has stopped freezing as the terrain loads, so you no longer see the empty camera, the stutters or your car swapping in. Press **Show the game** in its corner to skip it.
+- Joining a server with a career already there, you now get your own car straight away. Before, the rusty starter car appeared first and was swapped for yours a moment later, with an extra freeze.
+- Nothing to do to get this, and your saves still work.

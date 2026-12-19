@@ -23,6 +23,10 @@
     .ef-light.go { background: #00b74a; box-shadow: 0 0 12px rgba(0,183,74,.75) }
     @keyframes efGo { 0% { transform: translateY(4px); opacity: 0 } 12% { transform: none; opacity: 1 } 75% { opacity: 1 } 100% { opacity: 0 } } .ef-go { animation: efGo 1.5s ease-out forwards }
     @keyframes efPop { 0% { transform: translateY(-8px); opacity: 0 } 15% { transform: none; opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } } .ef-pop { animation: efPop 3s ease-out forwards }
+    /* The loading curtain: covers the screen at once, fades away when the game is ready. */
+    .ef-curtain { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #16222c 0%, #070b0e 75%); color: #f2f6f5; font: 15px/1.45 sans-serif; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .9s ease, visibility 0s linear .9s }
+    .ef-curtain.ef-curtain-up { opacity: 1; visibility: visible; pointer-events: auto; transition: none }
+    @keyframes efSweep { 0% { left: -30% } 100% { left: 100% } } .ef-curtain-bar { position: relative; width: 320px; max-width: 60vw; height: 4px; margin-top: 14px; overflow: hidden; background: rgba(242,201,76,.15); border-radius: 2px } .ef-curtain-bar > div { position: absolute; top: 0; left: -30%; width: 30%; height: 100%; background: #f2c94c; border-radius: 2px; animation: efSweep 1.6s ease-in-out infinite }
     @keyframes efPopIn { 0% { transform: scale(1.25) } 100% { transform: none } } .ef-pop-in { animation: efPopIn .35s ease-out }
     @keyframes efFlag { 0% { transform: scaleX(0) } 100% { transform: scaleX(1) } } .ef-flag-in { animation: efFlag .45s ease-out }
     .ef-chequer { background-color: #fff; background-image: linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%), linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%); background-size: 12px 12px; background-position: 0 0, 6px 6px; height: 12px }
@@ -680,6 +684,12 @@
         <div class="ef-chequer"></div>
       </div>
     </div>
+  </div>
+  <div class="ef-curtain" ng-class="{'ef-curtain-up': curtain(data)}" role="status" aria-live="polite">
+    <img src="/ui/modules/apps/TruckingCareerDC/title_banner.png" alt="Worldwide Trucking Career: Dangerous Contracts" style="width:900px;max-width:86vw;height:auto;">
+    <div style="margin-top:28px;font-size:20px;font-weight:bold;letter-spacing:1px;color:#fff;">{{curtainText(data)}}&hellip;</div>
+    <div class="ef-curtain-bar"><div></div></div>
+    <button type="button" ng-click="skipCurtain()" style="position:absolute;right:24px;bottom:20px;padding:5px 14px;color:#c9d6d2;background:rgba(77,111,134,.22);border:1px solid #4d6f86;border-radius:5px;font:13px sans-serif;cursor:pointer;">Show the game</button>
   </div>
   <div class="ef-start" ng-show="intro.open" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:rgba(4,8,10,.6);color:#f2f6f5;font:15px/1.45 sans-serif;pointer-events:auto;">
     <div role="dialog" aria-label="Worldwide Trucking start page" style="width:920px;max-width:94vw;max-height:90vh;overflow:auto;box-sizing:border-box;padding:20px 24px;background:rgba(10,15,21,.97);border:3px solid #f5c542;border-radius:12px;box-shadow:0 0 40px rgba(0,0,0,.8);">

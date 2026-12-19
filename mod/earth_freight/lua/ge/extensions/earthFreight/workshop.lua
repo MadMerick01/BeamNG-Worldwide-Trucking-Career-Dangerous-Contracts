@@ -1525,7 +1525,18 @@ function M.attach(c)
     self.arrivingValue, self.arrivingConfigFile = value, configFile
     self.arrivingName = self.mode ~= 'start' and saved and saved.name or name
     self.ourRespawn = true
-    local ok, why, detail = self.garage:spawnConfig(model, config)
+    -- Online, the car put down for a player who joined with none was already the saved one (core.lua's spawnFirstCar):
+    -- it is kept, not spawned again, and taken in as if it had just spawned. Not inside a depot, which needs its respawn.
+    local first, here = self.firstCarSaved, self.lastSample and self.lastSample.vehicle
+    self.firstCarSaved = nil
+    local ok, why, detail
+    if first and self.mode ~= 'start' and first == model and here and here.model == model
+      and not self.insideDepotRigHold and not self.depotResume then
+      ok = true
+      self.partsCheckDue, self.respawned, self.wearDue = true, true, true
+    else
+      ok, why, detail = self.garage:spawnConfig(model, config)
+    end
     if not ok then
       self.arrivingModel, self.arrivingUsed, self.ourRespawn = nil, nil, nil
       self.arrivingName, self.arrivingConfigFile = nil, nil
