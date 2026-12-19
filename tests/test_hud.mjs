@@ -2328,7 +2328,7 @@ test('an active freight load blocks the shared board and eligible foot access re
   assert.equal(a.scope.boardName(foot), town.name)
 })
 
-test('the Town tab\'s filter chips count each kind of job and show only the chosen kind', () => {
+test('the Town tab\'s filter row: distances show the map, Contracts shows fuel, power, VIP and teleport jobs', () => {
   const store = {}
   const storage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v) } }
   const a = app(storage)
@@ -2337,22 +2337,45 @@ test('the Town tab\'s filter chips count each kind of job and show only the chos
   const vip = { jobs: [{ id: 1 }, { id: 2, done: true }] }
   a.state({ state: 'READY', town, fuelRuns, vip })
   const s = a.scope
-  assert.deepEqual(['all', 'freight', 'dangerous', 'vip'].map(k => s.kindCount(k, s.data)), [5, 3, 1, 1])
-  assert.equal(s.kindChips.map(c => c.label).join(','), 'All,Freight,Dangerous,VIP', 'fuel and power runs are Freight')
-  assert.equal(s.kindsShown(s.data), true)
-  assert.equal(s.jobKind(s.data), 'all')
-  assert.ok(s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]))
-  s.setJobKind('dangerous')
-  assert.equal(store['earthFreight.jobKind'], 'dangerous', 'kept for next time')
-  assert.ok(!s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]) && !s.showKind('fuel'))
-  a.state({ state: 'READY', town: { ...town, jobs: town.jobs.slice(0, 2) }, fuelRuns, vip })
-  assert.equal(s.jobKind(s.data), 'all', 'a kind with no jobs left falls back to All')
+  assert.deepEqual(['all', 'freight', 'dangerous', 'vip', 'contracts'].map(k => s.kindCount(k, s.data)), [5, 2, 1, 1, 3])
+  assert.equal(s.filtersShown(s.data), true)
+  assert.equal(s.jobKind(s.data), 'map', 'the map first')
+  assert.ok(s.mapMode() && s.showJob(town.jobs[0]) && !s.showJob(town.jobs[2]) && !s.showKind('fuel') && !s.showKind('vip'),
+    'the map has the town jobs, not the contracts')
+  s.setJobKind('contracts')
+  assert.equal(store['earthFreight.jobKind'], 'contracts', 'kept for next time')
+  assert.ok(!s.mapMode() && !s.showJob(town.jobs[0]) && s.showJob(town.jobs[2]) && s.showKind('fuel') && s.showKind('power') && s.showKind('vip'))
+  s.pickDistance('long')
+  assert.equal(s.jobKind(s.data), 'map', 'a distance goes back to the map')
+  assert.equal(store['earthFreight.jobDistance'], 'long')
+  const fit = s.mapFit()
+  s.pickDistance('long')
+  assert.equal(s.mapFit(), fit + 1, 'the same distance again fits the map again')
+  s.setJobKind('contracts')
   a.state({ state: 'READY', town: { ...town, jobs: town.jobs.slice(0, 2) }, load: { to: 'Bathurst' }, fuelRuns, vip })
-  assert.equal(s.kindsShown(s.data), false, 'one kind only: no chips')
-  s.setJobKind('nonsense'); assert.equal(store['earthFreight.jobKind'], 'dangerous')
-  assert.ok(html.includes('ng-click="setJobKind(c.id)"') && townList.includes('ng-if="showJob(j)"'), 'the list follows the chips')
+  assert.equal(s.jobKind(s.data), 'map', 'no contracts left: back to the map')
+  a.state({ state: 'READY', fuelRuns, vip })
+  assert.equal(s.jobKind(s.data), 'contracts', 'out of town there is no map: contracts')
+  s.setJobKind('nonsense'); assert.equal(store['earthFreight.jobKind'], 'contracts')
+  assert.ok(html.includes('ng-click="pickDistance(o.id)"') && html.includes("ng-click=\"setJobKind('contracts')\""), 'the row')
+  assert.ok(townList.includes('ng-if="listJob(j)"'), 'the list follows the filter')
   const townTab = townPane
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
+})
+
+test('on the map a job shows only as a card once its pin is picked', () => {
+  const a = app()
+  const at = { latitude: 45.93, longitude: 6.76 }
+  const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a', at, units: 2 }, { id: 'b', at, units: 2 }, { id: 'n', units: 2 }] }
+  a.state({ state: 'READY', town })
+  const s = a.scope
+  assert.ok(!s.listJob(town.jobs[0]) && !s.listJob(town.jobs[1]), 'pinned jobs have no row')
+  assert.ok(s.listJob(town.jobs[2]), 'a job with no place on the map keeps its row')
+  assert.equal(s.mapHint(s.data), true, 'pick a pin')
+  s.toggleJob('a')
+  assert.ok(s.listJob(town.jobs[0]) && !s.listJob(town.jobs[1]), 'the picked job\'s card')
+  assert.equal(s.mapHint(s.data), false)
+  assert.equal((jobsBoard.match(/ng-if="!mapMode\(\) && blockedJobs/g) || []).length, 1, 'no folded list under the map')
 })
 
 test('at a pickup, fuel and power runs from elsewhere are on the jobs board with the town jobs', () => {
@@ -2366,16 +2389,15 @@ test('at a pickup, fuel and power runs from elsewhere are on the jobs board with
   assert.ok(townList.includes("data.powerRuns && !data.load && !boardButton(data) && showKind('power')"), 'the separate power list only away from a jobs board')
 })
 
-test('the filter chips count an empty list from Lua (an empty object) as no jobs, not NaN', () => {
+test('the filter row counts an empty list from Lua (an empty object) as no jobs, not NaN', () => {
   const a = app()
   const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a' }, { id: 'c', contract: { id: 'x' } }] }
   a.state({ state: 'READY', town, fuelRuns: { runs: {} }, powerRuns: { earth: true, sources: {}, runs: {} }, vip: { jobs: {} } })
   const s = a.scope
-  assert.equal(['all', 'freight', 'dangerous', 'vip'].map(k => s.kindCount(k, s.data)).join(','), '2,1,1,0')
-  assert.equal(s.kindChips.filter(c => s.kindShown(c, s.data)).map(c => c.label).join(','), 'All,Freight,Dangerous')
+  assert.equal(['all', 'freight', 'dangerous', 'vip', 'contracts'].map(k => s.kindCount(k, s.data)).join(','), '2,1,1,0,1')
 })
 
-test('Power runs: listed on the Town tab under the Freight chip, loaded on the jobs board at the source', () => {
+test('Power runs: listed on the Town tab under Contracts, loaded on the jobs board at the source', () => {
   const a = app()
   const run = { id: 'power_osm_w1', source: 'coalmine', good: 'Coal', plant: 'Bayswater Power Station', to: 'Muswellbrook', pay: 90000, units: 60, allowed: false }
   const oil = { id: 'power_factory_osm_w2', source: 'factory', good: 'Plant supplies', plant: 'Tallawarra', to: 'Wollongong', pay: 50000, units: 0, allowed: false }
@@ -2384,10 +2406,10 @@ test('Power runs: listed on the Town tab under the Freight chip, loaded on the j
   const powerRuns = { earth: true, sources: [mine, refinery, { id: 'other', good: 'X' }], runs: [run, oil] }
   a.state({ state: 'READY', powerRuns })
   assert.equal(a.scope.kindCount('power'), 2, 'the power runs are counted')
-  assert.equal(a.scope.kindCount('freight'), 2, 'under the Freight chip')
+  assert.equal(a.scope.kindCount('contracts'), 2, 'under Contracts')
   a.state({ state: 'READY', powerRuns, vip: { jobs: [{ id: 1 }] } })
-  a.scope.setJobKind('freight')
-  assert.ok(a.scope.showKind('power') && a.scope.showKind('fuel') && !a.scope.showKind('vip'), 'Freight shows fuel and power runs, not VIP')
+  a.scope.setJobKind('contracts')
+  assert.ok(a.scope.showKind('power') && a.scope.showKind('fuel') && a.scope.showKind('vip') && !a.scope.showKind('freight'), 'Contracts shows fuel, power and VIP runs')
   assert.equal(a.scope.powerSources(a.scope.data).length, 2, 'only sources with a place, or being looked for')
   assert.deepEqual(a.scope.sourceRuns(a.scope.data, refinery).map(r => r.id), [oil.id], 'each source lists its own runs')
   assert.equal(a.scope.boardPower(a.scope.data), false, 'no board away from a source')

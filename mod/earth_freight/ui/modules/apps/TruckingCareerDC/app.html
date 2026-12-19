@@ -45,6 +45,8 @@
     .ef-kind { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; background: #0a0f15; border: 1px solid #4d6f86; border-radius: 16px; color: #f2f6f5; font: bold 14px sans-serif; cursor: pointer }
     .ef-kind:hover { border-color: #9ccbe8 } .ef-kind b { min-width: 12px; padding: 0 6px; border-radius: 9px; background: rgba(77,111,134,.4); font-size: 12px; line-height: 18px; text-align: center }
     .ef-kind-on b { background: rgba(10,15,21,.85); color: #f2f6f5 }
+    .ef-maphint { margin: 2px 0 6px; text-align: center; font-size: 13px; color: #c9d6d2 }
+    .ef-jcard { margin: 4px 0 8px; padding: 2px 8px 6px; border: 2px solid #f5c542; border-radius: 8px; background: rgba(245,197,66,.06) }
     .ef-jr { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid rgba(77,111,134,.3); cursor: pointer }
     .ef-jr:hover, .ef-jr.ef-jr-on { background: rgba(156,203,232,.07) } .ef-jl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
     .ef-jl small { color: #7d8b88; font-size: 13px } .ef-jp { flex: none; min-width: 84px; font-size: 17px; font-weight: bold; text-align: right }
@@ -957,24 +959,20 @@
           <div ng-if="data.vip.waiting.pickUpProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.vip.waiting.pickUpProblem}}</div>
           <div ng-if="!data.vip.waiting.pickUpProblem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">No rush: let the world load and look at the route. The clock starts when you press Pick up passenger.</div>
         </div>
-        <div ng-if="kindsShown(data)" class="ef-kinds" role="group" aria-label="Show jobs">
-          <button type="button" ng-repeat="c in kindChips" ng-if="kindShown(c, data)" ng-click="setJobKind(c.id)" aria-pressed="{{jobKind(data) === c.id}}" class="ef-kind" ng-class="{'ef-kind-on': jobKind(data) === c.id}" ng-style="jobKind(data) === c.id ? {background: c.color, borderColor: c.color, color: '#0a0f15'} : {color: c.id === 'all' ? '#f2f6f5' : c.color}" title="{{c.id === 'all' ? 'Every job here' : 'Only ' + c.label + ' jobs'}}">{{c.label}} <b>{{kindCount(c.id, data)}}</b></button>
-          <button type="button" ng-if="!jobsListShown() && hasJobsMap(data)" ng-click="toggleJobsMap()" aria-pressed="{{jobsMapOn()}}" title="{{jobsMapOn() ? 'Hide the map' : 'Where to go, on a map: click a place for GPS'}}" ng-style="jobsMapOn() ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {color:'#9ccbe8',borderColor:'#9ccbe8'}" class="ef-kind" style="margin-left:auto;font-weight:bold;">{{jobsMapOn() ? '&#9662;' : '&#9656;'}} Map</button>
+        <div ng-if="filtersShown(data)" class="ef-kinds" role="group" aria-label="Show jobs">
+          <button type="button" ng-if="data.town" ng-repeat="o in distances" ng-click="pickDistance(o.id)" aria-pressed="{{mapMode() && jobDistance() === o.id}}" class="ef-kind" ng-class="{'ef-kind-on': mapMode() && jobDistance() === o.id}" ng-style="mapMode() && jobDistance() === o.id ? {background:'#f5c542',borderColor:'#f5c542',color:'#0a0f15'} : {}" title="{{distanceTitle(o.id)}}: on the map">{{o.label}}</button>
+          <button type="button" ng-if="kindCount('contracts', data) > 0" ng-click="setJobKind('contracts')" aria-pressed="{{!mapMode()}}" class="ef-kind" ng-class="{'ef-kind-on': !mapMode()}" ng-style="!mapMode() ? {background:'#bb6bd9',borderColor:'#bb6bd9',color:'#0a0f15'} : {color:'#bb6bd9',borderColor:'#bb6bd9'}" title="Fuel runs, power runs, VIP Race Transit and the jobs that move you to their start" style="margin-left:auto;">Contracts <b>{{kindCount('contracts', data)}}</b></button>
         </div>
-        <div ng-if="!jobsListShown() && jobsMapOn() && hasJobsMap(data)" earth-freight-jobs-map></div>
         <div ng-if="boardButton(data)" class="ef-jobsboard" style="margin:8px 0;padding:10px 12px;border:2px solid #6fcf97;border-radius:8px;">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><div style="flex:1;min-width:0;"><span style="font-size:11px;font-weight:bold;letter-spacing:3px;color:#86b4d2;">JOBS BOARD</span> <b style="color:#6fcf97;">&middot; you're at the {{boardName(data)}} pickup</b></div><button type="button" class="ef-q" ng-click="help('depot')" title="How this works" aria-label="How the jobs board works">?</button></div>
           <p role="status" ng-if="data.tradeFeedback" style="margin:0 0 8px;color:#f2c94c;">{{data.tradeFeedback}}</p>
-          <div ng-if="boardTown(data) && (showKind('freight') || showKind('dangerous'))">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:#c9d6d2;" role="group" aria-label="Distance">
-              <span style="flex:1;min-width:0;font-size:18px;font-weight:bold;color:#9ccbe8;">Jobs from {{data.town.name}}</span>
-              <button type="button" ng-repeat="o in distances" ng-click="setJobDistance(o.id)" aria-pressed="{{jobDistance() === o.id}}" title="{{distanceTitle(o.id)}}" ng-style="jobDistance() === o.id ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:1px 7px;border:1px solid #4d6f86;border-radius:4px;">{{o.label}}</button>
-              <button type="button" ng-if="hasJobsMap(data)" ng-click="toggleJobsMap()" aria-pressed="{{jobsMapOn()}}" title="{{jobsMapOn() ? 'Hide the map' : 'Where the jobs go, on a map: click a pin to pick its job'}}" ng-style="jobsMapOn() ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {color:'#9ccbe8'}" style="padding:1px 8px;border:1px solid #9ccbe8;border-radius:4px;font-weight:bold;">{{jobsMapOn() ? '&#9662;' : '&#9656;'}} Map</button>
-            </div>
-            <div ng-if="jobsMapOn() && hasJobsMap(data)" earth-freight-jobs-map></div>
+          <div ng-if="boardTown(data) && (mapMode() || kindCount('dangerous', data) > 0)">
+            <div style="font-size:18px;font-weight:bold;color:#9ccbe8;">{{mapMode() ? 'Jobs from' : 'Contracts from'}} {{data.town.name}}</div>
+            <div ng-if="mapMode() && hasJobsMap(data)" earth-freight-jobs-map></div>
+            <div ng-if="mapHint(data)" class="ef-maphint">Pick a pin on the map to see that job.</div>
             <div ng-if="data.town.takeProblem" style="margin-top:4px;color:#f2c94c;">{{data.town.takeProblem}}</div>
             <div ng-if="hasOutside(data.town.jobs)" style="margin-top:4px;font-size:13px;color:#f2c94c;">No towns that far from {{data.town.name}}, so the jobs marked "nearest" go to the closest towns instead.</div>
-            <div ng-repeat="j in data.town.jobs track by $index" ng-if="showJob(j)" data-job="{{j.id}}">
+            <div ng-repeat="j in data.town.jobs track by $index" ng-if="listJob(j)" data-job="{{j.id}}" ng-class="{'ef-jcard': mapMode()}">
               <div class="ef-jr" ng-class="{'ef-jr-on': jobOpen(j.id)}" role="button" tabindex="0" ng-click="toggleJob(j.id)" aria-expanded="{{jobOpen(j.id)}}" title="Details, load and Take job">
                 <span class="ef-ar" aria-hidden="true">{{jobOpen(j.id) ? '&#9660;' : '&#9654;'}}</span>
                 <div class="ef-jl" ng-if="j.contract && j.contract.special"><span class="ef-tag" style="background:#f2994a;">DANGEROUS</span> <b>{{j.good}}</b> to {{j.to}} <small>{{dist(j.distanceMetres)}} north, no roads</small></div>
@@ -1001,7 +999,7 @@
                 </div>
               </div>
             </div>
-            <div ng-if="!data.town.jobs.length" style="margin-top:4px;color:#c9d6d2;">No jobs from {{data.town.name}} at this distance. Try another distance.</div>
+            <div ng-if="mapMode() && !data.town.jobs.length" style="margin-top:4px;color:#c9d6d2;">No jobs from {{data.town.name}} at this distance. Try another distance.</div>
           </div>
           <div ng-if="boardFuel(data) && showKind('fuel') && (anyCarried(data.fuelRuns.runs) || !data.fuelRuns.runs.length)" ng-style="{marginTop: boardTown(data) && showKind('freight') ? '14px' : '0'}">
             <div style="font-size:18px;font-weight:bold;color:#f2994a;">Fuel runs from <span ng-if="data.fuelRuns.depot">{{data.fuelRuns.depot.name}}, </span>{{data.fuelRuns.hub.name}}</div>
@@ -1095,8 +1093,8 @@
         </div>
         <div ng-if="data.powerRuns.runs.length" style="margin-top:4px;font-size:12px;color:#c9d6d2;">Stop at a place to load and the jobs board opens there.</div>
           </div>
-          <div ng-if="!(boardTown(data) && (showKind('freight') || showKind('dangerous'))) && !(data.fuelRuns && showKind('fuel')) && !(data.powerRuns && showKind('power'))" style="color:#c9d6d2;">This board's jobs are under <button type="button" class="ef-link" ng-click="setJobKind('all')">All</button>.</div>
-          <button type="button" ng-if="blockedJobs(data, true)" ng-click="toggleBlocked()" aria-expanded="{{blocked.on}}" class="ef-blocked"><span ng-if="!blocked.on">&#9654; {{blockedJobs(data, true).count}} more need a tank, tanker or cargo box: {{blockedJobs(data, true).names}}</span><span ng-if="blocked.on">&#9660; Hide the jobs your rig can&#39;t carry</span></button>
+          <div ng-if="mapMode() && !boardTown(data) && kindCount('contracts', data) > 0" style="color:#c9d6d2;">This board's jobs are under <button type="button" class="ef-link" ng-click="setJobKind('contracts')">Contracts</button>.</div>
+          <button type="button" ng-if="!mapMode() && blockedJobs(data, true)" ng-click="toggleBlocked()" aria-expanded="{{blocked.on}}" class="ef-blocked"><span ng-if="!blocked.on">&#9654; {{blockedJobs(data, true).count}} more need a tank, tanker or cargo box: {{blockedJobs(data, true).names}}</span><span ng-if="blocked.on">&#9660; Hide the jobs your rig can&#39;t carry</span></button>
         </div>
         <div ng-if="data.town">
           <div style="font-weight:bold;color:#9ccbe8;">{{data.town.name}} <span style="color:#7d8b88;font-weight:normal;font-size:12px;">{{data.town.size}}</span> <span ng-if="data.town.boost > 1.02" style="color:#f2c94c;font-size:12px;">{{data.town.region}}: rough roads &times;{{data.town.boost | number:1}} pay</span></div>
@@ -1115,13 +1113,10 @@
             <div style="flex:1;min-width:180px;"><span style="color:#f2c94c;font-weight:bold;">Your trailer has no cargo space yet.</span> Fit Cargo Load boxes on it to carry loads in it. The button puts you in the trailer and opens its parts. Close the parts menu to get back in your truck, then pay on the Garage tab.</div>
             <button type="button" ng-click="openTrailerParts()" ng-disabled="data.garageLocked" ng-style="{opacity: data.garageLocked ? 0.5 : 1}" style="flex:none;padding:5px 10px;background:#f2c94c;color:#0a0f15;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Fit cargo boxes</button>
           </div>
-          <div ng-if="!data.load && !(boardButton(data) && boardTown(data)) && (showKind('freight') || showKind('dangerous'))" style="margin:8px 0;">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:12px;color:#c9d6d2;" role="group" aria-label="Distance">
-              <span style="flex:1;min-width:0;font-size:14px;font-weight:bold;color:#f2f6f5;">Jobs</span>
-              <button type="button" ng-repeat="o in distances" ng-click="setJobDistance(o.id)" aria-pressed="{{jobDistance() === o.id}}" title="{{distanceTitle(o.id)}}" ng-style="jobDistance() === o.id ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:1px 7px;border:1px solid #4d6f86;border-radius:4px;">{{o.label}}</button>
-              <button type="button" ng-if="hasJobsMap(data)" ng-click="toggleJobsMap()" aria-pressed="{{jobsMapOn()}}" title="{{jobsMapOn() ? 'Hide the map' : 'Where the jobs go, on a map: click a pin to pick its job'}}" ng-style="jobsMapOn() ? {background:'#9ccbe8',color:'#0a0f15',borderColor:'#9ccbe8'} : {color:'#9ccbe8'}" style="padding:1px 8px;border:1px solid #9ccbe8;border-radius:4px;font-weight:bold;">{{jobsMapOn() ? '&#9662;' : '&#9656;'}} Map</button>
-            </div>
-            <div ng-if="jobsMapOn() && hasJobsMap(data)" earth-freight-jobs-map></div>
+          <div ng-if="!data.load && !(boardButton(data) && boardTown(data)) && (mapMode() || kindCount('dangerous', data) > 0)" style="margin:8px 0;">
+            <div ng-if="!mapMode()" style="font-size:14px;font-weight:bold;color:#f2f6f5;">Contracts from {{data.town.name}}</div>
+            <div ng-if="mapMode() && hasJobsMap(data)" earth-freight-jobs-map></div>
+            <div ng-if="mapHint(data)" class="ef-maphint">Pick a pin on the map to see that job.</div>
             <div ng-if="data.load" style="font-size:12px;color:#c9d6d2;">Deliver or abandon your job to take another.</div>
             <div ng-if="data.town.pickup && !data.town.pickup.inZone" style="display:flex;align-items:center;gap:10px;margin:6px 0;padding:6px 8px;border:1px solid #9ccbe8;border-radius:6px;">
               <div ng-if="data.town.pickup.arrow != null" aria-hidden="true" title="Where the pickup point is: straight up is the way you're facing" ng-style="arrowStyle(data.town.pickup)" style="flex:none;width:36px;height:36px;color:#9ccbe8;"><svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block;"><polygon points="12,1 18.5,22.5 12,17.5 5.5,22.5" fill="currentColor" stroke="#0a0f15" stroke-width="1.2" stroke-linejoin="round" /><circle cx="12" cy="14" r="1.6" fill="#0a0f15" /></svg></div>
@@ -1131,7 +1126,7 @@
             <div ng-if="data.town.pickup.inZone" style="margin:6px 0;font-size:13px;font-weight:bold;color:#6fcf97;">At the {{data.town.name}} pickup point<div ng-if="!boardButton(data) && !data.load" style="font-weight:normal;font-size:12px;color:#f2c94c;">{{data.town.takeProblem || 'The jobs board opens once this is sorted.'}}</div></div>
             <div ng-if="hasOutside(data.town.jobs)" style="font-size:12px;color:#f2c94c;">No towns that far from {{data.town.name}}, so the jobs marked "nearest" go to the closest towns instead.</div>
             <div ng-if="data.beacon && showKind('dangerous')" style="padding:5px 0;border-bottom:1px solid rgba(77,111,134,.3);font-size:13px;"><span style="color:#eb5757;font-weight:bold;">Don't ask questions</span> &middot; ${{data.beacon.pay | number:0}} <span style="color:#7d8b88;font-size:12px;">beacon {{dist(data.beacon.distanceMetres)}} {{data.beacon.direction}}, quiet in {{clock(data.beacon.secondsLeft)}}. Follow it on the Route tab.</span></div>
-            <div ng-repeat="j in data.town.jobs track by $index" ng-if="showJob(j)" data-job="{{j.id}}" ng-style="jobOpen(j.id) ? {background:'rgba(156,203,232,.06)'} : {}" style="padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
+            <div ng-repeat="j in data.town.jobs track by $index" ng-if="listJob(j)" data-job="{{j.id}}" ng-class="{'ef-jcard': mapMode()}" ng-style="jobOpen(j.id) ? {background:'rgba(156,203,232,.06)'} : {}" style="padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
              <div style="display:flex;align-items:center;gap:6px;">
               <div class="ef-hit" role="button" tabindex="0" ng-click="toggleJob(j.id)" aria-expanded="{{jobOpen(j.id)}}" title="Details and load" style="font-size:13px;">
                 <span class="ef-ar" aria-hidden="true">{{jobOpen(j.id) ? '&#9660;' : '&#9654;'}}</span>
@@ -1157,12 +1152,12 @@
               </div>
              </div>
             </div>
-          <button type="button" ng-if="!boardButton(data) && blockedJobs(data, false)" ng-click="toggleBlocked()" aria-expanded="{{blocked.on}}" class="ef-blocked"><span ng-if="!blocked.on">&#9654; {{blockedJobs(data, false).count}} more need a tank, tanker or cargo box: {{blockedJobs(data, false).names}}</span><span ng-if="blocked.on">&#9660; Hide the jobs your rig can&#39;t carry</span></button>
+          <button type="button" ng-if="!mapMode() && !boardButton(data) && blockedJobs(data, false)" ng-click="toggleBlocked()" aria-expanded="{{blocked.on}}" class="ef-blocked"><span ng-if="!blocked.on">&#9654; {{blockedJobs(data, false).count}} more need a tank, tanker or cargo box: {{blockedJobs(data, false).names}}</span><span ng-if="blocked.on">&#9660; Hide the jobs your rig can&#39;t carry</span></button>
           </div>
         </div>
         <div ng-if="data.fuelRuns && !data.load && !boardButton(data) && showKind('fuel')" class="ef-sec" style="margin-top:8px;">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('fuelruns')" aria-expanded="{{isOpen('fuelruns', data.fuelRuns.atDepot || jobKind(data) === 'freight')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('fuelruns', data.fuelRuns.atDepot || jobKind(data) === 'freight') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#f2994a;">Fuel runs</div><span class="ef-sum"><span ng-if="data.fuelRuns.hub">from {{data.fuelRuns.hub.name}}<span ng-if="!data.fuelRuns.atDepot && data.fuelRuns.distanceMetres != null">, {{dist(data.fuelRuns.distanceMetres)}} {{data.fuelRuns.direction}}</span></span><span ng-if="!data.fuelRuns.hub">no depot near</span></span></div></div>
-          <div ng-if="isOpen('fuelruns', data.fuelRuns.atDepot || jobKind(data) === 'freight')" class="ef-sb" style="font-size:13px;">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('fuelruns')" aria-expanded="{{isOpen('fuelruns', data.fuelRuns.atDepot || jobKind(data) === 'contracts')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('fuelruns', data.fuelRuns.atDepot || jobKind(data) === 'contracts') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#f2994a;">Fuel runs</div><span class="ef-sum"><span ng-if="data.fuelRuns.hub">from {{data.fuelRuns.hub.name}}<span ng-if="!data.fuelRuns.atDepot && data.fuelRuns.distanceMetres != null">, {{dist(data.fuelRuns.distanceMetres)}} {{data.fuelRuns.direction}}</span></span><span ng-if="!data.fuelRuns.hub">no depot near</span></span></div></div>
+          <div ng-if="isOpen('fuelruns', data.fuelRuns.atDepot || jobKind(data) === 'contracts')" class="ef-sb" style="font-size:13px;">
             <div style="font-size:12px;color:#c9d6d2;">Long hauls of fuel, {{unitsText(data.fuelRuns.minKm + ' to ' + data.fuelRuns.maxKm + ' km')}}, paying more the further you go. <button type="button" class="ef-q" ng-click="help('fuel')" title="How this works" aria-label="How this works">?</button></div>
             <div ng-if="!data.fuelRuns.hub" style="margin-top:4px;color:#f2c94c;">No fuel depot within {{distKm(data.fuelRuns.reachKm)}}. Head out of the city towards a regional town.</div>
             <div ng-if="data.fuelRuns.hub" style="display:flex;align-items:center;gap:6px;margin-top:4px;">
@@ -1185,8 +1180,8 @@
           </div>
         </div>
         <div ng-if="data.powerRuns && !data.load && !boardButton(data) && showKind('power')" class="ef-sec" style="margin-top:8px;">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('powerruns')" aria-expanded="{{isOpen('powerruns', jobKind(data) === 'freight')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('powerruns', jobKind(data) === 'freight') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#56ccf2;">Power runs</div><span class="ef-sum">{{data.powerRuns.runs.length}} {{data.powerRuns.runs.length === 1 ? 'run' : 'runs'}} to power plants<span ng-if="data.powerRuns.searching">, looking for places to load</span></span></div></div>
-          <div ng-if="isOpen('powerruns', jobKind(data) === 'freight')" class="ef-sb" style="font-size:13px;">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('powerruns')" aria-expanded="{{isOpen('powerruns', jobKind(data) === 'contracts')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('powerruns', jobKind(data) === 'contracts') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#56ccf2;">Power runs</div><span class="ef-sum">{{data.powerRuns.runs.length}} {{data.powerRuns.runs.length === 1 ? 'run' : 'runs'}} to power plants<span ng-if="data.powerRuns.searching">, looking for places to load</span></span></div></div>
+          <div ng-if="isOpen('powerruns', jobKind(data) === 'contracts')" class="ef-sb" style="font-size:13px;">
             <div style="font-size:12px;color:#c9d6d2;">Real loads to real power plants, {{unitsText(data.powerRuns.minKm + ' to ' + data.powerRuns.maxKm + ' km')}}, paying more the further you go: plant supplies from the town you're in to plants of every kind, coal included. <button type="button" class="ef-q" ng-click="help('power')" title="How this works" aria-label="How this works">?</button></div>
             <div ng-if="!data.powerRuns.earth" style="margin-top:4px;color:#c9d6d2;">Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.</div>
             <div ng-repeat="s in powerSources(data) track by s.id" style="margin-top:6px;">
@@ -1212,8 +1207,8 @@
           </div>
         </div>
         <div ng-if="data.vip && data.vip.jobs && !data.load && showKind('vip')" class="ef-sec" style="margin-top:8px;">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('vip')" aria-expanded="{{isOpen('vip', vipAtPickup(data) || jobKind(data) === 'vip')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('vip', vipAtPickup(data) || jobKind(data) === 'vip') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#bb6bd9;">VIP Race Transit</div><span class="ef-sum">{{data.vip.jobs.length}} {{data.vip.jobs.length === 1 ? 'job' : 'jobs'}}, airport &harr; racetrack</span></div></div>
-          <div ng-if="isOpen('vip', vipAtPickup(data) || jobKind(data) === 'vip')" class="ef-sb" style="font-size:13px;">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('vip')" aria-expanded="{{isOpen('vip', vipAtPickup(data) || jobKind(data) === 'contracts')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('vip', vipAtPickup(data) || jobKind(data) === 'contracts') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t" style="color:#bb6bd9;">VIP Race Transit</div><span class="ef-sum">{{data.vip.jobs.length}} {{data.vip.jobs.length === 1 ? 'job' : 'jobs'}}, airport &harr; racetrack</span></div></div>
+          <div ng-if="isOpen('vip', vipAtPickup(data) || jobKind(data) === 'contracts')" class="ef-sb" style="font-size:13px;">
             <div style="font-size:12px;color:#c9d6d2;">Get the VIP there against the clock, in any car you own. Today's VIP pace: <b>{{speed(data.vip.kmh)}}</b><span ng-if="data.vip.startSeconds > 0">, plus {{data.vip.startSeconds}} seconds to get going</span>.<span ng-if="data.vip.online"> Everyone on the server sees the same jobs.</span> <button type="button" class="ef-q" ng-click="help('vip')" title="How this works" aria-label="How this works">?</button></div>
             <div ng-if="data.vip.problem" style="margin-top:4px;color:#f2c94c;">{{data.vip.problem}}</div>
             <div ng-repeat="j in data.vip.jobs track by j.id" ng-style="j.done ? {opacity:0.55} : {}">
