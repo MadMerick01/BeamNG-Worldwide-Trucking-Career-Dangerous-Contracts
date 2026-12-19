@@ -19,6 +19,10 @@ Follow the GPS to the drop-off, stop there and press the big Deliver button in t
 You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
+# loading | Loading in
+While BeamNG.Earth loads the world, a title card with the road train photo and the title music covers the screen and says what's happening, such as Loading the world or Bringing out your car.
+It fades away by itself once your car is ready and the world has finished freezing as it loads. Press Show the game in its corner to skip it.
+
 # hud | The dash and Dispatch
 The dash in the top corner shows your money, fuel and car on its top line, your licence under them, and in the middle where you're going: the job's drop-off with how far, which way and what it pays, or the nearest pickup point.
 Under that is one big button for the one thing to do next: Deliver, Open jobs board, a bill to pay or undo, or a licence that is ready to buy. Beside it, Dispatch opens every page of the game.
@@ -257,6 +261,7 @@ Online on a trucking server, the server keeps your career, so Backups don't show
 # online | Playing online and the land race | online
 Online, everyone trucks on the same Earth. Your single player career stays on this PC.
 While the server's career is on its way, the HUD says so. If it doesn't come, the game asks again by itself, and your career on this PC is only replaced once the server's has arrived safely.
+Joining with a career already on the server, you get your own car straight away, not the starter car first.
 The server gives you its own copy of the mod. Your copy steps aside while you're on, and is turned back on when you leave.
 Each HUD layout has its own apps, and a server usually shows a different layout from single player. The first time the HUD is missing, a pop-up offers to add it: press Add the HUD. It only asks once, so for another layout, add it yourself in Esc > System > HUD Apps.
 Bases grow into turf, and the first corp to cover the server's goal wins the season, such as 15% of Earth's land. The goal is in the Land Race heading, and each corp shows how close it is, like 7.9% of 15%. Then everyone starts again.

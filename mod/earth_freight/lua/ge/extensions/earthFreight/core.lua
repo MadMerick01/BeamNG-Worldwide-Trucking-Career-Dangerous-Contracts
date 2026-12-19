@@ -552,10 +552,11 @@ function M.new(deps)
   end
 
   -- BeamMP drops a joining player into the world as a free camera, with no car, and the career can't start without
-  -- one. After a few seconds without a car, once the career is in, the starter car is put down where the camera is,
-  -- as the game's vehicle menu would: from there the usual start (Start here, or Teleport to last save, where the
-  -- player's own car is handed over) carries on. Once per level, so a player who leaves their car on purpose isn't
-  -- given another.
+  -- one. After a few seconds without a car, once the career is in, a car is put down where the camera is, as the game's
+  -- vehicle menu would: the player's own saved car when the career has one, else the starter car. From there the usual
+  -- start (Start here, or Teleport to last save) carries on; arriving at the save with the saved car already under them
+  -- keeps it instead of spawning it a second time (workshop.lua's provideVehicle). Once per level, so a player who
+  -- leaves their car on purpose isn't given another.
   M.FIRST_CAR_SECONDS = 3
   function c:spawnFirstCar(sample, dt)
     if not self.mp or not self.mp:ready() or self.firstCarSpawned or not self.garage or not self.garage.spawnFirst
@@ -566,8 +567,61 @@ function M.new(deps)
     self.noCarFor = (self.noCarFor or 0) + dt
     if self.noCarFor < M.FIRST_CAR_SECONDS then return end
     self.firstCarSpawned = true
-    local ok, why = self.garage:spawnFirst(M.STARTER_MODEL, M.STARTER_CONFIG)
-    self.diag:event('first_car', ok and 'spawned' or tostring(why), ok and 'I' or 'W')
+    local saved = self.mode == 'resume' and self.profile and self.profile.vehicle
+    local config = saved and type(saved.config) == 'table' and type(saved.config.model) == 'string' and saved.config or nil
+    local model = config and config.model or M.STARTER_MODEL
+    local ok, why = self.garage:spawnFirst(model, config and copy(config) or M.STARTER_CONFIG)
+    self.firstCarSaved = ok and config and model or nil
+    self.diag:event('first_car', ok and (config and ('your saved ' .. model) or 'spawned') or tostring(why), ok and 'I' or 'W')
+  end
+
+  -- The loading curtain: while a BeamNG.Earth level loads, the HUD covers the screen with the title card and one line
+  -- saying what is happening, so the player sees neither the free camera, nor the terrain freezing as it loads, nor their
+  -- car arriving. It lifts once the player can take over (their car is in place, or the start page needs them) and the
+  -- game has gone LOAD_IN_CALM_SECONDS without a frame longer than LOAD_IN_HITCH_SECONDS, or after LOAD_IN_MAX_SECONDS
+  -- whatever happens. Once per level; never over a setup problem the HUD has to show.
+  M.LOAD_IN_CALM_SECONDS = 2
+  M.LOAD_IN_HITCH_SECONDS = 0.25
+  M.LOAD_IN_MAX_SECONDS = 45
+  function c:startLoadIn()
+    self.loadIn = { seconds = 0, calm = 0, text = 'Loading the world' }
+  end
+  -- What the curtain says now, and true once the player can take over.
+  function c:loadInStep()
+    if not self.configuration then return nil, true end
+    if self.error == 'mp_waiting' or self.loadStatus == 'mp_waiting' then return 'Getting your career from the server' end
+    if self.error then return nil, true end
+    local sample = self.lastSample
+    local reason = sample and not sample.valid and sample.reason
+    if reason == 'earth_missing' then return nil, true end
+    local saved = self.profile and self.profile.vehicle
+    local name = self.mode == 'resume' and saved and type(saved.name) == 'string' and saved.name ~= '' and #saved.name <= 60
+      and saved.name or nil
+    local bringing = name and ('Bringing out your ' .. name) or 'Bringing out your car'
+    if reason == 'vehicle_required' then return bringing end
+    if self.state ~= 'READY' then return 'Loading the world' end
+    -- Not at the save or a start yet: the start page takes over from here.
+    if not self.arrived then return 'Ready', true end
+    if not self.vehicleProvided or self.ourRespawn or self.partsCheckDue or self.arrivingModel then return bringing end
+    return 'Ready', true
+  end
+  function c:watchLoadIn(dt)
+    local l = self.loadIn
+    if not l then return end
+    l.seconds = l.seconds + dt
+    l.calm = dt >= M.LOAD_IN_HITCH_SECONDS and 0 or l.calm + dt
+    local text, ready = self:loadInStep()
+    l.text = text or l.text
+    if (ready and (text == nil or l.calm >= M.LOAD_IN_CALM_SECONDS)) or l.seconds >= M.LOAD_IN_MAX_SECONDS then
+      self.loadIn = nil
+      self.diag:event('load_in', string.format('%.1f s%s', l.seconds, ready and '' or ' (gave up waiting)'))
+    end
+  end
+  -- The HUD's Show the game on the curtain.
+  function c:skipLoadIn()
+    if self.loadIn then self.diag:event('load_in', string.format('skipped after %.1f s', self.loadIn.seconds)) end
+    self.loadIn = nil
+    return true
   end
 
   -- The HUD is a UI app on the game's screen layout. A player who has never added it (often someone joining a server,
@@ -891,7 +945,7 @@ function M.new(deps)
     self.mayday, self.maydayRun, self.maydayClaim, self.maydayFeedback = nil, nil, nil, nil
     self.finding = nil
     self.turf, self.turfKey, self.turfPending, self.turfCheckedAt = nil, nil, nil, nil
-    self.mp, self.firstCarSpawned, self.noCarFor = nil, nil, nil
+    self.mp, self.firstCarSpawned, self.noCarFor, self.firstCarSaved, self.loadIn = nil, nil, nil, nil, nil
     self.sessionVerified, self.lastSample = false, nil
     -- A road robber's car went with the level (roadRobber.lua). The hourly base thief's count is in the save (thief.lua).
     self.robber, self.robberJob, self.robberAtKm, self.empFiredAt = nil, nil, nil, nil
@@ -3571,6 +3625,7 @@ function M.new(deps)
     self:reportWhere(sample)
     self:reportLive(sample)
     self:provideVehicle()
+    self:watchLoadIn(dt)
     self:watchHire()
     self:watchTrial()
     self:watchBeacon(dt)
@@ -4327,6 +4382,7 @@ function M.new(deps)
     local trade = (self.state == 'READY' and self.arrived) and self:tradeView(current) or {}
     return {
       measurements=units, state = self.state, stateLabel = label, mode = self.mode,
+      loadIn = self.loadIn and { text = self.loadIn.text } or nil,
       sessionStatus = status, arrived = self.arrived,
       -- The base is not shown; it stays in the state for tools and tests.
       base = base,
@@ -5567,7 +5623,15 @@ function M.addHud(yes) return safely(function() return ensure():addHud(yes == tr
 function M.uiMounted(on) return safely(function() ensure():mount(on == true) end) end
 function M.getState() return safely(function() return ensure():view() end) end
 function M.depotDiagnostics() return safely(function() return ensure():depotDiagnostics() end) end
-function M.onClientStartMission() return M.reload() end
+-- A level starting: the career loads again, and on BeamNG.Earth's level the loading curtain covers it (startLoadIn).
+function M.onClientStartMission(levelPath)
+  local loaded = M.reload()
+  if type(levelPath) == 'string' and levelPath:lower():find('beamng_earth', 1, true) then
+    safely(function() ensure():startLoadIn() end)
+  end
+  return loaded
+end
+function M.skipLoadIn() return safely(function() return ensure():skipLoadIn() end) end
 function M.onClientEndMission()
   return safely(function() if active then active:endMission() end end)
 end
