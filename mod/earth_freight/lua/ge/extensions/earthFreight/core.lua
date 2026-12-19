@@ -5499,6 +5499,8 @@ function M.onPursuitAction(vehicleId, action, data)
   end)
 end
 function M.payPartsBill(serial) return safely(function() return ensure():payPartsBill(serial) end) end
+function M.tooBigShown(serial) return safely(function() if active then active:tooBigShown(serial) end end) end
+function M.tooBigBack() return safely(function() return ensure():tooBigBack() end) end
 function M.partsBillShown(serial) return safely(function() if active then active:partsBillShown(serial) end end) end
 function M.addHud(yes) return safely(function() return ensure():addHud(yes == true) end) end
 function M.uiMounted(on) return safely(function() ensure():mount(on == true) end) end

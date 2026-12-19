@@ -102,7 +102,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 Buy parts, Buy new truck or trailer and Second hand all work the same way: change what you like, then the bill shows on the Garage tab. Nothing is paid until you press Pay, and you can undo it.
-When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a note says which licence it needs, so you can pick another.
+When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
 Second hand cars look worn but drive like new, and cost less.

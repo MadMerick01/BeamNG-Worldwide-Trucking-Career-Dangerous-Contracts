@@ -3813,10 +3813,29 @@ do
   g.vehicleId, g.model, a.vehicle = 3, 'sport', { id = 3, model = 'sport' }; c:tick(0.1); c:tick(0.1)
   T.check(c:view().carChange ~= nil, 'the truck is billed')
   T.eq(closes(), 1, 'the menu is left open')
-  T.check(toasted('Too big for your licence').msg:find('Medium Rigid') ~= nil, 'and a pop-up over it says which licence is needed')
+  local box
+  for _, e in ipairs(sent) do if e.name == 'EarthFreightTooBig' then box = e.data end end
+  T.check(box and box.open, 'a box over the menu')
+  T.eq(box.need.id, 'MR', 'names the licence the truck needs'); T.eq(box.held.id, 'C', 'and the one held')
+  T.check(box.hint:find('km more') ~= nil, 'and how far there is to go')
+  c:tooBigShown(box.serial); F.advance(c, 2)
+  T.eq(toasted('Above your licence'), nil, 'no corner pop-up once the box showed')
   T.check(not c:view().buyCarAllowed, 'it cannot be bought')
   T.check(c:view().licence.carLine:find('You need a Medium Rigid licence') ~= nil, 'and its bill says so in red')
   T.eq(c.menuPick, nil, 'asked once')
+  -- Get my car back on the box: the car goes back, the menu closes and so does the box.
+  T.check(c:tooBigBack(), 'own car back'); T.eq(closes(), 2, 'and the menu closes')
+  c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+  local closed = false
+  for _, e in ipairs(sent) do if e.name == 'EarthFreightTooBig' and not e.data.open then closed = true end end
+  T.check(closed, 'the box closes')
+  T.eq(c.tooBig, nil, 'nothing left open')
+  -- A box the HUD never showed falls back to a corner pop-up.
+  c:partsMenuClosed(true)
+  c:partsMenuOpening(false, 'cars'); c:partsMenuOpening(true, 'cars')
+  heavy[4] = 12000
+  g.vehicleId, g.model, a.vehicle = 4, 'sport', { id = 4, model = 'sport' }; c:tick(0.1); c:tick(0.1); F.advance(c, 2)
+  T.check(toasted('Above your licence').msg:find('Medium Rigid') ~= nil, 'the pop-up says which licence is needed')
 end
 
 T.done('Earth Freight controller')
