@@ -2738,3 +2738,25 @@ test('Deliver shows whenever Lua allows it, and greyed with the reason at the dr
     town: { name: 'Ely', delivery: { pay: 500, allowed: false, problem: 'Drive to the drop-off point.' } } })
   assert.equal(a.scope.bigAction(), null)
 })
+
+test('Base tiles separate browsing from purchases and driveway work', () => {
+  const base = html.slice(html.indexOf('class="ef-garage ef-base"'), html.indexOf("tab === 'stickman_gps'", html.indexOf('class="ef-garage ef-base"')))
+  const tiles = [...base.matchAll(/<button [^>]*class="ef-tile"[^>]*ng-click="([^"]+)"[^>]*>[\s\S]*?<b>([^<]+)<\/b>/g)]
+  const actions = new Map(tiles.map(([, action, label]) => [label, action]))
+  const state = { base: {} }
+  for (const [label, panel] of Object.entries({
+    'Buy base': 'buy', 'Build depot': 'build', 'Change layout': 'layout',
+    Driveway: 'driveway', 'Fuel station': 'fuel', Corporation: 'corp', 'Join corporation': 'others'
+  })) {
+    const click = actions.get(label)
+    assert.ok(click, label)
+    vm.runInNewContext(click, state)
+    assert.equal(state.base.panel, panel)
+    vm.runInNewContext(click, state)
+    assert.equal(state.base.panel, null)
+  }
+  assert.equal(actions.get('Move depot'), "depotCommand('relocate')")
+  assert.equal(actions.get('Base map'), 'openBaseMap()')
+  assert.ok(base.includes("isConfirming('home', data.home.price)"))
+  assert.ok(base.includes('redevelopDepot(p.choice,true)'))
+})
