@@ -104,6 +104,10 @@
     .ef-rail > div:last-child { padding: 8px 4px 0 !important }
     .ef-kind { background: #111a22 }
     /* The Garage tab: a workshop. Your truck in a service bay with its tool board, then the shop and your parking bays. */
+    .ef-yard-plan { width: 166px; max-width: 100%; height: 144px; object-fit: contain }
+    .ef-base .ef-shop { grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)) }
+    .ef-base .ef-tile[aria-expanded=true] { border-color: #9ccbe8; background: #203447 }
+    .ef-base summary { cursor: pointer; color: #9ccbe8; padding: 6px }
     .ef-garage { display: flex; flex-direction: column; gap: 10px }
     .ef-garage > [role=alert] { margin: 0 !important }
     .ef-bay { position: relative; display: flex; flex-wrap: wrap; gap: 14px; padding: 12px 14px 18px; border: 1px solid #2a3744; border-radius: 10px; overflow: hidden;
@@ -1894,44 +1898,98 @@
         </div>
         <div ng-if="data.shipping.feedback" role="status" style="color:#c9d6d2;font-size:13px;">{{data.shipping.feedback}}</div>
       </div>
-      <div ng-if="tab === 'home'">
+      <div class="ef-garage ef-base" ng-init="base = {}" ng-if="tab === 'home'">
         <div ng-if="!data.home" style="color:#c9d6d2;">Base opens once you are in your car at your start or last save.</div>
         <div ng-if="data.robbery" style="margin:0 0 8px;padding:10px;border:1px solid #eb5757;border-radius:6px;font-size:13px;">
           <div style="display:flex;align-items:center;gap:10px;">
             <div style="flex:1;min-width:0;"><b style="color:#eb5757;">Base thief (trial)</b> <button type="button" class="ef-q" ng-click="help('robbers')" title="How this works" aria-label="How this works">?</button><div style="color:#c9d6d2;">A thief may break into your base and take some of your money. Chase them down and EMP them to get it back, plus a bonus from their trunk.</div></div>
           </div>
         </div>
-        <div ng-if="data.home && data.home.conquest" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
-          <div style="font-weight:bold;color:#9ccbe8;">Land race &middot; <span ng-if="data.home.conquest.race.win">first to {{data.home.conquest.race.win}}% wins</span><span ng-if="!data.home.conquest.race.win">{{data.home.conquest.land | number:1}}% of Earth's land</span></div>
-          <div ng-if="data.home.conquest.race.win" style="margin-top:2px;">Your land: <b style="color:#9ccbe8;">{{data.home.conquest.land | number:1}}%</b> of the {{data.home.conquest.race.win}}% that wins</div>
-          <div aria-hidden="true" style="margin:6px 0;height:8px;border-radius:4px;background:#2a3744;overflow:hidden;"><div ng-style="{width: landBar(data.home.conquest) + '%'}" style="height:100%;background:#6fcf97;"></div></div>
-          <div ng-if="data.home.conquest.race" style="color:#c9d6d2;">The first base to cover {{data.home.conquest.race.win}}% of Earth's land (Antarctica left out) with its corp wins the season<span ng-if="data.home.conquest.race.leader">. {{data.home.conquest.race.leader}} leads with {{data.home.conquest.race.leaderLand | number:1}}%</span><span ng-if="data.home.conquest.race.daysLeft">. If nobody gets there in {{data.home.conquest.race.daysLeft}} {{data.home.conquest.race.daysLeft === 1 ? 'day' : 'days'}}, whoever holds the most wins</span>. Then a new season starts and everyone starts over.</div>
-          <div style="margin-top:4px;">Your corp's bases: <span ng-repeat="b in data.home.conquest.bases">{{b.town || 'a town'}} {{distKm(b.radiusKm)}}<span ng-if="b.full" style="color:#6fcf97;"> (full size)</span>{{$last ? '' : ', '}}</span>.</div>
-          <div ng-if="!data.home.conquest.grown" style="color:#c9d6d2;">Your newest base<span ng-if="data.home.conquest.newest"> in {{data.home.conquest.newest}}</span> is full size ({{distKm(data.home.conquest.maxKm)}}) at ${{data.home.conquest.fullAt | number:0}} of corp wealth: ${{data.home.conquest.wealth | number:0}} so far ({{data.home.conquest.progress}}%). Then anyone in your corp can open a new base, free, in a town outside your turf.</div>
-          <div ng-if="data.home.conquest.grown" style="color:#6fcf97;">Your newest base is full size. Anyone in your corp can open a new base, free, in a town outside all of your circles. It starts at {{distKm(data.home.conquest.startKm)}}. Drive there and press Open a base here.</div>
-          <button type="button" ng-if="data.home.conquest.grown" ng-click="openBase()" ng-disabled="!data.home.conquest.openAllowed" ng-style="data.home.conquest.openAllowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="margin-top:6px;padding:7px 12px;border:1px solid #4d6f86;border-radius:4px;">Open a base here</button>
-          <div ng-if="data.home.conquest.grown && data.home.conquest.openProblem" style="margin-top:4px;color:#f2c94c;">{{data.home.conquest.openProblem}}</div>
-        </div>
-        <div ng-if="data.home && data.home.corp" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
-          <div style="font-weight:bold;color:#9ccbe8;">Your corp: {{data.home.corp.owner}}'s base<span ng-if="data.home.corp.town"> in {{data.home.corp.town}}</span></div>
-          <div style="font-size:13px;"><span ng-if="data.home.corp.percent">Jobs in your corp's turf pay you up to +{{data.home.corp.percent}}%: +{{data.home.corp.percent / 2 | number:0}}% when one end is in it, +{{data.home.corp.percent}}% when both are.</span><span ng-if="data.home.tollPercent"> You pay no toll there, and the tolls everyone else pays there are split equally between you, the owner and the other members.</span><span ng-if="data.home.corp.radiusKm"> Its circle reaches {{distKm(data.home.corp.radiusKm)}}, and half of what you're worth helps it grow.</span></div>
-          <div style="font-size:13px;color:#c9d6d2;">Members: {{data.home.corp.members || 'just you'}}.</div>
-          <div ng-if="data.home.corp.here" style="font-size:13px;color:#6fcf97;">You are at the corp yard. Repairs here are {{data.home.repairShare}}% off.</div>
-          <div ng-if="!data.home.corp.here && data.home.corp.distanceMetres != null" style="font-size:13px;color:#c9d6d2;">The corp yard is {{dist(data.home.corp.distanceMetres)}} away. Within {{short(data.home.radiusMetres)}} you can swap trailers, and repairs are {{data.home.repairShare}}% off. Relocate lists Corp yard at the usual fee.</div>
-          <div style="display:flex;gap:6px;margin-top:4px;">
-            <input aria-label="Corp yard coordinates (latitude, longitude)" type="text" readonly ng-value="coordinates(data.home.corp)" style="box-sizing:border-box;width:100%;min-width:0;flex:1;user-select:text;" />
-            <button type="button" aria-label="Copy corp yard coordinates" ng-click="copyCoordinates(data.home.corp)">Copy</button>
+        <div class="ef-bay" ng-if="data.home.owned">
+          <img class="ef-yard-plan" ng-if="data.home.physical.installed.preview" ng-src="/ui/modules/apps/TruckingCareerDC/depotPreviews/{{data.home.physical.installed.preview}}.png" alt="{{data.home.physical.installed.name}} layout">
+          <div class="ef-bay-info">
+            <div class="ef-bay-tag">YOUR BASE</div>
+            <div class="ef-bay-name">{{data.home.owned.name || 'Base of operations'}}</div>
+            <div class="ef-bay-sub">
+              <span ng-if="data.home.physical.installed">{{data.home.physical.installed.name}} &middot; </span>
+              <span ng-if="data.home.owned.distanceMetres != null">{{data.home.owned.here ? 'At base' : dist(data.home.owned.distanceMetres) + ' to base'}}</span>
+            </div>
+            <div class="ef-gauges">
+              <div class="ef-gauge" ng-if="data.home.physical.placed">
+                <div class="ef-gauge-l">Bays used</div>
+                <div class="ef-gauge-v">{{data.home.physical.occupied}} of {{data.home.physical.placed}}</div>
+              </div>
+              <div class="ef-gauge" ng-if="data.home.circle.percent">
+                <div class="ef-gauge-l">Job bonus</div>
+                <div class="ef-gauge-v">Up to +{{data.home.circle.percent}}%</div>
+              </div>
+              <div class="ef-gauge" ng-if="data.home.repairShare">
+                <div class="ef-gauge-l">Repairs</div>
+                <div class="ef-gauge-v">{{data.home.repairShare}}% off</div>
+              </div>
+            </div>
           </div>
-          <div style="margin-top:8px;">
-            <button type="button" ng-if="!data.home.corp.leaveArmed" ng-click="leaveCorp()" style="padding:5px 10px;">Leave corp</button>
-            <span ng-if="data.home.corp.leaveArmed" style="display:flex;flex-wrap:wrap;gap:8px;">
-              <button type="button" ng-click="leaveCorp()" style="padding:5px 10px;background:#eb5757;color:#fff;font-weight:bold;border:1px solid #eb5757;border-radius:4px;">Yes, leave</button>
-              <button type="button" ng-click="cancelLeaveCorp()" style="padding:5px 10px;">Cancel</button>
-            </span>
+          <div class="ef-tools" ng-if="data.home.physical.placed && !data.home.physical.preview">
+              <button type="button" class="ef-tool" ng-click="depotCommand('navigate')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10L21 3 14 21 11 13Z"/></svg>
+                <b>GPS to depot</b><small>Set route</small>
+              </button>
+              <button type="button" class="ef-tool" ng-click="copyCoordinates(data.home.physical.centre)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8H20V21H8Z M5 16H3V3H15V5"/></svg>
+                <b>Copy location</b><small>Depot coordinates</small>
+              </button>
           </div>
         </div>
-        <div ng-if="data.home.physical" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
-          <div style="font-weight:bold;color:#9ccbe8;">Your depot <button type="button" class="ef-q" ng-click="help('base')" title="How this works" aria-label="How depots work">?</button></div>
+        <div class="ef-grow" ng-if="data.home">
+          <div class="ef-gpanel" ng-if="data.home.physical && !data.home.physical.preview">
+            <div class="ef-gph">Depot <button type="button" class="ef-q" ng-click="help('base')" aria-label="How depots work">?</button></div>
+            <div class="ef-shop">
+              <button type="button" class="ef-tile" ng-if="!data.home.physical.placed" ng-attr-aria-expanded="{{base.panel === 'build'}}" ng-click="base.panel = base.panel === 'build' ? null : 'build'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11L12 3 22 11M5 9V21H19V9M10 21V14H14V21"/></svg>
+                <b>Build depot</b><small>Choose a layout</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.home.physical.placed" ng-disabled="data.home.physical.changing" ng-click="depotCommand('relocate')">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2V22M2 12H22M8 6L12 2 16 6M8 18L12 22 16 18M6 8L2 12 6 16M18 8L22 12 18 16"/></svg>
+                <b>Move depot</b><small>Free within base</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.home.physical.placed" ng-attr-aria-expanded="{{base.panel === 'layout'}}" ng-click="base.panel = base.panel === 'layout' ? null : 'layout'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H21V21H3Z M3 11H21M12 11V21"/></svg>
+                <b>Change layout</b><small>View designs</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.home.physical.rebuild" ng-attr-aria-expanded="{{base.panel === 'driveway'}}" ng-click="base.panel = base.panel === 'driveway' ? null : 'driveway'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22L8 2M20 22L16 2M12 3V7M12 10V14M12 17V21"/></svg>
+                <b>Driveway</b><small>Check access</small>
+              </button>
+            </div>
+          </div>
+          <div class="ef-gpanel" ng-if="!data.home.owned || data.home.owned.corp || data.home.physical.placed || data.home.physical.fuel || data.baseMap">
+            <div class="ef-gph">Operations</div>
+            <div class="ef-shop">
+              <button type="button" class="ef-tile" ng-if="!data.home.owned && !data.home.corp" ng-attr-aria-expanded="{{base.panel === 'buy'}}" ng-click="base.panel = base.panel === 'buy' ? null : 'buy'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 11L12 3 22 11M5 9V21H19V9M10 21V14H14V21"/></svg>
+                <b>Buy base</b><small>${{data.home.price | number:0}}</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.home.physical.placed || data.home.physical.fuel" ng-attr-aria-expanded="{{base.panel === 'fuel'}}" ng-click="base.panel = base.panel === 'fuel' ? null : 'fuel'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21H15M5 21V3H14V21M5 10H14M14 12Q17 11 17 15V17Q21 21 21 16V8L17 4"/></svg>
+                <b>Fuel station</b><small>{{data.home.physical.fuel ? 'Stock &amp; supply' : 'Installation'}}</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.home.corp || data.home.owned.corp" ng-attr-aria-expanded="{{base.panel === 'corp'}}" ng-click="base.panel = base.panel === 'corp' ? null : 'corp'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3A4 4 0 1 1 8.9 3M2 21V18Q9 9 16 18V21M16 4Q23 8 16 12M18 15L22 18V21"/></svg>
+                <b>Corporation</b><small>{{data.home.owned.corp.requests.length ? 'Requests · ' + data.home.owned.corp.requests.length : 'Manage membership'}}</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.home.others && !data.home.owned && !data.home.corp" ng-attr-aria-expanded="{{base.panel === 'others'}}" ng-click="base.panel = base.panel === 'others' ? null : 'others'">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3A4 4 0 1 1 8.9 3M2 21V18Q9 9 16 18V21M16 4Q23 8 16 12M18 15L22 18V21"/></svg>
+                <b>Join corporation</b><small>Browse bases</small>
+              </button>
+              <button type="button" class="ef-tile" ng-if="data.baseMap" ng-click="openBaseMap()">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5L9 2 16 5 22 2V19L16 22 9 19 2 22Z M9 2V19M16 5V22"/></svg>
+                <b>Base map</b><small>View territory</small>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div ng-if="data.home.feedback" role="status" style="margin-top:4px;">{{data.home.feedback}}</div>
+        <div ng-if="data.home.physical && (data.home.physical.placed || data.home.physical.fuel || base.panel === 'build')" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
           <div ng-if="!data.home.physical.placed && !data.home.physical.preview">
             <div style="margin-top:4px">A depot is a real yard inside your base circle, with parking bays for your trucks and trailers and room for a fuel station.</div>
             <ol style="margin:6px 0;padding-left:20px;color:#c9d6d2;">
@@ -1943,19 +2001,12 @@
           </div>
           <div ng-if="data.home.physical.placed">
             <div style="margin-top:4px">{{data.home.physical.guidance || data.home.physical.state}}</div>
-            <div ng-if="!data.home.physical.preview" style="margin-top:4px">
-              {{data.home.physical.occupied}} of {{data.home.physical.placed}} bays in use.
-              <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
-                <button ng-click="depotCommand('navigate')">GPS to depot</button>
-                <button ng-click="depotCommand('relocate')" ng-disabled="data.home.physical.changing">Move depot &middot; free</button>
-                <button ng-if="data.home.physical.rebuild" ng-click="depotCommand('rebuildDriveway')" ng-disabled="data.home.physical.changing">Rebuild driveway</button>
-                <button ng-click="copyCoordinates(data.home.physical.centre)" title="Copy where your depot is">Copy location</button>
-              </div>
-              <div ng-if="data.home.physical.driveway" style="margin-top:4px;color:#c9d6d2;">{{data.home.physical.driveway}}</div>
+            <div ng-if="base.panel === 'driveway' && data.home.physical.rebuild">
+              <button ng-click="depotCommand('rebuildDriveway')" ng-disabled="data.home.physical.changing">Rebuild driveway</button>
             </div>
+            <div ng-if="data.home.physical.driveway" style="margin-top:4px;color:#c9d6d2;">{{data.home.physical.driveway}}</div>
             <div ng-repeat="p in [data.home.physical]" ng-if="!p.preview" style="margin-top:6px">
-              <button type="button" ng-click="depotTools.layouts=!depotTools.layouts" ng-attr-aria-expanded="{{!!(depotTools.layouts || p.choice || p.changing)}}">{{depotTools.layouts || p.choice || p.changing ? '&#9662;' : '&#9656;'}} Change layout</button>
-              <div ng-if="depotTools.layouts || p.choice || p.changing" style="margin-top:4px">
+              <div ng-if="base.panel === 'layout' || p.choice || p.changing" style="margin-top:4px">
                 <div style="color:#c9d6d2;">Building a new layout costs its full price, with no refund for this one. Your fuel station, fuel and parked trailers move across. Pick one, then park near where it should go.</div>
                 <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">
                   <button ng-repeat="d in p.layouts track by d.id" ng-click="redevelopDepot(d.id)"
@@ -1975,7 +2026,7 @@
                 ng-attr-aria-pressed="{{depotLayout().id === d.id}}"
                 ng-style="depotLayout().id === d.id ? {background:'#f5c542',color:'#0a0f15'} : {}">{{d.size}} &middot; {{d.name}} &middot; ${{d.price | number:0}}</button>
           </div>
-          <div ng-if="depotLayout()" style="margin:4px 0;color:#c9d6d2;">
+          <div ng-if="depotLayout() && (!data.home.physical.placed || base.panel === 'layout' || data.home.physical.choice)" style="margin:4px 0;color:#c9d6d2;">
             <b>{{depotLayout().size}} &middot; {{depotLayout().name}}</b> &middot; {{short(depotLayout().width)}} &times; {{short(depotLayout().length)}}
             &middot; {{depotLayout().capacity || data.home.physical.bays}} bays
             <div style="display:flex;gap:10px;align-items:center;margin-top:5px">
@@ -1997,7 +2048,7 @@
             </button>
           </div>
           <div ng-if="data.home.physical.problem && !data.home.physical.placed" style="margin-top:4px;color:#f2c94c;">{{data.home.physical.problem}}</div>
-          <div ng-if="!data.home.physical.preview && (data.home.physical.placed || data.home.physical.fuel)" style="margin-top:10px;padding-top:8px;border-top:1px solid #2f4454;">
+          <div ng-if="base.panel === 'fuel' && !data.home.physical.preview && (data.home.physical.placed || data.home.physical.fuel)" style="margin-top:10px;padding-top:8px;border-top:1px solid #2f4454;">
             <div style="font-weight:bold;color:#9ccbe8;">Fuel station</div>
             <div ng-if="!data.home.physical.fuel && !data.home.physical.canInstall" style="color:#c9d6d2;">Not available for this depot yet.</div>
             <div ng-if="data.home.physical.canInstall">
@@ -2026,10 +2077,10 @@
             </div></div>
           </div>
         </div>
-        <div ng-if="data.home && !data.home.owned && !data.home.corp" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+        <div class="ef-drawer" ng-if="base.panel === 'buy' && data.home && !data.home.owned && !data.home.corp">
           <div style="font-weight:bold;color:#9ccbe8;">Buy a base of operations</div>
           <div style="font-size:13px;">Make the spot where you are parked your base, for ${{data.home.price | number:0}}: jobs around it pay you more, it keeps a trailer for you and repairs there are {{data.home.repairShare}}% off. <button type="button" class="ef-q" ng-click="help('base')" title="How this works" aria-label="How this works">?</button></div>
-          <div ng-if="data.home.online" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Or join someone else's base as part of their corp: press <b>Ask to join</b> next to it under Other truckers' bases below.</div>
+          <div ng-if="data.home.online" style="margin-top:4px;font-size:13px;color:#c9d6d2;">Or join someone else's base as part of their corp: press <b>Ask to join</b> next to it under Other truckers' bases under Join corporation.</div>
           <div ng-if="data.home.short" style="font-size:13px;color:#eb5757;">You are ${{data.home.short | number:0}} short.</div>
           <div ng-if="!isConfirming('home', data.home.price)" style="margin-top:6px;">
             <button type="button" ng-click="askToPay('home', data.home.price)" ng-disabled="!data.home.claimAllowed" ng-style="data.home.claimAllowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:7px 12px;border:1px solid #4d6f86;border-radius:4px;">Buy this spot for ${{data.home.price | number:0}}</button>
@@ -2041,15 +2092,25 @@
           </div>
           <div ng-if="data.home.claimProblem && !data.home.short" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.home.claimProblem}}</div>
         </div>
-        <div ng-if="data.home && data.home.owned" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
-          <div style="font-weight:bold;color:#9ccbe8;">Your base<span ng-if="data.home.owned.name"> near {{data.home.owned.name}}</span></div>
-          <div ng-if="data.home.circle" style="margin:6px 0;padding:8px;border:1px solid rgba(156,203,232,.4);border-radius:6px;font-size:13px;">
-            <div><b>Your circle reaches {{distKm(data.home.circle.radiusKm)}}</b> around {{data.home.circle.town || 'your base'}}<span ng-if="data.home.circle.boost > 1.05"> (&times;{{data.home.circle.boost | number:1}} region: steep ground makes it bigger)</span>.<span ng-if="data.home.circle.inside" style="color:#6fcf97;"> You are inside it.</span></div>
-            <div ng-if="data.home.circle.percent" style="color:#c9d6d2;">Jobs in your turf pay you up to +{{data.home.circle.percent}}%: +{{data.home.circle.percent / 2 | number:0}}% when one end is in it, +{{data.home.circle.percent}}% when both are, and a little more on steep ground.</div>
-            <div ng-if="data.home.circle.commission" style="color:#c9d6d2;">When another trucker delivers in your turf, {{data.home.tollPercent}}% of their pay is a turf toll<span ng-if="!data.home.owned.corp.members.length">, and it's all yours</span><span ng-if="data.home.owned.corp.members.length">, split equally between you and your corp members</span>. It's paid to you when you're next on the server.</div>
-            <div style="color:#c9d6d2;">Your wealth: ${{data.home.circle.wealth | number:0}} (cash, truck, trailer and base).<span ng-if="data.home.circle.nextKm"> At ${{data.home.circle.nextWealth | number:0}} your circle reaches {{distKm(data.home.circle.nextKm)}}.</span><span ng-if="!data.home.circle.nextKm"> Your circle is as big as it gets.</span> It never shrinks.<span ng-if="data.home.circle.memberWealth"> Your corp members add ${{data.home.circle.memberWealth | number:0}} (half of what they're worth).</span></div>
+        <div class="ef-drawer" ng-if="base.panel === 'corp' && data.home && data.home.corp">
+          <div style="font-weight:bold;color:#9ccbe8;">Your corp: {{data.home.corp.owner}}'s base<span ng-if="data.home.corp.town"> in {{data.home.corp.town}}</span></div>
+          <div style="font-size:13px;"><span ng-if="data.home.corp.percent">Jobs in your corp's turf pay you up to +{{data.home.corp.percent}}%: +{{data.home.corp.percent / 2 | number:0}}% when one end is in it, +{{data.home.corp.percent}}% when both are.</span><span ng-if="data.home.tollPercent"> You pay no toll there, and the tolls everyone else pays there are split equally between you, the owner and the other members.</span><span ng-if="data.home.corp.radiusKm"> Its circle reaches {{distKm(data.home.corp.radiusKm)}}, and half of what you're worth helps it grow.</span></div>
+          <div style="font-size:13px;color:#c9d6d2;">Members: {{data.home.corp.members || 'just you'}}.</div>
+          <div ng-if="data.home.corp.here" style="font-size:13px;color:#6fcf97;">You are at the corp yard. Repairs here are {{data.home.repairShare}}% off.</div>
+          <div ng-if="!data.home.corp.here && data.home.corp.distanceMetres != null" style="font-size:13px;color:#c9d6d2;">The corp yard is {{dist(data.home.corp.distanceMetres)}} away. Within {{short(data.home.radiusMetres)}} you can swap trailers, and repairs are {{data.home.repairShare}}% off. Relocate lists Corp yard at the usual fee.</div>
+          <div style="display:flex;gap:6px;margin-top:4px;">
+            <input aria-label="Corp yard coordinates (latitude, longitude)" type="text" readonly ng-value="coordinates(data.home.corp)" style="box-sizing:border-box;width:100%;min-width:0;flex:1;user-select:text;" />
+            <button type="button" aria-label="Copy corp yard coordinates" ng-click="copyCoordinates(data.home.corp)">Copy</button>
           </div>
-          <div ng-if="data.home.owned.corp" style="margin:6px 0;padding:8px;border:1px solid rgba(156,203,232,.4);border-radius:6px;font-size:13px;">
+          <div style="margin-top:8px;">
+            <button type="button" ng-if="!data.home.corp.leaveArmed" ng-click="leaveCorp()" style="padding:5px 10px;">Leave corp</button>
+            <span ng-if="data.home.corp.leaveArmed" style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" ng-click="leaveCorp()" style="padding:5px 10px;background:#eb5757;color:#fff;font-weight:bold;border:1px solid #eb5757;border-radius:4px;">Yes, leave</button>
+              <button type="button" ng-click="cancelLeaveCorp()" style="padding:5px 10px;">Cancel</button>
+            </span>
+          </div>
+        </div>
+          <div ng-if="base.panel === 'corp' && data.home.owned.corp" style="margin:6px 0;padding:8px;border:1px solid rgba(156,203,232,.4);border-radius:6px;font-size:13px;">
             <div><b>Your corp</b> &middot; {{data.home.owned.corp.size}} of {{data.home.owned.corp.max}} truckers</div>
             <div style="color:#c9d6d2;">Other truckers can ask to join your base. Members <span ng-if="data.home.owned.corp.percent">get up to +{{data.home.owned.corp.percent}}% in your turf, </span><span ng-if="data.home.tollPercent">pay no toll there, </span><span ng-if="data.home.owned.corp.percent || data.home.tollPercent">and </span>keep a trailer at your base. Half of what each member is worth grows your circle<span ng-if="data.home.tollPercent">, but the tolls everyone else pays in your turf are split equally between you and every member. On your own, you keep them all</span>.</div>
             <div ng-repeat="m in data.home.owned.corp.members track by $index" style="display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);">
@@ -2065,6 +2126,15 @@
             </div>
             <div ng-if="!data.home.owned.corp.members.length && !data.home.owned.corp.requests.length" style="color:#7d8b88;">No members yet.</div>
           </div>
+        <details ng-if="data.home.owned"><summary>Base details and territory</summary>
+        <div class="ef-drawer">
+          <div style="font-weight:bold;color:#9ccbe8;">Your base<span ng-if="data.home.owned.name"> near {{data.home.owned.name}}</span></div>
+          <div ng-if="data.home.circle" style="margin:6px 0;padding:8px;border:1px solid rgba(156,203,232,.4);border-radius:6px;font-size:13px;">
+            <div><b>Your circle reaches {{distKm(data.home.circle.radiusKm)}}</b> around {{data.home.circle.town || 'your base'}}<span ng-if="data.home.circle.boost > 1.05"> (&times;{{data.home.circle.boost | number:1}} region: steep ground makes it bigger)</span>.<span ng-if="data.home.circle.inside" style="color:#6fcf97;"> You are inside it.</span></div>
+            <div ng-if="data.home.circle.percent" style="color:#c9d6d2;">Jobs in your turf pay you up to +{{data.home.circle.percent}}%: +{{data.home.circle.percent / 2 | number:0}}% when one end is in it, +{{data.home.circle.percent}}% when both are, and a little more on steep ground.</div>
+            <div ng-if="data.home.circle.commission" style="color:#c9d6d2;">When another trucker delivers in your turf, {{data.home.tollPercent}}% of their pay is a turf toll<span ng-if="!data.home.owned.corp.members.length">, and it's all yours</span><span ng-if="data.home.owned.corp.members.length">, split equally between you and your corp members</span>. It's paid to you when you're next on the server.</div>
+            <div style="color:#c9d6d2;">Your wealth: ${{data.home.circle.wealth | number:0}} (cash, truck, trailer and base).<span ng-if="data.home.circle.nextKm"> At ${{data.home.circle.nextWealth | number:0}} your circle reaches {{distKm(data.home.circle.nextKm)}}.</span><span ng-if="!data.home.circle.nextKm"> Your circle is as big as it gets.</span> It never shrinks.<span ng-if="data.home.circle.memberWealth"> Your corp members add ${{data.home.circle.memberWealth | number:0}} (half of what they're worth).</span></div>
+          </div>
           <div ng-if="data.home.owned.here" style="font-size:13px;color:#6fcf97;">You are at your base. Repairs here are {{data.home.repairShare}}% off.</div>
           <div ng-if="!data.home.owned.here && data.home.owned.distanceMetres != null" style="font-size:13px;color:#c9d6d2;">{{dist(data.home.owned.distanceMetres)}} away. Within {{short(data.home.radiusMetres)}} you can park a trailer for free, and repairs are {{data.home.repairShare}}% off. Relocate lists Base at the usual fee.</div>
           <div style="display:flex;gap:6px;margin-top:4px;">
@@ -2072,7 +2142,20 @@
             <button type="button" aria-label="Copy base coordinates" ng-click="copyCoordinates(data.home.owned)">Copy</button>
           </div>
         </div>
-        <div ng-if="data.home.others" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+        </details>
+        <div ng-if="data.home && data.home.conquest" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
+          <div style="font-weight:bold;color:#9ccbe8;">Land race &middot; <span ng-if="data.home.conquest.race.win">first to {{data.home.conquest.race.win}}% wins</span><span ng-if="!data.home.conquest.race.win">{{data.home.conquest.land | number:1}}% of Earth's land</span></div>
+          <div ng-if="data.home.conquest.race.win" style="margin-top:2px;">Your land: <b style="color:#9ccbe8;">{{data.home.conquest.land | number:1}}%</b> of the {{data.home.conquest.race.win}}% that wins</div>
+          <div aria-hidden="true" style="margin:6px 0;height:8px;border-radius:4px;background:#2a3744;overflow:hidden;"><div ng-style="{width: landBar(data.home.conquest) + '%'}" style="height:100%;background:#6fcf97;"></div></div>
+          <div ng-if="data.home.conquest.race" style="color:#c9d6d2;">The first base to cover {{data.home.conquest.race.win}}% of Earth's land (Antarctica left out) with its corp wins the season<span ng-if="data.home.conquest.race.leader">. {{data.home.conquest.race.leader}} leads with {{data.home.conquest.race.leaderLand | number:1}}%</span><span ng-if="data.home.conquest.race.daysLeft">. If nobody gets there in {{data.home.conquest.race.daysLeft}} {{data.home.conquest.race.daysLeft === 1 ? 'day' : 'days'}}, whoever holds the most wins</span>. Then a new season starts and everyone starts over.</div>
+          <div style="margin-top:4px;">Your corp's bases: <span ng-repeat="b in data.home.conquest.bases">{{b.town || 'a town'}} {{distKm(b.radiusKm)}}<span ng-if="b.full" style="color:#6fcf97;"> (full size)</span>{{$last ? '' : ', '}}</span>.</div>
+          <div ng-if="!data.home.conquest.grown" style="color:#c9d6d2;">Your newest base<span ng-if="data.home.conquest.newest"> in {{data.home.conquest.newest}}</span> is full size ({{distKm(data.home.conquest.maxKm)}}) at ${{data.home.conquest.fullAt | number:0}} of corp wealth: ${{data.home.conquest.wealth | number:0}} so far ({{data.home.conquest.progress}}%). Then anyone in your corp can open a new base, free, in a town outside your turf.</div>
+          <div ng-if="data.home.conquest.grown" style="color:#6fcf97;">Your newest base is full size. Anyone in your corp can open a new base, free, in a town outside all of your circles. It starts at {{distKm(data.home.conquest.startKm)}}. Drive there and press Open a base here.</div>
+          <button type="button" ng-if="data.home.conquest.grown" ng-click="openBase()" ng-disabled="!data.home.conquest.openAllowed" ng-style="data.home.conquest.openAllowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="margin-top:6px;padding:7px 12px;border:1px solid #4d6f86;border-radius:4px;">Open a base here</button>
+          <div ng-if="data.home.conquest.grown && data.home.conquest.openProblem" style="margin-top:4px;color:#f2c94c;">{{data.home.conquest.openProblem}}</div>
+        </div>
+        <button type="button" ng-if="data.home.others && (data.home.owned || data.home.corp)" ng-click="base.panel = base.panel === 'others' ? null : 'others'" ng-attr-aria-expanded="{{base.panel === 'others'}}">Other truckers’ bases</button>
+        <div class="ef-drawer" ng-if="base.panel === 'others' && data.home.others">
           <div style="font-weight:bold;color:#9ccbe8;">Other truckers' bases</div>
           <div style="font-size:12px;color:#7d8b88;"><span ng-if="data.home.tollPercent">Deliver in someone else's turf and {{data.home.tollPercent}}% of the pay goes to them as a turf toll. The job board shows it before you take the job. </span>Where circles overlap, the bigger one pushes the border towards the smaller one, and every base keeps the {{unitsText('100 km')}} around its town.</div>
           <div ng-repeat="b in data.home.others track by $index" style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid rgba(77,111,134,.3);font-size:13px;">
@@ -2083,17 +2166,15 @@
           </div>
           <div ng-if="data.home.joinProblem" style="margin-top:4px;font-size:12px;color:#f2c94c;">{{data.home.joinProblem}}</div>
         </div>
-        <div ng-if="data.home && data.baseMap" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+        <div ng-if="data.home && (data.baseMap.on || data.baseMap.feedback)" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="font-weight:bold;color:#9ccbe8;">Base map</div>
           <div style="margin-top:2px;font-size:13px;">An overhead map in your web browser with every base's circle, the borders between them, your truck and your job's pickup and drop-off. It follows your truck and tells you whose turf you are in. Handy on a second screen, and it can pop out into its own window.</div>
-          <button type="button" ng-click="openBaseMap()" style="margin-top:6px;padding:7px 12px;background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:4px;">Open base map</button>
           <div ng-if="data.baseMap.feedback" role="status" style="margin-top:6px;color:#c9d6d2;font-size:12px;overflow-wrap:anywhere;">{{data.baseMap.feedback}}</div>
           <div ng-if="data.baseMap.on && data.baseMap.url" style="display:flex;gap:6px;margin-top:4px;font-size:12px;">
             <input aria-label="Base map address" type="text" readonly ng-value="data.baseMap.url" style="box-sizing:border-box;width:100%;min-width:0;flex:1;user-select:text;font-size:12px;" />
             <button type="button" aria-label="Copy the base map address" ng-click="copyBaseMap()">Copy</button>
           </div>
         </div>
-        <div ng-if="data.home.feedback" role="status" style="margin-top:4px;">{{data.home.feedback}}</div>
       </div>
       <div ng-if="tab === 'stickman_gps'">
         <div ng-if="data.navigation" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
