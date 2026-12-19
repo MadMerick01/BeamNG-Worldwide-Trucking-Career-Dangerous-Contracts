@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 435 · 19 Dec 2026
+
+- **Base now uses the same big buttons as Garage.** See your depot layout, parking space and local bonuses together. Use the Depot and Operations buttons to change your yard, check fuel and manage your corporation.
+
 ## Build 434 · 19 Dec 2026
 
 - **Relocating is now priced by what you move.** The licence class of your truck with its trailers sets the price: $300 for a Learner car, $500 Car, $800 Light Commercial, $1,400 Light Rigid, $2,400 Medium Rigid, $4,000 Heavy Rigid, $7,000 Heavy Combination, $14,000 Multi Combination and $30,000 for a road train. Farther costs a bit more, 10% for each 1,000 km, at most double. It used to be about $100 to $300 for everyone.

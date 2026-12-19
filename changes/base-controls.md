@@ -1,1 +1,0 @@
-- **Base now uses the same big buttons as Garage.** See your depot layout, parking space and local bonuses together. Use the Depot and Operations buttons to change your yard, check fuel and manage your corporation.
