@@ -63,7 +63,7 @@ The pickup point moves onto the nearest road a few seconds after you get close t
 
 # route | On the road
 The GPS is set when you take a job. If it goes missing, copy the drop-off coordinates under Drop-off on the Jobs page into the BeamNG.Earth map.
-Nearby, at the bottom of the Jobs page, lists the closest towns. Their dots show what each one pays well for, and GPS takes you there.
+Nearby, at the bottom of the Jobs page when you are out of town or on a job, lists the closest towns. Their dots show what each one pays well for, and GPS takes you there. In a town the Jobs page is only the buttons, the map and the job you pick.
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
 The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.

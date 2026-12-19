@@ -1603,7 +1603,7 @@ test('Relocate to a player: a Join button for each player, sent by number only, 
 test('Admin robber: the Route tab list sends Rob by number only, and his EMP and Stop only while they are allowed', () => {
   const a = app()
   const route = html.slice(html.indexOf('Road robbers'), html.indexOf(`ng-if="tab === 'garage'"`))
-  for (const part of ['Admin robber', 'adminRob(p)', 'ng-if="data.admin && !data.admin.drive"']) assert.ok(route.includes(part), part)
+  for (const part of ['Admin robber', 'adminRob(p)', 'ng-if="data.admin && !data.admin.drive && !townQuiet(data)"']) assert.ok(route.includes(part), part)
   assert.ok(html.includes('<div ng-if="data.admin.drive"') && html.includes('YOU ARE THE ROBBER'), 'his own panel while robbing')
   const sam = { id: 3, name: 'Sam', allowed: true }
   a.state({ state: 'READY', arrived: true, admin: { targets: [sam] } })
@@ -2361,6 +2361,24 @@ test('the Town tab\'s filter row: distances show the map, Contracts shows fuel, 
   assert.ok(townList.includes('ng-if="listJob(j)"'), 'the list follows the filter')
   const townTab = townPane
   assert.ok(townTab.includes("YOU'RE AT THE PICKUP"), 'the VIP pickup card is on the Town tab too')
+})
+
+test('in a town with no job the Jobs page is only the filters, the map and the job card', () => {
+  const a = app()
+  const at = { latitude: 45.93, longitude: 6.76 }
+  const town = { id: 'gn1', name: 'Penrith', pickup: { inZone: false }, jobs: [{ id: 'a', at, units: 2 }] }
+  a.state({ state: 'READY', town, nearbyRows: [], recover: {} })
+  const s = a.scope
+  s.setTab('town')
+  assert.equal(s.townQuiet(s.data), true)
+  a.state({ state: 'READY', town, nearbyRows: [], recover: {}, load: { to: 'Bathurst' } })
+  assert.equal(s.townQuiet(s.data), false, 'with a job on board the rest comes back')
+  a.state({ state: 'READY', town })
+  assert.equal(s.mapHasCard(s.data), false)
+  s.toggleJob('a')
+  assert.equal(s.mapHasCard(s.data), true, 'no GPS line under an open card')
+  for (const part of ['data.nearbyRows && !townQuiet(data)', 'data.recover && !townQuiet(data)', 'data.robMe && !townQuiet(data)']) assert.ok(html.includes(part), part)
+  assert.equal((html.match(/ng-if="data\.gpsFeedback/g) || []).length, 2, 'one GPS line in each pane, not three')
 })
 
 test('on the map a job shows only as a card once its pin is picked', () => {

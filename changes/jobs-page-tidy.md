@@ -1,0 +1,2 @@
+- **The Jobs page in a town is now only the buttons, the map and the job you pick.** Nearby, Recover rig and the robber panels no longer sit under the map there. They come back when you leave town or take a job. Recover rig is always under Stuck? on the dash.
+- The "The GPS is set to..." line shows only once now, not three times, and not while a job's card is open.
