@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 430 · 19 Dec 2026
+
+- **The Jobs page in a town is now only the buttons, the map and the job you pick.** Nearby and Road robbers no longer sit under the map there. They come back when you leave town or take a job.
+- **Recover rig has moved to the top of the Garage tab.** It's still under Stuck? on the dash, and it's no longer on the Jobs page.
+- The "The GPS is set to..." line shows only once now, not three times, and not while a job's card is open.
+- Online, admins can no longer drive a robber after other players. Admin robber is switched off for now.
+- **The jobs map now always opens zoomed out to fit every job.** Before, after loading a game it could stay zoomed in where you left it in the last game. It also zooms out again by itself when new jobs come in. Pressing the distance you have picked again still fits the map too.
+
 ## Build 429 · 19 Dec 2026
 
 - **The Jobs page is now a big square map of the town's jobs.** The buttons at the top are Any, Short, Medium and Long. Each one shows the map with that distance's jobs as pins and zooms the map to fit them all, even far ones. Pressing the same distance again zooms back out to fit. Tap a pin and that job's card opens under the map with its details, GPS, Load slider and Take job. There is no long job list any more, and no Map button to press.
