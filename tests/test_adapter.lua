@@ -279,6 +279,35 @@ do
   T.check(m == nil and why == 'none', 'a changed GPS call is contained')
 end
 
+-- The GPS's road route as points for the jobs map: only a planned road route, thinned out, ending at its last point.
+do
+  local features, status, route = { routeGeometry = true }, nil, nil
+  local api = {
+    version = function() return 1, 8 end,
+    has = function(name) return features[name] == true end,
+    gps = function() return status end,
+    gpsRoute = function() return route end,
+  }
+  local g = Adapter.new({ core = function() return nil end, api = function() return api end, module = function() end })
+  T.check(g:gpsRoutePoints() == nil, 'no GPS: no route')
+  status = { lat = -33.7, lon = 150.8, planning = true, routeVersion = 0 }
+  route = { version = 0, points = { { -33.6, 150.7 }, { -33.7, 150.8 } } }
+  T.check(g:gpsRoutePoints() == nil, 'still planning: no route')
+  status.planning, status.routeVersion, route.version = false, 4, 4
+  local points = {}
+  for i = 1, 1000 do points[i] = { -33.6 - i / 10000, 150.7 + i / 10000 } end
+  route.points = points
+  local r = g:gpsRoutePoints()
+  T.check(r and r.version == 4, 'the route and its version')
+  T.check(#r.points <= Adapter.MAP_ROUTE_POINTS + 1, 'thinned out: ' .. #r.points)
+  T.eq(r.points[#r.points][1], points[1000][1], 'it ends where the route ends')
+  route.version = 3
+  T.check(g:gpsRoutePoints() == nil, 'not an old plan')
+  features.routeGeometry = nil
+  route.version = 4
+  T.check(g:gpsRoutePoints() == nil, 'an Earth with no route points')
+end
+
 -- Earth's rocks switched off and on through its trees module, as its Rocks setting does (MadMerick, 28 Nov).
 do
   local trees = { groupOff = {} }

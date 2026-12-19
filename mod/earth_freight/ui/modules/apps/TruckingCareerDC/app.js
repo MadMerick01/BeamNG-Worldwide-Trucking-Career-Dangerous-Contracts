@@ -1211,6 +1211,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if (id !== kept.distance) scope.setJobDistance(id)
       }
       scope.mapFit = function () { return kept.mapFit }
+      // The map's full screen button (MadMerick, 19 Dec: "a full screen map (by clicking a button) and be able to collapse
+      // back"; "can the map make the centre ui go bigger than normal?"): Dispatch grows to nearly the whole screen and the
+      // map fills its page. It only lasts while the map shows; the button again brings it back (Esc is left to the game).
+      scope.mapBig = function () { return !!kept.mapBig && scope.mapMode() && scope.jobsPane('town') && !!kept.desk.open }
+      scope.toggleMapBig = function () { kept.mapBig = !scope.mapBig() }
+      var BIG_DESK = { width: '98vw', maxWidth: '98vw', height: '96vh', maxHeight: '96vh' }, NORMAL_DESK = {}
+      scope.deskStyle = function () { return scope.mapBig() ? BIG_DESK : NORMAL_DESK }
       // In a town with no job on board the Jobs page is only the filters, the map and the picked job's card (MadMerick,
       // 19 Dec: "why so much additional stuff here on jobs board"): Nearby and the robber panels show away from towns or
       // with a job on board. Recover rig is on the dash and the Garage tab, not here.
@@ -2587,6 +2594,15 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
     for (var i = 0; i < can.length; i++) if (isOpen(can[i].id)) return can[(i + 1) % can.length]
     return can[0]
   }
+  // Whether the GPS's road route (points as [lat, lon]) goes to this job: it ends near the job's place. The GPS goes to
+  // the town's pickup point or the business's door, so near is within 3 km, or a tenth of the way for a long job.
+  function routeFits(route, job, from) {
+    if (!route || !Array.isArray(route.points) || route.points.length < 2 || !job || !valid(job.at)) return false
+    var last = route.points[route.points.length - 1]
+    if (!Array.isArray(last) || typeof last[0] !== 'number' || typeof last[1] !== 'number') return false
+    var far = from && valid(from) ? metresBetween(from, job.at) : 0
+    return metresBetween({ latitude: last[0], longitude: last[1] }, job.at) <= Math.max(3000, far / 10)
+  }
   // Where each pin's label goes: to the right, left, below or above, the first spot clear of the others.
   function placeLabels(items, w, h, reserved) {
     var taken = (reserved || []).slice()
@@ -2615,16 +2631,18 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
   return {
     restrict: 'A',
     scope: true,
-    // Square, as wide as the page allows but never taller than about two thirds of the screen.
-    template: '<div style="position:relative;width:100%;max-width:560px;max-width:min(560px, 62vh);margin:6px auto;border:1px solid #2c4252;border-radius:6px;overflow:hidden;background:#0f1a1f;">' +
-      '<div style="padding-top:100%;"></div>' +
+    // Square, as wide as the page allows but never taller than about two thirds of the screen. Full screen, it fills the
+    // page's width and as much of its height as leaves room for the filters and the job's card.
+    template: '<div style="position:relative;width:100%;max-width:560px;max-width:min(560px, 62vh);margin:6px auto;border:1px solid #2c4252;border-radius:6px;overflow:hidden;background:#0f1a1f;" ng-style="mapBig() ? {maxWidth: \'none\', height: mapHasCard(data) ? \'calc(96vh - 380px)\' : \'calc(96vh - 230px)\', minHeight: \'300px\'} : {}">' +
+      '<div ng-if="!mapBig()" style="padding-top:100%;"></div>' +
       '<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:pointer;" aria-label="Map of the jobs: click a pin to pick its job"></canvas>' +
       '<div style="position:absolute;top:6px;right:6px;display:flex;gap:4px;">' +
       '<button type="button" ng-click="mapZoom(1)" title="Zoom in" aria-label="Zoom the map in" style="padding:0 8px;font-weight:bold;">+</button>' +
       '<button type="button" ng-click="mapZoom(-1)" title="Zoom out" aria-label="Zoom the map out" style="padding:0 8px;font-weight:bold;">&minus;</button>' +
-      '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" title="Back to fit every job" style="padding:0 8px;">Fit</button></div>' +
+      '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
+      '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
       '</div>',
-    math: { project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
+    math: { routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
     link: function (scope, element) {
       'use strict'
       var root = element[0] && element[0].firstChild && element[0].firstChild.nodeType === 1 ? element[0].firstChild : element[0]
@@ -2705,6 +2723,22 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
       }
       // Asks Lua for the tiles the map covers (Earth's server fetches the missing ones), every second while some are
       // missing; nothing comes back when Earth can't, and the map stays dark.
+      // The road route of the job picked: asked of Lua once a second while a job is picked (picking it sets the GPS,
+      // which plans the route). Nothing comes back on an Earth without route points, and the straight line stays.
+      var askingRoute = false, routeAskedAt = 0
+      function askRoute() {
+        if (askingRoute || typeof bngApi === 'undefined' || !bngApi.engineLua || Date.now() - routeAskedAt < 1000) return
+        askingRoute = true; routeAskedAt = Date.now()
+        bngApi.engineLua('earthFreight_core and earthFreight_core.mapRoute and earthFreight_core.mapRoute() or nil', function (r) {
+          askingRoute = false
+          if (disposed) return
+          var next = r && typeof r === 'object' && Array.isArray(r.points) ? r : null
+          var changed = (next && next.version) !== (kept.route && kept.route.version) || !next !== !kept.route
+          kept.route = next
+          if (changed) draw()
+        })
+      }
+
       function askTiles() {
         if (asking || !lastTiles.length || typeof bngApi === 'undefined' || !bngApi.engineLua) return
         var missing = lastTiles.filter(function (t) { return !kept.ready['sat/' + t.z + '/' + t.x + '/' + t.y] })
@@ -2789,7 +2823,16 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
         if (!c) return
         if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
         var list = pins(), spots = list.length ? [] : places()
-        var v = view(c, list.length ? list : spots, w, h, kept.zoom)
+        var picked = list.filter(function (j) { return scope.jobOpen(j.id) })[0]
+        if (picked) askRoute()
+        var road = picked && routeFits(kept.route, picked, c) ? kept.route.points : null
+        // The road route is fitted on the map too, every 20th point of it.
+        var fit = list.length ? list : spots
+        if (road) {
+          fit = fit.slice()
+          for (var ri = 0; ri < road.length; ri += 20) fit.push({ at: { latitude: road[ri][0], longitude: road[ri][1] } })
+        }
+        var v = view(c, fit, w, h, kept.zoom)
         // Satellite tiles where Earth has them, darkened so the pins stand out.
         lastTiles = tilesFor(v)
         var anyTile = false
@@ -2824,10 +2867,17 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
           drawMe(me, h, anyTile)
           return
         }
-        // Faint lines out to each job, and a gold one to the job picked.
+        // Faint lines out to each job, and a gold one to the job picked: along the road when the GPS has planned it.
         groupPins(list).forEach(function (g) {
           var j = g.jobs.indexOf(open) >= 0 ? open : g.jobs[0]
           var q = v.at(g.at)
+          if (j === open && road) {
+            ctx.beginPath()
+            road.forEach(function (p, i) { var r = v.at({ latitude: p[0], longitude: p[1] }); if (i) ctx.lineTo(r.x, r.y); else ctx.moveTo(r.x, r.y) })
+            ctx.setLineDash([]); ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,15,21,.7)'; ctx.stroke()
+            ctx.lineWidth = 3.5; ctx.strokeStyle = '#f5c542'; ctx.stroke()
+            return
+          }
           ctx.beginPath(); ctx.moveTo(me.x, me.y); ctx.lineTo(q.x, q.y)
           if (j === open) { ctx.setLineDash([]); ctx.lineWidth = 3.5; ctx.strokeStyle = '#f5c542' } else { ctx.setLineDash([3, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(201,214,210,.45)' }
           ctx.stroke()
@@ -2881,6 +2931,8 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
           if (!job) return
           scope.$evalAsync(function () {
             if (!scope.jobOpen(job.id)) scope.toggleJob(job.id)
+            // Picking a job sets the GPS to it: the map draws its road route and the card's pay goes by the road.
+            if (scope.data && scope.data.gpsAllowed && !job.gps && scope.gpsJob) scope.gpsJob(job)
             setTimeout(function () {
               var rows = document.querySelectorAll ? document.querySelectorAll('[data-job]') : []
               for (var i = 0; i < rows.length; i++) {

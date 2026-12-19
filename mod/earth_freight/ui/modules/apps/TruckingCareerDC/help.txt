@@ -49,6 +49,8 @@ Every town has a pickup point near its middle, on the nearest road. Stop your tr
 The buttons at the top of the Jobs page pick what you see: Any, Short, Medium and Long show the map, and Contracts shows the contract cards. Your choice is kept for next time.
 On the map you're the white arrow in the middle and each job is a pin with its pay. Pick a pin and that job's card opens under the map with its details, GPS, Load slider and Take job, and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Click the card's top line to close it. Press Take job and Dispatch closes so you can drive.
 The map zooms to fit every job at the distance you pick, even far ones, and zooms again each time you press a distance. + and - zoom it yourself.
+Picking a job also sets the GPS to it. Once the GPS has planned the route, the map draws it along the roads and the card's pay goes by the real road distance. A winding road pays more, and the pay never drops below what the card first showed.
+Press Full screen in the map's corner and Dispatch grows to fill almost the whole screen, with a much bigger map. Press Smaller to bring it back.
 Before you reach the pickup point, the map shows where to go instead: the pickup point, the fuel depot and the Nearby towns, with how far each is. Click one to set the GPS there. The jobs appear on the map once you stop at the pickup and the jobs board opens.
 When BeamNG.Earth has satellite pictures for the area, they show under the map. Otherwise it's a dark map.
 Contracts has no map. It shows cards for fuel runs, power runs, VIP Race Transit and any job that moves you to its start, with how many there are on the button. It only shows when there are some.
