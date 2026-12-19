@@ -104,7 +104,7 @@ c.lastSample.valid=true
 T.check(c:bookShipping('home') and not c:atBooking(c.lastSample),'offset cannot spend booking before departure')
 T.check(c:cancelShipping() and c.profile.progression.balance==500000,'normal refund')
 c.lastSample=far
-local cost=shipping.fee(c.lastSample,c.property)
+local cost=c:relocationFee(c.lastSample,c.property,'base')
 T.check(c:bookShipping('home'),'existing booking flow')
 T.eq(c.booking.fee,cost,'unchanged charge')
 T.eq(c:homeDestination().longitude,c.property.longitude,'original property')

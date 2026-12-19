@@ -164,14 +164,15 @@ If you're short, what you owe comes out of your next deliveries, {debtShare} of 
 Fuel is cheapest at a petrol station: drive slowly up to a pump. Refuelling anywhere else costs {townFuelTimes} times the pump price.
 
 # relocate | Relocate
-Move your empty car anywhere in the world. To go to your base, press Book next to Base, then Teleport.
-To go anywhere else, press Open the big map, right-click any spot and press Teleport here.
-If the big map doesn't work, paste coordinates into the box under it and press Teleport. Copy copies them for the BeamNG.Earth map.
-A pop-up then asks you to pay for the relocation: {relocateBase} plus {relocatePerKm} a km from where you left. Or press Go back to return for free.
+Move your empty car anywhere in the world. The price depends on what you move: the licence class of your truck with its trailers, from {relocateLearner} for a Learner car to {relocateRoadTrain} for a road train. The loading dock at the top of the Relocate tab shows your class and every class's price.
+Farther costs a bit more: {relocateKmShare} more for each {relocateKmStep} km, at most {relocateMaxTimes} times the price.
+Your base costs half. Press Your base, then Teleport on the ticket. If your corp has several bases, Your bases lists them all to pick from.
+Now and then a town in a tough region sponsors relocations: the Sponsored tile is free, and so is landing within {offerKm} km of the town with the big map. A new town comes every few minutes.
+To go anywhere else, press Anywhere, then Open the big map, right-click any spot and press Teleport here. If the big map doesn't work, press Type coordinates and paste them there.
+A pop-up then asks you to pay for the relocation, from where you left. Or press Go back to return for free.
 Until you pay or go back, deliveries and driving don't count, and the game doesn't save.
 Relocate from the driver's seat: teleporting on foot leaves your truck behind, so the game takes you straight back to it. If that teleport fails, copy your truck's coordinates from the pop-up into the BeamNG.Earth map.
 Your car goes with you; cargo can't. Teleporting with a job on board cancels it for {abandonFee}.
-Now and then a town in a tough region offers to pay your relocation back if you come and deliver there. Relocating to within {offerKm} km of it with the big map counts too.
 
 # heli | Heli and beacons
 Hire a Bell 407 for {heliFee} to fly anywhere and scout towns and their jobs. The hire lasts until you go back to your car.

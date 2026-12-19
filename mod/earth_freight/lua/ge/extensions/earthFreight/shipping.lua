@@ -6,15 +6,23 @@
 local location = require('earthFreight/location')
 local M = {}
 
--- The fee: a flat amount plus a little per km. Tune after testing in game.
-M.BASE_FEE, M.FEE_PER_KM = 100, 0.02
+-- The fee is set by the licence class of the rig being moved (the truck and the trailers hitched to it, not the
+-- licence the player holds): early vehicles are cheap, road trains dear (MadMerick, 19 Dec, then doubled). In the
+-- order of licence.CLASSES.
+M.CLASS_FEES = { 300, 500, 800, 1400, 2400, 4000, 7000, 14000, 30000 }
+-- Farther costs a bit more: KM_SHARE more for each KM_STEP km, up to MAX_TIMES the class's fee.
+M.KM_STEP, M.KM_SHARE, M.MAX_TIMES = 1000, 0.10, 2
+-- A relocation to one of the player's bases costs this share of the fee; one to the town sponsoring
+-- relocations costs nothing: the town pays.
+M.BASE_SHARE = 0.5
 -- A teleport that lands this close to the booked destination uses up the booking.
 M.ARRIVE_METRES = 5000
 -- After a teleport without a booking, getting back this close to where you jumped from frees you.
 M.RETURN_METRES = 1000
 
--- The paid-shipping offer: a town in one of the hardest regions pays back your shipping fee once
--- you deliver within OFFER_RADIUS_METRES of it. A new town is offered every OFFER_SECONDS.
+-- The sponsored relocation: a town in one of the hardest regions pays for relocating there, to it or
+-- anywhere within OFFER_RADIUS_METRES of it. A new town is offered every OFFER_SECONDS. (Before 19 Dec 2026
+-- the player paid and a delivery there paid it back: a save from then still gets that back, offerPays.)
 M.OFFER_SECONDS = 300
 M.OFFER_RADIUS_METRES = 50000
 
@@ -34,11 +42,27 @@ function M.offerPays(place, offer)
   return d ~= nil and d <= M.OFFER_RADIUS_METRES
 end
 
--- Whole dollars to ship from a point to a destination.
-function M.fee(from, destination)
+-- The fee of a class index (1 Learner ... 9 Road Train Master) before distance; Learner's when unknown.
+function M.classFee(class)
+  local n = #M.CLASS_FEES
+  class = type(class) == 'number' and math.max(1, math.min(n, math.floor(class))) or 1
+  return M.CLASS_FEES[class]
+end
+
+-- How many times the class's fee a relocation this many metres costs.
+function M.distanceTimes(metres)
+  return math.min(M.MAX_TIMES, 1 + math.max(0, metres or 0) / 1000 / M.KM_STEP * M.KM_SHARE)
+end
+
+-- Whole dollars to relocate a rig of a class index from a point to a destination. kind: 'base' (half price),
+-- 'sponsored' (free) or nil.
+function M.fee(from, destination, class, kind)
   local d = location.distance(from, destination)
   if not d then return nil end
-  return math.floor(M.BASE_FEE + d / 1000 * M.FEE_PER_KM + 0.5)
+  if kind == 'sponsored' then return 0 end
+  local fee = M.classFee(class) * M.distanceTimes(d)
+  if kind == 'base' then fee = fee * M.BASE_SHARE end
+  return math.floor(fee + 0.5)
 end
 
 function M.arrived(point, booking)

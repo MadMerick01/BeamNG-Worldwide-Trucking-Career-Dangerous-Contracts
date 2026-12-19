@@ -1412,8 +1412,9 @@ do
   local v = c:view()
   T.eq(v.shipping.destinations, nil, 'no list of places: the big map goes anywhere'); T.check(v.shipping.mapAllowed, 'the big map is offered')
   local coroico = F.PLACES.coroico
-  local fee = shipping.fee(F.PENRITH, coroico)
-  T.check(fee > 100 and fee < 500, 'shipping is cheap: ' .. fee)
+  local fee = c:relocationFee(F.PENRITH, coroico)
+  T.eq(fee, shipping.fee(F.PENRITH, coroico, c:relocationClass()), 'priced by the class of the rig moved')
+  T.check(fee >= 300 and fee <= 600, 'a Learner car is cheap to move: ' .. fee)
   c:takeJob(F.offer(c, stClair, 'food'))
   T.check(not c:book(F.PLACES.coroico), 'not with a job on board'); T.check(c:view().shipping.feedback:find('cargo cannot'), 'told why')
   c.load = nil
@@ -1464,7 +1465,7 @@ do
   T.check(not c:payRelocation(), 'Pay waits too')
   c:tick(1); c:tick(1); c:tick(1.5)
   pop = c:view().relocateHere
-  local mapFee = shipping.fee(leh, c.lastSample)
+  local mapFee = c:relocationFee(leh, c.lastSample)
   T.eq(pop.fee, mapFee, 'the fee from where they left, as a booking costs'); T.check(pop.payAllowed, 'Pay offered')
   T.eq(pop.name, 'Bormio', 'named after the town there')
   local cash = c:view().balance
@@ -1498,8 +1499,49 @@ do
   T.check(not c:payRelocation(), 'refused'); T.eq(c:view().balance, 10, 'nothing taken')
 end
 
--- The paid-shipping offer: a town in one of the hardest regions, a new one every 5 minutes; its
--- shipping fee comes back with the first delivery near it, and a Save keeps that.
+-- Relocation prices: by the licence class of the rig moved, a little more the farther, half to a base, free to
+-- the sponsoring town.
+do
+  local shipping = require('earthFreight/shipping')
+  local licence = require('earthFreight/licence')
+  T.eq(#shipping.CLASS_FEES, #licence.CLASSES, 'a price for every licence class')
+  for i = 2, #shipping.CLASS_FEES do T.check(shipping.CLASS_FEES[i] > shipping.CLASS_FEES[i - 1], 'bigger classes cost more: ' .. licence.CLASSES[i].id) end
+  T.eq(shipping.classFee(1), 300, 'Learner $300'); T.eq(shipping.classFee(licence.index('HC')), 7000, 'Heavy Combination $7,000')
+  T.eq(shipping.classFee(licence.index('RT')), 30000, 'Road Train Master $30,000')
+  T.eq(shipping.classFee(nil), 300, 'unknown reads as Learner'); T.eq(shipping.classFee(99), 30000, 'past the top reads as the top')
+  local here = { latitude = 0, longitude = 0 }
+  local near = location.destination(here, 90, 100)
+  local far = location.destination(here, 90, 3000000)
+  T.eq(shipping.fee(here, near, 1), 300, 'nearby costs the class price')
+  T.eq(shipping.fee(here, far, 1), 390, '3,000 km is 30% more')
+  T.eq(shipping.fee({ latitude = 0, longitude = 0 }, { latitude = 0, longitude = 180 }, 1), 600, 'the far side of the world is at most double')
+  T.eq(shipping.fee(here, far, 1, 'base'), 195, 'a base is half price')
+  T.eq(shipping.fee(here, far, 9, 'sponsored'), 0, 'the sponsoring town pays')
+  T.eq(shipping.fee(here, nil, 1), nil, 'nowhere has no price')
+  -- The controller prices the rig the player drives, or their licence while it can't be read.
+  local c = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.rigClass = function() return licence.index('MR') end
+  T.eq(c:relocationFee(here, near), 2400, 'a Medium Rigid costs $2,400')
+  c.rigClass = function() return nil end
+  c.profile.progression.licence = { class = 'HR', km = 0 }
+  T.eq(c:relocationFee(here, near), 4000, 'unread rig: the licence held')
+  T.eq(c:view().shipping.rig.id, 'HR', 'the Relocate tab shows the class'); T.eq(#c:view().shipping.ladder, #licence.CLASSES, 'and every class\'s price')
+  -- A corp's further bases are listed too, each at half price, and each can be booked.
+  local bormio = F.PLACES.bormio
+  c.mp = { state = 'server', bases = { { mine = true, town = 'Penrith', radiusKm = 50, outposts = { { town = 'Bormio', latitude = bormio.latitude, longitude = bormio.longitude, radiusKm = 50 } } } } }
+  local bases = c:shippingView(location.copy(c.lastSample)).bases
+  local outpost = bases[#bases]
+  T.eq(outpost.id, 'outpost_1', 'the corp\'s further base is listed'); T.eq(outpost.name, 'Bormio', 'by its town')
+  T.eq(outpost.fee, c:relocationFee(c.lastSample, bormio, 'base'), 'at half price')
+  c.profile.progression.balance = 100000
+  T.check(c:bookShipping('outpost_1'), 'booked'); T.eq(c.booking.fee, outpost.fee, 'for that price'); T.eq(c.booking.name, 'Bormio', 'to that base')
+  T.check(c:cancelShipping(), 'cancelled')
+  T.check(not c:bookShipping('outpost_2'), 'not a base the corp does not have')
+end
+
+-- The sponsored relocation: a town in one of the hardest regions, a new one every 5 minutes, pays for relocating
+-- there. A save from before, with a fee waiting to be paid back, still gets it back with the first delivery near it.
 do
   local shipping = require('earthFreight/shipping')
   local hardest = places.hardest()
@@ -1523,14 +1565,18 @@ do
   T.eq(offer.name, shipping.offer(1000, hardest).name, 'the offer is on the HUD'); T.eq(offer.secondsLeft, 200, 'with its time left')
   T.check(offer.boost >= 1.65, 'from the hardest places'); T.check(offer.allowed, 'bookable')
   local before = c:view().balance
-  T.check(c:bookOffer(), 'offer booked'); T.eq(c:view().balance, before - offer.fee, 'the fee is paid now')
+  T.eq(offer.fee, 0, 'free'); T.check(offer.fullFee > 0, 'with what it would cost')
+  T.check(c:bookOffer(), 'offer booked'); T.eq(c:view().balance, before, 'the town pays')
   T.check(c:view().shipping.booking.offer, 'the booking is the offer')
   c.now = function() return 5000 end -- the offer moves on; the booking still counts
   local target = places.hardest()[1]
   for _, p in ipairs(places.hardest()) do if p.name == offer.name then target = p end end
   a.pose = { latitude = target.latitude, longitude = target.longitude }; c:tick(0.1); c:tick(0.6); c:tick(0.6)
-  T.eq(c.booking, nil, 'shipped'); T.eq(c.offer.fee, offer.fee, 'the refund is waiting')
-  T.check(c:view().flash.text:find('pays back'), 'told how to get it back')
+  T.eq(c.booking, nil, 'shipped'); T.eq(c.offer, nil, 'nothing to pay back')
+  T.check(c:view().flash.text:find('paid for your relocation'), 'told the town paid')
+  -- An older save's refund waiting.
+  c.offer = { latitude = target.latitude, longitude = target.longitude, name = target.name, fee = 250 }
+  offer = { name = target.name, fee = 250 }
   T.check(c:manualSave(), 'saved'); T.eq(io.files[A].offer.fee, offer.fee, 'the save keeps it')
   local r = F.controller({ io = io }); T.eq(r.offer.name, offer.name, 'and a reload has it back')
   -- A delivery near the town pays it back.
@@ -2047,14 +2093,15 @@ do
   c.storedCars[2], c.storedCars[3] = c.storedCars[1], c.storedCars[1]
   T.check(not c:carSlotFree(), 'four slots full'); c.storedCars[2], c.storedCars[3] = nil, nil
   c.profile.progression.balance = 400000
-  -- Away from home Relocate lists home at the usual fee.
+  -- Away from home Relocate lists home at half price.
   local away = location.destination(spot, 90, 1000)
   F.drive(c, a, away)
   T.check(not c:atHome(), 'away')
   T.check(c:view().shipping.home.here, 'within 5 km Relocate counts you as home')
   local far = location.destination(spot, 90, 20000)
   local ship = c:shippingView(far).home
-  T.eq(ship.fee, require('earthFreight/shipping').fee(far, spot), 'home at the usual fee'); T.check(ship.allowed, 'bookable')
+  T.eq(ship.fee, c:relocationFee(far, spot, 'base'), 'home at half price'); T.check(math.abs(ship.fee - ship.fullFee / 2) <= 1, 'half the usual fee'); T.check(ship.allowed, 'bookable')
+  T.eq(c:shippingView(far).bases[1].id, 'home', 'the first of the bases')
   T.eq(ship.name, 'Base', 'called Base')
   T.check(not c:bookShipping('home'), 'not booked from nearby'); T.eq(c.shippingFeedback, 'You are already at your base.', 'Book goes to the base')
   -- Repairs away from home cost the usual price, and half at home.

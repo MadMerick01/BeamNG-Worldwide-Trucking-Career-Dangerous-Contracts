@@ -166,7 +166,26 @@ test('Base: Buy this spot only calls Lua when it allows it, and Base is a tab', 
   a.state({ state: 'READY', home: { claimAllowed: true } }); a.scope.claimHome()
   assert.equal(a.commands.at(-1), fixed('claimHome()'))
   assert.ok(html.includes("ng-if=\"tab === 'home'\""), 'the Home tab has a panel')
-  assert.ok(html.includes("bookShipping('home')"), 'Relocate lists home')
+  assert.ok(html.includes('ng-click="pickBase()"') && html.includes('ng-click="bookShipping(b.id)"'), 'Relocate lists the bases')
+})
+test('Relocate: Your base books a lone base at once, opens the list for several, and sends plain ids only', () => {
+  const a = readyApp()
+  const home = { id: 'home', name: 'Base', region: 'Penrith', fee: 150, allowed: true }
+  a.state({ state: 'READY', arrived: true, shipping: { bases: [home] } })
+  let count = a.commands.length
+  a.scope.pickBase()
+  assert.equal(a.commands.at(-1), fixed("bookShipping('home')"), 'one base: booked at once')
+  a.state({ state: 'READY', arrived: true, shipping: { bases: [home, { id: 'outpost_1', name: 'Bormio', fee: 900, allowed: true }] } })
+  count = a.commands.length
+  a.scope.pickBase()
+  assert.equal(a.commands.length, count, 'several: nothing booked yet'); assert.equal(a.scope.rToolOpen('bases'), true, 'the list opens')
+  a.scope.bookShipping('outpost_1')
+  assert.equal(a.commands.at(-1), fixed("bookShipping('outpost_1')"), 'a further base by its id')
+  count = a.commands.length
+  a.scope.bookShipping("x'); os.exit() --")
+  assert.equal(a.commands.length, count, 'nothing else is sent')
+  assert.equal(a.scope.shortMoney(300), '$300'); assert.equal(a.scope.shortMoney(1400), '$1.4k'); assert.equal(a.scope.shortMoney(30000), '$30k')
+  assert.equal(a.scope.shortMoney(4000), '$4k')
 })
 test('Your cars: Drive and Sell only send a plain slot number, when Lua allows them', () => {
   const a = readyApp()
@@ -385,7 +404,7 @@ test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
-  for (const card of ['Relocation paid:', 'Book relocation', 'bookOffer()', 'openBigMap()', 'cancelShipping()']) {
+  for (const card of ['Sponsored:', 'Where to?', 'ON THE LOADING DOCK', 'bookOffer()', 'openBigMap()', 'cancelShipping()']) {
     assert.ok(shipping.includes(card), card); assert.ok(!garage.includes(card), card + ' not on the Garage tab')
   }
   a.state({ state: 'READY', arrived: true, shipping: { booking: { name: 'La Paz' } } })
@@ -598,9 +617,9 @@ test('a dangerous contract shows on the board and teleports to its start only wh
   assert.equal(a.commands.at(-1), fixed('teleportToContract()'))
   assert.equal(a.scope.coordinates(contract.start), '-16.28700000, -67.81500000')
 })
-test('a relocation booking has a Teleport button next to Copy, sent only when Lua allows it', () => {
-  const card = html.slice(html.indexOf('ng-click="copyCoordinates(data.shipping.booking)"'))
-  assert.ok(card.indexOf('ng-click="teleportToBooking()"') > 0 && card.indexOf('ng-click="teleportToBooking()"') < card.indexOf('</div>'), 'beside Copy')
+test('a relocation booking is a ticket with Copy and Teleport, sent only when Lua allows it', () => {
+  const ticket = html.slice(html.indexOf('class="ef-ticket"'), html.indexOf('ON THE LOADING DOCK'))
+  assert.ok(ticket.includes('ng-click="copyCoordinates(data.shipping.booking)"') && ticket.includes('ng-click="teleportToBooking()"'), 'Copy and Teleport on the ticket')
   const a = app()
   const booking = { name: 'Coroico', region: 'Death Road', fee: 300, latitude: -16.19, longitude: -67.73 }
   a.state({ state: 'READY', arrived: true, shipping: { booking } })
