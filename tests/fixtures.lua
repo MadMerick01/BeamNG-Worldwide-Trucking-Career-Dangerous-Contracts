@@ -104,6 +104,9 @@ function F.garage()
   g.types = { boxutility = 'Trailer', flatbed = 'Trailer', tanker = 'Trailer', dryvan = 'Trailer', barrier = 'Prop' }
   function g:vehicleType(model) return self.types[model] end
   function g:axles(id) return self.axleCount end
+  -- The reset point made where a vehicle stands (#419), by id.
+  g.pins = {}
+  function g:pinReset(id) self.pins[#self.pins + 1] = id; return true end
   function g:enter(id)
     -- Into the trailer and back: the player vehicle becomes that id; the car keeps its parts.
     if self.trailers[id] then

@@ -1030,6 +1030,8 @@ function M.new(deps)
     local good = load and goods.get(load.good)
     local key = tostring(kg) .. ':' .. tostring(good and good.id) .. ':' .. tostring(self.trailerOut and self.trailerOut.id)
     if not force and self.appliedWeight == key then return end
+    -- The load going on or off is where the truck and its trailers stay if the game resets them (#419).
+    if self.appliedWeight ~= key then self:pinRig() end
     if self.bulkLoad then self.appliedWeight,self.bulkWeightFailed=nil,nil end
     local space = self:space()
     -- The trailer's share goes on the trailer; the rest is in the car. A trailer left behind with the parked truck
@@ -1054,6 +1056,19 @@ function M.new(deps)
       -- The car sinks under the new weight and bounces: see workshop.SETTLE_SECONDS.
       if self.startSettle then self:startSettle(true) end
     else self.diag:event('weight_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'W') end
+  end
+
+  -- Makes where the player's truck and every trailer of its rig stand now their reset point (garage.pinReset), so a
+  -- reset the player didn't ask for leaves the rig where it is. Not while the job's truck is parked for a chase.
+  function c:pinRig()
+    if not (self.garage and self.garage.pinReset) or self:jobCarParked() then return end
+    local ids = {}
+    if self.ownedParts and self.ownedParts.id then ids[#ids + 1] = self.ownedParts.id end
+    if self.trailerOut and self.trailerOut.id then ids[#ids + 1] = self.trailerOut.id end
+    for _, el in ipairs(self.train or {}) do
+      if el.out and el.out.id then ids[#ids + 1] = el.out.id end
+    end
+    for _, id in ipairs(ids) do self.garage:pinReset(id) end
   end
 
   -- The car's answer: how many litres its fluid containers hold. None (0) keeps the guess.

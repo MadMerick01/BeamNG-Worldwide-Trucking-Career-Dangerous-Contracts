@@ -447,4 +447,20 @@ do
   T.eq((G.new(homeEnv({})):carValue('pickup', 'vehicles/pickup/' .. G.PHOTO_KEY .. '.pc')), nil, 'our photo config still has no price')
 end
 
+-- The reset point (#419): where the vehicle stands now, turned as its bounding box, as Earth's rebase does.
+do
+  local set
+  local truck = {
+    getPosition = function() return { x = 10, y = 20, z = 3 } end,
+    getSpawnWorldOOBB = function() return { getMatrix = function() return { toQuatF = function() return { x = 0, y = 0, z = 0.6, w = 0.8 } end } end } end,
+    setOriginalTransform = function(_, ...) set = { ... } end,
+  }
+  local pg = G.new(env({ objectById = function(id) return id == 5 and truck or nil end }))
+  T.check(pg:pinReset(5), 'the reset point is set')
+  T.eq(table.concat(set, ','), '10,20,3,0,0,0.6,0.8', 'to where the truck stands, turned as it is')
+  T.eq(pg:pinReset(6), false, 'a vehicle that is gone is left alone')
+  truck.getSpawnWorldOOBB = nil
+  T.eq(pg:pinReset(5), false, 'and one the game cannot read is too')
+end
+
 T.done('garage')
