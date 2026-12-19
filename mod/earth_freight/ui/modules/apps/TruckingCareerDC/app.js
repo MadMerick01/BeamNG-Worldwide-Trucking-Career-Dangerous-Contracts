@@ -2108,6 +2108,26 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.repairTrailer = function () { if (scope.data.trailer && scope.data.trailer.repairAllowed) core('repairTrailer()') }
       // Open the game's own parts menu (Ctrl+W) and car selector (Ctrl+E); the bill then shows up on the Garage tab.
       // A hitched trailer with no room for cargo: no Cargo Load boxes (or tank) fitted yet.
+      // The Garage tab is a workshop: the tool board beside the truck in the service bay opens one drawer at a time
+      // (Repair, Fuel, Tow, Recover rig, Licence). A drawer the player needs, like a repair owed, opens by itself.
+      scope.gTool = function (id) { kept.garageTool = kept.garageTool === id ? null : id }
+      scope.gToolOpen = function (id, needed) { return !!needed || kept.garageTool === id }
+      // A bill waiting to be paid: it is pinned in the service bay as a workshop invoice.
+      scope.garageBill = function (d) {
+        return !!(d && (d.carChange || d.partsChange || (d.trailer && d.trailer.bill) || d.trailerPartsChange))
+      }
+      scope.carHurt = function (d) { return !!(d && ((d.car && d.car.repair > 0) || d.repairOwed > 0 || d.puncture)) }
+      // The Condition gauge: how much of the car's worth the repair would cost, as a bar from full (no damage) down.
+      scope.carCondition = function (d) {
+        var car = d && d.car
+        if (!car || !(car.repair > 0)) return 1
+        if (!(car.value > 0)) return 0
+        return Math.max(0.03, Math.min(1, 1 - car.repair / car.value))
+      }
+      scope.fuelShare = function (d) {
+        var f = d && d.fuel
+        return f && f.capacity > 0 ? Math.max(0, Math.min(1, f.litres / f.capacity)) : 0
+      }
       scope.trailerEmpty = function (d) {
         var t = d && d.trailer && d.trailer.owned
         return !!(t && t.out && t.hitched && t.space && !(t.space.slots > 0) && !(t.space.litres > 0))
