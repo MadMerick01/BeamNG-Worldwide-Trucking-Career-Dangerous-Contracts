@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 433 · 19 Dec 2026
+
+- **Picking a job on the jobs map now shows its route along the roads.** The GPS is set to the job as soon as you tap its pin, the map draws the road route in gold, and the card's pay updates to the real road distance. A winding road pays more, and the pay never drops below the first price.
+- **New Full screen button on the jobs map.** Dispatch grows to fill almost the whole screen with a much bigger map. Press Smaller to go back. Your saves work as before.
+
 ## Build 432 · 19 Dec 2026
 
 - **The Garage's service bay now shows your own truck from the moment you get in it.** A photo of your truck is taken as soon as it stands still after a new game, loading a save or bringing a car out of a parking bay. Before, it was only taken after you paid a bill. It's taken again after a repair, so the bay doesn't keep showing the dents.

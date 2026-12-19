@@ -1,2 +1,0 @@
-- **Picking a job on the jobs map now shows its route along the roads.** The GPS is set to the job as soon as you tap its pin, the map draws the road route in gold, and the card's pay updates to the real road distance. A winding road pays more, and the pay never drops below the first price.
-- **New Full screen button on the jobs map.** Dispatch grows to fill almost the whole screen with a much bigger map. Press Smaller to go back. Your saves work as before.
