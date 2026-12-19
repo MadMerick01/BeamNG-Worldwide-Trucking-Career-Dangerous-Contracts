@@ -224,6 +224,15 @@ function M.attach(c)
 
   function c:watchPhoto()
     local owned = self.ownedParts
+    -- The Garage's service bay always shows the player's own truck (MadMerick, 19 Dec: "as soon as possible at all
+    -- times"): with no photo of the car they are in yet this session (a new game, a loaded save, a car brought out
+    -- of a slot), one is taken as soon as it stands still, not only after a bill. Once per car, so a failed photo
+    -- is not retried every frame.
+    if owned and self.arrived and not self.photoAt and self.photoModel ~= owned.model and self.photoAsked ~= owned.id
+      and self.garage and self.garage.takePhoto then
+      self.photoAsked = owned.id
+      self:photoSoon()
+    end
     if not self.photoAt or self.clock < self.photoAt or not owned then return end
     local vehicleId = self.lastSample and self.lastSample.valid and self.lastSample.vehicle and self.lastSample.vehicle.id
     if vehicleId ~= owned.id or self.pendingParts or self.pendingCar or self.insurancePending or self.ourRespawn then return end
@@ -344,6 +353,8 @@ function M.attach(c)
     self.quote, self.owedDamage, self.punctureDamage = nil, 0, 0
     self.repairFeedback = 'Repaired for ' .. dollars(cost) .. '.'
     self:autoSaveSoon('your repair')
+    -- The bay's photo showed the dents: take it again of the mended truck.
+    self:photoSoon()
     return true
   end
 

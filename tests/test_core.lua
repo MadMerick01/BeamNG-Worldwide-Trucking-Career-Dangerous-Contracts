@@ -3043,6 +3043,27 @@ do
   T.check(c.photoAt == nil, 'and is not retried every frame')
 end
 
+-- The Garage's service bay shows the player's own truck as soon as possible: a photo is taken once the car they
+-- are in stands still, with no bill needed (a new game, a loaded save), and again after a repair.
+do
+  local c, _, a, g = F.controller()
+  local photos = 0
+  g.takePhoto = function() photos = photos + 1; return true end
+  g.photo = function(_, model) return photos > 0 and ('/vehicles/' .. model .. '/earth_freight_my_truck.jpg') or nil end
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c:mount(true); c:tick(3.5); c:mount(true); c:tick(0.1)
+  T.eq(photos, 1, 'a photo of the starting car with no bill')
+  T.check(c:view().car.preview:find('earth_freight_my_truck'), 'the bay shows it')
+  c:mount(true); c:tick(5); c:mount(true); c:tick(0.1)
+  T.eq(photos, 1, 'and only once for that car')
+  g.damage = 4000; c:tick(0.1); c:addMoney(50000)
+  c:requestRepairQuote(); c:tick(0.1)
+  T.check(c:repairVehicle(), 'repaired')
+  g.damage = 0; c:vehicleSpawned(); c:tick(0.1)
+  c:mount(true); c:tick(3.5); c:mount(true); c:tick(0.1)
+  T.eq(photos, 2, 'taken again of the mended truck')
+end
+
 -- Another car of the same model: the last car's photo goes, so the card never shows the wrong car.
 do
   local c, _, a, g = F.controller()

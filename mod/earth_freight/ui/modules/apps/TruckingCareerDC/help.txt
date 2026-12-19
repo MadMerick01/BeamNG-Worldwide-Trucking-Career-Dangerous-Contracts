@@ -102,7 +102,7 @@ Changed your mind? Press Cancel VIP run on the timing panel, then Confirm cancel
 A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
-The Garage tab is your workshop. Your truck sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
+The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
 Under the bay is the Shop, with the Parts counter (buy parts), the Dealership (buy a new truck or trailer) and the Used lot (second hand cars), and your Parking bays, where your other cars wait.
 All three shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
