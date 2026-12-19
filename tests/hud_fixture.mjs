@@ -53,7 +53,7 @@ function jobsMap() {
   let definition
   vm.runInNewContext(source, {
     angular: { module() { return { directive(id, factory) { if (id === 'earthFreightJobsMap') definition = factory.at(-1)() } } } },
-    window: {}, setInterval: () => 1, clearInterval: () => {}, Date
+    window: {}, setInterval: () => 1, clearInterval: () => {}, setTimeout: () => 1, Date
   })
   return definition
 }
