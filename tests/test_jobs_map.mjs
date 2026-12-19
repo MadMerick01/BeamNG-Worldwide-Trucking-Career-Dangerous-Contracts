@@ -57,7 +57,7 @@ test('labels next to each other do not overlap', () => {
 
 test('the map is always on both job lists under a distance, square, and never under Contracts', () => {
   assert.ok(!html.includes('toggleJobsMap'), 'no Map button')
-  assert.equal((html.match(/<div ng-if="mapMode\(\) && hasJobsMap\(data\)" earth-freight-jobs-map><\/div>/g) || []).length, 2, 'the board and the town list')
+  assert.equal((html.match(/<div ng-if="mapMode\(\) && hasJobsMap\(data\)" class="ef-jobsmap" earth-freight-jobs-map><\/div>/g) || []).length, 2, 'the board and the town list')
   assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 2)
   assert.equal((html.match(/data-job="\{\{j\.id\}\}"/g) || []).length, 2, 'rows say which job they are, for a pin to find')
   assert.match(map.template, /padding-top:100%/, 'square')
