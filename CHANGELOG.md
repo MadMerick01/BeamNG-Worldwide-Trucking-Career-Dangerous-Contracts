@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 441 · 19 Dec 2026
+
+- **Loading in is smoother.** While BeamNG.Earth loads the world, a title card with the road train photo and the server page's heading now covers the screen, with the title music, and says what's happening, such as "Loading the world" or "Bringing out your car". It fades away once your car is ready and the game has stopped freezing as the terrain loads, so you no longer see the empty camera, the stutters or your car swapping in. Press **Show the game** in its corner to skip it.
+- Joining a server with a career already there, you now get your own car straight away. Before, the rusty starter car appeared first and was swapped for yours a moment later, with an extra freeze.
+- Nothing to do to get this, and your saves still work.
+
 ## Build 440 · 19 Dec 2026
 
 - **Fixed the jobs map not showing for some players online.** If you joined a server with the game already running, the Jobs page could show "Pick a pin on the map" with no map above it. The map now always shows.
