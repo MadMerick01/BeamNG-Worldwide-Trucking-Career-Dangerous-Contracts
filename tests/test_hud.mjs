@@ -276,7 +276,7 @@ test('towing is only asked for when Lua allows it, from the Repair card, with th
   a.scope.towHere(); assert.equal(a.commands.at(-1), fixed('towHere()'))
   a.scope.payTow(); assert.equal(a.commands.at(-1), fixed('payTow()'))
   a.scope.getOut(); assert.equal(a.commands.at(-1), fixed('getOut()'))
-  const repair = html.slice(html.indexOf('>Repair</div>'), html.indexOf('>Fuel</div>'))
+  const repair = html.slice(html.indexOf("gToolOpen('tow'"), html.indexOf("gToolOpen('fuel')"))
   for (const part of ['ng-click="towHere()"', 'ng-click="payTow()"', 'ng-click="getOut()"', 'get out of your car', 'within {{short(data.tow.range)}}']) {
     assert.ok(repair.includes(part), part)
   }
@@ -570,14 +570,15 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
   a.state({ state: 'READY', mode: 'start' })
   assert.equal(a.scope.intro.open, true, 'the start page opens')
 })
-test('the Garage tab card has Buy parts and Buy new truck or trailer buttons, and no shortcut keys are shown', () => {
+test('the Garage tab shop has Parts counter, Dealership and Used lot tiles, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
-  const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars"')
-  const inside = garage.slice(card, garage.indexOf('data.trailer" class="ef-sec"'))
-  assert.ok(card > 0, 'the buttons are on the Garage tab')
-  assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('>Buy parts</button>'), 'Buy parts is in the card')
-  assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('>Buy new truck or trailer</button>'), 'Buy new car is in the card')
+  const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars" class="ef-gpanel"')
+  const inside = garage.slice(card, garage.indexOf('class="ef-gpanel ef-hitch"'))
+  assert.ok(card > 0, 'the shop is on the Garage tab')
+  assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('<b>Parts counter</b><small>Buy parts'), 'Parts counter buys parts')
+  assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('<b>Dealership</b><small>Buy new truck or trailer'), 'Dealership buys a new car')
+  assert.ok(inside.includes('ng-click="openUsedCars(true)"') && inside.includes('<b>Used lot</b>'), 'Used lot shows second-hand cars')
   assert.doesNotMatch(html, /Ctrl\+[WE]/)
   a.scope.openCarMenu()
   assert.match(a.commands.at(-1), /core_input_actions\.triggerDownUp\('vehicle_selector'\)/, 'the same action as Ctrl+E')
@@ -898,11 +899,13 @@ test('folding sections remember how the player left them, and open by themselves
   saved['earthFreight.hudFolds'] = 'not json'
   assert.equal(app(storage).scope.isOpen('nearby'), true, 'bad storage falls back to the defaults')
   assert.equal(app().scope.isOpen('fuel'), false, 'and so does no storage')
-  for (const id of ['nearby', 'dropoff', 'abandon', 'repair', 'tow', 'fuel', 'helitowns', 'heliboard']) {
+  for (const id of ['nearby', 'dropoff', 'abandon', 'trailer', 'helitowns', 'heliboard']) {
     assert.ok(html.includes(`ng-click="toggle('${id}')"`), id + ' folds')
   }
   assert.ok(!html.includes("toggle('cargo')"), 'the Garage tab has no Cargo space section: job cards say what a job needs')
-  assert.ok(html.includes("isOpen('repair', data.repairOwed > 0 || data.puncture)"), 'a repair owed or a puncture opens Repair')
+  assert.ok(html.includes("gToolOpen('repair', data.repairOwed > 0 || data.puncture)"), 'a repair owed or a puncture opens Repair')
+  assert.ok(html.includes("gToolOpen('tow', data.tow.owed || data.tow.onFoot)"), 'a tow fee owed or being on foot opens Tow')
+  for (const id of ['repair', 'tow', 'fuel', 'recover', 'licence']) assert.ok(html.includes(`ng-click="gTool('${id}')"`), id + ' opens from the service bay')
 })
 test('one town job at a time opens to show its details and GPS', () => {
   const a = app()
@@ -2379,8 +2382,10 @@ test('in a town with no job the Jobs page is only the filters, the map and the j
   assert.equal(s.mapHasCard(s.data), true, 'no GPS line under an open card')
   for (const part of ['data.nearbyRows && !townQuiet(data)', 'data.robMe && !townQuiet(data)']) assert.ok(html.includes(part), part)
   assert.equal((html.match(/ng-if="data\.gpsFeedback/g) || []).length, 2, 'one GPS line in each pane, not three')
-  const garage = html.slice(html.indexOf(`<div ng-if="tab === 'garage'">`))
-  assert.ok(garage.indexOf('ng-click="recoverRig()"') >= 0 && garage.indexOf('ng-click="recoverRig()"') < 3000, 'Recover rig at the top of the Garage tab')
+  const garage = html.slice(html.indexOf(`<div ng-if="tab === 'garage'"`))
+  const tools = garage.slice(garage.indexOf('class="ef-tools"'), garage.indexOf('class="ef-drawer"'))
+  assert.ok(tools.includes(`ng-click="gTool('recover')"`), 'Recover rig on the tool board at the top of the Garage tab')
+  assert.ok(garage.includes('ng-click="recoverRig()"'), 'its drawer recovers the rig')
   assert.equal((html.match(/ng-click="recoverRig\(\)"/g) || []).length, 2, 'on the dash and the Garage tab, not the Jobs page')
 })
 
