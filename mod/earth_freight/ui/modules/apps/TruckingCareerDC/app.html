@@ -1559,7 +1559,7 @@
           </div>
         </div>
         <div ng-if="((!data.carChange && !data.partsChange) || data.repairOwed > 0 || data.puncture || (data.partsChange && data.balance < data.partsChange.cost) || (data.carChange && data.balance < data.carChange.cost)) && gToolOpen('repair', data.repairOwed > 0 || data.puncture)" class="ef-drawer">
-          <div class="ef-drawer-h"><span>Repair</span><button type="button" class="ef-drawer-x" ng-click="gTool('repair')" aria-label="Close">&times;</button></div> 0 || data.puncture)" class="ef-sb">
+          <div class="ef-drawer-h"><span>Repair</span><button type="button" class="ef-drawer-x" ng-click="gTool('repair')" aria-label="Close">&times;</button></div>
             <div ng-if="data.repairOwed > 0">Repair still owed: ${{data.repairOwed | number:0}}</div>
             <div ng-if="data.puncture" style="color:#eb5757;">Puncture: the tyre repair adds ${{data.puncture.tyreCost | number:0}} to the repair.</div>
             <div ng-if="data.repairQuote != null">Repair quote: ${{data.repairQuote | number:0}}</div>
