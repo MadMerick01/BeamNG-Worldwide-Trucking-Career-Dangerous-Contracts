@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 432 · 19 Dec 2026
+
+- **The Garage's service bay now shows your own truck from the moment you get in it.** A photo of your truck is taken as soon as it stands still after a new game, loading a save or bringing a car out of a parking bay. Before, it was only taken after you paid a bill. It's taken again after a repair, so the bay doesn't keep showing the dents.
+- Your save still works.
+
 ## Build 431 · 19 Dec 2026
 
 - **The Garage tab is now a workshop.** Your truck sits in a lit service bay at the top, with its picture and three gauges: Condition, Fuel and Licence. Beside it is a tool board with Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open its details underneath, and press it again to close them. Repair turns red when your truck is damaged, and Tow lights up when you're stuck or owe a tow fee.

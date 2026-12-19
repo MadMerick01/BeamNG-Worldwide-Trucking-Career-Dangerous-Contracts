@@ -1,2 +1,0 @@
-- **The Garage's service bay now shows your own truck from the moment you get in it.** A photo of your truck is taken as soon as it stands still after a new game, loading a save or bringing a car out of a parking bay. Before, it was only taken after you paid a bill. It's taken again after a repair, so the bay doesn't keep showing the dents.
-- Your save still works.
