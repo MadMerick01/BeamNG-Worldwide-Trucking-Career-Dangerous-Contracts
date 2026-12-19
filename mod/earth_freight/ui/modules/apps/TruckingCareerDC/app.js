@@ -1,5 +1,5 @@
 /* global angular, bngApi */
-angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', function ($rootScope) {
+angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$compile', '$injector', function ($rootScope, $compile, $injector) {
   // What the player was looking at. BeamNG rebuilds the app each time the parts menu or the map
   // closes, so this is kept out here and the new app carries on where the old one was.
   var kept = {
@@ -319,6 +319,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     replace: true,
     link: function (scope, element) {
       'use strict'
+      mountJobsMaps(scope, element, $compile, $injector)
       // Built again once the game's menus close: the HUD shows the bill from here, and the tuning screen is shut.
       closeBill()
       closeTunePanel()
@@ -2531,7 +2532,52 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
 // picks its job and the job's card opens under the map; the job picked has a gold ring. Under it, BeamNG.Earth's satellite tiles where Earth
 // has them: the game's UI can't fetch from the internet, so Earth's server saves each tile in the game's temp folder
 // for its own big map and this map shows those files (earthAdapter.mapTiles). Without them it stays a dark map.
-angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
+// The jobs map, below, is a directive of its own. When the game loads this file after its UI has started, as when you
+// join a server mid-game, only the HUD's own directive (app.json) is taken up and the map's is not: the page then had
+// no map at all (MadMerick, 19 Dec: "why this guy has no map"). So when the map's directive is missing the HUD builds
+// each map itself, from the same template and link, on every .ef-jobsmap place in the page.
+var jobsMapMade = null
+function jobsMapDefinition() { return jobsMapMade || (jobsMapMade = jobsMapFactory()) }
+function mountJobsMaps(scope, element, $compile, $injector) {
+  if (!$compile || !$injector || !$injector.has || $injector.has('earthFreightJobsMapDirective')) return
+  // The whole page: Dispatch is moved out of the HUD's own element to sit over the screen.
+  var page = element && element[0] && element[0].ownerDocument, mounted = []
+  var root = page && page.documentElement
+  if (!root || !root.querySelectorAll) return
+  var mount = function () {
+    mounted = mounted.filter(function (m) {
+      if (root.contains(m.host)) return true
+      m.scope.$destroy()
+      return false
+    })
+    var hosts = root.querySelectorAll('.ef-jobsmap')
+    for (var i = 0; i < hosts.length; i++) {
+      var host = hosts[i]
+      if (host.efMapMounted) continue
+      host.efMapMounted = true
+      if (host.classList) host.classList.add('ef-jobsmap-on')
+      var def = jobsMapDefinition(), child = scope.$new()
+      host.innerHTML = def.template
+      $compile(host.childNodes)(child)
+      def.link(child, [host])
+      mounted.push({ host: host, scope: child })
+    }
+  }
+  var pending = false
+  // Checked on every digest: a new place for a map (ng-if made it), or a map whose place has gone.
+  scope.$watch(function () {
+    var need = root.querySelector('.ef-jobsmap:not(.ef-jobsmap-on)') || mounted.some(function (m) { return !root.contains(m.host) })
+    if (need && !pending) {
+      pending = true
+      setTimeout(function () { pending = false; mount(); scope.$evalAsync(function () {}) }, 0)
+    }
+    return mounted.length
+  })
+  scope.$on('$destroy', function () { mounted.forEach(function (m) { m.scope.$destroy() }); mounted = [] })
+}
+
+angular.module('beamng.apps').directive('earthFreightJobsMap', [jobsMapDefinition])
+function jobsMapFactory() {
   var TILE = 256
   var MAX_Z = 17, MIN_Z = 3
   // What it remembers between rebuilds of the HUD: tiles already there, and the zoom the +/- buttons set.
@@ -2971,4 +3017,4 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
       setTimeout(function () { if (!disposed) draw() }, 30)
     }
   }
-}])
+}

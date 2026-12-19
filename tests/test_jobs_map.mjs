@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { app, help, html, jobsMap } from './hud_fixture.mjs'
+import { app, help, html, jobsMap, source } from './hud_fixture.mjs'
 
 const map = jobsMap()
 const m = map.math
@@ -127,4 +127,10 @@ test('full screen grows Dispatch and the map, and only while the map shows', () 
   assert.equal(s.mapBig(), false, 'not with Dispatch closed')
   assert.match(html, /aria-label="Dispatch" ng-style="deskStyle\(\)"/)
   assert.match(map.template, /toggleMapBig\(\)/)
+})
+
+test('the HUD builds the map itself when the game did not take up the map directive (joined a server mid-game)', () => {
+  assert.equal((html.match(/class="ef-jobsmap" earth-freight-jobs-map/g) || []).length, 2, 'both map places are marked for it')
+  assert.match(source, /\$injector\.has\('earthFreightJobsMapDirective'\)/, 'only when the directive is missing')
+  assert.match(source, /directive\('earthFreightHud', \['\$rootScope', '\$compile', '\$injector'/)
 })
