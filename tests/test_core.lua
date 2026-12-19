@@ -1465,7 +1465,8 @@ do
   T.check(not c:payRelocation(), 'Pay waits too')
   c:tick(1); c:tick(1); c:tick(1.5)
   pop = c:view().relocateHere
-  local mapFee = c:relocationFee(leh, c.lastSample)
+  -- As the game prices it: free when the town sponsoring relocations now (it changes with the real clock) is near.
+  local mapFee = c:mapRelocationFee(leh, c.lastSample)
   T.eq(pop.fee, mapFee, 'the fee from where they left, as a booking costs'); T.check(pop.payAllowed, 'Pay offered')
   T.eq(pop.name, 'Bormio', 'named after the town there')
   local cash = c:view().balance
