@@ -217,6 +217,36 @@ c.licenceBills = nil
 T.eq(c:buyCarAllowed(), true, 'but can buy a small car')
 c.pendingCar, c.fittedParts = nil, nil
 
+-- Road trains on Your trailers (#420): a dolly carries no load, so two long tankers behind a dolly are a Multi
+-- Combination, like a tanker and a dry van.
+do
+  local T2 = require('earthFreight/trailers')
+  c.ownedParts = { id = 2, model = 'us_semi', parts = { 'us_semi_fifthwheel' } }
+  masses[2], axles[2] = 9000, 3
+  masses[20], axles[20] = 9000, 3
+  masses[21], axles[21] = 1500, 2
+  c.profile.progression.licence = { class = 'MC', km = 1400 }
+  c.trailer = { model = 'tanker', config = 'vehicles/tanker/empty.pc', name = 'Long tanker' }
+  c.trailerOut = { id = 20, hitched = true }
+  c.train = { { t = { model = 'dolly', config = 'vehicles/dolly/base.pc', name = 'Dolly' }, out = { id = 21, hitched = true } } }
+  c.spareTrailers = { { model = 'tanker', config = 'vehicles/tanker/empty.pc', name = 'Long tanker' },
+    { model = 'dryvan', config = 'vehicles/dryvan/earth_freight_53ft_boxes.pc', name = 'Dry van 53 ft' } }
+  local added = {}
+  c.rigAddProblem = function() return nil end
+  c.addToRig = function(_, index) added[#added + 1] = index; return true end
+  -- rigAddProblem and addToRig are wrapped when licences attach: attach again over the pretend ones.
+  local limitOf = T2.limitOf
+  T2.limitOf = function(model) return model == 'tanker' and 34000 or model == 'dryvan' and 22400 or nil end
+  L.attach(c)
+  c.clock, c.licenceRig = 300, nil
+  T.eq(c:rigAddProblem(1), nil, 'a second long tanker behind the dolly needs only Multi Combination')
+  T.eq(c:addToRig(1), true, 'and it can be added')
+  T.eq(c:rigAddProblem(2), nil, 'as can a dry van')
+  T.eq(c:rigClass(), L.index('HC'), 'a tanker and a dolly alone are a Heavy Combination: the dolly is not a trailer')
+  T2.limitOf = limitOf
+  c.trailer, c.trailerOut, c.train, c.spareTrailers = nil, nil, nil, nil
+end
+
 -- Second-hand cars show their class before they are bought, and one above the licence can't be.
 c.garage.configMass = function(_, model) return model == 'van' and 2200 or model == 'semi' and 9000 or nil end
 c.profile.progression.licence = { class = 'C', km = 100 }

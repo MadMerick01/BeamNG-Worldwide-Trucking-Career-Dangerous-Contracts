@@ -215,19 +215,22 @@ function M.attach(c)
 
   local function garage(self) return self.garage end
 
-  -- A trailer of the rig: its loaded weight (empty plus what a job may put on it) and its hitch.
+  -- A trailer of the rig: its loaded weight (empty plus what a job may put on it) and its hitch. A dolly carries no
+  -- load of its own (the trailer behind it does), so it weighs only what it weighs empty: counted as loaded to its
+  -- axles, it pushed an A-double of two long tankers over the road train weight (#420).
   local function trailerUnit(self, record, out, car)
     if type(record) ~= 'table' then return nil end
     local g = garage(self)
     local empty = out and out.id and g and g.mass and g:mass(out.id) or 0
-    local limit = record.maxKg
+    local dolly = trailers.isDolly(record.model)
+    local limit = dolly and 0 or record.maxKg
       or trailers.limitFor(record.model, record.config, out and out.id and g and g.axles and g:axles(out.id) or nil) or 0
     local hitch = trailers.hitchOf(record.model, record.config)
     if not hitch then
       local has = car and trailers.hitches(car) or {}
       hitch = has.fifthwheel and 'fifthwheel' or has.gooseneck and 'gooseneck' or has.pintle and 'pintle' or 'ball'
     end
-    return { kg = empty + limit, hitch = hitch, dolly = trailers.isDolly(record.model) or nil }
+    return { kg = empty + limit, hitch = hitch, dolly = dolly or nil }
   end
 
   -- The rig of a car (a parts snapshot with the id of the car in the world): its loaded weight,
