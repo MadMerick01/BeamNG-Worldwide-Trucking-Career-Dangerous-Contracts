@@ -925,6 +925,8 @@ test('folding sections remember how the player left them, and open by themselves
   assert.ok(html.includes("gToolOpen('repair', data.repairOwed > 0 || data.puncture)"), 'a repair owed or a puncture opens Repair')
   assert.ok(html.includes("gToolOpen('tow', data.tow.owed || data.tow.onFoot)"), 'a tow fee owed or being on foot opens Tow')
   for (const id of ['repair', 'tow', 'fuel', 'recover', 'licence']) assert.ok(html.includes(`ng-click="gTool('${id}')"`), id + ' opens from the service bay')
+  // A drawer's header is followed by its contents, never by the rest of an old tag shown as text.
+  for (const m of html.matchAll(/class="ef-drawer-x"[^>]*>&times;<\/button><\/div>([^<]*)/g)) assert.equal(m[1].trim(), '', 'no stray text after a drawer header')
 })
 test('one town job at a time opens to show its details and GPS', () => {
   const a = app()
