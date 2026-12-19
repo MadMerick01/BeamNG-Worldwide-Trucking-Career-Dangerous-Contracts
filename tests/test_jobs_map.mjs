@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { app, help, html, jobsMap } from './hud_fixture.mjs'
+import { app, help, html, jobsMap, source } from './hud_fixture.mjs'
 
 const map = jobsMap()
 const m = map.math
@@ -57,7 +57,7 @@ test('labels next to each other do not overlap', () => {
 
 test('the map is always on both job lists under a distance, square, and never under Contracts', () => {
   assert.ok(!html.includes('toggleJobsMap'), 'no Map button')
-  assert.equal((html.match(/<div ng-if="mapMode\(\) && hasJobsMap\(data\)" earth-freight-jobs-map><\/div>/g) || []).length, 2, 'the board and the town list')
+  assert.equal((html.match(/<div ng-if="mapMode\(\) && hasJobsMap\(data\)" class="ef-jobsmap" earth-freight-jobs-map><\/div>/g) || []).length, 2, 'the board and the town list')
   assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 2)
   assert.equal((html.match(/data-job="\{\{j\.id\}\}"/g) || []).length, 2, 'rows say which job they are, for a pin to find')
   assert.match(map.template, /padding-top:100%/, 'square')
@@ -127,4 +127,10 @@ test('full screen grows Dispatch and the map, and only while the map shows', () 
   assert.equal(s.mapBig(), false, 'not with Dispatch closed')
   assert.match(html, /aria-label="Dispatch" ng-style="deskStyle\(\)"/)
   assert.match(map.template, /toggleMapBig\(\)/)
+})
+
+test('the HUD builds the map itself when the game did not take up the map directive (joined a server mid-game)', () => {
+  assert.equal((html.match(/class="ef-jobsmap" earth-freight-jobs-map/g) || []).length, 2, 'both map places are marked for it')
+  assert.match(source, /\$injector\.has\('earthFreightJobsMapDirective'\)/, 'only when the directive is missing')
+  assert.match(source, /directive\('earthFreightHud', \['\$rootScope', '\$compile', '\$injector'/)
 })
