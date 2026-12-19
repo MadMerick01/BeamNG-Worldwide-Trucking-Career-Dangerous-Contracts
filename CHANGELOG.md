@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 437 · 19 Dec 2026
+
+- **Two tankers behind a dolly now need only a Multi Combination licence**, the same as a tanker and a dry van. Adding the second tanker on Your trailers used to ask for Road Train Master, because the dolly was weighed as if it carried a full load of its own and pushed the rig over 100 t. A dolly now counts only its own weight. A tanker and a dolly on their own still count as Heavy Combination, since a dolly isn't a trailer. Your save still works.
+
 ## Build 436 · 19 Dec 2026
 
 - **Fixed stray code text in the Garage's Repair drawer.** A line of leftover code no longer shows above "Repair still owed".
