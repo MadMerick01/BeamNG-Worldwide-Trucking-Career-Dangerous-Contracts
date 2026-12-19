@@ -1,1 +1,0 @@
-- No changes in the game. A test of relocating with the big map no longer fails at the times when a town near the test spot happens to be paying for relocations.

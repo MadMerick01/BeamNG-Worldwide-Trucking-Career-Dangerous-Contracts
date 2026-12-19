@@ -1,1 +1,0 @@
-- **Fixed the jobs map not showing for some players online.** If you joined a server with the game already running, the Jobs page could show "Pick a pin on the map" with no map above it. The map now always shows.

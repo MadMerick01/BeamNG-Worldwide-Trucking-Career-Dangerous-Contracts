@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 440 · 19 Dec 2026
+
+- **Fixed the jobs map not showing for some players online.** If you joined a server with the game already running, the Jobs page could show "Pick a pin on the map" with no map above it. The map now always shows.
+- No changes in the game. A test of relocating with the big map no longer fails at the times when a town near the test spot happens to be paying for relocations.
+
 ## Build 438 · 19 Dec 2026
 
 - **Delivering a Power Run no longer sends your truck back to where you last reset it.** The game could reset the truck as the load came off, putting it back at your last reset point (often where you last fixed a flat), leaving your trailers at the plant and asking for a relocation fee. Now, whenever a load goes on or comes off, the spot where your truck and trailers stand becomes their reset point, so a reset leaves them where they are. This works for every kind of job, not just Power Runs. Your save still works.
