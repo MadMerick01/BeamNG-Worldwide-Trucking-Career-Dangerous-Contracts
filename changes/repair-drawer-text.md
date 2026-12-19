@@ -1,1 +1,0 @@
-- **Fixed stray code text in the Garage's Repair drawer.** A line of leftover code no longer shows above "Repair still owed".

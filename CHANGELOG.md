@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 436 · 19 Dec 2026
+
+- **Fixed stray code text in the Garage's Repair drawer.** A line of leftover code no longer shows above "Repair still owed".
+
 ## Build 435 · 19 Dec 2026
 
 - **Base now uses the same big buttons as Garage.** See your depot layout, parking space and local bonuses together. Use the Depot and Operations buttons to change your yard, check fuel and manage your corporation.
