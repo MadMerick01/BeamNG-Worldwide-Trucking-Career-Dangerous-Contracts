@@ -55,19 +55,14 @@ test('labels next to each other do not overlap', () => {
   }
 })
 
-test('the Map button is on both job lists and remembered', () => {
-  assert.equal((html.match(/ng-click="toggleJobsMap\(\)"/g) || []).length, 3, 'two job lists, and the chips row when only VIP is picked')
-  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 3)
-  assert.match(html, /ng-if="!jobsListShown\(\) && hasJobsMap\(data\)" ng-click="toggleJobsMap\(\)"/)
+test('the map is always on both job lists under a distance, square, and never under Contracts', () => {
+  assert.ok(!html.includes('toggleJobsMap'), 'no Map button')
+  assert.equal((html.match(/<div ng-if="mapMode\(\) && hasJobsMap\(data\)" earth-freight-jobs-map><\/div>/g) || []).length, 2, 'the board and the town list')
+  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 2)
   assert.equal((html.match(/data-job="\{\{j\.id\}\}"/g) || []).length, 2, 'rows say which job they are, for a pin to find')
-  const stored = {}
-  const storage = { getItem: k => (k in stored ? stored[k] : null), setItem: (k, v) => { stored[k] = v } }
-  const a = app(storage)
-  assert.equal(a.scope.jobsMapOn(), false, 'closed until opened')
-  a.scope.toggleJobsMap()
-  assert.equal(a.scope.jobsMapOn(), true)
-  assert.equal(stored['earthFreight.jobsMap'], 'on')
-  assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1 }] } }), false, 'no place for any job: no button')
+  assert.match(map.template, /padding-top:100%/, 'square')
+  const a = app()
+  assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1 }] } }), false, 'no place for any job: no map')
   assert.equal(a.scope.hasJobsMap({ town: { jobs: [{ id: 1, at: servoz }] } }), true)
   assert.equal(a.scope.hasJobsMap({ town: { jobs: {} } }), false, 'an empty list sent as {}')
   assert.equal(a.scope.hasJobsMap({ town: { jobs: [], me: chamonix, pickup: { at: servoz } } }), true,
@@ -75,9 +70,16 @@ test('the Map button is on both job lists and remembered', () => {
   assert.equal(a.scope.hasJobsMap({ town: { jobs: [], pickup: { at: servoz } } }), false, 'not without the player')
 })
 
+test('a far job is still on a square map', () => {
+  const v = m.view(chamonix, [{ at: servoz }, { at: oyace }], 500, 500, 0)
+  const p = v.at(oyace)
+  assert.ok(p.x > 250 && p.x < 500 - 20 && p.y > 20 && p.y < 480, 'the 40 km job fits')
+})
+
 test('the help page explains the map', () => {
-  assert.match(help, /Map/)
+  assert.match(help, /map/)
   assert.match(help, /pin/)
+  assert.match(help, /Contracts/)
 })
 
 test('jobs to the same place share a pin, and clicking it again picks the next one', () => {

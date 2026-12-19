@@ -40,11 +40,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     try { var v = window.localStorage.getItem(DISTANCE); return DISTANCES.indexOf(v) >= 0 ? v : fallback } catch (e) { return fallback }
   }
   var storeDistance = function (v) { try { window.localStorage.setItem(DISTANCE, v) } catch (e) {} }
-  // The Town page's filter chips, kept the same way: all, freight, dangerous, fuel or vip.
+  // Which half of the Town page's filter row is picked, kept the same way: 'map' (a distance: the jobs map) or
+  // 'contracts' (the Contracts cards).
   var KIND = 'earthFreight.jobKind'
-  var KINDS = ['all', 'freight', 'dangerous', 'vip']
+  var KINDS = ['map', 'contracts']
   var storedKind = function () {
-    try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'all' } catch (e) { return 'all' }
+    try { var v = window.localStorage.getItem(KIND); return KINDS.indexOf(v) >= 0 ? v : 'map' } catch (e) { return 'map' }
   }
   var storeKind = function (v) { try { window.localStorage.setItem(KIND, v) } catch (e) {} }
   // Kilometres or miles: BeamNG's own Units setting (Options, Display), which the game sends with every view
@@ -1163,23 +1164,22 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       // One town job at a time shows its details, load slider and GPS.
       scope.jobOpen = function (id) { return kept.openJob === id }
       scope.toggleJob = function (id) { kept.openJob = kept.openJob === id ? null : id }
-      // The filter chips at the top of the Town page: All, Freight (town jobs, fuel runs and power runs together,
-      // MadMerick, 7 Dec: "the power and fuel can go with parts, bricks, water"), Dangerous and VIP, each with how many jobs
-      // it has. Only kinds with jobs get a chip, and the row only shows when there are two kinds or more. A kind that
-      // runs out of jobs falls back to All, so the page is never left empty by a filter.
+      // The filter row at the top of the Town page (MadMerick, 19 Dec: "you only see the map and filters, then see the
+      // job details only when you select one on the map"): Any, Short, Medium and Long show the jobs map with the town
+      // jobs that far as pins, and a job's card only once its pin is picked. Contracts shows no map, only cards: the
+      // jobs that move you to their start (dangerous contracts and the beacon), fuel runs, power runs and VIP Race
+      // Transit. Contracts shows only when it has jobs, and away from a town (no map to show) it is the only choice.
       if (!kept.kind) kept.kind = storedKind()
-      scope.kindChips = [
-        { id: 'all', label: 'All', color: '#f5c542' }, { id: 'freight', label: 'Freight', color: '#f5c542' },
-        { id: 'dangerous', label: 'Dangerous', color: '#eb5757' }, { id: 'vip', label: 'VIP', color: '#bb6bd9' }]
+      if (!kept.mapFit) kept.mapFit = 0
       scope.kindCount = function (id, d) {
         d = d || scope.data
         if (!d) return 0
-        if (id === 'all') return KINDS.slice(1).reduce(function (n, k) { return n + scope.kindCount(k, d) }, 0)
+        if (id === 'all') return scope.kindCount('freight', d) + scope.kindCount('contracts', d)
+        if (id === 'contracts') return ['dangerous', 'fuel', 'power', 'vip'].reduce(function (n, k) { return n + scope.kindCount(k, d) }, 0)
         var jobs = listOf(d.town && d.town.jobs), n = 0, i
         if (id === 'freight' || id === 'dangerous') {
           for (i = 0; i < jobs.length; i++) if (!!jobs[i].contract === (id === 'dangerous')) n++
           if (id === 'dangerous' && d.beacon && !(scope.boardButton(d) && scope.boardTown(d))) n++
-          if (id === 'freight') n += scope.kindCount('fuel', d) + scope.kindCount('power', d)
           return n
         }
         if (d.load) return 0
@@ -1191,30 +1191,45 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         for (i = 0; i < vip.length; i++) if (!vip[i].done) n++
         return n
       }
-      scope.kindShown = function (c, d) { return c.id === 'all' || scope.kindCount(c.id, d) > 0 }
-      scope.kindsShown = function (d) {
-        var n = 0
-        for (var i = 1; i < KINDS.length; i++) if (scope.kindCount(KINDS[i], d) > 0) n++
-        return n > 1
-      }
+      // The row shows in a town (its distances) or when there are contracts to pick.
+      scope.filtersShown = function (d) { return !!(d && d.town) || scope.kindCount('contracts', d) > 0 }
       scope.jobKind = function (d) {
-        var k = kept.kind
-        return k !== 'all' && scope.kindsShown(d) && scope.kindCount(k, d) > 0 ? k : 'all'
+        d = d || scope.data
+        var contracts = kept.kind === 'contracts' || !(d && d.town)
+        return contracts && scope.kindCount('contracts', d) > 0 ? 'contracts' : 'map'
       }
+      scope.mapMode = function () { return scope.jobKind(scope.data) === 'map' }
       scope.setJobKind = function (id) {
         if (KINDS.indexOf(id) < 0) return
         kept.kind = id; storeKind(id)
       }
-      // Whether a kind, or one town job, shows under the chosen chip.
+      // A distance shows the map again and zooms it to fit that distance's jobs, also when it is the one picked already.
+      scope.pickDistance = function (id) {
+        if (DISTANCES.indexOf(id) < 0) return
+        scope.setJobKind('map')
+        kept.mapFit++
+        if (id !== kept.distance) scope.setJobDistance(id)
+      }
+      scope.mapFit = function () { return kept.mapFit }
+      // Whether a kind, or one town job, shows under the chosen filter.
       scope.showKind = function (id) {
-        var k = scope.jobKind(scope.data)
-        return k === 'all' || k === id || (k === 'freight' && (id === 'fuel' || id === 'power'))
+        return scope.mapMode() ? id === 'freight' : id !== 'freight'
       }
       // Jobs the car can't carry (no tank, no cargo box) fold into one line until the player opens it.
       if (!kept.blocked) kept.blocked = { on: false }
       scope.blocked = kept.blocked
       scope.canCarry = function (j) { return !j || j.units !== 0 || kept.blocked.on }
       scope.showJob = function (j) { return scope.showKind(j && j.contract ? 'dangerous' : 'freight') && scope.canCarry(j) }
+      // On the map, a job's card shows under it only once its pin is picked; a job with no place on the map keeps its row.
+      var onMap = function (j) { return !!(j && j.at && typeof j.at.latitude === 'number' && typeof j.at.longitude === 'number') }
+      scope.listJob = function (j) { return scope.showJob(j) && (!scope.mapMode() || scope.jobOpen(j.id) || !onMap(j)) }
+      // The line under the map until a pin is picked.
+      scope.mapHint = function (d) {
+        d = d || scope.data
+        if (!scope.mapMode()) return false
+        var jobs = listOf(d && d.town && d.town.jobs).filter(function (j) { return scope.showJob(j) && onMap(j) })
+        return jobs.length > 0 && !jobs.some(function (j) { return scope.jobOpen(j.id) })
+      }
       // One object for each list, reused, so the page's watches see the same thing each time it is asked.
       var folded = { true: { count: 0, names: '' }, false: { count: 0, names: '' } }
       scope.blockedJobs = function (d, board) {
@@ -1498,20 +1513,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       scope.distances = [{ id: 'any', label: 'Any' }, { id: 'short', label: 'Short' },
         { id: 'medium', label: 'Medium' }, { id: 'long', label: 'Long' }]
       scope.jobDistance = function () { return kept.distance }
-      // The jobs map's Map button (earthFreightJobsMap, at the end of this file): closed until the player opens it, and
-      // remembered. It shows when a job on the board, or else the town's pickup point, has a place on the map.
-      var JOBS_MAP = 'earthFreight.jobsMap'
-      if (kept.jobsMap === undefined) {
-        try { kept.jobsMap = window.localStorage.getItem(JOBS_MAP) === 'on' } catch (e) { kept.jobsMap = false }
-      }
-      scope.jobsMapOn = function () { return !!kept.jobsMap }
-      // With only VIP jobs picked there is no distance row for the Map button, so it sits at the end of the chips.
-      scope.jobsListShown = function () { return scope.showKind('freight') || scope.showKind('dangerous') }
-      scope.toggleJobsMap = function () {
-        kept.jobsMap = !kept.jobsMap
-        try { window.localStorage.setItem(JOBS_MAP, kept.jobsMap ? 'on' : 'off') } catch (e) {}
-      }
-      // Before the jobs board opens it maps the pickup point and the places around instead.
+      // The jobs map (earthFreightJobsMap, at the end of this file) shows under a distance whenever a job on the board,
+      // or else the town's pickup point, has a place on the map. Before the jobs board opens it maps the pickup point
+      // and the places around instead.
       scope.hasJobsMap = function (data) {
         var town = data && data.town
         var jobs = town && Array.isArray(town.jobs) ? town.jobs : []
@@ -2469,10 +2473,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   }
 }])
 
-// The jobs board's map (the Map button on the jobs' filter row; MadMerick, 18 Dec: "an overall perspective of their
-// location without going to the big map"). You are the white arrow in the middle and each job a pin with its pay;
-// the map zooms to fit the jobs shown, so the distance filter zooms it too. A pin picks its job on the board below,
-// as a click on its row does, and the job picked has a gold ring. Under it, BeamNG.Earth's satellite tiles where Earth
+// The jobs map (MadMerick, 18 Dec: "an overall perspective of their location without going to the big map"; 19 Dec: "the
+// map should be bigger, more square"). It is the Town page under Any, Short, Medium and Long. You are the white arrow in
+// the middle and each job a pin with its pay; the map zooms to fit the jobs shown, so each distance zooms it too. A pin
+// picks its job and the job's card opens under the map; the job picked has a gold ring. Under it, BeamNG.Earth's satellite tiles where Earth
 // has them: the game's UI can't fetch from the internet, so Earth's server saves each tile in the game's temp folder
 // for its own big map and this map shows those files (earthAdapter.mapTiles). Without them it stays a dark map.
 angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
@@ -2583,7 +2587,9 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
   return {
     restrict: 'A',
     scope: true,
-    template: '<div style="position:relative;height:250px;margin:6px 0;border:1px solid #2c4252;border-radius:6px;overflow:hidden;background:#0f1a1f;">' +
+    // Square, as wide as the page allows but never taller than about two thirds of the screen.
+    template: '<div style="position:relative;width:100%;max-width:560px;max-width:min(560px, 62vh);margin:6px auto;border:1px solid #2c4252;border-radius:6px;overflow:hidden;background:#0f1a1f;">' +
+      '<div style="padding-top:100%;"></div>' +
       '<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:pointer;" aria-label="Map of the jobs: click a pin to pick its job"></canvas>' +
       '<div style="position:absolute;top:6px;right:6px;display:flex;gap:4px;">' +
       '<button type="button" ng-click="mapZoom(1)" title="Zoom in" aria-label="Zoom the map in" style="padding:0 8px;font-weight:bold;">+</button>' +
@@ -2641,9 +2647,10 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
         var me = valid(t.me) ? t.me.latitude.toFixed(4) + ',' + t.me.longitude.toFixed(4) + ',' + Math.round(t.me.heading || 0) : ''
         return pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' +
           places().map(function (p) { return p.key + (p.picked ? '*' : '') }).join('|') + '#' + me + '#' + scope.jobDistance() +
-          '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom
+          '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom + '#' + zoomKey()
       }
-      var zoomKey = function () { return (town() && town().id) + '|' + scope.jobDistance() }
+      // The +/- zoom lasts until another town, another distance, or the same distance pressed again (scope.mapFit).
+      var zoomKey = function () { return (town() && town().id) + '|' + scope.jobDistance() + '|' + (scope.mapFit ? scope.mapFit() : 0) }
       scope.mapZoom = function (by) {
         kept.zoom = by === 0 ? 0 : Math.max(-4, Math.min(4, kept.zoom + by))
         kept.zoomFor = zoomKey()
@@ -2856,6 +2863,8 @@ angular.module('beamng.apps').directive('earthFreightJobsMap', [function () {
       var tick = setInterval(function () { if (!disposed) draw() }, 1000)
       scope.$on('$destroy', function () { disposed = true; clearInterval(tick) })
       draw()
+      // The map has no size until the page lays it out, so draw again straight after, not a second later.
+      setTimeout(function () { if (!disposed) draw() }, 30)
     }
   }
 }])

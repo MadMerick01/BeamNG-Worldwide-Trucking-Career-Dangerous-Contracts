@@ -32,9 +32,9 @@ Jobs your rig can't carry, such as water with no tank, fold into one line at the
 A dot on the Dispatch button means a page has something for you. Close Dispatch with ✕ or a click outside it.
 
 # jobs | Jobs and pay
-Every town's jobs are listed on the Jobs page, so you can see what each town has and wants. You take them on the jobs board at its pickup point. Each job shows where it goes, which way (such as NE), how far and what it pays. A job to a business also names the town it's in or near. Press GPS on a job's line to see the route before you take it.
+In a town, the Jobs page is a map of the town's jobs, so you can see what each town has and wants. Pick a pin and that job's card opens under the map. You take jobs on the jobs board at the town's pickup point. Each job shows where it goes, which way (such as NE), how far and what it pays. A job to a business also names the town it's in or near. Press GPS on a job's card to see the route before you take it.
 Green pay is better than usual, red is worse. A shortage pays double, and a jackpot pays even more.
-Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one with the buttons next to Jobs.
+Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one with the Any, Short, Medium and Long buttons at the top of the Jobs page.
 Prefer miles? Press mi on the km | mi switch next to those buttons, or pick Miles on the start page. Every distance and speed then shows in miles, feet and mph, on the HUD and in the game's messages. It stays set on this PC for every save, and online play works the same either way.
 Every board also has a long haul of parts or bricks to a town {longHaulMinKm} to {longHaulMaxKm} km away, for bigger pay.
 Too big for your car? Use the Load slider on the jobs board to take part of a job, for part of the pay.
@@ -46,14 +46,15 @@ Pay only goes up when a road is measured: a job never pays less than the board s
 
 # depot | Pickup points and the jobs board
 Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Jobs page with the jobs board.
-The board has the town's jobs, off-road drops and dangerous contracts, one line each with where it goes, how far and the pay. Each line has a GPS button. Tap a job to open its details, Load slider and Take job. Press Take job and Dispatch closes so you can drive.
-Press Map, at the end of the distance buttons, to see where the jobs go. You're the white arrow in the middle and each job is a pin with its pay. Click a pin to pick that job: its line opens below with Take job, and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Short, Medium and Long zoom the map to fit, and + and - zoom it yourself. Press Map again to hide it. With only VIP picked, Map sits at the end of the All, Freight and VIP chips.
-Before you reach the pickup point, Map shows where to go instead: the pickup point, the fuel depot and the Nearby towns, with how far each is. Click one to set the GPS there. The jobs appear on the map once you stop at the pickup and the jobs board opens.
+The buttons at the top of the Jobs page pick what you see: Any, Short, Medium and Long show the map, and Contracts shows the contract cards. Your choice is kept for next time.
+On the map you're the white arrow in the middle and each job is a pin with its pay. Pick a pin and that job's card opens under the map with its details, GPS, Load slider and Take job, and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Click the card's top line to close it. Press Take job and Dispatch closes so you can drive.
+The map zooms to fit every job at the distance you pick, even far ones, and zooms again each time you press a distance. + and - zoom it yourself.
+Before you reach the pickup point, the map shows where to go instead: the pickup point, the fuel depot and the Nearby towns, with how far each is. Click one to set the GPS there. The jobs appear on the map once you stop at the pickup and the jobs board opens.
 When BeamNG.Earth has satellite pictures for the area, they show under the map. Otherwise it's a dark map.
-The chips above the jobs board show one kind of job at a time: Freight (with fuel runs and power runs), Dangerous or VIP, with how many there are. All shows everything again, and your choice is kept for next time.
+Contracts has no map. It shows cards for fuel runs, power runs, VIP Race Transit and any job that moves you to its start, with how many there are on the button. It only shows when there are some.
 Closed it? Press Open jobs board on the dash to open it again. It opens by itself once each time you stop there.
 A garage bill or an unpaid relocation hides the board until you settle it. A crash doesn't: you can still take a job with a damaged car.
-The jobs board lists fuel runs and power runs too, with GPS and Teleport to where they load. The jobs board is the only place to take a job. Away from the pickup point the Jobs page still lists every town's jobs, so you can see what each one has and wants before you drive there.
+Under Contracts, the jobs board lists fuel runs and power runs too, with GPS and Teleport to where they load. The jobs board is the only place to take a job. Away from the pickup point the map still shows every town's jobs, so you can see what each one has and wants before you drive there.
 Online it's all on your own screen, like the rest of Dispatch.
 In town, a needle on the Jobs page points to the pickup point and says how far it is. Press GPS next to it for a route there. The dash shows the distance too.
 A job with no real business to go to is delivered at its town's pickup point: stop within {pickupMetres} m and press Deliver. The dash counts down the metres.
@@ -79,19 +80,19 @@ If you lose the route, use GPS to delivery on your job on the Jobs page to resto
 
 # fuel | Fuel runs and tankers
 Fuel runs are long hauls of fuel, {fuelRunMinKm} to {fuelRunMaxKm} km, from a depot in a quiet regional town out to a country petrol station. The further you go, the more they pay.
-You'll find them on the Jobs page. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Jobs page lists them so you can see where they go.
+You'll find them on the Jobs page under Contracts. Teleport takes you to the depot for free. Stop at the fuel terminal, or at the town's pickup point where there is no terminal, and the jobs board opens on Dispatch to load one. The Jobs page lists them so you can see where they go.
 They need a tank. Fit a Cargo Load fluid tank with Buy parts, or tow a tanker trailer: any tanker from the vehicle menu, its tank empty or full. A tank also lets you take water jobs.
 
 # power | Power runs
 Power runs take real loads to real working power plants, {powerRunMinKm} to {powerRunMaxKm} km away. The further you go, the more they pay.
 They carry plant supplies (spare parts, salt, lime and the like) from the town you're in to plants of every kind: coal, gas, oil, biomass, nuclear and geothermal.
-You'll find them on the Jobs page under Freight, with the fuel runs. Load them at the town's pickup point, on its jobs board with the town's jobs.
+You'll find them on the Jobs page under Contracts, with the fuel runs. Load them at the town's pickup point, on its jobs board with the town's jobs.
 They go in cargo boxes, so fit a box first.
 Deliver by stopping within {plantMetres} m of the plant. Look for the cooling towers and steam with BeamNG.Earth's Power plants setting on.
 Power runs need BeamNG.Earth 1.11 or later, which knows where the power plants are.
 
 # vip | VIP Race Transit
-VIP Race Transit jobs are on the Jobs page: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
+VIP Race Transit jobs are on the Jobs page under Contracts: get a star driver, a team boss, a chief mechanic or a driver's family between an airport and a racetrack, either to the track before first practice or to the airport for their flight.
 There are always two jobs. Online, everyone sees the same two. When someone finishes one, a new job takes its place {vipNextMinutes} minutes later, and anyone already on the old one can still finish it.
 Each job names its pickup and its drop-off. Press GPS to drive to the pickup: stop within {vipCircle} m of it and the VIP gets in by themselves. Or press Teleport to pickup to go there for free. After a teleport the VIP always waits for you: take as long as you like to let the world load and look at the route, then press Pick up passenger at the top of the HUD or on the Jobs page, which shows a purple card while you are at a VIP pickup. The button comes on once the ground around you has loaded. The clock starts as they get in, and the GPS is set to the drop-off. If you lose the route, press GPS on the timing panel.
 The time to beat is {vipStart} to get going plus the road at the VIP pace, the same for every job. The pace starts at {vipKmh} km/h, so it takes a quick car driven hard. Online, the server raises it as players finish runs faster: once a day it takes the speed the fastest quarter of recent runs reached, up to {vipMaxKmh} km/h. Every km pays {vipPerKm}, whatever the pace. Arrive {vipEarly} early for {vipBonus} more. Up to {vipLate} late pays half, and later than that pays nothing.
