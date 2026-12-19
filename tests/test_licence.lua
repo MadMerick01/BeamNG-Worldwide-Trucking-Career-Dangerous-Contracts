@@ -102,6 +102,10 @@ local c = {
   takeJob = function() return true end,
   buyCar = function() return true end,
   buyCarAllowed = function() return true end,
+  usedOffers = function() return { name = 'Hilltown' }, {
+    { id = 'h:1', model = 'van', config = 'vehicles/van/h.pc' }, { id = 'h:2', model = 'semi', config = 'vehicles/semi/t.pc' } } end,
+  usedCarsView = function() return { offers = { { slot = 1, allowed = true }, { slot = 2, allowed = true } } } end,
+  buyUsedCar = function() return true end,
   canAfford = function(self, n) return n <= self.profile.progression.balance end,
   spend = function(self, n)
     if n > self.profile.progression.balance then return false end
@@ -212,5 +216,28 @@ masses[10], axles[10] = 1400, 2
 c.licenceBills = nil
 T.eq(c:buyCarAllowed(), true, 'but can buy a small car')
 c.pendingCar, c.fittedParts = nil, nil
+
+-- Second-hand cars show their class before they are bought, and one above the licence can't be.
+c.garage.configMass = function(_, model) return model == 'van' and 2200 or model == 'semi' and 9000 or nil end
+c.profile.progression.licence = { class = 'C', km = 100 }
+local used = c:usedCarsView()
+T.eq(used.offers[1].licence.id, 'C', 'a light van needs a Car licence')
+T.eq(used.offers[1].allowed, true, 'which a Car licence covers')
+T.eq(used.offers[2].licence.id, 'MR', 'a 9 t truck is at least a Medium Rigid')
+T.eq(used.offers[2].licence.over, true, 'above a Car licence')
+T.eq(used.offers[2].allowed, false, 'so Buy this one is off')
+T.eq(used.licence.id, 'C', 'and the list names the licence held')
+T.eq(c:buyUsedCar(2), false, 'buying it is refused')
+T.check(c.carFeedback:find('Medium Rigid %(MR%) licence to buy this car') ~= nil, 'with why')
+T.eq(c:buyUsedCar(1), true, 'the van can be bought')
+c.profile.progression.licence = { class = 'L', km = 10 }
+T.eq(c:usedCarsView().offers[1].allowed, false, 'but not on L plates')
+
+-- Until the car's parts are read, its config gives the bill a class.
+masses[11] = nil
+c.pendingCar = { id = 11, model = 'semi', base = { configFile = 'vehicles/semi/t.pc' } }
+c.fittedParts, c.licenceBills = nil, nil
+T.check(c:billLicenceProblem('car') ~= nil, 'a truck not weighed yet is still checked')
+c.pendingCar = nil
 
 T.done('licence classes')

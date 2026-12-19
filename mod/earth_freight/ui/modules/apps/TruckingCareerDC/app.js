@@ -173,6 +173,73 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
     bill = box
     if (serial > 0) lua('partsBillShown(' + serial + ')')
   }
+  // A car picked in the game's vehicle menu that is above the player's licence: a box over the menu, like the parts bill,
+  // with the licence the car needs and the one held. Pick another closes the box and leaves the menu open; Get my car
+  // back gives the car back and closes the menu. Lua closes the box once that car is gone or the menu has closed. It is
+  // left up when the HUD is built again, which the vehicle menu does as it swaps the car.
+  var tooBig = null
+  var closeTooBig = function () {
+    if (tooBig && tooBig.parentNode) tooBig.parentNode.removeChild(tooBig)
+    tooBig = null
+  }
+  var showTooBig = function (data) {
+    closeTooBig()
+    if (typeof document === 'undefined' || !document.body) return
+    var red = '#eb5757'
+    var box = document.createElement('div')
+    box.setAttribute('role', 'alert')
+    box.style.cssText = 'position:fixed;top:12%;left:50%;transform:translateX(-50%);z-index:2147483647;' +
+      'width:440px;max-width:80vw;padding:14px 18px;background:rgba(12,19,24,.96);color:#f2f6f5;' +
+      'border:3px solid ' + red + ';border-radius:10px;box-shadow:0 0 24px rgba(0,0,0,.7);' +
+      'font:15px/1.4 sans-serif;pointer-events:auto;'
+    line(box, 'ABOVE YOUR LICENCE', 'font-weight:bold;letter-spacing:1px;font-size:13px;color:' + red + ';')
+    line(box, String(data.name || ''), 'font-weight:bold;font-size:20px;margin-top:2px;overflow-wrap:anywhere;')
+    var badge = function (cls, colour) {
+      var row = document.createElement('div')
+      row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-top:6px;'
+      var b = document.createElement('b')
+      b.textContent = String(cls.id || '')
+      b.style.cssText = 'padding:0 6px;border-radius:3px;background:' + colour + ';color:#0a0f15;'
+      row.appendChild(b)
+      return row
+    }
+    if (data.need) {
+      var needRow = badge(data.need, red)
+      line(needRow, 'This needs a ' + data.need.name + ' licence.', 'font-weight:bold;color:' + red + ';')
+      box.appendChild(needRow)
+    }
+    if (data.held) {
+      var heldRow = badge(data.held, '#f2c94c')
+      line(heldRow, 'Yours is ' + data.held.name + '.', '')
+      box.appendChild(heldRow)
+    }
+    if (!data.need && data.text) line(box, String(data.text), 'margin-top:6px;color:' + red + ';')
+    if (data.hint) line(box, String(data.hint), 'margin-top:6px;color:#c9d6d2;font-size:13px;')
+    var lua = function (body) {
+      if (typeof bngApi !== 'undefined' && bngApi.engineLua) bngApi.engineLua('if earthFreight_core then earthFreight_core.' + body + ' end')
+    }
+    var buttons = document.createElement('div')
+    buttons.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;'
+    var button = function (text, css, onclick) {
+      var b = document.createElement('button')
+      b.type = 'button'
+      b.textContent = text
+      b.style.cssText = 'padding:7px 14px;font-weight:bold;border-radius:4px;cursor:pointer;' + css
+      b.onclick = onclick
+      buttons.appendChild(b)
+    }
+    button('Pick another', 'background:#f2c94c;color:#0c1318;border:none;', closeTooBig)
+    button('Get my car back', 'background:transparent;color:#f2f6f5;border:1px solid #c9d6d2;', function () {
+      closeTooBig()
+      lua('tooBigBack()')
+    })
+    box.appendChild(buttons)
+    line(box, 'Pick another car in this menu, or get your own car back. Nothing has been paid.', 'margin-top:6px;color:#c9d6d2;font-size:13px;')
+    document.body.appendChild(box)
+    tooBig = box
+    var serial = parseInt(data.serial, 10)
+    if (serial > 0) lua('tooBigShown(' + serial + ')')
+  }
   // A signal beacon picked up while flying: a box in the middle of the screen, like the parts
   // bill, that closes by itself after BEACON_MS, since a click is awkward with hands on the controls.
   var BEACON_MS = 10000
@@ -240,6 +307,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
   }
   $rootScope.$on('EarthFreightTunePanel', function (event, data) { if (!data || !data.open) closeTunePanel() })
   $rootScope.$on('EarthFreightBeacon', function (event, data) { if (data) showBeacon(data) })
+  $rootScope.$on('EarthFreightTooBig', function (event, data) {
+    if (data && data.open) showTooBig(data); else closeTooBig()
+  })
   $rootScope.$on('EarthFreightPartsBill', function (event, data) {
     if (data && data.open) showBill(data); else closeBill()
   })
@@ -735,6 +805,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         }
         if ((next.mode === 'start' || next.mode === 'resume') && !next.arrived && !kept.introShown) {
           kept.introShown = true; scope.openIntro(next)
+        }
+        // A car picked in the game's vehicle menu closed the menu: its bill opens on the Garage tab. The count is kept
+        // out here, so a rebuilt HUD does not open it again.
+        if (typeof next.carBillShown === 'number' && next.carBillShown !== kept.carBillShown) {
+          var firstSeen = kept.carBillShown === undefined && !(previous && previous.state)
+          kept.carBillShown = next.carBillShown
+          if (!firstSeen && next.carChange) scope.openDesk('garage')
         }
         // A bill, an insurance offer or being stranded needs the HUD, so the start page makes way.
         if (scope.intro.open && urgent(next) && !urgent(previous)) scope.closeIntro()

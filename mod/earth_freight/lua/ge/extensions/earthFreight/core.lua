@@ -3530,6 +3530,7 @@ function M.new(deps)
     self:watchParts()
     self:watchRockets()
     self:watchPartsBill()
+    self:watchMenuPick()
     self:watchCamera()
     self:checkDepotSpawnHeight()
     self:watchTrailer()
@@ -4382,6 +4383,8 @@ function M.new(deps)
         oldName = self.ownedParts and self.ownedParts.name or nil,
         used = self.pendingCar.used and { km = self.pendingCar.used.km, newPrice = self.pendingCar.used.newPrice } or nil,
       } or nil,
+      -- Goes up each time a car picked in the vehicle menu closes it: the HUD opens the Garage tab on its bill.
+      carBillShown = self.carBillShown,
       usedCars = self:usedCarsView(),
       trailer = self:trailerView(),
       buyCarAllowed = self:buyCarAllowed(),
@@ -5496,6 +5499,8 @@ function M.onPursuitAction(vehicleId, action, data)
   end)
 end
 function M.payPartsBill(serial) return safely(function() return ensure():payPartsBill(serial) end) end
+function M.tooBigShown(serial) return safely(function() if active then active:tooBigShown(serial) end end) end
+function M.tooBigBack() return safely(function() return ensure():tooBigBack() end) end
 function M.partsBillShown(serial) return safely(function() if active then active:partsBillShown(serial) end end) end
 function M.addHud(yes) return safely(function() return ensure():addHud(yes == true) end) end
 function M.uiMounted(on) return safely(function() ensure():mount(on == true) end) end

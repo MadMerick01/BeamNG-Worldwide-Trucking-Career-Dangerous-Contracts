@@ -51,6 +51,8 @@ M.SETTLE_SECONDS = 4
 M.LANDING_SETTLE_SECONDS = 15
 -- How long the HUD app has to show the parts bill box before a corner pop-up shows it instead.
 M.BILL_FALLBACK_SECONDS = 1.5
+-- A car picked in the game's vehicle menu: how long its licence class may take to read before the menu closes anyway.
+M.MENU_PICK_WAIT = 3
 -- How long a second-hand car has to spawn before its sale is dropped.
 M.USED_SPAWN_SECONDS = 5
 -- The Rust Bucket to Rig line on the start page: a car worth RUST_VALUE (the starter Burnside)
@@ -986,8 +988,92 @@ function M.attach(c)
     }
     -- The bill on the HUD shows the total, what the player is short and any load in the way.
     self.carFeedback = nil
+    -- Picked in the game's vehicle menu, which is still open over the HUD: see watchMenuPick.
+    local menu = self.partsCamera
+    if menu and menu.cars and not used then self.menuPick = { id = snapshot.id, at = self.clock } end
     self.diag:event('car_quote', string.format('%s %d, trade-in %d', tostring(snapshot.model), self.pendingCar.cost, tradeIn))
     return true
+  end
+
+  -- The box over the vehicle menu for a car above the player's licence: what the car is, the licence it needs and the
+  -- one they hold, with Pick another (the menu stays open) and Get my car back. The HUD is hidden while the menu is open,
+  -- so the HUD app puts the box on the page itself and says so; if it has not within BILL_FALLBACK_SECONDS, a corner
+  -- pop-up says the same.
+  function c:showTooBig(problem)
+    local pending = self.pendingCar
+    self.tooBigSerial = (self.tooBigSerial or 0) + 1
+    local held = self.licence and self:licence()
+    local need = self.billClass and self:billClass('car')
+    local licence = require('earthFreight/licence')
+    local needClass, heldClass = need and licence.CLASSES[need], held and licence.get(held.class)
+    -- How to get there: the licence ready to buy now, or the km still to drive for the one needed.
+    local hint
+    local ready = held and licence.ready(held)
+    if ready and ready.id == (needClass and needClass.id) then
+      hint = 'Your ' .. ready.name .. ' licence is ready: get it for ' .. dollars(ready.price) .. ' on the Licence card on the Garage page.'
+    elseif needClass and held then
+      local left = math.max(0, needClass.km - (held.km or 0))
+      hint = left > 0 and ('A ' .. needClass.name .. ' licence takes ' .. math.ceil(left) .. ' km more of driving in your highest class, then each licence on the way.')
+        or ('Get each licence up to ' .. needClass.name .. ' on the Licence card on the Garage page.')
+    end
+    local box = { open = true, serial = self.tooBigSerial, name = tostring(pending.name or pending.model),
+      need = needClass and { id = needClass.id, name = needClass.name } or nil,
+      held = heldClass and { id = heldClass.id, name = heldClass.name } or nil, hint = hint, text = problem }
+    self.tooBig = { serial = box.serial, bill = pending, at = self.clock, problem = problem }
+    if self.trigger then pcall(self.trigger, 'EarthFreightTooBig', box) end
+  end
+
+  -- The HUD app showed the box.
+  function c:tooBigShown(serial)
+    if self.tooBig and self.tooBig.serial == serial then self.tooBig.shown = true end
+  end
+
+  -- Get my car back on the box: the player's own car back, and the menu closed.
+  function c:tooBigBack()
+    local ok = self.pendingCar ~= nil and self:revertCar(false)
+    if self.trigger then pcall(self.trigger, 'ChangeState', { state = 'play' }) end
+    return ok
+  end
+
+  -- Called every tick: closes the box once its car is paid for, given back or swapped for another, or the menu has
+  -- closed, and falls back to a corner pop-up when the box did not show.
+  local function watchTooBig(self)
+    local open = self.tooBig
+    if not open then return end
+    if self.pendingCar ~= open.bill or not self.partsCamera then
+      self.tooBig = nil
+      if self.trigger then pcall(self.trigger, 'EarthFreightTooBig', { open = false }) end
+    elseif not open.shown and not open.fellBack and self.clock - open.at >= M.BILL_FALLBACK_SECONDS then
+      open.fellBack = true
+      self:toast('warning', 'Above your licence', open.problem .. ' Pick another one, or leave this menu and press Get my car back.', 15)
+    end
+  end
+
+  -- Called every tick. A car picked in the game's vehicle menu that the player's licence covers closes the menu, so
+  -- they are back in the car with its bill open on the Garage tab (carBillShown in the view). A car above their
+  -- licence leaves the menu open, with a box over it saying why (showTooBig), so they can pick another.
+  function c:watchMenuPick()
+    watchTooBig(self)
+    local pick = self.menuPick
+    if not pick then return end
+    local pending = self.pendingCar
+    -- Paid for, undone, swapped for another car, or the menu closed already.
+    if not pending or pending.id ~= pick.id or not self.partsCamera then
+      self.menuPick = nil
+      return
+    end
+    local class = self.billClass and self:billClass('car') or nil
+    if class == nil and self.clock - pick.at < M.MENU_PICK_WAIT then return end
+    self.menuPick = nil
+    local problem = self.billLicenceProblem and self:billLicenceProblem('car') or nil
+    if problem then
+      self:showTooBig(problem)
+      self.diag:event('menu_pick_over_licence', tostring(pending.model), 'W')
+      return
+    end
+    if self.trigger then pcall(self.trigger, 'ChangeState', { state = 'play' }) end
+    self.carBillShown = (self.carBillShown or 0) + 1
+    self.diag:event('menu_pick_closed', tostring(pending.model))
   end
 
   function c:buyCarAllowed()
