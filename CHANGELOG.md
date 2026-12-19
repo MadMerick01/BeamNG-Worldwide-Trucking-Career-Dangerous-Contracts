@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 428 · 19 Dec 2026
+
+- **Picking a truck in the vehicle menu now takes you straight back to it.** When your licence covers the truck you picked, the menu closes, you're back in the driver's seat and its bill opens on the Garage tab, ready to pay or undo. If it's above your licence, the menu stays open and a box over it shows the licence the truck needs, the one you hold and how to get there, with a Pick another button and a Get my car back button.
+- Second hand cars now show their licence class before you buy. A car above your licence is marked in red and its Buy this one button is off, so you no longer swap your car out only to find you can't pay for the new one.
+- Every car bill now says what class the car is and which licence you hold, like the parts bill does, and turns red when the car is above your licence.
+- Your save still works, and there's nothing you need to do.
+
 ## Build 427 · 18 Dec 2026
 
 - **Buy new truck or trailer now puts you back on your camera too.** After picking a truck in the vehicle menu, you could still end up in the free camera, because the HUD redrawing while the menu was open was taken as the menu closing. Now the camera you had when you pressed the button comes back once you leave the menu, in your new truck as well. Your saves still work.
