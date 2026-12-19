@@ -67,7 +67,7 @@ Nearby, at the bottom of the Jobs page when you are out of town or on a job, lis
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
 The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
-Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
+Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig, or press Recover rig at the top of the Garage tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
 

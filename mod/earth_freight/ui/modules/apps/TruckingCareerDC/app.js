@@ -1212,8 +1212,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
       }
       scope.mapFit = function () { return kept.mapFit }
       // In a town with no job on board the Jobs page is only the filters, the map and the picked job's card (MadMerick,
-      // 19 Dec: "why so much additional stuff here on jobs board"): Nearby, Recover rig (also under Stuck? on the dash)
-      // and the robber panels show away from towns or with a job on board.
+      // 19 Dec: "why so much additional stuff here on jobs board"): Nearby and the robber panels show away from towns or
+      // with a job on board. Recover rig is on the dash and the Garage tab, not here.
       scope.townQuiet = function (d) { return scope.jobsPane('town') && !!(d && d.town) && !d.load }
       // A picked job's card already shows its GPS turned on, so the GPS line under the page is left out then.
       scope.mapHasCard = function (d) {

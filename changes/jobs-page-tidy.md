@@ -1,2 +1,4 @@
-- **The Jobs page in a town is now only the buttons, the map and the job you pick.** Nearby, Recover rig and the robber panels no longer sit under the map there. They come back when you leave town or take a job. Recover rig is always under Stuck? on the dash.
+- **The Jobs page in a town is now only the buttons, the map and the job you pick.** Nearby and Road robbers no longer sit under the map there. They come back when you leave town or take a job.
+- **Recover rig has moved to the top of the Garage tab.** It's still under Stuck? on the dash, and it's no longer on the Jobs page.
 - The "The GPS is set to..." line shows only once now, not three times, and not while a job's card is open.
+- Online, admins can no longer drive a robber after other players. Admin robber is switched off for now.

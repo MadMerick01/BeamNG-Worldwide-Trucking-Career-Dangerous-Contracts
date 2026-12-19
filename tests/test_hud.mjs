@@ -2377,8 +2377,11 @@ test('in a town with no job the Jobs page is only the filters, the map and the j
   assert.equal(s.mapHasCard(s.data), false)
   s.toggleJob('a')
   assert.equal(s.mapHasCard(s.data), true, 'no GPS line under an open card')
-  for (const part of ['data.nearbyRows && !townQuiet(data)', 'data.recover && !townQuiet(data)', 'data.robMe && !townQuiet(data)']) assert.ok(html.includes(part), part)
+  for (const part of ['data.nearbyRows && !townQuiet(data)', 'data.robMe && !townQuiet(data)']) assert.ok(html.includes(part), part)
   assert.equal((html.match(/ng-if="data\.gpsFeedback/g) || []).length, 2, 'one GPS line in each pane, not three')
+  const garage = html.slice(html.indexOf(`<div ng-if="tab === 'garage'">`))
+  assert.ok(garage.indexOf('ng-click="recoverRig()"') >= 0 && garage.indexOf('ng-click="recoverRig()"') < 3000, 'Recover rig at the top of the Garage tab')
+  assert.equal((html.match(/ng-click="recoverRig\(\)"/g) || []).length, 2, 'on the dash and the Garage tab, not the Jobs page')
 })
 
 test('on the map a job shows only as a card once its pin is picked', () => {

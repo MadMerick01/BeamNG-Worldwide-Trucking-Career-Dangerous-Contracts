@@ -21,6 +21,9 @@ local pricing = require('earthFreight/pricing')
 local emp = require('earthFreight/emp')
 local M = {}
 
+-- Switched off for now (MadMerick, 19 Dec: "remove (turn off) Admin robber"): no admin gets the panel or can start a
+-- robbery, and no player is offered to one. Set it to true to bring it back.
+M.ON = false
 M.BEHIND_METRES = roadRobber.BEHIND_METRES
 M.STRIKE_METRES = roadRobber.STRIKE_METRES
 M.ESCAPE_METRES = roadRobber.ESCAPE_METRES
@@ -56,6 +59,7 @@ function M.attach(c)
 
   -- The admin's list, or nil when this player isn't an admin.
   function c:adminTargets()
+    if not M.ON then return nil end
     return self.mp and self.mp.state == 'server' and self.mp.admin and self.mp.admin.targets or nil
   end
 
@@ -296,6 +300,7 @@ function M.attach(c)
 
   -- Why an admin can't rob this player now, or nil. The server only lists players for whom this is nil.
   function c:adminRobProblem()
+    if not M.ON then return 'off' end
     if not self.mp or self.mp.state ~= 'server' then return 'off' end
     if self.robber and self.robber.admin then return 'busy' end
     -- One robbery a delivery: not a job a robber already came for (roadRobber.lua).
