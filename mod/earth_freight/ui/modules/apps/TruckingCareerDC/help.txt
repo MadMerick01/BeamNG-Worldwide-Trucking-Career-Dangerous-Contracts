@@ -20,7 +20,7 @@ You start on a Learner licence, which covers small cars with no trailer. Drive {
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
 # loading | Loading in
-While BeamNG.Earth loads the world, a title card with the title music covers the screen and says what's happening, such as Loading the world or Bringing out your car.
+While BeamNG.Earth loads the world, a title card with the road train photo and the title music covers the screen and says what's happening, such as Loading the world or Bringing out your car.
 It fades away by itself once your car is ready and the world has finished freezing as it loads. Press Show the game in its corner to skip it.
 
 # hud | The dash and Dispatch
