@@ -3530,6 +3530,7 @@ function M.new(deps)
     self:watchParts()
     self:watchRockets()
     self:watchPartsBill()
+    self:watchMenuPick()
     self:watchCamera()
     self:checkDepotSpawnHeight()
     self:watchTrailer()
@@ -4382,6 +4383,8 @@ function M.new(deps)
         oldName = self.ownedParts and self.ownedParts.name or nil,
         used = self.pendingCar.used and { km = self.pendingCar.used.km, newPrice = self.pendingCar.used.newPrice } or nil,
       } or nil,
+      -- Goes up each time a car picked in the vehicle menu closes it: the HUD opens the Garage tab on its bill.
+      carBillShown = self.carBillShown,
       usedCars = self:usedCarsView(),
       trailer = self:trailerView(),
       buyCarAllowed = self:buyCarAllowed(),

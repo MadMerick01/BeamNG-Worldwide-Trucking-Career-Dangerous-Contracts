@@ -1357,7 +1357,8 @@
           <div ng-if="data.balance >= data.carChange.cost" style="font-size:13px;color:#c9d6d2;">You have ${{data.balance | number:0}}, leaving ${{data.balance - data.carChange.cost | number:0}}.</div>
           <div ng-if="data.balance < data.carChange.cost" style="font-size:13px;color:#eb5757;">You have ${{data.balance | number:0}}: ${{data.carChange.cost - data.balance | number:0}} short.</div>
           <div ng-if="data.load" style="font-size:13px;color:#eb5757;">Deliver or abandon your job before you change cars.</div>
-          <div ng-if="data.licence.car" style="font-size:13px;color:#eb5757;">{{data.licence.car}}</div>
+          <div ng-if="data.licence.carLine" ng-style="{color: data.licence.car ? '#eb5757' : '#c9d6d2', fontWeight: data.licence.car ? 'bold' : 'normal'}" style="font-size:13px;">{{data.licence.carLine}}</div>
+          <div ng-if="data.licence.car && !data.licence.carLine" style="font-size:13px;color:#eb5757;">{{data.licence.car}}</div>
           <div ng-if="data.carChange.keepCost != null" style="margin-top:6px;font-size:13px;color:#c9d6d2;">Or keep your {{data.carChange.oldName || 'old car'}} in slot {{data.carChange.keepSlot}} of Your cars: no trade-in, ${{data.carChange.keepCost | number:0}}.</div>
           <div ng-if="data.carChange.slotsFull" style="margin-top:6px;font-size:13px;color:#c9d6d2;">Every slot in Your cars is taken, so your old car can only be traded in. Sell a parked car to free a slot.<span ng-if="data.carChange.slotHint"> {{data.carChange.slotHint}}</span></div>
           <div ng-if="!isConfirming('car', data.carChange.cost) && !isConfirming('keep', data.carChange.keepCost)" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
@@ -1448,6 +1449,7 @@
               <div style="font-weight:bold;overflow-wrap:anywhere;">{{offer.name}}</div>
               <div style="font-size:13px;color:#c9d6d2;">{{distKm(offer.km)}} &middot; ${{offer.price | number:0}} <span>({{offer.share}}% of new)</span> <span ng-if="offer.share < 80" style="padding:0 5px;border-radius:3px;background:#6fcf97;color:#0a0f15;font-weight:bold;font-size:12px;">Good deal</span></div>
               <div style="font-size:13px;">You pay ${{offer.cost | number:0}} after your trade-in<span ng-if="offer.keepCost != null">, or ${{offer.keepCost | number:0}} to keep your car in Your cars</span>.</div>
+              <div ng-if="offer.licence" ng-style="{color: offer.licence.over ? '#eb5757' : '#c9d6d2', fontWeight: offer.licence.over ? 'bold' : 'normal'}" style="font-size:13px;"><b style="padding:0 5px;border-radius:3px;background:#f2c94c;color:#0a0f15;">{{offer.licence.id}}</b> {{offer.licence.over ? 'Needs a ' + offer.licence.name + ' licence. Yours is ' + data.usedCars.licence.name + ' (' + data.usedCars.licence.id + ').' : offer.licence.name + ' licence'}}</div>
               <div ng-if="offer.short && !offer.sold" style="font-size:13px;color:#eb5757;">${{offer.short | number:0}} short.</div>
               <button type="button" ng-click="buyUsedCar(offer)" ng-disabled="!offer.allowed" ng-style="offer.allowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="margin-top:4px;padding:5px 12px;border:1px solid #4d6f86;border-radius:4px;">{{offer.sold ? 'Bought' : 'Buy this one'}}</button>
             </div>

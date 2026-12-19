@@ -51,6 +51,8 @@ M.SETTLE_SECONDS = 4
 M.LANDING_SETTLE_SECONDS = 15
 -- How long the HUD app has to show the parts bill box before a corner pop-up shows it instead.
 M.BILL_FALLBACK_SECONDS = 1.5
+-- A car picked in the game's vehicle menu: how long its licence class may take to read before the menu closes anyway.
+M.MENU_PICK_WAIT = 3
 -- How long a second-hand car has to spawn before its sale is dropped.
 M.USED_SPAWN_SECONDS = 5
 -- The Rust Bucket to Rig line on the start page: a car worth RUST_VALUE (the starter Burnside)
@@ -986,8 +988,37 @@ function M.attach(c)
     }
     -- The bill on the HUD shows the total, what the player is short and any load in the way.
     self.carFeedback = nil
+    -- Picked in the game's vehicle menu, which is still open over the HUD: see watchMenuPick.
+    local menu = self.partsCamera
+    if menu and menu.cars and not used then self.menuPick = { id = snapshot.id, at = self.clock } end
     self.diag:event('car_quote', string.format('%s %d, trade-in %d', tostring(snapshot.model), self.pendingCar.cost, tradeIn))
     return true
+  end
+
+  -- Called every tick. A car picked in the game's vehicle menu that the player's licence covers closes the menu, so
+  -- they are back in the car with its bill open on the Garage tab (carBillShown in the view). A car above their
+  -- licence leaves the menu open, with a pop-up over it saying why, so they can pick another.
+  function c:watchMenuPick()
+    local pick = self.menuPick
+    if not pick then return end
+    local pending = self.pendingCar
+    -- Paid for, undone, swapped for another car, or the menu closed already.
+    if not pending or pending.id ~= pick.id or not self.partsCamera then
+      self.menuPick = nil
+      return
+    end
+    local class = self.billClass and self:billClass('car') or nil
+    if class == nil and self.clock - pick.at < M.MENU_PICK_WAIT then return end
+    self.menuPick = nil
+    local problem = self.billLicenceProblem and self:billLicenceProblem('car') or nil
+    if problem then
+      self:toast('warning', 'Too big for your licence', problem .. ' Pick another one, or leave this menu and press Get my car back.', 15)
+      self.diag:event('menu_pick_over_licence', tostring(pending.model), 'W')
+      return
+    end
+    if self.trigger then pcall(self.trigger, 'ChangeState', { state = 'play' }) end
+    self.carBillShown = (self.carBillShown or 0) + 1
+    self.diag:event('menu_pick_closed', tostring(pending.model))
   end
 
   function c:buyCarAllowed()

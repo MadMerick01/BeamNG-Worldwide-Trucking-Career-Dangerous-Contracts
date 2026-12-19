@@ -273,6 +273,16 @@ function M.attach(c)
     return class
   end
 
+  -- The class of a car config that is not out in the world, by the game's own weight and Body Style.
+  -- A truck over the Light Rigid weight counts as axles (2 when not given). Nil when the game has no weight.
+  function c:configClass(model, configFile, axles)
+    local g = garage(self)
+    local kg = g and g.configMass and g:configMass(model, configFile) or nil
+    if not kg then return nil end
+    local body = g.bodyStyle and g:bodyStyle(model, configFile) or nil
+    return M.classify({ kg = kg, axles = axles or 2, body = body })
+  end
+
   -- The class of the biggest rig the player owns, for a career saved before licences: the car they
   -- drive with its trailers, the cars they keep in Your cars by their game weight, and the
   -- trailers they own.
@@ -282,8 +292,8 @@ function M.attach(c)
     for _, car in ipairs(self.storedCars or {}) do
       local config = type(car) == 'table' and car.config or nil
       local kg = config and g and g.configMass and g:configMass(config.model, config.partConfigFilename) or nil
-      local body = config and g and g.bodyStyle and g:bodyStyle(config.model, config.partConfigFilename) or nil
-      if kg then best = math.max(best, M.classify({ kg = kg, axles = kg > M.LIGHT_RIGID_KG and 3 or 2, body = body })) end
+      local class = kg and self:configClass(config.model, config.partConfigFilename, kg > M.LIGHT_RIGID_KG and 3 or 2)
+      if class then best = math.max(best, class) end
     end
     local owned = {}
     if self.trailer then owned[#owned + 1] = self.trailer end
@@ -391,8 +401,10 @@ function M.attach(c)
   -- bill, the car and its trailers on the trailer bill. Nil when there is no such bill.
   function c:billClass(kind)
     if kind == 'car' and self.pendingCar then
+      -- Until its parts are read, the car's own config gives its weight if the game cannot weigh it yet.
+      local base = self.pendingCar.base
       local snapshot = self.fittedParts and self.fittedParts.id == self.pendingCar.id and self.fittedParts
-        or { id = self.pendingCar.id, model = self.pendingCar.model }
+        or { id = self.pendingCar.id, model = self.pendingCar.model, configFile = type(base) == 'table' and base.configFile or nil }
       local rig = rigOf(self, snapshot, {})
       return rig and M.classify(rig) or nil
     elseif kind == 'parts' and self.pendingParts and self.fittedParts then
@@ -436,6 +448,70 @@ function M.attach(c)
       .. (over and ' You need a ' .. r.name .. ' licence to pay for them.' or ''), over
   end
 
+  -- The line on the car bill: the class of the car, and the licence held. Returns the text and whether the
+  -- car is above the licence; nil without a car bill, a licence or a class.
+  function c:carLicenceLine()
+    local state = self:licence()
+    local rig = state and self.pendingCar and self:billClass('car') or nil
+    if not rig then return nil end
+    local r, h = M.CLASSES[rig], M.get(state.class)
+    local over = rig > M.index(state.class)
+    return 'This is a ' .. r.name .. ' (' .. r.id .. '). Your licence: ' .. h.name .. ' (' .. h.id .. ').'
+      .. (over and ' You need a ' .. r.name .. ' licence to buy it. Press Get my car back.' or ''), over
+  end
+
+  -- Second-hand cars: the class of each car for sale, from the game's weight for its config. Cargo boxes
+  -- are not counted, so a car can only turn out bigger on its bill, which checks again. Kept per car.
+  function c:usedOfferClass(offer)
+    if type(offer) ~= 'table' or not offer.id then return nil end
+    self.usedClasses = self.usedClasses or {}
+    local known = self.usedClasses[offer.id]
+    if known == nil then
+      known = self:configClass(offer.model, offer.config) or false
+      self.usedClasses[offer.id] = known
+    end
+    return known or nil
+  end
+
+  local function usedProblem(self, offer)
+    return self:licenceProblem(self:usedOfferClass(offer), 'to buy this car')
+  end
+
+  local usedCarsView = c.usedCarsView
+  if usedCarsView then
+    c.usedCarsView = function(self)
+      local view = usedCarsView(self)
+      local state = self:licence()
+      if type(view) ~= 'table' or not state or not self.usedOffers then return view end
+      local _, offers = self:usedOffers()
+      for slot, o in ipairs(view.offers or {}) do
+        local offer = offers and offers[slot]
+        local class = offer and self:usedOfferClass(offer)
+        if class then
+          local r = M.CLASSES[class]
+          o.licence = { id = r.id, name = r.name, over = class > M.index(state.class) or nil }
+          if o.licence.over then o.allowed = false end
+        end
+      end
+      local h = M.get(state.class)
+      view.licence = { id = h.id, name = h.name }
+      return view
+    end
+  end
+  local buyUsedCar = c.buyUsedCar
+  if buyUsedCar then
+    c.buyUsedCar = function(self, slot)
+      local _, offers
+      if self.usedOffers then _, offers = self:usedOffers() end
+      local problem = offers and offers[slot] and usedProblem(self, offers[slot])
+      if problem then
+        self.carFeedback = problem
+        return false
+      end
+      return buyUsedCar(self, slot)
+    end
+  end
+
   function c:licenceView()
     local state = self:licence()
     if not state then return nil end
@@ -449,6 +525,7 @@ function M.attach(c)
     if terrain > 1 then view.terrain = terrain end
     view.car, view.parts, view.trailer = self:billLicenceProblem('car'), self:billLicenceProblem('parts'), self:billLicenceProblem('trailer')
     view.partsLine = self:partsLicenceLine()
+    view.carLine = self:carLicenceLine()
     if self.playerName then view.holder = self.playerName end
     return view
   end

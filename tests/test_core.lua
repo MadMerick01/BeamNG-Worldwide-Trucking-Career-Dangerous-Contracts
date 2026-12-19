@@ -3779,6 +3779,46 @@ do
   T.eq(c.maydayRun, nil, 'a hop far from the landing spot ends the run even just after landing')
 end
 
+-- A car picked in the game's vehicle menu: when the licence covers it the menu closes and the bill opens on the Garage
+-- tab; above the licence the menu stays open and a pop-up says why (MadMerick, 18 Dec: left on the vehicle menu).
+do
+  local c, io, a, g = F.controller()
+  local sent = {}
+  local trigger = c.trigger
+  c.trigger = function(name, view) sent[#sent + 1] = { name = name, data = view }; return trigger(name, view) end
+  local function closes()
+    local n = 0
+    for _, e in ipairs(sent) do if e.name == 'ChangeState' and e.data.state == 'play' then n = n + 1 end end
+    return n
+  end
+  local function toasted(title)
+    for _, e in ipairs(sent) do if e.name == 'toastrMsg' and e.data.title == title then return e.data end end
+  end
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.profile.progression.balance = 100000
+  local heavy = {}
+  g.mass = function(_, id) return heavy[id] or 1500 end
+  c.profile.progression.licence = { class = 'C', km = 100 }
+  c:partsMenuOpening(false, 'cars'); c:partsMenuOpening(true, 'cars')
+  g.vehicleId, g.model, a.vehicle = 2, 'sport', { id = 2, model = 'sport' }; c:tick(0.1); c:tick(0.1)
+  T.check(c:view().carChange ~= nil, 'the car is billed')
+  T.eq(closes(), 1, 'a car the licence covers closes the vehicle menu')
+  T.eq(c:view().carBillShown, 1, 'and the HUD is told to open its bill')
+  T.check(c:view().licence.carLine:find('This is a Learner %(L%)') ~= nil, 'the bill names the car\'s class')
+  T.check(c:revertCar(false), 'car given back'); c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+  c:partsMenuClosed(true)
+  -- A truck above the licence: the menu stays open.
+  c:partsMenuOpening(false, 'cars'); c:partsMenuOpening(true, 'cars')
+  heavy[3] = 12000
+  g.vehicleId, g.model, a.vehicle = 3, 'sport', { id = 3, model = 'sport' }; c:tick(0.1); c:tick(0.1)
+  T.check(c:view().carChange ~= nil, 'the truck is billed')
+  T.eq(closes(), 1, 'the menu is left open')
+  T.check(toasted('Too big for your licence').msg:find('Medium Rigid') ~= nil, 'and a pop-up over it says which licence is needed')
+  T.check(not c:view().buyCarAllowed, 'it cannot be bought')
+  T.check(c:view().licence.carLine:find('You need a Medium Rigid licence') ~= nil, 'and its bill says so in red')
+  T.eq(c.menuPick, nil, 'asked once')
+end
+
 T.done('Earth Freight controller')
 
 -- On foot, a teleport takes only the walker: the player is taken back to the car, and getting back in is no teleport.

@@ -736,6 +736,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', functi
         if ((next.mode === 'start' || next.mode === 'resume') && !next.arrived && !kept.introShown) {
           kept.introShown = true; scope.openIntro(next)
         }
+        // A car picked in the game's vehicle menu closed the menu: its bill opens on the Garage tab. The count is kept
+        // out here, so a rebuilt HUD does not open it again.
+        if (typeof next.carBillShown === 'number' && next.carBillShown !== kept.carBillShown) {
+          var firstSeen = kept.carBillShown === undefined && !(previous && previous.state)
+          kept.carBillShown = next.carBillShown
+          if (!firstSeen && next.carChange) scope.openDesk('garage')
+        }
         // A bill, an insurance offer or being stranded needs the HUD, so the start page makes way.
         if (scope.intro.open && urgent(next) && !urgent(previous)) scope.closeIntro()
         if (kept.help.at && urgent(next) && !urgent(previous)) scope.closeHelp()
