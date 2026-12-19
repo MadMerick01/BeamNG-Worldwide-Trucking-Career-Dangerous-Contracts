@@ -1,6 +1,0 @@
-- **The Garage tab is now a workshop.** Your truck sits in a lit service bay at the top, with its picture and three gauges: Condition, Fuel and Licence. Beside it is a tool board with Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open its details underneath, and press it again to close them. Repair turns red when your truck is damaged, and Tow lights up when you're stuck or owe a tow fee.
-- Buy parts, Buy new truck or trailer and Second hand are now three big tiles in the Shop: the Parts counter, the Dealership and the Used lot. They work the same as before.
-- Your cars are now numbered Parking bays side by side. The one you're driving is bay 1, and empty bays show where your next car can go. Your trailer is under them, as the Trailer hitch.
-- A bill now shows as a paper workshop invoice pinned in the service bay, with Pay and Undo on it.
-- The Licence card is now the Licence gauge: press it to see every class and to get a licence when it's ready.
-- Nothing to delete, and your save still works.
