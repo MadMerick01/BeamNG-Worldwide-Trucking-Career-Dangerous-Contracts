@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 443 · 20 Dec 2026
+
+- **Keep your driving camera when you load in, buy a vehicle or change parts.** Take your time choosing a truck. The game remembers your last driving view on this PC, including when you undo a purchase. Your existing saves still work.
+
 ## Build 442 · 20 Dec 2026
 
 - No changes in the game. The notes for developers now use the API list from BeamNG 0.41, confirm the mod's calls still work there, and list new things the game offers that could become features.
