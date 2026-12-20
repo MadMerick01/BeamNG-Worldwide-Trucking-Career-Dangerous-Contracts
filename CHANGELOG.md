@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 450 · 20 Dec 2026
+
+- No changes in the game. A separate developer tool can now list BeamNG vehicles, configurations, parts and preview paths to help choose dealership stock.
+
 ## Build 449 · 20 Dec 2026
 
 - **Second-Hand Motors** in the Garage's Used lot now shows the price after trade-in alongside mileage and local deals. Review a deal before paying, or buy your next licence here once you qualify. Existing saves still work.

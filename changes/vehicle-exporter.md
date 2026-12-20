@@ -1,1 +1,0 @@
-- No changes in the game. A separate developer tool can now list BeamNG vehicles, configurations, parts and preview paths to help choose dealership stock.
