@@ -54,7 +54,7 @@ M.CARS = {
 
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
 -- each split by price into a budget lot (below under, in dollars) and a premium one. The classes above Heavy Rigid are
--- about trailers, sold at the Dealership.
+-- about trailers, sold at the Trailer Yard.
 M.DEALERS = {
   { id = 'l_budget', class = 'L', name = 'Rust Bucket Motors', blurb = 'Cheap little runabouts', under = 20000 },
   { id = 'l_premium', class = 'L', name = 'Learner Lane Prestige', blurb = 'Small cars with some shine' },
@@ -160,10 +160,58 @@ function M.attach(c)
     if problem then return (problem:gsub('Second%-hand cars are', 'The Car yard is'):gsub('second%-hand cars', 'the Car yard')) end
   end
 
+  -- Use the same model check as workshop.checkParts. Replacing the vehicle with
+  -- a trailer runs vehiclePicked, which strips loads and restores the truck.
+  local trailers = require('earthFreight/trailers')
+  function c:openTrailerYard()
+    self:openCarYard(true)
+    self.carYardOpen = 'trailers'
+    local offers, kinds = {}, {}
+    local g = self.garage
+    for _, info in ipairs(g:configs()) do
+      local model = info.model
+      if kinds[model] == nil then
+        kinds[model] = trailers.pickKind(g:vehicleType(model), model) == 'trailer'
+      end
+      if kinds[model] and info.config then
+        offers[#offers + 1] = { model = model, config = info.config, name = info.name or model,
+          preview = info.preview, price = trailers.pickPrice(info.value), dolly = trailers.isDolly(model) }
+      end
+    end
+    table.sort(offers, function(a, b)
+      if a.name ~= b.name then return a.name < b.name end
+      return a.config < b.config
+    end)
+    self.yardTrailers = offers
+  end
+
+  local function trailerProblem(self)
+    if self.trailerPick or self.truckBack then return 'Please wait for your truck and trailer.' end
+    local problem = self:yardProblem() or self:trailerPickProblem()
+    if problem then return (problem:gsub('the Car yard', 'the Trailer Yard')) end
+  end
+
+  function c:reviewYardTrailer(index)
+    if self.carYardOpen ~= 'trailers' then return false end
+    local offer = self.yardTrailers[index]
+    if not offer or trailerProblem(self) then return false end
+    if self.carryCamera then self:carryCamera() end
+    if not self.garage:spawnConfig(offer.model, offer.config) then
+      self.cameraCarry = nil
+      self.carFeedback = 'Could not bring that trailer out. Try another one.'
+      return false
+    end
+    self:openCarYard(false)
+    return true
+  end
+
   -- The Car yard for the Garage tab, while it is open: every class from Learner up, each with its cars, the licence
   -- held, and for a class above it how far off it is.
   function c:carYardView()
     if not self.carYardOpen then return nil end
+    if self.carYardOpen == 'trailers' then
+      return { trailers = self.yardTrailers, trailerYard = true, problem = trailerProblem(self) }
+    end
     local list = self:yardBases()
     local problem = self:yardProblem()
     local state = self.licence and self:licence() or nil
@@ -191,7 +239,7 @@ function M.attach(c)
           allowed = problem == nil and not over and self:canAfford(cost) }
       end
     end
-    -- The trailers open the classes above Heavy Rigid: they're in the game's vehicle menu, on the Dealership tile.
+    -- The trailers open the classes above Heavy Rigid: available from the Trailer Yard.
     for i = licence.index('HC'), #licence.CLASSES do classes[i].trailers = true end
     -- The dealerships: each one's cars, and its class's lock and how far off it is.
     local dealers = {}

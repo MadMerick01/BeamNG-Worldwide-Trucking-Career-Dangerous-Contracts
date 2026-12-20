@@ -133,4 +133,50 @@ view = c:carYardView()
 T.eq(view.problem, 'Stop the car to look at the Car yard.', 'the yard says why')
 T.eq(view.classes[1].cars[1].allowed, false, 'and Buy is off')
 
+c.usedCarProblem = function() end
+-- Use the regular licence purchase while the selected yard remains open.
+local upgrade = L.CLASSES[2]
+local charged = 0
+c.spend = function(_, amount) charged = charged + amount; return true end
+c:licence().km = upgrade.km - 1
+T.eq(c:buyLicence(), false, 'no early upgrade')
+T.eq(charged, 0, 'no early payment')
+c:licence().km = upgrade.km
+T.eq(c:buyLicence(), true, 'eligible licence purchased')
+T.eq(charged, upgrade.price, 'regular licence price')
+T.eq(c:carYardView().licence.id, upgrade.id, 'yard remains open after upgrading')
+T.eq(c:carYardView().classes[2].cars[1].over, nil, 'licence restriction lifted')
+T.eq(c:carYardView().classes[2].cars[1].allowed, false, 'still needs enough money for the vehicle')
+c.profile.progression.balance = 40000
+T.eq(c:carYardView().classes[2].cars[1].allowed, true, 'new class unlocked immediately')
+
+c.garage.configs = function() return {
+  { model = 'pickup', config = 'pickup.pc' },
+  { model = 'dolly', config = 'dolly.pc' },
+  { model = 'box', config = 'box.pc', value = 15000 },
+} end
+c.garage.vehicleType = function(_, model) return model == 'box' and 'Trailer' or 'Car' end
+c.trailerPickProblem = function() return c.blocked end
+c:openTrailerYard()
+view = c:carYardView()
+T.eq(#view.trailers, 2, 'no cars in the Trailer Yard')
+T.eq(view.trailers[1].price, 15000, 'estimated trailer price')
+T.eq(view.trailers[2].dolly, true, 'dollies included')
+T.eq(c:reviewYardTrailer(3), false, 'only stock can be reviewed')
+c.blocked = 'Store your trailer first'
+T.eq(c:reviewYardTrailer(1), false, 'rechecks storage')
+c.blocked = nil
+local spawn = c.garage.spawnConfig
+c.garage.spawnConfig = function() return false end
+c.carryCamera = function(self) self.cameraCarry = true end
+T.eq(c:reviewYardTrailer(1), false, 'failed spawn')
+T.eq(c.cameraCarry, nil, 'failed spawn clears camera carry')
+T.eq(c:carYardView().trailerYard, true, 'can retry')
+c.garage.spawnConfig = spawn
+T.eq(c:reviewYardTrailer(1), true, 'review a trailer')
+T.eq(spawned, 'box box.pc', 'correct config selected')
+T.eq(c.cameraCarry, true, 'remembers camera')
+T.eq(c:carYardView(), nil, 'yard closed for bill')
+T.eq(c:reviewYardTrailer(1), false, 'no duplicate preview')
+
 T.done('car yard')

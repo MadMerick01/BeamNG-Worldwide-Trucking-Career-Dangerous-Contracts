@@ -2116,14 +2116,31 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (offer && offer.allowed && [1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(offer.slot) >= 0) core('buyUsedCar(' + offer.slot + ')')
       }
       // Car yard: every base car by licence class; a car is picked by its place in the yard's list.
-      scope.openCarYard = function (open) { core('openCarYard(' + (open ? 'true' : 'false') + ')') }
+      scope.openTrailerYard = function () {
+        if (scope.data.garageLocked) return
+        scope.cancelPay()
+        scope.trailerLimit = 10
+        core('openTrailerYard()')
+      }
+      scope.moreYardTrailers = function () { scope.trailerLimit += 10 }
+      scope.reviewYardTrailer = function (index) {
+        var yard = scope.data.carYard
+        if (yard && yard.trailerYard && !yard.problem && Number.isInteger(index) && index > 0 && yard.trailers[index - 1]) {
+          core('reviewYardTrailer(' + index + ')')
+        }
+      }
+      scope.openCarYard = function (open) {
+        if (open && scope.data.garageLocked) return
+        scope.cancelPay()
+        core('openCarYard(' + (open ? 'true' : 'false') + ')')
+      }
       scope.buyYardCar = function (car) {
         var i = car && Number(car.index)
         if (car && car.allowed && i >= 1 && i <= 999 && i === Math.floor(i)) core('buyYardCar(' + i + ')')
       }
       // Dealerships: one is open at a time; it starts on the cheapest lot of the licence held.
       scope.yardPick = null
-      scope.pickDealer = function (d) { if (d) scope.yardPick = d.id }
+      scope.pickDealer = function (d) { scope.cancelPay(); if (d) scope.yardPick = d.id }
       scope.yardDealer = function (yard) {
         var list = (yard && yard.dealers) || []
         var i
@@ -2209,14 +2226,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         core('partsMenuOpening()')
         call("if core_vehicles and core_vehicles.openPartsSelectorUI then core_vehicles.openPartsSelectorUI() " +
           "elseif guihooks then guihooks.trigger('ChangeState', {state = 'menu.vehicleconfig.parts'}) end")
-      }
-      // Runs the game's own Ctrl+E action: changing the UI state to the old menu.vehicles route hides
-      // the whole UI in this game version instead of opening the car selector.
-      scope.openCarMenu = function () {
-        if (scope.data.garageLocked) return
-        // Lua turns the menu's Spawn new into Replace first, so either button ends on the Garage tab's bill.
-        core('carMenuOpening()')
-        call("if core_input_actions and core_input_actions.triggerDownUp then core_input_actions.triggerDownUp('vehicle_selector') end")
       }
       // The first press asks Lua to confirm; the second wipes the save.
       scope.newGame = function () { if (scope.data.newGameAllowed) core('newGame()') }
