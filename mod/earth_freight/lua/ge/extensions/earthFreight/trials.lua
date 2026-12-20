@@ -33,7 +33,7 @@ end
 -- How many tracks each week.
 M.PER_WEEK = 3
 -- Online: what 1st, 2nd and 3rd on each track are paid when the week ends (the server's own setting is the one paid).
-M.PRIZES = { 150000, 75000, 30000 }
+M.PRIZES = { 40000, 20000, 10000 }
 -- A run with a reset doesn't count for the board.
 -- A section between checkpoints faster than this on average, in a straight line, isn't believed.
 M.MAX_KMH = 300
