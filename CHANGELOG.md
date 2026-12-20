@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 446 · 20 Dec 2026
+
+- **New Car yard on the Garage page.** It sells the base version of every car and truck the game comes with, new, at a dealership for each licence class: Rust Bucket Motors and Learner Lane Prestige for Learner cars, Family Wheels and Grand Avenue Autos for Car, Workhorse Vans & Utes, Light Duty Trucks, Rigid & Co. and Heavy Iron Trucks. A locked dealership shows exactly what your next licence lets you buy, how far you still have to drive for it and what it costs. Each car shows its picture. Press Buy and the car comes out in place of yours with its bill, the same as the Dealership. Every player sees the same cars at the same prices.
+- The licence classes are split differently. Learner is now for light cars only, such as the Covet, Sunburst and Burnside. Bigger cars, SUVs and people movers, such as the Moonhawk, Roamer and Lansdale, need a Car licence. Vans and utes, such as the D-Series and H-Series, now need a Light Commercial licence instead of a Car one. Trucks and trailers work as before.
+- Your saves still work. If something you already own needs a higher licence under the new split, you get that licence free the first time you load, and a note tells you so.
+- **Dispatch pages now show a scroll bar** when they're taller than the window, such as the Garage page with the Car yard open, so you can see there's more below.
+
 ## Build 445 · 20 Dec 2026
 
 - **Out of town with no job, Nearby now has a map.** It shows you and the towns and freight pickups around you. Click one to set the GPS there. The list with its dots is still under the map. In a town or with a job on board there is still only the one map.
