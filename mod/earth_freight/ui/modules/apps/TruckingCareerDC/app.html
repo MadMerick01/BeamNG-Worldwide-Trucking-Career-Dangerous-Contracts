@@ -50,6 +50,8 @@
     .ef-kind { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; background: #0a0f15; border: 1px solid #4d6f86; border-radius: 16px; color: #f2f6f5; font: bold 14px sans-serif; cursor: pointer }
     .ef-kind:hover { border-color: #9ccbe8 } .ef-kind b { min-width: 12px; padding: 0 6px; border-radius: 9px; background: rgba(77,111,134,.4); font-size: 12px; line-height: 18px; text-align: center }
     .ef-kind-on b { background: rgba(10,15,21,.85); color: #f2f6f5 }
+    .ef-nearby-big { margin: 0 0 10px; padding: 6px 12px 4px; border: 2px solid #9ccbe8 !important; border-radius: 8px; background: rgba(156,203,232,.06) }
+    .ef-nearby-big .ef-t { font-size: 18px; color: #9ccbe8 } .ef-nearby-big .ef-hit { cursor: default }
     .ef-maphint { margin: 2px 0 6px; text-align: center; font-size: 13px; color: #c9d6d2 }
     .ef-jcard { margin: 4px 0 8px; padding: 2px 8px 6px; border: 2px solid #f5c542; border-radius: 8px; background: rgba(245,197,66,.06) }
     .ef-jr { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-bottom: 1px solid rgba(77,111,134,.3); cursor: pointer }
@@ -1066,7 +1068,7 @@
       </div>
       <div ng-if="jobsPane('town')">
         <div ng-if="data.load" role="status" style="margin:0 0 8px;color:#c9d6d2;">Finish or abandon your job to take another one or load a fuel run.</div>
-        <div ng-if="!data.load && !data.town && !boardButton(data) && !data.fuelRuns.hub" style="color:#c9d6d2;">Stop at a town or freight pickup to take jobs. Nearby, below, lists the stops around you.</div>
+        <div ng-if="!data.load && !data.town && !boardButton(data) && !data.fuelRuns.hub && !data.nearbyRows" style="color:#c9d6d2;">Stop at a town or freight pickup to take jobs. Nearby, below, lists the stops around you.</div>
         <div ng-if="!data.vip.run && data.vip.waiting" role="status" style="margin:0 0 8px;padding:10px 12px;border:2px solid #bb6bd9;border-radius:8px;background:#0a0f15;color:#f2f6f5;">
           <div style="font-size:11px;font-weight:bold;letter-spacing:2px;color:#bb6bd9;">VIP RACE TRANSIT &middot; YOU'RE AT THE PICKUP</div>
           <div style="font-size:15px;font-weight:bold;margin-top:2px;">{{data.vip.waiting.from}}</div>
@@ -1364,9 +1366,9 @@
             <div style="margin-top:4px;font-size:12px;color:#c9d6d2;">If the GPS is missing, paste these into the BeamNG.Earth map. <button type="button" class="ef-q" ng-click="help('route')" title="How this works" aria-label="How this works">?</button></div>
           </div>
         </div>
-        <div ng-if="data.nearbyRows && !townQuiet(data)" class="ef-sec">
-          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('nearby')" aria-expanded="{{isOpen('nearby')}}"><span class="ef-ar" aria-hidden="true">{{isOpen('nearby') ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">Nearby</div><span class="ef-sum" ng-if="data.nearbyRows.length">Nearest {{data.nearbyRows[0].name}}, {{distance(data.nearbyRows[0].distanceMetres)}}</span></div></div>
-          <div ng-if="isOpen('nearby')" style="padding-bottom:6px;">
+        <div ng-if="data.nearbyRows && !townQuiet(data)" class="ef-sec" ng-class="{'ef-nearby-big': nearbyFirst(data)}">
+          <div class="ef-sh"><div class="ef-hit" role="button" tabindex="0" ng-click="toggle('nearby')" aria-expanded="{{isOpen('nearby', nearbyFirst(data))}}"><span class="ef-ar" aria-hidden="true">{{isOpen('nearby', nearbyFirst(data)) ? '&#9660;' : '&#9654;'}}</span><div class="ef-t">{{nearbyFirst(data) ? 'Nearby: drive to one of these to get a delivery' : 'Nearby'}}</div><span class="ef-sum" ng-if="data.nearbyRows.length">Nearest {{data.nearbyRows[0].name}}, {{distance(data.nearbyRows[0].distanceMetres)}}</span></div></div>
+          <div ng-if="isOpen('nearby', nearbyFirst(data))" style="padding-bottom:6px;">
             <div ng-if="data.nearbyLocal" class="ef-line">Local preview. Choose a distance to search from here.</div>
             <div ng-if="!data.online" style="display:flex;gap:4px;justify-content:flex-end;margin-bottom:5px;" aria-label="Nearby distance">
               <button type="button" ng-repeat="o in distances" ng-click="setJobDistance(o.id)" aria-pressed="{{jobDistance() === o.id}}" title="{{o.id === 'short' ? 'Up to 8 km' : (o.id === 'medium' ? 'Over 8 to 13 km' : (o.id === 'long' ? 'Over 13 to 300 km' : 'Closest locations'))}}" ng-style="jobDistance() === o.id ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold'} : {}" style="padding:1px 7px;">{{o.label}}</button>
