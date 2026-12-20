@@ -323,7 +323,7 @@ function F.controller(options)
   local cargo = options.cargo or F.cargo()
   local fuel = options.fuel or F.fuel()
   local events, logs = {}, {}
-  local c = Core.new({ io = io, adapter = adapter, garage = garage, paused = options.paused, random = options.random,
+  local c = Core.new({ io = io, camera = options.camera, adapter = adapter, garage = garage, paused = options.paused, random = options.random,
     punctures = options.punctures, cargo = cargo, fuel = fuel, aircraft = options.aircraft,
     streetView = options.streetView, openUrl = options.openUrl, multiplayer = options.multiplayer,
     nametagsOff = options.nametagsOff, pickupWorld = options.pickupWorld, layout = options.layout, layouts = options.layouts,

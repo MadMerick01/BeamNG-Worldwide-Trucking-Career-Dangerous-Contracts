@@ -1285,6 +1285,7 @@ function M.attach(c)
     local ok, why, detail = self.garage:spawnConfig(offer.model, offer.config)
     if not ok then
       self.secondHand, self.ourRespawn = nil, nil
+      self.cameraCarry = nil
       self.carFeedback = 'Could not bring that car out. Try again in a moment.'
       self.diag:event('used_car_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
@@ -1358,6 +1359,7 @@ function M.attach(c)
     local used = self.secondHand
     if used and not used.spawned and self.clock - used.at >= M.USED_SPAWN_SECONDS then
       self.secondHand, self.ourRespawn = nil, nil
+      self.cameraCarry = nil
       self.carFeedback = 'That car did not turn up. Try again in a moment.'
     end
     local vehicleId = self.lastSample and self.lastSample.valid and self.lastSample.vehicle and self.lastSample.vehicle.id
@@ -1504,6 +1506,7 @@ function M.attach(c)
   -- changes since the last Save are undone by a reload. A save without a car config leaves the vehicle alone.
   function c:provideVehicle()
     if self.vehicleProvided or not self.garage or self.state ~= 'READY' or not self.arrived then return end
+    self:noteStartCamera()
     self.vehicleProvided = true
     local model, config, label, configFile
     local saved = self.profile and self.profile.vehicle
@@ -1518,6 +1521,7 @@ function M.attach(c)
       -- A second-hand car comes back at what was paid for it, looking as worn as it was.
       if saved.value then self.arrivingUsed = { value = saved.value, km = saved.km } end
     end
+    self:startingVehicle(model)
     self.arrivingModel = model
     -- A car respawned from a saved config may not know its .pc file, so its price and name are looked up here.
     local value, name
@@ -1538,6 +1542,7 @@ function M.attach(c)
       ok, why, detail = self.garage:spawnConfig(model, config)
     end
     if not ok then
+      self.startModel, self.startCamera = nil, nil
       self.arrivingModel, self.arrivingUsed, self.ourRespawn = nil, nil, nil
       self.arrivingName, self.arrivingConfigFile = nil, nil
       -- The stand-in can be the same model. It must never satisfy the depot save guard.

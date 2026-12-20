@@ -22,16 +22,16 @@ M.TELEPORT_FREE_SECONDS = 30
 M.NAME_SECONDS = 2
 -- Buy parts noted, but the car's own camera still on this long after: the menu never opened.
 M.MENU_GONE_SECONDS = 5
--- A menu the game said opened is waited for until the game says it closed, but no longer than this.
-M.MENU_MAX_SECONDS = 600
 -- A HUD rebuilt this soon after Buy parts was pressed is the menu opening, not closing.
 M.PARTS_MENU_MIN_SECONDS = 1
 -- After a menu closes, the camera the player had when they opened it is put back by name for this long, even over
 -- another of the car's own cameras (the parts menu's close can leave the orbit camera on).
 M.MENU_NAME_SECONDS = 4
--- While a car is being bought (the vehicle menu, Second hand), the new car gets the camera the player had: this long
--- after the buy started at most.
-M.CARRY_SECONDS = 60
+-- After the menu closes a spawn may still be arriving. An open menu or pending bill
+-- owns its snapshot for its whole lifetime. Only the trailing spawn grace is timed.
+M.CARRY_SECONDS = 8
+local preferenceFile = '/settings/earthFreight/drivingCamera.json'
+local driving = {driver=true, orbit=true, relative=true, chase=true, hood=true, onboard=true, external=true}
 -- Cameras the game's own menus use, never remembered as the player's: the free camera and the parts menu's close-up.
 M.MENU_CAMERAS = { free = true, partFocus = true }
 
@@ -64,9 +64,22 @@ function M.carKey(vehicle)
   return tostring(vehicle.id) .. '|' .. tostring(vehicle.model or '')
 end
 
-function M.attach(c)
-  c.cameras = {}
+-- Prefer explicit camera actions when the input system forwards them. Resolve
+-- renamed bindings from the running game rather than relying on keyboard keys.
+function M.cameraAction(action, aliases)
+  if type(action) ~= 'string' then return false end
+  if action == 'switch_camera' or action == 'toggleFreeCamera' or action:match('^camera_hotkey_%d$') then return true end
+  if type(aliases) ~= 'table' then return false end
+  local function matches(key)
+    local entry = aliases[key]
+    return type(entry) == 'table' and entry.replacement == action
+  end
+  if matches('switch_camera') then return true end
+  for i = 0, 9 do if matches('camera_hotkey_' .. i) then return true end end
+  return false
+end
 
+function M.attach(c, io)
   local function call(name, ...)
     local cam = c.camera
     if not cam or type(cam[name]) ~= 'function' then return nil end
@@ -76,6 +89,63 @@ function M.attach(c)
   end
 
   function c:cameraFree() return call('isFree') == true end
+
+  -- Keep the PC's driving mode out of career saves and BeamMP uploads.
+  local saved
+  if c.camera and io then
+    local ok, data = pcall(function()
+      if io.exists(preferenceFile) then return io.read(preferenceFile) end
+    end)
+    if ok and type(data) == 'table' and driving[data.mode] then saved = data.mode end
+  end
+
+  local function temporary()
+    return c.onFoot or c.hire or c.trial or c.builder or (c.depot and c.depot.preview)
+  end
+
+  local function remember(name)
+    if not driving[name] or temporary() or not c.arrived or not c.vehicleProvided then return end
+    if name == saved or not io or c.pendingCar or c.pendingParts or c.secondHand or c.startModel then return end
+    if c.cameraWriteAfter and c.clock < c.cameraWriteAfter then return end
+    local ok, written = pcall(function()
+      if not io.mkdir('/settings/earthFreight') then return false end
+      local result = io.write(preferenceFile, {mode=name})
+      if result ~= nil then return result end
+      local check = io.read(preferenceFile)
+      return type(check) == 'table' and check.mode == name
+    end)
+    if ok and written then saved = name else c.cameraWriteAfter = c.clock + 5 end
+  end
+
+  function c:resetCameraMemory()
+    self.cameras, self.cameraCar, self.cameraCarry, self.partsCamera = {}, nil, nil, nil
+    self.cameraChecks, self.cameraNameUntil, self.cameraMatched, self.cameraSettleAt = nil, nil, nil, nil
+    self.cameraChosenFree, self.cameraFreeSince = nil, nil
+    self.cameraInputAt = nil
+    self.startCamera, self.startModel = saved, nil
+  end
+
+  -- Sample before the very first spawn, even when arrival and replacement happen in one tick.
+  function c:noteStartCamera()
+    if not self.camera or self.vehicleProvided or self.startCamera or temporary() or self:cameraFree() or self.partsCamera then return end
+    local name = call('name')
+    if driving[name] then self.startCamera = name end
+  end
+
+  function c:startingVehicle(model)
+    if not self.startCamera or self.cameraChosenFree then return end
+    self.startModel = model
+  end
+
+  function c:cameraInput()
+    if self.partsCamera or temporary() then return end
+    self.cameraChecks, self.cameraNameUntil, self.cameraMatched, self.cameraCarry = nil, nil, nil, nil
+    self.cameraSettleAt = nil
+    self.startCamera, self.startModel = nil, nil
+    self.cameraInputAt = self.clock
+  end
+
+  c:resetCameraMemory()
 
   -- Whether this vehicle is the car the player drives (not a trailer, a thief or traffic).
   function c:playerCar(vehicleId)
@@ -93,6 +163,7 @@ function M.attach(c)
     if teleport and self.cameraFreeSince and self.clock - self.cameraFreeSince < M.TELEPORT_FREE_SECONDS then
       self.cameraChosenFree = false
     end
+    self.cameraMatched = nil
     local due = {}
     for i, after in ipairs(times or M.CHECKS) do due[i] = self.clock + after end
     -- Checks already waiting carry on as well.
@@ -108,7 +179,7 @@ function M.attach(c)
 
   -- Puts the player back on the camera they last used in this car, if they are not on it.
   function c:restoreCamera()
-    if self.cameraChosenFree or self.onFoot or self.partsCamera then return false end
+    if self.cameraChosenFree or temporary() or self.partsCamera then return false end
     local want = self.cameraCar and self.cameras[self.cameraCar] or nil
     local early = (self.cameraSettleAt ~= nil and self.clock - self.cameraSettleAt <= M.NAME_SECONDS)
       or (self.cameraNameUntil ~= nil and self.clock <= self.cameraNameUntil)
@@ -125,51 +196,85 @@ function M.attach(c)
     if not self.camera then return end
     local sample = self.lastSample
     local key = sample and sample.valid and M.carKey(sample.vehicle) or nil
-    -- In another car than a moment ago, such as back from the helicopter: its own camera back.
-    if key and self.cameraCar and key ~= self.cameraCar and not self.onFoot then
-      -- A car being bought takes the camera the player had when they started buying it.
-      local carry = self.cameraCarry
-      local carried = carry ~= nil and self.clock <= carry.untilAt
-      if carried then self.cameras[key] = carry.name end
-      self.cameraCar = key
-      if self.cameras[key] then self:cameraSettle(M.LONG_CHECKS, true, carried) end
+    local p, carry = self.partsCamera, self.cameraCarry
+    -- A button press without a matching UI transition can be a failed menu open.
+    if p and not p.seen and self.clock - p.at >= M.MENU_GONE_SECONDS and not self:cameraFree()
+      and call('name') ~= 'partFocus' then
+      self.partsCamera, self.cameraCarry, p, carry = nil, nil, nil, nil
     end
-    if self.cameraCarry and self.clock > self.cameraCarry.untilAt then self.cameraCarry = nil end
-    if key and not self.onFoot then self.cameraCar = key end
+    local busy = p or self.pendingCar or self.pendingParts or self.secondHand
+    if carry and not busy then
+      carry.untilAt = carry.untilAt or self.clock + M.CARRY_SECONDS
+      if self.clock > carry.untilAt then self.cameraCarry, carry = nil, nil end
+    elseif carry then
+      carry.untilAt = nil
+    end
+    if self.onFoot or (self.depot and self.depot.preview) then return end
+    if key and self.trailerOut and (self.trailerOut.id == sample.vehicle.id or
+      (self.train and self:trainVehicle(sample.vehicle.id))) then return end
+    local changed = key and key ~= self.cameraCar
+    -- Earth can take a long time to replace the stand-in. Wait for the target
+    -- model, including a replacement that reuses both the model and ID.
+    local startup = key and self.startModel and sample.vehicle.model == self.startModel and not temporary()
+    local transfer = changed and carry ~= nil and not temporary()
+    if startup then
+      self.cameras[key] = self.startCamera
+      self.startCamera, self.startModel = nil, nil
+    elseif transfer then
+      self.cameras[key] = carry.name
+    end
+    if key then self.cameraCar = key end
+    if (changed or startup) and self.cameras[key] and not p then
+      self:cameraSettle(M.LONG_CHECKS, true, startup or transfer)
+    end
+    if p or not key then return end
+    -- Once the wanted mode has been seen, a new driving view takes precedence
+    -- over retries. Orbit and free can also be delayed resets from BeamNG.
+    local want = self.cameras[key]
+    if self.cameraChecks and want and not self:cameraFree() and not temporary() then
+      local current = call('name')
+      if current == want then
+        self.cameraMatched = want
+        remember(want)
+      elseif self.cameraMatched and driving[current] and current ~= 'orbit' then
+        self:cameraInput()
+      end
+    end
     local checks = self.cameraChecks
     if checks then
       local ran = false
       while checks[1] and self.clock >= checks[1] do
         table.remove(checks, 1)
-        if not ran then self:restoreCamera(); ran = true end
+        if not ran then
+          self:restoreCamera()
+          if want and call('name') == want then self.cameraMatched = want; remember(want) end
+          ran = true
+        end
       end
       if not checks[1] then self.cameraChecks = nil end
       return
     end
-    -- Buy parts pressed but no menu came up (the old menu turns the free camera on, the new one tells us it opened):
-    -- nothing is open.
-    local p = self.partsCamera
-    if p and ((not p.seen and self.clock - p.at >= M.MENU_GONE_SECONDS and not self:cameraFree())
-      or self.clock - p.at >= M.MENU_MAX_SECONDS) then
-      self.partsCamera = nil
-      if p.cars then self.cameraCarry = nil end
-    end
-    -- Nothing going on: note the player's camera. Not on foot, nor while the parts menu is open.
-    if self.onFoot or self.partsCamera or not key then return end
     if self:cameraFree() then
+      if self.cameraInputAt and self.clock - self.cameraInputAt < 0.5 then self.cameraChosenFree = true end
       self.cameraFreeSince = self.cameraFreeSince or self.clock
       if self.clock - self.cameraFreeSince >= M.FREE_CHOICE_SECONDS then self.cameraChosenFree = true end
       return
     end
     self.cameraFreeSince, self.cameraChosenFree = nil, false
     local name = call('name')
-    if type(name) == 'string' and name ~= '' and not M.MENU_CAMERAS[name] then self.cameras[key] = name end
+    if type(name) == 'string' and name ~= '' and not M.MENU_CAMERAS[name] then
+      if self.cameraCarry and self.cameras[key] ~= name then self.cameraCarry = nil end
+      self.cameras[key] = name
+      remember(name)
+    end
   end
 
   -- Starts carrying the player's camera over to a car they are about to buy (see watchCamera).
   function c:carryCamera()
     local name = self.cameraCar and self.cameras[self.cameraCar] or nil
-    if not name or self.cameraChosenFree then return false end
+    if self.cameraChosenFree or temporary() then self.cameraCarry = nil; return false end
+    if not name then return false end
+    self.startModel, self.startCamera = nil, nil
     self.cameraCarry = { name = name, untilAt = self.clock + M.CARRY_SECONDS }
     return true
   end
@@ -182,15 +287,19 @@ function M.attach(c)
     local open = self.partsCamera
     if open then
       if fromGame then open.seen = true end
-      if kind == 'cars' and not open.cars then open.cars = true; self:carryCamera() end
+      if kind == 'cars' and not open.cars then open.cars = true end
       return true
     end
     if not fromGame and self:cameraFree() then self.cameraChosenFree = true end
     -- The menu's own free camera is not the player's.
     if not self.cameraChosenFree then self.cameraFreeSince = nil end
+    if not fromGame and self.cameraCar and not self.cameraChecks and not temporary() then
+      local name = call('name')
+      if driving[name] then self.cameras[self.cameraCar] = name end
+    end
     self.partsCamera = { at = self.clock, seen = fromGame == true, cars = kind == 'cars' }
     self.cameraChecks, self.cameraNameUntil = nil, nil
-    if kind == 'cars' then self:carryCamera() end
+    self:carryCamera()
     return true
   end
 
@@ -206,7 +315,7 @@ function M.attach(c)
     self.partsCamera = nil
     if self.cameraChosenFree then return false end
     -- A car picked in the vehicle menu can still be arriving: it takes the camera for a moment more.
-    if self.cameraCarry then self.cameraCarry.untilAt = math.min(self.cameraCarry.untilAt, self.clock + M.MENU_NAME_SECONDS * 2) end
+    if self.cameraCarry then self.cameraCarry.untilAt = self.clock + M.CARRY_SECONDS end
     self:cameraSettle(M.CHECKS, false, true)
     self.cameraNameUntil = math.max(self.cameraNameUntil or 0, self.clock + M.MENU_NAME_SECONDS)
     return true

@@ -225,7 +225,7 @@ function M.new(deps)
     punctureDamage = 0, owedDamage = 0, refuelSerial = 0,
   }
   workshop.attach(c)
-  camera.attach(c)
+  camera.attach(c, deps.io)
   flights.attach(c)
   trailers.attach(c)
   home.attach(c)
@@ -287,6 +287,7 @@ function M.new(deps)
   end
 
   function c:reload()
+    self:resetCameraMemory()
     if self.freight then self.freight:clear() end
     self:clearDepotFleet()
     if self.depot then self.depot:clear() end
@@ -3601,6 +3602,7 @@ function M.new(deps)
       if waiting and self.mp:ready() and self.loadStatus == 'mp_waiting' then self:reload() end
     end
     local sample = self.adapter:sample()
+    self:noteStartCamera()
     self:observe(sample, dt)
     if self.freightGpsPending and not self.onFoot and sample.valid then
       self.freightGpsPending = nil
@@ -5202,6 +5204,11 @@ function M.carMenuOpening()
   pcall(pickGate.open, pickGate)
   return safely(function() return ensure():partsMenuOpening(false, 'cars') end)
 end
+function M.onActionEvent(action, value)
+  if not active or not active.cameraChecks or value == 0 or value == false then return end
+  if camera.cameraAction(action, extensions and extensions.core_input_deprecatedActions) then active:cameraInput() end
+end
+
 -- The game's UI moved from one screen to another: entering the parts menu (Buy parts or Ctrl+W) or the vehicle menu
 -- (Buy new truck or trailer or Ctrl+E) is it opening, and back to driving is it closing (camera.lua's menuRoute; the
 -- game's newer pause menu names them pause.vehicle.configurationcombined and pause.vehicle.vehicleSelector). The
