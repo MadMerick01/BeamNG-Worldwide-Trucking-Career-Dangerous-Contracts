@@ -4288,6 +4288,9 @@ function M.new(deps)
       region = anchor and { name = anchor.region, boost = jobs.roadBonusFor(places.boost(anchor)) } or nil,
       where = self:whereView(current, place, anchor),
       nearbyRows = nearbyRows,
+      -- Out of town, the player (with the way they face), for the Nearby map.
+      nearbyMe = not place and location.valid(current) and { latitude = current.latitude, longitude = current.longitude,
+        heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading } or nil,
       nearbyLocal = self.freight and not (self.nearbySnapshot and self.nearbySnapshot.explicit) or nil,
       freightCompass = freightCompass,
       town = town, load = loadView,
@@ -4433,7 +4436,7 @@ function M.new(deps)
       fuel = self.fuel and { consumption=self.consumption and self.consumption.rate, litres = self.fuel.litres, capacity = self.fuel.capacity, pricePerLitre = self:fuelPrice().perLitre } or nil,
       refuel = self:refuelView(),
       here = trade.here, region = trade.region, where = trade.where, town = trade.town, load = trade.load, bestJob = trade.bestJob,
-      nearbyLocal = trade.nearbyLocal, nearbyRows = trade.nearbyRows,
+      nearbyLocal = trade.nearbyLocal, nearbyRows = trade.nearbyRows, nearbyMe = trade.nearbyMe,
       jobDistance = trade.nearbyRows and (self.jobDistance or 'any') or nil,
       freightCompass = trade.freightCompass,
       -- Whose turf the truck is in, for the line under the town name (the same check as the turf messages).

@@ -339,6 +339,15 @@ do
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
   local v = c:view()
   T.check(v.gpsAllowed, 'GPS offered')
+  T.eq(v.nearbyMe, nil, 'in a town the jobs map has the player, not Nearby')
+  local away = location.destination(a.pose, 0, 20000)
+  a.pose.latitude, a.pose.longitude = away.latitude, away.longitude
+  c:tick(1); c:tick(1)
+  local out = c:view()
+  T.check(out.town == nil and #out.nearbyRows > 0, 'out of town, Nearby lists places')
+  T.near(out.nearbyMe.latitude, away.latitude, 1e-6, 'and gives the player for its map')
+  a.pose = F.copy(F.PENRITH); c:tick(1); c:tick(1)
+  v = c:view()
   for _, p in ipairs(v.nearbyRows) do
     local bearing = location.bearing(a.pose, places.get(p.id))
     T.eq(p.direction, location.compassPoint(bearing), p.name .. ' has its direction')

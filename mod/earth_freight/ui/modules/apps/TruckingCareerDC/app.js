@@ -1219,6 +1219,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // important, it shows where the player needs to go to get a delivery"): first, always open and framed. Contracts
       // still shows the fuel, power and VIP cards instead.
       scope.nearbyFirst = function (d) { return !!(d && !d.load && !d.town && scope.mapMode()) }
+      // Out of town with no job, Nearby has its own map: a click on a place sets the GPS there. In a town the jobs map
+      // shows the places instead, and on a job Nearby stays a list, so there is never a second map.
+      scope.nearbyMap = function (d) {
+        return !!(scope.nearbyFirst(d) && d.nearbyMe && typeof d.nearbyMe.latitude === 'number' && d.nearbyRows && d.nearbyRows.length)
+      }
       scope.setJobKind = function (id) {
         if (KINDS.indexOf(id) < 0) return
         kept.kind = id; storeKind(id)
@@ -2767,16 +2772,22 @@ function jobsMapFactory() {
         })
         return out
       }
+      // Out of town there is no board: the map is Nearby's, centred on the player (data.nearbyMe).
+      var you = function () {
+        var t = town(), d = scope.data || {}
+        if (t) return valid(t.me) ? t.me : null
+        return valid(d.nearbyMe) ? d.nearbyMe : null
+      }
       var centre = function () {
         var t = town()
-        if (t && valid(t.me)) return t.me
+        if (you()) return you()
         if (t && valid(t.at)) return t.at
         return null
       }
       var signature = function () {
-        var t = town()
-        if (!t) return ''
-        var me = valid(t.me) ? t.me.latitude.toFixed(4) + ',' + t.me.longitude.toFixed(4) + ',' + Math.round(t.me.heading || 0) : ''
+        var t = town(), y = you()
+        if (!t && !y) return ''
+        var me = y ? y.latitude.toFixed(4) + ',' + y.longitude.toFixed(4) + ',' + Math.round(y.heading || 0) : ''
         return pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' +
           places().map(function (p) { return p.key + (p.picked ? '*' : '') }).join('|') + '#' + me + '#' + scope.jobDistance() +
           '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom + '#' + zoomKey()
@@ -2847,7 +2858,7 @@ function jobsMapFactory() {
 
       function drawMe(me, h, anyTile) {
         // You: a white arrow the way you face.
-        ctx.save(); ctx.translate(me.x, me.y); ctx.rotate(((town().me && town().me.heading) || 0) * Math.PI / 180)
+        ctx.save(); ctx.translate(me.x, me.y); ctx.rotate(((you() && you().heading) || 0) * Math.PI / 180)
         ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4); ctx.lineTo(-8, 9); ctx.closePath()
         ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#000'; ctx.stroke()
         ctx.restore()
@@ -2871,11 +2882,11 @@ function jobsMapFactory() {
         // The pickup point and the GPS's place get their labels first.
         items.sort(function (a, b) { return (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || (b.place.big ? 1 : 0) - (a.place.big ? 1 : 0) })
         ctx.font = '12px sans-serif'
-        var note = 'Jobs show here at the pickup point. Click a place for GPS.'
+        var note = town() ? 'Jobs show here at the pickup point. Click a place for GPS.' : 'Click a place to set the GPS there.'
         var nw = ctx.measureText(note).width
         var noteBox = { x: w - nw - 18, y: h - 24, w: nw + 12, h: 18 }
         ctx.font = 'bold 12px sans-serif'
-        placeLabels(items, w, h, [noteBox, { x: w - 110, y: 0, w: 110, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
+        placeLabels(items, w, h, [noteBox, { x: w - 250, y: 0, w: 250, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
         items.slice().reverse().forEach(function (it) {
           if (it.picked) { ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke() }
           ctx.beginPath(); ctx.arc(it.x, it.y, it.place.big ? 9 : 6, 0, Math.PI * 2)
@@ -2985,7 +2996,7 @@ function jobsMapFactory() {
             labelWidth: Math.max(ctx.measureText(name).width, ctx.measureText(pay).width) + 14 }
         })
         items.sort(function (a, b) { return (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || (b.can ? 1 : 0) - (a.can ? 1 : 0) || (b.job.pay || 0) - (a.job.pay || 0) })
-        placeLabels(items, w, h, [{ x: w - 110, y: 0, w: 110, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
+        placeLabels(items, w, h, [{ x: w - 250, y: 0, w: 250, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
         items.slice().reverse().forEach(function (it) {
           if (it.picked) { ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke() }
           ctx.beginPath(); ctx.arc(it.x, it.y, it.picked ? 9 : 7, 0, Math.PI * 2)
