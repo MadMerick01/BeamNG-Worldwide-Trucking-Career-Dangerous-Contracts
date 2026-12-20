@@ -121,7 +121,7 @@ After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming bac
 
 # yard | Car yard
 The Car yard on the Garage page sells the base version of every car and truck the game comes with, new, sorted by the licence it needs. Every player sees the same cars at the same prices.
-Your own licence and the next one start open. Press any class to open or close it. A class above your licence shows how far you have to drive for it and what it costs, and its Buy buttons say which licence you need.
+The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A dealership above your licence shows how far you have to drive for it and what it costs, and its Buy buttons say which licence you need.
 Buy brings the car out in place of yours and opens its bill in the service bay, the same as the Dealership: trade in your old car, keep it in a slot, or press Get my car back. Nothing is paid until then.
 The classes above Heavy Rigid are about trailers, not trucks: buy a trailer at the Dealership and hitch it behind a Heavy Rigid truck.
 

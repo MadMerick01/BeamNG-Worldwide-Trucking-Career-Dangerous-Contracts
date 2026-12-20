@@ -86,6 +86,21 @@ T.eq(view.classes[1].cars[1].cost, 10000, 'for its price less the trade-in')
 T.eq(view.classes[2].cars[1].over, true, 'the Roamer is above the licence')
 T.eq(view.classes[2].cars[1].allowed, false, 'so it cannot be bought')
 T.eq(view.classes[L.index('HC')].trailers, true, 'the classes above Heavy Rigid point to trailers')
+-- The dealerships: a budget and a premium lot for Learner and Car, then one for each class up to Heavy Rigid.
+T.eq(#view.dealers, #Y.DEALERS, 'every dealership is listed')
+local lots = {}
+for _, d in ipairs(view.dealers) do lots[d.id] = d end
+T.eq(lots.l_budget.cars[1].name, 'Ibishu Covet', 'a $12,000 Covet is on the budget Learner lot')
+T.eq(#lots.l_premium.cars, 0, 'not the premium one')
+T.eq(lots.c_premium.cars[1].name, 'Gavril Roamer', 'a $35,000 Roamer is on the premium Car lot')
+T.eq(lots.lc.cars[1].name, 'Gavril D-Series', 'utes at the van and ute lot')
+T.eq(lots.mr.cars[1].name, 'Gavril T-Series', 'the T-Series at the rigid truck lot')
+T.eq(lots.l_budget.mine, true, 'the Learner lots are the licence held')
+T.eq(lots.c_budget.held, nil, 'the Car lots are locked')
+T.eq(lots.c_budget.left, 40, 'with the km to go')
+T.eq(Y.dealerFor(L.index('C'), 29999, L.index), 3, 'under $30,000 is the budget Car lot')
+T.eq(Y.dealerFor(L.index('C'), 30000, L.index), 4, 'from $30,000 the premium one')
+T.eq(Y.dealerFor(L.index('HC'), 1, L.index), nil, 'no lot sells trailers')
 
 -- Buying.
 local roamer = view.classes[2].cars[1].index

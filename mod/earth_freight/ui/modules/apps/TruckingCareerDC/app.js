@@ -2121,14 +2121,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         var i = car && Number(car.index)
         if (car && car.allowed && i >= 1 && i <= 999 && i === Math.floor(i)) core('buyYardCar(' + i + ')')
       }
-      // Each class opens and closes on its own; the licence held and the next one start open.
-      scope.yardFolds = {}
-      scope.yardShown = function (k) {
-        if (!k) return false
-        var v = scope.yardFolds[k.id]
-        return typeof v === 'boolean' ? v : !!(k.mine || k.next)
+      // Dealerships: one is open at a time; it starts on the cheapest lot of the licence held.
+      scope.yardPick = null
+      scope.pickDealer = function (d) { if (d) scope.yardPick = d.id }
+      scope.yardDealer = function (yard) {
+        var list = (yard && yard.dealers) || []
+        var i
+        for (i = 0; i < list.length; i++) if (list[i].id === scope.yardPick) return list[i]
+        for (i = 0; i < list.length; i++) if (list[i].mine) return list[i]
+        return list[0] || null
       }
-      scope.yardToggle = function (k) { if (k) scope.yardFolds[k.id] = !scope.yardShown(k) }
       // Trailer: one picked in the game's vehicle menu comes out with a bill, bought or undone here.
       scope.buyPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill && scope.data.trailer.bill.payAllowed) core('buyPickedTrailer()') }
       scope.undoPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill) core('undoPickedTrailer()') }

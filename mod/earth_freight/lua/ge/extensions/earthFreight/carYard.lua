@@ -48,6 +48,32 @@ M.CARS = {
   { model = 'citybus', name = 'Wentward DT40L', price = 150000 },
 }
 
+-- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
+-- each split by price into a budget lot (below under, in dollars) and a premium one. The classes above Heavy Rigid are
+-- about trailers, sold at the Dealership.
+M.DEALERS = {
+  { id = 'l_budget', class = 'L', name = 'Rust Bucket Motors', blurb = 'Cheap little runabouts', under = 20000 },
+  { id = 'l_premium', class = 'L', name = 'Learner Lane Prestige', blurb = 'Small cars with some shine' },
+  { id = 'c_budget', class = 'C', name = 'Family Wheels', blurb = 'Big cars, SUVs and people movers', under = 30000 },
+  { id = 'c_premium', class = 'C', name = 'Grand Avenue Autos', blurb = 'Luxury and sports cars' },
+  { id = 'lc', class = 'LC', name = 'Workhorse Vans & Utes', blurb = 'Vans and utes for real work' },
+  { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Your first proper truck' },
+  { id = 'mr', class = 'MR', name = 'Rigid & Co.', blurb = 'Two-axle trucks and buses' },
+  { id = 'hr', class = 'HR', name = 'Heavy Iron Trucks', blurb = 'Big rigs and prime movers' },
+}
+
+-- The dealership that sells a car of class index class at price, or nil.
+function M.dealerFor(class, price, index)
+  local fallback
+  for i, d in ipairs(M.DEALERS) do
+    if index(d.class) == class then
+      if not d.under or price < d.under then return i end
+      fallback = fallback or i
+    end
+  end
+  return fallback
+end
+
 -- The yard's cars the game has: { model, key, config, name, price, preview }, in the order of CARS. list is the game's
 -- configs (garage.lua's configs): a model is there when the game lists any config of it. Its picture is the one of the
 -- game's own cheapest config of that model, the same on every machine: never one from the player's own folders.
@@ -158,7 +184,20 @@ function M.attach(c)
     end
     -- The trailers open the classes above Heavy Rigid: they're in the game's vehicle menu, on the Dealership tile.
     for i = licence.index('HC'), #licence.CLASSES do classes[i].trailers = true end
-    return { classes = classes, tradeIn = tradeIn, oldName = self.ownedParts and self.ownedParts.name or nil,
+    -- The dealerships: each one's cars, and its class's lock and how far off it is.
+    local dealers = {}
+    for i, d in ipairs(M.DEALERS) do
+      local k = classes[licence.index(d.class)]
+      dealers[i] = { id = d.id, name = d.name, blurb = d.blurb, class = d.class, className = k.name, cars = {},
+        held = k.held, mine = k.mine, next = k.next, left = k.left, km = k.km, price = k.price }
+    end
+    for class, k in ipairs(classes) do
+      for _, car in ipairs(k.cars) do
+        local i = M.dealerFor(class, car.price, licence.index)
+        if i then local cars = dealers[i].cars; cars[#cars + 1] = car end
+      end
+    end
+    return { classes = classes, dealers = dealers, tradeIn = tradeIn, oldName = self.ownedParts and self.ownedParts.name or nil,
       licence = state and { id = licence.CLASSES[held].id, name = licence.CLASSES[held].name } or nil,
       problem = problem, empty = #list == 0 or nil }
   end

@@ -604,7 +604,7 @@ test('the Garage tab shop has Parts counter, Dealership, Used lot and Car yard t
   assert.match(a.commands.at(-1), /core_input_actions\.triggerDownUp\('vehicle_selector'\)/, 'the same action as Ctrl+E')
   assert.doesNotMatch(a.commands.at(-1), /menu\.vehicles/, 'not the old route, which hides the UI')
 })
-test('the Car yard opens, folds its classes and buys only a car that is allowed', () => {
+test('the Car yard opens, picks a dealership and buys only a car that is allowed', () => {
   const a = app()
   a.scope.openCarYard(true)
   assert.match(a.commands.at(-1), /openCarYard\(true\)/)
@@ -613,11 +613,10 @@ test('the Car yard opens, folds its classes and buys only a car that is allowed'
   assert.equal(a.commands.length, count, 'a locked car is not asked for')
   a.scope.buyYardCar({ index: 3, allowed: true })
   assert.match(a.commands.at(-1), /buyYardCar\(3\)/, 'an allowed one is')
-  const mine = { id: 'L', mine: true }, later = { id: 'MR' }
-  assert.equal(a.scope.yardShown(mine), true, 'the licence held starts open')
-  assert.equal(a.scope.yardShown(later), false, 'a later class starts closed')
-  a.scope.yardToggle(later)
-  assert.equal(a.scope.yardShown(later), true, 'and opens when pressed')
+  const yard = { dealers: [{ id: 'l_budget' }, { id: 'c_budget', mine: true }, { id: 'lc' }] }
+  assert.equal(a.scope.yardDealer(yard).id, 'c_budget', 'it starts on the first lot of the licence held')
+  a.scope.pickDealer(yard.dealers[2])
+  assert.equal(a.scope.yardDealer(yard).id, 'lc', 'and shows the dealership picked')
 })
 test('a dangerous contract shows on the board and teleports to its start only when Lua allows it', () => {
   assert.match(html, /Dangerous contract/)
