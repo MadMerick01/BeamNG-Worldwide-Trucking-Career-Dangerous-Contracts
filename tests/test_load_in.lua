@@ -54,7 +54,7 @@ do
   local c, _, a, g = F.controller()
   g.starter = { engine = 'burnside_engine_i6' }
   T.eq(c:view().loadIn, nil, 'no curtain unless a level is loading')
-  c:startLoadIn()
+  c:startLoadIn(); c:mount(true)
   a.valid, a.reason = false, 'vehicle_required'
   c:tick(0.1)
   T.eq(c:view().loadIn.text, 'Bringing out your car', 'no car yet')
@@ -78,7 +78,7 @@ end
 -- It never waits forever, and Show the game lifts it straight away.
 do
   local c, _, a = F.controller()
-  c:startLoadIn()
+  c:startLoadIn(); c:mount(true)
   a.valid, a.reason = false, 'earth_starting'
   c:tick(0.1)
   T.eq(c:view().loadIn.text, 'Loading the world', 'Earth still loading')
@@ -88,6 +88,29 @@ do
   T.eq(c:view().loadIn, nil, 'lifted after the longest wait')
   c:startLoadIn(); c:tick(0.1)
   T.check(c:skipLoadIn(), 'Show the game'); T.eq(c:view().loadIn, nil, 'lifted at once')
+end
+
+-- Online the HUD can come up long after the car is in place: the curtain waits for it, then still shows before lifting.
+do
+  local c, _, _, g = F.controller()
+  g.starter = { engine = 'burnside_engine_i6' }
+  c:startLoadIn()
+  c:tick(0.1); c:vehicleSpawned()
+  F.advance(c, 30)
+  T.eq(c:view().loadIn.text, 'Ready', 'the car is in place')
+  T.check(c:view().loadIn ~= nil, 'still waiting for the HUD to show it')
+  c:mount(true)
+  F.advance(c, Core.LOAD_IN_SHOW_SECONDS - 0.3)
+  T.check(c:view().loadIn ~= nil, 'shown once the HUD is up')
+  F.advance(c, 0.5)
+  T.eq(c:view().loadIn, nil, 'then lifted soon: the world had already settled')
+  -- A HUD that never comes (not on the layout): given up, so it can't pop up much later.
+  c = F.controller()
+  c:startLoadIn()
+  F.advance(c, Core.LOAD_IN_HUD_SECONDS + 1)
+  T.eq(c.loadIn, nil, 'given up without the HUD')
+  c:mount(true); c:tick(0.1)
+  T.eq(c:view().loadIn, nil, 'and a HUD added later shows no curtain')
 end
 
 -- A problem the HUD has to show (no BeamNG.Earth) is never hidden.

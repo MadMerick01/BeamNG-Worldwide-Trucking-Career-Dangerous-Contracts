@@ -579,12 +579,17 @@ function M.new(deps)
   -- saying what is happening, so the player sees neither the free camera, nor the terrain freezing as it loads, nor their
   -- car arriving. It lifts once the player can take over (their car is in place, or the start page needs them) and the
   -- game has gone LOAD_IN_CALM_SECONDS without a frame longer than LOAD_IN_HITCH_SECONDS, or after LOAD_IN_MAX_SECONDS
-  -- whatever happens. Once per level; never over a setup problem the HUD has to show.
+  -- whatever happens. Once per level; never over a setup problem the HUD has to show. The timers only start once the
+  -- HUD is on screen to show it: online the HUD can come up well after the car is in place (MadMerick, 20 Dec: it went
+  -- straight to the start page), and a curtain lifted before then is never seen. Without the HUD by LOAD_IN_HUD_SECONDS
+  -- (not added to the layout), it is given up.
+  M.LOAD_IN_HUD_SECONDS = 120
   M.LOAD_IN_CALM_SECONDS = 2
+  M.LOAD_IN_SHOW_SECONDS = 1
   M.LOAD_IN_HITCH_SECONDS = 0.25
   M.LOAD_IN_MAX_SECONDS = 45
   function c:startLoadIn()
-    self.loadIn = { seconds = 0, calm = 0, text = 'Loading the world' }
+    self.loadIn = { seconds = 0, calm = 0, waited = 0, text = 'Loading the world' }
   end
   -- What the curtain says now, and true once the player can take over.
   function c:loadInStep()
@@ -608,13 +613,30 @@ function M.new(deps)
   function c:watchLoadIn(dt)
     local l = self.loadIn
     if not l then return end
-    l.seconds = l.seconds + dt
-    l.calm = dt >= M.LOAD_IN_HITCH_SECONDS and 0 or l.calm + dt
     local text, ready = self:loadInStep()
     l.text = text or l.text
-    if (ready and (text == nil or l.calm >= M.LOAD_IN_CALM_SECONDS)) or l.seconds >= M.LOAD_IN_MAX_SECONDS then
+    -- A problem the HUD has to show: lifted straight away.
+    if ready and text == nil then
       self.loadIn = nil
-      self.diag:event('load_in', string.format('%.1f s%s', l.seconds, ready and '' or ' (gave up waiting)'))
+      return
+    end
+    -- Quiet frames count from the start, so a HUD that comes up late over a world that has already settled shows the
+    -- curtain only for LOAD_IN_SHOW_SECONDS before it fades: no longer than needed.
+    l.calm = dt >= M.LOAD_IN_HITCH_SECONDS and 0 or l.calm + dt
+    if not self.hudSeen then
+      l.waited = l.waited + dt
+      if l.waited >= M.LOAD_IN_HUD_SECONDS then
+        self.loadIn = nil
+        self.diag:event('load_in', 'the HUD never showed', 'W')
+      end
+      return
+    end
+    l.seconds = l.seconds + dt
+    local settled = ready and l.calm >= M.LOAD_IN_CALM_SECONDS and l.seconds >= M.LOAD_IN_SHOW_SECONDS
+    if settled or l.seconds >= M.LOAD_IN_MAX_SECONDS then
+      self.loadIn = nil
+      self.diag:event('load_in', string.format('%.1f s after the HUD showed (%.1f s before it)%s', l.seconds, l.waited,
+        ready and '' or ' (gave up waiting)'))
     end
   end
   -- The HUD's Show the game on the curtain.

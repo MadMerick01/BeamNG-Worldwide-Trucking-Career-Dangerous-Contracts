@@ -1,0 +1,1 @@
+- **Fixed: the loading title card now shows when you join a server.** It used to finish while the HUD was still coming up, so you went straight to the start page. Now it waits for the HUD, and if the world has already finished loading by then, it shows for about a second and fades, so loading in takes no longer. Your saves still work.
