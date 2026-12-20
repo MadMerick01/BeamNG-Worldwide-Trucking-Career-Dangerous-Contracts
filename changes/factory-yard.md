@@ -1,0 +1,1 @@
+- **Car yard pictures now match the vehicles you buy.** The 200BX and Sunburst use their current models. The MD60 comes with a flatbed, and Big Rig Barn offers the TC82 prime mover alongside the 6×4 flatbed. Prices stay the same. Existing saves still work.

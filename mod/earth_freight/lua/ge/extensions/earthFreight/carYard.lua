@@ -1,55 +1,47 @@
--- The Car yard on the Garage page (MadMerick, 20 Dec): the base version of every car and truck the game comes with,
--- new, sorted by the licence each needs, so the player sees what the next licence lets them buy instead of guessing.
--- Every player sees the same cars at the same prices: each is our own config in the mod's vehicles folder
--- (earth_freight_base.pc, with the model's own default parts, and an info file with its price and Body Style), never a
--- config from the player's own folders. A model the player's game doesn't have is left out. Buy brings the car out in
--- place of the player's and opens the usual new car bill (workshop.lua): Buy keeps it, Get my car back undoes it.
+-- New stock uses exact factory configurations from docs/earth_freight_vehicle_catalogue.json.
+-- Prices are career prices. The bundled 6x4 has its own preview. Legacy base files remain
+-- available to saved vehicles, but new orders never fall back to a model's default parts.
 local M = {}
 
--- The config every car in the yard comes out as.
-M.KEY = 'earth_freight_base'
-
--- The cars, by the game's model names, at their prices. The licence each needs is licence.MODEL_CLASS with its Body
--- Style, as for any car.
 M.CARS = {
-  { model = 'wigeon', name = 'Ibishu Wigeon', price = 6000 },
-  { model = 'autobello', name = 'Autobello Piccolina', price = 9000 },
-  { model = 'miramar', name = 'Ibishu Miramar', price = 11000 },
-  { model = 'covet', name = 'Ibishu Covet', price = 12000 },
-  { model = 'coupe', name = 'Ibishu 200BX', price = 14000 },
-  { model = 'pessima', name = 'Ibishu Pessima', price = 15000 },
-  { model = 'burnside', name = 'Burnside Special', price = 15000 },
-  { model = 'sunburst', name = 'Hirochi Sunburst', price = 21000 },
-  { model = 'vivace', name = 'Cherrier Vivace', price = 22000 },
-  { model = 'etki', name = 'ETK I-Series', price = 23000 },
-  { model = 'bx', name = 'Ibishu BX-Series', price = 24000 },
-  { model = 'sbr', name = 'Hirochi SBR4', price = 45000 },
-  { model = 'bolide', name = 'Civetta Bolide', price = 60000 },
-  { model = 'pigeon', name = 'Ibishu Pigeon', price = 8000 },
-  { model = 'nine', name = 'Bruckell Nine', price = 12000 },
-  { model = 'legran', name = 'Bruckell LeGran', price = 20000 },
-  { model = 'bluebuck', name = 'Gavril Bluebuck', price = 22000 },
-  { model = 'fullsize', name = 'Gavril Grand Marshal', price = 24000 },
-  { model = 'moonhawk', name = 'Bruckell Moonhawk', price = 25000 },
-  { model = 'hopper', name = 'Ibishu Hopper', price = 25000 },
-  { model = 'wendover', name = 'Soliad Wendover', price = 26000 },
-  { model = 'lansdale', name = 'Soliad Lansdale', price = 28000 },
-  { model = 'bastion', name = 'Bruckell Bastion', price = 30000 },
-  { model = 'barstow', name = 'Gavril Barstow', price = 30000 },
-  { model = 'midtruck', name = 'Autobello Stambecco', price = 32500 },
-  { model = 'roamer', name = 'Gavril Roamer', price = 35000 },
-  { model = 'etk800', name = 'ETK 800-Series', price = 45000 },
-  { model = 'etkc', name = 'ETK K-Series', price = 55000 },
-  { model = 'scintilla', name = 'Civetta Scintilla', price = 120000 },
-  { model = 'pickup', name = 'Gavril D-Series', price = 30000 },
-  { model = 'van', name = 'Gavril H-Series', price = 32000 },
-  { model = 'md_series', name = 'Gavril MD-Series', price = 70000 },
-  { model = 'us_semi', name = 'Gavril T-Series', price = 120000 },
+  { model = 'wigeon', key = 'base', name = 'Ibishu Wigeon', price = 6000 },
+  { model = 'autobello', key = '110a_m', name = 'Autobello Piccolina', price = 9000 },
+  { model = 'miramar', key = 'base_M', name = 'Ibishu Miramar', price = 11000 },
+  { model = 'covet', key = '13s_M', name = 'Ibishu Covet', price = 12000 },
+  { model = 'bx', key = '200bx_base_M', name = 'Ibishu 200BX', price = 14000 },
+  { model = 'pessima', key = 'DX_A', name = 'Ibishu Pessima', price = 15000 },
+  { model = 'burnside', key = '2door_utility_early_3M', name = 'Burnside Special', price = 15000 },
+  { model = 'sunburst2', key = 'base_EU_M', name = 'Hirochi Sunburst', price = 21000 },
+  { model = 'vivace', key = 'vivace_110_M', name = 'Cherrier Vivace', price = 22000 },
+  { model = 'etki', key = '2400_M', name = 'ETK I-Series', price = 23000 },
+  { model = 'bx', key = 'diana_base_M', name = 'Ibishu BX-Series Diana', price = 24000 },
+  { model = 'sbr', key = 'base_RWD_M', name = 'Hirochi SBR4', price = 45000 },
+  { model = 'bolide', key = '350', name = 'Civetta Bolide', price = 60000 },
+  { model = 'pigeon', key = 'base', name = 'Ibishu Pigeon', price = 8000 },
+  { model = 'nine', key = 'nine_pickup_short', name = 'Bruckell Nine', price = 12000 },
+  { model = 'legran', key = 'base_i4_M', name = 'Bruckell LeGran', price = 20000 },
+  { model = 'bluebuck', key = 'i6a_2door', name = 'Gavril Bluebuck', price = 22000 },
+  { model = 'fullsize', key = 'fleet', name = 'Gavril Grand Marshal', price = 24000 },
+  { model = 'moonhawk', key = 'i6m', name = 'Bruckell Moonhawk', price = 25000 },
+  { model = 'hopper', key = 'xt4_M', name = 'Ibishu Hopper', price = 25000 },
+  { model = 'wendover', key = 'base_v6_A', name = 'Soliad Wendover', price = 26000 },
+  { model = 'lansdale', key = '22_cargo_A', name = 'Soliad Lansdale', price = 28000 },
+  { model = 'bastion', key = 'base_v6_A', name = 'Bruckell Bastion', price = 30000 },
+  { model = 'barstow', key = 'i6a', name = 'Gavril Barstow', price = 30000 },
+  { model = 'midtruck', key = '4x4_van_petrol', name = 'Autobello Stambecco', price = 32500 },
+  { model = 'roamer', key = 'i6_m', name = 'Gavril Roamer', price = 35000 },
+  { model = 'etk800', key = '844_150_M', name = 'ETK 800-Series', price = 45000 },
+  { model = 'etkc', key = 'kc4_250_M', name = 'ETK K-Series', price = 55000 },
+  { model = 'scintilla', key = 'gt', name = 'Civetta Scintilla', price = 120000 },
+  { model = 'pickup', key = 'd15_fleet_M_facelift', name = 'Gavril D-Series', price = 30000 },
+  { model = 'van', key = 'h15_vanster', name = 'Gavril H-Series', price = 32000 },
+  { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 70000 },
+  { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 120000, class = 'HR' },
   -- A three-axle flatbed T-Series (MadMerick, 20 Dec), so the Heavy Rigid lot has a truck: our own config with the
   -- game's own parts and its picture. Its game weight isn't known before it's out, so it's listed as a Heavy Rigid.
   { model = 'us_semi', key = 'earth_freight_base_6x4', name = 'Gavril T-Series 6x4 flatbed', price = 140000, class = 'HR',
     preview = '/vehicles/us_semi/earth_freight_base_6x4.jpg' },
-  { model = 'citybus', name = 'Wentward DT40L', price = 150000 },
+  { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 150000 },
 }
 
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
@@ -78,31 +70,28 @@ function M.dealerFor(class, price, index)
   return fallback
 end
 
--- The yard's cars the game has: { model, key, config, name, price, preview }, in the order of CARS. list is the game's
--- configs (garage.lua's configs): a model is there when the game lists any config of it. Its picture is the one of the
--- game's own cheapest config of that model, the same on every machine: never one from the player's own folders.
+-- Match both keys so two trims of the same model can never borrow each other's picture.
+-- Skip unavailable trims. The bundled flatbed only needs the underlying T-Series model.
 function M.available(list)
-  local have, picture = {}, {}
+  local models, factory = {}, {}
   for _, info in ipairs(list or {}) do
-    if type(info) == 'table' and type(info.model) == 'string' then
-      have[info.model] = true
-      local official = info.source == nil or (type(info.source) == 'string' and info.source:find('BeamNG', 1, true))
-      local ours = type(info.key) == 'string' and info.key:find(M.KEY, 1, true) == 1
-      if official and type(info.preview) == 'string' and info.preview ~= '' and not ours then
-        local best, value = picture[info.model], tonumber(info.value) or math.huge
-        if not best or value < best.value or (value == best.value and info.key < best.key) then
-          picture[info.model] = { value = value, key = info.key, preview = info.preview }
-        end
+    if type(info) == 'table' and type(info.model) == 'string' and type(info.key) == 'string' then
+      models[info.model] = true
+      if info.source == nil or info.source == 'BeamNG' or info.source == 'BeamNG - Official' then
+        factory[info.model .. '/' .. info.key] = info
       end
     end
   end
   local out = {}
   for _, car in ipairs(M.CARS) do
-    if have[car.model] then
-      local key = car.key or M.KEY
-      out[#out + 1] = { model = car.model, key = key, config = 'vehicles/' .. car.model .. '/' .. key .. '.pc',
-        name = car.name, price = car.price, class = car.class,
-        preview = car.preview or (picture[car.model] and picture[car.model].preview) or nil }
+    local id = car.model .. '/' .. car.key
+    local info = factory[id]
+    if info or (car.preview and models[car.model]) then
+      local path = 'vehicles/' .. id
+      local preview = info and info.preview
+      if type(preview) ~= 'string' or preview == '' then preview = '/' .. path .. '.jpg' end
+      out[#out + 1] = { model = car.model, key = car.key, config = path .. '.pc',
+        name = car.name, price = car.price, class = car.class, preview = car.preview or preview }
     end
   end
   return out

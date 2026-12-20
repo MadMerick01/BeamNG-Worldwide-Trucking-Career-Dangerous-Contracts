@@ -2,44 +2,32 @@ local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
 local Y = require('earthFreight/carYard')
 local L = require('earthFreight/licence')
 
--- The yard's cars are our own fixed configs, the same for every player; a model the game doesn't have is left out.
 local list = {
-  { model = 'covet', key = 'mine', config = 'vehicles/covet/mine.pc', name = 'My own Covet', value = 100, type = 'Car' },
-  { model = 'pickup', key = 'd15', config = 'vehicles/pickup/d15.pc', name = 'Gavril D-Series D15', value = 33000, type = 'Truck' },
-  { model = 'roamer', key = 'base', config = 'vehicles/roamer/base.pc', name = 'Gavril Roamer Base', value = 25000, type = 'Car' },
-  { model = 'us_semi', key = 'tractor', config = 'vehicles/us_semi/tractor.pc', name = 'Gavril T-Series Tractor', value = 90000, type = 'Truck' },
+  { model = 'covet', key = '13s_M', value = 18200, source = 'BeamNG - Official' },
+  { model = 'pickup', key = 'd15_fleet_M_facelift' },
+  { model = 'roamer', key = 'i6_m' },
+  { model = 'us_semi', key = 'tc82_base' },
 }
 local available = Y.available(list)
-local keys = {}
-for i, b in ipairs(available) do keys[i] = b.model .. ' ' .. b.config end
-T.eq(table.concat(keys, ', '), 'covet vehicles/covet/earth_freight_base.pc, roamer vehicles/roamer/earth_freight_base.pc, '
-  .. 'pickup vehicles/pickup/earth_freight_base.pc, us_semi vehicles/us_semi/earth_freight_base.pc, '
-  .. 'us_semi vehicles/us_semi/earth_freight_base_6x4.pc',
-  'our own base config of each model the game has, never the player\'s own')
-T.eq(available[1].price, 12000, 'at our price, not the config\'s')
-T.eq(available[1].name, 'Ibishu Covet', 'under the name players know')
+T.eq(#available, 5, 'includes the bundled 6x4 when T-Series is installed')
+T.eq(available[1].price, 12000, 'career price')
+T.eq(available[1].preview, '/vehicles/covet/13s_M.jpg', 'matching fallback path')
 T.eq(#Y.available({}), 0, 'no list, no yard')
+T.eq(#Y.available({ { model = 'covet', key = 'covet_tutorial' } }), 0, 'no substitute for missing trim')
+T.eq(#Y.available({ { model = 'covet', key = '13s_M', source = 'Custom' } }), 0, 'exclude player saves')
 local shown = Y.available({
-  { model = 'covet', key = 'dxi', value = 14000, source = 'BeamNG - Official', preview = '/vehicles/covet/dxi.jpg' },
-  { model = 'covet', key = 'base', value = 11000, source = 'BeamNG - Official', preview = '/vehicles/covet/base.jpg' },
-  { model = 'covet', key = 'mine', value = 10, source = 'Custom', preview = '/vehicles/covet/mine.jpg' },
+  { model = 'bx', key = 'diana_base_M', preview = 'diana.jpg' },
+  { model = 'bx', key = '200bx_base_M', preview = 'liftback.jpg' },
+  { model = 'bx', key = '200bx_base_M', source = 'Custom', preview = 'mine.jpg' },
+  { model = 'sunburst2', key = 'base_EU_M', preview = 'sunburst.jpg' },
 })
-T.eq(shown[1].preview, '/vehicles/covet/base.jpg', 'its picture is the game\'s own cheapest config of it, never the player\'s')
-
--- Every car in the yard has its config and info file in the mod, and a licence class.
-local root = (arg[0]:match('^(.*)[/\\]') or '.') .. '/../mod/earth_freight/'
+T.eq(shown[1].preview, 'liftback.jpg', '200BX thumbnail')
+T.eq(shown[1].config, 'vehicles/bx/200bx_base_M.pc', '200BX spawn path')
+T.eq(shown[2].preview, 'sunburst.jpg', 'current Sunburst')
+T.eq(shown[3].preview, 'diana.jpg', 'Diana thumbnail')
+T.eq(shown[3].config, 'vehicles/bx/diana_base_M.pc', 'Diana spawn path')
+T.eq(#Y.CARS, 35, 'all listings retained')
 for _, car in ipairs(Y.CARS) do
-  local key = car.key or Y.KEY
-  local pc = io.open(root .. 'vehicles/' .. car.model .. '/' .. key .. '.pc')
-  local info = io.open(root .. 'vehicles/' .. car.model .. '/info_' .. key .. '.json')
-  T.check(pc ~= nil, car.name .. ' has its config')
-  T.check(info ~= nil, car.name .. ' has its info file')
-  if info then
-    local text = info:read('*a')
-    T.check(text:find('"Value": ' .. car.price, 1, true) ~= nil, car.name .. ' costs the same in the game\'s menu')
-    info:close()
-  end
-  if pc then pc:close() end
   T.check(L.MODEL_CLASS[car.model] ~= nil, car.name .. ' has a licence class')
 end
 
@@ -78,7 +66,7 @@ local function names(k) local out = {} for _, car in ipairs(k.cars) do out[#out 
 T.eq(names(view.classes[1]), 'Ibishu Covet', 'a light car is a Learner one')
 T.eq(names(view.classes[2]), 'Gavril Roamer', 'an SUV needs a Car licence')
 T.eq(names(view.classes[3]), 'Gavril D-Series', 'a ute needs Light Commercial')
-T.eq(names(view.classes[L.index('MR')]), 'Gavril T-Series', 'a T-Series is at least a Medium Rigid')
+T.eq(#view.classes[L.index('MR')].cars, 0, 'no prime mover offered under MR')
 T.eq(view.classes[1].mine, true, 'Learner is yours')
 T.eq(view.classes[2].next, true, 'Car is next')
 T.eq(view.classes[2].left, 40, 'with 40 km to go')
@@ -96,9 +84,9 @@ T.eq(lots.l_budget.cars[1].name, 'Ibishu Covet', 'a $12,000 Covet is on the budg
 T.eq(#lots.l_premium.cars, 0, 'not the premium one')
 T.eq(lots.c_premium.cars[1].name, 'Gavril Roamer', 'a $35,000 Roamer is on the premium Car lot')
 T.eq(lots.lc.cars[1].name, 'Gavril D-Series', 'utes at the van and ute lot')
-T.eq(lots.mr.cars[1].name, 'Gavril T-Series', 'the T-Series at the rigid truck lot')
-T.eq(lots.hr.cars[1].name, 'Gavril T-Series 6x4 flatbed', 'and the three-axle one at the Heavy Rigid lot')
-T.eq(lots.hr.cars[1].preview, '/vehicles/us_semi/earth_freight_base_6x4.jpg', 'with its own picture')
+T.eq(lots.hr.cars[1].name, 'Gavril T-Series TC82 prime mover', 'prime mover needs HR')
+T.eq(lots.hr.cars[2].name, 'Gavril T-Series 6x4 flatbed', 'and the three-axle one at the Heavy Rigid lot')
+T.eq(lots.hr.cars[2].preview, '/vehicles/us_semi/earth_freight_base_6x4.jpg', 'with its own picture')
 T.eq(lots.l_budget.mine, true, 'the Learner lots are the licence held')
 T.eq(lots.c_budget.held, nil, 'the Car lots are locked')
 T.eq(lots.c_budget.left, 40, 'with the km to go')
@@ -113,7 +101,7 @@ T.check(c.carFeedback:find('Car %(C%) licence to buy this car') ~= nil, 'with wh
 T.eq(spawned, nil, 'and nothing comes out')
 local covet = view.classes[1].cars[1].index
 T.eq(c:buyYardCar(covet), true, 'the Covet comes out')
-T.eq(spawned, 'covet vehicles/covet/earth_freight_base.pc', 'from our base config')
+T.eq(spawned, 'covet vehicles/covet/13s_M.pc', 'from our base config')
 T.eq(c.secondHand.new, true, 'as a new car, for the new car bill')
 T.eq(c.secondHand.price, 12000, 'at its price')
 T.eq(c.secondHand.km, nil, 'with no km, so it is not worn')
