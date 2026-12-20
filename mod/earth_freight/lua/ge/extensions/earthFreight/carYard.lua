@@ -48,18 +48,28 @@ M.CARS = {
   { model = 'citybus', name = 'Wentward DT40L', price = 150000 },
 }
 
--- The yard's cars the game has: { model, key, config, name, price }, in the order of CARS. list is the game's configs
--- (garage.lua's configs): a model is there when the game lists any config of it.
+-- The yard's cars the game has: { model, key, config, name, price, preview }, in the order of CARS. list is the game's
+-- configs (garage.lua's configs): a model is there when the game lists any config of it. Its picture is the one of the
+-- game's own cheapest config of that model, the same on every machine: never one from the player's own folders.
 function M.available(list)
-  local have = {}
+  local have, picture = {}, {}
   for _, info in ipairs(list or {}) do
-    if type(info) == 'table' and type(info.model) == 'string' then have[info.model] = true end
+    if type(info) == 'table' and type(info.model) == 'string' then
+      have[info.model] = true
+      local official = info.source == nil or (type(info.source) == 'string' and info.source:find('BeamNG', 1, true))
+      if official and type(info.preview) == 'string' and info.preview ~= '' and info.key ~= M.KEY then
+        local best, value = picture[info.model], tonumber(info.value) or math.huge
+        if not best or value < best.value or (value == best.value and info.key < best.key) then
+          picture[info.model] = { value = value, key = info.key, preview = info.preview }
+        end
+      end
+    end
   end
   local out = {}
   for _, car in ipairs(M.CARS) do
     if have[car.model] then
       out[#out + 1] = { model = car.model, key = M.KEY, config = 'vehicles/' .. car.model .. '/' .. M.KEY .. '.pc',
-        name = car.name, price = car.price }
+        name = car.name, price = car.price, preview = picture[car.model] and picture[car.model].preview or nil }
     end
   end
   return out
@@ -141,7 +151,7 @@ function M.attach(c)
         local cost = math.max(0, entry.price - tradeIn)
         local over = class > held
         local cars = classes[class].cars
-        cars[#cars + 1] = { index = index, name = entry.name, price = entry.price,
+        cars[#cars + 1] = { index = index, name = entry.name, price = entry.price, preview = entry.preview,
           cost = cost, short = cost > balance and cost - balance or nil, over = over or nil,
           allowed = problem == nil and not over and self:canAfford(cost) }
       end

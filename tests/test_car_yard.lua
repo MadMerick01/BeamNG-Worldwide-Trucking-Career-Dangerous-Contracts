@@ -18,6 +18,12 @@ T.eq(table.concat(keys, ', '), 'covet vehicles/covet/earth_freight_base.pc, roam
 T.eq(available[1].price, 12000, 'at our price, not the config\'s')
 T.eq(available[1].name, 'Ibishu Covet', 'under the name players know')
 T.eq(#Y.available({}), 0, 'no list, no yard')
+local shown = Y.available({
+  { model = 'covet', key = 'dxi', value = 14000, source = 'BeamNG - Official', preview = '/vehicles/covet/dxi.jpg' },
+  { model = 'covet', key = 'base', value = 11000, source = 'BeamNG - Official', preview = '/vehicles/covet/base.jpg' },
+  { model = 'covet', key = 'mine', value = 10, source = 'Custom', preview = '/vehicles/covet/mine.jpg' },
+})
+T.eq(shown[1].preview, '/vehicles/covet/base.jpg', 'its picture is the game\'s own cheapest config of it, never the player\'s')
 
 -- Every car in the yard has its config and info file in the mod, and a licence class.
 local root = (arg[0]:match('^(.*)[/\\]') or '.') .. '/../mod/earth_freight/'
