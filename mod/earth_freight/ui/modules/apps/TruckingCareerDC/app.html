@@ -94,6 +94,10 @@
     .ef-blocked { display: block; width: 100%; margin-top: 4px; padding: 6px 2px !important; text-align: left; background: none !important; border: none !important; color: #9ccbe8 !important; font-size: 13px !important } .ef-rail > button.ef-on { background: rgba(77,111,134,.35); color: #f2f6f5; box-shadow: inset 3px 0 #9ccbe8 }
     .ef-toast.ef-trailer-stored { top:50%; transform:translate(-50%, -50%); white-space:pre-line }
     .ef-panel { flex: 1; min-height: 0; overflow: auto; padding: 10px 18px 16px }
+    .ef-panel, .ef-rail { scrollbar-width: thin; scrollbar-color: #f5c542 rgba(255,255,255,.08) }
+    .ef-panel::-webkit-scrollbar, .ef-rail::-webkit-scrollbar { display: block; width: 10px }
+    .ef-panel::-webkit-scrollbar-track, .ef-rail::-webkit-scrollbar-track { background: rgba(255,255,255,.08); border-radius: 5px }
+    .ef-panel::-webkit-scrollbar-thumb, .ef-rail::-webkit-scrollbar-thumb { background: #f5c542; border-radius: 5px; border: 2px solid rgba(10,15,21,.97) }
     .ef-p-route > div { column-count: 2; column-gap: 24px } .ef-p-route .ef-sec, .ef-p-route > div > div { break-inside: avoid }
     .ef-tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
     /* Restyle: CarKov's layout and buttons, in trucking's own hi-vis yellow and steel blue. */
