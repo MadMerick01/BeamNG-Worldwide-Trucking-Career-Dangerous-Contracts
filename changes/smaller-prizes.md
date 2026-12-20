@@ -1,1 +1,0 @@
-- **Mayday Rescue and Time Trials pay less online.** The first trucker to a Mayday Rescue scene now wins $40,000. When the Time Trials week ends, 1st on each track wins $40,000, 2nd $20,000 and 3rd $10,000. The Time Trials help page and the server's live page show the new prizes. Your save still works and nothing needs deleting.

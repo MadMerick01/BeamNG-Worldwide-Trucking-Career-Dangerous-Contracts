@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 453 · 20 Dec 2026
+
+- **Mayday Rescue and Time Trials pay less online.** The first trucker to a Mayday Rescue scene now wins $40,000. When the Time Trials week ends, 1st on each track wins $40,000, 2nd $20,000 and 3rd $10,000. The Time Trials help page and the server's live page show the new prizes. Your save still works and nothing needs deleting.
+
 ## Build 452 · 20 Dec 2026
 
 - **Car yard pictures now match the vehicles you buy.** The 200BX and Sunburst use their current models. The MD60 comes with a flatbed, and Big Rig Barn offers the TC82 prime mover alongside the 6×4 flatbed. Prices stay the same. Existing saves still work.
