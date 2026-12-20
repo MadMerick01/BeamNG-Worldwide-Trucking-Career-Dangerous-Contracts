@@ -3075,21 +3075,6 @@ do
   T.eq(io.files[A].vehicle.value, nil, 'while a new car still saves no price of its own')
 end
 
--- The starter Burnside Rusty trades in and sells for a flat price, less its repair, whatever it is worth.
-do
-  local pricing, Fleet = require('earthFreight/pricing'), require('earthFreight/fleet')
-  local c = F.controller()
-  c:tick(0.1); c:tick(0.6); c:tick(0.6)
-  c.ownedParts.configFile = 'vehicles/burnside/earth_freight_starter.pc'
-  T.eq(c:tradeIn(0), pricing.STARTER_TRADE_IN, 'the starter trades in for the flat price')
-  local repair = pricing.repairCost(2000, pricing.carWorth(c.ownedParts))
-  T.eq(c:tradeIn(2000), pricing.STARTER_TRADE_IN - repair, 'less the repair it needs')
-  T.eq(pricing.carTradeIn(1000000, 1e9, true), 0, 'never below $0')
-  T.eq(Fleet.sale(34175, 0, true), 2500, 'a parked starter sells for $2,500')
-  T.eq(Fleet.sale(34175, 0), math.floor(34175 * pricing.CAR_TRADE_IN_SHARE + 0.5), 'another car sells for its share')
-  T.check(not pricing.isStarter('vehicles/burnside/earth_freight_base.pc'), 'another Burnside is not the starter')
-end
-
 -- A photo of the player's car after parts are paid for, shown on the Your truck card.
 do
   local c, _, a, g = F.controller()

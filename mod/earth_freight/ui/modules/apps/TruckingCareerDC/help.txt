@@ -149,7 +149,6 @@ Every parts bill says what class your car will be with the new parts. It turns r
 You start with {startSlots} car slots. A base or a corp gives you {baseSlots}, and then you can buy a {boughtSlots}th for {slotPrice}.
 Drive brings a parked car to you anywhere for {driveFee} and parks the one you are in. Each car keeps its own parts, fuel and damage.
 Sell pays {sellShare} of a car's worth, less any repair.
-Your starter Burnside Rusty is a rust bucket: it only ever trades in or sells for {starterTradeIn}, less any repair, whatever parts you've put on it.
 A trailer adds cargo space. Each load is shared between your car and the trailer. You need the right hitch on your car: fit one with Buy parts.
 Most trailers take a ball hitch, a gooseneck or a fifth wheel. The EU tankers are drawbar trailers: they hitch to a rigid truck's drawbar hitch (a pintle hook or towing jaw), not a fifth wheel.
 Back up slowly to a trailer and it hitches itself. It only adds space once it is hitched.

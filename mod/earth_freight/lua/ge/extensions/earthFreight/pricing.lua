@@ -20,21 +20,6 @@ M.PART_TRADE_IN_SHARE = 0.3
 -- traded in for a share of its Value, less the repair it needs; a trade-in is never below $0.
 M.DEFAULT_CAR_PRICE = 10000
 M.CAR_TRADE_IN_SHARE = 0.5
--- The starter Burnside Rusty is a rust bucket: it trades in, and sells from Your cars, for this
--- flat price less its repair, whatever its parts add (MadMerick, 21 Dec).
-M.STARTER_TRADE_IN = 2500
-
--- Whether a car's .pc file is the starter Burnside Rusty's (workshop.lua's STARTER_CONFIG).
-function M.isStarter(configFile)
-  return type(configFile) == 'string' and configFile:match('earth_freight_starter%.pc$') ~= nil
-end
-
--- What a car trades in or sells for: a share of its worth, or the flat starter price, less the
--- repair it needs. Never below $0.
-function M.carTradeIn(worth, repair, starter)
-  local base = starter and M.STARTER_TRADE_IN or math.floor((worth or M.DEFAULT_CAR_PRICE) * M.CAR_TRADE_IN_SHARE + 0.5)
-  return math.max(0, base - math.floor((repair or 0) + 0.5))
-end
 
 -- The car's Value for repair pricing: its game Value, or the dealer's flat price when it has none.
 local function repairValue(value)

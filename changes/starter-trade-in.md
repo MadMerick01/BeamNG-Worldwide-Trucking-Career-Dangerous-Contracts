@@ -1,1 +1,0 @@
-- **Your starter Burnside Rusty now trades in for just $2,500**, less any repair it needs, when you buy another car. It used to count as worth tens of thousands, so trading it in paid for most of a new car. Selling it from Your cars on the Garage tab pays the same $2,500. Your saves still work.
