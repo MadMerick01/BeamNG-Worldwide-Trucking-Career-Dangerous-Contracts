@@ -1185,7 +1185,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // job details only when you select one on the map"): Any, Short, Medium and Long show the jobs map with the town
       // jobs that far as pins, and a job's card only once its pin is picked. Contracts shows no map, only cards: the
       // jobs that move you to their start (dangerous contracts and the beacon), fuel runs, power runs and VIP Race
-      // Transit. Contracts shows only when it has jobs, and away from a town (no map to show) it is the only choice.
+      // Transit. Contracts shows only when it has jobs. Away from a town the distances give way to Nearby (nearbyFirst).
       if (!kept.kind) kept.kind = storedKind()
       if (!kept.mapFit) kept.mapFit = 0
       scope.kindCount = function (id, d) {
@@ -1212,10 +1212,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.filtersShown = function (d) { return !!(d && d.town) || scope.kindCount('contracts', d) > 0 }
       scope.jobKind = function (d) {
         d = d || scope.data
-        var contracts = kept.kind === 'contracts' || !(d && d.town)
-        return contracts && scope.kindCount('contracts', d) > 0 ? 'contracts' : 'map'
+        return kept.kind === 'contracts' && scope.kindCount('contracts', d) > 0 ? 'contracts' : 'map'
       }
       scope.mapMode = function () { return scope.jobKind(scope.data) === 'map' }
+      // Out of town with no job, Nearby is the page (MadMerick, 20 Dec: "when not on a job the nearby tab is the most
+      // important, it shows where the player needs to go to get a delivery"): first, always open and framed. Contracts
+      // still shows the fuel, power and VIP cards instead.
+      scope.nearbyFirst = function (d) { return !!(d && !d.load && !d.town && scope.mapMode()) }
       scope.setJobKind = function (id) {
         if (KINDS.indexOf(id) < 0) return
         kept.kind = id; storeKind(id)
