@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 448 · 20 Dec 2026
+
+- **Choose new vehicles at the Car yard and trailers or dollies at the Trailer Yard.** These shops replace the Dealership button in the Garage. Review the bill before you confirm a purchase.
+- You can now buy your next licence at a locked car yard once you qualify. Your existing saves still work.
+
 ## Build 447 · 20 Dec 2026
 
 - **The Car yard's Heavy Rigid dealership is now Big Rig Barn**, and it sells a three-axle Gavril T-Series 6x4 flatbed, so there's a truck to buy with a Heavy Rigid licence.

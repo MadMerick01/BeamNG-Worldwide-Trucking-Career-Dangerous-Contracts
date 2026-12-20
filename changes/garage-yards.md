@@ -1,2 +1,0 @@
-- **Choose new vehicles at the Car yard and trailers or dollies at the Trailer Yard.** These shops replace the Dealership button in the Garage. Review the bill before you confirm a purchase.
-- You can now buy your next licence at a locked car yard once you qualify. Your existing saves still work.
