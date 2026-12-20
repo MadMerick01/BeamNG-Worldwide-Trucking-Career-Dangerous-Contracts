@@ -2808,3 +2808,34 @@ test('Base tiles separate browsing from purchases and driveway work', () => {
   assert.ok(base.includes("isConfirming('home', data.home.price)"))
   assert.ok(base.includes('redevelopDepot(p.choice,true)'))
 })
+
+test('Used lot shows the next licence for unsold locked stock and keeps review separate from payment', () => {
+  const a = app()
+  const offer = { slot: 2, licence: { id: 'MR', over: true }, allowed: false }
+  const licence = { id: 'LR', next: { id: 'MR', price: 1000 }, ready: true, canBuy: false }
+  a.scope.data = { usedCars: { offers: [offer] }, licence }
+  assert.equal(a.scope.usedLotUpgrade(), true)
+  const before = a.commands.length
+  a.scope.buyUsedCar(offer)
+  a.scope.buyLicence()
+  assert.equal(a.commands.length, before)
+  a.scope.askToPay('usedLicence', 1000)
+  a.scope.openUsedCars(false)
+  assert.equal(a.scope.isConfirming('usedLicence', 1000), false)
+  a.scope.openUsedCars(true)
+  licence.canBuy = true
+  a.scope.buyLicence()
+  assert.match(a.commands.at(-1), /buyLicence\(\)/)
+  offer.sold = true
+  assert.equal(a.scope.usedLotUpgrade(), false)
+  offer.sold = false
+  offer.licence.over = false
+  offer.allowed = true
+  assert.equal(a.scope.usedLotUpgrade(), false)
+  a.scope.buyUsedCar(offer)
+  assert.match(a.commands.at(-1), /buyUsedCar\(2\)/)
+  const lot = html.slice(html.indexOf('Second-Hand Motors'), html.indexOf('ng-if="data.carYard.trailerYard"'))
+  for (const label of ['ef-yard-car', 'Review deal', 'Good deal', 'offer.km', 'offer.keepCost', 'offer.short', 'Confirm licence']) {
+    assert.ok(lot.includes(label), label)
+  }
+})

@@ -1,0 +1,1 @@
+- **Second-Hand Motors** in the Garage's Used lot now shows the price after trade-in alongside mileage and local deals. Review a deal before paying, or buy your next licence here once you qualify. Existing saves still work.

@@ -1692,25 +1692,43 @@
         <div ng-if="data.refuel && data.refuel.warning && !data.refuel.problem && !data.refuel.full" role="note" style="margin:0 0 6px;font-size:13px;color:#f2c94c;" ng-style="data.refuel.roadside && {color: '#eb5757'}">&#9888; {{data.refuel.warning}}</div>
           <div ng-if="data.refuel && data.refuel.problem" style="margin:0 0 6px;font-size:13px;color:#f2c94c;">{{data.refuel.problem}}</div>
           <div ng-if="data.fuelFeedback" role="status" style="margin:0 0 6px;">{{data.fuelFeedback}}</div>
-        <div ng-if="!data.carChange && !data.partsChange && data.usedCars && !data.carYard" style="margin:0 0 8px;padding:10px;border:2px solid #9ccbe8;border-radius:6px;">
-          <div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:1;min-width:0;font-weight:bold;color:#9ccbe8;">Second-hand cars<span ng-if="data.usedCars.town"> in {{data.usedCars.town}}</span></span><button type="button" ng-click="openUsedCars(false)" style="padding:3px 10px;">Close</button></div>
-          <div style="font-size:12px;color:#7d8b88;">Every town has its own. Drive to another town to see different cars.</div>
-          <div ng-if="data.usedCars.offers.length === 0" style="margin-top:6px;color:#c9d6d2;">No second-hand cars here right now.</div>
-          <div ng-repeat="offer in data.usedCars.offers track by offer.slot" style="display:flex;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(156,203,232,.3);">
-            <img ng-if="offer.preview" ng-src="{{offer.preview}}" alt="" style="width:96px;height:54px;object-fit:cover;border-radius:4px;flex:none;">
-            <div style="flex:1;min-width:0;">
-              <div style="font-weight:bold;overflow-wrap:anywhere;">{{offer.name}}</div>
-              <div style="font-size:13px;color:#c9d6d2;">{{distKm(offer.km)}} &middot; ${{offer.price | number:0}} <span>({{offer.share}}% of new)</span> <span ng-if="offer.share < 80" style="padding:0 5px;border-radius:3px;background:#6fcf97;color:#0a0f15;font-weight:bold;font-size:12px;">Good deal</span></div>
-              <div style="font-size:13px;">You pay ${{offer.cost | number:0}} after your trade-in<span ng-if="offer.keepCost != null">, or ${{offer.keepCost | number:0}} to keep your car in Your cars</span>.</div>
-              <div ng-if="offer.licence" ng-style="{color: offer.licence.over ? '#eb5757' : '#c9d6d2', fontWeight: offer.licence.over ? 'bold' : 'normal'}" style="font-size:13px;"><b style="padding:0 5px;border-radius:3px;background:#f2c94c;color:#0a0f15;">{{offer.licence.id}}</b> {{offer.licence.over ? 'Needs a ' + offer.licence.name + ' licence. Yours is ' + data.usedCars.licence.name + ' (' + data.usedCars.licence.id + ').' : offer.licence.name + ' licence'}}</div>
-              <div ng-if="offer.short && !offer.sold" style="font-size:13px;color:#eb5757;">${{offer.short | number:0}} short.</div>
-              <button type="button" ng-click="buyUsedCar(offer)" ng-disabled="!offer.allowed" ng-style="offer.allowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="margin-top:4px;padding:5px 12px;border:1px solid #4d6f86;border-radius:4px;">{{offer.sold ? 'Bought' : 'Buy this one'}}</button>
+        <div ng-if="!data.carChange && !data.partsChange && data.usedCars && !data.carYard" class="ef-yard">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <b style="flex:1;color:#f5c542;">Second-Hand Motors<span ng-if="data.usedCars.town"> &middot; {{data.usedCars.town}}</span></b>
+            <button type="button" ng-click="openUsedCars(false)">Close</button>
+          </div>
+          <small>Each town has different stock. Review deal brings the car out. You pay only when you confirm.</small>
+          <div ng-if="data.usedCars.oldName" style="margin:6px 0;">Trade-in &middot; {{data.usedCars.oldName}} &middot; ${{data.usedCars.tradeIn | number:0}}</div>
+          <div ng-if="usedLotUpgrade()" class="ef-yard-class">
+            <b>{{data.licence.id}} &rarr; {{data.licence.next.name}} ({{data.licence.next.id}})</b>
+            <small ng-if="!data.licence.ready">Drive {{distKm(data.licence.next.km - data.licence.km)}} more in your highest class. Licence costs ${{data.licence.next.price | number:0}}.</small>
+            <div ng-if="data.licence.ready">
+              <button type="button" class="ef-yard-buy" ng-if="!isConfirming('usedLicence', data.licence.next.price)" ng-disabled="!data.licence.canBuy" ng-click="askToPay('usedLicence', data.licence.next.price)">Upgrade licence &middot; ${{data.licence.next.price | number:0}}</button>
+              <span ng-if="isConfirming('usedLicence', data.licence.next.price)">
+                <button type="button" class="ef-yard-buy" ng-disabled="!data.licence.canBuy" ng-click="cancelPay(); buyLicence()">Confirm licence &middot; ${{data.licence.next.price | number:0}}</button>
+                <button type="button" ng-click="cancelPay()">Cancel</button>
+              </span>
+              <small ng-if="!data.licence.canBuy">Insufficient funds</small>
             </div>
           </div>
-          <div ng-if="data.usedCars.oldName" style="margin-top:8px;font-size:13px;color:#c9d6d2;">Your {{data.usedCars.oldName}} trades in for ${{data.usedCars.tradeIn | number:0}}.</div>
-          <div style="font-size:12px;color:#7d8b88;">Buy this one brings the car out in place of yours and shows its bill. They look worn but drive like new.</div>
-          <div ng-if="data.usedCars.problem" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.usedCars.problem}}</div>
-          <div ng-if="data.carFeedback" role="status" style="margin-top:4px;">{{data.carFeedback}}</div>
+          <p ng-if="!data.usedCars.offers.length && !data.usedCars.problem">No second-hand cars here right now.</p>
+          <div ng-repeat="offer in data.usedCars.offers track by offer.slot" class="ef-yard-car">
+            <img ng-if="offer.preview" ng-src="{{offer.preview}}" alt="">
+            <div style="flex:1;min-width:135px;">
+              <div class="ef-yard-name">{{offer.name}}</div>
+              <small>{{distKm(offer.km)}} &middot; {{offer.share}}% of new <b ng-if="offer.share < 80 && !offer.sold" class="ef-yard-lot-ok">Good deal</b></small>
+              <div ng-if="offer.licence" ng-class="{'ef-yard-lot-lock': offer.licence.over}">{{offer.licence.name}} ({{offer.licence.id}}) licence</div>
+              <div>Asking price &middot; ${{offer.price | number:0}}</div>
+              <div ng-if="!offer.sold">
+                <b class="ef-yard-lot-ok">You pay ${{offer.cost | number:0}} after trade-in</b>
+                <div ng-if="offer.keepCost != null"><small>Keep both for ${{offer.keepCost | number:0}}</small></div>
+                <div ng-if="offer.short" style="color:#eb5757;">${{offer.short | number:0}} short</div>
+              </div>
+            </div>
+            <button type="button" class="ef-yard-buy" ng-click="buyUsedCar(offer)" ng-disabled="!offer.allowed">{{offer.sold ? 'Bought' : offer.licence.over ? 'Needs ' + offer.licence.id : 'Review deal'}}</button>
+          </div>
+          <div ng-if="data.usedCars.problem" class="ef-yard-lot-lock">{{data.usedCars.problem}}</div>
+          <div ng-if="data.carFeedback" role="status">{{data.carFeedback}}</div>
         </div>
         <div ng-if="!data.carChange && !data.partsChange && data.carYard" class="ef-yard">
           <div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:1;min-width:0;font-weight:bold;color:#f5c542;">{{data.carYard.trailerYard ? 'Trailer Yard' : 'Car yard'}}<span ng-if="data.carYard.licence" style="font-weight:normal;color:#c9d6d2;"> &middot; your licence: {{data.carYard.licence.name}} ({{data.carYard.licence.id}})</span></span><button type="button" class="ef-q" ng-click="help(data.carYard.trailerYard ? 'cars' : 'yard')" title="How this works" aria-label="How this works">?</button><button type="button" ng-click="openCarYard(false)" style="padding:3px 10px;">Close</button></div>
