@@ -1,0 +1,1 @@
+- **Keep your driving camera when you load in, buy a vehicle or change parts.** Take your time choosing a truck. The game remembers your last driving view on this PC, including when you undo a purchase. Your existing saves still work.
