@@ -1,0 +1,6 @@
+{
+  "Configuration": "Earth Freight base",
+  "format": 2,
+  "model": "midtruck",
+  "parts": {}
+}

@@ -1072,7 +1072,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         'Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.',
         'Drive to a town\'s pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on Dispatch. Pick a job and press Take job: it fills your car.',
         'Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.',
-        'You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.',
+        'You start on a Learner licence, which covers light cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.',
         'The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.'
       ]
       scope.introSteps = FALLBACK_STEPS
@@ -2115,6 +2115,20 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.buyUsedCar = function (offer) {
         if (offer && offer.allowed && [1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(offer.slot) >= 0) core('buyUsedCar(' + offer.slot + ')')
       }
+      // Car yard: every base car by licence class; a car is picked by its place in the yard's list.
+      scope.openCarYard = function (open) { core('openCarYard(' + (open ? 'true' : 'false') + ')') }
+      scope.buyYardCar = function (car) {
+        var i = car && Number(car.index)
+        if (car && car.allowed && i >= 1 && i <= 999 && i === Math.floor(i)) core('buyYardCar(' + i + ')')
+      }
+      // Each class opens and closes on its own; the licence held and the next one start open.
+      scope.yardFolds = {}
+      scope.yardShown = function (k) {
+        if (!k) return false
+        var v = scope.yardFolds[k.id]
+        return typeof v === 'boolean' ? v : !!(k.mine || k.next)
+      }
+      scope.yardToggle = function (k) { if (k) scope.yardFolds[k.id] = !scope.yardShown(k) }
       // Trailer: one picked in the game's vehicle menu comes out with a bill, bought or undone here.
       scope.buyPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill && scope.data.trailer.bill.payAllowed) core('buyPickedTrailer()') }
       scope.undoPickedTrailer = function () { if (scope.data.trailer && scope.data.trailer.bill) core('undoPickedTrailer()') }

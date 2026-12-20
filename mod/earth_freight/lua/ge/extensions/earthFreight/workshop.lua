@@ -989,7 +989,8 @@ function M.attach(c)
     if previous then oldFuel = previous.oldFuel
     elseif self.fuel and self.fuel.vehicleId == owned.id then oldFuel = self.fuel.litres end
     self.pendingCar = {
-      id = snapshot.id, model = snapshot.model, name = base.name or snapshot.model, base = base, used = used,
+      -- A car from the Car yard (carYard.lua) comes the second-hand car's way, but new: its bill is a new car's.
+      id = snapshot.id, model = snapshot.model, name = base.name or snapshot.model, base = base, used = used and not used.new and used or nil,
       price = price, extras = extrasCost, tradeIn = tradeIn, repair = repair, oldDamage = oldDamage, oldFuel = oldFuel,
       cost = math.max(0, price + extrasCost - tradeIn), fromId = owned.id,
       -- Keeping the old car and sending it home: no trade-in.
@@ -1171,8 +1172,8 @@ function M.attach(c)
     if pending.used then
       snapshot.used, snapshot.km = true, pending.used.km
       self.soldUsed[pending.used.id] = true
-      self.secondHand = nil
     end
+    self.secondHand = nil
     local previous = self.ownedParts and self.ownedParts.model
     self:adoptParts(snapshot)
     -- The last car's photo is not this one's, even of the same model: the card shows the new car's

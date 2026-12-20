@@ -3876,7 +3876,8 @@ do
   c.profile.progression.balance = 100000
   local heavy = {}
   g.mass = function(_, id) return heavy[id] or 1500 end
-  c.profile.progression.licence = { class = 'C', km = 100 }
+  -- The fixture's own car is a D-Series, a Light Commercial rig.
+  c.profile.progression.licence = { class = 'LC', km = 175 }
   c:partsMenuOpening(false, 'cars'); c:partsMenuOpening(true, 'cars')
   g.vehicleId, g.model, a.vehicle = 2, 'sport', { id = 2, model = 'sport' }; c:tick(0.1); c:tick(0.1)
   T.check(c:view().carChange ~= nil, 'the car is billed')
@@ -3894,7 +3895,7 @@ do
   local box
   for _, e in ipairs(sent) do if e.name == 'EarthFreightTooBig' then box = e.data end end
   T.check(box and box.open, 'a box over the menu')
-  T.eq(box.need.id, 'MR', 'names the licence the truck needs'); T.eq(box.held.id, 'C', 'and the one held')
+  T.eq(box.need.id, 'MR', 'names the licence the truck needs'); T.eq(box.held.id, 'LC', 'and the one held')
   T.check(box.hint:find('km more') ~= nil, 'and how far there is to go')
   c:tooBigShown(box.serial); F.advance(c, 2)
   T.eq(toasted('Above your licence'), nil, 'no corner pop-up once the box showed')
@@ -3914,6 +3915,33 @@ do
   heavy[4] = 12000
   g.vehicleId, g.model, a.vehicle = 4, 'sport', { id = 4, model = 'sport' }; c:tick(0.1); c:tick(0.1); F.advance(c, 2)
   T.check(toasted('Above your licence').msg:find('Medium Rigid') ~= nil, 'the pop-up says which licence is needed')
+end
+
+-- The Car yard: a new car from the yard comes out with a new car bill, at its own price, not worn.
+do
+  local c, _, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.profile.progression.balance = 100000
+  c.profile.progression.licence = { class = 'RT', km = 1850 }
+  c.profile.progression.licenceRules = require('earthFreight/licence').RULES
+  T.eq(c:view().carYard, nil, 'the yard is closed until opened')
+  c:openCarYard(true)
+  local yard = c:view().carYard
+  local ute, count = nil, 0
+  for _, k in ipairs(yard.classes) do for _, car in ipairs(k.cars) do count = count + 1; if car.name == 'Gavril D-Series' then ute = car end end end
+  T.eq(count, 1, 'only the models the game has')
+  T.check(ute ~= nil and ute.allowed, 'the D-Series is in the yard')
+  T.eq(ute.price, 30000, 'at its price')
+  T.check(c:buyYardCar(ute.index), 'car brought out'); T.eq(g.spawns[#g.spawns].config, 'vehicles/pickup/earth_freight_base.pc', 'our base config')
+  T.eq(c:view().carYard, nil, 'the yard closes for the bill')
+  local wears = #g.wears
+  c:vehicleSpawned(); c:tick(0.1)
+  local bill = c:view().carChange
+  T.check(bill ~= nil, 'a bill opens, even for the model the player already drives')
+  T.eq(bill.price, 30000, 'billed at its price'); T.eq(bill.used, nil, 'as a new car')
+  T.eq(#g.wears, wears, 'and not made to look worn')
+  T.check(c:buyCar(), 'bought'); T.eq(c.ownedParts.value, 30000, 'worth its price'); T.eq(c.ownedParts.used, nil, 'not second hand')
+  T.eq(c.secondHand, nil, 'nothing left waiting')
 end
 
 T.done('Earth Freight controller')

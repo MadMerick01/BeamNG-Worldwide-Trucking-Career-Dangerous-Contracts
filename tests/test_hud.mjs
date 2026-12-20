@@ -589,19 +589,35 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
   a.state({ state: 'READY', mode: 'start' })
   assert.equal(a.scope.intro.open, true, 'the start page opens')
 })
-test('the Garage tab shop has Parts counter, Dealership and Used lot tiles, and no shortcut keys are shown', () => {
+test('the Garage tab shop has Parts counter, Dealership, Used lot and Car yard tiles, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
-  const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars" class="ef-gpanel"')
+  const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel"')
   const inside = garage.slice(card, garage.indexOf('class="ef-gpanel ef-hitch"'))
   assert.ok(card > 0, 'the shop is on the Garage tab')
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('<b>Parts counter</b><small>Buy parts'), 'Parts counter buys parts')
   assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('<b>Dealership</b><small>Buy new truck or trailer'), 'Dealership buys a new car')
   assert.ok(inside.includes('ng-click="openUsedCars(true)"') && inside.includes('<b>Used lot</b>'), 'Used lot shows second-hand cars')
+  assert.ok(inside.includes('ng-click="openCarYard(true)"') && inside.includes('<b>Car yard</b>'), 'Car yard shows every car by licence')
   assert.doesNotMatch(html, /Ctrl\+[WE]/)
   a.scope.openCarMenu()
   assert.match(a.commands.at(-1), /core_input_actions\.triggerDownUp\('vehicle_selector'\)/, 'the same action as Ctrl+E')
   assert.doesNotMatch(a.commands.at(-1), /menu\.vehicles/, 'not the old route, which hides the UI')
+})
+test('the Car yard opens, folds its classes and buys only a car that is allowed', () => {
+  const a = app()
+  a.scope.openCarYard(true)
+  assert.match(a.commands.at(-1), /openCarYard\(true\)/)
+  const count = a.commands.length
+  a.scope.buyYardCar({ index: 3, allowed: false })
+  assert.equal(a.commands.length, count, 'a locked car is not asked for')
+  a.scope.buyYardCar({ index: 3, allowed: true })
+  assert.match(a.commands.at(-1), /buyYardCar\(3\)/, 'an allowed one is')
+  const mine = { id: 'L', mine: true }, later = { id: 'MR' }
+  assert.equal(a.scope.yardShown(mine), true, 'the licence held starts open')
+  assert.equal(a.scope.yardShown(later), false, 'a later class starts closed')
+  a.scope.yardToggle(later)
+  assert.equal(a.scope.yardShown(later), true, 'and opens when pressed')
 })
 test('a dangerous contract shows on the board and teleports to its start only when Lua allows it', () => {
   assert.match(html, /Dangerous contract/)
