@@ -114,7 +114,9 @@ All the shops work the same way: change what you like, then the bill is pinned i
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
-Second hand cars look worn but drive like new, and cost less.
+Open the Used lot to visit Second-Hand Motors. Each town has its own stock. The cars look worn but drive like new.
+Check the mileage and price after trade-in. If a car needs a higher licence, you can buy your next licence here once you qualify.
+Press Review deal to see the bill. Confirm the purchase to pay, or press Get my car back to leave without buying.
 Cars and parts from add-on mods cost what their mod says. A car its mod gives no price costs {noPriceCar}, and a part with none {noPricePart}. A few mods typed in prices that make no sense, so the game uses fair ones instead: the Duramax diesel's parts and trucks are priced like the D-Series' own.
 A config you saved yourself in the parts menu doesn't get the price you gave it. It costs what the game's own version of that vehicle costs, plus the parts you added to it, the same as on a parts bill.
 After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.

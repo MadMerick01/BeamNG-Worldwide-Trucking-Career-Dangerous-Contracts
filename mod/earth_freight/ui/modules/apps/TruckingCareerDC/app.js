@@ -2111,7 +2111,17 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.setRemoving = function (id) { scope.removing = id }
       scope.revertCar = function () { if (scope.data.revertCarAllowed) core('revertCar()') }
       // Buy second hand: opens or closes the town's list; a car is picked by its place in it.
-      scope.openUsedCars = function (open) { core('openUsedCars(' + (open ? 'true' : 'false') + ')') }
+      scope.openUsedCars = function (open) {
+        scope.cancelPay()
+        core('openUsedCars(' + (open ? 'true' : 'false') + ')')
+      }
+      scope.usedLotUpgrade = function () {
+        var lot = scope.data.usedCars
+        var licence = scope.data.licence
+        return !!(licence && licence.next && lot && Array.isArray(lot.offers) && lot.offers.some(function (offer) {
+          return !offer.sold && offer.licence && offer.licence.over
+        }))
+      }
       scope.buyUsedCar = function (offer) {
         if (offer && offer.allowed && [1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(offer.slot) >= 0) core('buyUsedCar(' + offer.slot + ')')
       }
