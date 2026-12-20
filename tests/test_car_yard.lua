@@ -13,7 +13,8 @@ local available = Y.available(list)
 local keys = {}
 for i, b in ipairs(available) do keys[i] = b.model .. ' ' .. b.config end
 T.eq(table.concat(keys, ', '), 'covet vehicles/covet/earth_freight_base.pc, roamer vehicles/roamer/earth_freight_base.pc, '
-  .. 'pickup vehicles/pickup/earth_freight_base.pc, us_semi vehicles/us_semi/earth_freight_base.pc',
+  .. 'pickup vehicles/pickup/earth_freight_base.pc, us_semi vehicles/us_semi/earth_freight_base.pc, '
+  .. 'us_semi vehicles/us_semi/earth_freight_base_6x4.pc',
   'our own base config of each model the game has, never the player\'s own')
 T.eq(available[1].price, 12000, 'at our price, not the config\'s')
 T.eq(available[1].name, 'Ibishu Covet', 'under the name players know')
@@ -28,8 +29,9 @@ T.eq(shown[1].preview, '/vehicles/covet/base.jpg', 'its picture is the game\'s o
 -- Every car in the yard has its config and info file in the mod, and a licence class.
 local root = (arg[0]:match('^(.*)[/\\]') or '.') .. '/../mod/earth_freight/'
 for _, car in ipairs(Y.CARS) do
-  local pc = io.open(root .. 'vehicles/' .. car.model .. '/' .. Y.KEY .. '.pc')
-  local info = io.open(root .. 'vehicles/' .. car.model .. '/info_' .. Y.KEY .. '.json')
+  local key = car.key or Y.KEY
+  local pc = io.open(root .. 'vehicles/' .. car.model .. '/' .. key .. '.pc')
+  local info = io.open(root .. 'vehicles/' .. car.model .. '/info_' .. key .. '.json')
   T.check(pc ~= nil, car.name .. ' has its config')
   T.check(info ~= nil, car.name .. ' has its info file')
   if info then
@@ -95,6 +97,8 @@ T.eq(#lots.l_premium.cars, 0, 'not the premium one')
 T.eq(lots.c_premium.cars[1].name, 'Gavril Roamer', 'a $35,000 Roamer is on the premium Car lot')
 T.eq(lots.lc.cars[1].name, 'Gavril D-Series', 'utes at the van and ute lot')
 T.eq(lots.mr.cars[1].name, 'Gavril T-Series', 'the T-Series at the rigid truck lot')
+T.eq(lots.hr.cars[1].name, 'Gavril T-Series 6x4 flatbed', 'and the three-axle one at the Heavy Rigid lot')
+T.eq(lots.hr.cars[1].preview, '/vehicles/us_semi/earth_freight_base_6x4.jpg', 'with its own picture')
 T.eq(lots.l_budget.mine, true, 'the Learner lots are the licence held')
 T.eq(lots.c_budget.held, nil, 'the Car lots are locked')
 T.eq(lots.c_budget.left, 40, 'with the km to go')

@@ -45,6 +45,10 @@ M.CARS = {
   { model = 'van', name = 'Gavril H-Series', price = 32000 },
   { model = 'md_series', name = 'Gavril MD-Series', price = 70000 },
   { model = 'us_semi', name = 'Gavril T-Series', price = 120000 },
+  -- A three-axle flatbed T-Series (MadMerick, 20 Dec), so the Heavy Rigid lot has a truck: our own config with the
+  -- game's own parts and its picture. Its game weight isn't known before it's out, so it's listed as a Heavy Rigid.
+  { model = 'us_semi', key = 'earth_freight_base_6x4', name = 'Gavril T-Series 6x4 flatbed', price = 140000, class = 'HR',
+    preview = '/vehicles/us_semi/earth_freight_base_6x4.jpg' },
   { model = 'citybus', name = 'Wentward DT40L', price = 150000 },
 }
 
@@ -59,7 +63,7 @@ M.DEALERS = {
   { id = 'lc', class = 'LC', name = 'Workhorse Vans & Utes', blurb = 'Vans and utes for real work' },
   { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Your first proper truck' },
   { id = 'mr', class = 'MR', name = 'Rigid & Co.', blurb = 'Two-axle trucks and buses' },
-  { id = 'hr', class = 'HR', name = 'Heavy Iron Trucks', blurb = 'Big rigs and prime movers' },
+  { id = 'hr', class = 'HR', name = 'Big Rig Barn', blurb = 'Three-axle trucks and prime movers' },
 }
 
 -- The dealership that sells a car of class index class at price, or nil.
@@ -83,7 +87,8 @@ function M.available(list)
     if type(info) == 'table' and type(info.model) == 'string' then
       have[info.model] = true
       local official = info.source == nil or (type(info.source) == 'string' and info.source:find('BeamNG', 1, true))
-      if official and type(info.preview) == 'string' and info.preview ~= '' and info.key ~= M.KEY then
+      local ours = type(info.key) == 'string' and info.key:find(M.KEY, 1, true) == 1
+      if official and type(info.preview) == 'string' and info.preview ~= '' and not ours then
         local best, value = picture[info.model], tonumber(info.value) or math.huge
         if not best or value < best.value or (value == best.value and info.key < best.key) then
           picture[info.model] = { value = value, key = info.key, preview = info.preview }
@@ -94,8 +99,10 @@ function M.available(list)
   local out = {}
   for _, car in ipairs(M.CARS) do
     if have[car.model] then
-      out[#out + 1] = { model = car.model, key = M.KEY, config = 'vehicles/' .. car.model .. '/' .. M.KEY .. '.pc',
-        name = car.name, price = car.price, preview = picture[car.model] and picture[car.model].preview or nil }
+      local key = car.key or M.KEY
+      out[#out + 1] = { model = car.model, key = key, config = 'vehicles/' .. car.model .. '/' .. key .. '.pc',
+        name = car.name, price = car.price, class = car.class,
+        preview = car.preview or (picture[car.model] and picture[car.model].preview) or nil }
     end
   end
   return out
@@ -119,13 +126,15 @@ function M.attach(c)
   -- weight when known. A car can only turn out bigger on its bill, which checks it again. Kept per car.
   function c:yardClass(entry)
     self.yardClasses = self.yardClasses or {}
-    local known = self.yardClasses[entry.model]
+    local id = entry.model .. '/' .. entry.key
+    local known = self.yardClasses[id]
     if known == nil then
       local g = self.garage
       local kg = g and g.configMass and g:configMass(entry.model, entry.config) or nil
       local body = g and g.bodyStyle and g:bodyStyle(entry.model, entry.config) or nil
       known = licence.classify({ kg = kg, body = body, model = entry.model })
-      self.yardClasses[entry.model] = known
+      if entry.class then known = math.max(known, licence.index(entry.class)) end
+      self.yardClasses[id] = known
     end
     return known
   end
