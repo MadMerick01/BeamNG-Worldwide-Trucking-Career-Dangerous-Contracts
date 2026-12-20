@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 452 · 20 Dec 2026
+
+- **Car yard pictures now match the vehicles you buy.** The 200BX and Sunburst use their current models. The MD60 comes with a flatbed, and Big Rig Barn offers the TC82 prime mover alongside the 6×4 flatbed. Prices stay the same. Existing saves still work.
+
 ## Build 450 · 20 Dec 2026
 
 - No changes in the game. A separate developer tool can now list BeamNG vehicles, configurations, parts and preview paths to help choose dealership stock.
