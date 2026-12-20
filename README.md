@@ -125,7 +125,7 @@ python tools/sample_terrain.py --places PLACES --cache DIR   # re-samples elevat
 python tools/check_earth_versions.py C:\path\to\BeamNG.Earth   # checks the adapter against Earth releases
 ```
 
-Every pull request adds a line for players as a new file in [`changes/`](changes/), which the release workflow moves into [`CHANGELOG.md`](CHANGELOG.md); see [`CLAUDE.md`](CLAUDE.md). The design is in [`docs/DESIGN.md`](docs/DESIGN.md). The mod's Lua is in `mod/earth_freight/lua/ge/extensions/earthFreight/`, with `core.lua` tying it together. `docs/beamng-api/` is the BeamNG 0.39 API dump, searchable with `tools/api_lookup.py`.
+Every pull request adds a line for players as a new file in [`changes/`](changes/), which the release workflow moves into [`CHANGELOG.md`](CHANGELOG.md); see [`CLAUDE.md`](CLAUDE.md). The design is in [`docs/DESIGN.md`](docs/DESIGN.md). The mod's Lua is in `mod/earth_freight/lua/ge/extensions/earthFreight/`, with `core.lua` tying it together. `docs/beamng-api/` holds the BeamNG 0.41 API dump (and the older 0.39 one), searchable with `tools/api_lookup.py`.
 
 ### Credits
 
