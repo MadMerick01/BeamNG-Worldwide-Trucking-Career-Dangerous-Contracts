@@ -95,6 +95,11 @@ M.NAMES = { ['burnside/earth_freight_starter'] = 'Burnside Rusty' }
 -- written over each time, so a player never collects more than one per car model they have owned.
 M.PHOTO_KEY = 'earth_freight_my_truck'
 M.PHOTO_TYPES = { '.jpg', '.png' }
+
+-- Whether a config key is one of the mod's own (earth_freight_*, such as the starter), not the photo config.
+function M.ours(key)
+  return type(key) == 'string' and key ~= M.PHOTO_KEY and key:sub(1, 14) == 'earth_freight_'
+end
 -- Pictures for our own configs, for when the game's vehicle list can't name one.
 M.PREVIEWS = { ['burnside/earth_freight_starter'] = '/vehicles/burnside/earth_freight_starter.jpg' }
 
@@ -311,8 +316,9 @@ function M.new(environment)
       local ok, result = pcall(vehicles.getConfig, model, key)
       info = ok and type(result) == 'table' and result or nil
     end
-    -- Our photo config has no price: the car keeps the one it had.
-    if info and key ~= M.PHOTO_KEY and not ownPrice(info) then
+    -- Our photo config has no price: the car keeps the one it had. The mod's own configs
+    -- (earth_freight_*) keep their Value even when a loose copy of one sits in the player's folder.
+    if info and key ~= M.PHOTO_KEY and not M.ours(key) and not ownPrice(info) then
       local value, base = basePrice(model)
       return value or nil, carName(model, key, info), base
     end

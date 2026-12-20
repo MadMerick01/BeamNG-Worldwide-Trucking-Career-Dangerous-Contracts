@@ -773,7 +773,8 @@ function M.attach(c)
       snapshot.value = snapshot.value or self.arrivingValue
       -- A second-hand car is worth what was paid for it, not the price of a new one.
       local arriving = self.arrivingUsed
-      if arriving then snapshot.value, snapshot.used, snapshot.km = arriving.value, true, arriving.km end
+      -- A Car yard car (paid) keeps its yard price too; only a second-hand car (with kilometres) is used.
+      if arriving then snapshot.value, snapshot.paid, snapshot.used, snapshot.km = arriving.value, true, arriving.used or nil, arriving.km end
       self.arrivingModel, self.arrivingValue, self.arrivingUsed = nil, nil, nil
       self.arrivingName, self.arrivingConfigFile = nil, nil
       self:adoptParts(snapshot)
@@ -821,8 +822,9 @@ function M.attach(c)
       -- A car from a config the player made keeps being priced from its parts.
       if owned.homemade and self.garage.reprice then pcall(self.garage.reprice, self.garage, snapshot) end
     end
-    -- Part changes keep a second-hand car's value and kilometres.
+    -- Part changes keep a second-hand car's value and kilometres, and a Car yard car's price.
     if owned.used then snapshot.value, snapshot.used, snapshot.km = owned.value, true, owned.km end
+    if owned.paid then snapshot.value, snapshot.paid = owned.value, true end
     if self.pendingCar then
       self.pendingCar = nil
       self.carFeedback = 'Back in your own car. Nothing to pay.'
@@ -978,7 +980,7 @@ function M.attach(c)
     local base = sameCar and previous.base or snapshot
     -- A second-hand car's price is the one it was offered at.
     local used = self.secondHand
-    if used and not sameCar then base.value, base.name = used.price, used.name end
+    if used and not sameCar then base.value, base.name, base.yardPrice = used.price, used.name, used.new or nil end
     local extras = pricing.partsDiff(base, snapshot)
     local price = math.floor((base.value or pricing.DEFAULT_CAR_PRICE) + 0.5)
     local tradeIn, repair = self:tradeIn(oldDamage)
@@ -1109,7 +1111,7 @@ function M.attach(c)
     local name = self:savedVehicleName()
     return persistence.storedCar({ config = config, name = name, assetId = self.depotActiveCarId, parking = self.depotActiveCarBay,
       damage = pending.oldDamage and pending.oldDamage > 0 and math.min(9007199254740991, pending.oldDamage) or nil,
-      fuelLitres = pending.oldFuel, value = owned.used and owned.value or nil, km = owned.used and owned.km or nil,
+      fuelLitres = pending.oldFuel, value = (owned.used or owned.paid) and owned.value or nil, km = owned.used and owned.km or nil,
       worth = pricing.carWorth(owned) })
   end
 
@@ -1169,6 +1171,8 @@ function M.attach(c)
     -- second-hand car's value is its price, and it keeps the kilometres it came with.
     local snapshot = self.fittedParts
     snapshot.value = pending.base.value
+    -- A Car yard car keeps its yard price too, not the game's price for its config.
+    if pending.base.yardPrice then snapshot.paid = true end
     if pending.used then
       snapshot.used, snapshot.km = true, pending.used.km
       self.soldUsed[pending.used.id] = true
@@ -1333,7 +1337,7 @@ function M.attach(c)
     self.secondHand = nil
     if respawned then
       self.arrivingModel, self.arrivingValue = owned.model, owned.value
-      self.arrivingUsed = owned.used and { value = owned.value, km = owned.km } or nil
+      self.arrivingUsed = (owned.used or owned.paid) and { value = owned.value, km = owned.km, used = owned.used } or nil
       self:beforeRespawn()
       ok, why, detail = self.garage:spawnConfig(owned.model, owned.config)
       if not ok then
@@ -1520,7 +1524,8 @@ function M.attach(c)
       -- The saved car comes back with the fuel it was saved with.
       if saved.fuelLitres then self.fuel = { litres = saved.fuelLitres, restore = true } end
       -- A second-hand car comes back at what was paid for it, looking as worn as it was.
-      if saved.value then self.arrivingUsed = { value = saved.value, km = saved.km } end
+      -- A Car yard car comes back at its yard price too: only a second-hand car has kilometres.
+      if saved.value then self.arrivingUsed = { value = saved.value, km = saved.km, used = saved.km ~= nil } end
     end
     self:startingVehicle(model)
     self.arrivingModel = model

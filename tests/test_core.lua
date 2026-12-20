@@ -3919,7 +3919,7 @@ end
 
 -- The Car yard: a new car from the yard comes out with a new car bill, at its own price, not worn.
 do
-  local c, _, _, g = F.controller()
+  local c, io, _, g = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
   c.profile.progression.balance = 100000
   c.profile.progression.licence = { class = 'RT', km = 1850 }
@@ -3943,6 +3943,16 @@ do
   T.eq(#g.wears, wears, 'and not made to look worn')
   T.check(c:buyCar(), 'bought'); T.eq(c.ownedParts.value, 30000, 'worth its price'); T.eq(c.ownedParts.used, nil, 'not second hand')
   T.eq(c.secondHand, nil, 'nothing left waiting')
+  -- It keeps the yard's price, not the game's price for its config, through part changes and a reload.
+  g:fit('engine', 'pickup_engine_race'); c:vehicleSpawned(); c:tick(0.1)
+  T.check(c:buyParts(), 'parts paid'); T.eq(c.ownedParts.value, 30000, 'still its yard price after parts')
+  c:tick(0.6); c:tick(0.6)
+  T.check(c:manualSave(), 'saved'); T.eq(io.files[A].vehicle.value, 30000, 'the yard price is saved')
+  T.eq(io.files[A].vehicle.km, nil, 'with no km')
+  local r, _, ra = F.controller({ io = io })
+  ra.pose = F.copy(io.files[A].resume); r:tick(0.1)
+  r:vehicleSpawned(); r:tick(0.1)
+  T.eq(r.ownedParts.value, 30000, 'reloaded at its yard price'); T.eq(r.ownedParts.used, nil, 'and still not second hand')
 end
 
 T.done('Earth Freight controller')

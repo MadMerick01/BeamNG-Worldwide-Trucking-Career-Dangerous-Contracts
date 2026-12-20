@@ -4717,7 +4717,7 @@ function M.new(deps)
         -- The car's name, for the start page before the car is back and for the car once it is.
         name = self:savedVehicleName(),
         damage = self:savedVehicleDamage(), fuelLitres = fuelLitres,
-        value = self:savedVehicleUsed() and self.ownedParts.value or nil, km = self:savedVehicleUsed() and self.ownedParts.km or nil,
+        value = (self:savedVehicleUsed() or (self.ownedParts and self.ownedParts.paid)) and self.ownedParts.value or nil, km = self:savedVehicleUsed() and self.ownedParts.km or nil,
         -- What the car is worth now with its parts (the Your truck card's value), for a server's
         -- leaderboard and the card before the car is back. Worked out again once it is.
         worth = self:carWorth(), assetId = self.depotActiveCarId, parking = copy(self.depotActiveCarBay) },

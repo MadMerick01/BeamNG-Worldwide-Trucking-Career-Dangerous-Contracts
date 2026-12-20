@@ -86,7 +86,7 @@ function M.attach(c)
     local fuelLitres = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil
     local used = self:savedVehicleUsed()
     return persistence.storedCar({ config = self:savedVehicleConfig(), name = self:savedVehicleName(), damage = self:savedVehicleDamage(),
-      assetId = self.depotActiveCarId, parking = self.depotActiveCarBay, parkingSize = self:parkingSize(owned.id), fuelLitres = fuelLitres, value = used and owned.value or nil, km = used and owned.km or nil, worth = self:carWorth() })
+      assetId = self.depotActiveCarId, parking = self.depotActiveCarBay, parkingSize = self:parkingSize(owned.id), fuelLitres = fuelLitres, value = (used or owned.paid) and owned.value or nil, km = used and owned.km or nil, worth = self:carWorth() })
   end
 
   -- A parked car's card: its name, worth, picture and the repair it owes.
@@ -180,7 +180,7 @@ function M.attach(c)
     local oldFuel, oldModel = self.fuel, self.ownedParts.model
     self.arrivingModel, self.arrivingValue, self.arrivingConfigFile = model, value, configFile
     self.arrivingName = stored.name or name
-    self.arrivingUsed = stored.value and { value = stored.value, km = stored.km } or nil
+    self.arrivingUsed = stored.value and { value = stored.value, km = stored.km, used = stored.km ~= nil } or nil
     self.appliedWeight, self.tankReading = nil, nil
     self.ourRespawn = true
     self.fuel = stored.fuelLitres and { litres = stored.fuelLitres, restore = true } or nil
