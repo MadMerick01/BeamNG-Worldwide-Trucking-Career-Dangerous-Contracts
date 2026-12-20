@@ -1,1 +1,0 @@
-- **Out of town with no job, Nearby is now the first thing on the Jobs page.** It is always open, framed and headed "drive to one of these to get a delivery", so you can see straight away where to go. Fuel runs, power runs and VIP jobs are behind the Contracts button, as they are in town.

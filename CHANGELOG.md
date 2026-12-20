@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 444 · 20 Dec 2026
+
+- **Out of town with no job, Nearby is now the first thing on the Jobs page.** It is always open, framed and headed "drive to one of these to get a delivery", so you can see straight away where to go. Fuel runs, power runs and VIP jobs are behind the Contracts button, as they are in town.
+
 ## Build 443 · 20 Dec 2026
 
 - **Keep your driving camera when you load in, buy a vehicle or change parts.** Take your time choosing a truck. The game remembers your last driving view on this PC, including when you undo a purchase. Your existing saves still work.
