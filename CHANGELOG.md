@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 445 · 20 Dec 2026
+
+- **Out of town with no job, Nearby now has a map.** It shows you and the towns and freight pickups around you. Click one to set the GPS there. The list with its dots is still under the map. In a town or with a job on board there is still only the one map.
+
 ## Build 444 · 20 Dec 2026
 
 - **Out of town with no job, Nearby is now the first thing on the Jobs page.** It is always open, framed and headed "drive to one of these to get a delivery", so you can see straight away where to go. Fuel runs, power runs and VIP jobs are behind the Contracts button, as they are in town.

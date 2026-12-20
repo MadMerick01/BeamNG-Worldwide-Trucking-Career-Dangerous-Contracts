@@ -1,1 +1,0 @@
-- **Out of town with no job, Nearby now has a map.** It shows you and the towns and freight pickups around you. Click one to set the GPS there. The list with its dots is still under the map. In a town or with a job on board there is still only the one map.
