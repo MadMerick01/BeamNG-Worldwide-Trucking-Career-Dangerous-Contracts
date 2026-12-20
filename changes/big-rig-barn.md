@@ -1,0 +1,1 @@
+- **The Car yard's Heavy Rigid dealership is now Big Rig Barn**, and it sells a three-axle Gavril T-Series 6x4 flatbed, so there's a truck to buy with a Heavy Rigid licence.
