@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 449 · 20 Dec 2026
+
+- **Second-Hand Motors** in the Garage's Used lot now shows the price after trade-in alongside mileage and local deals. Review a deal before paying, or buy your next licence here once you qualify. Existing saves still work.
+
 ## Build 448 · 20 Dec 2026
 
 - **Choose new vehicles at the Car yard and trailers or dollies at the Trailer Yard.** These shops replace the Dealership button in the Garage. Review the bill before you confirm a purchase.
