@@ -1373,6 +1373,7 @@
             <div ng-if="!data.online" style="display:flex;gap:4px;justify-content:flex-end;margin-bottom:5px;" aria-label="Nearby distance">
               <button type="button" ng-repeat="o in distances" ng-click="setJobDistance(o.id)" aria-pressed="{{jobDistance() === o.id}}" title="{{o.id === 'short' ? 'Up to 8 km' : (o.id === 'medium' ? 'Over 8 to 13 km' : (o.id === 'long' ? 'Over 13 to 300 km' : 'Closest locations'))}}" ng-style="jobDistance() === o.id ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold'} : {}" style="padding:1px 7px;">{{o.label}}</button>
             </div>
+            <div ng-if="nearbyMap(data)" class="ef-jobsmap" earth-freight-jobs-map></div>
             <div ng-if="!data.nearbyRows.length" style="font-size:12px;color:#c9d6d2;">No towns or freight pickups in this distance range.</div>
             <div ng-if="data.nearbyRows.length" style="display:flex;align-items:flex-end;gap:6px;margin-bottom:2px;">
               <div style="flex:1;"></div>
