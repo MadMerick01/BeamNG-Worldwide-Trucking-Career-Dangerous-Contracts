@@ -8,7 +8,7 @@
   "mayday": {
     "round": 4, "state": "open", "name": "Gobi Desert", "region": "Ömnögovi, Mongolia",
     "story": "A light plane was forced down on the steppe.", "latitude": 43.5, "longitude": 104.0, "radiusKm": 40,
-    "reward": 80000, "racers": 2, "movesAt": "2026-11-08T19:40:00Z",
+    "reward": 40000, "racers": 2, "movesAt": "2026-11-08T19:40:00Z",
     "standings": [ { "name": "Ruby", "km": 12.4 }, { "name": "Jonno", "km": 27.9 } ]
   },
   "players": [
@@ -24,7 +24,7 @@
     { "at": "2026-11-08T18:51:00Z", "kind": "join", "text": "Ruby joined the server." },
     { "at": "2026-11-08T18:44:00Z", "kind": "delivery", "text": "Jonno finished the Stelvio Pass dangerous contract in 14:32.", "name": "Jonno", "town": "Bormio", "latitude": 46.47, "longitude": 10.37 },
     { "at": "2026-11-08T18:30:00Z", "kind": "delivery", "text": "MadMerick delivered container 2 from Valparaíso to Limache for $28,900.", "name": "MadMerick", "town": "Limache", "latitude": -33.0, "longitude": -71.27 },
-    { "at": "2026-11-08T18:02:00Z", "kind": "mayday", "text": "Mayday Rescue: A light plane was forced down on the steppe near Gobi Desert, Ömnögovi, Mongolia. First to the scene gets $80,000." },
+    { "at": "2026-11-08T18:02:00Z", "kind": "mayday", "text": "Mayday Rescue: A light plane was forced down on the steppe near Gobi Desert, Ömnögovi, Mongolia. First to the scene gets $40,000." },
     { "at": "2026-11-08T17:40:00Z", "kind": "season", "text": "Season 1 has begun. Everyone starts with a rusty Burnside and $6,000." }
   ],
   "leaderboard": [
@@ -40,14 +40,14 @@
     { "name": "MadMerick", "town": "Parramatta", "latitude": -33.82, "longitude": 151.0, "radiusKm": 966.0, "land": 1.1 }
   ],
   "trials": {
-    "week": 2970, "endsAt": "2026-11-08T23:00:00Z", "prizes": [150000, 75000, 30000],
+    "week": 2970, "endsAt": "2026-11-08T23:00:00Z", "prizes": [40000, 20000, 10000],
     "tracks": [
       { "id": "pikes", "name": "Pikes Peak Highway Ascent (Long)", "type": "sprint", "km": 17.9, "board": [{ "name": "Ruby", "time": 742.318 }, { "name": "Sam", "time": 768.004 }] },
       { "id": "bushey", "name": "Le Bushey", "type": "circuit", "km": 10.7, "board": [{ "name": "Jonno", "time": 431.442 }, { "name": "Ruby", "time": 433.9 }, { "name": "Sam", "time": 440.27 }] },
       { "id": "turini", "name": "Route du Col de Turini, Côte d'Azur", "type": "sprint", "km": 9.8, "board": [] }
     ],
     "lastWeek": [
-      { "track": "vesuvius", "name": "Get to the Volcano! (Mt Vesuvius)", "winners": [{ "name": "Sam", "time": 402.11, "prize": 150000 }, { "name": "Jonno", "time": 415.6, "prize": 75000 }] }
+      { "track": "vesuvius", "name": "Get to the Volcano! (Mt Vesuvius)", "winners": [{ "name": "Sam", "time": 402.11, "prize": 40000 }, { "name": "Jonno", "time": 415.6, "prize": 20000 }] }
     ]
   },
   "race": { "win": 50, "left": 7257600, "leader": "Sam", "leaderLand": 1.6 },
