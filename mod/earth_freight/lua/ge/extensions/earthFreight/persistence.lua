@@ -84,7 +84,8 @@ local function progression(p)
   -- The licence (licence.lua): a career saved before licences, or with an unreadable one, gets one
   -- worked out again from the rigs it owns.
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, lastPunctureKm = p.lastPunctureKm, jobsDone = p.jobsDone,
-    contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed, licence = require('earthFreight/licence').clean(p.licence) }
+    contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed, licence = require('earthFreight/licence').clean(p.licence),
+    licenceRules = p.licenceRules == require('earthFreight/licence').RULES and p.licenceRules or nil }
 end
 
 -- A saved position, with the altitude and heading when present. Returns a clean copy, or nil and why.

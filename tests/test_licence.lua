@@ -28,13 +28,29 @@ T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 20000, hitch = 'f
   { kg = 20000, hitch = 'fifthwheel' } } }), 'RT', 'a triple is a Road Train Master')
 T.eq(class({ kg = 9000, fifthWheel = true, trailers = { { kg = 95000, hitch = 'fifthwheel' } } }), 'RT', 'over 100 t is a Road Train Master')
 
--- Learner is for cars: a light van, ute or truck needs a Car licence.
-T.eq(class({ kg = 2300, body = 'Van' }), 'C', 'a light van is not a Learner car')
-T.eq(class({ kg = 2300, body = 'Pickup' }), 'C', 'nor is a pickup')
-T.eq(class({ kg = 2300, body = 'Box Truck' }), 'C', 'nor a small box truck')
+-- Learner is for light cars: an SUV or people mover needs a Car licence, and a light van, ute or truck a Light
+-- Commercial one, like the D-Series and H-Series (MadMerick, 20 Dec).
+T.eq(class({ kg = 2300, body = 'Van' }), 'LC', 'a light van is Light Commercial')
+T.eq(class({ kg = 2300, body = 'Pickup' }), 'LC', 'as is a pickup')
+T.eq(class({ kg = 2300, body = 'Box Truck' }), 'LC', 'and a small box truck')
+T.eq(class({ kg = 2100, body = 'SUV' }), 'C', 'an SUV is a Car')
+T.eq(class({ kg = 1900, body = 'Minivan' }), 'C', 'as is a people mover')
+T.eq(class({ kg = 1600, body = 'Coupe' }), 'L', 'a coupe is a Learner car')
 T.eq(class({ kg = 2300, body = 'Sedan' }), 'L', 'a sedan that light is')
 T.eq(class({ kg = 2300, body = 'Cabriolet' }), 'L', 'and a cabriolet is a car, not a cab')
 T.eq(class({ kg = 4000, body = 'Van' }), 'LC', 'a heavier van goes by its weight')
+T.eq(class({ kg = 6000, body = 'Van' }), 'LR', 'up to a Light Rigid')
+
+-- The classes were split again on 20 Dec: a save from before is raised, once, to cover what the player owns.
+local kept = { class = 'C', km = 120 }
+T.eq(L.keep(kept, L.index('LC')).id, 'LC', 'a Car licence with a van becomes Light Commercial')
+T.eq(kept.class .. ' ' .. kept.km, 'LC 175', 'with the km of its class')
+kept = { class = 'C', km = 260 }
+L.keep(kept, L.index('LC'))
+T.eq(kept.km, 260, 'km driven toward the next licence are kept')
+kept = { class = 'LR', km = 300 }
+T.eq(L.keep(kept, L.index('LC')), nil, 'a licence that covers the rig stays as it is')
+T.eq(kept.class, 'LR', 'never lowered')
 
 -- Km count only in the highest class held, and carry over from class to class. Reaching the next
 -- number makes it ready to buy; the km wait there until it's bought.
@@ -133,7 +149,7 @@ T.eq(c.profile.progression.balance, 500, 'for $1,000')
 T.eq(c.profile.progression.licence.class, 'C', 'the Car licence is yours')
 view = c:licenceView()
 T.eq(view.congrats.id, 'C', 'a card congratulates you')
-T.check(view.congrats.unlocks:find('utes and vans') ~= nil, 'and says what you can now drive')
+T.check(view.congrats.unlocks:find('SUVs and people movers') ~= nil, 'and says what you can now drive')
 T.eq(view.congrats.next.id, 'LC', 'and what comes next')
 T.eq(view.ready, nil, 'nothing else is ready')
 c:closeLicenceCongrats()
@@ -201,7 +217,7 @@ T.check(math.abs(c.profile.progression.licence.km - 112) < 1e-9, 'then flat grou
 T.eq(c:licenceView().terrain, nil, 'and the card shows no number')
 P.at, P.nearest = at, nearest
 
--- A light van on the car bill needs a Car licence (an H-Series could be bought on L plates).
+-- A light van on the car bill needs a Light Commercial licence (an H-Series could be bought on L plates).
 c.garage.bodyStyle = function(_, model) return model == 'van' and 'Van' or 'Sedan' end
 c.profile.progression.licence = { class = 'L', km = 10 }
 masses[9], axles[9] = 2200, 2
@@ -209,7 +225,7 @@ c.pendingCar = { id = 9, model = 'van' }
 c.fittedParts = { id = 9, model = 'van', parts = {} }
 c.clock, c.licenceBills = 200, nil
 T.eq(c:buyCarAllowed(), false, 'a Learner cannot buy a light van')
-T.check(c:billLicenceProblem('car'):find('Car %(C%) licence') ~= nil, 'and the bill says a Car licence is needed')
+T.check(c:billLicenceProblem('car'):find('Light Commercial %(LC%) licence') ~= nil, 'and the bill says a Light Commercial licence is needed')
 c.pendingCar = { id = 10, model = 'sunburst' }
 c.fittedParts = { id = 10, model = 'sunburst', parts = {} }
 masses[10], axles[10] = 1400, 2
@@ -249,19 +265,19 @@ end
 
 -- Second-hand cars show their class before they are bought, and one above the licence can't be.
 c.garage.configMass = function(_, model) return model == 'van' and 2200 or model == 'semi' and 9000 or nil end
-c.profile.progression.licence = { class = 'C', km = 100 }
+c.profile.progression.licence = { class = 'LC', km = 175 }
 local used = c:usedCarsView()
-T.eq(used.offers[1].licence.id, 'C', 'a light van needs a Car licence')
-T.eq(used.offers[1].allowed, true, 'which a Car licence covers')
+T.eq(used.offers[1].licence.id, 'LC', 'a light van needs a Light Commercial licence')
+T.eq(used.offers[1].allowed, true, 'which a Light Commercial licence covers')
 T.eq(used.offers[2].licence.id, 'MR', 'a 9 t truck is at least a Medium Rigid')
-T.eq(used.offers[2].licence.over, true, 'above a Car licence')
+T.eq(used.offers[2].licence.over, true, 'above a Light Commercial licence')
 T.eq(used.offers[2].allowed, false, 'so Buy this one is off')
-T.eq(used.licence.id, 'C', 'and the list names the licence held')
+T.eq(used.licence.id, 'LC', 'and the list names the licence held')
 T.eq(c:buyUsedCar(2), false, 'buying it is refused')
 T.check(c.carFeedback:find('Medium Rigid %(MR%) licence to buy this car') ~= nil, 'with why')
 T.eq(c:buyUsedCar(1), true, 'the van can be bought')
-c.profile.progression.licence = { class = 'L', km = 10 }
-T.eq(c:usedCarsView().offers[1].allowed, false, 'but not on L plates')
+c.profile.progression.licence = { class = 'C', km = 100 }
+T.eq(c:usedCarsView().offers[1].allowed, false, 'but not on a Car licence')
 
 -- Until the car's parts are read, its config gives the bill a class.
 masses[11] = nil
@@ -269,5 +285,28 @@ c.pendingCar = { id = 11, model = 'semi', base = { configFile = 'vehicles/semi/t
 c.fittedParts, c.licenceBills = nil, nil
 T.check(c:billLicenceProblem('car') ~= nil, 'a truck not weighed yet is still checked')
 c.pendingCar = nil
+
+-- A save from before the split of 20 Dec: a Car licence driving a van is raised to Light Commercial once, with a note.
+do
+  local toasts = {}
+  local old = {
+    clock = 0, arrived = true,
+    profile = { progression = { totalDistanceKm = 400, balance = 0, licence = { class = 'C', km = 150 } } },
+    garage = { mass = function() return 2300 end, axles = function() return 2 end, configMass = function() return nil end,
+      bodyStyle = function() return 'Van' end },
+    autoSaveSoon = function() end,
+    toast = function(_, _, title, text) toasts[#toasts + 1] = title .. ': ' .. text end,
+    takeProblem = function() return nil end,
+  }
+  old.ownedParts = { id = 1, model = 'van', parts = {} }
+  L.attach(old)
+  T.eq(old:licence().class, 'LC', 'the van keeps its driver')
+  T.eq(old.profile.progression.licence.km, 175, 'at the start of Light Commercial')
+  T.eq(old.profile.progression.licenceRules, L.RULES, 'checked once')
+  T.check(toasts[1] and toasts[1]:find('Light Commercial %(LC%) licence free') ~= nil, 'and a note says why')
+  old.profile.progression.licence = { class = 'C', km = 150 }
+  T.eq(old:licence().class, 'C', 'never checked again')
+  T.eq(#toasts, 1, 'so one note only')
+end
 
 T.done('licence classes')

@@ -69,6 +69,8 @@ do
   for i=1,5000 do s.progression.contractsDone[i]='road_'..i end
   v=P.validate(s); T.check(v~=nil,'a career with many roads driven still loads'); T.eq(#v.progression.contractsDone,4096,'its list is cut')
   s=F.save(); s.progression.contractsDone={ 7 }; T.eq(P.validate(s),nil,'a road that is not a name is refused')
+  s=F.save(); s.progression.licenceRules=2; T.eq(P.validate(s).progression.licenceRules,2,'the licence split checked is kept')
+  s=F.save(); s.progression.licenceRules=1; T.eq(P.validate(s).progression.licenceRules,nil,'an older one is checked again')
 end
 -- A saved car config is kept as plain data.
 do

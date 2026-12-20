@@ -30,8 +30,31 @@ M.CLASSES = {
 local BY_ID = {}
 for i, c in ipairs(M.CLASSES) do BY_ID[c.id] = i end
 
+-- The least licence each of the game's own models needs, whatever it weighs (MadMerick, 20 Dec): Learner is light cars
+-- only, Car every other car, Light Commercial the D-Series and H-Series. Weight, axles, cargo boxes and trailers can
+-- still move a rig higher. The Car yard (carYard.lua) sorts its cars by these.
+M.MODEL_CLASS = {
+  autobello = 'L', wigeon = 'L', covet = 'L', coupe = 'L', miramar = 'L', pessima = 'L', sunburst = 'L', vivace = 'L',
+  bx = 'L', etki = 'L', sbr = 'L', bolide = 'L',
+  -- The Burnside is a Learner's: every career starts in one.
+  burnside = 'L',
+  nine = 'C', midtruck = 'C', moonhawk = 'C', legran = 'C', bastion = 'C', bluebuck = 'C', fullsize = 'C', barstow = 'C',
+  etk800 = 'C', etkc = 'C', scintilla = 'C', roamer = 'C', hopper = 'C', lansdale = 'C', wendover = 'C', pigeon = 'C',
+  pickup = 'LC', van = 'LC',
+  md_series = 'LR', citybus = 'MR',
+  -- A T-Series with two axles is a Medium Rigid; three axles, or a prime mover, make it a Heavy Rigid.
+  us_semi = 'MR',
+}
+-- The least class index a model needs, or nil.
+function M.modelFloor(model)
+  if type(model) ~= 'string' or not M.MODEL_CLASS[model] then return nil end
+  return BY_ID[M.MODEL_CLASS[model]]
+end
+
 -- Weights that split the classes, in kg. A rig's weight is what it weighs empty plus what its
 -- cargo boxes or tank can carry: like a real GVM, fitting more boxes can move it up a class.
+-- Learner is for light cars only: up to this weight, and not an SUV or people mover (BIG_BODIES, MadMerick, 20 Dec).
+-- The weight leaves room for the starter Burnside's cargo boxes.
 M.LEARNER_KG = 2500
 M.CAR_KG = 3500
 M.LIGHT_COMMERCIAL_KG = 4500
@@ -42,20 +65,29 @@ M.CAR_TRAILER_KG = 3500
 M.HEAVY_TRAILER_KG = 9000
 -- Any rig this heavy, trailers and all, is a Road Train Master's.
 M.ROAD_TRAIN_KG = 100000
--- Learner is for cars. A vehicle the game calls one of these body styles (any word of it) is a
--- work vehicle and needs at least a Car licence, however light it is (MadMerick, 18 Dec: an
--- H-Series van could be bought on L plates).
+-- A vehicle the game calls one of these body styles (any word of it) is a work vehicle and needs at
+-- least a Light Commercial licence, however light it is: vans and utes such as the D-Series and
+-- H-Series are Light Commercial (MadMerick, 20 Dec; before that they needed a Car licence, and on
+-- 18 Dec an H-Series van could still be bought on L plates).
 M.WORK_BODIES = { van = true, pickup = true, ute = true, utility = true, truck = true, bus = true,
   flatbed = true, cabover = true, chassis = true, tow = true, wrecker = true }
+-- Cars of these body styles are big cars, not light ones: they need a Car licence, however light.
+M.BIG_BODIES = { suv = true, crossover = true, minivan = true, mpv = true, offroad = true, ['off-road'] = true }
 
 -- Whether a Body Style names a work vehicle (van, ute, truck...).
-function M.workBody(style)
+local function bodyIn(words, style)
   if type(style) ~= 'string' then return false end
-  for word in style:lower():gmatch('%a+') do
-    if M.WORK_BODIES[word] then return true end
+  local lower = style:lower()
+  if words[lower] then return true end
+  for word in lower:gmatch('%a+') do
+    if words[word] then return true end
   end
   return false
 end
+function M.workBody(style) return bodyIn(M.WORK_BODIES, style) end
+
+-- Whether a Body Style names a big car (SUV, minivan...), which is never a Learner's.
+function M.bigBody(style) return bodyIn(M.BIG_BODIES, style) end
 
 function M.index(id) return BY_ID[id] end
 function M.get(id) return M.CLASSES[BY_ID[id] or 0] end
@@ -63,7 +95,8 @@ function M.get(id) return M.CLASSES[BY_ID[id] or 0] end
 local function num(n) return type(n) == 'number' and n == n and n ~= math.huge and n ~= -math.huge end
 
 -- The class index of a rig: { kg, axles, fifthWheel, body, trailers = { { kg, hitch, dolly } } }. body is
--- the game's Body Style; a work vehicle (workBody) is never a Learner's. kg is
+-- the game's Body Style; a work vehicle (workBody) is at least Light Commercial, and a big car (bigBody) at least
+-- Car. kg is
 -- the truck's loaded weight; nil when unknown, which reads as light. hitch is ball, gooseneck,
 -- fifthwheel or pintle; a dolly carries the trailer behind it and is not counted as a trailer.
 function M.classify(rig)
@@ -90,9 +123,11 @@ function M.classify(rig)
     -- A prime mover running without a trailer counts as a Heavy Rigid.
     truck = (axles >= 3 or rig.fifthWheel) and BY_ID.HR or BY_ID.MR
   elseif kg > M.LIGHT_COMMERCIAL_KG then truck = BY_ID.LR
-  elseif kg > M.CAR_KG then truck = BY_ID.LC
-  elseif kg > M.LEARNER_KG or M.workBody(rig.body) then truck = BY_ID.C
+  elseif kg > M.CAR_KG or M.workBody(rig.body) then truck = BY_ID.LC
+  elseif kg > M.LEARNER_KG or M.bigBody(rig.body) then truck = BY_ID.C
   else truck = BY_ID.L end
+  local floor = M.modelFloor(rig.model)
+  if floor then truck = math.max(truck, floor) end
   if count == 1 then
     if gooseneck or carTrailer then truck = math.max(truck, BY_ID.LC) else truck = math.max(truck, BY_ID.C) end
   end
@@ -160,6 +195,24 @@ end
 function M.clean(saved)
   if type(saved) ~= 'table' or not BY_ID[saved.class] or not num(saved.km) or saved.km < 0 or saved.km > 1e9 then return nil end
   return { class = saved.class, km = saved.km }
+end
+
+-- Which split of the classes a save's licence was checked against (its progression's licenceRules). The split changed on 20 Dec: Learner became light
+-- cars only, and vans and utes moved up to Light Commercial. A licence saved before that is raised, once, to cover the
+-- biggest rig the player owns, so nobody is locked out of their own truck (keep).
+M.RULES = 2
+
+-- Raises a licence { class, km } to cover a rig of class index owned, keeping its km and adding any it lacks for the
+-- class. Returns the class it was raised to, or nil when it already covered it.
+function M.keep(state, owned)
+  if type(state) ~= 'table' then return nil end
+  local held, need = BY_ID[state.class] or 1, math.max(1, math.min(#M.CLASSES, tonumber(owned) or 1))
+  if need <= held then return nil end
+  local class, nextClass = M.CLASSES[need], M.CLASSES[need + 1]
+  local km = math.max(num(state.km) and state.km or 0, class.km)
+  if nextClass then km = math.min(km, nextClass.km) end
+  state.class, state.km = class.id, km
+  return class
 end
 
 -- Why a licence does not cover a rig of class index rig, or nil when it does.
@@ -248,6 +301,7 @@ function M.attach(c)
     end
     return { kg = empty + carry, axles = snapshot.id and g and g.axles and g:axles(snapshot.id) or nil,
       fifthWheel = trailers.hitches(snapshot).fifthwheel or nil, trailers = units or {},
+      model = snapshot.model,
       body = g and g.bodyStyle and g:bodyStyle(snapshot.model, snapshot.configFile) or nil }
   end
 
@@ -277,13 +331,14 @@ function M.attach(c)
   end
 
   -- The class of a car config that is not out in the world, by the game's own weight and Body Style.
-  -- A truck over the Light Rigid weight counts as axles (2 when not given). Nil when the game has no weight.
-  function c:configClass(model, configFile, axles)
+  -- A truck over the Light Rigid weight counts as axles (2 when not given), and as a prime mover with fifthWheel.
+  -- Nil when the game has no weight.
+  function c:configClass(model, configFile, axles, fifthWheel)
     local g = garage(self)
     local kg = g and g.configMass and g:configMass(model, configFile) or nil
     if not kg then return nil end
     local body = g.bodyStyle and g:bodyStyle(model, configFile) or nil
-    return M.classify({ kg = kg, axles = axles or 2, body = body })
+    return M.classify({ kg = kg, axles = axles or 2, body = body, fifthWheel = fifthWheel or nil, model = model })
   end
 
   -- The class of the biggest rig the player owns, for a career saved before licences: the car they
@@ -315,9 +370,26 @@ function M.attach(c)
   function c:licence()
     local progression = self.profile and self.profile.progression
     if not progression then return nil end
-    if progression.licence then return progression.licence end
+    local held = progression.licence
+    if held then
+      -- Saved before the classes were split again (RULES): raised once to cover what the player owns.
+      if progression.licenceRules ~= M.RULES and self.arrived and self.ownedParts and self:rigClass() ~= nil then
+        progression.licenceRules = M.RULES
+        local raised = M.keep(held, ownedClass(self))
+        if raised then
+          if self.diag then self.diag:event('licence_kept', raised.id .. ' ' .. math.floor(held.km)) end
+          if self.toast then
+            self:toast('info', 'Licences changed', 'Vans and utes now need a Light Commercial licence, and big cars a Car licence. '
+              .. 'You get the ' .. raised.name .. ' (' .. raised.id .. ') licence free, so you can keep driving what you own.', 15)
+          end
+          if self.autoSaveSoon then self:autoSaveSoon('your licence') end
+        end
+      end
+      return held
+    end
     if not self.arrived or not self.ownedParts or self:rigClass() == nil then return nil end
     progression.licence = M.existing(progression.totalDistanceKm, ownedClass(self))
+    progression.licenceRules = M.RULES
     if self.diag then self.diag:event('licence_existing', progression.licence.class .. ' ' .. math.floor(progression.licence.km)) end
     if self.autoSaveSoon then self:autoSaveSoon('your licence') end
     return progression.licence
@@ -359,8 +431,8 @@ function M.attach(c)
   -- What a class lets the player drive, for the congratulations card.
   local function unlocks(id)
     local t = require('earthFreight/measurements').tonnes
-    if id == 'C' then return 'cars, utes and vans up to ' .. t(M.CAR_KG) .. ', with a trailer up to ' .. t(M.CAR_TRAILER_KG) .. '.' end
-    if id == 'LC' then return 'vehicles up to ' .. t(M.LIGHT_COMMERCIAL_KG) .. ', goosenecks, and trailers up to ' .. t(M.HEAVY_TRAILER_KG) .. '.' end
+    if id == 'C' then return 'every car up to ' .. t(M.CAR_KG) .. ', SUVs and people movers too, with a trailer up to ' .. t(M.CAR_TRAILER_KG) .. '.' end
+    if id == 'LC' then return 'vans and utes, vehicles up to ' .. t(M.LIGHT_COMMERCIAL_KG) .. ', goosenecks, and trailers up to ' .. t(M.HEAVY_TRAILER_KG) .. '.' end
     if id == 'LR' then return 'trucks up to ' .. t(M.LIGHT_RIGID_KG) .. '.' end
     if id == 'MR' then return 'two-axle trucks over ' .. t(M.LIGHT_RIGID_KG) .. '.' end
     if id == 'HR' then return 'trucks with three or more axles, and prime movers with no trailer.' end

@@ -231,6 +231,7 @@ function M.new(deps)
   home.attach(c)
   require('earthFreight/depotController').attach(c)
   fleet.attach(c)
+  require('earthFreight/carYard').attach(c)
   fuelruns.attach(c)
   -- (Required where used, not as a local: the controller already sees as many locals as Lua allows.)
   require('earthFreight/powerruns').attach(c)
@@ -4506,6 +4507,7 @@ function M.new(deps)
       -- Goes up each time a car picked in the vehicle menu closes it: the HUD opens the Garage tab on its bill.
       carBillShown = self.carBillShown,
       usedCars = self:usedCarsView(),
+      carYard = self:carYardView(),
       trailer = self:trailerView(),
       buyCarAllowed = self:buyCarAllowed(),
       keepCarAllowed = self:keepCarAllowed(),
@@ -4709,7 +4711,8 @@ function M.new(deps)
       base = self.profile.base, resume = self:careerSavePose(fresh),
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm, lastPunctureKm = progression.lastPunctureKm,
         jobsDone = progression.jobsDone, contractsDone = copy(progression.contractsDone),
-        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence) },
+        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence),
+        licenceRules = progression.licenceRules },
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),
         -- The car's name, for the start page before the car is back and for the car once it is.
         name = self:savedVehicleName(),
@@ -5268,6 +5271,12 @@ function M.openUsedCars(open) return safely(function() return ensure():openUsedC
 function M.buyUsedCar(slot)
   if type(slot) ~= 'number' or slot ~= math.floor(slot) or slot < 1 or slot > 9 then return false end
   return safely(function() return ensure():buyUsedCar(slot) end)
+end
+function M.openCarYard(open) return safely(function() return ensure():openCarYard(open == true) end) end
+-- index is the car's place in the Car yard's list, from 1.
+function M.buyYardCar(index)
+  if type(index) ~= 'number' or index ~= math.floor(index) or index < 1 or index > 999 then return false end
+  return safely(function() return ensure():buyYardCar(index) end)
 end
 -- place is where the trailer goes: 'base' or 'depot'.
 function M.storeTrailer(place)

@@ -16,7 +16,7 @@ Fit a radiator first: the starter car needs one. Press Dispatch on the dash, the
 Then fit cargo boxes: the starter car only has its boot, which takes 2 slots. In Buy parts, put Cargo Load boxes in the rear seat slot to start. More boxes carry bigger loads, and bigger loads pay more.
 Drive to a town's pickup point near its middle: the needle on the dash points the way. Stop within {pickupMetres} m of it and the jobs board opens on Dispatch. Pick a job and press Take job: it fills your car.
 Follow the GPS to the drop-off, stop there and press the big Deliver button in the middle of the screen to get paid in full.
-You start on a Learner licence, which covers small cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.
+You start on a Learner licence, which covers light cars with no trailer. Drive {licenceC} km and buy your Car licence for {licencePriceC}, then keep driving and buying to move up, class by class, to semis and road trains. See Licence on the Garage page.
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
 # loading | Loading in
@@ -109,8 +109,8 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
-Under the bay is the Shop, with the Parts counter (buy parts), the Dealership (buy a new truck or trailer) and the Used lot (second hand cars), and your Parking bays, where your other cars wait.
-All three shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
+Under the bay is the Shop, with the Parts counter (buy parts), the Dealership (buy a new truck or trailer), the Used lot (second hand cars) and the Car yard (every car and truck new, by licence), and your Parking bays, where your other cars wait.
+All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
@@ -119,10 +119,16 @@ Cars and parts from add-on mods cost what their mod says. A car its mod gives no
 A config you saved yourself in the parts menu doesn't get the price you gave it. It costs what the game's own version of that vehicle costs, plus the parts you added to it, the same as on a parts bill.
 After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.
 
+# yard | Car yard
+The Car yard on the Garage page sells the base version of every car and truck the game comes with, new, sorted by the licence it needs. Every player sees the same cars at the same prices.
+The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A dealership above your licence shows how far you have to drive for it and what it costs, and its Buy buttons say which licence you need.
+Buy brings the car out in place of yours and opens its bill in the service bay, the same as the Dealership: trade in your old car, keep it in a slot, or press Get my car back. Nothing is paid until then.
+The classes above Heavy Rigid are about trailers, not trucks: buy a trailer at the Dealership and hitch it behind a Heavy Rigid truck.
+
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
 The classes, with the km you need in all and what each licence costs: Learner, Car (C) {licenceC} km for {licencePriceC}, Light Commercial (LC) {licenceLC} km for {licencePriceLC}, Light Rigid (LR) {licenceLR} km for {licencePriceLR}, Medium Rigid (MR) {licenceMR} km for {licencePriceMR}, Heavy Rigid (HR) {licenceHR} km for {licencePriceHR}, Heavy Combination (HC) {licenceHC} km for {licencePriceHC}, Multi Combination (MC) {licenceMC} km for {licencePriceMC} and Road Train Master (RT) {licenceRT} km for {licencePriceRT}.
-Learner: small cars up to {licenceLearnerKg} loaded, with no trailer. Vans, utes, pickups and trucks need at least a Car licence, however light. Car: cars, utes and vans up to {licenceCarKg}, and a trailer up to {licenceTrailerKg}. Light Commercial: up to {licenceCommercialKg}, a gooseneck, and a trailer up to {licenceHeavyTrailerKg}.
+Learner: light cars up to {licenceLearnerKg} loaded, with no trailer. Bigger cars, SUVs and people movers need at least a Car licence, and vans, utes, pickups and trucks at least a Light Commercial one, however light. The Car yard shows which class each car is. Car: every other car up to {licenceCarKg}, and a trailer up to {licenceTrailerKg}. Light Commercial: vans and utes such as the D-Series and H-Series, anything up to {licenceCommercialKg}, a gooseneck, and a trailer up to {licenceHeavyTrailerKg}.
 Light Rigid: trucks up to {licenceRigidKg}. Medium Rigid: 2-axle trucks over that. Heavy Rigid: 3 or more axles, or a prime mover with no trailer.
 Heavy Combination: a semi trailer, or any trailer over {licenceHeavyTrailerKg}. Multi Combination: two trailers (a dolly doesn't count). Road Train Master: three or more, or a rig over {licenceRoadTrainKg}.
 A rig's weight is what it weighs empty plus what its cargo boxes, tank and trailers can carry, so fitting more boxes can move it up a class.
@@ -131,10 +137,10 @@ Your km carry over from class to class, but they only grow while you drive a rig
 When you reach the next number, the licence is ready: a note says so, and the dash reminds you. Press the Licence gauge in the Garage's service bay, then Get licence, to pay for it, from anywhere. A card then tells you what you can now drive.
 Until you buy it your km wait at its number, so you can't skip a class by driving the one below. You buy one class at a time.
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
-Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free.
+Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free. The same goes when the classes change: if what you own now needs a higher licence, you get it free.
 Your licence is always on the dash, under your money: your class, a bar for how far you've got and the next one. When a licence is ready, the dash's big button gets it. It's also on the start page and on the Licence gauge on the Garage page: press it to see every badge.
-Every car bill says what class the car is, and every second hand car shows its class before you buy. One above your licence is marked in red and can't be bought.
-Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a ute past {licenceCarKg}.
+Every car bill says what class the car is, and every second hand car shows its class before you buy. The Car yard sorts every car by class, so you can see what the next licence lets you buy. One above your licence is marked in red and can't be bought.
+Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a car past {licenceLearnerKg}.
 
 # cars | Your cars and trailers
 You start with {startSlots} car slots. A base or a corp gives you {baseSlots}, and then you can buy a {boughtSlots}th for {slotPrice}.
