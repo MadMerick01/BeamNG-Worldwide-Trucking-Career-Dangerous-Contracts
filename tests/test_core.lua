@@ -3926,13 +3926,14 @@ do
   c.profile.progression.licenceRules = require('earthFreight/licence').RULES
   T.eq(c:view().carYard, nil, 'the yard is closed until opened')
   c:openCarYard(true)
+  g.configList = { { model = 'pickup', key = 'd15_fleet_M_facelift', source = 'BeamNG - Official', value = 31000 } }
   local yard = c:view().carYard
   local ute, count = nil, 0
   for _, k in ipairs(yard.classes) do for _, car in ipairs(k.cars) do count = count + 1; if car.name == 'Gavril D-Series' then ute = car end end end
   T.eq(count, 1, 'only the models the game has')
   T.check(ute ~= nil and ute.allowed, 'the D-Series is in the yard')
   T.eq(ute.price, 30000, 'at its price')
-  T.check(c:buyYardCar(ute.index), 'car brought out'); T.eq(g.spawns[#g.spawns].config, 'vehicles/pickup/earth_freight_base.pc', 'our base config')
+  T.check(c:buyYardCar(ute.index), 'car brought out'); T.eq(g.spawns[#g.spawns].config, 'vehicles/pickup/d15_fleet_M_facelift.pc', 'selected Fleet config')
   T.eq(c:view().carYard, nil, 'the yard closes for the bill')
   local wears = #g.wears
   c:vehicleSpawned(); c:tick(0.1)

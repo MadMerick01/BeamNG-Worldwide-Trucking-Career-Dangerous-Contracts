@@ -122,7 +122,8 @@ A config you saved yourself in the parts menu doesn't get the price you gave it.
 After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.
 
 # yard | Car yard
-The Car yard on the Garage page sells the base version of every car and truck the game comes with, new, sorted by the licence it needs. Every player sees the same cars at the same prices.
+The Car yard sells selected new vehicles at career prices. Each picture shows the version on offer. If your game lacks that version, the yard leaves it out.
+The MD60 comes with a flatbed. Big Rig Barn sells the TC82 prime mover and the three-axle flatbed. Both need a Heavy Rigid licence.
 The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A locked yard shows the licence you need. Once you qualify, press Upgrade licence and confirm the price to unlock it here.
 Review deal brings the vehicle out and opens its bill. Trade in your old car or keep it in a slot, then confirm the purchase. Press Get my car back to leave without paying.
 For classes above Heavy Rigid, visit the Trailer Yard and hitch a trailer behind your truck.
