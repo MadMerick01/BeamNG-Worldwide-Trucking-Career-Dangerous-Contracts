@@ -922,7 +922,7 @@ function M.attach(c)
     end
     local damage = self:carDamageNow()
     self.arrivingModel, self.arrivingValue = owned.model, owned.value
-    self.arrivingUsed = owned.used and { value = owned.value, km = owned.km } or nil
+    self.arrivingUsed = (owned.used or owned.paid) and { value = owned.value, km = owned.km, used = owned.used } or nil
     self.arrivingName, self.arrivingConfigFile = owned.name, owned.configFile
     self:beforeRespawn()
     local ok, why, detail = self.garage:spawnConfig(owned.model, owned.config)

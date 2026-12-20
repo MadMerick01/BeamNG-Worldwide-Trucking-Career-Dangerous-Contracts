@@ -262,7 +262,7 @@ function M.attach(c)
   function c:swapBack()
     local h, owned = self.hire, self.ownedParts
     self.arrivingModel, self.arrivingValue = owned.model, owned.value
-    self.arrivingUsed = owned.used and { value = owned.value, km = owned.km } or nil
+    self.arrivingUsed = (owned.used or owned.paid) and { value = owned.value, km = owned.km, used = owned.used } or nil
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(owned.model, owned.config)
     if not ok then

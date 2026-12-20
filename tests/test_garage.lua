@@ -404,6 +404,7 @@ do
       race = { key = 'race', Value = 9000, Source = 'BeamNG - Official', infoFilename = '/vehicles/pickup/info_race.json' },
       mine = { key = 'mine', Value = 1, Source = 'Custom' },
       faked = { key = 'faked', Value = 2, Source = 'BeamNG - Official', infoFilename = '/vehicles/pickup/info_faked.json' },
+      earth_freight_starter = { key = 'earth_freight_starter', Value = 3500, Source = 'Custom' },
     }
     return env({
       manager = function() return { getVehicleData = function() return { ioCtx = {}, config = {
@@ -430,6 +431,9 @@ do
   local faked = G.new(homeEnv({ pc = 'vehicles/pickup/faked.pc' })):parts()
   T.eq(faked.value, 20000 + worth, 'an info file the player wrote over the game\'s is not trusted either')
   T.eq((G.new(homeEnv({})):carValue('pickup', 'vehicles/pickup/race.pc')), 9000, 'the game\'s own configs keep their Value')
+  local ours, _, oursBase = G.new(homeEnv({})):carValue('pickup', 'vehicles/pickup/earth_freight_starter.pc')
+  T.eq(ours, 3500, 'the mod\'s own config keeps its Value, even from a loose copy in the player\'s folder')
+  T.eq(oursBase, nil, 'and is not priced from its parts')
   T.eq((G.new(homeEnv({ default = 'mine' })):carValue('pickup', 'vehicles/pickup/mine.pc')), 9000,
     'with no trusted default, the cheapest trusted config')
   local alone = G.new(homeEnv({ pc = 'vehicles/pickup/mine.pc', configs = { mine = { key = 'mine', Value = 1, Source = 'Custom' } } })):parts()
