@@ -1,1 +1,0 @@
-- No changes in the game. The notes for developers now use the API list from BeamNG 0.41, confirm the mod's calls still work there, and list new things the game offers that could become features.

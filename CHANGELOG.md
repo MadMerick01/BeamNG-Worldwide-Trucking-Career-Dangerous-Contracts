@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 442 · 20 Dec 2026
+
+- No changes in the game. The notes for developers now use the API list from BeamNG 0.41, confirm the mod's calls still work there, and list new things the game offers that could become features.
+
 ## Build 441 · 19 Dec 2026
 
 - **Loading in is smoother.** While BeamNG.Earth loads the world, a title card with the road train photo and the server page's heading now covers the screen, with the title music, and says what's happening, such as "Loading the world" or "Bringing out your car". It fades away once your car is ready and the game has stopped freezing as the terrain loads, so you no longer see the empty camera, the stutters or your car swapping in. Press **Show the game** in its corner to skip it.
