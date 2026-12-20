@@ -22,8 +22,9 @@ M.SWAP_FEE = 250
 
 local dollars = pricing.dollars
 
--- What a parked car sells for: its trade-in price.
-function M.sale(value, repair)
+-- What a parked car sells for: its trade-in price (a flat price for the starter Rusty).
+function M.sale(value, repair, starter)
+  if starter then return pricing.carTradeIn(value, repair, true) end
   return math.max(0, math.floor((value or 0) * pricing.CAR_TRADE_IN_SHARE - (repair or 0) + 0.5))
 end
 
@@ -110,6 +111,7 @@ function M.attach(c)
       -- What it was worth with its parts when it was parked, else its price.
       value = car.worth or car.value or value
       known = { name = car.name or name or model, value = value, preview = preview, km = car.km, fuelLitres = car.fuelLitres,
+        starter = pricing.isStarter(configFile),
         repair = car.damage and value and pricing.repairCost(car.damage, value) or 0 }
       self.carCards[car] = known
     end
@@ -356,7 +358,7 @@ function M.attach(c)
       self.fleetFeedback = problem
       return false
     end
-    local pay = M.sale(card.value, card.repair)
+    local pay = M.sale(card.value, card.repair, card.starter)
     if not self:dropDepotAsset(cars[index]) then return false end
     table.remove(self.storedCars, index)
     if pay > 0 then self:addMoney(pay); self:cashSound() end
@@ -379,7 +381,7 @@ function M.attach(c)
       local parking = self:parkedCars()[i].parking
       parked[i] = { index = i, slot = i + 1, name = card.name, bay = parking and parking.bay, bayStatus = self:depotAssetIssue(self:parkedCars()[i]), value = card.value, preview = card.preview, km = card.km,
         fuelLitres = card.fuelLitres and math.floor(card.fuelLitres + 0.5) or nil, repair = card.repair > 0 and card.repair or nil,
-        sale = M.sale(card.value, card.repair), driveAllowed = swap == nil, sellAllowed = sellProblem == nil }
+        sale = M.sale(card.value, card.repair, card.starter), driveAllowed = swap == nil, sellAllowed = sellProblem == nil }
     end
     local driving = owned and { name = owned.name or owned.model, value = self:carWorth() } or nil
     if driving and type(driving.value) == 'number' then worth = worth + driving.value end

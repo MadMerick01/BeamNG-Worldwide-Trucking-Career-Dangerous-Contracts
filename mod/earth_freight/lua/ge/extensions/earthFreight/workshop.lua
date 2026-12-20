@@ -957,11 +957,11 @@ function M.attach(c)
   -- player's, opens a bill: the car's price, plus parts changed on it since, less the trade-in of
   -- the player's car. The swap mends the old car, so its damage is frozen into the bill.
   -- What the player's car trades in for, less the repair its damage needs: the trade-in and repair.
-  -- Both go by what the car is worth with its parts.
+  -- Both go by what the car is worth with its parts, but the starter Rusty trades in for a flat price.
   function c:tradeIn(oldDamage)
     local worth = pricing.carWorth(self.ownedParts)
     local repair = pricing.repairCost(oldDamage, worth)
-    return math.max(0, math.floor((worth or pricing.DEFAULT_CAR_PRICE) * pricing.CAR_TRADE_IN_SHARE + 0.5) - repair), repair
+    return pricing.carTradeIn(worth, repair, pricing.isStarter(self.ownedParts and self.ownedParts.configFile)), repair
   end
 
   -- The damage the player's car has now, frozen into a car bill when it opens.
