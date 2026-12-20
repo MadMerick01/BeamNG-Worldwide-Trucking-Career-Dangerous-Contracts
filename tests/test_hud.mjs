@@ -306,10 +306,11 @@ test('a tow fee owed, or being on foot, turns off Buy parts and Buy new truck or
   const a = app()
   a.state({ state: 'READY', garageLocked: 'Pay the $500 tow fee on the Repair card first.' })
   const before = a.commands.length
-  a.scope.openPartsMenu(); a.scope.openCarMenu()
+  a.scope.openPartsMenu(); a.scope.openTrailerYard(); a.scope.openCarYard(true)
   assert.equal(a.commands.length, before, 'the game menus stay shut')
   assert.ok(html.includes('ng-click="openPartsMenu()" ng-disabled="data.garageLocked"'), 'Buy parts off')
-  assert.ok(html.includes('ng-click="openCarMenu()" ng-disabled="data.garageLocked"'), 'Buy new truck or trailer off')
+  assert.ok(html.includes('ng-click="openTrailerYard()" ng-disabled="data.garageLocked"'), 'Trailer Yard off')
+  assert.ok(html.includes('ng-click="openCarYard(true)" ng-disabled="data.garageLocked"'), 'Car yard off')
   assert.ok(html.includes('ng-click="openUsedCars(true)" ng-disabled="data.garageLocked"'), 'Buy second hand off')
 })
 test('colours: green above the usual pay, red below, gold for a shortage or jackpot', () => {
@@ -589,21 +590,38 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
   a.state({ state: 'READY', mode: 'start' })
   assert.equal(a.scope.intro.open, true, 'the start page opens')
 })
-test('the Garage tab shop has Parts counter, Dealership, Used lot and Car yard tiles, and no shortcut keys are shown', () => {
+test('the Garage tab shop has Parts counter, Trailer Yard, Used lot and Car yard tiles, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
   const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel"')
   const inside = garage.slice(card, garage.indexOf('class="ef-gpanel ef-hitch"'))
   assert.ok(card > 0, 'the shop is on the Garage tab')
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('<b>Parts counter</b><small>Buy parts'), 'Parts counter buys parts')
-  assert.ok(inside.includes('ng-click="openCarMenu()"') && inside.includes('<b>Dealership</b><small>Buy new truck or trailer'), 'Dealership buys a new car')
+  assert.ok(inside.includes('ng-click="openTrailerYard()"') && inside.includes('<b>Trailer Yard</b>'))
+  assert.doesNotMatch(inside, /openCarMenu|Dealership/)
   assert.ok(inside.includes('ng-click="openUsedCars(true)"') && inside.includes('<b>Used lot</b>'), 'Used lot shows second-hand cars')
   assert.ok(inside.includes('ng-click="openCarYard(true)"') && inside.includes('<b>Car yard</b>'), 'Car yard shows every car by licence')
   assert.doesNotMatch(html, /Ctrl\+[WE]/)
-  a.scope.openCarMenu()
-  assert.match(a.commands.at(-1), /core_input_actions\.triggerDownUp\('vehicle_selector'\)/, 'the same action as Ctrl+E')
-  assert.doesNotMatch(a.commands.at(-1), /menu\.vehicles/, 'not the old route, which hides the UI')
+  assert.equal(a.scope.openCarMenu, undefined)
 })
+test('Trailer Yard only reviews available stock and changing yards cancels licence confirmation', () => {
+  const a = app()
+  a.scope.openTrailerYard()
+  assert.match(a.commands.at(-1), /openTrailerYard\(\)/)
+  a.scope.data.carYard = { trailerYard: true, trailers: [{}], problem: 'Stop' }
+  const n = a.commands.length
+  a.scope.reviewYardTrailer(1)
+  a.scope.data.carYard.problem = null
+  a.scope.reviewYardTrailer(2)
+  assert.equal(a.commands.length, n)
+  a.scope.reviewYardTrailer(1)
+  assert.match(a.commands.at(-1), /reviewYardTrailer\(1\)/)
+  a.scope.askToPay('licence', 100)
+  a.scope.pickDealer({ id: 'hr' })
+  assert.equal(a.scope.isConfirming('licence', 100), false)
+  assert.match(html, /cancelPay\(\); buyLicence\(\)/)
+})
+
 test('the Car yard opens, picks a dealership and buys only a car that is allowed', () => {
   const a = app()
   a.scope.openCarYard(true)

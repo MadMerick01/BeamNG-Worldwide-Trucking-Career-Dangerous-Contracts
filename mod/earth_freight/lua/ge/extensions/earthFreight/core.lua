@@ -5272,6 +5272,11 @@ function M.buyUsedCar(slot)
   if type(slot) ~= 'number' or slot ~= math.floor(slot) or slot < 1 or slot > 9 then return false end
   return safely(function() return ensure():buyUsedCar(slot) end)
 end
+function M.openTrailerYard() return safely(function() return ensure():openTrailerYard() end) end
+function M.reviewYardTrailer(index)
+  if type(index) ~= 'number' or index < 1 or index ~= math.floor(index) then return false end
+  return safely(function() return ensure():reviewYardTrailer(index) end)
+end
 function M.openCarYard(open) return safely(function() return ensure():openCarYard(open == true) end) end
 -- index is the car's place in the Car yard's list, from 1.
 function M.buyYardCar(index)

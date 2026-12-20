@@ -109,7 +109,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
-Under the bay is the Shop, with the Parts counter (buy parts), the Dealership (buy a new truck or trailer), the Used lot (second hand cars) and the Car yard (every car and truck new, by licence), and your Parking bays, where your other cars wait.
+The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies and a Parts counter. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
@@ -121,9 +121,9 @@ After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming bac
 
 # yard | Car yard
 The Car yard on the Garage page sells the base version of every car and truck the game comes with, new, sorted by the licence it needs. Every player sees the same cars at the same prices.
-The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A dealership above your licence shows how far you have to drive for it and what it costs, and its Buy buttons say which licence you need.
-Buy brings the car out in place of yours and opens its bill in the service bay, the same as the Dealership: trade in your old car, keep it in a slot, or press Get my car back. Nothing is paid until then.
-The classes above Heavy Rigid are about trailers, not trucks: buy a trailer at the Dealership and hitch it behind a Heavy Rigid truck.
+The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A locked yard shows the licence you need. Once you qualify, press Upgrade licence and confirm the price to unlock it here.
+Review deal brings the vehicle out and opens its bill. Trade in your old car or keep it in a slot, then confirm the purchase. Press Get my car back to leave without paying.
+For classes above Heavy Rigid, visit the Trailer Yard and hitch a trailer behind your truck.
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
@@ -150,8 +150,8 @@ A trailer adds cargo space. Each load is shared between your car and the trailer
 Most trailers take a ball hitch, a gooseneck or a fifth wheel. The EU tankers are drawbar trailers: they hitch to a rigid truck's drawbar hitch (a pintle hook or towing jaw), not a fifth wheel.
 Back up slowly to a trailer and it hitches itself. It only adds space once it is hitched.
 A trailer coming out, and the jolt as it hitches, never adds to its repair. If it gets bent on the way and bounces on the hitch, it is fixed where it stands, for free, and hitches again.
-Buy a trailer at the Dealership on the Garage tab, which opens the game's vehicle menu, the same way you buy a truck. Your truck stays put, and once you stop the trailer comes out behind it with a trailer bill on the Garage tab. Buy to keep it, or Undo. Drive off without paying and it is taken away.
-Any trailer in the game can be bought, mod ones and dollies too, at its price in the menu. One sold with a load, such as logs or steel coils, has the load taken off and costs less.
+Open the Trailer Yard in the Garage. Press Review deal and stand still while your truck returns and the trailer comes out behind it. Confirm the purchase or undo it. Drive away without paying and the trailer is taken away.
+The yard includes mod trailers and dollies. Prices are estimates. Loads such as logs or steel coils are removed before the final bill.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
 No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it. A tanker trailer's tank always carries its full size, such as {longTanker} on the long Randolph tanker.
 A new trailer may have no cargo space until you fit Cargo Load boxes on it. While it is hitched, the jobs board and the Garage tab say so: press Fit cargo boxes, and you are put in the trailer with its parts menu open. Close the menu and you are back in your truck. You can also press Tab to switch into the trailer and open the parts menu yourself. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
