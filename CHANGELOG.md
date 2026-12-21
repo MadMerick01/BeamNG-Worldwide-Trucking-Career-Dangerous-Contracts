@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 457 · 21 Dec 2026
+
+- **The live server page is tidier, with one Truckers table** across the full width. Its tabs show the season leaderboard (**Wealth**, which opens first), **World Tour**, **Jobs & licences** and **Driving now** with the Street View buttons. A green dot marks anyone driving now, and **Find a trucker** finds someone by name.
+- The **World Tour** tab shows how far round the world each trucker has got: their percentage, the last checkpoint they reached and the next one, the km they've driven on the tour and the sponsorship they've been paid. Finishers are at the top in gold. The tab appears once the server has updated.
+- A link can open a tab straight away, such as the live page address with `#tour` on the end.
+- Mayday Rescue and the Server radio are no longer on the live page, and Mayday Rescue news has left its Live feed. Mayday Rescue still runs in the game.
+- The Live feed shows the newest 8 entries, with **Show more** for the rest, and How to join is folded up until you open it.
+- Nothing changes in the game, and your saves still work.
+
 ## Build 456 · 21 Dec 2026
 
 - **Start World Tour** in Dispatch to follow town checkpoints from New Zealand around the world. Take deliveries along the way, board free ships and return to your saved spot after relocating. Existing careers can join.
