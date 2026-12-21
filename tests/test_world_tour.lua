@@ -70,6 +70,7 @@ resumed:tourDrive(beforePay, afterPay, 2)
 T.eq(resumed:tourView().outstanding, 0, 'credit collected')
 sounds = c:view().cashSound
 for i = 2, #route do
+  T.check(not c:tourView().prizePaid, 'no prize before final checkpoint')
   local row = route[i]
   T.eq(c:tourView().stops[i].latitude, row[3], "map latitude")
   T.eq(c:tourView().stops[i].longitude, row[4], "map longitude")
@@ -89,9 +90,20 @@ for i = 2, #route do
   T.eq(c:view().cashSound, sounds + i - 1, 'one delivery sound at ' .. row[2])
 end
 T.eq(c:tourView().percent, 100, 'finished')
-T.eq(c.profile.progression.balance, cash + 2500000, 'full sponsor budget and no bonuses')
+T.eq(c.profile.progression.balance, cash + 3000000, 'full sponsorship plus finish prize')
 T.eq(c:tourView().marker, nil, 'no guide after finish')
 T.eq(c:tourView().nextPercent, nil, 'no next payment')
 T.eq(c:tourView().remaining, 0, 'sponsor paid in full')
 T.eq(c:tourView().earnings, 0, 'separate from delivery pay')
+T.eq(c:tourView().sponsored, 2500000, 'prize separate from sponsorship')
+T.check(c:tourView().prizePaid, 'finish prize collected')
+T.check(c:manualSave(), 'save after finish')
+local finished = F.controller({io = io})
+local balance = finished.profile.progression.balance
+finished:tourDrive(origin, beforePay, 1)
+T.eq(finished.profile.progression.balance, balance, 'no prize after reload')
+finished.profile.progression.worldTour.prizePaid = nil
+finished:tourDrive(origin, beforePay, 1)
+finished:tourDrive(origin, beforePay, 1)
+T.eq(finished.profile.progression.balance, balance + 500000, 'legacy finish paid exactly once')
 T.done('World Tour')

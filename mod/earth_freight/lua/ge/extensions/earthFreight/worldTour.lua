@@ -3,7 +3,7 @@ local geo = require('earthFreight/location')
 local M = {}
 local route, byId, stops, total = {}, {}, {}, 0
 local radius = 100
-local steps, reward = 1000, 2500
+local steps, reward, prize = 1000, 2500, 500000
 local dollars = require('earthFreight/pricing').dollars
 for i, row in ipairs(require('earthFreight/worldTourRoute')) do
   local stop = { id = row[1], name = row[2], latitude = row[3], longitude = row[4], sea = row[5] }
@@ -25,7 +25,7 @@ function M.clean(t)
   local target = route[i + 1]
   local port = target and target.sea and geo.copy(t.port) or nil
   if port and geo.distance(port, route[i]) > 300 then port = nil end
-  return { stop = t.stop, paid = math.min(steps, math.floor(positive(t.paid))),
+  return { stop = t.stop, prizePaid = i == #route and t.prizePaid == true, paid = math.min(steps, math.floor(positive(t.paid))),
     best = math.min(positive(t.best), target and target.length or 0),
     metres = positive(t.metres), jobs = math.floor(positive(t.jobs)), earnings = positive(t.earnings),
     paused = target and geo.copy(t.paused) or nil, port = port }
@@ -58,13 +58,20 @@ end
 -- collect any outstanding tenths together on their next driving sample.
 local function sponsor(c, t)
   local earned = progress(t)
-  if earned <= t.paid then return end
-  local amount = (earned - t.paid) * reward
-  t.paid = earned
-  c:addMoney(amount)
+  local winner = earned == steps and not t.prizePaid
+  local amount = math.max(0, earned - t.paid) * reward
+  if not winner and amount == 0 then return end
+  t.paid = math.max(t.paid, earned)
+  if winner then t.prizePaid = true end
+  c:addMoney(amount + (winner and prize or 0))
   c:cashSound()
-  c:toast('success', 'World Tour sponsor · +' .. dollars(amount),
-    string.format('%.1f%% complete · %s earned from sponsorship', earned / 10, dollars(earned * reward)), 5)
+  if winner then
+    c:toast('success', 'World Tour complete · +' .. dollars(prize) .. ' prize',
+      dollars(steps * reward) .. ' sponsorship earned · ' .. dollars(steps * reward + prize) .. ' total', 10)
+  else
+    c:toast('success', 'World Tour sponsor · +' .. dollars(amount),
+      string.format('%.1f%% complete · %s earned from sponsorship', earned / 10, dollars(earned * reward)), 5)
+  end
   c:autoSaveSoon('World Tour sponsorship')
   return true
 end
@@ -76,10 +83,10 @@ local function reach(c, i, point)
   if nextStop and nextStop.sea then t.port = geo.copy(point) end
   c.profile.progression.worldTour = t
   c.tourSnap = nil
-  if route[i].sea or not sponsor(c, t) then c:cashSound() end
+  if (nextStop and route[i].sea) or not sponsor(c, t) then c:cashSound() end
   c:showFlash('delivered', nextStop and 'WORLD TOUR • ' .. route[i].name or 'WORLD TOUR COMPLETE',
     nextStop and ((nextStop.sea and 'Free crossing to ' or 'Next checkpoint: ') .. nextStop.name)
-      or 'Welcome home to ' .. route[i].name .. '!')
+      or 'Welcome home to ' .. route[i].name .. '!  +' .. dollars(prize) .. ' finish prize')
   c:autoSaveSoon('World Tour checkpoint')
 end
 
@@ -183,6 +190,7 @@ function M.attach(c)
       last = route[i] and route[i].name, paused = t and t.paused ~= nil, complete = not target,
       km = t and t.metres / 1000 or 0, jobs = t and t.jobs or 0, earnings = t and t.earnings or 0,
       percent = earned / 10, payment = reward, budget = steps * reward,
+      prize = prize, prizePaid = t and t.prizePaid or false, directKm = total / 1000,
       sponsored = paid * reward, remaining = (steps - paid) * reward,
       outstanding = math.max(0, earned - paid) * reward,
       nextPercent = earned < steps and (earned + 1) / 10 or nil,

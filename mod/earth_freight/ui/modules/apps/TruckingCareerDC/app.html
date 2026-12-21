@@ -1049,7 +1049,7 @@
    <div role="dialog" aria-label="Dispatch" ng-style="deskStyle()" style="width:1100px;max-width:96vw;min-height:480px;max-height:92vh;display:flex;box-sizing:border-box;background:rgba(10,15,21,.97);border:3px solid #f5c542;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden;">
     <div class="ef-rail" role="tablist" aria-label="Dispatch pages">
       <div style="padding:2px 16px 10px;font-size:11px;font-weight:bold;letter-spacing:2px;color:#7d8b88;">WORLDWIDE TRUCKING</div>
-      <button type="button" role="tab" ng-repeat="p in mainPages" ng-if="pageShown(p)" ng-click="setPage(p)" aria-selected="{{pageOf(tab) === p.id}}" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
+      <button type="button" role="tab" ng-repeat="p in mainPages" ng-if="pageShown(p)" ng-click="setPage(p)" aria-selected="{{pageOf(tab) === p.id}}" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="p.id === 'tour' && data.tour && !data.tour.done && !tourOffer.seen" style="color:#f5c542" aria-label="New sponsorship offer"> ★</span><span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
       <div class="ef-rail-more" aria-hidden="true">MORE</div>
       <button type="button" role="tab" ng-repeat="p in minorPages" ng-if="pageShown(p)" ng-click="setPage(p)" aria-selected="{{pageOf(tab) === p.id}}" class="ef-minor" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
       <div style="flex:1;"></div>
@@ -1944,16 +1944,35 @@
       <div ng-if="tab === 'tour' && data.tour" class="ef-garage">
         <div class="ef-gpanel">
           <div class="ef-gph">World Tour · The Long Way Home <button type="button" class="ef-q" ng-click="help('tour')" aria-label="World Tour help">?</button></div>
-          <div ng-if="!data.tour.done">Start in Invercargill, New Zealand. Choose your own roads and deliveries. Free transport to the start moves your current vehicle.</div>
+          <div ng-if="!data.tour.done" style="text-align:center;line-height:1.55;">
+            <b style="color:#f5c542;font-size:20px;">Worldwide Logistics · ${{data.tour.budget | number:0}} sponsorship</b>
+            <div>Represent Worldwide Logistics on a freight expedition from {{data.tour.next}}, New Zealand, around the world and home again.</div>
+            <b>{{data.tour.count}} checkpoints · {{distKm(data.tour.directKm)}} direct · No time limit</b>
+          </div>
           <b ng-if="data.tour.complete" class="ef-yard-lot-ok">Tour complete · Welcome home!</b>
           <b ng-if="data.tour.paused" class="ef-yard-lot-lock">Paused after {{data.tour.last}} · Your return point is saved.</b>
           <div ng-if="data.tour.done && data.tour.next">
             {{data.tour.last}} → {{data.tour.next}}
             <span ng-if="data.tour.leg != null && data.tour.distance != null"> · {{data.tour.leg | number:1}}% of leg · {{distKm(data.tour.distance / 1000, 2)}} away</span>
           </div>
-          <div style="margin:8px 0;">{{data.tour.percent | number:1}}% of tour · {{data.tour.done}} / {{data.tour.count}} checkpoints</div>
-          <div style="height:7px;background:#263747;border-radius:4px;"><div ng-style="{width:data.tour.percent+'%'}" style="background:#f5c542;height:100%;border-radius:4px;"></div></div>
+          <div ng-if="data.tour.done" style="margin:8px 0;">{{data.tour.percent | number:1}}% of tour · {{data.tour.done}} / {{data.tour.count}} checkpoints</div>
+          <div ng-if="data.tour.done" style="height:7px;background:#263747;border-radius:4px;"><div ng-style="{width:data.tour.percent+'%'}" style="background:#f5c542;height:100%;border-radius:4px;"></div></div>
           <div style="margin-top:12px;" class="ef-jobsmap ef-tourmap" earth-freight-tour-map></div>
+          <div ng-if="!data.tour.done && !data.tour.booking" style="text-align:center;line-height:1.6;margin-top:12px;">
+            <div ng-if="!tourOffer.confirm">
+              <b>Earn ${{data.tour.payment | number:0}} every 0.1% · <span style="color:#6fe3ac;">${{data.tour.prize | number:0}} extra at 100%</span></b>
+              <div>Choose your deliveries, keep the proceeds and upgrade your rig. Sea crossings are free. Pause and return whenever you like.</div>
+              <button type="button" class="ef-yard-buy" style="background:#f5c542;color:#10171f;padding:9px 18px;font-weight:bold;" ng-click="tourOffer.confirm = true">Accept sponsorship contract</button>
+              <button type="button" ng-click="setTab('route')">Return to Dispatch</button>
+            </div>
+            <div ng-if="tourOffer.confirm" role="group" aria-label="Confirm World Tour">
+              <b>Ready to leave for {{data.tour.next}}?</b>
+              <div>Transport for you and your current vehicle is free. You keep your money, fleet, base and career progress.</div>
+              <button type="button" class="ef-yard-buy" style="background:#f5c542;color:#10171f;padding:9px 18px;font-weight:bold;" ng-disabled="data.tour.problem" ng-click="tourTravel()">Begin expedition</button>
+              <button type="button" ng-click="tourOffer.confirm = false">Cancel</button>
+            </div>
+          </div>
+          <div ng-if="data.tour.done">
           <div style="margin:10px 0;">{{distKm(data.tour.km)}} driven · {{data.tour.jobs}} deliveries · ${{data.tour.earnings | number:0}} delivery income</div>
           <div style="border-top:1px solid #40505e;padding:12px 0;line-height:1.6;">
             <b style="color:#f5c542;">Worldwide Logistics · ${{data.tour.budget | number:0}} sponsorship</b>
@@ -1962,11 +1981,13 @@
             <div ng-if="data.tour.outstanding">Drive to collect ${{data.tour.outstanding | number:0}} for previous progress.</div>
             <div ng-if="data.tour.nextPercent">Next payment · <b>${{data.tour.payment | number:0}} at {{data.tour.nextPercent | number:1}}%</b> · {{distKm(data.tour.nextKm, 2)}} of new forward progress needed</div>
           </div>
-          <button type="button" ng-if="data.tour.action && !data.tour.booking" class="ef-yard-buy" ng-disabled="data.tour.problem" ng-click="tourTravel()">{{data.tour.action === 'start' ? 'Start World Tour' : data.tour.action === 'resume' ? 'Return to World Tour' : 'Board ship to ' + data.tour.next}} · Free</button>
+          <div style="color:#f5c542;margin-bottom:8px;">${{data.tour.prize | number:0}} finish prize · {{data.tour.prizePaid ? 'Paid' : data.tour.complete ? 'Drive to collect' : 'Awarded at 100%'}}</div>
+          </div>
+          <button type="button" ng-if="data.tour.done && data.tour.action && !data.tour.booking" class="ef-yard-buy" ng-disabled="data.tour.problem" ng-click="tourTravel()">{{data.tour.action === 'resume' ? 'Return to World Tour' : 'Board ship to ' + data.tour.next}} · Free</button>
           <div ng-if="data.tour.problem && !data.tour.booking" class="ef-yard-lot-lock">{{data.tour.problem}}</div>
           <button type="button" ng-if="data.tour.booking" ng-click="setTab('relocate')">Travel pending · Open Relocate to retry or cancel</button>
         </div>
-        <div class="ef-gpanel">
+        <div class="ef-gpanel" ng-if="data.tour.done">
           <div class="ef-gph">Your journey</div>
           <div ng-repeat="stop in data.tour.stops track by $index" class="ef-yard-car" ng-class="{'ef-yard-lot-ok': $index < data.tour.done, 'ef-yard-lot-lock': $index === data.tour.done}">
             <b>{{$index < data.tour.done ? '✓' : $index === data.tour.done ? '→' : '○'}}</b>

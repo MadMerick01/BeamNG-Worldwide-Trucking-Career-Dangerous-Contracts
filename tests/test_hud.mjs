@@ -2844,6 +2844,18 @@ test('World Tour sends only available travel actions', () => {
   const a = app()
   for (const action of ['start', 'board', 'resume']) {
     a.state({state: 'READY', tour: {action}})
+    if (action === 'start') {
+      a.scope.openDesk('tour')
+      assert.equal(a.scope.tourOffer.seen, true)
+      const count = a.commands.length
+      a.scope.tourTravel()
+      assert.equal(a.commands.length, count, 'no travel before confirmation')
+      a.scope.tourOffer.confirm = true
+      a.scope.closeDesk()
+      assert.equal(a.scope.tourOffer.confirm, false)
+      a.scope.openDesk('tour')
+      a.scope.tourOffer.confirm = true
+    }
     a.scope.tourTravel()
     assert.equal(a.commands.at(-1), fixed("tourTravel('" + action + "')"))
   }

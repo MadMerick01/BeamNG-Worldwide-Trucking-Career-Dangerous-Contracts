@@ -26,6 +26,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
   // The help page's text, in help.txt next to this file, read once and kept for the rest of the game.
   var HELP_URL = '/ui/modules/apps/TruckingCareerDC/help.txt'
   // Whether the player has opened the help page yet: until then its ? button glows. Kept in the browser's storage.
+  var TOUR_SEEN = 'earthFreight.tourSeen'
+  try { kept.tourSeen = window.localStorage.getItem(TOUR_SEEN) === '1' } catch (e) {}
   var HELP_SEEN = 'earthFreight.helpSeen'
   kept.help = { sections: [], status: 'none', at: null, seen: false }
   try { kept.help.seen = window.localStorage.getItem(HELP_SEEN) === '1' } catch (e) {}
@@ -375,7 +377,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         freightPanel = panel
         core("setFreightPanel('" + panel + "')")
       }
+      scope.tourOffer = { seen: !!kept.tourSeen, confirm: false }
       scope.setTab = function (id) {
+        scope.tourOffer.confirm = false
+        if (id === 'tour' && !scope.tourOffer.seen) {
+          scope.tourOffer.seen = kept.tourSeen = true
+          try { window.localStorage.setItem(TOUR_SEEN, '1') } catch (e) {}
+        }
         scope.tab = kept.tab = id
         syncFreightPanel()
         var page = scope.pageOf(id)
@@ -488,7 +496,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         syncFreightPanel()
         if (scope.tab === 'mayday' && scope.data) seeMayday(scope.data.mayday)
       }
-      scope.closeDesk = function () { kept.desk.open = false; syncFreightPanel() }
+      scope.closeDesk = function () { scope.tourOffer.confirm = false; kept.desk.open = false; syncFreightPanel() }
       // Stuck? on the dash opens a card under it with Recover rig and the tow. On foot, the card stays up by itself,
       // so Tow car here is always to hand.
       if (!kept.stuck) kept.stuck = { open: false }
@@ -1985,6 +1993,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.tourTravel = function () {
         var t = scope.data.tour
         if (!t || t.problem || t.booking || ['start', 'resume', 'board'].indexOf(t.action) < 0) return
+        if (t.action === 'start' && !scope.tourOffer.confirm) return
+        scope.tourOffer.confirm = false
         core("tourTravel('" + t.action + "')")
       }
       scope.buyLicence = function () { if (scope.data.licence && scope.data.licence.canBuy) core('buyLicence()') }
@@ -2652,7 +2662,7 @@ function tourMapDefinition() {
   return { restrict: 'A', scope: true, link: jobsMapDefinition().link,
     template: '<div><canvas aria-label="World Tour route and checkpoint progress" style="display:block;width:100%;height:auto;aspect-ratio:2.25;border-radius:6px;"></canvas>' +
       '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px;">' +
-      '<b style="color:#56e5ac">● Completed</b><b ng-if="!data.tour.complete" style="color:#ffce44">◎ Next</b><span>● Upcoming</span><span>┄ By sea</span><span ng-if="data.tour.leg > 0">● Best progress</span>' +
+      '<b ng-if="data.tour.done" style="color:#56e5ac">● Completed</b><b ng-if="!data.tour.complete" style="color:#ffce44">◎ {{data.tour.done ? &quot;Next&quot; : &quot;Start&quot;}}</b><span>● Upcoming</span><span>┄ By sea</span><span ng-if="data.tour.leg > 0">● Best progress</span>' +
       '<button type="button" style="margin-left:auto" ng-click="toggleLeg()">{{focusLeg ? &quot;Show world&quot; : &quot;Zoom to leg&quot;}}</button></div></div>' }
 }
 function jobsMapFactory() {
