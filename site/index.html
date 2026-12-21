@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worldwide Trucking Server</title>
-<meta name="description" content="What's happening on MadMerick's Worldwide Trucking Career multiplayer server for BeamNG.Earth: who's driving, Mayday Rescue, deliveries and the season leaderboard.">
+<meta name="description" content="What's happening on MadMerick's Worldwide Trucking Career multiplayer server for BeamNG.Earth: who's driving, the season leaderboard, the World Tour, deliveries and the land race.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
     --bg: #0c1318; --panel: #121c22; --line: #24343c; --text: #f2f6f5; --muted: #9fb0ac; --faint: #6f7f7b;
-    --accent: #a7e5c9; --green: #6fcf97; --mayday: #eb5757; --warn: #f2c94c; --red: #eb5757; --gold: #f2c94c;
+    --accent: #a7e5c9; --green: #6fcf97; --warn: #f2c94c; --red: #eb5757; --gold: #f2c94c;
     --tag: rgba(14, 16, 20, .9); --coffee: #c9ad5f; --edge: #568d7a; --hud: rgba(12, 19, 24, .92);
     /* The HUD's own look: the game's plain sans-serif, heavy and slanted for titles. */
     --font: Arial, 'Helvetica Neue', Helvetica, sans-serif; --head: var(--font);
@@ -74,14 +74,6 @@
   @media (max-width: 480px) { th, td { padding: 6px 3px; font-size: 13px; } }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; min-width: 0; }
   section h2 { margin: 0 0 10px; font: 800 19px/1.2 var(--head); letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
-  .mayday { border: 2px solid var(--mayday); }
-  .mayday h2 { color: var(--mayday); }
-  .mayday .big { font-size: 20px; font-weight: 700; }
-  .mayday .standings { list-style: none; margin: 4px 0 8px; padding: 0; }
-  .mayday .standings li { display: flex; gap: 8px; padding: 3px 0; border-top: 1px solid var(--line, rgba(255,255,255,.08)); font-variant-numeric: tabular-nums; }
-  .mayday .standings li:first-child { border-top: none; font-weight: 700; }
-  .mayday .standings .place { flex: none; width: 2em; color: var(--muted, #8a9a9f); }
-  .mayday .standings .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .trials h2 { color: var(--gold); }
   .trials .track { margin-top: 10px; }
   .trials .track:first-child { margin-top: 0; }
@@ -89,7 +81,6 @@
   .trials .standings li { display: flex; gap: 8px; padding: 2px 0; font-variant-numeric: tabular-nums; }
   .trials .standings .place { flex: none; width: 2.4em; color: var(--gold); }
   .trials .standings .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .countdown { font: 800 34px/1.1 var(--head); letter-spacing: 1px; color: var(--mayday); font-variant-numeric: tabular-nums; }
   .muted { color: var(--muted); }
   .small { font-size: 13px; }
   #map { height: 340px; border-radius: 8px; background: #0a1014; }
@@ -105,20 +96,32 @@
   td.wealth { font-weight: 600; }
   .board-wrap { overflow-x: auto; }
   .note { color: var(--faint); font-size: 13px; margin: 8px 0 0; }
-  /* Server radio: a little dash radio playing live radio from where the latest delivery was made and from the bases. */
-  .radio { border: 2px solid var(--gold); background: linear-gradient(180deg, #17150f, #0e0d0a); }
-  .radio h2 { color: var(--gold); }
-  .radio .set { display: flex; align-items: center; gap: 12px; }
-  .radio .play { flex: none; width: 54px; height: 54px; border-radius: 50%; border: none; cursor: pointer; font-size: 20px; color: #111;
-    background: repeating-conic-gradient(from 0deg, #f8f8f8 0deg 5deg, #a0a0a0 5deg 10deg); box-shadow: 0 4px 8px rgba(0,0,0,.6), 0 0 0 2px #2a2a2a; }
-  .radio .play span { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #4a4a4a, #050505); color: #ffb347; }
-  .radio .play:disabled { opacity: .45; cursor: default; }
-  .radio .play:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-  .radio .readout { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 6px; background: #070807; border: 1px solid #333; }
-  .radio .station { font: 700 18px/1.2 "Courier New", ui-monospace, monospace; color: #ffb347; text-shadow: 0 0 8px rgba(255,179,71,.45); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .radio .station.off { color: #7a6238; text-shadow: none; }
   .bar { height: 6px; margin-top: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--gold); }
+  /* Truckers: one table with a tab for each way of ranking them, and a box to find someone by name. */
+  .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+  .tab-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tab { border-radius: 999px; }
+  .tab[aria-selected="true"] { color: #0c1318; background: var(--accent); border-color: var(--accent); }
+  .find { margin-left: auto; width: 180px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 13px/1.4 var(--font); }
+  .find:focus { outline: none; border-color: var(--accent); }
+  .on-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); vertical-align: 1px; }
+  td .sub { font-size: 12px; color: var(--muted); }
+  td .sub.gold { color: var(--gold); }
+  .tour-bar { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+  .tour-bar .bar { flex: 1; height: 8px; margin: 0; }
+  .tour-bar .bar span { background: var(--accent); }
+  .tour-bar.done .bar span { background: var(--gold); }
+  .tour-bar .pct { flex: none; min-width: 3.4em; text-align: right; }
+  .more { display: block; margin: 8px auto 0; }
+  #join summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
+  #join summary::-webkit-details-marker { display: none; }
+  #join summary h2 { margin: 0; }
+  #join summary::after { content: '\25BE'; color: var(--muted); }
+  #join details[open] summary { margin-bottom: 10px; }
+  #join details[open] summary::after { content: '\25B4'; }
+  /* On a phone each tab keeps its main columns, and the tour shows its percentage without the bar. */
+  @media (max-width: 640px) { .hide-s { display: none; } .find { width: 100%; margin-left: 0; } .tour-bar { min-width: 0; } .tour-bar .bar { display: none; } }
   .empty { color: var(--faint); font-style: italic; }
   /* Player Street View: Google Street View of where a player's truck is, from the live relay. */
   .watch { border: 2px solid var(--edge); }
@@ -170,7 +173,7 @@
         <div class="feat"><b>Economy</b><span>Every town has its own jobs. Shortages pay double, and rough roads pay more.</span></div>
         <div class="feat"><b>Bases</b><span>Buy a base for $250,000 and grow your turf. Jobs that start or end there pay you more.</span></div>
         <div class="feat"><b>Land race</b><span>The first corp to cover 15% of Earth&rsquo;s land wins the season.</span></div>
-        <div class="feat"><b>Time trials</b><span>New tracks every week. The top three on each win up to $40,000.</span></div>
+        <div class="feat"><b>World Tour</b><span>Drive round the world from Invercargill. $2,500 for every 0.1%, $500,000 to finish.</span></div>
       </div>
       <div class="row">
         <div class="grow"><div class="sub" id="server-sub">MadMerick's BeamNG.Earth multiplayer trucking server</div></div>
@@ -192,6 +195,24 @@
     <div class="tile"><div class="label">Season</div><div class="value" id="t-season">&ndash;</div></div>
   </div>
 
+  <section id="truckers">
+    <h2>Truckers</h2>
+    <div class="tabs">
+      <div class="tab-row" role="tablist" aria-label="Show truckers by">
+        <button type="button" class="btn tab" role="tab" data-tab="wealth" aria-selected="true">Wealth</button>
+        <button type="button" class="btn tab" role="tab" data-tab="tour" aria-selected="false" hidden>World Tour</button>
+        <button type="button" class="btn tab" role="tab" data-tab="jobs" aria-selected="false">Jobs &amp; licences</button>
+        <button type="button" class="btn tab" role="tab" data-tab="online" aria-selected="false">Driving now</button>
+      </div>
+      <input type="search" class="find" id="find" placeholder="Find a trucker" aria-label="Find a trucker by name" autocomplete="off">
+    </div>
+    <div class="board-wrap"><table>
+      <thead id="truckers-head"></thead>
+      <tbody id="truckers-body"><tr><td class="empty">No careers yet.</td></tr></tbody>
+    </table></div>
+    <p class="note" id="truckers-note"></p>
+  </section>
+
   <div class="grid">
     <div>
       <section class="watch" id="watch-card" hidden aria-live="polite">
@@ -208,59 +229,31 @@
         </div>
         <div class="note">Updates every 6 seconds while they drive.</div>
       </section>
-      <section class="mayday" id="mayday-card">
-        <h2>Mayday Rescue</h2>
-        <div id="mayday-body" class="empty">No call out right now.</div>
-      </section>
-      <section class="trials" id="trials-card">
-        <h2>Time Trials this week</h2>
-        <div id="trials-body" class="empty">No times yet this week.</div>
-      </section>
       <section>
         <h2>Where everyone is</h2>
-        <div id="map" role="img" aria-label="World map of the towns where players are driving, and the Mayday Rescue circle"></div>
+        <div id="map" role="img" aria-label="World map of the towns where players are driving and the player bases"></div>
         <div class="small muted" style="margin-top:6px;">Towns only, never exact positions. Press Street View under Driving now to see the road a player is on.</div>
       </section>
       <section>
         <h2>Live feed</h2>
         <ul class="list" id="feed"><li class="empty">Nothing yet.</li></ul>
+        <button type="button" class="btn more" id="feed-more" hidden>Show more</button>
       </section>
     </div>
     <div>
-      <section>
-        <h2>Driving now</h2>
-        <ul class="list" id="online"><li class="empty">Nobody on right now.</li></ul>
-      </section>
-      <section class="radio" id="radio-card" hidden>
-        <h2 id="radio-title">Server radio</h2>
-        <div class="small" id="radio-what" style="margin:-4px 0 8px;"></div>
-        <div class="set">
-          <button type="button" class="play" id="radio-play" disabled aria-label="Play the server radio"><span id="radio-icon">&#9654;</span></button>
-          <div class="readout">
-            <div class="station off" id="radio-station">Tuning&hellip;</div>
-            <div class="small muted" id="radio-where"></div>
-          </div>
-        </div>
-        <div class="small" id="radio-turn" style="margin-top:6px;color:var(--gold);"></div>
-        <div class="small muted" id="radio-note" style="margin-top:4px;">Live radio from where the latest delivery was made and from every player base, a new station every 3 minutes.</div>
-        <audio id="radio-audio" preload="none"></audio>
-      </section>
       <section>
         <h2 id="race-title">Land race</h2>
         <div id="race" class="small muted">No bases yet.</div>
         <ul class="list" id="land"></ul>
         <div id="winners"></div>
       </section>
-      <section>
-        <h2>Season leaderboard</h2>
-        <div class="board-wrap"><table>
-          <thead><tr><th>#</th><th>Trucker</th><th class="num">Cash</th><th class="num">Truck</th><th>Base</th><th class="num">Wealth</th><th class="num">Jobs</th></tr></thead>
-          <tbody id="board"><tr><td colspan="7" class="empty">No careers yet.</td></tr></tbody>
-        </table></div>
-        <p class="note">Ranked by wealth: cash plus what your truck, your trailer and its parts, and your base of operations are worth, as of your last save.</p>
+      <section class="trials" id="trials-card">
+        <h2>Time Trials this week</h2>
+        <div id="trials-body" class="empty">No times yet this week.</div>
       </section>
       <section id="join">
-        <h2>How to join</h2>
+        <details id="join-steps">
+        <summary><h2>How to join</h2><span class="small muted">4 steps</span></summary>
         <ol class="steps">
           <li>Install <b>BeamNG.drive</b> and <a href="https://beammp.com">BeamMP</a>, and sign in to BeamMP. Signed-in players keep their career on any PC.</li>
           <li>Download the <a href="https://github.com/TecnaGamer/BeamNG.Earth/releases/latest">BeamNG.Earth app</a>, the same version as the server (<span id="earth-version">the newest one</span>), and keep it running while you play.</li>
@@ -268,6 +261,7 @@
           <li>First time on the server: when the pop-up asks, press <b>Add the HUD</b>. No pop-up? Press Esc, go to System &gt; HUD Apps &gt; BeamMP (edit layout) &gt; + Add app, pick <b>Worldwide Trucking HUD</b>, then + Add to layout and Save. Added it in single player already? The server uses its own layout, so it needs adding there too. Type <b>!hud</b> in chat to see this again.</li>
         </ol>
         <p class="small muted" style="margin:8px 0 0;">Your money and trucks are kept on the server, separate from single player. Press Save in the HUD to keep your progress. Want the mod for single player? Get it from the <a href="https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/releases/latest">latest release</a>.</p>
+        </details>
       </section>
     </div>
   </div>
@@ -388,54 +382,6 @@ function renderStatus(now) {
   $('updated').textContent = updated !== null ? ago(stats.updated, now) : '–'
 }
 
-// Mayday Rescue: where the call is, what happened and the prize, with how long until it moves on, or who won it and
-// when the next call goes out.
-function maydayClock(m, now) { return until(m.state === 'won' ? m.nextAt : m.movesAt, now) }
-function renderMayday(now) {
-  var body = $('mayday-body')
-  clear(body)
-  var m = stats && stats.mayday
-  if (!m || !m.name) { body.className = 'empty'; body.textContent = 'No call out right now.'; return }
-  body.className = ''
-  body.appendChild(el('div', 'big', 'Near ' + text(m.name)))
-  if (m.region) body.appendChild(el('div', 'muted small', m.region))
-  if (m.story) body.appendChild(el('div', '', m.story))
-  var row = el('div')
-  row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px 20px;align-items:flex-end;margin-top:8px;'
-  var left = el('div')
-  left.appendChild(el('div', 'muted small', m.state === 'won' ? 'Next call in' : 'Moves on in'))
-  var clock = el('div', 'countdown', maydayClock(m, now))
-  clock.id = 'mayday-countdown'
-  left.appendChild(clock)
-  row.appendChild(left)
-  var prize = el('div', 'grow')
-  if (m.state === 'won') {
-    prize.appendChild(el('div', '', text(m.winner || 'Someone') + ' reached the scene first and won ' + money(m.reward) + '.'))
-  } else {
-    prize.appendChild(el('div', '', 'First to the scene wins ' + money(m.reward) + '.'))
-    var racers = num(m.racers) || 0
-    prize.appendChild(el('div', 'small muted', racers === 0 ? 'Nobody has set off yet.' : racers + (racers === 1 ? ' trucker has' : ' truckers have') + ' set off.'))
-  }
-  row.appendChild(prize)
-  body.appendChild(row)
-  // The race so far: each trucker on a run and how far they are from the scene, nearest first.
-  var standings = m.state !== 'won' && Array.isArray(m.standings) ? m.standings.slice(0, 20) : []
-  if (standings.length) {
-    var list = el('ol', 'standings')
-    standings.forEach(function (r, i) {
-      var km = num(r && r.km)
-      var li = el('li')
-      li.appendChild(el('span', 'place', (i + 1) + '.'))
-      li.appendChild(el('span', 'grow', text(r && r.name) || 'A trucker'))
-      li.appendChild(el('span', '', km === null ? '–' : km.toFixed(1) + ' km'))
-      list.appendChild(li)
-    })
-    body.appendChild(el('div', 'small muted', 'Standings: how far each trucker is from the scene, in a straight line.'))
-    body.appendChild(list)
-  }
-  body.appendChild(el('div', 'small muted', 'Teleport to an edge of the ' + (num(m.radiusKm) || 40) + ' km circle in the game, then drive to the middle.'))
-}
-
 // Time Trials: this week's three tracks with their top three times, what they pay and when the week ends, and last
 // week's winners. While Time Trials are being rebuilt the server says so (paused).
 function lapTime(seconds) {
@@ -515,41 +461,6 @@ function licenceBadge(id) {
   return b
 }
 
-function renderOnline() {
-  var list = $('online')
-  clear(list)
-  var players = stats && Array.isArray(stats.players) ? stats.players : []
-  if (!players.length) { list.appendChild(el('li', 'empty', 'Nobody on right now.')); return }
-  players.forEach(function (p) {
-    var li = el('li')
-    var box = el('div', 'grow')
-    var who = el('div', 'who')
-    var badge = licenceBadge(p.licence)
-    if (badge) who.appendChild(badge)
-    who.appendChild(document.createTextNode(text(p.name)))
-    if (num(p.wins) > 0) {
-      var cup = el('span', 'gold', ' \u{1F3C6}' + (p.wins > 1 ? ' \u00d7' + p.wins : ''))
-      cup.title = p.wins > 1 ? 'Won ' + p.wins + ' seasons' : 'Won a season'
-      who.appendChild(cup)
-    }
-    if (/^S\d+ [A-Z0-9]+$/.test(text(p.plate))) who.appendChild(el('span', 'plate', text(p.plate)))
-    box.appendChild(who)
-    box.appendChild(el('div', 'small muted', [p.town, p.region].filter(Boolean).join(', ') || 'Somewhere on Earth'))
-    if (p.doing) box.appendChild(el('div', 'small', p.doing))
-    li.appendChild(box)
-    if (liveUrl() && WATCH_ID.test(text(p.watch))) {
-      var on = watching.id === p.watch && !watching.ended
-      var b = el('button', 'btn watch-btn', on ? 'Showing' : 'Street View')
-      b.type = 'button'
-      b.setAttribute('aria-pressed', on ? 'true' : 'false')
-      b.setAttribute('aria-label', 'Street View of where ' + text(p.name) + ' is driving')
-      b.addEventListener('click', function () { if (on) stopWatching(); else startWatching(p) })
-      li.appendChild(b)
-    }
-    list.appendChild(li)
-  })
-}
-
 // ----- Player Street View --------------------------------------------------------------------------------------------
 // The server posts the spots of players being watched to its relay on Cloudflare (stats.live.url) every 6 seconds; the
 // page opens a WebSocket there for the one player it watches and points Google's free Street View embed at each spot.
@@ -618,7 +529,7 @@ function watchEnd(message) {
   watchCover(message)
   if (watching.socket) { try { watching.socket.close() } catch (e) {} }
   watching.socket = null
-  renderOnline()
+  renderTruckers()
 }
 function watchConnect() {
   var url = liveUrl()
@@ -653,7 +564,7 @@ function startWatching(p) {
   watchCover('Connecting…')
   $('watch-card').hidden = false
   watchConnect()
-  renderOnline()
+  renderTruckers()
   $('watch-card').scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 function stopWatching() {
@@ -663,7 +574,7 @@ function stopWatching() {
   if (socket) { try { socket.close() } catch (e) {} }
   $('watch-card').hidden = true
   $('watch-frame').removeAttribute('src')
-  renderOnline()
+  renderTruckers()
 }
 // No spot for a while: the server, or the player's game, has gone quiet.
 function watchTick(now) {
@@ -677,16 +588,21 @@ $('watch-map').addEventListener('click', function () {
   if (watching.last) watchShow(watching.last, true)
 })
 
+// The live feed: the newest FEED_SHORT, and up to 30 after Show more. Mayday Rescue news isn't shown.
+var FEED_SHORT = 8
 function renderFeed(now) {
   var list = $('feed')
   clear(list)
-  var feed = stats && Array.isArray(stats.feed) ? stats.feed.slice(0, 30) : []
+  var feed = (stats && Array.isArray(stats.feed) ? stats.feed : []).filter(function (e) { return e && e.kind !== 'mayday' }).slice(0, 30)
+  var more = $('feed-more')
+  more.hidden = feed.length <= FEED_SHORT
+  more.textContent = feedAll ? 'Show less' : 'Show more'
+  if (!feedAll) feed = feed.slice(0, FEED_SHORT)
   if (!feed.length) { list.appendChild(el('li', 'empty', 'Nothing yet.')); return }
   feed.forEach(function (e) {
     var li = el('li')
     li.appendChild(el('span', 'when', ago(e.at, now)))
     var t = el('span', 'grow', e.text)
-    if (e.kind === 'mayday') t.style.color = 'var(--mayday)'
     if (e.kind === 'season') t.style.color = 'var(--warn)'
     if (e.kind === 'trial') t.style.color = 'var(--gold)'
     if (e.kind === 'vip') t.style.color = '#bb6bd9'
@@ -695,46 +611,7 @@ function renderFeed(now) {
     list.appendChild(li)
   })
 }
-
-function renderBoard() {
-  var body = $('board')
-  clear(body)
-  var rows = stats && Array.isArray(stats.leaderboard) ? stats.leaderboard.slice(0, 20) : []
-  // Wealth is cash plus what the truck, trailer and base are worth; a page from an older server sorts by it too.
-  rows = rows.map(function (r) {
-    var cash = Number(r.balance) || 0, truck = Number(r.truckValue) || 0, trailer = Number(r.trailerValue) || 0, base = Number(r.baseValue) || 0
-    return { name: r.name, wins: num(r.wins) || 0, balance: cash, truckValue: truck, licence: r.licence, baseTown: r.baseTown, corp: typeof r.corp === 'string' ? r.corp : '', hasBase: base > 0, wealth: r.wealth != null ? Number(r.wealth) || 0 : cash + truck + trailer + base, deliveries: r.deliveries }
-  })
-  rows.sort(function (a, b) { return b.wealth - a.wealth })
-  if (!rows.length) {
-    var tr = el('tr'), td = el('td', 'empty', 'No careers yet.')
-    td.colSpan = 7; tr.appendChild(td); body.appendChild(tr)
-    return
-  }
-  rows.forEach(function (r, i) {
-    var tr = el('tr')
-    tr.appendChild(el('td', '', i + 1))
-    var who = el('td')
-    var badge = licenceBadge(r.licence)
-    var named = el('span', 'nowrap')
-    if (badge) named.appendChild(badge)
-    named.appendChild(document.createTextNode(text(r.name)))
-    who.appendChild(named)
-    if (r.wins > 0) {
-      var cup = el('span', 'gold', ' \u{1F3C6}' + (r.wins > 1 ? ' \u00d7' + r.wins : ''))
-      cup.title = r.wins > 1 ? 'Won ' + r.wins + ' seasons' : 'Won a season'
-      who.appendChild(cup)
-    }
-    tr.appendChild(who)
-    tr.appendChild(el('td', 'num', money(r.balance)))
-    tr.appendChild(el('td', 'num', money(r.truckValue)))
-    // A corp's owner gets every town it holds; a member, who owns no base, gets the corp they're in.
-    tr.appendChild(el('td', r.hasBase ? 'base' : '', r.hasBase ? text(r.baseTown || 'Yes') : r.corp ? r.corp + '\u2019s corp' : '–'))
-    tr.appendChild(el('td', 'num wealth', money(r.wealth)))
-    tr.appendChild(el('td', 'num', count(r.deliveries)))
-    body.appendChild(tr)
-  })
-}
+$('feed-more').addEventListener('click', function () { feedAll = !feedAll; renderFeed(Date.now()) })
 
 // The land race: each base's corp by the share of Earth's land it holds, what wins and the time left, then the
 // winners of past seasons.
@@ -870,13 +747,6 @@ function renderMap() {
   }
   layer.clearLayers()
   var points = []
-  var call = stats && stats.mayday
-  if (call && validPoint(call)) {
-    var pop = el('div'); pop.appendChild(el('b', '', 'Mayday Rescue: near ' + text(call.name))); pop.appendChild(el('div', '', call.story))
-    if (Number(call.radiusKm) > 0) L.circle([call.latitude, call.longitude], { radius: Number(call.radiusKm) * 1000, color: '#eb5757', weight: 2, fillOpacity: 0.08 }).addTo(layer)
-    L.circleMarker([call.latitude, call.longitude], { radius: 7, color: '#eb5757', weight: 3, fillOpacity: 0.6 }).bindPopup(pop).addTo(layer)
-    points.push([call.latitude, call.longitude])
-  }
   // Bases of operations: each owner's turf shaded in their colour with its real border bright (a bigger neighbour
   // pushes the border), the full circle as a faint dashed line, and its 100 km core.
   var bases = (stats && Array.isArray(stats.bases) ? stats.bases : []).filter(function (b) { return validPoint(b) && Number(b.radiusKm) > 0 })
@@ -918,174 +788,213 @@ function renderMap() {
   else if (points.length === 1) map.setView(points[0], 5)
 }
 
-// Server radio: live radio from where things happen on the server, in turn: where the latest delivery in the live feed
-// was made, then each player base (first bases and outposts). Each spot gets the station nearest to it, from Radio
-// Browser, a free list of internet radio stations with where each one is, and the card moves on to the next spot every
-// RADIO_TURN_MS. A new delivery is next up as soon as it's in the feed. This page is served over https, so only https
-// streams can play here. Nothing plays until the visitor presses Play. A spot's station is looked up once, when it's
-// its turn.
-var RADIO_SERVERS = ['de1', 'de2', 'fi1', 'at1', 'nl1', 'all'].map(function (h) { return 'https://' + h + '.api.radio-browser.info' })
-var RADIO_RINGS = [50000, 200000, 800000, 3000000]
-var RADIO_TURN_MS = 3 * 60000
-var radio = { key: null, turnAt: null, playing: false, server: null, found: {}, heard: {}, looking: {} }
-function radioAsk(path) {
-  var order = radio.server ? [radio.server].concat(RADIO_SERVERS.filter(function (s) { return s !== radio.server })) : RADIO_SERVERS
-  function attempt(i) {
-    if (i >= order.length) return Promise.reject(new Error('no radio server answered'))
-    return fetch(order[i] + path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json() })
-      .then(function (j) { radio.server = order[i]; return j }, function () { return attempt(i + 1) })
-  }
-  return attempt(0)
+// ----- Truckers: one table, a tab for each way of ranking them -------------------------------------------------------
+// Wealth (the season leaderboard), World Tour (from the server's tour list; hidden until a server sends one), Jobs &
+// licences, and Driving now (with Street View). The tab shows in the address (#tour), so a link can open it. A green dot
+// marks anyone driving now, and the box above the table finds a trucker by name.
+var TABS = ['wealth', 'tour', 'jobs', 'online']
+var tab = 'wealth'
+var feedAll = false
+
+// The World Tour's checkpoints and sponsorship, as in the mod's worldTourRoute.lua and worldTour.lua (a test checks
+// they match). sea: reached by ship from the one before.
+var TOUR_STOPS = [
+  ['invercargill', 'Invercargill'], ['picton', 'Picton'], ['wellington', 'Wellington', true], ['auckland', 'Auckland'],
+  ['sydney', 'Sydney', true], ['darwin', 'Darwin'], ['singapore', 'Singapore', true], ['bangkok', 'Bangkok'],
+  ['kunming', 'Kunming'], ['delhi', 'Delhi'], ['baghdad', 'Baghdad'], ['mersin', 'Mersin'], ['istanbul', 'Istanbul'],
+  ['vienna', 'Vienna'], ['calais', 'Calais'], ['dover', 'Dover', true], ['liverpool', 'Liverpool'],
+  ['belfast', 'Belfast', true], ['cork', 'Cork'], ['new-york', 'New York', true], ['los-angeles', 'Los Angeles'],
+  ['auckland-return', 'Auckland', true], ['homecoming', 'Wellington']
+]
+var TOUR_STEPS = 1000, TOUR_REWARD = 2500, TOUR_PRIZE = 500000
+function tourStop(id) {
+  for (var i = 0; i < TOUR_STOPS.length; i++) if (TOUR_STOPS[i][0] === id) return i
+  return -1
 }
-// The nearest station with a secure stream from a Radio Browser answer, or null.
-function nearestStation(list, at) {
-  var best = null
-  ;(Array.isArray(list) ? list : []).forEach(function (s) {
-    var url = s && String(s.url_resolved || s.url || '')
-    if (!s || typeof s.name !== 'string' || !s.name.trim() || !/^https:\/\/[^\s"'<>]+$/i.test(url) || s.hls === 1 || /\.m3u8(\?|$)/i.test(url)) return
-    var p = { latitude: parseFloat(s.geo_lat), longitude: parseFloat(s.geo_long) }
-    if (!validPoint(p)) return
-    var km = kmBetween(at, p)
-    if (!best || km < best.km) best = { id: String(s.stationuuid || ''), name: s.name.trim().replace(/\s+/g, ' ').slice(0, 60), url: url, km: km,
-      place: [s.state, s.country].filter(function (x) { return x && String(x).trim() }).join(', ').slice(0, 60) }
+
+function cell(tr, className, content) { var td = el('td', className, content); tr.appendChild(td); return td }
+function onlineNames() {
+  var on = {}
+  ;(stats && Array.isArray(stats.players) ? stats.players : []).forEach(function (p) { on[text(p.name)] = true })
+  return on
+}
+// A trucker's name with the green dot when they're driving, their licence badge and their season wins.
+function whoCell(tr, r, on) {
+  var td = cell(tr, '')
+  var named = el('span', 'nowrap')
+  if (on[text(r.name)]) { var dot = el('span', 'on-dot'); dot.title = 'Driving now'; named.appendChild(dot) }
+  var badge = licenceBadge(r.licence)
+  if (badge) named.appendChild(badge)
+  named.appendChild(document.createTextNode(text(r.name) || 'A trucker'))
+  td.appendChild(named)
+  var wins = num(r.wins) || 0
+  if (wins > 0) {
+    var cup = el('span', 'gold', ' \u{1F3C6}' + (wins > 1 ? ' \u00d7' + wins : ''))
+    cup.title = wins > 1 ? 'Won ' + wins + ' seasons' : 'Won a season'
+    td.appendChild(cup)
+  }
+  if (/^S\d+ [A-Z0-9]+$/.test(text(r.plate))) td.appendChild(el('span', 'plate', text(r.plate)))
+  return td
+}
+function heads(list) {
+  var tr = el('tr')
+  list.forEach(function (h) { tr.appendChild(el('th', h[1] || '', h[0])) })
+  return tr
+}
+
+function wealthRows() {
+  var rows = stats && Array.isArray(stats.leaderboard) ? stats.leaderboard.slice(0, 20) : []
+  // Wealth is cash plus what the truck, trailer and base are worth; a page from an older server sorts by it too.
+  rows = rows.map(function (r) {
+    var cash = Number(r.balance) || 0, truck = Number(r.truckValue) || 0, trailer = Number(r.trailerValue) || 0, base = Number(r.baseValue) || 0
+    return { name: r.name, wins: r.wins, balance: cash, truckValue: truck, licence: r.licence, baseTown: r.baseTown, corp: typeof r.corp === 'string' ? r.corp : '',
+      hasBase: base > 0, wealth: r.wealth != null ? Number(r.wealth) || 0 : cash + truck + trailer + base, deliveries: num(r.deliveries) || 0 }
   })
-  return best
+  rows.sort(function (a, b) { return b.wealth - a.wealth })
+  return rows
 }
-function placeKey(p) { return p.latitude.toFixed(2) + ',' + p.longitude.toFixed(2) }
-// The spots in turn: the latest delivery in the feed (if the server said where), then every base.
-function radioSpots() {
-  var spots = []
-  var feed = stats && Array.isArray(stats.feed) ? stats.feed : []
-  var last = feed.filter(function (e) { return e && e.kind === 'delivery' })[0]
-  if (last && validPoint(last)) {
-    spots.push({ key: 'delivery|' + text(last.at) + '|' + placeKey(last), delivery: true, name: text(last.name) || 'A trucker',
-      town: text(last.town), latitude: last.latitude, longitude: last.longitude })
-  }
-  ;(stats && Array.isArray(stats.bases) ? stats.bases : []).forEach(function (b) {
-    if (validPoint(b)) spots.push({ key: 'base|' + text(b.name) + '|' + placeKey(b), name: text(b.name) || 'A trucker', town: text(b.town),
-      latitude: b.latitude, longitude: b.longitude })
-  })
-  return spots
-}
-function spotLine(spot) {
-  return spot.delivery ? 'Listen to the radio where ' + spot.name + ' just made a delivery'
-    : 'Listen to the radio at ' + spot.name + "'s base" + (spot.town ? ' in ' + spot.town : '')
-}
-// A spot's station: undefined while it's being looked up, then the station or null.
-function stationAt(spot) {
-  var key = placeKey(spot)
-  if (key in radio.found) return radio.found[key]
-  if (radio.looking[key]) return undefined
-  radio.looking[key] = true
-  var at = { latitude: spot.latitude, longitude: spot.longitude }
-  function ring(i) {
-    return radioAsk('/json/stations/search?has_geo_info=true&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=100'
-      + '&geo_lat=' + at.latitude.toFixed(3) + '&geo_long=' + at.longitude.toFixed(3) + '&geo_distance=' + RADIO_RINGS[i])
-      .then(function (list) {
-        var s = nearestStation(list, at)
-        return s || i + 1 >= RADIO_RINGS.length ? s : ring(i + 1)
-      })
-  }
-  ring(0).then(function (s) { return s }, function () { return null }).then(function (s) {
-    radio.found[key] = s; delete radio.looking[key]
-    var spot = currentSpot()
-    if (spot && placeKey(spot) === key) {
-      if (!s) nextSpot(Date.now(), true)
-      else { if (radio.playing) playRadio(true); showRadio() }
+
+var VIEWS = {
+  wealth: {
+    head: [['#'], ['Trucker'], ['Wealth', 'num'], ['Cash', 'num hide-s'], ['Trucks', 'num hide-s'], ['Base', 'hide-s']],
+    empty: 'No careers yet.',
+    note: 'Ranked by wealth: cash plus what your trucks, your trailers and their parts, and your base of operations are worth, as of your last save.',
+    rows: wealthRows,
+    row: function (tr, r, on) {
+      whoCell(tr, r, on)
+      cell(tr, 'num wealth', money(r.wealth))
+      cell(tr, 'num hide-s', money(r.balance))
+      cell(tr, 'num hide-s', money(r.truckValue))
+      // A corp's owner gets every town it holds; a member, who owns no base, gets the corp they're in.
+      cell(tr, 'hide-s' + (r.hasBase ? ' base' : ''), r.hasBase ? text(r.baseTown || 'Yes') : r.corp ? r.corp + '\u2019s corp' : '–')
     }
+  },
+  tour: {
+    head: [['#'], ['Trucker'], ['Progress'], ['Reached'], ['Driven', 'num hide-s'], ['Sponsor paid', 'num hide-s']],
+    empty: 'Nobody has started the World Tour yet. Open World Tour in the HUD to take the contract.',
+    note: TOUR_STOPS.length + ' checkpoints from Invercargill round the world and home to Wellington. The sponsor pays ' + money(TOUR_REWARD)
+      + ' for every 0.1%, and ' + money(TOUR_PRIZE) + ' to finish. As of each trucker\u2019s last save.',
+    // The server sends them finished first, then furthest along.
+    rows: function () { return stats && Array.isArray(stats.tour) ? stats.tour.slice(0, 20) : [] },
+    row: function (tr, r, on) {
+      whoCell(tr, r, on)
+      var tenths = Math.max(0, Math.min(TOUR_STEPS, num(r.tenths) || 0)), done = r.done === true
+      var progress = cell(tr, '')
+      var bar = el('div', 'tour-bar' + (done ? ' done' : '')), track = el('div', 'bar'), fill = el('span')
+      fill.style.width = (done ? 100 : tenths / TOUR_STEPS * 100) + '%'
+      track.appendChild(fill); bar.appendChild(track)
+      bar.appendChild(el('span', 'pct', done ? '100%' : (tenths / 10).toFixed(1) + '%'))
+      progress.appendChild(bar)
+      var reached = cell(tr, '')
+      var i = tourStop(text(r.stop))
+      if (done) reached.appendChild(el('span', 'gold nowrap', '\u{1F3C1} Finished'))
+      else if (i < 0) reached.textContent = '–'
+      else {
+        reached.appendChild(el('b', '', TOUR_STOPS[i][1]))
+        reached.appendChild(el('span', 'muted', ' ' + (i + 1) + '/' + TOUR_STOPS.length))
+        var next = TOUR_STOPS[i + 1]
+        reached.appendChild(el('div', 'sub', r.paused ? 'Paused, off the route' : !next ? '' : r.port ? 'Waiting to sail to ' + next[1] : 'Next: ' + next[1]))
+      }
+      cell(tr, 'num nowrap hide-s', count(r.km) + ' km')
+      var paid = cell(tr, 'num nowrap hide-s', money(tenths * TOUR_REWARD))
+      if (done) paid.appendChild(el('div', 'sub gold', '+ ' + money(TOUR_PRIZE) + ' prize'))
+    }
+  },
+  jobs: {
+    head: [['#'], ['Trucker'], ['Deliveries', 'num'], ['Licence']],
+    empty: 'No careers yet.',
+    note: 'Deliveries made this season, as of each trucker\u2019s last save.',
+    rows: function () { return wealthRows().sort(function (a, b) { return b.deliveries - a.deliveries }) },
+    row: function (tr, r, on) {
+      whoCell(tr, r, on)
+      cell(tr, 'num', count(r.deliveries))
+      cell(tr, 'muted', LICENCE_NAMES[text(r.licence)] || '–')
+    }
+  },
+  online: {
+    head: [['Trucker'], ['Where'], ['Doing', 'hide-s'], ['']],
+    empty: 'Nobody on right now.',
+    note: 'Towns only, never exact positions. Street View shows the road a player is on, for those who allow it.',
+    rows: function () { return stats && Array.isArray(stats.players) ? stats.players : [] },
+    ranked: false,   // no place numbers: they're in name order
+    row: function (tr, p, on) {
+      whoCell(tr, p, on)
+      cell(tr, '', [p.town, p.region].filter(Boolean).join(', ') || 'Somewhere on Earth')
+      cell(tr, 'muted hide-s', text(p.doing))
+      var td = cell(tr, 'num')
+      if (liveUrl() && WATCH_ID.test(text(p.watch))) {
+        var watched = watching.id === p.watch && !watching.ended
+        var b = el('button', 'btn watch-btn', watched ? 'Showing' : 'Street View')
+        b.type = 'button'
+        b.setAttribute('aria-pressed', watched ? 'true' : 'false')
+        b.setAttribute('aria-label', 'Street View of where ' + text(p.name) + ' is driving')
+        b.addEventListener('click', function () { if (watched) stopWatching(); else startWatching(p) })
+        td.appendChild(b)
+      }
+    }
+  }
+}
+
+function hasTour() { return !!(stats && Array.isArray(stats.tour)) }
+function renderTruckers() {
+  if (tab === 'tour' && !hasTour()) tab = 'wealth'
+  var view = VIEWS[tab], on = onlineNames()
+  var players = stats && Array.isArray(stats.players) ? stats.players.length : 0
+  Array.prototype.forEach.call(document.querySelectorAll('#truckers .tab'), function (b) {
+    var id = b.getAttribute('data-tab')
+    b.setAttribute('aria-selected', id === tab ? 'true' : 'false')
+    if (id === 'tour') b.hidden = !hasTour()
+    if (id === 'online') b.textContent = 'Driving now' + (players ? ' (' + players + ')' : '')
   })
-  return undefined
-}
-function currentSpot() {
-  var spots = radioSpots()
-  for (var i = 0; i < spots.length; i++) if (spots[i].key === radio.key) return spots[i]
-  return null
-}
-// The next spot: a delivery not played yet comes first, else the one after this one. skip: this one had no station,
-// so spots without one are passed over (once round at most).
-function nextSpot(now, skip) {
-  var spots = radioSpots()
-  if (!spots.length) { radio.key = null; showRadio(); return }
-  var at = -1
-  for (var i = 0; i < spots.length; i++) if (spots[i].key === radio.key) at = i
-  var pick = null
-  if (spots[0].delivery && !radio.heard[spots[0].key]) pick = spots[0]
-  for (var n = 1; !pick && n <= spots.length; n++) {
-    var s = spots[(at + n) % spots.length]
-    if (!skip || radio.found[placeKey(s)] !== null) pick = s
+  var head = $('truckers-head'), body = $('truckers-body')
+  clear(head); clear(body)
+  var cols = view.head
+  head.appendChild(heads(cols))
+  var find = text($('find').value).trim().toLowerCase()
+  var rows = view.rows()
+  var shown = 0
+  rows.forEach(function (r, i) {
+    if (find && text(r.name).toLowerCase().indexOf(find) < 0) return
+    var tr = el('tr')
+    if (view.ranked !== false) tr.appendChild(el('td', '', i + 1))
+    view.row(tr, r, on)
+    body.appendChild(tr)
+    shown++
+  })
+  if (!shown) {
+    var tr = el('tr'), td = el('td', 'empty', rows.length ? 'Nobody by that name here.' : view.empty)
+    td.colSpan = cols.length; tr.appendChild(td); body.appendChild(tr)
   }
-  pick = pick || spots[(at + 1) % spots.length]
-  if (pick.delivery) radio.heard[pick.key] = true
-  radio.key = pick.key
-  radio.turnAt = now + RADIO_TURN_MS
-  if (stationAt(pick) && radio.playing) playRadio(true)
-  else if (radio.found[placeKey(pick)] === null && radio.playing) playRadio(false)
-  showRadio()
+  $('truckers-note').textContent = view.note
 }
-function showRadio() {
-  var spots = radioSpots(), spot = currentSpot()
-  $('radio-card').hidden = !spots.length
-  if (!spot) return
-  var s = radio.found[placeKey(spot)]
-  $('radio-what').textContent = spotLine(spot)
-  var st = $('radio-station')
-  st.textContent = s ? s.name : (s === null ? 'No station found' : 'Tuning…')
-  st.className = 'station' + (radio.playing ? '' : ' off')
-  $('radio-where').textContent = s ? [s.place, Math.round(s.km) + ' km away'].filter(Boolean).join(' · ') : ''
-  $('radio-play').disabled = !s
-  $('radio-icon').textContent = radio.playing ? '■' : '▶'
-  $('radio-play').setAttribute('aria-label', (radio.playing ? 'Stop ' : 'Play ') + (s ? s.name : 'the server radio'))
-  showTurn(Date.now())
+function showTab(id, remember) {
+  if (TABS.indexOf(id) < 0) return
+  tab = id
+  if (remember && history.replaceState) history.replaceState(null, '', id === 'wealth' ? location.pathname + location.search : '#' + id)
+  renderTruckers()
 }
-function showTurn(now) {
-  $('radio-turn').textContent = radioSpots().length > 1 && radio.turnAt ? 'Next station in ' + radioClock(Math.max(0, radio.turnAt - now)) : ''
-}
-function radioClock(ms) { var s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2) }
-// Every RADIO_TURN_MS the card moves on to the next spot, and plays it if the radio is on.
-function turnRadio(now) {
-  if (radioSpots().length < 2 || !radio.turnAt || now < radio.turnAt) return
-  nextSpot(now, false)
-}
-function playRadio(on) {
-  var a = $('radio-audio'), spot = currentSpot(), s = spot && radio.found[placeKey(spot)]
-  if (!on || !s) { a.pause(); a.removeAttribute('src'); a.load(); radio.playing = false; showRadio(); return }
-  if (a.getAttribute('src') !== s.url || a.paused) {
-    a.src = s.url
-    var go = a.play()
-    if (go && go.catch) go.catch(function () { radio.playing = false; $('radio-note').textContent = 'This station won’t play right now. Try again later.'; showRadio() })
-    if (/^[0-9a-f-]{36}$/i.test(s.id)) radioAsk('/json/url/' + s.id).catch(function () {})
-  }
-  radio.playing = true
-  $('radio-note').textContent = NOTE
-  showRadio()
-}
-var NOTE = 'Live radio from where the latest delivery was made and from every player base, a new station every 3 minutes.'
-function renderRadio() {
-  // The first time, or when the spot playing is gone (a base moved, or a newer delivery replaced it): pick again. Any
-  // other new delivery is next up at the next turn.
-  if (!currentSpot()) { radio.key = null; nextSpot(Date.now(), false); return }
-  showRadio()
-}
-$('radio-play').addEventListener('click', function () { playRadio(!radio.playing) })
-$('radio-audio').addEventListener('error', function () {
-  if (!radio.playing) return
-  radio.playing = false
-  $('radio-note').textContent = 'This station won’t play right now. Try again later.'
-  showRadio()
+Array.prototype.forEach.call(document.querySelectorAll('#truckers .tab'), function (b) {
+  b.addEventListener('click', function () { showTab(b.getAttribute('data-tab'), true) })
 })
+$('find').addEventListener('input', renderTruckers)
+// A link to a tab (…/#tour) opens it; the How to join button opens the steps.
+function fromHash() {
+  var id = location.hash.slice(1)
+  if (TABS.indexOf(id) >= 0) { tab = id; if (stats) renderTruckers() }
+  if (id === 'join') $('join-steps').open = true
+}
+window.addEventListener('hashchange', fromHash)
+fromHash()
 
 function render() {
   var now = Date.now()
   $('sample').hidden = !(stats && stats.sample === true)
   renderStatus(now)
   renderTiles()
-  renderMayday(now)
+  renderTruckers()
   renderTrials(now)
-  renderOnline()
   renderFeed(now)
   renderRace()
-  renderRadio()
-  renderBoard()
   renderMap()
 }
 
@@ -1110,14 +1019,10 @@ function load(i) {
 
 load(0)
 setInterval(function () { load(0) }, REFRESH_MS)
-// The countdown and "updated" line tick every second between refreshes.
+// The "updated" line and Street View's check tick every second between refreshes.
 setInterval(function () {
   var now = Date.now()
-  var c = $('mayday-countdown')
-  if (c && stats && stats.mayday) c.textContent = maydayClock(stats.mayday, now)
   renderStatus(now)
-  turnRadio(now)
-  showTurn(now)
   watchTick(now)
 }, 1000)
 </script>

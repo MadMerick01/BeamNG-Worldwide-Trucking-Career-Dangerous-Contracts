@@ -5,12 +5,6 @@
   "server": { "name": "A WW Trucking Career | MadMerick", "online": true, "maxPlayers": 8, "earthVersion": "1.9.0" },
   "season": { "number": 2, "day": 1, "truckers": 7 },
   "today": { "deliveries": 23, "earned": 412800 },
-  "mayday": {
-    "round": 4, "state": "open", "name": "Gobi Desert", "region": "Ömnögovi, Mongolia",
-    "story": "A light plane was forced down on the steppe.", "latitude": 43.5, "longitude": 104.0, "radiusKm": 40,
-    "reward": 40000, "racers": 2, "movesAt": "2026-11-08T19:40:00Z",
-    "standings": [ { "name": "Ruby", "km": 12.4 }, { "name": "Jonno", "km": 27.9 } ]
-  },
   "players": [
     { "name": "MadMerick", "licence": "HC", "town": "Quillota", "region": "Chile", "latitude": -32.88, "longitude": -71.25, "doing": "Carrying container 7 to Quillota" },
     { "name": "Sam", "licence": "MC", "plate": "S1 2ND", "town": "Valparaíso", "region": "Chile", "latitude": -33.05, "longitude": -71.62, "doing": "At the port, picking a container" },
@@ -24,7 +18,10 @@
     { "at": "2026-11-08T18:51:00Z", "kind": "join", "text": "Ruby joined the server." },
     { "at": "2026-11-08T18:44:00Z", "kind": "delivery", "text": "Jonno finished the Stelvio Pass dangerous contract in 14:32.", "name": "Jonno", "town": "Bormio", "latitude": 46.47, "longitude": 10.37 },
     { "at": "2026-11-08T18:30:00Z", "kind": "delivery", "text": "MadMerick delivered container 2 from Valparaíso to Limache for $28,900.", "name": "MadMerick", "town": "Limache", "latitude": -33.0, "longitude": -71.27 },
+    { "at": "2026-11-08T18:21:00Z", "kind": "join", "text": "Jonno joined the server." },
+    { "at": "2026-11-08T18:12:00Z", "kind": "delivery", "text": "Ruby delivered 5 bricks from Katoomba to Lithgow for $4,180.", "name": "Ruby", "town": "Lithgow", "latitude": -33.48, "longitude": 150.16 },
     { "at": "2026-11-08T18:02:00Z", "kind": "mayday", "text": "Mayday Rescue: A light plane was forced down on the steppe near Gobi Desert, Ömnögovi, Mongolia. First to the scene gets $40,000." },
+    { "at": "2026-11-08T17:55:00Z", "kind": "join", "text": "MadMerick joined the server." },
     { "at": "2026-11-08T17:40:00Z", "kind": "season", "text": "Season 1 has begun. Everyone starts with a rusty Burnside and $6,000." }
   ],
   "leaderboard": [
@@ -33,6 +30,12 @@
     { "name": "Jonno", "licence": "LR", "balance": 98120, "truckValue": 61200, "wealth": 159320, "deliveries": 22 },
     { "name": "Ruby", "licence": "C", "balance": 61400, "truckValue": 12800, "wealth": 74200, "deliveries": 18 },
     { "name": "Kez", "licence": "LC", "wins": 1, "balance": 23310, "truckValue": 4000, "wealth": 27310, "deliveries": 7 }
+  ],
+  "tour": [
+    { "name": "Kez", "licence": "LC", "wins": 1, "stop": "homecoming", "tenths": 1000, "km": 41210, "done": true },
+    { "name": "MadMerick", "licence": "HC", "stop": "kunming", "tenths": 387, "km": 15880, "paused": true },
+    { "name": "Sam", "licence": "MC", "stop": "auckland", "tenths": 124, "km": 3120, "port": true },
+    { "name": "Ruby", "licence": "C", "stop": "picton", "tenths": 52, "km": 1460 }
   ],
   "bases": [
     { "name": "Sam", "town": "Perth", "latitude": -31.95, "longitude": 115.86, "radiusKm": 975.0, "land": 1.6 },
