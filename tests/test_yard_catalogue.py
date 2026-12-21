@@ -13,8 +13,8 @@ class YardCatalogueTest(unittest.TestCase):
         catalogue = json.loads((ROOT / 'docs/earth_freight_vehicle_catalogue.json').read_text(encoding='utf-8'))
         lua = (MOD / 'lua/ge/extensions/earthFreight/carYard.lua').read_text(encoding='utf-8')
         stock = re.findall(r"  \{ model = '([^']+)', key = '([^']+)', name = '[^']+', price = (\d+)", lua)
-        self.assertEqual(len(stock), 35)
-        self.assertEqual(len({(m, k) for m, k, _ in stock}), 35)
+        self.assertEqual(len(stock), 38)
+        self.assertEqual(len({(m, k) for m, k, _ in stock}), 38)
         for model, key, price in stock:
             with self.subTest(model=model, key=key):
                 base = f'/vehicles/{model}/{key}'

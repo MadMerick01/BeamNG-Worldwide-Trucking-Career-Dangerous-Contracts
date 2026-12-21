@@ -10,6 +10,7 @@ M.CARS = {
   { model = 'covet', key = '13s_M', name = 'Ibishu Covet', price = 12000 },
   { model = 'bx', key = '200bx_base_M', name = 'Ibishu 200BX', price = 14000 },
   { model = 'pessima', key = 'DX_A', name = 'Ibishu Pessima', price = 15000 },
+  { model = 'midsize', key = 'DX_A', name = 'Ibishu Pessima (1996)', price = 18000 },
   { model = 'burnside', key = '2door_utility_early_3M', name = 'Burnside Special', price = 15000 },
   { model = 'sunburst2', key = 'base_EU_M', name = 'Hirochi Sunburst', price = 21000 },
   { model = 'vivace', key = 'vivace_110_M', name = 'Cherrier Vivace', price = 22000 },
@@ -35,7 +36,10 @@ M.CARS = {
   { model = 'scintilla', key = 'gt', name = 'Civetta Scintilla', price = 120000 },
   { model = 'pickup', key = 'd15_fleet_M_facelift', name = 'Gavril D-Series', price = 30000 },
   { model = 'van', key = 'h15_vanster', name = 'Gavril H-Series', price = 32000 },
+  { model = 'starlander', key = 'pickup_shortcab_softtop_base', name = 'Hirochi Starlander', price = 24000 },
   { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 70000 },
+  -- The Percheron's two-axle box truck (MadMerick, 21 Dec), for the Medium Rigid lot.
+  { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 130000, class = 'MR' },
   { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 120000, class = 'HR' },
   -- A three-axle flatbed T-Series (MadMerick, 20 Dec), so the Heavy Rigid lot has a truck: our own config with the
   -- game's own parts and its picture. Its game weight isn't known before it's out, so it's listed as a Heavy Rigid.

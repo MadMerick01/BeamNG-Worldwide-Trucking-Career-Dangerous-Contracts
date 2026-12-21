@@ -1,0 +1,1 @@
+- **Three more vehicles in the Car yard.** Rust Bucket Motors now sells the 1996 Ibishu Pessima for $18,000 (Learner). Workhorse Vans & Utes sells the Hirochi Starlander short cab pickup for $24,000 (Light Commercial). Rigid & Co. sells the Cherrier Percheron S310 box truck for $130,000 (Medium Rigid). Your saves still work.
