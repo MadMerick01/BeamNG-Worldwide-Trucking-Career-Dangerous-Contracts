@@ -28,7 +28,7 @@ T.eq(shown[1].config, 'vehicles/bx/200bx_base_M.pc', '200BX spawn path')
 T.eq(shown[2].preview, 'sunburst.jpg', 'current Sunburst')
 T.eq(shown[3].preview, 'diana.jpg', 'Diana thumbnail')
 T.eq(shown[3].config, 'vehicles/bx/diana_base_M.pc', 'Diana spawn path')
-T.eq(#Y.CARS, 40, 'all listings retained')
+T.eq(#Y.CARS, 90, 'all listings retained')
 for _, car in ipairs(Y.CARS) do
   T.check(L.MODEL_CLASS[car.model] ~= nil, car.name .. ' has a licence class')
 end
