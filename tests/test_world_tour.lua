@@ -17,7 +17,9 @@ T.eq(c:tourView().done, 0, 'optional')
 T.check(not c:tourTravel('board'), 'cannot skip')
 local cash = c.profile.progression.balance
 T.check(type(cash) == "number", "career balance")
+local sounds = c:view().cashSound
 travel('start')
+T.eq(c:view().cashSound, sounds + 1, 'delivery sound at first checkpoint')
 T.eq(c:tourView().marker.latitude, route[2][3], 'map follows the next checkpoint')
 T.eq(c.profile.progression.balance, cash, "free start")
 T.eq(c:tourView().done, 1, 'start')
@@ -34,7 +36,9 @@ local reload = F.controller({io = io})
 T.eq(reload.profile.progression.worldTour.paused.longitude, origin.longitude, "return point survives reload")
 local saved = tour.clean(c.profile.progression.worldTour)
 T.eq(saved.paused.latitude, origin.latitude, 'first departure preserved')
+sounds = c:view().cashSound
 travel('resume')
+T.eq(c:view().cashSound, sounds, 'no checkpoint sound on resume')
 T.check(not c:tourView().paused, 'resumed')
 cash = c.profile.progression.balance
 for i = 2, #route do
@@ -50,6 +54,7 @@ for i = 2, #route do
     a.pose, c.lastSample = point, point
   end
   T.eq(c:tourView().done, i, row[2])
+  T.eq(c:view().cashSound, sounds + i - 1, 'one delivery sound at ' .. row[2])
 end
 T.eq(c:tourView().percent, 100, 'finished')
 T.eq(c.profile.progression.balance, cash, 'free travel')

@@ -49,6 +49,7 @@ local function reach(c, i, point)
   if nextStop and nextStop.sea then t.port = geo.copy(point) end
   c.profile.progression.worldTour = t
   c.tourSnap = nil
+  c:cashSound()
   c:showFlash('delivered', nextStop and 'WORLD TOUR • ' .. route[i].name or 'WORLD TOUR COMPLETE',
     nextStop and ((nextStop.sea and 'Free crossing to ' or 'Next checkpoint: ') .. nextStop.name)
       or 'Welcome home to ' .. route[i].name .. '!')
