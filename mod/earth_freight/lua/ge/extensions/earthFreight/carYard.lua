@@ -45,6 +45,10 @@ M.CARS = {
   -- only BeamNG's own versions, at the game's prices). Its game weight isn't known before it's out, so it's listed as
   -- a Heavy Rigid. Our earlier own 6x4 build stays in the mod for saves that own one.
   { model = 'us_semi', key = 't83s_flatbed', name = 'Gavril T-Series T83s flatbed', price = 265000, class = 'HR' },
+  -- The Percheron at Big Rig Barn (MadMerick, 21 Dec), like the T-Series: its cheapest prime mover, ready to hitch a
+  -- trailer, and its cheapest three-axle flatbed.
+  { model = 'percheron', key = 's310_fifthwheel_m', name = 'Cherrier Percheron S310 prime mover', price = 285000, class = 'HR' },
+  { model = 'percheron', key = 'l310_6x4_flatbed_M', name = 'Cherrier Percheron L310 6x4 flatbed', price = 340000, class = 'HR' },
   -- The Percheron's three-axle box truck (MadMerick, 21 Dec), for the Heavy Rigid lot.
   { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 350000, class = 'HR' },
   { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 400000 },
