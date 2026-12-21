@@ -41,11 +41,41 @@ travel('resume')
 T.eq(c:view().cashSound, sounds, 'no checkpoint sound on resume')
 T.check(not c:tourView().paused, 'resumed')
 cash = c.profile.progression.balance
+local target = c:tourView().marker
+local heading = geo.bearing(origin, target)
+local step = c:tourView().nextKm * 1000
+T.near(step, 21966, 1, 'metres per payment')
+local beforePay = geo.destination(origin, heading, step - 1)
+local afterPay = geo.destination(origin, heading, step + 1)
+c:tourDrive(origin, beforePay, step - 1)
+T.eq(c:tourView().percent, 0, 'no rounding up before threshold')
+T.eq(c.profile.progression.balance, cash, 'no early payout')
+c:tourDrive(beforePay, afterPay, 2)
+T.eq(c:tourView().sponsored, 2500, 'first payment')
+T.eq(c:tourView().nextPercent, 0.2, 'next target')
+T.eq(c:view().cashSound, sounds + 1, 'payment chime')
+c:tourDrive(afterPay, beforePay, 2)
+c:tourDrive(beforePay, afterPay, 2)
+T.eq(c.profile.progression.balance, cash + 2500, 'no repeat payment')
+T.check(c:manualSave(), 'save payment')
+local resumed = F.controller({io = io})
+resumed:tourDrive(beforePay, afterPay, 2)
+T.eq(resumed.profile.progression.balance, cash + 2500, 'no duplicate on reload')
+T.eq(resumed:tourView().remaining, 2497500, 'sponsorship saved')
+local old = resumed.profile.progression.worldTour
+old.paid = nil
+resumed.profile.progression.worldTour = tour.clean(old)
+T.eq(resumed:tourView().outstanding, 2500, 'older tour gets credit')
+resumed:tourDrive(beforePay, afterPay, 2)
+T.eq(resumed:tourView().outstanding, 0, 'credit collected')
+sounds = c:view().cashSound
 for i = 2, #route do
   local row = route[i]
   if row[5] then
     T.eq(c:tourView().marker.latitude, route[i-1][3], 'map points at departure port')
+    local balance = c.profile.progression.balance
     travel('board')
+    T.eq(c.profile.progression.balance, balance, 'no payment at sea')
   else
     local point = F.position(row[3], row[4])
     local before = geo.destination(point, 270, 120)
@@ -57,6 +87,9 @@ for i = 2, #route do
   T.eq(c:view().cashSound, sounds + i - 1, 'one delivery sound at ' .. row[2])
 end
 T.eq(c:tourView().percent, 100, 'finished')
-T.eq(c.profile.progression.balance, cash, 'free travel')
+T.eq(c.profile.progression.balance, cash + 2500000, 'full sponsor budget and no bonuses')
 T.eq(c:tourView().marker, nil, 'no guide after finish')
+T.eq(c:tourView().nextPercent, nil, 'no next payment')
+T.eq(c:tourView().remaining, 0, 'sponsor paid in full')
+T.eq(c:tourView().earnings, 0, 'separate from delivery pay')
 T.done('World Tour')

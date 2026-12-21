@@ -282,6 +282,9 @@
         <b>World Tour</b><span style="flex:1;color:#fff;">{{data.tour.action === 'board' ? data.tour.last : data.tour.next}} · {{distKm(data.tour.distance / 1000, 2)}}</span>
         {{data.tour.percent | number:1}}%
       </button>
+      <div ng-if="data.tour.nextPercent" style="text-align:center;font-size:13px;color:#c9d6d2;">
+        Sponsor · <b style="color:#6fe3ac;">+${{data.tour.payment | number:0}}</b> at {{data.tour.nextPercent | number:1}}% · {{distKm(data.tour.nextKm, 2)}} of progress left
+      </div>
       <div ng-if="data.tour.atPort && !data.tour.booking && !tourStay[data.tour.done]">
         Free crossing to {{data.tour.next}}
         <button type="button" class="ef-yard-buy" ng-click="tourTravel()" ng-disabled="data.tour.problem">Board ship</button>
@@ -1950,7 +1953,14 @@
           </div>
           <div style="margin:8px 0;">{{data.tour.percent | number:1}}% of tour · {{data.tour.done}} / {{data.tour.count}} checkpoints</div>
           <div style="height:7px;background:#263747;border-radius:4px;"><div ng-style="{width:data.tour.percent+'%'}" style="background:#f5c542;height:100%;border-radius:4px;"></div></div>
-          <div style="margin:10px 0;">{{distKm(data.tour.km)}} driven · {{data.tour.jobs}} deliveries · ${{data.tour.earnings | number:0}} earned</div>
+          <div style="margin:10px 0;">{{distKm(data.tour.km)}} driven · {{data.tour.jobs}} deliveries · ${{data.tour.earnings | number:0}} delivery income</div>
+          <div style="border-top:1px solid #40505e;padding:12px 0;line-height:1.6;">
+            <b style="color:#f5c542;">Worldwide Logistics · ${{data.tour.budget | number:0}} sponsorship</b>
+            <div>Earn <b>${{data.tour.payment | number:0}} every 0.1%</b> of new tour progress. Sea travel and retracing your route pay nothing.</div>
+            <div><b style="color:#6fe3ac;">${{data.tour.sponsored | number:0}} earned</b> · ${{data.tour.remaining | number:0}} remaining</div>
+            <div ng-if="data.tour.outstanding">Drive to collect ${{data.tour.outstanding | number:0}} for previous progress.</div>
+            <div ng-if="data.tour.nextPercent">Next payment · <b>${{data.tour.payment | number:0}} at {{data.tour.nextPercent | number:1}}%</b> · {{distKm(data.tour.nextKm, 2)}} of new forward progress needed</div>
+          </div>
           <button type="button" ng-if="data.tour.action && !data.tour.booking" class="ef-yard-buy" ng-disabled="data.tour.problem" ng-click="tourTravel()">{{data.tour.action === 'start' ? 'Start World Tour' : data.tour.action === 'resume' ? 'Return to World Tour' : 'Board ship to ' + data.tour.next}} · Free</button>
           <div ng-if="data.tour.problem && !data.tour.booking" class="ef-yard-lot-lock">{{data.tour.problem}}</div>
           <button type="button" ng-if="data.tour.booking" ng-click="setTab('relocate')">Travel pending · Open Relocate to retry or cancel</button>
