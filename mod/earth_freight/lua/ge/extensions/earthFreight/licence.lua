@@ -34,14 +34,14 @@ for i, c in ipairs(M.CLASSES) do BY_ID[c.id] = i end
 -- only, Car every other car, Light Commercial the D-Series and H-Series. Weight, axles, cargo boxes and trailers can
 -- still move a rig higher. The Car yard (carYard.lua) sorts its cars by these.
 M.MODEL_CLASS = {
-  autobello = 'L', wigeon = 'L', covet = 'L', coupe = 'L', miramar = 'L', pessima = 'L', sunburst = 'L', sunburst2 = 'L', vivace = 'L',
+  autobello = 'L', wigeon = 'L', covet = 'L', coupe = 'L', miramar = 'L', pessima = 'L', midsize = 'L', sunburst = 'L', sunburst2 = 'L', vivace = 'L',
   bx = 'L', etki = 'L', sbr = 'L', bolide = 'L',
   -- The Burnside is a Learner's: every career starts in one.
   burnside = 'L',
   nine = 'C', midtruck = 'C', moonhawk = 'C', legran = 'C', bastion = 'C', bluebuck = 'C', fullsize = 'C', barstow = 'C',
   etk800 = 'C', etkc = 'C', scintilla = 'C', roamer = 'C', hopper = 'C', lansdale = 'C', wendover = 'C', pigeon = 'C',
-  pickup = 'LC', van = 'LC',
-  md_series = 'LR', citybus = 'MR',
+  pickup = 'LC', van = 'LC', starlander = 'LC',
+  md_series = 'LR', citybus = 'MR', percheron = 'MR',
   -- A T-Series with two axles is a Medium Rigid; three axles, or a prime mover, make it a Heavy Rigid.
   us_semi = 'MR',
 }

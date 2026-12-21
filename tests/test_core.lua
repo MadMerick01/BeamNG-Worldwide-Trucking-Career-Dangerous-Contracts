@@ -3926,33 +3926,33 @@ do
   c.profile.progression.licenceRules = require('earthFreight/licence').RULES
   T.eq(c:view().carYard, nil, 'the yard is closed until opened')
   c:openCarYard(true)
-  g.configList = { { model = 'pickup', key = 'd15_fleet_M_facelift', source = 'BeamNG - Official', value = 31000 } }
+  g.configList = { { model = 'pickup', key = 'd15_fleet_M_facelift', source = 'BeamNG - Official', value = 33000 } }
   local yard = c:view().carYard
   local ute, count = nil, 0
   for _, k in ipairs(yard.classes) do for _, car in ipairs(k.cars) do count = count + 1; if car.name == 'Gavril D-Series' then ute = car end end end
   T.eq(count, 1, 'only the models the game has')
   T.check(ute ~= nil and ute.allowed, 'the D-Series is in the yard')
-  T.eq(ute.price, 30000, 'at its price')
+  T.eq(ute.price, 31000, 'at its price')
   T.check(c:buyYardCar(ute.index), 'car brought out'); T.eq(g.spawns[#g.spawns].config, 'vehicles/pickup/d15_fleet_M_facelift.pc', 'selected Fleet config')
   T.eq(c:view().carYard, nil, 'the yard closes for the bill')
   local wears = #g.wears
   c:vehicleSpawned(); c:tick(0.1)
   local bill = c:view().carChange
   T.check(bill ~= nil, 'a bill opens, even for the model the player already drives')
-  T.eq(bill.price, 30000, 'billed at its price'); T.eq(bill.used, nil, 'as a new car')
+  T.eq(bill.price, 31000, 'billed at its price'); T.eq(bill.used, nil, 'as a new car')
   T.eq(#g.wears, wears, 'and not made to look worn')
-  T.check(c:buyCar(), 'bought'); T.eq(c.ownedParts.value, 30000, 'worth its price'); T.eq(c.ownedParts.used, nil, 'not second hand')
+  T.check(c:buyCar(), 'bought'); T.eq(c.ownedParts.value, 31000, 'worth its price'); T.eq(c.ownedParts.used, nil, 'not second hand')
   T.eq(c.secondHand, nil, 'nothing left waiting')
   -- It keeps the yard's price, not the game's price for its config, through part changes and a reload.
   g:fit('engine', 'pickup_engine_race'); c:vehicleSpawned(); c:tick(0.1)
-  T.check(c:buyParts(), 'parts paid'); T.eq(c.ownedParts.value, 30000, 'still its yard price after parts')
+  T.check(c:buyParts(), 'parts paid'); T.eq(c.ownedParts.value, 31000, 'still its yard price after parts')
   c:tick(0.6); c:tick(0.6)
-  T.check(c:manualSave(), 'saved'); T.eq(io.files[A].vehicle.value, 30000, 'the yard price is saved')
+  T.check(c:manualSave(), 'saved'); T.eq(io.files[A].vehicle.value, 31000, 'the yard price is saved')
   T.eq(io.files[A].vehicle.km, nil, 'with no km')
   local r, _, ra = F.controller({ io = io })
   ra.pose = F.copy(io.files[A].resume); r:tick(0.1)
   r:vehicleSpawned(); r:tick(0.1)
-  T.eq(r.ownedParts.value, 30000, 'reloaded at its yard price'); T.eq(r.ownedParts.used, nil, 'and still not second hand')
+  T.eq(r.ownedParts.value, 31000, 'reloaded at its yard price'); T.eq(r.ownedParts.used, nil, 'and still not second hand')
 end
 
 T.done('Earth Freight controller')
