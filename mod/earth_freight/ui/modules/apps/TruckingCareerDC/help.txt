@@ -124,7 +124,7 @@ After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming bac
 # yard | Car yard
 The Car yard sells selected new vehicles at career prices. Each picture shows the version on offer. If your game lacks that version, the yard leaves it out.
 A car from the Car yard is worth what you paid for it, plus any parts you add. Its trade-in and Sell price go by that.
-The Starlander is a short cab pickup, so it needs a Light Commercial licence. The Percheron is a two-axle box truck at Rigid & Co. The MD60 comes with a flatbed. Big Rig Barn sells the TC82 prime mover and the three-axle flatbed. Both need a Heavy Rigid licence.
+The Starlander is a short cab pickup, so it needs a Light Commercial licence. Rigid & Co. sells the Percheron as a two-axle box truck. The MD60 comes with a flatbed. Big Rig Barn sells the TC82 prime mover, the three-axle T-Series flatbed and the three-axle Percheron box truck. All three need a Heavy Rigid licence.
 The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A locked yard shows the licence you need. Once you qualify, press Upgrade licence and confirm the price to unlock it here.
 Review deal brings the vehicle out and opens its bill. Trade in your old car or keep it in a slot, then confirm the purchase. Press Get my car back to leave without paying.
 For classes above Heavy Rigid, visit the Trailer Yard and hitch a trailer behind your truck.

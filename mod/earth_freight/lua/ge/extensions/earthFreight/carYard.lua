@@ -45,6 +45,8 @@ M.CARS = {
   -- game's own parts and its picture. Its game weight isn't known before it's out, so it's listed as a Heavy Rigid.
   { model = 'us_semi', key = 'earth_freight_base_6x4', name = 'Gavril T-Series 6x4 flatbed', price = 140000, class = 'HR',
     preview = '/vehicles/us_semi/earth_freight_base_6x4.jpg' },
+  -- The Percheron's three-axle box truck (MadMerick, 21 Dec), for the Heavy Rigid lot.
+  { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 155000, class = 'HR' },
   { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 150000 },
 }
 
