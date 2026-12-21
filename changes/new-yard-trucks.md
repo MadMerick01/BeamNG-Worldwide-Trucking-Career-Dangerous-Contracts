@@ -1,0 +1,6 @@
+- **The Car yard has 50 more vehicles.** Each one is BeamNG's own version at the game's own price, with the game's own picture.
+- The Prime Mover Depot now sells every T-Series prime mover: T82, T83, TC82, TC83 and TC84, from the plain Base to the Long Haul, Sleeper, Drag, Hammer Lane Special and Stretch. The MD70 Fifth Wheel is the cheapest prime mover at $72,500.
+- Big Rig Barn now sells three- and four-axle trucks with box, logging, dump, car hauler, tanker and concrete mixer bodies, as well as bare T-Series chassis, plus the Percheron S370HD mixer and S410 milk tanker. It used to sell flatbeds only.
+- Rigid & Co. adds the TC82s box truck, the TC82s car hauler and the Percheron S310 flatbed. Light Duty Trucks adds the MD70 Regular Cab, MD60 Crew Cab, MD70 Pickup and the D45 box truck.
+- Workhorse Vans & Utes adds three more Starlanders, the Kentarch D30, the H25 and H35 Vansters and the H45 Cabster. Grand Avenue Autos adds the Roamer V8 LXT.
+- Your saves still work, and you don't need to do anything.

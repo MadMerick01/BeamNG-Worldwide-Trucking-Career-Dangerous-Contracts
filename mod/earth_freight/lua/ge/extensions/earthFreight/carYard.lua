@@ -40,8 +40,8 @@ M.CARS = {
   { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 80000 },
   -- The Percheron's two-axle box truck (MadMerick, 21 Dec), for the Medium Rigid lot.
   { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 295000, class = 'MR' },
-  -- Big Rig Barn (Heavy Rigid) sells three-axle rigid flatbeds only (MadMerick, 21 Dec), BeamNG's own cheapest: the
-  -- T-Series T83s and the Percheron L310. Their game weight isn't known before they're out, so they're listed as Heavy
+  -- Big Rig Barn (Heavy Rigid) sells three- and four-axle rigid trucks (MadMerick, 21 Dec): first the cheapest flatbeds,
+  -- the T-Series T83s and the Percheron L310, and more below. Their game weight isn't known before they're out, so they're listed as Heavy
   -- Rigid. Our earlier own T-Series 6x4 build stays in the mod for saves that own one.
   { model = 'us_semi', key = 't83s_flatbed', name = 'Gavril T-Series T83s flatbed', price = 265000, class = 'HR' },
   { model = 'percheron', key = 'l310_6x4_flatbed_M', name = 'Cherrier Percheron L310 6x4 flatbed', price = 340000, class = 'HR' },
@@ -49,6 +49,62 @@ M.CARS = {
   { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 160000, class = 'HC' },
   { model = 'percheron', key = 's310_fifthwheel_m', name = 'Cherrier Percheron S310 prime mover', price = 285000, class = 'HC' },
   { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 400000 },
+  -- The new stock from MadMerick's list (21 Dec), each at the game's own price for its exact config.
+  -- Prime movers for the Prime Mover Depot: every T-Series fifth wheel, and the MD70 as the cheapest of all.
+  { model = 'us_semi', key = 't82_base', name = 'Gavril T-Series T82 Base', price = 170000, class = 'HC' },
+  { model = 'us_semi', key = 't82_custom', name = 'Gavril T-Series T82 Custom', price = 223000, class = 'HC' },
+  { model = 'us_semi', key = 't83_base', name = 'Gavril T-Series T83 Base', price = 235000, class = 'HC' },
+  { model = 'us_semi', key = 't83_sleeper', name = 'Gavril T-Series T83 Sleeper', price = 302000, class = 'HC' },
+  { model = 'us_semi', key = 't83_sleeper_alt', name = 'Gavril T-Series T83 Sleeper Custom', price = 317000, class = 'HC' },
+  { model = 'us_semi', key = 't83_longhaul', name = 'Gavril T-Series T83 Long Haul', price = 325000, class = 'HC' },
+  { model = 'us_semi', key = 't83_longhaul_special', name = 'Gavril T-Series T83 Long Haul Special', price = 350000, class = 'HC' },
+  { model = 'us_semi', key = 't83_longhaul_custom', name = 'Gavril T-Series T83 Long Haul Custom', price = 375000, class = 'HC' },
+  { model = 'us_semi', key = 't83_drag', name = 'Gavril T-Series T83 Drag', price = 460000, class = 'HC' },
+  { model = 'us_semi', key = 't83_custom', name = 'Gavril T-Series T83 Hammer Lane Special', price = 480000, class = 'HC' },
+  { model = 'us_semi', key = 't83_stretch', name = 'Gavril T-Series T83 Stretch', price = 480000, class = 'HC' },
+  { model = 'us_semi', key = 'tc82_custom', name = 'Gavril T-Series TC82 Custom', price = 205000, class = 'HC' },
+  { model = 'us_semi', key = 'tc83_base', name = 'Gavril T-Series TC83 Base', price = 225000, class = 'HC' },
+  { model = 'us_semi', key = 'tc83_ext', name = 'Gavril T-Series TC83 Sleeper', price = 290000, class = 'HC' },
+  { model = 'us_semi', key = 'tc83_longhaul', name = 'Gavril T-Series TC83 Long Haul', price = 320000, class = 'HC' },
+  { model = 'us_semi', key = 'tc83_special', name = 'Gavril T-Series TC83 T600 Special', price = 400000, class = 'HC' },
+  { model = 'us_semi', key = 'tc84_tridrive', name = 'Gavril T-Series TC84 Heavy Haul Special', price = 410000, class = 'HC' },
+  { model = 'md_series', key = 'md_70_fifthwheel', name = 'Gavril MD70 Fifth Wheel', price = 72500, class = 'HC' },
+  -- Three- and four-axle rigid trucks for Big Rig Barn.
+  { model = 'us_semi', key = 't83_long', name = 'Gavril T-Series T83s Upfit Frame', price = 250000, class = 'HR' },
+  { model = 'us_semi', key = 't83s_cargobox', name = 'Gavril T-Series T83s Cargo Box Upfit', price = 280000, class = 'HR' },
+  { model = 'us_semi', key = 't83s_logging', name = 'Gavril T-Series T83s Logging Upfit', price = 280000, class = 'HR' },
+  { model = 'us_semi', key = 't83s_dump', name = 'Gavril T-Series T83s Dump Bed Upfit', price = 290000, class = 'HR' },
+  { model = 'us_semi', key = 't83s_rollback', name = 'Gavril T-Series T83s Car Hauler Upfit', price = 335000, class = 'HR' },
+  { model = 'us_semi', key = 't83s_tanker', name = 'Gavril T-Series T83s Tanker Upfit', price = 348000, class = 'HR' },
+  { model = 'us_semi', key = 't83s_mixer', name = 'Gavril T-Series T83s Concrete Mixer Upfit', price = 349500, class = 'HR' },
+  { model = 'us_semi', key = 'tc83_long', name = 'Gavril T-Series TC83s Upfit Frame', price = 258000, class = 'HR' },
+  { model = 'us_semi', key = 'tc83s_logging', name = 'Gavril T-Series TC83s Logging Upfit', price = 263000, class = 'HR' },
+  { model = 'us_semi', key = 'tc83s_flatbed', name = 'Gavril T-Series TC83s Flatbed Upfit', price = 283000, class = 'HR' },
+  { model = 'us_semi', key = 'tc83s_dump', name = 'Gavril T-Series TC83s Dump Bed Upfit', price = 286000, class = 'HR' },
+  { model = 'us_semi', key = 'tc84s_dump', name = 'Gavril T-Series TC84s Dump Bed Upfit', price = 316000, class = 'HR' },
+  { model = 'us_semi', key = 'tc83s_tanker', name = 'Gavril T-Series TC83s Tanker Upfit', price = 338000, class = 'HR' },
+  { model = 'us_semi', key = 'tc83s_tanker_shuffleboard', name = 'Gavril T-Series TC83s Shuffleboard Tanker', price = 338000, class = 'HR' },
+  { model = 'us_semi', key = 'tc84s_mixer', name = 'Gavril T-Series TC84s Concrete Mixer Upfit', price = 389000, class = 'HR' },
+  { model = 'percheron', key = 's370_6x4_mixer_M', name = 'Cherrier Percheron S370HD 6x4 Mixer', price = 425000, class = 'HR' },
+  { model = 'percheron', key = 's410_6x2_tag_tankerMilk_A', name = 'Cherrier Percheron S410 6x2-4 Milk Tanker', price = 420000, class = 'HR' },
+  -- Two-axle rigid trucks for Rigid & Co.
+  { model = 'us_semi', key = 'tc82s_cargobox', name = 'Gavril T-Series TC82s Cargo Box Upfit', price = 243000, class = 'MR' },
+  { model = 'us_semi', key = 'tc82s_rollback', name = 'Gavril T-Series TC82s Car Hauler Upfit', price = 300000, class = 'MR' },
+  { model = 'percheron', key = 's310_4x2_flatbed_M', name = 'Cherrier Percheron S310 4x2 Flatbed', price = 310000, class = 'MR' },
+  -- Light Duty Trucks: the MD-Series and the D45 box truck.
+  { model = 'md_series', key = 'md_70_regular_cab', name = 'Gavril MD70 Regular Cab', price = 70000 },
+  { model = 'md_series', key = 'md_60_crewcab', name = 'Gavril MD60 Crew Cab', price = 71000 },
+  { model = 'md_series', key = 'md_70_pickup', name = 'Gavril MD70 Pickup', price = 73600 },
+  { model = 'pickup', key = 'd45_cargobox_A', name = 'Gavril D45 Cargo Box Upfit', price = 93200, class = 'LR' },
+  -- Workhorse Vans & Utes, and a big Roamer for the Car lot.
+  { model = 'starlander', key = 'pickup_softtop_utility_base', name = 'Hirochi Starlander Carrier Soft Top Base', price = 27500 },
+  { model = 'starlander', key = 'pickup_shortcab_softtop_heavyduty', name = 'Hirochi Starlander Short Cab Pickup Soft Top Heavy Duty', price = 30000 },
+  { model = 'starlander', key = 'pickup_crewcab_softtop_base', name = 'Hirochi Starlander Crew Cab Pickup Soft Top Base', price = 40000 },
+  { model = 'pickup', key = 'd30_ext_4wd_kentarch_A', name = 'Gavril Kentarch D30 V8 4WD', price = 77050 },
+  { model = 'van', key = 'h25_vanster', name = 'Gavril H25 Vanster', price = 42000 },
+  { model = 'van', key = 'h35_vanster', name = 'Gavril H35 Vanster', price = 57500 },
+  { model = 'van', key = 'h45_chassiscab', name = 'Gavril H45 Cabster chassis cab', price = 69000 },
+  { model = 'roamer', key = 'v8_lxt', name = 'Gavril Roamer V8 LXT long wheelbase', price = 59000 },
 }
 
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
@@ -62,7 +118,7 @@ M.DEALERS = {
   { id = 'lc', class = 'LC', name = 'Workhorse Vans & Utes', blurb = 'Vans and utes for real work' },
   { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Your first proper truck' },
   { id = 'mr', class = 'MR', name = 'Rigid & Co.', blurb = 'Two-axle trucks and buses' },
-  { id = 'hr', class = 'HR', name = 'Big Rig Barn', blurb = 'Three-axle flatbed trucks' },
+  { id = 'hr', class = 'HR', name = 'Big Rig Barn', blurb = 'Three- and four-axle rigid trucks' },
   { id = 'hc', class = 'HC', name = 'Prime Mover Depot', blurb = 'Prime movers ready for a semi trailer' },
 }
 
