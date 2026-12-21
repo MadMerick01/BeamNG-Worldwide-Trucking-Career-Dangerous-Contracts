@@ -18,16 +18,10 @@ class YardCatalogueTest(unittest.TestCase):
         for model, key, price in stock:
             with self.subTest(model=model, key=key):
                 base = f'/vehicles/{model}/{key}'
-                if key == 'earth_freight_base_6x4':
-                    folder = MOD / 'vehicles' / model
-                    for extension in ('.pc', '.jpg'):
-                        self.assertTrue((folder / (key + extension)).is_file())
-                    info = json.loads((folder / f'info_{key}.json').read_text())
-                    self.assertEqual(info['Value'], int(price))
-                    continue
                 configs = catalogue['models'][model]['configs']
                 entry = next(c for c in configs if c['key'] == key)
                 self.assertTrue(entry['readable'] and entry['parts'])
                 self.assertEqual(entry['source'], 'BeamNG - Official')
                 self.assertEqual(entry['path'], base + '.pc')
                 self.assertEqual(entry['preview'], base + '.jpg')
+                self.assertEqual(entry['price'], int(price), "the game's own price")

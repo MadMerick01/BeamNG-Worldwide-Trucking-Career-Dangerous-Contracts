@@ -1,53 +1,53 @@
--- New stock uses exact factory configurations from docs/earth_freight_vehicle_catalogue.json.
--- Prices are career prices. The bundled 6x4 has its own preview. Legacy base files remain
+-- New stock uses exact BeamNG configurations from docs/earth_freight_vehicle_catalogue.json, each the
+-- cheapest of its kind, at the game's own price for it (MadMerick, 21 Dec). Legacy base files remain
 -- available to saved vehicles, but new orders never fall back to a model's default parts.
 local M = {}
 
 M.CARS = {
-  { model = 'wigeon', key = 'base', name = 'Ibishu Wigeon', price = 6000 },
-  { model = 'autobello', key = '110a_m', name = 'Autobello Piccolina', price = 9000 },
-  { model = 'miramar', key = 'base_M', name = 'Ibishu Miramar', price = 11000 },
-  { model = 'covet', key = '13s_M', name = 'Ibishu Covet', price = 12000 },
-  { model = 'bx', key = '200bx_base_M', name = 'Ibishu 200BX', price = 14000 },
-  { model = 'pessima', key = 'DX_A', name = 'Ibishu Pessima', price = 15000 },
-  { model = 'midsize', key = 'DX_A', name = 'Ibishu Pessima (1996)', price = 18000 },
-  { model = 'burnside', key = '2door_utility_early_3M', name = 'Burnside Special', price = 15000 },
-  { model = 'sunburst2', key = 'base_EU_M', name = 'Hirochi Sunburst', price = 21000 },
-  { model = 'vivace', key = 'vivace_110_M', name = 'Cherrier Vivace', price = 22000 },
-  { model = 'etki', key = '2400_M', name = 'ETK I-Series', price = 23000 },
-  { model = 'bx', key = 'diana_base_M', name = 'Ibishu BX-Series Diana', price = 24000 },
-  { model = 'sbr', key = 'base_RWD_M', name = 'Hirochi SBR4', price = 45000 },
-  { model = 'bolide', key = '350', name = 'Civetta Bolide', price = 60000 },
-  { model = 'pigeon', key = 'base', name = 'Ibishu Pigeon', price = 8000 },
-  { model = 'nine', key = 'nine_pickup_short', name = 'Bruckell Nine', price = 12000 },
-  { model = 'legran', key = 'base_i4_M', name = 'Bruckell LeGran', price = 20000 },
-  { model = 'bluebuck', key = 'i6a_2door', name = 'Gavril Bluebuck', price = 22000 },
-  { model = 'fullsize', key = 'fleet', name = 'Gavril Grand Marshal', price = 24000 },
-  { model = 'moonhawk', key = 'i6m', name = 'Bruckell Moonhawk', price = 25000 },
-  { model = 'hopper', key = 'xt4_M', name = 'Ibishu Hopper', price = 25000 },
-  { model = 'wendover', key = 'base_v6_A', name = 'Soliad Wendover', price = 26000 },
-  { model = 'lansdale', key = '22_cargo_A', name = 'Soliad Lansdale', price = 28000 },
-  { model = 'bastion', key = 'base_v6_A', name = 'Bruckell Bastion', price = 30000 },
-  { model = 'barstow', key = 'i6a', name = 'Gavril Barstow', price = 30000 },
-  { model = 'midtruck', key = '4x4_van_petrol', name = 'Autobello Stambecco', price = 32500 },
-  { model = 'roamer', key = 'i6_m', name = 'Gavril Roamer', price = 35000 },
-  { model = 'etk800', key = '844_150_M', name = 'ETK 800-Series', price = 45000 },
-  { model = 'etkc', key = 'kc4_250_M', name = 'ETK K-Series', price = 55000 },
-  { model = 'scintilla', key = 'gt', name = 'Civetta Scintilla', price = 120000 },
-  { model = 'pickup', key = 'd15_fleet_M_facelift', name = 'Gavril D-Series', price = 30000 },
-  { model = 'van', key = 'h15_vanster', name = 'Gavril H-Series', price = 32000 },
-  { model = 'starlander', key = 'pickup_shortcab_softtop_base', name = 'Hirochi Starlander', price = 24000 },
-  { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 70000 },
+  { model = 'wigeon', key = 'base', name = 'Ibishu Wigeon', price = 19000 },
+  { model = 'autobello', key = '110a_m', name = 'Autobello Piccolina', price = 16500 },
+  { model = 'miramar', key = 'base_M', name = 'Ibishu Miramar', price = 24500 },
+  { model = 'covet', key = '13s_M', name = 'Ibishu Covet', price = 18200 },
+  { model = 'bx', key = '200bx_base_M', name = 'Ibishu 200BX', price = 29000 },
+  { model = 'pessima', key = 'DX_A', name = 'Ibishu Pessima', price = 24300 },
+  { model = 'midsize', key = 'DX_A', name = 'Ibishu Pessima (1996)', price = 24300 },
+  { model = 'burnside', key = '2door_utility_early_3M', name = 'Burnside Special', price = 41000 },
+  { model = 'sunburst2', key = 'base_EU_M', name = 'Hirochi Sunburst', price = 25500 },
+  { model = 'vivace', key = 'vivace_110_M', name = 'Cherrier Vivace', price = 23500 },
+  { model = 'etki', key = '2400_M', name = 'ETK I-Series', price = 49900 },
+  { model = 'bx', key = 'diana_base_M', name = 'Ibishu BX-Series Diana', price = 28500 },
+  { model = 'sbr', key = 'base_RWD_M', name = 'Hirochi SBR4', price = 48500 },
+  { model = 'bolide', key = '350', name = 'Civetta Bolide', price = 180000 },
+  { model = 'pigeon', key = 'base', name = 'Ibishu Pigeon', price = 10000 },
+  { model = 'nine', key = 'nine_pickup_short', name = 'Bruckell Nine', price = 45000 },
+  { model = 'legran', key = 'base_i4_M', name = 'Bruckell LeGran', price = 29800 },
+  { model = 'bluebuck', key = 'i6a_2door', name = 'Gavril Bluebuck', price = 39000 },
+  { model = 'fullsize', key = 'fleet', name = 'Gavril Grand Marshal', price = 39900 },
+  { model = 'moonhawk', key = 'i6m', name = 'Bruckell Moonhawk', price = 36000 },
+  { model = 'hopper', key = 'xt4_M', name = 'Ibishu Hopper', price = 37800 },
+  { model = 'wendover', key = 'base_v6_A', name = 'Soliad Wendover', price = 36000 },
+  { model = 'lansdale', key = '22_cargo_A', name = 'Soliad Lansdale', price = 29800 },
+  { model = 'bastion', key = 'base_v6_A', name = 'Bruckell Bastion', price = 34500 },
+  { model = 'barstow', key = 'i6a', name = 'Gavril Barstow', price = 34000 },
+  { model = 'midtruck', key = '4x4_van_petrol', name = 'Autobello Stambecco', price = 60000 },
+  { model = 'roamer', key = 'i6_m', name = 'Gavril Roamer', price = 40000 },
+  { model = 'etk800', key = '844_150_M', name = 'ETK 800-Series', price = 34000 },
+  { model = 'etkc', key = 'kc4_250_M', name = 'ETK K-Series', price = 50000 },
+  { model = 'scintilla', key = 'gt', name = 'Civetta Scintilla', price = 180000 },
+  { model = 'pickup', key = 'd15_fleet_M_facelift', name = 'Gavril D-Series', price = 31000 },
+  { model = 'van', key = 'h15_vanster', name = 'Gavril H-Series', price = 33000 },
+  { model = 'starlander', key = 'pickup_shortcab_softtop_base', name = 'Hirochi Starlander', price = 25000 },
+  { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 80000 },
   -- The Percheron's two-axle box truck (MadMerick, 21 Dec), for the Medium Rigid lot.
-  { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 155000, class = 'MR' },
-  { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 120000, class = 'HR' },
-  -- A three-axle flatbed T-Series (MadMerick, 20 Dec), so the Heavy Rigid lot has a truck: our own config with the
-  -- game's own parts and its picture. Its game weight isn't known before it's out, so it's listed as a Heavy Rigid.
-  { model = 'us_semi', key = 'earth_freight_base_6x4', name = 'Gavril T-Series 6x4 flatbed', price = 140000, class = 'HR',
-    preview = '/vehicles/us_semi/earth_freight_base_6x4.jpg' },
+  { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 295000, class = 'MR' },
+  { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 160000, class = 'HR' },
+  -- A three-axle flatbed T-Series, so the Heavy Rigid lot has a truck: BeamNG's own T83s flatbed (MadMerick, 21 Dec:
+  -- only BeamNG's own versions, at the game's prices). Its game weight isn't known before it's out, so it's listed as
+  -- a Heavy Rigid. Our earlier own 6x4 build stays in the mod for saves that own one.
+  { model = 'us_semi', key = 't83s_flatbed', name = 'Gavril T-Series T83s flatbed', price = 265000, class = 'HR' },
   -- The Percheron's three-axle box truck (MadMerick, 21 Dec), for the Heavy Rigid lot.
-  { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 185000, class = 'HR' },
-  { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 150000 },
+  { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 350000, class = 'HR' },
+  { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 400000 },
 }
 
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car

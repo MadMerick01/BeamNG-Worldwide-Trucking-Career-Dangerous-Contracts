@@ -4,13 +4,15 @@ local L = require('earthFreight/licence')
 
 local list = {
   { model = 'covet', key = '13s_M', value = 18200, source = 'BeamNG - Official' },
+  { model = 'us_semi', key = 't83s_flatbed' },
   { model = 'pickup', key = 'd15_fleet_M_facelift' },
   { model = 'roamer', key = 'i6_m' },
   { model = 'us_semi', key = 'tc82_base' },
 }
 local available = Y.available(list)
-T.eq(#available, 5, 'includes the bundled 6x4 when T-Series is installed')
-T.eq(available[1].price, 12000, 'career price')
+T.eq(#available, 5, 'only the versions the game has')
+T.eq(available[5].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "the T83s with the game's picture")
+T.eq(available[1].price, 18200, "the game's price")
 T.eq(available[1].preview, '/vehicles/covet/13s_M.jpg', 'matching fallback path')
 T.eq(#Y.available({}), 0, 'no list, no yard')
 T.eq(#Y.available({ { model = 'covet', key = 'covet_tutorial' } }), 0, 'no substitute for missing trim')
@@ -72,7 +74,7 @@ T.eq(view.classes[2].next, true, 'Car is next')
 T.eq(view.classes[2].left, 40, 'with 40 km to go')
 T.eq(view.classes[2].price, 1000, 'and its price')
 T.eq(view.classes[1].cars[1].allowed, true, 'the Covet can be bought')
-T.eq(view.classes[1].cars[1].cost, 10000, 'for its price less the trade-in')
+T.eq(view.classes[1].cars[1].cost, 16200, 'for its price less the trade-in')
 T.eq(view.classes[2].cars[1].over, true, 'the Roamer is above the licence')
 T.eq(view.classes[2].cars[1].allowed, false, 'so it cannot be bought')
 T.eq(view.classes[L.index('HC')].trailers, true, 'the classes above Heavy Rigid point to trailers')
@@ -80,13 +82,13 @@ T.eq(view.classes[L.index('HC')].trailers, true, 'the classes above Heavy Rigid 
 T.eq(#view.dealers, #Y.DEALERS, 'every dealership is listed')
 local lots = {}
 for _, d in ipairs(view.dealers) do lots[d.id] = d end
-T.eq(lots.l_budget.cars[1].name, 'Ibishu Covet', 'a $12,000 Covet is on the budget Learner lot')
+T.eq(lots.l_budget.cars[1].name, 'Ibishu Covet', 'an $18,200 Covet is on the budget Learner lot')
 T.eq(#lots.l_premium.cars, 0, 'not the premium one')
-T.eq(lots.c_premium.cars[1].name, 'Gavril Roamer', 'a $35,000 Roamer is on the premium Car lot')
+T.eq(lots.c_premium.cars[1].name, 'Gavril Roamer', 'a $40,000 Roamer is on the premium Car lot')
 T.eq(lots.lc.cars[1].name, 'Gavril D-Series', 'utes at the van and ute lot')
 T.eq(lots.hr.cars[1].name, 'Gavril T-Series TC82 prime mover', 'prime mover needs HR')
-T.eq(lots.hr.cars[2].name, 'Gavril T-Series 6x4 flatbed', 'and the three-axle one at the Heavy Rigid lot')
-T.eq(lots.hr.cars[2].preview, '/vehicles/us_semi/earth_freight_base_6x4.jpg', 'with its own picture')
+T.eq(lots.hr.cars[2].name, 'Gavril T-Series T83s flatbed', 'and the three-axle one at the Heavy Rigid lot')
+T.eq(lots.hr.cars[2].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "with the game's picture")
 T.eq(lots.l_budget.mine, true, 'the Learner lots are the licence held')
 T.eq(lots.c_budget.held, nil, 'the Car lots are locked')
 T.eq(lots.c_budget.left, 40, 'with the km to go')
@@ -103,7 +105,7 @@ local covet = view.classes[1].cars[1].index
 T.eq(c:buyYardCar(covet), true, 'the Covet comes out')
 T.eq(spawned, 'covet vehicles/covet/13s_M.pc', 'from our base config')
 T.eq(c.secondHand.new, true, 'as a new car, for the new car bill')
-T.eq(c.secondHand.price, 12000, 'at its price')
+T.eq(c.secondHand.price, 18200, 'at its price')
 T.eq(c.secondHand.km, nil, 'with no km, so it is not worn')
 T.eq(c.carYardOpen, false, 'and the yard closes for the bill')
 T.eq(c:buyYardCar(99), false, 'a car not in the yard')
