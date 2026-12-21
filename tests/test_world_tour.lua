@@ -18,6 +18,7 @@ T.check(not c:tourTravel('board'), 'cannot skip')
 local cash = c.profile.progression.balance
 T.check(type(cash) == "number", "career balance")
 travel('start')
+T.eq(c:tourView().marker.latitude, route[2][3], 'map follows the next checkpoint')
 T.eq(c.profile.progression.balance, cash, "free start")
 T.eq(c:tourView().done, 1, 'start')
 local origin = geo.copy(c.lastSample)
@@ -26,6 +27,7 @@ c:tick(0.1)
 F.advance(c, 4)
 T.check(c:payRelocation(), 'pay')
 T.check(c:tourView().paused, 'paused')
+T.eq(c:tourView().marker, nil, 'hide map guide on detours')
 c:pauseTour(a.pose)
 T.check(c:manualSave(), "save detour")
 local reload = F.controller({io = io})
@@ -38,6 +40,7 @@ cash = c.profile.progression.balance
 for i = 2, #route do
   local row = route[i]
   if row[5] then
+    T.eq(c:tourView().marker.latitude, route[i-1][3], 'map points at departure port')
     travel('board')
   else
     local point = F.position(row[3], row[4])
@@ -50,4 +53,5 @@ for i = 2, #route do
 end
 T.eq(c:tourView().percent, 100, 'finished')
 T.eq(c.profile.progression.balance, cash, 'free travel')
+T.eq(c:tourView().marker, nil, 'no guide after finish')
 T.done('World Tour')

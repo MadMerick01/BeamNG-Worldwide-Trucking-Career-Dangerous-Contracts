@@ -134,3 +134,17 @@ test('the HUD builds the map itself when the game did not take up the map direct
   assert.match(source, /\$injector\.has\('earthFreightJobsMapDirective'\)/, 'only when the directive is missing')
   assert.match(source, /directive\('earthFreightHud', \['\$rootScope', '\$compile', '\$injector'/)
 })
+
+test('World Tour points toward distant stops and rings nearby checkpoints at the existing jobs scale', () => {
+  const v = m.view(chamonix, [{ at: servoz }], 560, 420, 0)
+  assert.equal(m.tourGuide(v, {paused: true}), null)
+  const near = m.tourGuide(v, {marker: servoz})
+  assert.equal(near.edge, false)
+  assert.equal(near.x, v.at(servoz).x)
+  const far = m.tourGuide(v, {marker: oyace})
+  assert.equal(far.edge, true)
+  assert.equal(far.x, 543)
+  assert.ok(far.y > 210 && far.y <= 390)
+  const zoom = m.view(chamonix, [{ at: servoz }], 560, 420, 3)
+  assert.equal(m.tourGuide(zoom, {marker: servoz}).x, 17)
+})

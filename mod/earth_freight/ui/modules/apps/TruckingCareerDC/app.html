@@ -1138,6 +1138,7 @@
           <p role="status" ng-if="data.tradeFeedback" style="margin:0 0 8px;color:#f2c94c;">{{data.tradeFeedback}}</p>
           <div ng-if="boardTown(data) && (mapMode() || kindCount('dangerous', data) > 0)">
             <div style="font-size:18px;font-weight:bold;color:#9ccbe8;">{{mapMode() ? 'Jobs from' : 'Contracts from'}} {{data.town.name}}</div>
+            <div ng-if="mapMode() && hasJobsMap(data) && data.tour.marker" class="ef-maphint" style="color:#44efda;">◎ World Tour · {{data.tour.action === 'board' ? 'Port at ' + data.tour.last : data.tour.next}} · {{distKm(data.tour.distance / 1000, 2)}} direct</div>
             <div ng-if="mapMode() && hasJobsMap(data)" class="ef-jobsmap" earth-freight-jobs-map></div>
             <div ng-if="mapHint(data)" class="ef-maphint">Pick a pin on the map to see that job.</div>
             <div ng-if="data.town.takeProblem" style="margin-top:4px;color:#f2c94c;">{{data.town.takeProblem}}</div>
@@ -1285,6 +1286,7 @@
           </div>
           <div ng-if="!data.load && !(boardButton(data) && boardTown(data)) && (mapMode() || kindCount('dangerous', data) > 0)" style="margin:8px 0;">
             <div ng-if="!mapMode()" style="font-size:14px;font-weight:bold;color:#f2f6f5;">Contracts from {{data.town.name}}</div>
+            <div ng-if="mapMode() && hasJobsMap(data) && data.tour.marker" class="ef-maphint" style="color:#44efda;">◎ World Tour · {{data.tour.action === 'board' ? 'Port at ' + data.tour.last : data.tour.next}} · {{distKm(data.tour.distance / 1000, 2)}} direct</div>
             <div ng-if="mapMode() && hasJobsMap(data)" class="ef-jobsmap" earth-freight-jobs-map></div>
             <div ng-if="mapHint(data)" class="ef-maphint">Pick a pin on the map to see that job.</div>
             <div ng-if="data.load" style="font-size:12px;color:#c9d6d2;">Deliver or abandon your job to take another.</div>

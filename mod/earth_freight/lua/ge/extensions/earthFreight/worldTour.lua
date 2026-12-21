@@ -154,6 +154,7 @@ function M.attach(c)
     if op then v.problem = problem(self, t, op) end
     if t and target and not t.paused and geo.valid(here) and not self.stranded then
       local point = target.sea and (t.port or route[i]) or marker(self, target, here)
+      v.marker = geo.copy(point)
       v.distance = geo.distance(here, point)
       v.atPort = target.sea and v.distance <= radius
       local heading = geo.finite(here.heading) and here.heading or self.heading

@@ -2686,6 +2686,18 @@ function jobsMapFactory() {
       at: function (p) { var q = project(p.latitude, p.longitude, zi); return { x: w / 2 + (q.x - c.x) * scale, y: h / 2 + (q.y - c.y) * scale } }
     }
   }
+  // Keep the jobs at their normal scale. Clip the guide to the map edge,
+  // leaving space above for the zoom buttons and below for attribution.
+  function tourGuide(v, tour) {
+    if (!tour || !valid(tour.marker)) return null
+    var q = v.at(tour.marker), x = v.w / 2, y = v.h / 2
+    var dx = q.x - x, dy = q.y - y
+    var world = TILE * Math.pow(2, v.z)
+    dx -= Math.round(dx / world) * world
+    var factor = Math.max(1, Math.abs(dx) / Math.max(1, x - 17),
+      Math.abs(dy) / Math.max(1, y - (dy < 0 ? 50 : 30)))
+    return { x: x + dx / factor, y: y + dy / factor, edge: factor > 1, angle: Math.atan2(dy, dx) }
+  }
   // The tiles a view covers, nearest the middle first.
   function tilesFor(v) {
     var out = [], n = Math.pow(2, v.zi)
@@ -2775,7 +2787,7 @@ function jobsMapFactory() {
       '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
       '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
       '</div>',
-    math: { routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
+    math: { tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
     link: function (scope, element) {
       'use strict'
       var root = element[0] && element[0].firstChild && element[0].firstChild.nodeType === 1 ? element[0].firstChild : element[0]
@@ -2830,7 +2842,7 @@ function jobsMapFactory() {
         var t = town(), y = you()
         if (!t && !y) return ''
         var me = y ? y.latitude.toFixed(4) + ',' + y.longitude.toFixed(4) + ',' + Math.round(y.heading || 0) : ''
-        return pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' +
+        return JSON.stringify(t && scope.data.tour && scope.data.tour.marker) + '#' + pins().map(function (j) { return j.id + ':' + (j.units > 0 ? j.pay : 0) }).join('|') + '#' +
           places().map(function (p) { return p.key + (p.picked ? '*' : '') }).join('|') + '#' + me + '#' + scope.jobDistance() +
           '#' + (scope.jobKind ? scope.jobKind(scope.data) : '') + '#' + kept.zoom + '#' + zoomKey()
       }
@@ -2898,7 +2910,20 @@ function jobsMapFactory() {
         })
       }
 
-      function drawMe(me, h, anyTile) {
+      function drawMe(me, h, anyTile, guide) {
+        if (guide) {
+          ctx.save()
+          ctx.translate(guide.x, guide.y); ctx.rotate(guide.angle)
+          ctx.beginPath()
+          if (guide.edge) {
+            ctx.moveTo(-7, -10); ctx.lineTo(6, 0); ctx.lineTo(-7, 10)
+          } else {
+            ctx.arc(0, 0, 14, 0, Math.PI * 2)
+          }
+          ctx.lineWidth = 7; ctx.strokeStyle = '#0a0f15'; ctx.stroke()
+          ctx.lineWidth = 4; ctx.strokeStyle = '#44efda'; ctx.stroke()
+          ctx.restore()
+        }
         // You: a white arrow the way you face.
         ctx.save(); ctx.translate(me.x, me.y); ctx.rotate(((you() && you().heading) || 0) * Math.PI / 180)
         ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(8, 9); ctx.lineTo(0, 4); ctx.lineTo(-8, 9); ctx.closePath()
@@ -3000,10 +3025,17 @@ function jobsMapFactory() {
           if (r > 26) ctx.fillText(scope.dist ? scope.dist(m) : Math.round(m / 1000) + ' km', me.x + 4, me.y - r - 4)
         })
         ctx.setLineDash([])
+        var guide = town() && tourGuide(v, scope.data.tour)
+        if (guide) {
+          ctx.save()
+          ctx.beginPath(); ctx.moveTo(me.x, me.y); ctx.lineTo(guide.x, guide.y)
+          ctx.setLineDash([10, 6]); ctx.lineWidth = 3; ctx.strokeStyle = '#44efda'; ctx.stroke()
+          ctx.restore()
+        }
         var open = list.filter(function (j) { return scope.jobOpen(j.id) })[0]
         if (spots.length) {
           drawPlaces(v, me, spots, w, h, anyTile)
-          drawMe(me, h, anyTile)
+          drawMe(me, h, anyTile, guide)
           return
         }
         // Faint lines out to each job, and a gold one to the job picked: along the road when the GPS has planned it.
@@ -3038,7 +3070,9 @@ function jobsMapFactory() {
             labelWidth: Math.max(ctx.measureText(name).width, ctx.measureText(pay).width) + 14 }
         })
         items.sort(function (a, b) { return (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || (b.can ? 1 : 0) - (a.can ? 1 : 0) || (b.job.pay || 0) - (a.job.pay || 0) })
-        placeLabels(items, w, h, [{ x: w - 250, y: 0, w: 250, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }])
+        var reserved = [{ x: w - 250, y: 0, w: 250, h: 34 }, { x: 0, y: 0, w: 40, h: 26 }]
+        if (guide) reserved.push({ x: guide.x - 18, y: guide.y - 18, w: 36, h: 36 })
+        placeLabels(items, w, h, reserved)
         items.slice().reverse().forEach(function (it) {
           if (it.picked) { ctx.beginPath(); ctx.arc(it.x, it.y, 15, 0, Math.PI * 2); ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke() }
           ctx.beginPath(); ctx.arc(it.x, it.y, it.picked ? 9 : 7, 0, Math.PI * 2)
@@ -3052,7 +3086,7 @@ function jobsMapFactory() {
           }
           if (it.can) hits.push({ group: it.group, x: it.x, y: it.y, r: it.label })
         })
-        drawMe(me, h, anyTile)
+        drawMe(me, h, anyTile, guide)
       }
 
       // A pin (or its label) picks its job: its row opens below, with Take job, and comes into view.
