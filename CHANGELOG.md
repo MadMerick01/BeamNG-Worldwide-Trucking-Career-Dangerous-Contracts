@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 455 · 21 Dec 2026
+
+- **The Car yard now charges the game's own prices.** Every vehicle is BeamNG's own cheapest version of it, at the price the game gives that version. Most cars and trucks cost more than before: the Ibishu Wigeon is now $19,000, the Gavril D-Series $31,000 and the T-Series TC82 prime mover $160,000. The ETK 800-Series and ETK K-Series get cheaper.
+- **A new dealership for prime movers.** The Prime Mover Depot sells the T-Series TC82 ($160,000) and the Cherrier Percheron S310 ($285,000), ready to pull a semi trailer. It needs a Heavy Combination licence, the one you need to hitch a semi trailer anyway.
+- **Big Rig Barn now sells three-axle flatbeds:** BeamNG's own T-Series T83s ($265,000) and the Cherrier Percheron L310 ($340,000), for a Heavy Rigid licence. If you already own the old T-Series 6x4 flatbed, you keep it.
+- **More vehicles in the Car yard.** The 1996 Ibishu Pessima ($24,300, Learner) at Rust Bucket Motors, the Hirochi Starlander short cab pickup ($25,000, Light Commercial) at Workhorse Vans & Utes, and the two-axle Cherrier Percheron S310 box truck ($295,000, Medium Rigid) at Rigid & Co.
+- **Budget lots** now take cars under $25,000 (Rust Bucket Motors) and under $35,000 (Family Wheels), so each Learner and Car lot has a good choice. Your saves still work.
+
 ## Build 454 · 20 Dec 2026
 
 - **Cars from the Car yard are now worth what you paid for them.** Before, a car bought there went back to the game's own, higher price as soon as it respawned or you reloaded. A 200BX bought for $14,000 counted as worth $29,000, so its trade-in paid back more than it cost. Now its worth, trade-in and Sell price go by its yard price, plus any parts you add. A Car yard car already in your save keeps the game's price until you buy your next one.
