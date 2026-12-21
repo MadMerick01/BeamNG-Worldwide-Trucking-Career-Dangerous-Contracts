@@ -628,6 +628,11 @@ function renderRace() {
   var bases = (stats && Array.isArray(stats.bases) ? stats.bases : []).filter(function (b) { return !b.outpost && num(b.land) !== null })
   var counts = {}
   ;(stats && Array.isArray(stats.bases) ? stats.bases : []).forEach(function (b) { counts[b.name] = (counts[b.name] || 0) + 1 })
+  // Each base's own land, by owner, for a corp of several bases: "Kaminoyama 9.1% · Sapporo 5.3%".
+  var each = {}
+  ;(stats && Array.isArray(stats.bases) ? stats.bases : []).forEach(function (b) {
+    if (num(b.own) !== null) (each[b.name] = each[b.name] || []).push(b)
+  })
   bases.sort(function (a, b) { return b.land - a.land })
   bases.slice(0, 10).forEach(function (b) {
     var li = el('li')
@@ -636,6 +641,11 @@ function renderRace() {
     box2.appendChild(el('div', 'small muted', (counts[b.name] || 1) + ((counts[b.name] || 1) === 1 ? ' base' : ' bases')
       + (Array.isArray(b.members) && b.members.length ? ' · with ' + b.members.map(text).join(', ') : '')
       + (num(b.worth) ? ' · ' + money(b.worth) + (Array.isArray(b.members) && b.members.length ? ' together' : '') : '')))
+    var own = each[b.name] || []
+    if (own.length > 1) {
+      box2.appendChild(el('div', 'small muted', own.slice().sort(function (x, y) { return y.own - x.own })
+        .map(function (o) { return (text(o.town) || 'A town') + ' ' + o.own.toFixed(1) + '%' }).join(' \u00b7 ')))
+    }
     var bar = el('div', 'bar')
     var fill = el('span')
     fill.style.width = Math.max(0, Math.min(100, b.land / (win || 100) * 100)) + '%'
@@ -753,13 +763,18 @@ function renderMap() {
   // One colour for each owner: a corp's further bases (outposts, the land race) share it.
   var owners = {}
   bases.forEach(function (b) { if (owners[b.name] === undefined) owners[b.name] = Object.keys(owners).length; b.colour = owners[b.name] })
-  var land = {}
-  bases.forEach(function (b) { if (num(b.land) !== null) land[b.name] = b.land })
+  var land = {}, counts = {}
+  bases.forEach(function (b) { if (num(b.land) !== null) land[b.name] = b.land; counts[b.name] = (counts[b.name] || 0) + 1 })
   if (bases.length) turfLayer(bases).addTo(layer)
   bases.forEach(function (b) {
     var pop = el('div'); pop.appendChild(el('b', '', text(b.name) + "'s base")); pop.appendChild(el('div', '', (text(b.town) || 'A town') + ', ' + Math.round(b.radiusKm).toLocaleString('en') + ' km circle' + (b.radiusKm >= 1599.5 ? ' (full size)' : '')))
     if (Array.isArray(b.members) && b.members.length) pop.appendChild(el('div', '', 'Corp: ' + b.members.map(text).join(', ')))
-    if (land[b.name] !== undefined) pop.appendChild(el('div', '', 'Holds ' + land[b.name].toFixed(1) + "% of Earth's land"))
+    // This base's own land, and its corp's when it has more than one base.
+    var several = counts[b.name] > 1
+    if (num(b.own) !== null) pop.appendChild(el('div', '', (several ? 'This base holds ' : 'Holds ') + b.own.toFixed(1) + "% of Earth's land"))
+    if (land[b.name] !== undefined && (several || num(b.own) === null)) {
+      pop.appendChild(el('div', '', (several ? 'Corp total, ' + counts[b.name] + ' bases: ' : 'Holds ') + land[b.name].toFixed(1) + (several ? '%' : "% of Earth's land")))
+    }
     L.circle([b.latitude, b.longitude], { radius: baseKm(b) * 1000, color: turfColour(b.colour), weight: b.radiusKm >= 1599.5 ? 2 : 1, opacity: 0.35, dashArray: '3 5', fill: false, className: 'turf' }).bindPopup(pop).addTo(layer)
     L.circle([b.latitude, b.longitude], { radius: CORE_KM * 1000, stroke: false, fillColor: turfColour(b.colour), fillOpacity: 0.35 }).bindPopup(pop).addTo(layer)
     // A dark tag with a gold edge over each base: "Sam's base · 41 km", as on the Magnate update banner.
