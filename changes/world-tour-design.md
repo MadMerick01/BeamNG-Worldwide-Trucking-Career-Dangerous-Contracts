@@ -1,0 +1,1 @@
+- No gameplay changes. The World Tour design outlines a proposed trip around the world.
