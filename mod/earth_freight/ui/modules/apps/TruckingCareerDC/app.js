@@ -2626,7 +2626,7 @@ function mountJobsMaps(scope, element, $compile, $injector) {
       if (host.efMapMounted) continue
       host.efMapMounted = true
       if (host.classList) host.classList.add('ef-jobsmap-on')
-      var def = jobsMapDefinition(), child = scope.$new()
+      var def = host.classList && host.classList.contains("ef-tourmap") ? tourMapDefinition() : jobsMapDefinition(), child = scope.$new()
       host.innerHTML = def.template
       $compile(host.childNodes)(child)
       def.link(child, [host])
@@ -2647,6 +2647,14 @@ function mountJobsMaps(scope, element, $compile, $injector) {
 }
 
 angular.module('beamng.apps').directive('earthFreightJobsMap', [jobsMapDefinition])
+angular.module('beamng.apps').directive('earthFreightTourMap', [tourMapDefinition])
+function tourMapDefinition() {
+  return { restrict: 'A', scope: true, link: jobsMapDefinition().link,
+    template: '<div><canvas aria-label="World Tour route and checkpoint progress" style="display:block;width:100%;height:auto;aspect-ratio:2.25;border-radius:6px;"></canvas>' +
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px;">' +
+      '<b style="color:#56e5ac">● Completed</b><b ng-if="!data.tour.complete" style="color:#ffce44">◎ Next</b><span>● Upcoming</span><span>┄ By sea</span><span ng-if="data.tour.leg > 0">● Best progress</span>' +
+      '<button type="button" style="margin-left:auto" ng-click="toggleLeg()">{{focusLeg ? &quot;Show world&quot; : &quot;Zoom to leg&quot;}}</button></div></div>' }
+}
 function jobsMapFactory() {
   var TILE = 256
   var MAX_Z = 17, MIN_Z = 3
@@ -2697,6 +2705,35 @@ function jobsMapFactory() {
     var factor = Math.max(1, Math.abs(dx) / Math.max(1, x - 17),
       Math.abs(dy) / Math.max(1, y - (dy < 0 ? 50 : 30)))
     return { x: x + dx / factor, y: y + dy / factor, edge: factor > 1, angle: Math.atan2(dy, dx) }
+  }
+  // The overview wraps in the Pacific. In leg view, centre the shortest
+  // crossing even when the two endpoints straddle the date line.
+  function tourView(t, w, h, focus) {
+    var stops = t.stops, end = Math.max(1, Math.min(t.done, stops.length - 1))
+    var centre = project(6, 22, 0), span = w
+    function wrap(x) { return x - Math.round(x / TILE) * TILE }
+    function point(s) { return project(s.latitude, s.longitude, 0) }
+    if (focus) {
+      var a = point(stops[end - 1]), b = point(stops[end])
+      var dx = wrap(b.x - a.x), dy = b.y - a.y
+      centre = { x: a.x + dx / 2, y: a.y + dy / 2 }
+      span = Math.max(w, Math.min(w * 0.65 / Math.max(0.001, Math.abs(dx)), h * 0.6 / Math.max(0.001, Math.abs(dy))) * TILE)
+    }
+    var zi = Math.min(14, Math.max(3, Math.floor(Math.log(span / TILE) / Math.LN2)))
+    var mult = Math.pow(2, zi)
+    return { w: w, h: h, zi: zi, scale: span / (TILE * mult), span: span,
+      c: { x: centre.x * mult, y: centre.y * mult },
+      at: function (s) {
+        var q = point(s)
+        return { x: w / 2 + wrap(q.x - centre.x) * span / TILE, y: h / 2 + (q.y - centre.y) * span / TILE }
+      } }
+  }
+  function tourLegs(t, v) {
+    return t.stops.slice(1).map(function (stop, i) {
+      var a = v.at(t.stops[i]), b = v.at(stop)
+      b.x -= Math.round((b.x - a.x) / v.span) * v.span
+      return { a: a, b: b, sea: stop.sea, status: i + 1 < t.done ? 'done' : i + 1 === t.done ? 'active' : 'ahead' }
+    })
   }
   // The tiles a view covers, nearest the middle first.
   function tilesFor(v) {
@@ -2787,7 +2824,7 @@ function jobsMapFactory() {
       '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
       '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
       '</div>',
-    math: { tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
+    math: { tourView: tourView, tourLegs: tourLegs, tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
     link: function (scope, element) {
       'use strict'
       var root = element[0] && element[0].firstChild && element[0].firstChild.nodeType === 1 ? element[0].firstChild : element[0]
@@ -2854,7 +2891,9 @@ function jobsMapFactory() {
         return (town() && town().id) + '|' + scope.jobDistance() + '|' + (scope.mapFit ? scope.mapFit() : 0) + '|' +
           pins().map(function (j) { return j.id }).join(',')
       }
-      kept.zoom = 0; kept.zoomFor = null
+      var tourMap = element[0].classList && element[0].classList.contains('ef-tourmap')
+      scope.toggleLeg = function () { scope.focusLeg = !scope.focusLeg; draw() }
+      if (!tourMap) { kept.zoom = 0; kept.zoomFor = null }
       scope.mapZoom = function (by) {
         kept.zoom = by === 0 ? 0 : Math.max(-4, Math.min(4, kept.zoom + by))
         kept.zoomFor = zoomKey()
@@ -2972,31 +3011,8 @@ function jobsMapFactory() {
         ctx.fillStyle = '#c9d6d2'; ctx.fillText(note, noteBox.x + 6, h - 11)
       }
 
-      function draw() {
-        if (disposed || !ctx || !canvas) return
-        var w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
-        if (!w || !h) return
-        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-          canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
-        }
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
-        ctx.fillStyle = '#0f1a1f'
-        ctx.fillRect(0, 0, w, h)
-        hits = []
-        var c = centre()
-        if (!c) return
-        if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
-        var list = pins(), spots = list.length ? [] : places()
-        var picked = list.filter(function (j) { return scope.jobOpen(j.id) })[0]
-        if (picked) askRoute()
-        var road = picked && routeFits(kept.route, picked, c) ? kept.route.points : null
-        // The road route is fitted on the map too, every 20th point of it.
-        var fit = list.length ? list : spots
-        if (road) {
-          fit = fit.slice()
-          for (var ri = 0; ri < road.length; ri += 20) fit.push({ at: { latitude: road[ri][0], longitude: road[ri][1] } })
-        }
-        var v = view(c, fit, w, h, kept.zoom)
+      function drawTiles(v) {
+        var w = v.w, h = v.h
         // Satellite tiles where Earth has them, darkened so the pins stand out.
         lastTiles = tilesFor(v)
         var anyTile = false
@@ -3014,6 +3030,95 @@ function jobsMapFactory() {
           if (anyTile) { ctx.fillStyle = 'rgba(10,15,21,.35)'; ctx.fillRect(0, 0, w, h) }
         }
         askTiles()
+        return anyTile
+      }
+      function drawTour(t, w, h) {
+        if (!t || !Array.isArray(t.stops) || t.stops.length < 2 || !t.stops.every(valid)) return
+        var v = tourView(t, w, h, scope.focusLeg)
+        // Natural Earth 1:50m countries (public domain), Web Mercator.
+        var base = image('/ui/modules/apps/TruckingCareerDC/tourWorld.png')
+        if (base && base.complete && base.naturalWidth) {
+          var left = w / 2 - v.c.x * v.scale
+          left -= Math.ceil(left / v.span) * v.span
+          for (; left < w; left += v.span) ctx.drawImage(base, left, h / 2 - v.c.y * v.scale, v.span, v.span)
+        }
+        var satellite = drawTiles(v)
+        var colors = { done: '#56e5ac', active: '#ffce44', ahead: '#d2e0ed' }
+        function line(a, b, color, sea, shift) {
+          ctx.beginPath(); ctx.moveTo(a.x + shift, a.y); ctx.lineTo(b.x + shift, b.y)
+          ctx.setLineDash(sea ? [6, 5] : [])
+          ctx.strokeStyle = '#08151e'; ctx.lineWidth = 5; ctx.stroke()
+          ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.stroke()
+          ctx.setLineDash([])
+        }
+        function dot(q, r, fill, border) {
+          ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, Math.PI * 2)
+          ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = border; ctx.stroke()
+        }
+        var legs = tourLegs(t, v)
+        ;['ahead', 'done', 'active'].forEach(function (status) {
+          legs.forEach(function (l) {
+            if (l.status !== status) return
+            var a = l.a, b = l.b
+            ;[-v.span, 0, v.span].forEach(function (shift) {
+              line(a, b, colors[status], l.sea, shift)
+              if (status === 'active' && !l.sea && t.leg > 0) {
+                var f = t.leg / 100, p = { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f }
+                line(a, p, colors.done, false, shift)
+                dot({ x: p.x + shift, y: p.y }, 5, '#fff', '#08151e')
+              }
+            })
+          })
+        })
+        t.stops.forEach(function (s, i) {
+          dot(v.at(s), 3.5, i < t.done ? colors.done : colors.ahead, '#08151e')
+        })
+        var next = t.stops[Math.min(t.done, t.stops.length - 1)], q = v.at(next)
+        var color = t.complete ? colors.done : colors.active
+        dot(q, 7, '#08151e', color)
+        ctx.font = 'bold 13px sans-serif'
+        if (scope.focusLeg && t.done && !t.complete) {
+          var start = t.stops[t.done - 1], from = v.at(start)
+          var sw = ctx.measureText(start.name).width + 16
+          var sx = Math.max(3, Math.min(w - sw - 3, from.x - sw / 2))
+          var sy = from.y + 36 > h ? from.y - 34 : from.y + 10
+          ctx.fillStyle = '#08151e'; ctx.fillRect(sx, sy, sw, 24)
+          ctx.fillStyle = colors.done; ctx.fillText(start.name, sx + 8, sy + 16)
+        }
+        var label = next.name, width = ctx.measureText(label).width + 16
+        var x = Math.max(3, Math.min(w - width - 3, q.x - width / 2)), y = q.y < 40 ? q.y + 12 : q.y - 36
+        ctx.fillStyle = '#08151e'; ctx.fillRect(x, y, width, 24)
+        ctx.fillStyle = color; ctx.fillText(label, x + 8, y + 16)
+        ctx.font = '11px sans-serif'; ctx.fillStyle = '#e0edf4'
+        ctx.fillText(satellite ? 'Satellite: BeamNG.Earth' : 'Natural Earth', 8, h - 7)
+      }
+      function draw() {
+        if (disposed || !ctx || !canvas) return
+        var w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
+        if (!w || !h) return
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+          canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio)
+        }
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
+        ctx.fillStyle = '#0f1a1f'
+        ctx.fillRect(0, 0, w, h)
+        hits = []
+        if (tourMap) return drawTour(scope.data && scope.data.tour, w, h)
+        var c = centre()
+        if (!c) return
+        if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
+        var list = pins(), spots = list.length ? [] : places()
+        var picked = list.filter(function (j) { return scope.jobOpen(j.id) })[0]
+        if (picked) askRoute()
+        var road = picked && routeFits(kept.route, picked, c) ? kept.route.points : null
+        // The road route is fitted on the map too, every 20th point of it.
+        var fit = list.length ? list : spots
+        if (road) {
+          fit = fit.slice()
+          for (var ri = 0; ri < road.length; ri += 20) fit.push({ at: { latitude: road[ri][0], longitude: road[ri][1] } })
+        }
+        var v = view(c, fit, w, h, kept.zoom)
+        var anyTile = drawTiles(v)
         var me = v.at(c)
         // Two rings round you, with their distance.
         var ring = ringMetres(v)
@@ -3090,7 +3195,7 @@ function jobsMapFactory() {
       }
 
       // A pin (or its label) picks its job: its row opens below, with Take job, and comes into view.
-      if (canvas && canvas.addEventListener) {
+      if (!tourMap && canvas && canvas.addEventListener) {
         canvas.addEventListener('click', function (ev) {
           var box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top
           var hit = null, best = 16
@@ -3118,7 +3223,11 @@ function jobsMapFactory() {
           })
         })
       }
-      scope.$watch(function () { return signature() + '#' + (scope.data && scope.data.town && pins().filter(function (j) { return scope.jobOpen(j.id) }).map(function (j) { return j.id }).join()) }, function () { draw() })
+      if (tourMap) scope.$watch(function () {
+        var t = scope.data && scope.data.tour
+        return t && [t.done, t.leg, t.paused].join('/')
+      }, draw)
+      else scope.$watch(function () { return signature() + '#' + (scope.data && scope.data.town && pins().filter(function (j) { return scope.jobOpen(j.id) }).map(function (j) { return j.id }).join()) }, function () { draw() })
       // Tiles keep coming after the board stops changing, and the map's size can change with the window.
       var tick = setInterval(function () { if (!disposed) draw() }, 1000)
       scope.$on('$destroy', function () { disposed = true; clearInterval(tick) })

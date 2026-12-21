@@ -148,3 +148,29 @@ test('World Tour points toward distant stops and rings nearby checkpoints at the
   const zoom = m.view(chamonix, [{ at: servoz }], 560, 420, 3)
   assert.equal(m.tourGuide(zoom, {marker: servoz}).x, 17)
 })
+
+test('World Tour fits the globe, wraps the Pacific crossing and keeps the active leg in focus', () => {
+  const t = {done: 2, stops: [
+    {latitude: 40.71, longitude: -74}, {latitude: 34.05, longitude: -118.24},
+    {latitude: -36.85, longitude: 174.76, sea: true}, {latitude: -41.29, longitude: 174.77}
+  ]}
+  const world = m.tourView(t, 900, 400, false)
+  const legs = m.tourLegs(t, world)
+  assert.equal(legs.map(l => l.status).join(), 'done,active,ahead')
+  assert.ok(legs[1].sea && Math.abs(legs[1].a.x - legs[1].b.x) < 200)
+  assert.ok(m.tilesFor(world).length <= 64)
+  for (const s of t.stops) {
+    const q = world.at(s)
+    assert.ok(q.x >= 0 && q.x <= world.w && q.y >= 0 && q.y <= world.h)
+  }
+  const focus = m.tourView(t, 900, 400, true)
+  assert.ok(focus.span > world.span)
+  for (const s of t.stops.slice(1, 3)) {
+    const q = focus.at(s)
+    assert.ok(q.x > 0 && q.x < focus.w && q.y > 0 && q.y < focus.h)
+  }
+  t.done = 0
+  assert.ok(m.tourLegs(t, world).every(l => l.status === 'ahead'))
+  t.done = t.stops.length
+  assert.ok(m.tourLegs(t, world).every(l => l.status === 'done'))
+})

@@ -341,6 +341,7 @@ The radio finds live stations around you and can switch to a nearby one as you d
 Go sightseeing saves your game and swaps your truck for a free car, so you can teleport anywhere and look around. Return to your job brings it all back.
 
 # tour | World Tour
+The world map shows completed legs in green and the next checkpoint in gold. Dashed lines are sea crossings. Zoom to leg to see your best progress between towns. Lines show direction, not road routes.
 Worldwide Logistics pays $2,500 for every new 0.1% of tour progress, up to $2,500,000. The HUD shows the next payment and the forward progress needed. Delivery income is separate.
 Start in Invercargill with an empty vehicle. Follow the gold arrow to each town in order. It shows straight-line distance and leaves your delivery GPS alone.
 Drive within 100 metres of the next marker. Your closest approach counts towards the tour percentage. Detours add to your driving distance without losing progress.

@@ -2,3 +2,4 @@
 - The Jobs map shows the next World Tour checkpoint or departure port in turquoise. Follow the dashed line toward the edge arrow or the checkpoint ring.
 - Reaching a World Tour checkpoint plays the delivery sound.
 - Worldwide Logistics pays $2,500 per new 0.1% of World Tour progress, up to $2,500,000. Track the next payment on the HUD and sponsorship totals in World Tour.
+- Track the World Tour on a satellite map with completed legs, sea crossings and a closer view of the current leg. A Natural Earth map shows the route while satellite tiles load.

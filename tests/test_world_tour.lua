@@ -71,6 +71,8 @@ T.eq(resumed:tourView().outstanding, 0, 'credit collected')
 sounds = c:view().cashSound
 for i = 2, #route do
   local row = route[i]
+  T.eq(c:tourView().stops[i].latitude, row[3], "map latitude")
+  T.eq(c:tourView().stops[i].longitude, row[4], "map longitude")
   if row[5] then
     T.eq(c:tourView().marker.latitude, route[i-1][3], 'map points at departure port')
     local balance = c.profile.progression.balance

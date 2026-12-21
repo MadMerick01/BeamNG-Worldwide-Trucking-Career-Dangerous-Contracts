@@ -1949,10 +1949,11 @@
           <b ng-if="data.tour.paused" class="ef-yard-lot-lock">Paused after {{data.tour.last}} · Your return point is saved.</b>
           <div ng-if="data.tour.done && data.tour.next">
             {{data.tour.last}} → {{data.tour.next}}
-            <span ng-if="data.tour.leg != null"> · {{data.tour.leg | number:1}}% of leg · {{distKm(data.tour.distance / 1000, 2)}} away</span>
+            <span ng-if="data.tour.leg != null && data.tour.distance != null"> · {{data.tour.leg | number:1}}% of leg · {{distKm(data.tour.distance / 1000, 2)}} away</span>
           </div>
           <div style="margin:8px 0;">{{data.tour.percent | number:1}}% of tour · {{data.tour.done}} / {{data.tour.count}} checkpoints</div>
           <div style="height:7px;background:#263747;border-radius:4px;"><div ng-style="{width:data.tour.percent+'%'}" style="background:#f5c542;height:100%;border-radius:4px;"></div></div>
+          <div style="margin-top:12px;" class="ef-jobsmap ef-tourmap" earth-freight-tour-map></div>
           <div style="margin:10px 0;">{{distKm(data.tour.km)}} driven · {{data.tour.jobs}} deliveries · ${{data.tour.earnings | number:0}} delivery income</div>
           <div style="border-top:1px solid #40505e;padding:12px 0;line-height:1.6;">
             <b style="color:#f5c542;">Worldwide Logistics · ${{data.tour.budget | number:0}} sponsorship</b>

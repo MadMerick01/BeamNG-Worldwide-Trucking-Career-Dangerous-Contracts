@@ -11,7 +11,7 @@ for i, row in ipairs(require('earthFreight/worldTourRoute')) do
   total = total + stop.length
   stop.cumulative = total
   route[i], byId[stop.id] = stop, i
-  stops[i] = { name = stop.name, sea = stop.sea }
+  stops[i] = { name = stop.name, sea = stop.sea, latitude = stop.latitude, longitude = stop.longitude }
 end
 
 local function positive(n)
@@ -188,6 +188,7 @@ function M.attach(c)
       nextPercent = earned < steps and (earned + 1) / 10 or nil,
       nextKm = earned < steps and math.max(0, (earned + 1) * total / steps - metres) / 1000 or nil,
       booking = self.booking and self.booking.tour ~= nil, stops = stops }
+    if t and target and target.length > 0 then v.leg = math.min(99.9, 100*t.best/target.length) end
     if op then v.problem = problem(self, t, op) end
     if t and target and not t.paused and geo.valid(here) and not self.stranded then
       local point = target.sea and (t.port or route[i]) or marker(self, target, here)
@@ -197,7 +198,6 @@ function M.attach(c)
       local heading = geo.finite(here.heading) and here.heading or self.heading
       local bearing = geo.bearing(here, point)
       if bearing then v.arrow = (bearing - (heading or 0)) % 360 end
-      if target.length > 0 then v.leg = math.min(99.9, 100*t.best/target.length) end
     end
     return v
   end
