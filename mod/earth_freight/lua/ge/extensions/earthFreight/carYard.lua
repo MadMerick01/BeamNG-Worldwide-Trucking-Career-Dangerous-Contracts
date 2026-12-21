@@ -39,14 +39,14 @@ M.CARS = {
   { model = 'starlander', key = 'pickup_shortcab_softtop_base', name = 'Hirochi Starlander', price = 24000 },
   { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 70000 },
   -- The Percheron's two-axle box truck (MadMerick, 21 Dec), for the Medium Rigid lot.
-  { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 130000, class = 'MR' },
+  { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 155000, class = 'MR' },
   { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 120000, class = 'HR' },
   -- A three-axle flatbed T-Series (MadMerick, 20 Dec), so the Heavy Rigid lot has a truck: our own config with the
   -- game's own parts and its picture. Its game weight isn't known before it's out, so it's listed as a Heavy Rigid.
   { model = 'us_semi', key = 'earth_freight_base_6x4', name = 'Gavril T-Series 6x4 flatbed', price = 140000, class = 'HR',
     preview = '/vehicles/us_semi/earth_freight_base_6x4.jpg' },
   -- The Percheron's three-axle box truck (MadMerick, 21 Dec), for the Heavy Rigid lot.
-  { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 155000, class = 'HR' },
+  { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 185000, class = 'HR' },
   { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 150000 },
 }
 
