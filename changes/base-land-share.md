@@ -1,1 +1,0 @@
-- **The server page now shows how much land each base holds on its own.** Click a base on the map to see "This base holds 1.2% of Earth's land" next to its corp's total, and a corp with several bases lists each base's share under its name in the Land race. Nothing changes in the game, and saves still work. It shows once the server is updated.

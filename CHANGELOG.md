@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 458 · 21 Dec 2026
+
+- **The server page now shows how much land each base holds on its own.** Click a base on the map to see "This base holds 1.2% of Earth's land" next to its corp's total, and a corp with several bases lists each base's share under its name in the Land race. Nothing changes in the game, and saves still work. It shows once the server is updated.
+
 ## Build 457 · 21 Dec 2026
 
 - **The live server page is tidier, with one Truckers table** across the full width. Its tabs show the season leaderboard (**Wealth**, which opens first), **World Tour**, **Jobs & licences** and **Driving now** with the Street View buttons. A green dot marks anyone driving now, and **Find a trucker** finds someone by name.
