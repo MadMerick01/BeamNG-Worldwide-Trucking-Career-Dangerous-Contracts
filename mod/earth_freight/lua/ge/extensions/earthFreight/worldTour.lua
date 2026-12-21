@@ -86,7 +86,7 @@ local function reach(c, i, point)
   if (nextStop and route[i].sea) or not sponsor(c, t) then c:cashSound() end
   c:showFlash('delivered', nextStop and 'WORLD TOUR • ' .. route[i].name or 'WORLD TOUR COMPLETE',
     nextStop and ((nextStop.sea and 'Free crossing to ' or 'Next checkpoint: ') .. nextStop.name)
-      or 'Welcome home to ' .. route[i].name .. '!  +' .. dollars(prize) .. ' finish prize')
+      or 'You finished in ' .. route[i].name .. '!  +' .. dollars(prize) .. ' finish prize')
   c:autoSaveSoon('World Tour checkpoint')
 end
 

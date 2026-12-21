@@ -1943,13 +1943,13 @@
       </div>
       <div ng-if="tab === 'tour' && data.tour" class="ef-garage">
         <div class="ef-gpanel">
-          <div class="ef-gph">World Tour · The Long Way Home <button type="button" class="ef-q" ng-click="help('tour')" aria-label="World Tour help">?</button></div>
+          <div class="ef-gph">World Tour · The Long Way Around <button type="button" class="ef-q" ng-click="help('tour')" aria-label="World Tour help">?</button></div>
           <div ng-if="!data.tour.done" style="text-align:center;line-height:1.55;">
             <b style="color:#f5c542;font-size:20px;">Worldwide Logistics · ${{data.tour.budget | number:0}} sponsorship</b>
-            <div>Represent Worldwide Logistics on a freight expedition from {{data.tour.next}}, New Zealand, around the world and home again.</div>
+            <div>Start in {{data.tour.next}}, New Zealand, and haul freight around the world for Worldwide Logistics.</div>
             <b>{{data.tour.count}} checkpoints · {{distKm(data.tour.directKm)}} direct · No time limit</b>
           </div>
-          <b ng-if="data.tour.complete" class="ef-yard-lot-ok">Tour complete · Welcome home!</b>
+          <b ng-if="data.tour.complete" class="ef-yard-lot-ok">Tour complete · You reached the finish in {{data.tour.last}}!</b>
           <b ng-if="data.tour.paused" class="ef-yard-lot-lock">Paused after {{data.tour.last}} · Your return point is saved.</b>
           <div ng-if="data.tour.done && data.tour.next">
             {{data.tour.last}} → {{data.tour.next}}
