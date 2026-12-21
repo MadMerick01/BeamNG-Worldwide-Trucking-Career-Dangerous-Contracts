@@ -40,23 +40,20 @@ M.CARS = {
   { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 80000 },
   -- The Percheron's two-axle box truck (MadMerick, 21 Dec), for the Medium Rigid lot.
   { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 295000, class = 'MR' },
-  { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 160000, class = 'HR' },
-  -- A three-axle flatbed T-Series, so the Heavy Rigid lot has a truck: BeamNG's own T83s flatbed (MadMerick, 21 Dec:
-  -- only BeamNG's own versions, at the game's prices). Its game weight isn't known before it's out, so it's listed as
-  -- a Heavy Rigid. Our earlier own 6x4 build stays in the mod for saves that own one.
+  -- Big Rig Barn (Heavy Rigid) sells three-axle rigid flatbeds only (MadMerick, 21 Dec), BeamNG's own cheapest: the
+  -- T-Series T83s and the Percheron L310. Their game weight isn't known before they're out, so they're listed as Heavy
+  -- Rigid. Our earlier own T-Series 6x4 build stays in the mod for saves that own one.
   { model = 'us_semi', key = 't83s_flatbed', name = 'Gavril T-Series T83s flatbed', price = 265000, class = 'HR' },
-  -- The Percheron at Big Rig Barn (MadMerick, 21 Dec), like the T-Series: its cheapest prime mover, ready to hitch a
-  -- trailer, and its cheapest three-axle flatbed.
-  { model = 'percheron', key = 's310_fifthwheel_m', name = 'Cherrier Percheron S310 prime mover', price = 285000, class = 'HR' },
   { model = 'percheron', key = 'l310_6x4_flatbed_M', name = 'Cherrier Percheron L310 6x4 flatbed', price = 340000, class = 'HR' },
-  -- The Percheron's three-axle box truck (MadMerick, 21 Dec), for the Heavy Rigid lot.
-  { model = 'percheron', key = 'l370_6x2_tag_box_M', name = 'Cherrier Percheron L370 6x2 box truck', price = 350000, class = 'HR' },
+  -- Prime movers are for semi trailers, so they're sold at the Heavy Combination lot: each make's cheapest.
+  { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 160000, class = 'HC' },
+  { model = 'percheron', key = 's310_fifthwheel_m', name = 'Cherrier Percheron S310 prime mover', price = 285000, class = 'HC' },
   { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 400000 },
 }
 
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
--- each split by price into a budget lot (below under, in dollars) and a premium one. The classes above Heavy Rigid are
--- about trailers, sold at the Trailer Yard.
+-- each split by price into a budget lot (below under, in dollars) and a premium one, and one for prime movers at Heavy
+-- Combination (MadMerick, 21 Dec). The trailers for the classes above Heavy Rigid are sold at the Trailer Yard.
 M.DEALERS = {
   { id = 'l_budget', class = 'L', name = 'Rust Bucket Motors', blurb = 'Cheap little runabouts', under = 25000 },
   { id = 'l_premium', class = 'L', name = 'Learner Lane Prestige', blurb = 'Small cars with some shine' },
@@ -65,7 +62,8 @@ M.DEALERS = {
   { id = 'lc', class = 'LC', name = 'Workhorse Vans & Utes', blurb = 'Vans and utes for real work' },
   { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Your first proper truck' },
   { id = 'mr', class = 'MR', name = 'Rigid & Co.', blurb = 'Two-axle trucks and buses' },
-  { id = 'hr', class = 'HR', name = 'Big Rig Barn', blurb = 'Three-axle trucks and prime movers' },
+  { id = 'hr', class = 'HR', name = 'Big Rig Barn', blurb = 'Three-axle flatbed trucks' },
+  { id = 'hc', class = 'HC', name = 'Prime Mover Depot', blurb = 'Prime movers ready for a semi trailer' },
 }
 
 -- The dealership that sells a car of class index class at price, or nil.

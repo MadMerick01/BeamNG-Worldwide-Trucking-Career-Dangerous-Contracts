@@ -11,7 +11,7 @@ local list = {
 }
 local available = Y.available(list)
 T.eq(#available, 5, 'only the versions the game has')
-T.eq(available[5].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "the T83s with the game's picture")
+T.eq(available[4].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "the T83s with the game's picture")
 T.eq(available[1].price, 18200, "the game's price")
 T.eq(available[1].preview, '/vehicles/covet/13s_M.jpg', 'matching fallback path')
 T.eq(#Y.available({}), 0, 'no list, no yard')
@@ -28,7 +28,7 @@ T.eq(shown[1].config, 'vehicles/bx/200bx_base_M.pc', '200BX spawn path')
 T.eq(shown[2].preview, 'sunburst.jpg', 'current Sunburst')
 T.eq(shown[3].preview, 'diana.jpg', 'Diana thumbnail')
 T.eq(shown[3].config, 'vehicles/bx/diana_base_M.pc', 'Diana spawn path')
-T.eq(#Y.CARS, 41, 'all listings retained')
+T.eq(#Y.CARS, 40, 'all listings retained')
 for _, car in ipairs(Y.CARS) do
   T.check(L.MODEL_CLASS[car.model] ~= nil, car.name .. ' has a licence class')
 end
@@ -86,15 +86,16 @@ T.eq(lots.l_budget.cars[1].name, 'Ibishu Covet', 'an $18,200 Covet is on the bud
 T.eq(#lots.l_premium.cars, 0, 'not the premium one')
 T.eq(lots.c_premium.cars[1].name, 'Gavril Roamer', 'a $40,000 Roamer is on the premium Car lot')
 T.eq(lots.lc.cars[1].name, 'Gavril D-Series', 'utes at the van and ute lot')
-T.eq(lots.hr.cars[1].name, 'Gavril T-Series TC82 prime mover', 'prime mover needs HR')
-T.eq(lots.hr.cars[2].name, 'Gavril T-Series T83s flatbed', 'and the three-axle one at the Heavy Rigid lot')
-T.eq(lots.hr.cars[2].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "with the game's picture")
+T.eq(lots.hc.cars[1].name, 'Gavril T-Series TC82 prime mover', 'a prime mover is at the Heavy Combination lot')
+T.eq(lots.hr.cars[1].name, 'Gavril T-Series T83s flatbed', 'and the three-axle flatbed at the Heavy Rigid lot')
+T.eq(lots.hr.cars[1].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "with the game's picture")
 T.eq(lots.l_budget.mine, true, 'the Learner lots are the licence held')
 T.eq(lots.c_budget.held, nil, 'the Car lots are locked')
 T.eq(lots.c_budget.left, 40, 'with the km to go')
 T.eq(Y.dealerFor(L.index('C'), 34999, L.index), 3, 'under $35,000 is the budget Car lot')
 T.eq(Y.dealerFor(L.index('C'), 35000, L.index), 4, 'from $35,000 the premium one')
-T.eq(Y.dealerFor(L.index('HC'), 1, L.index), nil, 'no lot sells trailers')
+T.eq(Y.dealerFor(L.index('HC'), 1, L.index), 9, 'prime movers have their own lot')
+T.eq(Y.dealerFor(L.index('MC'), 1, L.index), nil, 'no lot sells trailers')
 
 -- Buying.
 local roamer = view.classes[2].cars[1].index

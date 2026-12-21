@@ -124,10 +124,10 @@ After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming bac
 # yard | Car yard
 The Car yard sells BeamNG's own vehicles new, each in its cheapest version, at the game's own price. Each picture shows the version on offer. If your game lacks that version, the yard leaves it out.
 A car from the Car yard is worth what you paid for it, plus any parts you add. Its trade-in and Sell price go by that.
-The Starlander is a short cab pickup, so it needs a Light Commercial licence. Rigid & Co. sells the Percheron as a two-axle box truck. The MD60 comes with a flatbed. Big Rig Barn sells a prime mover, ready to hitch a trailer, and a three-axle flatbed from both the T-Series and the Percheron, and the three-axle Percheron box truck. They all need a Heavy Rigid licence.
+The Starlander is a short cab pickup, so it needs a Light Commercial licence. Rigid & Co. sells the Percheron as a two-axle box truck. The MD60 comes with a flatbed. Big Rig Barn sells three-axle flatbed trucks from the T-Series and the Percheron, for a Heavy Rigid licence. Prime movers, for pulling a semi trailer, are at the Prime Mover Depot and need a Heavy Combination licence.
 The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A locked yard shows the licence you need. Once you qualify, press Upgrade licence and confirm the price to unlock it here.
 Review deal brings the vehicle out and opens its bill. Trade in your old car or keep it in a slot, then confirm the purchase. Press Get my car back to leave without paying.
-For classes above Heavy Rigid, visit the Trailer Yard and hitch a trailer behind your truck.
+For classes above Heavy Rigid, buy a prime mover at the Prime Mover Depot, then visit the Trailer Yard and hitch a trailer behind your truck.
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
