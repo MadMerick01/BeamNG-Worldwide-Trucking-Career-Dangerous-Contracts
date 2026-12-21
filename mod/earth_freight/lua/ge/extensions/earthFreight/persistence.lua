@@ -85,6 +85,7 @@ local function progression(p)
   -- worked out again from the rigs it owns.
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, lastPunctureKm = p.lastPunctureKm, jobsDone = p.jobsDone,
     contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed, licence = require('earthFreight/licence').clean(p.licence),
+    worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,
     licenceRules = p.licenceRules == require('earthFreight/licence').RULES and p.licenceRules or nil }
 end
 

@@ -26,7 +26,7 @@ function app(storage, element, extra) {
       assert.equal(name, 'beamng.apps')
       return { directive(id, factory) {
         // The jobs board's map is a directive of its own in the same file (test_jobs_map.mjs).
-        if (id === 'earthFreightJobsMap') return
+        if (id === 'earthFreightJobsMap' || id === 'earthFreightTourMap') return
         assert.equal(id, 'earthFreightHud'); definition = factory.at(-1)({ $on: (name, fn) => { root[name] = fn } }) } }
     } },
     bngApi: { engineLua: command => commands.push(command) },

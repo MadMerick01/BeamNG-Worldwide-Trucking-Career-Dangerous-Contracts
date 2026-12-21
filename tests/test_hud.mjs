@@ -401,7 +401,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'streetview', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'tour', 'streetview', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -1213,9 +1213,9 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   const a = app()
   const pg = id => a.scope.pages.find(p => p.id === id)
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage']],
-    ['Relocate', ['relocate', 'heli']], ['Base', ['home']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
+    ['Relocate', ['relocate', 'heli']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
     ['Street View', ['streetview']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
-  assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'Mayday Rescue'], 'the main pages, big')
+  assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'World Tour', 'Mayday Rescue'], 'the main pages, big')
   assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
@@ -2837,5 +2837,32 @@ test('Used lot shows the next licence for unsold locked stock and keeps review s
   const lot = html.slice(html.indexOf('Second-Hand Motors'), html.indexOf('ng-if="data.carYard.trailerYard"'))
   for (const label of ['ef-yard-car', 'Review deal', 'Good deal', 'offer.km', 'offer.keepCost', 'offer.short', 'Confirm licence']) {
     assert.ok(lot.includes(label), label)
+  }
+})
+
+test('World Tour sends only available travel actions', () => {
+  const a = app()
+  for (const action of ['start', 'board', 'resume']) {
+    a.state({state: 'READY', tour: {action}})
+    if (action === 'start') {
+      a.scope.openDesk('tour')
+      assert.equal(a.scope.tourOffer.seen, true)
+      const count = a.commands.length
+      a.scope.tourTravel()
+      assert.equal(a.commands.length, count, 'no travel before confirmation')
+      a.scope.tourOffer.confirm = true
+      a.scope.closeDesk()
+      assert.equal(a.scope.tourOffer.confirm, false)
+      a.scope.openDesk('tour')
+      a.scope.tourOffer.confirm = true
+    }
+    a.scope.tourTravel()
+    assert.equal(a.commands.at(-1), fixed("tourTravel('" + action + "')"))
+  }
+  for (const tour of [{action: 'other'}, {action: 'board', problem: 'Cargo'}, {action: 'start', booking: true}]) {
+    a.state({state: 'READY', tour})
+    const count = a.commands.length
+    a.scope.tourTravel()
+    assert.equal(a.commands.length, count)
   }
 })
