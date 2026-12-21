@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 456 · 21 Dec 2026
+
+- **Start World Tour** in Dispatch to follow town checkpoints from New Zealand around the world. Take deliveries along the way, board free ships and return to your saved spot after relocating. Existing careers can join.
+- The Jobs map shows the next World Tour checkpoint or departure port in turquoise. Follow the dashed line toward the edge arrow or the checkpoint ring.
+- Reaching a World Tour checkpoint plays the delivery sound.
+- Worldwide Logistics pays $2,500 per new 0.1% of World Tour progress, up to $2,500,000. Track the next payment on the HUD and sponsorship totals in World Tour.
+- Track the World Tour on a satellite map with completed legs, sea crossings and a closer view of the current leg. A Natural Earth map shows the route while satellite tiles load.
+- Review the sponsorship in World Tour and confirm before travelling. Finish the expedition for a separate $500,000 prize, bringing total tour rewards to $3,000,000.
+
 ## Build 455 · 21 Dec 2026
 
 - **The Car yard now charges the game's own prices.** Every vehicle is BeamNG's own cheapest version of it, at the price the game gives that version. Most cars and trucks cost more than before: the Ibishu Wigeon is now $19,000, the Gavril D-Series $31,000 and the T-Series TC82 prime mover $160,000. The ETK 800-Series and ETK K-Series get cheaper.
