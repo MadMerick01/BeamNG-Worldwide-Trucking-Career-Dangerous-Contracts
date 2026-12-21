@@ -54,9 +54,9 @@ M.CARS = {
 -- each split by price into a budget lot (below under, in dollars) and a premium one. The classes above Heavy Rigid are
 -- about trailers, sold at the Trailer Yard.
 M.DEALERS = {
-  { id = 'l_budget', class = 'L', name = 'Rust Bucket Motors', blurb = 'Cheap little runabouts', under = 20000 },
+  { id = 'l_budget', class = 'L', name = 'Rust Bucket Motors', blurb = 'Cheap little runabouts', under = 25000 },
   { id = 'l_premium', class = 'L', name = 'Learner Lane Prestige', blurb = 'Small cars with some shine' },
-  { id = 'c_budget', class = 'C', name = 'Family Wheels', blurb = 'Big cars, SUVs and people movers', under = 30000 },
+  { id = 'c_budget', class = 'C', name = 'Family Wheels', blurb = 'Big cars, SUVs and people movers', under = 35000 },
   { id = 'c_premium', class = 'C', name = 'Grand Avenue Autos', blurb = 'Luxury and sports cars' },
   { id = 'lc', class = 'LC', name = 'Workhorse Vans & Utes', blurb = 'Vans and utes for real work' },
   { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Your first proper truck' },

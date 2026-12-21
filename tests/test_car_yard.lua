@@ -92,8 +92,8 @@ T.eq(lots.hr.cars[2].preview, '/vehicles/us_semi/t83s_flatbed.jpg', "with the ga
 T.eq(lots.l_budget.mine, true, 'the Learner lots are the licence held')
 T.eq(lots.c_budget.held, nil, 'the Car lots are locked')
 T.eq(lots.c_budget.left, 40, 'with the km to go')
-T.eq(Y.dealerFor(L.index('C'), 29999, L.index), 3, 'under $30,000 is the budget Car lot')
-T.eq(Y.dealerFor(L.index('C'), 30000, L.index), 4, 'from $30,000 the premium one')
+T.eq(Y.dealerFor(L.index('C'), 34999, L.index), 3, 'under $35,000 is the budget Car lot')
+T.eq(Y.dealerFor(L.index('C'), 35000, L.index), 4, 'from $35,000 the premium one')
 T.eq(Y.dealerFor(L.index('HC'), 1, L.index), nil, 'no lot sells trailers')
 
 -- Buying.
