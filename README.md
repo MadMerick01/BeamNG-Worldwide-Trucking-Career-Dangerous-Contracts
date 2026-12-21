@@ -53,7 +53,7 @@ Your money and trucks are kept on the server, apart from your single-player care
 - **Land Race seasons.** The first corp whose turf covers the server's goal, such as 15% of Earth's land, wins the season. Winners go in the **Hall of Fame** and drive with **S1 CHAMP** plates for everyone to see.
 - **Mayday Rescue.** When a Mayday call goes out, the first trucker to reach the scene off road wins the reward.
 - **Weekly Time Trials.** Race player-made real-world tracks in a free race car for prizes each week, or build your own track.
-- **Live server pages.** See who's driving, the land race, the Hall of Fame and each player's Street View. Other servers that run the career, such as HammerLane Heavy Haulers, have their own page too.
+- **Live server pages.** See who's driving, the season leaderboard, everyone's World Tour progress, the land race, the Hall of Fame and each player's Street View. Other servers that run the career, such as HammerLane Heavy Haulers, have their own page too.
 
 ### Extras
 

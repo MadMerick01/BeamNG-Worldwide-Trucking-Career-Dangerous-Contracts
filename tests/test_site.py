@@ -17,12 +17,14 @@ class SiteTest(unittest.TestCase):
         s = self.stats
         self.assertEqual(s['version'], 1)
         self.assertIs(s['sample'], True, 'the bundled stats must say they are sample data')
-        for key in ('updated', 'server', 'season', 'today', 'mayday', 'players', 'feed', 'leaderboard'):
+        for key in ('updated', 'server', 'season', 'today', 'players', 'feed', 'leaderboard', 'tour'):
             self.assertIn(key, s)
         for p in s['players']:
             self.assertIn('town', p, 'players are shown by town')
-        for key in ('name', 'story', 'latitude', 'longitude', 'radiusKm', 'reward', 'state', 'movesAt'):
-            self.assertIn(key, s['mayday'])
+        for t in s['tour']:
+            for key in ('name', 'stop', 'tenths', 'km'):
+                self.assertIn(key, t)
+        self.assertGreater(len(s['feed']), 8, 'enough news to show Show more')
         for key in ('week', 'endsAt', 'prizes', 'tracks', 'lastWeek'):
             self.assertIn(key, s['trials'])
         for t in s['trials']['tracks']:
@@ -30,7 +32,7 @@ class SiteTest(unittest.TestCase):
                 self.assertIn(key, t)
 
     def test_page_reads_every_field_it_needs(self):
-        for field in ('players', 'feed', 'leaderboard', 'mayday', 'movesAt', 'nextAt', 'winner', 'deliveries', 'earned', 'truckers',
+        for field in ('players', 'feed', 'leaderboard', 'tour', 'tenths', 'stop', 'port', 'deliveries', 'earned', 'truckers',
                       'trials', 'endsAt', 'lastWeek', 'paused', 'licence'):
             self.assertIn(field, self.html)
         self.assertIn("statsUrls('MadMerick01/trucking-server-stats'", self.html, 'live stats come from the stats repo')
@@ -50,17 +52,34 @@ class SiteTest(unittest.TestCase):
         for src in re.findall(r'<script src="([^"]+)"', self.html):
             self.assertRegex(src, r'^https://unpkg\.com/[a-z-]+@\d+\.\d+\.\d+/')
 
-    def test_base_radio_plays_only_secure_streams_on_a_press(self):
-        self.assertIn('id="radio-card"', self.html)
-        self.assertIn('radio-browser.info', self.html)
-        self.assertIn('is_https=true', self.html, 'the page is https, so only https streams can play')
-        self.assertNotIn('autoplay', self.html, 'nothing plays until the visitor presses Play')
-        self.assertIn('RADIO_TURN_MS = 3 * 60000', self.html, 'a new station every 3 minutes')
-        self.assertIn('just made a delivery', self.html)
-        self.assertIn("'s base", self.html)
-        self.assertTrue(all('latitude' in b for b in self.stats.get('bases', [])), 'the sample bases have a place')
-        last = [e for e in self.stats.get('feed', []) if e.get('kind') == 'delivery'][0]
-        self.assertTrue('latitude' in last and 'longitude' in last and last.get('name'), 'the latest delivery says who and where')
+    def test_mayday_and_the_radio_are_gone(self):
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertNotIn('mayday-card', self.html)
+        self.assertNotIn('radio-browser.info', self.html)
+        self.assertNotIn('stats.mayday', script, 'no Mayday Rescue panel or map circle')
+        self.assertIn("e.kind !== 'mayday'", script, 'and no Mayday Rescue news in the feed')
+
+    def test_one_truckers_table_with_tabs(self):
+        script = self.html[self.html.rindex('<script>'):]
+        tabs = re.findall(r'data-tab="([a-z]+)"', self.html)
+        self.assertEqual(tabs, ['wealth', 'tour', 'jobs', 'online'], 'Wealth opens first')
+        self.assertIn("var tab = 'wealth'", script)
+        for tab in tabs:
+            self.assertIn('  ' + tab + ': {', script, 'each tab has its view')
+        self.assertIn("history.replaceState(null, '', id === 'wealth'", script, 'a tab shows in the address')
+        self.assertIn("addEventListener('hashchange'", script, 'and a link opens it')
+        self.assertIn('id="find"', self.html, 'a box to find a trucker')
+        self.assertIn("b.hidden = !hasTour()", script, 'World Tour waits for a server that sends it')
+
+    def test_world_tour_matches_the_mod(self):
+        script = self.html[self.html.rindex('<script>'):]
+        lua = (ROOT / 'mod/earth_freight/lua/ge/extensions/earthFreight')
+        route = re.findall(r"\{ '([a-z-]+)', '([^']+)', [-\d.]+, [-\d.]+(, true)? \}", (lua / 'worldTourRoute.lua').read_text(encoding='utf-8'))
+        page = re.findall(r"\['([a-z-]+)', '([^']+)'(, true)?\]", script[script.index('var TOUR_STOPS'):script.index('var TOUR_STEPS')])
+        self.assertGreater(len(route), 20)
+        self.assertEqual(page, route, "the page's checkpoints are the mod's, in order")
+        rates = re.search(r'local steps, reward, prize = (\d+), (\d+), (\d+)', (lua / 'worldTour.lua').read_text(encoding='utf-8'))
+        self.assertIn('var TOUR_STEPS = %s, TOUR_REWARD = %s, TOUR_PRIZE = %s' % rates.groups(), script, "and the sponsor's rates")
 
     def test_watch_live_uses_the_relay_and_the_free_embed(self):
         script = self.html[self.html.rindex('<script>'):]
