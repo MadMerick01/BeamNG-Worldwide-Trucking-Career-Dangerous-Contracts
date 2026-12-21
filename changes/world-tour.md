@@ -1,0 +1,1 @@
+- **Start World Tour** in Dispatch to follow town checkpoints from New Zealand around the world. Take deliveries along the way, board free ships and return to your saved spot after relocating. Existing careers can join.

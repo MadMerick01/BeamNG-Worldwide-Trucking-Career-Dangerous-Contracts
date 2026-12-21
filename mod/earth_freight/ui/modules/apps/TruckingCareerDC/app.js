@@ -340,7 +340,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
-        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' },
+        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
         { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
@@ -348,6 +348,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
         { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+        { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
         { id: 'trials', label: 'Time Trials', tabs: ['trials'], minor: true }, { id: 'race', label: 'Land Race', tabs: ['race'], minor: true },
@@ -409,7 +410,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.setTab(shown.indexOf(last) >= 0 ? last : shown[0])
       }
       // The help section for each tab, for the desk's ? button.
-      var HELP_FOR = { route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', home: 'base',
+      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', home: 'base',
         streetview: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
@@ -1980,6 +1981,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.isConfirming = function (kind, cost) { return scope.confirming.kind === kind && scope.confirming.cost === cost }
       scope.cancelPay = function () { scope.confirming.kind = null; scope.confirming.cost = null }
       scope.buyParts = function () { if (scope.data.buyPartsAllowed) core('buyParts()') }
+      scope.tourStay = {}
+      scope.tourTravel = function () {
+        var t = scope.data.tour
+        if (!t || t.problem || t.booking || ['start', 'resume', 'board'].indexOf(t.action) < 0) return
+        core("tourTravel('" + t.action + "')")
+      }
       scope.buyLicence = function () { if (scope.data.licence && scope.data.licence.canBuy) core('buyLicence()') }
       scope.closeLicenceCongrats = function () { if (scope.data.licence && scope.data.licence.congrats) core('closeLicenceCongrats()') }
       scope.revertParts = function () { if (scope.data.revertPartsAllowed) core('revertParts()') }

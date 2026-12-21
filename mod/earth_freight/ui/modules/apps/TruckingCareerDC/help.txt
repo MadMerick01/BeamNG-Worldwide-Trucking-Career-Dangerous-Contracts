@@ -339,3 +339,9 @@ Open Stickman GPS from Dispatch to see it in the browser window. The arrow shows
 Street View's own settings, like pop out, zoom and how often it updates, are on its page in the browser.
 The radio finds live stations around you and can switch to a nearby one as you drive. Play, Stop, Next station and the volume are on its page. Stations come from Radio Browser, a free list of internet radio, and use about 60 MB of internet an hour.
 Go sightseeing saves your game and swaps your truck for a free car, so you can teleport anywhere and look around. Return to your job brings it all back.
+
+# tour | World Tour
+Start in Invercargill with an empty vehicle. Follow the gold arrow to each town in order. It shows straight-line distance and leaves your delivery GPS alone.
+Drive within 100 metres of the next marker. Your closest approach counts towards the tour percentage. Detours add to your driving distance without losing progress.
+At a port, unload and choose Board ship for free travel. Stay here lets you keep working. Return to the marker and open World Tour to board later.
+Ordinary relocations pause your tour. Return to World Tour takes you back to where you left for free, even after more trips. Shipping adds no driving distance.

@@ -231,6 +231,7 @@ function M.new(deps)
   home.attach(c)
   require('earthFreight/depotController').attach(c)
   fleet.attach(c)
+  require('earthFreight/worldTour').attach(c)
   require('earthFreight/carYard').attach(c)
   fuelruns.attach(c)
   -- (Required where used, not as a local: the controller already sees as many locals as Lua allows.)
@@ -309,6 +310,7 @@ function M.new(deps)
     -- Shipping booked and not yet used, and where an unbooked teleport left from. Neither is saved:
     -- Save waits until both are settled.
     self.roadsideLanding=nil
+    self.tourSnap = nil
     self.booking, self.stranded, self.shippingFeedback, self.lastDriven, self.landing = nil, nil, nil, nil, nil
     -- A puncture not yet repaired; a reload respawns the car, so its tyre repair is owed instead.
     self.punctureDamage, self.offRoad, self.offRoadCheckedAt = 0, nil, nil
@@ -920,6 +922,7 @@ function M.new(deps)
 
   -- Tells the server a delivery happened, for its live feed, today's totals and base owners' commission.
   function c:reportDelivery(kind, good, units, from, to, pay, ends, toll, rocketsFitted)
+    self:tourDelivery(pay)
     if not self.mp or self.mp.state ~= 'server' then return end
     self.mp:delivered({ kind = kind, what = good and amount(good, units) or nil, from = from, to = to, pay = pay, ends = ends,
       toll = toll and toll.amount or nil, rockets = rocketsFitted or nil })
@@ -1250,7 +1253,7 @@ function M.new(deps)
     -- terrain the car can turn up first somewhere near the destination (which strands it, booking still
     -- held), then reach the booking in a long loading frame that does not read as a jump.
     if self:atBooking(sample) then
-      self:landAtBooking('')
+      self:landAtBooking('', before)
       return
     end
     if self.stranded and self:settling(sample) then
@@ -1266,6 +1269,7 @@ function M.new(deps)
     end
     if metres <= 0 then return end
     local progression = self.profile.progression
+    if progression.worldTour then self:tourDrive(before, sample, metres) end
     progression.totalDistanceKm = progression.totalDistanceKm + metres / 1000
     if self.licenceDrive then self:licenceDrive(metres / 1000, sample) end
     -- Away chasing a thief, the job waits where it was left (thief.lua).
@@ -1319,6 +1323,7 @@ function M.new(deps)
     if not (self.booking and self.booking.mayday and self:atBooking(to)) then self:endMaydayRun('teleport') end
     local section = self.load and self.load.contract and not self.load.started and contracts.get(self.load.contract)
     if section and contracts.atStart(to, section) then
+      self:pauseTour(self.stranded or from)
       self.load.started, self.load.drivenKm, self.stranded = true, 0, nil
       self.contractTeleportAt = nil
       -- The special delivery: no roads and no GPS, just the arrow north to the shed. The tank is filled once the car
@@ -1346,7 +1351,7 @@ function M.new(deps)
       lost = ' Your job is cancelled' .. (fee > 0 and (', which cost ' .. dollars(fee)) or '') .. '.'
     end
     if self:atBooking(to) then
-      self:landAtBooking(lost)
+      self:landAtBooking(lost, from)
     elseif self.stranded and shipping.returned(to, self.stranded) then
       self:unstrand()
       if lost ~= '' then self:showFlash('cancelled', 'LOAD LOST', 'You are back where you teleported from.' .. lost) end
@@ -1369,6 +1374,7 @@ function M.new(deps)
   function c:atBooking(point)
     local b = self.booking
     if not b then return false end
+    if b.tour then return (location.distance(point, b) or math.huge) <= 100 end
     -- Keep the original home arrival radius centred on the base. A
     -- roadside offset must not consume a booking before the player leaves.
     if b.id=='home' and self.depotSite and self.property and not b.thief then
@@ -1379,13 +1385,15 @@ function M.new(deps)
     return d ~= nil and d <= mayday.LAND_METRES
   end
 
-  function c:landAtBooking(lost)
+  function c:landAtBooking(lost, from)
     local b = self.booking
+    if not (b.tour or b.thief or b.thiefReturn) then self:pauseTour(self.stranded or from) end
     self.booking, self.stranded, self.bookingTeleportAt, self.strandedAt, self.goingBackAt = nil, nil, nil, nil, nil
     if b.roadside and self.depotSite and b.roadside==self.depotSite.depot then
       self.roadsideLanding={site=self.depotSite,point=b,id=b.vehicleId,untilTime=self.clock+12,next=self.clock}
     end
     self.landing = { latitude = b.latitude, longitude = b.longitude, at = self.clock, name = b.name, region = b.region }
+    if b.tour then self:tourLanding(b.tour); return end
     if b.thiefReturn then
       self:thiefReturned()
       return
@@ -1581,6 +1589,7 @@ function M.new(deps)
       return false
     end
     local name, region = spotName(here)
+    self:pauseTour(from)
     self.stranded, self.strandedAt, self.goingBackAt, self.shippingFeedback = nil, nil, nil, nil
     self.landing = { latitude = here.latitude, longitude = here.longitude, at = self.clock, name = name, region = region }
     -- Within reach of the town sponsoring relocations, the town paid.
@@ -4524,6 +4533,7 @@ function M.new(deps)
       robMe = self:robMeView(),
       rules = self:rulesView(),
       -- The Licence card on the Garage page, and why a bill or the jobs board is locked (licence.lua).
+      tour = self:tourView(),
       licence = self.licenceView and self:licenceView() or nil,
       admin = self:adminView(),
       empSound = self.empSounds or 0,
@@ -4712,6 +4722,7 @@ function M.new(deps)
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm, lastPunctureKm = progression.lastPunctureKm,
         jobsDone = progression.jobsDone, contractsDone = copy(progression.contractsDone),
         towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence),
+        worldTour = copy(progression.worldTour),
         licenceRules = progression.licenceRules },
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),
         -- The car's name, for the start page before the car is back and for the car once it is.
@@ -5169,6 +5180,9 @@ end) end
 function M.requestRepairQuote() return safely(function() return ensure():requestRepairQuote() end) end
 function M.repairVehicle() return safely(function() return ensure():repairVehicle() end) end
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
+function M.tourTravel(op)
+  return safely(function() return ensure():tourTravel(op) end)
+end
 function M.buyLicence() return safely(function() return ensure():buyLicence() end) end
 function M.closeLicenceCongrats() return safely(function() return ensure():closeLicenceCongrats() end) end
 -- The HUD's Buy parts button is about to open the parts menu.
