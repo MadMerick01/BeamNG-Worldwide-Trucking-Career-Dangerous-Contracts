@@ -38,9 +38,9 @@
     { "name": "Ruby", "licence": "C", "stop": "picton", "tenths": 52, "km": 1460 }
   ],
   "bases": [
-    { "name": "Sam", "town": "Perth", "latitude": -31.95, "longitude": 115.86, "radiusKm": 975.0, "land": 1.6 },
-    { "name": "Sam", "town": "Kalgoorlie", "latitude": -30.75, "longitude": 121.47, "radiusKm": 420.0, "outpost": true },
-    { "name": "MadMerick", "town": "Parramatta", "latitude": -33.82, "longitude": 151.0, "radiusKm": 966.0, "land": 1.1 }
+    { "name": "Sam", "town": "Perth", "latitude": -31.95, "longitude": 115.86, "radiusKm": 975.0, "land": 1.6, "own": 1.2 },
+    { "name": "Sam", "town": "Kalgoorlie", "latitude": -30.75, "longitude": 121.47, "radiusKm": 420.0, "outpost": true, "own": 0.4 },
+    { "name": "MadMerick", "town": "Parramatta", "latitude": -33.82, "longitude": 151.0, "radiusKm": 966.0, "land": 1.1, "own": 1.1 }
   ],
   "trials": {
     "week": 2970, "endsAt": "2026-11-08T23:00:00Z", "prizes": [40000, 20000, 10000],
