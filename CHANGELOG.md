@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 464 · 22 Dec 2026
+
+- No gameplay changes. The World Tour design outlines a proposed trip around the world.
+
 ## Build 463 · 22 Dec 2026
 
 - Added optional cab sounds for Dispatch, job selection, GPS, payments, workshop actions, transfers and manual saves. Switch them off beside Music on the start page. Existing effects and music are unchanged.
