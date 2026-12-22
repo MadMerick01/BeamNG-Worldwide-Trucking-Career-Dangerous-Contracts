@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 465 · 22 Dec 2026
+
+- **Joining MadMerick's server is now a much smaller download**, about 170 MB instead of about 470 MB. Four optional mods are no longer sent: Bella's Semi Add-on, the Duramax diesel, T-Series Drivetrain Expansion and TA Trailer Expansion. The career never needed them. The RHD road train parts and Big Rig Challenge are still included.
+- Road trains still work: the base game's own dolly is in the Trailer Yard. The help page no longer tells you to install a trailer mod for one.
+- If a truck of yours had parts from one of the removed mods fitted, the game should put stock parts back in their place on the server, and your save keeps working. Playing alone, you can keep those mods in your mods folder.
+
 ## Build 464 · 22 Dec 2026
 
 - No gameplay changes. The World Tour design outlines a proposed trip around the world.
