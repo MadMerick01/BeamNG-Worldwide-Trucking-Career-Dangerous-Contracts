@@ -147,6 +147,44 @@ function M.counts(held, rig)
   return h == BY_ID.HR and rig == BY_ID.MR
 end
 
+-- How far an upfit may go: a vehicle more than this short of a class's weight is a long way off, so the hint
+-- names the vehicle the class needs instead of a cargo box nobody makes.
+M.LIFT_KG = 2000
+
+-- What would move a rig (as in classify) up to where its km count for a player who holds held: the ways to get
+-- there in a sentence, such as fitting cargo boxes or hitching a trailer. Nil when it counts already, is above
+-- the licence or there is no next licence. tonnes formats a weight in kg (a plain '1.2 t' when not given).
+function M.lift(rig, held, tonnes)
+  local h = BY_ID[held]
+  if not h or not M.CLASSES[h + 1] or type(rig) ~= 'table' then return nil end
+  local class = M.classify(rig)
+  if class >= h or M.counts(held, class) then return nil end
+  tonnes = tonnes or function(kg) return (string.format('%.1f t', kg / 1000):gsub('%.0 t$', ' t')) end
+  local kg = num(rig.kg) and rig.kg or 0
+  -- Cargo boxes or a tank to carry the rest, or the vehicle this class needs when that is too much to fit.
+  local function weigh(limit, vehicle)
+    local short = math.ceil((limit - kg + 1) / 100) * 100
+    if short <= M.LIFT_KG then
+      return 'fit cargo boxes or a tank that carry about ' .. tonnes(short) .. ' more (over ' .. tonnes(limit) .. ' loaded)'
+    end
+    return 'drive ' .. vehicle .. ' over ' .. tonnes(limit) .. ' loaded'
+  end
+  local ways
+  local id = M.CLASSES[h].id
+  if id == 'C' then ways = { weigh(M.LEARNER_KG, 'a car'), 'hitch any trailer' }
+  elseif id == 'LC' then ways = { weigh(M.CAR_KG, 'a vehicle'), 'hitch a trailer over ' .. tonnes(M.CAR_TRAILER_KG) .. ' loaded or a gooseneck' }
+  elseif id == 'LR' then ways = { weigh(M.LIGHT_COMMERCIAL_KG, 'a truck') }
+  elseif id == 'MR' then ways = { 'drive a 2-axle truck over ' .. tonnes(M.LIGHT_RIGID_KG) .. ' loaded' }
+  elseif id == 'HR' then ways = { 'drive a truck over ' .. tonnes(M.LIGHT_RIGID_KG) .. ' loaded (2 axles count too)', 'a prime mover with no trailer' }
+  elseif id == 'HC' then ways = { 'hitch a semi trailer', 'any trailer over ' .. tonnes(M.HEAVY_TRAILER_KG) .. ' loaded' }
+  elseif id == 'MC' then ways = { 'hitch a second trailer (a dolly does not count)' }
+  elseif id == 'RT' then ways = { 'hitch a third trailer', 'go over ' .. tonnes(M.ROAD_TRAIN_KG) .. ' in all' } end
+  if not ways then return nil end
+  local text = ways[1]
+  for i = 2, #ways do text = text .. (i == #ways and ', or ' or ', ') .. ways[i] end
+  return 'To make its km count, ' .. text .. '. Loading cargo on a job does not change the class.'
+end
+
 -- Adds km driven in a rig of class index rig to a licence { class, km }. Returns the next class
 -- when these km make the player eligible for it, or nil. The km only grow while the player drives
 -- their highest class, and stop at the next licence's number until they buy it.
@@ -326,8 +364,15 @@ function M.attach(c)
     if cache and cache.parts == owned and now - cache.at < M.RECHECK_SECONDS then return cache.class end
     local rig = rigOf(self, owned, hitched(self, false))
     local class = rig and M.classify(rig) or nil
-    self.licenceRig = { parts = owned, at = now, class = class }
+    self.licenceRig = { parts = owned, at = now, class = class, rig = rig }
     return class
+  end
+
+  -- What would make the rig the player drives count toward their next licence (lift), or nil.
+  function c:licenceLift()
+    local state = self:licence()
+    if not state or not self:rigClass() then return nil end
+    return M.lift(self.licenceRig.rig, state.class, require('earthFreight/measurements').tonnes)
   end
 
   -- The class of a car config that is not out in the world, by the game's own weight and Body Style.
@@ -431,6 +476,7 @@ function M.attach(c)
   -- What a class lets the player drive, for the congratulations card.
   local function unlocks(id)
     local t = require('earthFreight/measurements').tonnes
+    if id == 'L' then return 'light cars up to ' .. t(M.LEARNER_KG) .. ' loaded, but no SUVs, people movers, vans or utes, and no trailer.' end
     if id == 'C' then return 'every car up to ' .. t(M.CAR_KG) .. ', SUVs and people movers too, with a trailer up to ' .. t(M.CAR_TRAILER_KG) .. '.' end
     if id == 'LC' then return 'vans and utes, vehicles up to ' .. t(M.LIGHT_COMMERCIAL_KG) .. ', goosenecks, and trailers up to ' .. t(M.HEAVY_TRAILER_KG) .. '.' end
     if id == 'LR' then return 'trucks up to ' .. t(M.LIGHT_RIGID_KG) .. '.' end
@@ -456,6 +502,13 @@ function M.attach(c)
     local nextClass = M.nextOf(ready.id)
     self.licenceCongrats = { id = ready.id, name = ready.name, price = ready.price, unlocks = unlocks(ready.id),
       next = nextClass and { id = nextClass.id, name = nextClass.name, km = nextClass.km, price = nextClass.price } or nil }
+    -- The rig they drive stays theirs for jobs, but its km stop counting when it is below the new class: say so,
+    -- and what would make it count, so nobody drives on wondering why the bar stands still.
+    local rig = self:rigClass()
+    if nextClass and rig and not M.counts(ready.id, rig) and rig < M.index(ready.id) then
+      local r = M.CLASSES[rig]
+      self.licenceCongrats.oldRig = { id = r.id, name = r.name, lift = self:licenceLift() }
+    end
     if self.diag then self.diag:event('licence_bought', ready.id .. ' ' .. ready.price) end
     if self.autoSaveSoon then self:autoSaveSoon('your new licence') end
     return true
@@ -510,8 +563,18 @@ function M.attach(c)
     return self:licenceProblem(self:rigClass(), 'to take jobs in this rig')
   end
 
-  -- The line on the parts bill: the class the car is with the new parts, and the licence held.
-  -- Returns the text and whether the parts take the car above the licence; nil without a parts
+  -- Whether a rig of class index rig counts toward the next licence, said on a bill: ' Its km count toward your
+  -- Light Rigid licence.' or why not. Returns the text and whether it counts; '' at the top of the ladder.
+  local function countLine(state, rig)
+    local nextClass = M.nextOf(state.class)
+    if not nextClass then return '', nil end
+    if M.counts(state.class, rig) then return ' Its km count toward your ' .. nextClass.name .. ' licence.', true end
+    return ' Its km won\'t count toward your ' .. nextClass.name .. ' licence: only a ' .. M.get(state.class).name
+      .. ' rig does.', false
+  end
+
+  -- The line on the parts bill: the class the car is with the new parts, the licence held, and whether its km count.
+  -- Returns the text, whether the parts take the car above the licence and whether its km count; nil without a parts
   -- bill or a licence.
   function c:partsLicenceLine()
     local state = self:licence()
@@ -519,20 +582,35 @@ function M.attach(c)
     if not rig then return nil end
     local r, h = M.CLASSES[rig], M.get(state.class)
     local over = rig > M.index(state.class)
+    local more, counts = '', nil
+    if not over then more, counts = countLine(state, rig) end
     return 'With these parts your car is ' .. r.name .. ' (' .. r.id .. '). Your licence: ' .. h.name .. ' (' .. h.id .. ').'
-      .. (over and ' You need a ' .. r.name .. ' licence to pay for them.' or ''), over
+      .. (over and ' You need a ' .. r.name .. ' licence to pay for them.' or more), over, counts
   end
 
-  -- The line on the car bill: the class of the car, and the licence held. Returns the text and whether the
-  -- car is above the licence; nil without a car bill, a licence or a class.
+  -- The line on the car bill: the class of the car, the licence held, and whether its km count. Returns the text,
+  -- whether the car is above the licence and whether its km count; nil without a car bill, a licence or a class.
   function c:carLicenceLine()
     local state = self:licence()
     local rig = state and self.pendingCar and self:billClass('car') or nil
     if not rig then return nil end
     local r, h = M.CLASSES[rig], M.get(state.class)
     local over = rig > M.index(state.class)
+    local more, counts = '', nil
+    if not over then more, counts = countLine(state, rig) end
     return 'This is a ' .. r.name .. ' (' .. r.id .. '). Your licence: ' .. h.name .. ' (' .. h.id .. ').'
-      .. (over and ' You need a ' .. r.name .. ' licence to buy it. Press Get my car back.' or ''), over
+      .. (over and ' You need a ' .. r.name .. ' licence to buy it. Press Get my car back.' or more), over, counts
+  end
+
+  -- The line on the trailer bill: the class of the rig with the new trailer hitched, and whether its km count. Nil
+  -- without a trailer bill or a licence, and when the trailer takes the rig above the licence (the bill says why).
+  function c:trailerLicenceLine()
+    local state = self:licence()
+    local rig = state and self.pendingTrailer and self:billClass('trailer') or nil
+    if not rig or rig > M.index(state.class) then return nil end
+    local r = M.CLASSES[rig]
+    local more, counts = countLine(state, rig)
+    return 'With this trailer your rig is ' .. r.name .. ' (' .. r.id .. ').' .. more, counts
   end
 
   -- Second-hand cars: the class of each car for sale, from the game's weight for its config. Cargo boxes
@@ -596,11 +674,21 @@ function M.attach(c)
       view.feedback = self.licenceFeedback
     end
     view.congrats = self.licenceCongrats
+    -- Licence rules in the Car yard: every licence in order, its km and price, and what it lets the player drive.
+    local h = M.index(state.class) or 1
+    view.rules = {}
+    for i, k in ipairs(M.CLASSES) do
+      view.rules[i] = { id = k.id, name = k.name, km = k.km, price = k.price, covers = unlocks(k.id),
+        held = i <= h or nil, mine = i == h or nil, next = i == h + 1 or nil }
+    end
     local terrain = self:licenceTerrain(nil)
     if terrain > 1 then view.terrain = terrain end
     view.car, view.parts, view.trailer = self:billLicenceProblem('car'), self:billLicenceProblem('parts'), self:billLicenceProblem('trailer')
-    view.partsLine = self:partsLicenceLine()
-    view.carLine = self:carLicenceLine()
+    local _
+    view.partsLine, _, view.partsCounts = self:partsLicenceLine()
+    view.carLine, _, view.carCounts = self:carLicenceLine()
+    view.trailerLine, view.trailerCounts = self:trailerLicenceLine()
+    if view.rig and view.rig.allowed and not view.rig.counts then view.lift = self:licenceLift() end
     if self.playerName then view.holder = self.playerName end
     return view
   end
