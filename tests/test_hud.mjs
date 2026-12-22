@@ -2866,3 +2866,54 @@ test('World Tour sends only available travel actions', () => {
     assert.equal(a.commands.length, count)
   }
 })
+
+test('Cab cues follow user clicks and confirmed results, independently of existing sounds', () => {
+  const played = [], settings = new Map(), listeners = new Set()
+  const doc = {
+    addEventListener(type, listener) { if (type === 'click') listeners.add(listener) },
+    removeEventListener(type, listener) { listeners.delete(listener) }
+  }
+  class Audio {
+    constructor(src) { this.src = src }
+    load() {}
+    play() { played.push(this.src.split('/').pop()) }
+  }
+  const storage = { getItem: k => settings.get(k), setItem: (k, v) => settings.set(k, v) }
+  const a = app(storage, [{ownerDocument: doc}], { Audio })
+  const click = (cue, disabled = false) => listeners.forEach(fn => fn({target: {
+    closest: () => ({disabled, hasAttribute: () => true, getAttribute: () => cue})
+  }}))
+  const sound = cue => a.handlers.EarthFreightCabSound({}, {cue})
+  a.state({state: 'READY', cashSound: 2})
+  a.scope.setTab('garage')
+  click('open', true)
+  sound('invalid')
+  a.handlers.EarthFreightManualSave({}, {state: 'saving'})
+  assert.deepEqual(played, [])
+  click('tap'); click('tap')
+  sound('manifest')
+  a.handlers.EarthFreightManualSave({}, {state: 'saved'})
+  assert.deepEqual(played, ['01-switch.wav', '07-manifest.wav', '10-saved.wav'])
+  a.scope.toggleCabAudio()
+  sound('receipt')
+  a.state({state: 'READY', cashSound: 3})
+  assert.deepEqual(played.slice(3), ['cha_ching.wav'])
+  a.remount()
+  assert.equal(listeners.size, 1)
+  assert.equal(a.scope.cabAudio.on, false)
+  a.handlers.$destroy()
+  assert.equal(listeners.size, 0)
+})
+
+test('Cab sound files are packaged PCM and existing delivery and EMP controls stay untagged', () => {
+  const assets = [...source.matchAll(/: '(\d\d-[a-z-]+)'/g)].map(m => m[1])
+  assert.equal(assets.length, 15)
+  for (const id of assets) {
+    const wav = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/cab/' + id + '.wav', import.meta.url))
+    assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(wav.readUInt16LE(20), 1)
+    assert.equal(wav.readUInt32LE(24), 44100)
+  }
+  assert.doesNotMatch(html, /ng-click="(?:deliverJob|empThief|buyParts|toggleMusic)\(\)" data-ef-cab/)
+  assert.match(html, /ng-click="setPage\(p\)" data-ef-cab="tap"/)
+})

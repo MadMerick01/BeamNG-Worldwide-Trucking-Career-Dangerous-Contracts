@@ -968,6 +968,11 @@ function M.new(deps)
     progression.balance = math.min(MAX_BALANCE, progression.balance + math.floor(amount))
   end
 
+  -- Transient feedback for confirmed actions. Never replay on load or HUD rebuild.
+  function c:cabCue(cue)
+    if self.trigger then pcall(self.trigger, 'EarthFreightCabSound', { cue = cue }) end
+  end
+
   -- The cha-ching on the HUD: counted for money the player earns or wins back (deliveries, rewards, a caught robber,
   -- sales), not for fees refunded. The HUD plays it once for each new count.
   function c:cashSound() self.cashSounds = (self.cashSounds or 0) + 1 end
@@ -1417,6 +1422,7 @@ function M.new(deps)
       self.diag:event('shipped', 'mayday:' .. b.mayday.edge)
       return
     end
+    self:cabCue('departure')
     local paid = b.offer and (' ' .. b.name .. ' paid for your relocation.') or ''
     self:showFlash(lost ~= '' and 'cancelled' or 'delivered', 'RELOCATED TO ' .. b.name:upper(),
       'Welcome to ' .. b.region .. '. Find a load in town.' .. paid .. lost)
@@ -2580,6 +2586,7 @@ function M.new(deps)
     if inTrailer > 0 then self.load.trailerUnits = inTrailer end
     self.abandonArmed = false
     if job.contract then return self:takeContract(job, good, quote) end
+    self:cabCue('manifest')
     self:applyWeight()
     if job.drop then
       -- No GPS: an off-road drop is found by the arrow on the Route tab, whose card says so. The job
@@ -2907,6 +2914,7 @@ function M.new(deps)
       self.load.contract, self.load.started, self.load.fee = section.id, false, contracts.FEE
     end
     self:applyWeight()
+    self:cabCue('manifest')
     self.diag:event('job_taken', string.format('%s x%d %s -> contract %s for %d', good.id, quote.units, job.from, section.id, quote.pay))
     -- Saved before the teleport starts, while the car is still in town: the fee is paid, so the job must be kept.
     self:saveNowOrSoon('your new job')
@@ -3518,7 +3526,7 @@ function M.new(deps)
     if pending.stock then return require("earthFreight/corporationFuel").settle(self,pending,litres) end
     litres = math.max(0, litres)
     local cost = math.min(fuel.cost(litres, pending.price), self.profile and self.profile.progression.balance or 0)
-    if cost > 0 then self:spend(cost, 'fuel') end
+    if cost > 0 and self:spend(cost, 'fuel') then self:cabCue('receipt') end
     self.fuelFeedback = 'Refuelled ' .. require('earthFreight/measurements').litres(litres, 1) .. ' for ' .. dollars(cost) .. '.'
     if (pending.times or 1) > 1 then
       self.fuelFeedback = self.fuelFeedback .. ' A petrol station pump would have cost ' .. dollars(fuel.cost(litres, pending.price / pending.times)) .. '.'
@@ -5179,6 +5187,17 @@ function M.onPreRender(dtReal)
   end
   return safely(function() ensure():tick(dtReal) end)
 end
+-- Only for commands whose boolean result is final. Delayed transactions
+-- (freight routing, refuelling and shipping) signal from their completion paths.
+local function cabAction(cue, action)
+  local result = safely(action)
+  if active and result == true then active:cabCue(cue)
+  elseif active and result == false and (cue == 'route' or cue == 'licence' or cue == 'workshop') then
+    active:cabCue('declined')
+  end
+  return result
+end
+
 function M.save() return safely(function()
   local c = ensure()
   if c.trigger then pcall(c.trigger, 'EarthFreightManualSave', { state = 'saving', message = 'Saving career?' }) end
@@ -5187,12 +5206,12 @@ function M.save() return safely(function()
   return saved
 end) end
 function M.requestRepairQuote() return safely(function() return ensure():requestRepairQuote() end) end
-function M.repairVehicle() return safely(function() return ensure():repairVehicle() end) end
+function M.repairVehicle() return cabAction('workshop', function() return ensure():repairVehicle() end) end
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
 function M.tourTravel(op)
   return safely(function() return ensure():tourTravel(op) end)
 end
-function M.buyLicence() return safely(function() return ensure():buyLicence() end) end
+function M.buyLicence() return cabAction('licence', function() return ensure():buyLicence() end) end
 function M.closeLicenceCongrats() return safely(function() return ensure():closeLicenceCongrats() end) end
 -- The HUD's Buy parts button is about to open the parts menu.
 function M.partsMenuOpening() return safely(function() return ensure():partsMenuOpening(false) end) end
@@ -5274,8 +5293,8 @@ end
 function M.revertParts() return safely(function() return ensure():revertParts(false) end) end
 function M.buyTrailerParts() return safely(function() return ensure():buyTrailerParts() end) end
 function M.revertTrailerParts() return safely(function() return ensure():revertTrailerParts(false) end) end
-function M.buyPickedTrailer() return safely(function() return ensure():buyPickedTrailer() end) end
-function M.buyTrailerSlot() return safely(function() return ensure():buyTrailerSlot() end) end
+function M.buyPickedTrailer() return cabAction('receipt', function() return ensure():buyPickedTrailer() end) end
+function M.buyTrailerSlot() return cabAction('receipt', function() return ensure():buyTrailerSlot() end) end
 -- index is the parked trailer's place on Your trailers, from 1.
 function M.addToRig(index, delivery)
   if type(index) ~= 'number' or index ~= math.floor(index) or index < 1 or index > 99 then return false end
@@ -5287,7 +5306,7 @@ function M.parkFromRig(index)
   return safely(function() return ensure():parkFromRig(index) end)
 end
 function M.undoPickedTrailer() return safely(function() return ensure():undoPickedTrailer(false) end) end
-function M.buyCar(keep) return safely(function() return ensure():buyCar(keep == true) end) end
+function M.buyCar(keep) return cabAction('receipt', function() return ensure():buyCar(keep == true) end) end
 function M.revertCar() return safely(function() return ensure():revertCar(false) end) end
 function M.openUsedCars(open) return safely(function() return ensure():openUsedCars(open == true) end) end
 -- slot is the car's place in the Buy second hand list, from 1.
@@ -5309,38 +5328,38 @@ end
 -- place is where the trailer goes: 'base' or 'depot'.
 function M.storeTrailer(place)
   if place ~= 'base' and place ~= 'depot' then return false end
-  return safely(function() return ensure():storeTrailer(place) end)
+  return cabAction('latch', function() return ensure():storeTrailer(place) end)
 end
 function M.guideDepotSwitch() return safely(function() return ensure():guideDepotSwitch() end) end
-function M.parkDepotTrailer() return safely(function() return ensure():storeTrailer('physical') end) end
+function M.parkDepotTrailer() return cabAction('latch', function() return ensure():storeTrailer('physical') end) end
 function M.parkDepotVehicle(index)
   if type(index) ~= "number" or index < 1 or index > 4 or index ~= math.floor(index) then return false end
-  return safely(function() return ensure():swapCars(index, true) end)
+  return cabAction('latch', function() return ensure():swapCars(index, true) end)
 end
 function M.cancelStoreTrailer() return safely(function() return ensure():cancelStoreTrailer() end) end
-function M.bringOutTrailer(delivery) return safely(function() return ensure():bringOutTrailer(delivery == true) end) end
+function M.bringOutTrailer(delivery) return cabAction('latch', function() return ensure():bringOutTrailer(delivery == true) end) end
 -- index is the parked trailer's place on Your trailers, from 1.
 local function spareIndex(index)
   return type(index) == 'number' and index == math.floor(index) and index >= 1 and index <= 9
 end
 function M.switchTrailer(index)
   if not spareIndex(index) then return false end
-  return safely(function() return ensure():switchTrailer(index) end)
+  return cabAction('latch', function() return ensure():switchTrailer(index) end)
 end
 function M.swapTrailers(index)
   if not spareIndex(index) then return false end
-  return safely(function() return ensure():swapTrailers(index) end)
+  return cabAction('latch', function() return ensure():swapTrailers(index) end)
 end
 function M.hitchSpareTrailer(index, delivery)
   if not spareIndex(index) then return false end
-  return safely(function() return ensure():hitchSpareTrailer(index, delivery == true) end)
+  return cabAction('latch', function() return ensure():hitchSpareTrailer(index, delivery == true) end)
 end
 function M.sellSpareTrailer(index)
   if not spareIndex(index) then return false end
   return safely(function() return ensure():sellSpareTrailer(index) end)
 end
 function M.sellTrailer() return safely(function() return ensure():sellTrailer() end) end
-function M.claimHome() return safely(function() return ensure():claimHome() end) end
+function M.claimHome() return cabAction('receipt', function() return ensure():claimHome() end) end
 function M.facilityFuel(action,revision)
   if action=='fill' or action=='unload' then return false end
   return safely(function() return require('earthFreight/corporationFuel').action(ensure(),action,revision) end)
@@ -5355,9 +5374,9 @@ local function parkedIndex(index)
 end
 function M.swapCars(index)
   if not parkedIndex(index) then return false end
-  return safely(function() return ensure():swapCars(index) end)
+  return cabAction('latch', function() return ensure():swapCars(index) end)
 end
-function M.buyCarSlot() return safely(function() return ensure():buyCarSlot() end) end
+function M.buyCarSlot() return cabAction('receipt', function() return ensure():buyCarSlot() end) end
 function M.sellParkedCar(index)
   if not parkedIndex(index) then return false end
   return safely(function() return ensure():sellParkedCar(index) end)
@@ -5372,7 +5391,7 @@ function M.corpRefuse(who) return safely(function() return ensure():corpRefuse(t
 function M.corpRemove(who) return safely(function() return ensure():corpRemove(tonumber(who)) end) end
 function M.openBase() return safely(function() return ensure():openBase() end) end
 function M.dismissAway() return safely(function() return ensure():dismissAway() end) end
-function M.repairTrailer() return safely(function() return ensure():repairTrailer() end) end
+function M.repairTrailer() return cabAction('workshop', function() return ensure():repairTrailer() end) end
 -- The game calls these when two vehicles couple or uncouple, such as a car and its trailer.
 function M.onVehicleDestroyed(id) if active then active:forgetDepotCouplers(id) end end
 function M.onCouplerAttached(a, b) return safely(function() if active then active:couplerChanged(a, b, true) end end) end
@@ -5409,30 +5428,30 @@ end
 -- The HUD's km | mi switch: whether the game's messages give distances in kilometres or miles (distanceUnits.lua).
 function M.takeFuelRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
-  return safely(function() return ensure():takeFuelRun(id(job), s) end)
+  return cabAction('manifest', function() return ensure():takeFuelRun(id(job), s) end)
 end
 -- Power runs (powerruns.lua).
 function M.takePowerRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100
-  return safely(function() return ensure():takePowerRun(id(job), s) end)
+  return cabAction('manifest', function() return ensure():takePowerRun(id(job), s) end)
 end
 -- source is a power run source's id (powerruns.SOURCES); the coal mine when not given.
 local function sourceId(value) return type(value) == 'string' and value:match('^[a-z]+$') and #value <= 20 and value or nil end
 function M.teleportToMine(source) return safely(function() return ensure():teleportToMine(sourceId(source)) end) end
-function M.gpsToMine(source) return safely(function() return ensure():gpsToMine(sourceId(source)) end) end
-function M.gpsToPowerRun(job) return safely(function() return ensure():gpsToPowerRun(id(job)) end) end
-function M.gpsToDepot() return safely(function() return ensure():gpsToDepot() end) end
-function M.gpsToRun(job) return safely(function() return ensure():gpsToRun(id(job)) end) end
+function M.gpsToMine(source) return cabAction('route', function() return ensure():gpsToMine(sourceId(source)) end) end
+function M.gpsToPowerRun(job) return cabAction('route', function() return ensure():gpsToPowerRun(id(job)) end) end
+function M.gpsToDepot() return cabAction('route', function() return ensure():gpsToDepot() end) end
+function M.gpsToRun(job) return cabAction('route', function() return ensure():gpsToRun(id(job)) end) end
 function M.teleportToDepot() return safely(function() return ensure():teleportToDepot() end) end
 -- VIP Race Transit (vipRuns.lua): a job's id is a whole number.
 local function jobNumber(value) return type(value) == 'number' and value == math.floor(value) and value >= 0 and value < 1e9 and value or nil end
-function M.vipGps(job) return safely(function() return ensure():vipGps(jobNumber(job)) end) end
+function M.vipGps(job) return cabAction('route', function() return ensure():vipGps(jobNumber(job)) end) end
 function M.vipTeleport(job) return safely(function() return ensure():vipTeleport(jobNumber(job)) end) end
-function M.vipPickUp(job) return safely(function() return ensure():vipPickUp(jobNumber(job)) end) end
-function M.vipGpsDropOff() return safely(function() return ensure():vipGpsDropOff() end) end
+function M.vipPickUp(job) return cabAction('manifest', function() return ensure():vipPickUp(jobNumber(job)) end) end
+function M.vipGpsDropOff() return cabAction('route', function() return ensure():vipGpsDropOff() end) end
 function M.vipCancel() return safely(function() return ensure():vipCancel() end) end
 function M.deliverJob() return safely(function() return ensure():deliver() end) end
-function M.gpsToDelivery() return safely(function() return ensure():gpsToJob(true) end) end
+function M.gpsToDelivery() return cabAction('route', function() return ensure():gpsToJob(true) end) end
 -- The HUD's answer about a real business for the job's town (see business.lua). The key, kind and
 -- coordinates are checked here; the name comes percent-encoded and is decoded and checked by the controller.
 local function businessKey(key) return type(key) == 'string' and #key <= 200 and not key:find('[^%w_:%-]') end
@@ -5449,8 +5468,8 @@ function M.abandonJob() return safely(function() return ensure():abandonJob() en
 function M.recoverRig() return safely(function() return ensure():recoverRig() end) end
 function M.claimInsurance() return safely(function() return ensure():claimInsurance() end) end
 function M.towHere() return safely(function() return ensure():towHere() end) end
-function M.payTow() return safely(function() return ensure():payTow() end) end
-function M.payInsurance() return safely(function() return ensure():payInsurance() end) end
+function M.payTow() return cabAction('receipt', function() return ensure():payTow() end) end
+function M.payInsurance() return cabAction('receipt', function() return ensure():payInsurance() end) end
 function M.getOut() return safely(function() return ensure():getOut() end) end
 function M.refuel() return safely(function() return ensure():refuel() end) end
 function M.hireHeli() return safely(function() return ensure():hireHeli() end) end
@@ -5564,19 +5583,19 @@ function M.returnToJob() return safely(function() return ensure():returnToJob() 
 -- A heli load's answer: what it weighs once its mass is set.
 function M.pickUpBeacon() return safely(function() return ensure():pickUpBeacon() end) end
 function M.ignoreBeacon() return safely(function() return ensure():ignoreBeacon() end) end
-function M.gpsToContract(contract) return safely(function() return ensure():gpsToContract(id(contract)) end) end
-function M.gpsToTown(place) return safely(function() return ensure():gpsToTown(id(place)) end) end
+function M.gpsToContract(contract) return cabAction('route', function() return ensure():gpsToContract(id(contract)) end) end
+function M.gpsToTown(place) return cabAction('route', function() return ensure():gpsToTown(id(place)) end) end
 function M.gpsToFreight(place, depot)
   if depot ~= nil and not id(depot) then return false end
-  return safely(function() return ensure():gpsToFreight(id(place), id(depot)) end)
+  return cabAction('route', function() return ensure():gpsToFreight(id(place), id(depot)) end)
 end
-function M.gpsToFreightCatalog(key) return safely(function() return ensure():gpsToFreightCatalog(id(key)) end) end
-function M.gpsToFreightJob(job) return safely(function() return ensure():gpsToFreightJob(id(job, 112)) end) end
-function M.gpsToFreightDrop(job) return safely(function() return ensure():gpsToFreightDrop(id(job, 112)) end) end
-function M.gpsToPickup() return safely(function() return ensure():gpsToPickup() end) end
+function M.gpsToFreightCatalog(key) return cabAction('route', function() return ensure():gpsToFreightCatalog(id(key)) end) end
+function M.gpsToFreightJob(job) return cabAction('route', function() return ensure():gpsToFreightJob(id(job, 112)) end) end
+function M.gpsToFreightDrop(job) return cabAction('route', function() return ensure():gpsToFreightDrop(id(job, 112)) end) end
+function M.gpsToPickup() return cabAction('route', function() return ensure():gpsToPickup() end) end
 function M.bookShipping(destination) return safely(function() return ensure():bookShipping(id(destination)) end) end
 -- After a teleport by the big map: pay for the relocation there, or go back where you left, free.
-function M.payRelocation() return safely(function() return ensure():payRelocation() end) end
+function M.payRelocation() return cabAction('departure', function() return ensure():payRelocation() end) end
 function M.goBackUnpaid() return safely(function() return ensure():goBackUnpaid() end) end
 function M.goBackToCar() return safely(function() return ensure():goBackToCar() end) end
 -- latitude and longitude are numbers.
