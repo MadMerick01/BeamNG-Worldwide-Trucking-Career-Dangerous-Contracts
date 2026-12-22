@@ -78,14 +78,10 @@ Your money and trucks are kept on the server, apart from your single-player care
 
 ## Recommended mods
 
-The career works with the base game alone. These mods add the trucks, parts and trailers for bigger hauls and road trains. On MadMerick's server you get them automatically when you join. Playing alone, put each zip, still zipped, in your `mods` folder.
+The career works with the base game alone. These mods add road train parts, km/h gauges and a flatbed with tridem trailers. The base game already has the trucks, trailers and the dolly you need for road trains. On MadMerick's server you get them automatically when you join. Playing alone, put each zip, still zipped, in your `mods` folder.
 
-- [Bella's Semi Add-on](https://www.beamng.com/resources/bellas-semi-add-on.29244): more parts for the T-Series semi.
-- [T-Series Drivetrain Expansion](https://www.beamng.com/resources/t-series-drivetrain-expansion.29462): twin steer, extra drive and lift axles for the T-Series.
-- [TA Trailer Expansion](https://www.beamng.com/resources/ta-trailer-expansion.36780): more trailers and the dollies an A-double needs. The base game has no dolly.
 - [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/): right-hand drive, road train parts and km/h gauges.
 - [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/): a T-Series flatbed and 28 ft tridem trailers.
-- [Duramax Diesel Engine Addon](https://www.beamng.com/resources/duramax-diesel-engine-addon-for-d-series-h-series-roamer-grand-marshal-hopper-burnside.14145/): a diesel for the D-Series, for light hotshot work.
 
 ## Updating
 
@@ -133,7 +129,7 @@ Every pull request adds a line for players as a new file in [`changes/`](changes
 Stickman GPS is made by stickman and included with their permission. Its routes come from the free [FOSSGIS Valhalla server](https://valhalla1.openstreetmap.de). See [Stickman GPS integration and routing](docs/STICKMAN.md).
 Earth Radio's stations come from [Radio Browser](https://www.radio-browser.info), a free list of internet radio.
 The [Revamped Bell 407](https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/) by stefan750 (based on DrowsySam's Bell 407), used for heli flights and not included in this mod.
-The recommended trucks, parts and trailers are their makers' own mods, not included in this one: [Bella's Semi Add-on](https://www.beamng.com/resources/bellas-semi-add-on.29244) by Bellaistrans, [T-Series Drivetrain Expansion](https://www.beamng.com/resources/t-series-drivetrain-expansion.29462) by epicfacecanada, [TA Trailer Expansion](https://www.beamng.com/resources/ta-trailer-expansion.36780) by TripleAye, [Duramax Diesel Engine Addon](https://www.beamng.com/resources/duramax-diesel-engine-addon-for-d-series-h-series-roamer-grand-marshal-hopper-burnside.14145/) by MNP, [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/) by Watson inc. and [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/) by iMoDzF4N4TiK.
+The recommended parts and trailers are their makers' own mods, not included in this one: [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/) by Watson inc. and [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/) by iMoDzF4N4TiK.
 Place data © [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`cities500`, every place over 500 people). Elevation for the region pay boost: [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) on AWS (SRTM, GMTED and other sources).
 
 </details>
