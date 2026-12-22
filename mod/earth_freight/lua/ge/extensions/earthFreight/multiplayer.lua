@@ -454,6 +454,10 @@ function M.new(deps)
         end
       end
       self.careerProblem = nil
+      -- A new season's first join: no career here yet, but the server sends the World Tour from the last one, which
+      -- the new career keeps (core.lua; worldTour.carry).
+      self.carriedTour = not serverSave and not unsent and type(d.tour) == 'table'
+        and { tour = d.tour, at = type(d.at) == 'table' and d.at or nil } or nil
       self.key, self.dir, self.state = d.key, dir, 'server'
       if unsent then
         self.recovered = { balance = unsent.progression.balance, from = self.confirmedBalance }
