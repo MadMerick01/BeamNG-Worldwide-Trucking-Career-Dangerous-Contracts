@@ -275,7 +275,7 @@ While the server's career is on its way, the HUD says so. If it doesn't come, th
 Joining with a career already on the server, you get your own car straight away, not the starter car first.
 The server gives you its own copy of the mod. Your copy steps aside while you're on, and is turned back on when you leave.
 Each HUD layout has its own apps, and a server usually shows a different layout from single player. The first time the HUD is missing, a pop-up offers to add it: press Add the HUD. It only asks once, so for another layout, add it yourself in Esc > System > HUD Apps.
-Bases grow into turf, and the first corp to cover the server's goal wins the season, such as 15% of Earth's land. The goal is in the Land Race heading, and each corp shows how close it is, like 7.9% of 15%. Then everyone starts again.
+Bases grow into turf, and the first corp to cover the server's goal wins the season, such as 15% of Earth's land. The goal is in the Land Race heading, and each corp shows how close it is, like 7.9% of 15%. Then everyone starts again, but keeps their World Tour progress.
 The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
 
@@ -349,3 +349,4 @@ Start in Invercargill with an empty vehicle. Follow the gold arrow to each town 
 Drive within 100 metres of the next marker. Your closest approach counts towards the tour percentage. Detours add to your driving distance without losing progress.
 At a port, unload and choose Board ship for free travel. Stay here lets you keep working. Return to the marker and open World Tour to board later.
 Ordinary relocations pause your tour. Return to World Tour takes you back to where you left for free, even after more trips. Shipping adds no driving distance.
+On a server, your tour carries on into the next season: you keep your checkpoint, distance and sponsorship. Return to World Tour takes you back to where you left off.

@@ -31,6 +31,21 @@ function M.clean(t)
     paused = target and geo.copy(t.paused) or nil, port = port }
 end
 
+-- A tour carried into a new season's career (multiplayer.lua): the new career starts somewhere else, so a tour
+-- part way along a leg is paused, and Resume on the World Tour tab takes the player back to where they were: the
+-- ship's departure marker when waiting to board, else where their old career was (at), else the last checkpoint.
+-- Nil for no tour.
+function M.carry(t, at)
+  local clean = M.clean(t)
+  if not clean then return nil end
+  local i = byId[clean.stop]
+  if route[i + 1] and not clean.paused then
+    local back = clean.port or (geo.valid(at) and at) or route[i]
+    clean.paused = { latitude = back.latitude, longitude = back.longitude }
+  end
+  return clean
+end
+
 local function state(c)
   return c.profile and c.profile.progression.worldTour
 end

@@ -399,6 +399,9 @@ function M.new(deps)
     if self.mp and self.mp.state == 'server' then
       self.feedback = self.loadStatus == 'loaded' and 'Loaded your career from this server.'
         or self.loadStatus == 'missing' and 'A new career on this server. Every Save is kept on the server.' or self.feedback
+      if self.loadStatus == 'missing' and self.mp.carriedTour then
+        self.feedback = self.feedback .. ' Your World Tour carries on from last season.'
+      end
       -- Saves made on this PC that never reached the server were kept, and are being sent to it.
       local recovered = self.mp.recovered
       if recovered and self.loadStatus == 'loaded' then
@@ -2125,6 +2128,12 @@ function M.new(deps)
     if not self.profile then
       self.profile = persistence.newProfile(self.creationBase, sample, sample.vehicle, STARTING_MONEY)
       self.profile.atStart = true
+      -- A new season on a server: the World Tour carries on from the last one.
+      local carried = self.mp and self.mp.carriedTour
+      if carried then
+        self.profile.progression.worldTour = require('earthFreight/worldTour').carry(carried.tour, carried.at)
+        self.mp.carriedTour = nil
+      end
       self.unsavedBase = location.copy(self.profile.base)
       self.diag:event('profile_initialised', 'default (in memory, not yet saved)')
     end
