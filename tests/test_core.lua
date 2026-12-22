@@ -2147,6 +2147,31 @@ do
   T.check(c.ownedParts.used, 'still second-hand'); T.eq(g.wears[#g.wears].km, offer.km, 'worn again')
   T.eq(#c.fuelTank.sets, fuels + 1, 'its fuel put back'); T.near(c.fuelTank.sets[#c.fuelTank.sets].litres, 20, 1e-9, 'as it was')
   T.eq(c.owedDamage, damage, 'its own repair owed'); T.eq(c.storedCars[1].config.model, 'pickup', 'the pickup is parked again')
+  -- Issue 391: swapping in a parked car of the same model, read a moment early (the old car's parts), then the real
+  -- one: no parts bill and no purchase.
+  do
+    c:tick(0.6); c:tick(0.6)
+    local keep = c.storedCars[1]
+    local twin = F.copy(keep)
+    local parts = F.copy(g.fitted)
+    local slot = next(parts)
+    parts[slot] = tostring(parts[slot]) .. '_twin'
+    twin.config = { model = 'sport', parts = parts }
+    c.storedCars[1] = twin
+    local spawn, held = g.spawnConfig, nil
+    g.spawnConfig = function(self, model, config) held = { model, config }; return true end
+    T.check(c:swapCars(1), 'swapped for a twin')
+    c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+    g.spawnConfig = spawn
+    g:spawnConfig(held[1], held[2])
+    c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+    T.eq(c.pendingParts, nil, 'the twin loading a moment late is no parts bill')
+    T.eq(c.pendingCar, nil, 'nor a purchase')
+    T.eq(c.ownedParts.parts[slot], parts[slot], 'and it is the car driven now')
+    c:tick(0.6); c:tick(0.6)
+    T.check(c:swapCars(1), 'swapped back from the twin'); c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+    c.storedCars[1] = keep
+  end
   -- Save keeps the home and the stored car; a reload brings both back.
   c:tick(0.6); c:tick(0.6)
   T.check(c:manualSave(), 'saved')

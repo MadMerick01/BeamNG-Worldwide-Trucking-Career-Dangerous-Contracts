@@ -180,6 +180,7 @@ function M.attach(c)
     local oldFuel, oldModel = self.fuel, self.ownedParts.model
     self.arrivingModel, self.arrivingValue, self.arrivingConfigFile = model, value, configFile
     self.arrivingName = stored.name or name
+    self.arrivingParts = type(config) == 'table' and type(config.parts) == 'table' and config.parts or nil
     self.arrivingUsed = stored.value and { value = stored.value, km = stored.km, used = stored.km ~= nil } or nil
     self.appliedWeight, self.tankReading = nil, nil
     self.ourRespawn = true
@@ -221,6 +222,7 @@ function M.attach(c)
     if not ok then
       self.ourRespawn, self.fuel = nil, oldFuel
       self.arrivingModel, self.arrivingValue, self.arrivingUsed, self.arrivingName, self.arrivingConfigFile = nil, nil, nil, nil, nil
+      self.arrivingParts = nil
       self:applyWeight()
       self.diag:event('swap_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return nil, parkingProblem or 'Could not bring your parked car out. Try again in a moment.'

@@ -507,13 +507,14 @@ function M.new(environment)
   function a:depotSupport(x, y, z, lift)
     if not (castRayStatic and vec3) then return false,'ray unavailable' end
     local ground = self:depotGround(x, y)
-    if not ground then return false,'terrain unavailable' end
-    if ground > z - 0.045 then return false,'terrain too close',nil,ground end
+    if ground and ground > z - 0.045 then return false,'terrain too close',nil,ground end
     lift=lift or 0.6
     local hit = castRayStatic(vec3(x, y, z + lift), vec3(0, 0, -1), lift+0.25)
-    if not location.finite(hit) or hit<0 or hit>=lift+0.25 then return false,'missing collision',nil,ground end
+    if not location.finite(hit) or hit<0 or hit>=lift+0.25 then return false,ground and 'missing collision' or 'terrain unavailable',nil,ground end
     local measured=z+lift-hit
+    -- Where Earth has no terrain height to read (its ground can be a mesh), a hit right at deck height is the deck.
     if math.abs(hit-lift)<=0.035 then return true,nil,measured,ground end
+    if not ground then return false,'terrain unavailable',measured end
     return false,math.abs(measured-ground)<0.01 and 'terrain hit' or 'height mismatch',measured,ground
   end
 
