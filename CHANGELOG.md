@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 462 · 22 Dec 2026
+
+- **Your World Tour now carries on when a new season starts on a server.** Your money, cars and base still start over, but you keep the checkpoint you reached, the distance driven and the sponsorship already paid. Your new career's tour starts paused: press Return to World Tour on the World Tour tab to go back to where you left off. The start page tells you when your tour has carried over.
+- The server page's World Tour tab keeps last season's standings when a new season starts, until each trucker joins the new one.
+- Nothing to do: your save still works. Players on the server need this build for their tour to carry over.
+
 ## Build 461 · 22 Dec 2026
 
 - **The game now tells you how to make your rig count toward your next licence.** After you buy a licence, the congratulations card warns you if the rig you're in no longer earns km, and says what would fix it, such as fitting cargo boxes that carry about 1.2 t more or hitching a trailer over 3.5 t. The Licence card on the Garage page says the same while your rig doesn't count.

@@ -1,3 +1,0 @@
-- **Your World Tour now carries on when a new season starts on a server.** Your money, cars and base still start over, but you keep the checkpoint you reached, the distance driven and the sponsorship already paid. Your new career's tour starts paused: press Return to World Tour on the World Tour tab to go back to where you left off. The start page tells you when your tour has carried over.
-- The server page's World Tour tab keeps last season's standings when a new season starts, until each trucker joins the new one.
-- Nothing to do: your save still works. Players on the server need this build for their tour to carry over.
