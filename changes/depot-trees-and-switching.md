@@ -1,4 +1,0 @@
-- **Trees and bushes are cleared from your depot again.** A BeamNG.Earth update had stopped the game clearing them, so plants grew through the yard, got in the way of parking and stopped the depot finishing loading.
-- **Your depot now comes on once your truck has stood on it for a few seconds**, even if the game can't confirm the ground under it any other way. Then depot jobs can be started from Dispatch, the fuel pumps appear and the bays work.
-- **Park here & switch no longer asks you to pay a parts bill** when the truck you switch to is the same model as the one you park. The truck you switch to stays yours, with nothing to pay.
-- Your saves still work, and there is nothing to do: install the new ZIP as usual.
