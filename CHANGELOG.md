@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 463 · 22 Dec 2026
+
+- Added optional cab sounds for Dispatch, job selection, GPS, payments, workshop actions, transfers and manual saves. Switch them off beside Music on the start page. Existing effects and music are unchanged.
+
 ## Build 462 · 22 Dec 2026
 
 - **Your World Tour now carries on when a new season starts on a server.** Your money, cars and base still start over, but you keep the checkpoint you reached, the distance driven and the sponsorship already paid. Your new career's tour starts paused: press Return to World Tour on the World Tour tab to go back to where you left off. The start page tells you when your tour has carried over.
