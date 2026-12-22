@@ -508,7 +508,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (!d || placingDepot(d) || !scope.stuckButton(d)) return false
         return !!(d.tow && d.tow.onFoot) || kept.stuck.open
       }
-      scope.deskBackdrop = function (event) { if (event && event.target === event.currentTarget) scope.closeDesk() }
+      scope.deskBackdrop = function (event) { if (event && event.target === event.currentTarget) { cabCue('close'); scope.closeDesk() } }
       scope.hudAlert = function (d) {
         d = d || scope.data || {}
         if (d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'puncture')) return 'bad'
@@ -679,6 +679,47 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           if (played && played.catch) played.catch(function (e) { soundFailed(path, e) })
         } catch (e) { soundFailed(path, e) }
       }
+      // Cab effects are independent of title music, cash, alarms and race sounds.
+      var cabFiles = {
+        tap: '01-switch', dial: '02-dial', open: '03-dispatch-open', close: '04-dispatch-close',
+        pin: '05-map-pin', route: '06-route-set', manifest: '07-manifest', latch: '08-latch',
+        receipt: '09-receipt', saved: '10-saved', caution: '11-caution', declined: '12-declined',
+        workshop: '13-workshop', departure: '14-departure', licence: '15-licence'
+      }
+      var cabKey = 'earthFreight.cabAudio'
+      if (!kept.cabAudio) {
+        kept.cabAudio = { on: true }
+        try { kept.cabAudio.on = window.localStorage.getItem(cabKey) !== 'off' } catch (e) {}
+      }
+      scope.cabAudio = kept.cabAudio
+      var cabPath = function (id) { return '/ui/modules/apps/TruckingCareerDC/cab/' + cabFiles[id] + '.wav' }
+      var lastCab = {}
+      var cabCue = function (id) {
+        if (disposed || !kept.cabAudio.on || !Object.prototype.hasOwnProperty.call(cabFiles, id)) return
+        var now = Date.now()
+        if (now - lastCab[id] < (id === 'declined' ? 1000 : 75)) return
+        lastCab[id] = now
+        playSound(cabPath(id), 0.65)
+      }
+      var prepareCab = function () {
+        if (kept.cabAudio.on) Object.keys(cabFiles).forEach(function (id) { loadSound(cabPath(id), 0.65) })
+      }
+      prepareCab()
+      scope.toggleCabAudio = function () {
+        kept.cabAudio.on = !kept.cabAudio.on
+        try { window.localStorage.setItem(cabKey, kept.cabAudio.on ? 'on' : 'off') } catch (e) {}
+        prepareCab()
+        cabCue('tap')
+      }
+      // Only explicit local interactions. Dispatch and its overlays move to
+      // the document body, and automatic tab changes must stay silent.
+      var cabClick = function (event) {
+        var el = event.target && event.target.closest && event.target.closest('button, [data-ef-cab]')
+        if (el && !el.disabled && el.hasAttribute('data-ef-cab')) cabCue(el.getAttribute('data-ef-cab'))
+      }
+      var cabPage = element && element[0] && element[0].ownerDocument
+      if (cabPage && cabPage.addEventListener) cabPage.addEventListener('click', cabClick, true)
+      scope.$on('EarthFreightCabSound', function (event, data) { if (data) cabCue(data.cue) })
       // The race sounds: a new player each time, the way the Mayday alert plays (which is heard in game), so a beep is
       // never held up by the last one or by a player made before the race car came out. The copy loaded as the HUD
       // starts keeps the file ready.
@@ -1189,6 +1230,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.toggle = function (id) { kept.folds[id] = !scope.isOpen(id); storeFolds(kept.folds) }
       // One town job at a time shows its details, load slider and GPS.
       scope.jobOpen = function (id) { return kept.openJob === id }
+      scope.cabPin = function () { cabCue('pin') }
       scope.toggleJob = function (id) { kept.openJob = kept.openJob === id ? null : id }
       // The filter row at the top of the Town page (MadMerick, 19 Dec: "you only see the map and filters, then see the
       // job details only when you select one on the map"): Any, Short, Medium and Long show the jobs map with the town
@@ -1523,6 +1565,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.runDashAction = function () {
         var a = scope.dashAction(scope.data)
         if (!a || !a.allowed) return
+        if (a.kind === 'garage' || a.kind === 'board') cabCue('open')
         if (a.kind === 'big') scope.runBigAction()
         else if (a.kind === 'garage') scope.openDesk('garage')
         else if (a.kind === 'board') scope.openBoard()
@@ -2537,6 +2580,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         playThrust(data.which, data.held === true)
       })
       scope.$on('EarthFreightManualSave', function (event, status) {
+        if (status && status.state === 'saved') cabCue('saved')
+        if (status && (status.state === 'failed' || status.state === 'blocked')) cabCue('declined')
         scope.$evalAsync(function () { scope.data.manualSaveStatus = status })
       })
       scope.$on('EarthFreightState', function (event, data) {
@@ -2591,6 +2636,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (rhinoHum) { try { rhinoHum.pause() } catch (e) {} }
         stopThrust(rhinoThrust.up, false); stopThrust(rhinoThrust.down, false)
         disposed = true
+        if (cabPage && cabPage.removeEventListener) cabPage.removeEventListener('click', cabClick, true)
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)
         if (curtainPage && curtainPage.parentNode) curtainPage.parentNode.removeChild(curtainPage)
@@ -2663,7 +2709,7 @@ function tourMapDefinition() {
     template: '<div><canvas aria-label="World Tour route and checkpoint progress" style="display:block;width:100%;height:auto;aspect-ratio:2.25;border-radius:6px;"></canvas>' +
       '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:13px;">' +
       '<b ng-if="data.tour.done" style="color:#56e5ac">● Completed</b><b ng-if="!data.tour.complete" style="color:#ffce44">◎ {{data.tour.done ? &quot;Next&quot; : &quot;Start&quot;}}</b><span>● Upcoming</span><span>┄ By sea</span><span ng-if="data.tour.leg > 0">● Best progress</span>' +
-      '<button type="button" style="margin-left:auto" ng-click="toggleLeg()">{{focusLeg ? &quot;Show world&quot; : &quot;Zoom to leg&quot;}}</button></div></div>' }
+      '<button type="button" style="margin-left:auto" ng-click="toggleLeg()" data-ef-cab="tap">{{focusLeg ? &quot;Show world&quot; : &quot;Zoom to leg&quot;}}</button></div></div>' }
 }
 function jobsMapFactory() {
   var TILE = 256
@@ -2829,10 +2875,10 @@ function jobsMapFactory() {
       '<div ng-if="!mapBig()" style="padding-top:100%;"></div>' +
       '<canvas style="position:absolute;inset:0;width:100%;height:100%;cursor:pointer;" aria-label="Map of the jobs: click a pin to pick its job"></canvas>' +
       '<div style="position:absolute;top:6px;right:6px;display:flex;gap:4px;">' +
-      '<button type="button" ng-click="mapZoom(1)" title="Zoom in" aria-label="Zoom the map in" style="padding:0 8px;font-weight:bold;">+</button>' +
-      '<button type="button" ng-click="mapZoom(-1)" title="Zoom out" aria-label="Zoom the map out" style="padding:0 8px;font-weight:bold;">&minus;</button>' +
-      '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
-      '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
+      '<button type="button" ng-click="mapZoom(1)" data-ef-cab="dial" title="Zoom in" aria-label="Zoom the map in" style="padding:0 8px;font-weight:bold;">+</button>' +
+      '<button type="button" ng-click="mapZoom(-1)" data-ef-cab="dial" title="Zoom out" aria-label="Zoom the map out" style="padding:0 8px;font-weight:bold;">&minus;</button>' +
+      '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" data-ef-cab="dial" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
+      '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" data-ef-cab="tap" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
       '</div>',
     math: { tourView: tourView, tourLegs: tourLegs, tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
     link: function (scope, element) {
@@ -3218,9 +3264,11 @@ function jobsMapFactory() {
           var job = hit && nextJob(hit.group, scope.jobOpen)
           if (!job) return
           scope.$evalAsync(function () {
-            if (!scope.jobOpen(job.id)) scope.toggleJob(job.id)
-            // Picking a job sets the GPS to it: the map draws its road route and the card's pay goes by the road.
-            if (scope.data && scope.data.gpsAllowed && !job.gps && scope.gpsJob) scope.gpsJob(job)
+            var opening = !scope.jobOpen(job.id)
+            if (opening) scope.toggleJob(job.id)
+            // The GPS result has its own sound. Only click for a plain selection.
+            if (scope.data && scope.data.gpsAllowed && !job.gps && scope.gpsJob && !job.drop && !(job.contract && job.contract.special)) scope.gpsJob(job)
+            else if (opening && scope.cabPin) scope.cabPin()
             setTimeout(function () {
               var rows = document.querySelectorAll ? document.querySelectorAll('[data-job]') : []
               for (var i = 0; i < rows.length; i++) {

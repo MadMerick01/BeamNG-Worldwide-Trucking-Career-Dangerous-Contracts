@@ -154,6 +154,7 @@ function M.attach(c)
     if op == 'resume' then
       if not t or not t.paused then return end
       t.paused = nil
+      self:cabCue('departure')
       self:showFlash('delivered', 'WORLD TOUR RESUMED', 'Back on your route.')
       self:autoSaveSoon('World Tour return')
     else

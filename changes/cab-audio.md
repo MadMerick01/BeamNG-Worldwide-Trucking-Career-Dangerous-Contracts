@@ -1,0 +1,1 @@
+- Added optional cab sounds for Dispatch, job selection, GPS, payments, workshop actions, transfers and manual saves. Switch them off beside Music on the start page. Existing effects and music are unchanged.
