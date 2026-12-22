@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 461 · 22 Dec 2026
+
+- **The game now tells you how to make your rig count toward your next licence.** After you buy a licence, the congratulations card warns you if the rig you're in no longer earns km, and says what would fix it, such as fitting cargo boxes that carry about 1.2 t more or hitching a trailer over 3.5 t. The Licence card on the Garage page says the same while your rig doesn't count.
+- Car, parts and trailer bills now say whether the rig's km will count toward your next licence, in green when they will. So you can see before you pay whether an upfit or a new trailer lifts your truck into your new class.
+- Loading cargo on a job still doesn't change your rig's class, only what it can carry does. The help page now says so. Your save still works, and you don't need to do anything.
+- **New Licence rules button in the Car yard.** It opens a short list of every licence in order, from Learner to Road Train Master, with the km and price of each and what it lets you drive. Your own licence and the next one are marked.
+
 ## Build 460 · 22 Dec 2026
 
 - **Trees and bushes are cleared from your depot again.** A BeamNG.Earth update had stopped the game clearing them, so plants grew through the yard, got in the way of parking and stopped the depot finishing loading.
