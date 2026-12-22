@@ -56,4 +56,35 @@ do
   T.check(byName.rock.clearable and not byName.pylon.clearable,'protect infrastructure')
   T.check(tile.made[1] and tile.made[2] and not earthTrees.suppress,'preview is read only')
 end
+-- Issue 391: current Earth asks trees.suppress only about the groups in trees.suppressGroups (navgraph sets its signal
+-- groups with its own suppress). The yard's trees have to be asked about too, or they all stay.
+do
+  local trees = { hiders = {}, TREE_GROUPS = { tropical = true, nz_palm = true } }
+  local world = { anchor = {}, anchorId = 'a' }
+  function trees.refreshNear() end
+  local signals = { signal = true, signal_left = true }
+  local navgraph = function(g) return g == 'signal' end
+  trees.suppress, trees.suppressGroups = navgraph, signals
+  -- Earth's own rule (trees.lua's hidden): suppress only for a group in suppressGroups, or any when it is nil.
+  local function hidden(g, x, y)
+    local sg = trees.suppressGroups
+    return trees.suppress ~= nil and (sg == nil or sg[g] == true) and trees.suppress(g, x, y) or false
+  end
+  local yard = site.new(function() return trees, world end)
+  local f = layout.frame(200, 400, 30, 25)
+  yard:set('owned', f, 20, design)
+  T.check(hidden('tropical', 200, 400), 'a tropical tree in the yard is hidden by Earth')
+  T.check(hidden('nz_palm', 200, 400), 'and any tree group Earth lists')
+  T.check(hidden('signal', 900, 900) and not hidden('signal_left', 900, 900), 'navgraph still hides what it hides, and nothing more')
+  T.check(not hidden('building', 200, 400), 'buildings are still kept')
+  -- navgraph puts in a new pair a few times a minute: the yard wraps it again.
+  local fresh = function(g) return g == 'signal_left' end
+  trees.suppress, trees.suppressGroups = fresh, signals
+  T.check(not hidden('tropical', 200, 400), '(before the next tick)')
+  yard:sync()
+  T.check(hidden('tropical', 200, 400) and hidden('signal_left', 900, 900), 'after it, both work again')
+  yard:remove('owned')
+  T.check(trees.suppress == fresh and trees.suppressGroups == signals, 'removing the yard gives Earth its own pair back')
+  T.check(not hidden('tropical', 200, 400), 'and the trees come back')
+end
 T.done('Protected and reversible depot scenery clearance')

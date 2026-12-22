@@ -18,6 +18,17 @@ local M = {}
 
 -- Driving this far from where the parts were changed, without paying, puts the paid parts back.
 M.UNPAID_PARTS_DRIVE_LIMIT = 25
+-- Whether two part lists (slot -> part) fit the same parts, an empty slot counting as none.
+function M.sameParts(a, b)
+  if type(a) ~= 'table' or type(b) ~= 'table' then return false end
+  local function fitted(v) return v ~= nil and v ~= '' and v ~= false end
+  for slot, part in pairs(a) do if fitted(part) and b[slot] ~= part then return false end end
+  for slot, part in pairs(b) do if fitted(part) and a[slot] ~= part then return false end end
+  return true
+end
+-- Seconds after a car is swapped in (Drive, Park here & switch) during which the same model loading again is still
+-- that car, never a purchase or a parts bill.
+M.ARRIVAL_GRACE = 15
 -- A fresh start puts the player in this car; they upgrade it from there.
 M.STARTER_MODEL = 'burnside'
 M.STARTER_CONFIG = 'vehicles/burnside/earth_freight_starter.pc'
@@ -775,7 +786,13 @@ function M.attach(c)
       local arriving = self.arrivingUsed
       -- A Car yard car (paid) keeps its yard price too; only a second-hand car (with kilometres) is used.
       if arriving then snapshot.value, snapshot.paid, snapshot.used, snapshot.km = arriving.value, true, arriving.used or nil, arriving.km end
-      self.arrivingModel, self.arrivingValue, self.arrivingUsed = nil, nil, nil
+      -- Kept for ARRIVAL_GRACE: when the car swapped in is the same model as the one swapped out, this snapshot can be
+      -- the old car read a moment early, and the real one comes after it (issue 391: Park here & switch billed parts).
+      -- Only a later reading with exactly the parts the swapped-in car was parked with counts as it (arrivingParts).
+      self.recentArrival = self.arrivingParts and { model = snapshot.model, at = self.clock or 0, name = snapshot.name,
+        configFile = snapshot.configFile, value = snapshot.value, paid = snapshot.paid, used = snapshot.used, km = snapshot.km,
+        parts = self.arrivingParts } or nil
+      self.arrivingModel, self.arrivingValue, self.arrivingUsed, self.arrivingParts = nil, nil, nil, nil
       self.arrivingName, self.arrivingConfigFile = nil, nil
       self:adoptParts(snapshot)
       return true
@@ -791,6 +808,21 @@ function M.attach(c)
         return false
       end
       self.truckBack = nil
+    end
+    -- The car just swapped in, of the same model, finishing loading after an early reading: still the car that came,
+    -- not a purchase or a parts bill. Never for a car picked in the game's vehicle menu.
+    local recent = self.recentArrival
+    if recent and (self.clock or 0) - recent.at > M.ARRIVAL_GRACE then self.recentArrival, recent = nil, nil end
+    if recent and not used and not self.selectorVehicle and snapshot.model == recent.model
+        and M.sameParts(recent.parts, snapshot.parts) then
+      self.recentArrival = nil
+      if not snapshot.configFile or snapshot.photo then snapshot.configFile, snapshot.photo = recent.configFile, nil end
+      snapshot.name = recent.name or snapshot.name
+      snapshot.value = recent.value or snapshot.value
+      snapshot.paid, snapshot.used, snapshot.km = recent.paid, recent.used, recent.km
+      self.diag:event('arrival_settled', tostring(snapshot.model) .. ' #' .. tostring(snapshot.id))
+      self:adoptParts(snapshot)
+      return true
     end
     -- A trailer (or a prop) picked in the game's vehicle menu is not a car: see trailers.lua.
     if not used and (owned.id ~= snapshot.id or owned.model ~= snapshot.model) and self.vehiclePicked then

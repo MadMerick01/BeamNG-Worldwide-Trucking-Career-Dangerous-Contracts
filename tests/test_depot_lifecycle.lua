@@ -197,6 +197,34 @@ do
   held:clear()
 end
 
+-- Issue 391: a standing yard whose probes never pass comes online once the player's own vehicle has stood on its
+-- deck, at deck height, for a few seconds.
+do
+  local player = location.destination(point, 0, 470)
+  player.valid = true
+  local yard = placement.new(adapter)
+  adapter.noSupport = true
+  local t = 300
+  for _ = 1, 40 do yard:update(t, player, point); t = t + 0.5 end
+  T.check(yard.mesh and not yard.verified, 'a yard that stands but never confirms')
+  local pose
+  function adapter:depotVehiclePose() return nil, nil, pose end
+  local f = yard.frame
+  pose = { x = f.x, y = f.y, z = f.z - 1.2 }
+  for _ = 1, 12 do yard:update(t, player, point); t = t + 0.5 end
+  T.check(not yard.verified, 'a vehicle below the deck (fallen through) proves nothing')
+  pose = { x = f.x, y = f.y, z = f.z + 0.8 }
+  yard:update(t, player, point); t = t + 0.5
+  T.check(not yard.verified, 'not at once')
+  for _ = 1, 8 do yard:update(t, player, point); t = t + 0.5 end
+  T.check(yard.verified and yard.state == 'ready', 'standing on the deck brings the yard online')
+  pose = nil
+  for _ = 1, 8 do yard:update(t, player, point); t = t + 0.5 end
+  T.check(yard.verified, 'and it stays online after driving off')
+  adapter.depotVehiclePose, adapter.noSupport = nil, false
+  yard:clear()
+end
+
 -- Support probes: ground or a fixed object at deck height holds a vehicle up too; nothing at deck height does not.
 do
   T.check(placement.covered(10, nil, 10.02), 'ground a few centimetres through the deck holds')

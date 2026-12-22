@@ -304,7 +304,7 @@ function M.new(deps)
     self.quote, self.repairFeedback = nil, nil
     self.partsFeedback, self.carFeedback, self.tradeFeedback, self.fuelFeedback = nil, nil, nil, nil
     self.vehicleProvided, self.arrivingModel, self.arrivingValue, self.arrived = false, nil, nil, false
-    self.arrivingName, self.arrivingConfigFile = nil, nil
+    self.arrivingName, self.arrivingConfigFile, self.arrivingParts, self.recentArrival = nil, nil, nil, nil
     self.newGameArmed, self.flash, self.refunded = false, nil, nil
     self.teleportAskedAt, self.teleportFeedback, self.contractTeleportAt, self.bookingTeleportAt = nil, nil, nil, nil
     -- Shipping booked and not yet used, and where an unbooked teleport left from. Neither is saved:

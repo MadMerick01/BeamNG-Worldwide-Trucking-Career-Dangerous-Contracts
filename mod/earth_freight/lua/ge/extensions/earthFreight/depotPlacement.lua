@@ -7,7 +7,8 @@ local entrance = require('earthFreight/freightEntrance')
 local camera=require('earthFreight/depotCamera')
 -- MAX_REBUILDS: how many times a yard whose collision isn't confirmed is taken down and built again on one visit.
 -- After that it stays standing and keeps being checked, so it never flashes in and out.
-local M = {SEARCH_RADIUS=900, MAX_REBUILDS=2}
+-- DRIVEN_AFTER / DRIVEN_SECONDS: see drivenOn.
+local M = {SEARCH_RADIUS=900, MAX_REBUILDS=2, DRIVEN_AFTER=6, DRIVEN_SECONDS=3}
 
 local function roadOverlaps(frame, rects, nodes)
   for id, n in pairs(nodes) do
@@ -970,9 +971,32 @@ function M.new(adapter, shared, key)
     return true
   end
 
+  -- The player's own vehicle standing on the deck at deck height for DRIVEN_SECONDS is proof the yard holds a vehicle up,
+  -- whatever the probes say (issue 391: a yard that stood but never confirmed kept its bays, jobs and pumps shut). Only
+  -- once the probes have been failing for DRIVEN_AFTER, and kept for this yard's frame.
+  local function drivenOn(self, now, data, design)
+    if self.proven == self.frame then return true end
+    if not adapter.depotVehiclePose or not self.probeSince or now < self.probeSince + M.DRIVEN_AFTER then return false end
+    local _, _, world = adapter:depotVehiclePose()
+    local slab = world and layout.rectangles(data.bays, design)[1]
+    local on = false
+    if slab and location.finite(world.x) and location.finite(world.y) and location.finite(world.z) then
+      local x, y = layout.localPoint(self.frame, world.x, world.y)
+      local rise = world.z - self.frame.z
+      on = x > slab[1] + 3 and x < slab[3] - 3 and y > slab[2] + 3 and y < slab[4] - 3 and rise > -0.1 and rise < 3
+    end
+    if not on then self.drivenSince = nil; return false end
+    self.drivenSince = self.drivenSince or now
+    if now < self.drivenSince + M.DRIVEN_SECONDS then return false end
+    self.proven, self.drivenSince = self.frame, nil
+    if log then log('I','wwDepot','Yard confirmed: your vehicle is standing on it') end
+    return true
+  end
+
   function depot:checkSupport(now, data, design)
     if not self.probeAt or now >= self.probeAt then
       local ready, why = self:supports(self.frame, data, design)
+      if not ready and drivenOn(self, now, data, design) then ready, why = true, nil end
       self.verified, self.probeAt = ready or nil, now + (ready and 2 or 0.5)
       if ready then
         self.probeSince = nil

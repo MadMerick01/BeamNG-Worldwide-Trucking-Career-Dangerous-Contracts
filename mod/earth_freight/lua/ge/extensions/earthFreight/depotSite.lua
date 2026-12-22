@@ -8,13 +8,25 @@ local removable = {
   eucalyptus = true, eucalyptus_clump = true, poplar = true,
   oak = true, beech = true, birch = true, pine = true, fir = true, redwood = true,
   cypress = true, olive = true, holm_oak = true, leafoff_n = true, leafoff_s = true,
+  mediterranean = true, nz_broadleaf = true, nz_evergreen = true, nz_pine = true, nz_palm = true,
+  nz_shrub_north = true, nz_shrub_south = true,
   rock = true, desert_rock = true, slope_rock = true,
   bench = true, bin = true, picnictable = true, picnicgrill = true,
 }
 
+-- A group the depot may clear: one of ours, or a tree group Earth itself lists (trees.TREE_GROUPS), so a new kind of
+-- tree Earth adds is cleared too.
+local function clearable(group, trees)
+  return removable[group] == true or (trees and type(trees.TREE_GROUPS) == 'table' and trees.TREE_GROUPS[group] == true) or false
+end
+M.clearable = clearable
+
 function M.new(modules)
   local regions = {}
-  local hooked, previous
+  -- previousGroups: Earth's trees.suppressGroups as we found it. Earth asks trees.suppress only about the groups in
+  -- suppressGroups (navgraph sets it to its signal groups with its own suppress), so ours is only asked about trees
+  -- once our groups are in it too (issue 391: the yard's plants were never asked about, and stayed).
+  local hooked, previous, previousGroups, ourGroups
   local site = {}
 
   local function refresh(t, region)
@@ -28,9 +40,9 @@ function M.new(modules)
   end
 
   local function suppress(group, x, y)
-    if previous and previous(group, x, y) then return true end
-    if not removable[group] then return false end
-    local _, state = modules()
+    if previous and (previousGroups == nil or previousGroups[group]) and previous(group, x, y) then return true end
+    local trees, state = modules()
+    if not clearable(group, trees) then return false end
     if not state then return false end
     for _, r in pairs(regions) do
       if state.anchor == r.anchor and math.abs(x - r.frame.x) <= r.radius and math.abs(y - r.frame.y) <= r.radius then
@@ -49,13 +61,31 @@ function M.new(modules)
 
   -- Earth can replace its own traffic-sign callback. Reinstall our wrapper around the new owner,
   -- without restoring stale callbacks or changing the behavior of their groups.
+  -- The groups Earth asks our suppress about: what it asked before (nil: every group) and every group we clear.
+  local function groupsFor(t, found)
+    if found == nil then return nil end
+    local all = {}
+    for g, on in pairs(found) do all[g] = on end
+    for g in pairs(removable) do all[g] = true end
+    for g, on in pairs(type(t.TREE_GROUPS) == 'table' and t.TREE_GROUPS or {}) do if on then all[g] = true end end
+    return all
+  end
+  local function unhook(t)
+    if t and t.suppress == suppress then t.suppress = previous end
+    if t and ourGroups ~= nil and t.suppressGroups == ourGroups then t.suppressGroups = previousGroups end
+  end
+
   function site:sync()
     local t = modules()
     if not self:supported() or not next(regions) then return end
-    if hooked == t and t.suppress == suppress then return end
-    if hooked and hooked ~= t and hooked.suppress == suppress then hooked.suppress = previous end
-    hooked, previous = t, t.suppress
-    t.suppress = suppress
+    if hooked == t and t.suppress == suppress and t.suppressGroups == ourGroups then return end
+    if hooked and hooked ~= t then unhook(hooked) end
+    -- Earth (navgraph) puts in its own suppress and groups a few times a minute: wrap the new pair again.
+    if t.suppress ~= suppress then previous, previousGroups = t.suppress, t.suppressGroups
+    elseif t.suppressGroups ~= ourGroups then previousGroups = t.suppressGroups end
+    hooked = t
+    ourGroups = groupsFor(t, previousGroups)
+    t.suppress, t.suppressGroups = suppress, ourGroups
     for _, r in pairs(regions) do refresh(t, r) end
   end
 
@@ -78,11 +108,9 @@ function M.new(modules)
     if not r then return end
     regions[key] = nil
     local _, state = modules()
-    if not next(regions) then
-      if hooked and hooked.suppress == suppress then hooked.suppress = previous end
-    end
+    if not next(regions) then unhook(hooked) end
     if state and state.anchor == r.anchor then refresh(hooked, r) end
-    if not next(regions) then hooked, previous = nil, nil end
+    if not next(regions) then hooked, previous, previousGroups, ourGroups = nil, nil, nil, nil end
   end
 
   -- Current Earth exposes debugTiles rather than itemsNear. Iterate only live
@@ -122,8 +150,9 @@ function M.new(modules)
     if cache then cache.rows=rows end
     for _,row in ipairs(rows) do
       local x,y=layout.localPoint(frame,row.x,row.y)
-      if layout.contains(rects,x,y,0.005) and (row.solid or removable[row.group]) then
-        items[#items+1]={category=row.group,id=row.id,x=x,y=y,surface=row.z,solid=row.solid,clearable=removable[row.group]==true}
+      local free=clearable(row.group,modules())
+      if layout.contains(rects,x,y,0.005) and (row.solid or free) then
+        items[#items+1]={category=row.group,id=row.id,x=x,y=y,surface=row.z,solid=row.solid,clearable=free}
       end
     end
     return items
@@ -139,12 +168,12 @@ function M.new(modules)
       local x, y = layout.localPoint(r.frame, row.x, row.y)
       if layout.contains(r.rects, x, y, 0.005) then
         groups[row.group] = (groups[row.group] or 0) + 1
-        local clearable = removable[row.group] == true
-        if clearable and row.solid then removableCount = removableCount + 1
-        elseif not clearable and row.solid then protectedSolid = protectedSolid + 1 end
+        local free = clearable(row.group, t)
+        if free and row.solid then removableCount = removableCount + 1
+        elseif not free and row.solid then protectedSolid = protectedSolid + 1 end
         if row.solid and #blocks < 16 then
           blocks[#blocks + 1] = { category = row.group, x = x, y = y, worldX = row.x, worldY = row.y,
-            surface = row.z, id = row.id, clearable = clearable }
+            surface = row.z, id = row.id, clearable = free }
         end
       end
     end
