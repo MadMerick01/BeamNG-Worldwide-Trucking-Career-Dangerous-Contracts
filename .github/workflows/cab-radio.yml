@@ -1,0 +1,38 @@
+name: Cab Radio
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'companion/**'
+      - '.github/workflows/cab-radio.yml'
+permissions:
+  contents: read
+jobs:
+  companion:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build portable Windows x64 radio
+        run: dotnet publish companion/CabRadio.csproj -c Release -o dist/CabRadio
+      - name: Check packaged player and playback controls
+        run: |
+          $player = Start-Process -FilePath dist/CabRadio/CabRadio.exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($player.ExitCode -ne 0) { throw "Playback test failed ($($player.ExitCode))" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CabRadio-win-x64
+          path: dist/CabRadio/
+          if-no-files-found: error
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package matching test mod
+        run: python tools/package.py --output dist/worldwide-trucking-dangerous-contracts.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CabRadio-test-mod
+          path: dist/worldwide-trucking-dangerous-contracts.zip

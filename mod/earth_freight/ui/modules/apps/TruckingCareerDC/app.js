@@ -2026,6 +2026,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.openBaseMap = function () { if (scope.data.baseMap) core('openBaseMap()') }
       scope.openNavigation = function () { if (scope.data.navigation) core('openNavigation()') }
       scope.openTrackMaker = function () { core('openTrackMaker()') }
+      scope.controlCabRadio = function (action) {
+        if (!scope.data.radio || ['enable', 'disable', 'power', 'up', 'down'].indexOf(action) < 0) return
+        core("controlCabRadio('" + action + "')")
+      }
+      scope.cabStatus = function (cab) {
+        if (!cab.connected) return 'Start CabRadio.exe'
+        if (!cab.power) return 'Off'
+        if (cab.status === 'error') return 'Stream failed · cycle power'
+        return cab.status === 'playing' ? 'On air' : 'Tuning…'
+      }
       scope.openRadio = function () { if (scope.data.radio) core('openRadio()') }
       scope.stopStreetView = function () { if (scope.data.streetView && scope.data.streetView.on) core('stopStreetView()') }
       scope.requestRepairQuote = function () { if (scope.data.repairQuoteAllowed) core('requestRepairQuote()') }

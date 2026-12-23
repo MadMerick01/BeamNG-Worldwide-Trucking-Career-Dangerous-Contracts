@@ -332,6 +332,7 @@ Delete removes a player track for good. It asks twice, and a track that's on thi
 To pick next week's tracks yourself, press Next week on three tracks, then Set next week. Leave it and next week gets the random pick. Use the random pick undoes your choice.
 
 # extras | Street View, sightseeing and radio
+For the optional Windows player, run CabRadio.exe, then select Radio and Enable cab radio. Power and volume appear on the dash. Right-click its tray icon to start with Windows or exit. The browser radio remains separate.
 Street View and the radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.
 Street View, the radio, the base map, Stickman GPS and the track maker share one browser window, with a tab for each down its left side. Once it's open, their buttons on the HUD switch its tab instead of opening another window.
 The radio keeps playing while you look at another tab, and the maps stay where you left them.

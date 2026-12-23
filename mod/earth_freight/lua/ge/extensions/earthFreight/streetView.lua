@@ -146,7 +146,44 @@ function M.new(env)
     return true
   end
 
+  -- The optional tray player polls for desired state. Neither side accepts a URL.
+  -- Forget power on disconnect so a later session cannot start audio by itself.
+  s.cabVolume = 35
+  local cabStates = { off = true, tuning = true, playing = true, error = true }
+  local function disconnectCab()
+    s.cabPower, s.cabSeen, s.cabStatus = false, nil, nil
+  end
+
+  function s:cabRadio(now)
+    if not self.cabEnabled or not self.on then return nil end
+    if self.cabSeen and now - self.cabSeen > 5 then disconnectCab() end
+    return { connected = self.cabSeen ~= nil, power = self.cabPower == true,
+      volume = self.cabVolume, status = self.cabStatus or 'offline' }
+  end
+
+  function s:controlCab(action, now)
+    if action == 'enable' then
+      local ok, why = self:start()
+      if not ok then return false, why end
+      self.cabEnabled = true
+      return true
+    elseif action == 'disable' then
+      self.cabEnabled = false
+      disconnectCab()
+      return true
+    end
+    local state = self:cabRadio(now)
+    if not state then return false end
+    if action == 'power' and state.connected then self.cabPower = not self.cabPower
+    elseif action == 'up' then self.cabVolume = math.min(100, self.cabVolume + 5)
+    elseif action == 'down' then self.cabVolume = math.max(0, self.cabVolume - 5)
+    else return false end
+    return true
+  end
+
   function s:stop()
+    self.cabEnabled = false
+    disconnectCab()
     for _, c in ipairs(self.clients) do pcall(function() c.sock:close() end) end
     self.clients = {}
     if server then pcall(function() server:close() end) end
@@ -184,6 +221,16 @@ function M.new(env)
     if not method then return response('400 Bad Request', 'text/plain', 'Bad request') end
     if not allowedHost(head) then return response('403 Forbidden', 'text/plain', 'Forbidden') end
     if method ~= 'GET' then return response('405 Method Not Allowed', 'text/plain', 'GET only') end
+    local status = path:match('^/cab%-radio/v1/([a-z]+)$')
+    if status and cabStates[status] and s.cabEnabled then
+      -- Browser pages cannot set this header cross-origin without a preflight.
+      if not head:lower():find('\r\nx%-cab%-radio: *1 *\r\n') then
+        return response('403 Forbidden', 'text/plain', 'Companion header required')
+      end
+      local state = s:cabRadio(s.clock)
+      s.cabSeen, s.cabStatus = s.clock, status
+      return json(function() return { version = 1, power = state.power, volume = state.volume } end)
+    end
     local radio = M.radioParam(path)
     if radio then s.radioPlaying, s.radioSeen = radio ~= '' and radio or nil, s.clock end
     path = path:match('^[^?#]*')

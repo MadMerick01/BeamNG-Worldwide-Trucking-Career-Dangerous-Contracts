@@ -358,6 +358,16 @@
       <button type="button" ng-click="copySupport()" class="ef-dmenu-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : 'Buy MadMerick a coffee'}}</button>
       <div ng-if="hud.supportCopied" role="status" style="padding:2px 8px 4px;font-size:12px;color:#c9ad5f;">Paste it into your web browser. Thank you!</div>
     </div>
+    <div ng-if="data.radio.cab" style="display:flex;align-items:center;gap:5px;border-top:1px solid #354857;margin-top:5px;padding-top:5px;">
+      <button type="button" aria-label="Radio power" ng-attr-aria-pressed="{{data.radio.cab.power}}" ng-disabled="!data.radio.cab.connected" ng-click="controlCabRadio('power')" data-ef-cab="tap" ng-style="{color:data.radio.cab.power ? '#6fe3ac' : '#f5c542'}" style="font-size:19px;">⏻</button>
+      <button type="button" ng-click="openDesk('radio')" data-ef-cab="open" style="flex:1;min-width:0;text-align:left;background:transparent;border:none;padding:0 4px;">
+        <div style="font-size:11px;" ng-style="{color:data.radio.cab.power && data.radio.cab.status === 'playing' ? '#6fe3ac' : '#c9d6d2'}">{{cabStatus(data.radio.cab)}}</div>
+        <b style="color:#fff;">Radio Paradise</b>
+      </button>
+      <button type="button" aria-label="Radio volume down" ng-click="controlCabRadio('down')" ng-disabled="data.radio.cab.volume <= 0" data-ef-cab="dial">−</button>
+      <span style="min-width:34px;text-align:center;color:#f5c542;">{{data.radio.cab.volume}}%</span>
+      <button type="button" aria-label="Radio volume up" ng-click="controlCabRadio('up')" ng-disabled="data.radio.cab.volume >= 100" data-ef-cab="dial">+</button>
+    </div>
     <div ng-if="dashNews(data)" class="ef-dline ef-line" tabindex="0" ng-click="openDesk(dashAlert(data).tab)" data-ef-cab="open" ng-attr-role="{{dashAlert(data).alert ? 'alert' : 'status'}}" ng-style="{color: dashAlert(data).color}" style="font-size:13px;"><b>{{dashAlert(data).title}}</b> {{dashAlert(data).text}}</div>
   </div>
   <div ng-if="!intro.open" class="ef-corner">
@@ -2434,6 +2444,15 @@
       </div>
       <div ng-if="tab === 'radio'">
         <div ng-if="!data.radio" style="color:#c9d6d2;">The radio is not available in this version of BeamNG.</div>
+        <div ng-if="data.radio" class="ef-gpanel" style="margin-bottom:8px;">
+          <div class="ef-gph">Cab radio · Windows companion</div>
+          <p>Run CabRadio.exe on this PC and enable the dash controls. Press power on the HUD to play Radio Paradise without opening a browser.</p>
+          <button type="button" class="ef-yard-buy" ng-if="!data.radio.cab" ng-click="controlCabRadio('enable')" data-ef-cab="tap">Enable cab radio</button>
+          <span ng-if="data.radio.cab">{{cabStatus(data.radio.cab)}} · {{data.radio.cab.volume}}%
+            <button type="button" ng-click="controlCabRadio('disable')" data-ef-cab="tap">Turn off and hide</button>
+          </span>
+          <div ng-if="data.radio.playing && data.radio.cab">Stop browser playback before using the cab radio to avoid two stations playing together.</div>
+        </div>
         <div ng-if="data.radio" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="display:flex;align-items:baseline;gap:8px;">
             <div style="flex:1;font-weight:bold;color:#9ccbe8;">Local radio</div>

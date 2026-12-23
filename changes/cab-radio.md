@@ -1,0 +1,1 @@
+- Try the optional Cab Radio Windows companion in Dispatch → Radio. Control Radio Paradise from the dash without a browser. The existing local station browser is still available.
