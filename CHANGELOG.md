@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 466 · 23 Dec 2026
+
+- **The VIP Race Transit job between Macau International Airport and Guia Circuit is gone**, because the roads there don't drive well in game. You won't be offered it again. Your save still works.
+
 ## Build 465 · 22 Dec 2026
 
 - **Joining MadMerick's server is now a much smaller download**, about 170 MB instead of about 470 MB. Four optional mods are no longer sent: Bella's Semi Add-on, the Duramax diesel, T-Series Drivetrain Expansion and TA Trailer Expansion. The career never needed them. The RHD road train parts and Big Rig Challenge are still included.

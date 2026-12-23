@@ -1,1 +1,0 @@
-- **The VIP Race Transit job between Macau International Airport and Guia Circuit is gone**, because the roads there don't drive well in game. You won't be offered it again. Your save still works.
