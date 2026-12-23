@@ -2917,3 +2917,29 @@ test('Cab sound files are packaged PCM and existing delivery and EMP controls st
   assert.doesNotMatch(html, /ng-click="(?:deliverJob|empThief|buyParts|toggleMusic)\(\)" data-ef-cab/)
   assert.match(html, /ng-click="setPage\(p\)" data-ef-cab="tap"/)
 })
+
+test('Cab radio only sends fixed controls and shows confirmed playback', () => {
+  const a = app()
+  a.state({ state: 'READY', radio: {} })
+  for (const action of ['enable', 'power', 'up', 'down', 'disable', 'follow', 'prev', 'next', 'scan', 'main', 'preset1', 'preset6']) {
+    a.scope.controlCabRadio(action)
+    assert.equal(a.commands.at(-1), fixed("controlCabRadio('" + action + "')"))
+  }
+  const n = a.commands.length
+  a.scope.controlCabRadio('unknown')
+  a.scope.controlCabRadio('preset7')
+  assert.equal(a.commands.length, n)
+  assert.equal(a.scope.cabStatus({connected: false}), 'Start TruckingRadio.exe')
+  assert.equal(a.scope.cabStatus({connected: true, power: true, status: 'off'}), 'Tuning…')
+  assert.equal(a.scope.cabStatus({connected: true, power: true, status: 'playing'}), 'On air')
+  assert.equal(a.scope.cabStatus({connected: true, power: false, status: 'playing'}), 'Off')
+})
+
+test('Cab radio setup offers the fixed native download and enables the dash', () => {
+  const a = app()
+  a.state({ state: 'READY', radio: {} })
+  a.scope.downloadRadio()
+  assert.ok(a.commands.some(c => c.includes('/releases/latest/download/TruckingRadio.exe')))
+  assert.equal(a.commands.at(-1), fixed("controlCabRadio('enable')"))
+  assert.equal(a.scope.hud.radioLinkCopied, true)
+})

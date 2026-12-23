@@ -3969,10 +3969,27 @@ function M.new(deps)
     return true
   end
 
+  function c:controlCabRadio(action)
+    local server = self.streetView
+    if not server or not server.controlCab then return false end
+    local ok, why = server:controlCab(action, self.clock)
+    if not ok then
+      if action == 'enable' then
+        self.cabFeedback = why == 'port_busy' and 'Radio port in use. Close the other server and retry.'
+          or 'The local radio connection is unavailable.'
+      end
+      return false
+    end
+    if action == 'enable' or action == 'disable' then self.cabFeedback = nil end
+    if action == 'up' or action == 'down' or action == 'enable' or action == 'disable' or action == 'follow' then self:rememberStreetView(server.on) end
+    return true
+  end
+
   function c:radioView()
     if not self.streetView then return nil end
     local live = self.streetView.radio and self.streetView:radio(self.clock) or nil
-    return { on = self.streetView.on, url = self.streetView:windowUrl('radio'), feedback = self.streetView.on and self.radioFeedback or nil,
+    return { on = self.streetView.on, url = self.streetView:windowUrl('radio'), feedback = self.streetView.on and self.radioFeedback or nil, cabFeedback = self.cabFeedback,
+      cab = self.streetView.cabRadio and self.streetView:cabRadio(self.clock) or nil,
       open = live ~= nil, playing = live and live.playing or nil }
   end
 
@@ -4086,7 +4103,8 @@ function M.new(deps)
     if not deps.io then return end
     pcall(function()
       deps.io.mkdir('/settings/earthFreight')
-      deps.io.write(STREET_VIEW_FILE, { on = on == true })
+      deps.io.write(STREET_VIEW_FILE, { on = on == true, cab = self.streetView.cabEnabled == true,
+        volume = self.streetView.cabVolume, follow = self.streetView.cabFollow })
     end)
   end
 
@@ -4991,7 +5009,11 @@ function M.new(deps)
   -- Street View carries on from last time, so a tab left open picks the truck up again.
   if c.streetView and deps.io then
     local ok, saved = pcall(function() return deps.io.exists(STREET_VIEW_FILE) and deps.io.read(STREET_VIEW_FILE) end)
-    if ok and type(saved) == 'table' and saved.on == true then c.streetView:start() end
+    if ok and type(saved) == 'table' then
+      c.streetView.cabFollow = saved.follow ~= false
+      if location.finite(saved.volume) then c.streetView.cabVolume = math.max(0, math.min(100, math.floor(saved.volume))) end
+      if saved.on == true and c.streetView:start() then c.streetView.cabEnabled = saved.cab == true end
+    end
   end
   -- Licence classes (licence.lua): attached last, as it wraps the buy and take functions above.
   require('earthFreight/licence').attach(c)
@@ -5716,6 +5738,7 @@ function M.openStreetView() return safely(function() return ensure():openStreetV
 function M.stopStreetView() return safely(function() return ensure():stopStreetView() end) end
 function M.openBaseMap() return safely(function() return ensure():openBaseMap() end) end
 function M.openNavigation() return safely(function() return ensure():openNavigation() end) end
+function M.controlCabRadio(action) return safely(function() return ensure():controlCabRadio(action) end) end
 function M.openRadio() return safely(function() return ensure():openRadio() end) end
 -- The jobs board's map asks for satellite tiles (earthAdapter.mapTiles). Never through safely: a tile is not worth
 -- the career, so anything wrong only leaves the map dark.
