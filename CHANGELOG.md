@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 471 · 23 Dec 2026
+
+- A dismissible invitation under Dispatch opens the free dash radio setup. Update notices stay in the Radio tab.
+
 ## Build 470 · 23 Dec 2026
 
 - Save three favourite stations on the expanded dash. Select a favourite to listen anywhere, or × to clear it. Update TruckingRadio.exe from Dispatch → Radio to see the new buttons.
