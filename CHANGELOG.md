@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 468 · 23 Dec 2026
+
+- **The radio no longer has a Favourites list.** Psyndora Chill and Add your own station are gone, and the radio just plays the live stations near your truck, the way it picks them as you drive. Any stations you had added yourself are no longer shown. Your saves still work.
+
 ## Build 467 · 23 Dec 2026
 
 - **VIP Race Transit jobs now have a GPS button right on each job**, like fuel and power runs, so you no longer have to open a job to find it. Away from the pickup it sets the GPS to the pickup. At the pickup it shows the route to the drop-off.
