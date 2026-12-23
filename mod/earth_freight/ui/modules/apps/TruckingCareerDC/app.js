@@ -462,6 +462,18 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // tab marks, so the player can tell from the button alone that the desk has something for them.
       if (!kept.hud) kept.hud = {}
       scope.hud = kept.hud
+      var radioInviteKey = 'earthFreight.radioInviteHidden'
+      try {
+        if (window.localStorage.getItem(radioInviteKey) === '1') scope.hud.radioInviteHidden = true
+      } catch (e) {}
+      scope.dismissRadioInvite = function () {
+        scope.hud.radioInviteHidden = true
+        try { window.localStorage.setItem(radioInviteKey, '1') } catch (e) {}
+      }
+      scope.showRadioInvite = function (data) {
+        return !!(data.radio && data.balance != null && !scope.hud.radioInviteHidden &&
+          !data.radio.cab && !data.radio.open && !data.radio.playing)
+      }
       // BeamNG keeps the app's box at its full layout size and outlines it, so a minimised HUD
       // would leave an empty frame. The box shrinks to the button, and gets its size back on open.
       var box = element && element[0] && element[0].parentElement
@@ -2624,6 +2636,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           syncDistance(data)
           kept.last = data
           scope.data = data
+          // Remember prior setup even if the player later turns off the dash controls.
+          if (data.radio && data.radio.cab && !scope.hud.radioInviteHidden) scope.dismissRadioInvite()
           // The curtain going up starts the title music; lifting fades it out, unless the start page carries on with it.
           if (scope.curtain(data) !== curtainWas) syncMusic(true)
           if (!placingDepot(data)) { scope.stopDepotHold(); if (dragEnd) dragEnd() }

@@ -1,0 +1,1 @@
+- A dismissible invitation under Dispatch opens the free dash radio setup. Update notices stay in the Radio tab.
