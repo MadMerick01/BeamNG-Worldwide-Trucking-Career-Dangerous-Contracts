@@ -38,9 +38,10 @@ internal static class Program
     }
 }
 
-// Only the fixed station below is loaded. The local server cannot supply URLs,
+// The local server cannot supply URLs,
 // filenames or VLC options. Browser radio remains a separate player.
-internal sealed record Controls(int Version, bool? Power, int? Volume)
+internal sealed record Controls(int Version, bool? Power, int? Volume,
+    double? Latitude = null, double? Longitude = null, int Serial = 0, string? Action = null, bool Follow = true)
 {
     public bool Valid => Version == 1 && Power.HasValue && Volume is >= 0 and <= 100;
 }
@@ -49,27 +50,37 @@ internal sealed class Receiver(LibVLC vlc, MediaPlayer player)
 {
     private static readonly Uri Station = new("https://stream.radioparadise.com/mp3-128");
     private bool requested, failed;
+    private StationInput? input;
+    private Uri? active;
     private long started;
     private int volume = -1;
 
     public string Status => !requested ? "off" : failed ? "error" :
         player.State == VLCState.Playing ? "playing" : "tuning";
 
-    public void Apply(Controls? controls, Uri? testSource = null)
+    private void Stop()
     {
-        if (controls is not { Valid: true, Power: true })
-        {
-            if (requested) player.Stop();
-            requested = failed = false;
-            volume = -1;
-            return;
-        }
+        input?.Cancel();
+        if (requested) player.Stop();
+        input?.Dispose();
+        input = null;
+        active = null;
+        requested = failed = false;
+        volume = -1;
+    }
 
+    public void Apply(Controls? controls, Uri? testSource = null, Uri? local = null)
+    {
+        if (controls is not { Valid: true, Power: true }) { Stop(); return; }
+        if (requested && active != local) Stop();
         if (!requested)
         {
             requested = true;
             started = Stopwatch.GetTimestamp();
-            using var media = new Media(vlc, testSource ?? Station);
+            active = local;
+            if (local != null) input = new StationInput(local);
+            using var media = input == null ? new Media(vlc, testSource ?? Station) : new Media(vlc, input);
+
             failed = !player.Play(media);
         }
         if (failed) return;
@@ -77,6 +88,7 @@ internal sealed class Receiver(LibVLC vlc, MediaPlayer player)
         if (state is VLCState.Error or VLCState.Ended ||
             (state != VLCState.Playing && Stopwatch.GetElapsedTime(started).TotalSeconds > 20))
         {
+            input?.Cancel();
             player.Stop();
             failed = true;
             return;
@@ -96,6 +108,7 @@ internal sealed class RadioTray : ApplicationContext
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string Name = "Worldwide Trucking Radio";
     private readonly Receiver radio;
+    private readonly LocalRadio band = new();
     private readonly HttpClient http = new(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false })
     {
         BaseAddress = new Uri("http://127.0.0.1:47170/cab-radio/v1/"),
@@ -143,13 +156,14 @@ internal sealed class RadioTray : ApplicationContext
         timer.Stop(); // Never queue overlapping requests.
         try
         {
-            var bytes = await http.GetByteArrayAsync(radio.Status);
+            var bytes = await http.GetByteArrayAsync(band.Report(radio.Status));
             if (closing) return;
             var controls = System.Text.Json.JsonSerializer.Deserialize<Controls>(bytes,
                 System.Text.Json.JsonSerializerOptions.Web);
             if (controls?.Valid != true) throw new InvalidDataException();
             lastContact = Stopwatch.GetTimestamp();
-            radio.Apply(controls);
+            band.Update(controls, radio.Status);
+            radio.Apply(band.Waiting ? null : controls, local: band.Source);
             tray.Text = Name + " · " + radio.Status;
             timer.Interval = 300;
         }
@@ -160,6 +174,7 @@ internal sealed class RadioTray : ApplicationContext
             if (ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound } ||
                 lastContact == 0 || Stopwatch.GetElapsedTime(lastContact).TotalSeconds >= 4)
             {
+                band.Stop();
                 radio.Apply(null);
                 tray.Text = Name + " · Waiting for BeamNG";
                 timer.Interval = 2000;
@@ -172,6 +187,7 @@ internal sealed class RadioTray : ApplicationContext
     {
         closing = true;
         timer.Dispose();
+        band.Stop();
         http.Dispose();
         tray.Dispose();
         menu.Dispose();

@@ -63,6 +63,36 @@
     .ef-chip:hover { border-color: #9ccbe8 } .ef-chip-on { background: #f5c542; color: #0a0f15; font-weight: bold; border-color: #f5c542 }
     @keyframes efHelpGlow { 0%, 100% { box-shadow: 0 0 0 rgba(242,201,76,0) } 50% { box-shadow: 0 0 10px rgba(242,201,76,.9) } } .ef-help-new { background: #f2c94c !important; color: #0a0f15 !important; border-color: #f2c94c !important; animation: efHelpGlow 1.6s ease-in-out 4 }
     .ef-mayday { box-sizing: border-box; padding: 8px 10px; border: 2px solid #eb5757; border-radius: 6px; background: rgba(10,15,21,.94); color: #f2f6f5; font: 13px/1.4 sans-serif; text-align: left; box-shadow: 0 0 18px rgba(235,87,87,.35) }
+    .ef-receiver { display:flex; align-items:center; gap:5px; margin-top:5px; padding-top:5px; border-top:1px solid #354857 }
+    .ef-receiver button { cursor:pointer; padding:0 5px; min-width:26px; min-height:26px; color:#eee; background:linear-gradient(#393939,#111); border:1px solid #444; border-radius:4px; font:bold 16px sans-serif }
+    .ef-receiver button:hover { border-color:#ffbf66 }
+    .ef-receiver button:disabled { opacity:.55; cursor:default }
+    .ef-receiver button.ef-display { flex:1; min-width:0; background:none; border:none; text-align:left; font:11px sans-serif; overflow-wrap:anywhere }
+    .ef-display b { display:block; font-size:13px }
+    .ef-level { min-width:36px; text-align:center; font:bold 12px monospace; color:#ffc166 }
+    .ef-receiver .ef-fold { font:bold 10px sans-serif; text-transform:uppercase }
+    .ef-receiver.ef-wide { display:grid; grid-template-columns:46px 1fr auto 1fr 46px; gap:6px; padding:8px; border:4px solid transparent; border-radius:11px;
+      background:linear-gradient(#272727,#070707) padding-box,linear-gradient(#eee,#777 48%,#ddd 76%,#808080) border-box; box-shadow:0 3px 6px #0009 }
+    .ef-receiver.ef-wide button.ef-display { grid-area:1/2/2/5; text-align:center; padding:5px; color:#ccb692; background:#130f09; box-shadow:inset 0 0 8px #000,0 1px #555 }
+    .ef-wide .ef-display b { font:bold 15px monospace; letter-spacing:.5px }
+    .ef-receiver.ef-lit button.ef-display { color:#ffbc58; text-shadow:0 0 7px #ffaf4066 }
+    .ef-wide .ef-meter { display:block; position:relative; margin:6px 6px 2px; height:7px; border-bottom:1px solid #a28a62;
+      background:repeating-linear-gradient(90deg,#bcab85 0 1px,transparent 1px 5%) }
+    .ef-meter i { position:absolute; top:-3px; bottom:-2px; width:2px; background:#ff5833; box-shadow:0 0 4px #ff5829 }
+    .ef-wide .ef-power, .ef-wide .ef-settings { width:44px; height:44px; border-radius:50%; color:#eee; font:19px "Segoe UI Symbol","DejaVu Sans",sans-serif;
+      background:radial-gradient(circle,#333 12%,#111 48%,#eee 50%,#777 57%,transparent 59%),repeating-conic-gradient(#eee 0deg 5deg,#888 5deg 10deg); box-shadow:0 4px 5px black }
+    .ef-lit .ef-power { color:#ffbf66 }
+    .ef-settings { grid-area:1/5 }
+    .ef-band { grid-column:1/-1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px }
+    .ef-band > div { grid-column:1/-1; display:flex; gap:4px }
+    .ef-band button { flex:auto; font:bold 11px sans-serif; padding:3px }
+    .ef-band small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:10px sans-serif }
+    .ef-band button[aria-pressed=true] { color:#ffbf66; box-shadow:inset 0 2px 5px #000; border-color:#926331 }
+    .ef-wide .ef-minus { grid-area:2/2 }
+    .ef-wide .ef-level { grid-area:2/3 }
+    .ef-wide .ef-plus { grid-area:2/4 }
+    .ef-wide .ef-fold { grid-area:2/5 }
+    .ef-wide::before { content:'VOL'; grid-area:2/1; text-align:center; font:bold 10px sans-serif; letter-spacing:1px; color:#cec6b4 }
     .ef-dash { display: block; box-sizing: border-box; width: 100%; max-width: 440px; pointer-events: auto; padding: 6px 10px; background: rgba(10,15,21,.92); color: #f2f6f5; font: 14px/1.35 sans-serif; border: 1px solid #4d6f86; border-radius: 8px }
     .ef-dbtn.ef-desk-btn { padding: 3px 20px; font-size: 17px; font-weight: 900; letter-spacing: 1px; background: #f5c542; border: 2px solid #f5c542; color: #0a0f15; border-radius: 6px; box-shadow: 0 0 10px rgba(156,203,232,.45) }
     .ef-dbtn.ef-desk-btn:hover { background: #c6e2f4; border-color: #c6e2f4 }
@@ -358,15 +388,27 @@
       <button type="button" ng-click="copySupport()" class="ef-dmenu-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : 'Buy MadMerick a coffee'}}</button>
       <div ng-if="hud.supportCopied" role="status" style="padding:2px 8px 4px;font-size:12px;color:#c9ad5f;">Paste it into your web browser. Thank you!</div>
     </div>
-    <div ng-if="data.radio.cab" style="display:flex;align-items:center;gap:5px;border-top:1px solid #354857;margin-top:5px;padding-top:5px;">
-      <button type="button" aria-label="Radio power" ng-attr-aria-pressed="{{data.radio.cab.power}}" ng-disabled="!data.radio.cab.connected" ng-click="controlCabRadio('power')" data-ef-cab="tap" ng-style="{color:data.radio.cab.power ? '#6fe3ac' : '#f5c542'}" style="font-size:19px;">⏻</button>
-      <button type="button" ng-click="openDesk('radio')" data-ef-cab="open" style="flex:1;min-width:0;text-align:left;background:transparent;border:none;padding:0 4px;">
-        <div style="font-size:11px;" ng-style="{color:data.radio.cab.power && data.radio.cab.status === 'playing' ? '#6fe3ac' : '#c9d6d2'}">{{cabStatus(data.radio.cab)}}</div>
-        <b style="color:#fff;">Radio Paradise</b>
+    <div ng-if="data.radio.cab" class="ef-receiver" ng-class="{'ef-wide': hud.radioExpanded, 'ef-lit': data.radio.cab.connected && data.radio.cab.power}">
+      <button type="button" class="ef-power" aria-label="Radio power" ng-attr-aria-pressed="{{data.radio.cab.power}}" ng-disabled="!data.radio.cab.connected" ng-click="controlCabRadio('power')" data-ef-cab="tap">⏻</button>
+      <button type="button" class="ef-display" ng-click="openDesk('radio')" title="Radio settings" data-ef-cab="open">
+        <b>{{data.radio.cab.band.station || 'Radio Paradise'}}</b>
+        <span>{{cabStatus(data.radio.cab)}}<span ng-if="data.radio.cab.power && data.radio.cab.band.info"> · {{data.radio.cab.band.info}}</span></span>
+        <span class="ef-meter" aria-hidden="true"><i ng-style="{left:data.radio.cab.volume + '%'}"></i></span>
       </button>
-      <button type="button" aria-label="Radio volume down" ng-click="controlCabRadio('down')" ng-disabled="data.radio.cab.volume <= 0" data-ef-cab="dial">−</button>
-      <span style="min-width:34px;text-align:center;color:#f5c542;">{{data.radio.cab.volume}}%</span>
-      <button type="button" aria-label="Radio volume up" ng-click="controlCabRadio('up')" ng-disabled="data.radio.cab.volume >= 100" data-ef-cab="dial">+</button>
+      <button type="button" class="ef-minus" aria-label="Radio volume down" ng-click="controlCabRadio('down')" ng-disabled="data.radio.cab.volume <= 0" data-ef-cab="dial">−</button>
+      <span class="ef-level">{{data.radio.cab.volume}}%</span>
+      <button type="button" class="ef-plus" aria-label="Radio volume up" ng-click="controlCabRadio('up')" ng-disabled="data.radio.cab.volume >= 100" data-ef-cab="dial">+</button>
+      <button type="button" class="ef-fold" ng-click="hud.radioExpanded = !hud.radioExpanded" aria-expanded="{{!!hud.radioExpanded}}" aria-label="{{hud.radioExpanded ? 'Collapse radio' : 'Expand radio'}}" data-ef-cab="tap">{{hud.radioExpanded ? 'Fold' : '▼'}}</button>
+      <button type="button" ng-if="hud.radioExpanded" class="ef-settings" ng-click="data.radio.cab.band && data.radio.cab.power ? controlCabRadio('next') : openDesk('radio')" ng-attr-aria-label="{{data.radio.cab.band && data.radio.cab.power ? 'Next station' : 'Radio settings'}}" data-ef-cab="dial">{{data.radio.cab.band && data.radio.cab.power ? '▶' : '⚙︎'}}</button>
+      <div class="ef-band" ng-if="hud.radioExpanded && data.radio.cab.band && data.radio.cab.power">
+        <button type="button" ng-repeat="n in [1,2,3,4,5,6]" ng-disabled="!data.radio.cab.band.presets[$index]" ng-click="controlCabRadio('preset' + n)" ng-attr-title="{{data.radio.cab.band.presets[$index]}}" aria-pressed="{{data.radio.cab.band.selected === n}}" data-ef-cab="tap">{{n}}<small>{{data.radio.cab.band.presets[$index] || '—'}}</small></button>
+        <div>
+          <button type="button" ng-click="controlCabRadio('prev')" aria-label="Previous station" data-ef-cab="dial">◀︎</button>
+          <button type="button" ng-click="controlCabRadio('scan')" data-ef-cab="tap">Scan</button>
+          <button type="button" ng-click="controlCabRadio('follow')" aria-pressed="{{data.radio.cab.follow}}" data-ef-cab="tap">Follow {{data.radio.cab.follow ? 'on' : 'off'}}</button>
+          <button type="button" ng-click="controlCabRadio('main')" title="Radio Paradise" data-ef-cab="tap">Paradise</button>
+        </div>
+      </div>
     </div>
     <div ng-if="dashNews(data)" class="ef-dline ef-line" tabindex="0" ng-click="openDesk(dashAlert(data).tab)" data-ef-cab="open" ng-attr-role="{{dashAlert(data).alert ? 'alert' : 'status'}}" ng-style="{color: dashAlert(data).color}" style="font-size:13px;"><b>{{dashAlert(data).title}}</b> {{dashAlert(data).text}}</div>
   </div>
@@ -2445,8 +2487,16 @@
       <div ng-if="tab === 'radio'">
         <div ng-if="!data.radio" style="color:#c9d6d2;">The radio is not available in this version of BeamNG.</div>
         <div ng-if="data.radio" class="ef-gpanel" style="margin-bottom:8px;">
-          <div class="ef-gph">Cab radio · Windows companion</div>
-          <p>Run CabRadio.exe on this PC and enable the dash controls. Press power on the HUD to play Radio Paradise without opening a browser.</p>
+          <div class="ef-gph">Cab radio · Windows 10/11 x64</div>
+          <div ng-if="!data.radio.cab.connected">
+            <p>Listen to nearby stations from the dash. Save TruckingRadio.exe in a permanent folder and run it once. For automatic startup, right-click its tray icon and choose Start with Windows.</p>
+            <p>On BeamMP the server supplies the mod. You only need the optional unsigned Windows player. Downloading enables the dash controls.</p>
+            <button type="button" class="ef-yard-buy" ng-click="downloadRadio()" data-ef-cab="open">Download Radio Player</button>
+            <button type="button" ng-click="openRadio()" data-ef-cab="open">Use Browser Radio Instead</button>
+            <p ng-if="hud.radioLinkCopied" role="status">Download link copied. If needed, paste it into your browser.</p>
+          </div>
+          <p ng-if="data.radio.cab.connected">Connected. Press power on the dash and expand the radio to scan or choose a preset. Follow retunes as you travel.</p>
+          <p>While powered, the player searches Radio Browser using your approximate in-game position.</p>
           <button type="button" class="ef-yard-buy" ng-if="!data.radio.cab" ng-click="controlCabRadio('enable')" data-ef-cab="tap">Enable cab radio</button>
           <span ng-if="data.radio.cab">{{cabStatus(data.radio.cab)}} · {{data.radio.cab.volume}}%
             <button type="button" ng-click="controlCabRadio('disable')" data-ef-cab="tap">Turn off and hide</button>

@@ -2027,14 +2027,21 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.openNavigation = function () { if (scope.data.navigation) core('openNavigation()') }
       scope.openTrackMaker = function () { core('openTrackMaker()') }
       scope.controlCabRadio = function (action) {
-        if (!scope.data.radio || ['enable', 'disable', 'power', 'up', 'down'].indexOf(action) < 0) return
+        if (!scope.data.radio || ['enable', 'disable', 'power', 'up', 'down', 'prev', 'next', 'scan', 'follow', 'main',
+          'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6'].indexOf(action) < 0) return
         core("controlCabRadio('" + action + "')")
       }
       scope.cabStatus = function (cab) {
-        if (!cab.connected) return 'Start CabRadio.exe'
+        if (!cab.connected) return 'Start TruckingRadio.exe'
         if (!cab.power) return 'Off'
         if (cab.status === 'error') return 'Stream failed · cycle power'
         return cab.status === 'playing' ? 'On air' : 'Tuning…'
+      }
+      scope.downloadRadio = function () {
+        var url = 'https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/releases/latest/download/TruckingRadio.exe'
+        call('if openWebBrowser then openWebBrowser("' + url + '") end setClipboard("' + url + '")')
+        scope.hud.radioLinkCopied = true
+        if (!scope.data.radio.cab) scope.controlCabRadio('enable')
       }
       scope.openRadio = function () { if (scope.data.radio) core('openRadio()') }
       scope.stopStreetView = function () { if (scope.data.streetView && scope.data.streetView.on) core('stopStreetView()') }

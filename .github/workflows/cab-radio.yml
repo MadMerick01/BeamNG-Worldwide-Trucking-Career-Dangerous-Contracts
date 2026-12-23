@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'companion/**'
+      - 'tools/package_radio.py'
+      - 'tools/build_radio.py'
       - '.github/workflows/cab-radio.yml'
 permissions:
   contents: read
@@ -26,17 +28,29 @@ jobs:
             Write-Output "::error::Playback test failed ($($player.ExitCode)) $detail"
             exit 1
           }
-      - uses: actions/upload-artifact@v4
-        with:
-          name: CabRadio-win-x64
-          path: dist/CabRadio/
-          if-no-files-found: error
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Package matching test mod
         run: python tools/package.py --output dist/worldwide-trucking-dangerous-contracts.zip
-      - uses: actions/upload-artifact@v4
+      - name: Package VLC fallback
+        run: python tools/package_radio.py --vlc
+      - uses: actions/upload-artifact@v7
         with:
-          name: CabRadio-test-mod
-          path: dist/worldwide-trucking-dangerous-contracts.zip
+          path: dist/worldwide-trucking-vlc-fallback-win-x64.zip
+          archive: false
+          if-no-files-found: error
+      - name: Build and check native Windows player
+        run: |
+          python -m pip install ziglang==0.14.1
+          python tools/build_radio.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $player = Start-Process -FilePath dist/TruckingRadio.exe -ArgumentList '--self-test' -Wait -PassThru
+          exit $player.ExitCode
+      - name: Bundle mod and radio
+        run: python tools/package_radio.py
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/worldwide-trucking-with-radio-win-x64.zip
+          archive: false
+          if-no-files-found: error

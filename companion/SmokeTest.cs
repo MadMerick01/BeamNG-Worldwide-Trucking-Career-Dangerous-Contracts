@@ -10,6 +10,7 @@ internal static class SmokeTest
     // Test the published native decoder with a generated local WAV and an in-memory audio sink.
     internal static int Run(LibVLC vlc, MediaPlayer player)
     {
+        TuningTest.Run();
         string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
         // The dummy backend has no volume control. Measure the resulting PCM
         // directly so the test exercises the decoder and gain without speakers.

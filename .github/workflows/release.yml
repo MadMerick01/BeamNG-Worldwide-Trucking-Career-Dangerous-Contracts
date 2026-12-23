@@ -56,6 +56,12 @@ jobs:
           BUILD: ${{ github.run_number }}
         run: python tools/package.py --build "$BUILD" --output dist/worldwide-trucking-dangerous-contracts.zip
 
+      - name: Build native Windows radio and matching bundle
+        run: |
+          python -m pip install ziglang==0.14.1
+          python tools/build_radio.py
+          python tools/package_radio.py
+
       # Main may have moved on since this commit, so the notes only list the
       # entries main still has waiting in "Coming next".
       - name: Write release notes and number the changelog on main
@@ -85,11 +91,17 @@ jobs:
             echo
             echo "## Install"
             echo
-            echo 'Copy `worldwide-trucking-dangerous-contracts.zip` into the `mods` folder of your BeamNG user folder. Do not extract it.'
+            echo '**BeamMP** — The server supplies the mod. For optional dash audio on Windows x64, download only `TruckingRadio.exe`, save it to a permanent folder and run it. Choose Dispatch → Radio → Enable cab radio.'
+            echo
+            echo 'For single player, choose one ZIP.'
+            echo
+            echo '**Windows x64 with dash radio** — Extract `worldwide-trucking-with-radio-win-x64.zip` outside the mods folder and follow INSTALL.txt. It includes the mod and optional Windows player.'
+            echo
+            echo '**Mod only** — Copy `worldwide-trucking-dangerous-contracts.zip` into the `mods` folder of your BeamNG user folder. Do not extract it.'
             echo
             echo "Built from $short_sha on $(date -u +%Y-%m-%d)."
           } > notes.md
-          gh release create "$TAG" dist/worldwide-trucking-dangerous-contracts.zip \
+          gh release create "$TAG" dist/worldwide-trucking-dangerous-contracts.zip dist/worldwide-trucking-with-radio-win-x64.zip dist/TruckingRadio.exe \
             --target "$GITHUB_SHA" \
             --title "Worldwide Trucking Career build ${{ github.run_number }} ($short_sha)" \
             --notes-file notes.md \

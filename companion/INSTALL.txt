@@ -1,0 +1,14 @@
+Worldwide Trucking with Cab Radio | Windows x64
+
+1. Extract the outer bundle to a permanent folder outside BeamNG's mods folder.
+2. Copy worldwide-trucking-dangerous-contracts.zip into your BeamNG user folder's
+   mods folder. Leave this inner ZIP intact. Replace the old copy if updating.
+3. Run CabRadio\CabRadio.exe from the extracted folder. Keep its files together.
+   This unsigned player streams audio outside BeamNG. Only run a build you trust.
+   To skip this step in future, right-click the tray icon and select Start with Windows.
+4. In BeamNG, open Dispatch > Radio > Enable cab radio. Press the power knob
+   and expand the dash radio to tune nearby stations. While on, the player sends
+   approximate in-game truck coordinates to Radio Browser for local searches.
+
+Updating? Exit the tray player first and replace the entire CabRadio folder.
+See CabRadio\README.md for controls, network details and removal instructions.

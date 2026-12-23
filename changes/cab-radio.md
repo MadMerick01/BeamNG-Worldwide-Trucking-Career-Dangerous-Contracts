@@ -1,1 +1,1 @@
-- Try the optional Cab Radio Windows companion in Dispatch → Radio. Control Radio Paradise from the dash without a browser. The existing local station browser is still available.
+- Use Trucking Radio Lite for optional dash audio on Windows x64. BeamMP players can download just the small player from Dispatch → Radio. Single-player drivers can use the combined ZIP. Tune local stations with six presets and Follow.

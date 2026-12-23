@@ -245,11 +245,13 @@ do
   T.check(c2:view().radio.feedback == nil, 'nothing claimed while off')
   T.eq(F.controller():view().radio, nil, 'no server, no radio')
   local page = require('earthFreight/radioPage').html
-  for _, part in ipairs({ 'radio-browser.info', "fetch('/position?radio='", 'Follow my truck', 'Push the volume knob', 'Tune: next station', 'Preset ', 'textContent',
-      "name: 'Psyndora Chill'", 'Add your own station', 'Remove' }) do
+  for _, part in ipairs({ 'radio-browser.info', "fetch('/position?radio='", 'Follow my truck', 'Push the volume knob', 'Tune: next station', 'Preset ', 'textContent' }) do
     T.check(page:find(part, 1, true) ~= nil, 'radio page has ' .. part)
   end
   T.check(page:find('innerHTML', 1, true) == nil, 'station names never go in as HTML')
+  for _, gone in ipairs({ 'Favourites', 'Psyndora', 'Add your own station' }) do
+    T.check(page:find(gone, 1, true) == nil, 'radio page has no ' .. gone)
+  end
 end
 
 -- What the radio page says it plays: decoded, plain text, short.
@@ -454,7 +456,7 @@ do
 
 end
 
--- Companion polls the loopback server without opening a browser or receiving position.
+-- Companion polls the loopback server without opening a browser. Only powered local tuning requests position.
 do
   local lib, opened = fakeSocket(), 0
   local c, io = F.controller({streetView = SV.new({socket = lib}), openUrl = function() opened = opened + 1 end})
@@ -481,6 +483,20 @@ do
   poll('playing', true)
   T.eq(c:view().radio.cab.status, 'playing', 'on air')
   T.check(not c:view().radio.open, 'browser radio independent')
+  local localPoll = 'playing?local=1&loc=1&station=Rock%20FM&p1=Rock%20FM&selected=1'
+  T.check(poll(localPoll).out:find('403 Forbidden'), 'local tuning needs companion header')
+  poll(localPoll, true)
+  T.eq(c:radioView().cab.band.presets[1], 'Rock FM', 'decoded station label')
+  T.eq(c:radioView().cab.band.selected, 1, 'active preset')
+  T.check(not c:controlCabRadio('preset7'), 'reject unknown preset')
+  T.check(c:controlCabRadio('preset1'), 'select station')
+  T.check(c:controlCabRadio('follow'), 'toggle follow')
+  local reply = body(poll(localPoll, true))
+  T.check(reply:find('"latitude":', 1, true), 'powered local poll gets GPS')
+  T.check(reply:find('"action":"preset1"') and reply:find('"serial":1') and reply:find('"follow":false'), 'send tuning command once per serial')
+  T.check(c:controlCabRadio('power'), 'stop local')
+  T.check(not body(poll(localPoll, true)):find('latitude'), 'no location while powered off')
+  T.check(c:controlCabRadio('power'), 'restart local')
   local reload = F.controller({io = io, streetView = SV.new({socket = fakeSocket()})})
   T.eq(reload:radioView().cab.volume, 30, 'remember volume')
   T.check(not reload:radioView().cab.power, 'no autoplay after reload')

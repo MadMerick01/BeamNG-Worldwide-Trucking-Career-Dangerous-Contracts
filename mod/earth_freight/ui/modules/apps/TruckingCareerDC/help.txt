@@ -332,8 +332,8 @@ Delete removes a player track for good. It asks twice, and a track that's on thi
 To pick next week's tracks yourself, press Next week on three tracks, then Set next week. Leave it and next week gets the random pick. Use the random pick undoes your choice.
 
 # extras | Street View, sightseeing and radio
-For the optional Windows player, run CabRadio.exe, then select Radio and Enable cab radio. Power and volume appear on the dash. Right-click its tray icon to start with Windows or exit. The browser radio remains separate.
-Street View and the radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.
+For the optional Windows player, run TruckingRadio.exe, then select Radio and Enable cab radio. Power on and expand the dash radio for six nearby stations. The right knob tunes the next station. Scan finds local stations again. Follow retunes when you travel out of range. Paradise selects Radio Paradise. The companion sends approximate truck coordinates to Radio Browser while powered on. Right-click its tray icon to start with Windows or exit. The browser radio remains separate.
+Street View and the browser radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.
 Street View, the radio, the base map, Stickman GPS and the track maker share one browser window, with a tab for each down its left side. Once it's open, their buttons on the HUD switch its tab instead of opening another window.
 The radio keeps playing while you look at another tab, and the maps stay where you left them.
 The start page opens once every time you load in, online too. Online, the name box starts with the name you joined the server with, until you type your own. Press Back to the road to start playing. The start page plays the title music in the background while it is open. It fades out gently when you press Back to the road. Press Music: Off on the start page to turn it off. It stays off until you turn it back on.

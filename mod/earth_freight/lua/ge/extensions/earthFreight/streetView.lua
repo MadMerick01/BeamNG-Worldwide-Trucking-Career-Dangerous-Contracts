@@ -148,17 +148,20 @@ function M.new(env)
 
   -- The optional tray player polls for desired state. Neither side accepts a URL.
   -- Forget power on disconnect so a later session cannot start audio by itself.
-  s.cabVolume = 35
+  s.cabVolume, s.cabFollow, s.cabSerial = 35, true, 0
+  local tuning = { next = true, prev = true, scan = true, main = true }
+  for i = 1, 6 do tuning['preset' .. i] = true end
   local cabStates = { off = true, tuning = true, playing = true, error = true }
   local function disconnectCab()
     s.cabPower, s.cabSeen, s.cabStatus = false, nil, nil
+    s.cabBand, s.cabAction = nil, nil
   end
 
   function s:cabRadio(now)
     if not self.cabEnabled or not self.on then return nil end
     if self.cabSeen and now - self.cabSeen > 5 then disconnectCab() end
     return { connected = self.cabSeen ~= nil, power = self.cabPower == true,
-      volume = self.cabVolume, status = self.cabStatus or 'offline' }
+      volume = self.cabVolume, band = self.cabBand, follow = self.cabFollow, status = self.cabStatus or 'offline' }
   end
 
   function s:controlCab(action, now)
@@ -175,6 +178,9 @@ function M.new(env)
     local state = self:cabRadio(now)
     if not state then return false end
     if action == 'power' and state.connected then self.cabPower = not self.cabPower
+    elseif action == 'follow' and state.band then self.cabFollow = not self.cabFollow
+    elseif tuning[action] and state.band and state.power then
+      self.cabAction, self.cabSerial = action, self.cabSerial + 1
     elseif action == 'up' then self.cabVolume = math.min(100, self.cabVolume + 5)
     elseif action == 'down' then self.cabVolume = math.max(0, self.cabVolume - 5)
     else return false end
@@ -222,6 +228,8 @@ function M.new(env)
     if not allowedHost(head) then return response('403 Forbidden', 'text/plain', 'Forbidden') end
     if method ~= 'GET' then return response('405 Method Not Allowed', 'text/plain', 'GET only') end
     local status = path:match('^/cab%-radio/v1/([a-z]+)$')
+    local localStatus = path:match('^/cab%-radio/v1/([a-z]+)%?local=1&')
+    status = status or localStatus
     if status and cabStates[status] and s.cabEnabled then
       -- Browser pages cannot set this header cross-origin without a preflight.
       if not head:lower():find('\r\nx%-cab%-radio: *1 *\r\n') then
@@ -229,7 +237,23 @@ function M.new(env)
       end
       local state = s:cabRadio(s.clock)
       s.cabSeen, s.cabStatus = s.clock, status
-      return json(function() return { version = 1, power = state.power, volume = state.volume } end)
+      s.cabBand = nil
+      if localStatus then
+        local q, presets = M.query(path, 60), {}
+        for i = 1, 6 do presets[i] = q['p' .. i] end
+        s.cabBand = { station = q.station, info = q.info, presets = presets, selected = tonumber(q.selected) }
+      end
+      return json(function()
+        local reply = { version = 1, power = state.power, volume = state.volume }
+        if localStatus then
+          reply.serial, reply.action, reply.follow = s.cabSerial, s.cabAction, s.cabFollow
+          if state.power and path:find('&loc=1&', 1, true) then
+            local pos = position()
+            if pos and pos.ok then reply.latitude, reply.longitude = pos.latitude, pos.longitude end
+          end
+        end
+        return reply
+      end)
     end
     local radio = M.radioParam(path)
     if radio then s.radioPlaying, s.radioSeen = radio ~= '' and radio or nil, s.clock end

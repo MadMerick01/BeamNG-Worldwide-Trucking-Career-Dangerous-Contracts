@@ -3981,7 +3981,7 @@ function M.new(deps)
       return false
     end
     if action == 'enable' or action == 'disable' then self.cabFeedback = nil end
-    if action ~= 'power' then self:rememberStreetView(server.on) end
+    if action == 'up' or action == 'down' or action == 'enable' or action == 'disable' or action == 'follow' then self:rememberStreetView(server.on) end
     return true
   end
 
@@ -4104,7 +4104,7 @@ function M.new(deps)
     pcall(function()
       deps.io.mkdir('/settings/earthFreight')
       deps.io.write(STREET_VIEW_FILE, { on = on == true, cab = self.streetView.cabEnabled == true,
-        volume = self.streetView.cabVolume })
+        volume = self.streetView.cabVolume, follow = self.streetView.cabFollow })
     end)
   end
 
@@ -5010,6 +5010,7 @@ function M.new(deps)
   if c.streetView and deps.io then
     local ok, saved = pcall(function() return deps.io.exists(STREET_VIEW_FILE) and deps.io.read(STREET_VIEW_FILE) end)
     if ok and type(saved) == 'table' then
+      c.streetView.cabFollow = saved.follow ~= false
       if location.finite(saved.volume) then c.streetView.cabVolume = math.max(0, math.min(100, math.floor(saved.volume))) end
       if saved.on == true and c.streetView:start() then c.streetView.cabEnabled = saved.cab == true end
     end
