@@ -73,7 +73,7 @@ Open **Dispatch → More → Radio**. For browser playback, choose **Open radio*
 | Combined Windows ZIP | Extract the outer ZIP outside the mods folder. Run the included player. For a fresh single-player install, put only the inner mod ZIP in the mods folder. |
 
 1. Choose **Download Radio Player** in the game. This enables the controls and copies the link if your browser does not open. Save the unsigned `TruckingRadio.exe` in a permanent folder and double-click it. Already have the player? Run it and choose **Enable cab radio**.
-2. When **Connected** appears, press **⏻** on the dash, then **▼** to choose a station. **Scan** searches again, **Follow** retunes as you drive and **Paradise** plays a fixed station. Stop browser playback first to avoid hearing two stations.
+2. When **Connected** appears, press **⏻** on the dash, then **▼** to choose a station. **Scan** searches again and **Follow** retunes as you drive. Stop browser playback first to avoid hearing two stations.
 3. To start the player automatically, right-click its icon near the Windows clock and choose **Start with Windows**. Otherwise run it again after restarting Windows.
 
 Press ☆ Save while listening to store a station in one of three slots. Select the station to listen anywhere, or × to clear it. Choosing a favourite pauses Follow until you select a local station or press Scan. Favourites stay in your Windows account across single player and BeamMP.

@@ -453,7 +453,6 @@
           <button type="button" ng-click="controlCabRadio('prev')" aria-label="Previous station" data-ef-cab="dial">◀︎</button>
           <button type="button" ng-click="controlCabRadio('scan')" data-ef-cab="tap">Scan</button>
           <button type="button" ng-click="controlCabRadio('follow')" ng-disabled="data.radio.cab.band.favourites.held" ng-attr-title="{{data.radio.cab.band.favourites.held ? 'Choose a local station or Scan to resume' : 'Follow the truck'}}" aria-pressed="{{data.radio.cab.follow && !data.radio.cab.band.favourites.held}}" data-ef-cab="tap">Follow {{data.radio.cab.band.favourites.held ? 'paused' : data.radio.cab.follow ? 'on' : 'off'}}</button>
-          <button type="button" ng-click="controlCabRadio('main')" title="Radio Paradise" data-ef-cab="tap">Paradise</button>
         </div>
       </div>
     </div>
