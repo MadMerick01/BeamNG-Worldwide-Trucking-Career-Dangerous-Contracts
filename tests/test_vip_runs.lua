@@ -117,6 +117,25 @@ do
   T.eq(c.vipRun.elapsed, 0, 'the clock starts at the pick up')
 end
 
+-- At the pickup, GPS to drop-off shows the route without starting the clock; Pick up passenger still does.
+do
+  local c, a = game()
+  T.check(c:vipTeleport(1), 'teleporting to the pickup')
+  local spot = a.teleports[#a.teleports]
+  a.pose = { latitude = spot.latitude, longitude = spot.longitude }
+  F.advance(c, 5)
+  T.check(c:vipGpsRoute(1), 'the GPS shows the route to the drop-off')
+  T.eq(a.gps[#a.gps].name, 'VIP drop-off: ' .. ROUTE.track, 'to the track')
+  T.check(c:view().vip.feedback:find('Pick up passenger', 1, true) ~= nil, 'and says the clock waits')
+  local w = c:view().vip.waiting
+  T.check(w and w.routeGps and not w.gps, 'the waiting card lights its GPS button')
+  F.advance(c, 30)
+  T.eq(c.vipRun, nil, 'stopped at the pickup with the route on: the VIP still waits')
+  T.check(c:vipPickUp(1), 'picked up')
+  T.eq(c.vipRouteId, nil, 'the route GPS gives way to the run')
+  T.check(c:view().vip.run.gps, 'and the timing panel has the GPS on the drop-off')
+end
+
 -- Setting the GPS somewhere else cancels the choice: stopping at the airport then doesn't pick the VIP up.
 do
   local c, a = game()

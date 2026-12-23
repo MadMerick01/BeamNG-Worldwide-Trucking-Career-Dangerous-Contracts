@@ -1,0 +1,2 @@
+- **VIP Race Transit jobs now have a GPS button right on each job**, like fuel and power runs, so you no longer have to open a job to find it. Away from the pickup it sets the GPS to the pickup. At the pickup it shows the route to the drop-off.
+- **New GPS to drop-off button** next to Pick up passenger on the purple VIP card, so you can look at the route before the clock starts. The VIP still waits for you to press Pick up passenger. Saves still work.

@@ -428,7 +428,7 @@ function M.attach(c)
     self.gpsTown, self.gpsContract, self.gpsDepot = nil, nil, ok and hub.id or nil; self.gpsJob = nil
     self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
-    self.vipGpsId = nil
+    self.vipGpsId, self.vipRouteId = nil, nil
     self.gpsFeedback = ok and ('The GPS is set to ' .. name .. '.')
       or ('Could not set the GPS. Paste ' .. string.format('%.5f, %.5f', spot.latitude, spot.longitude) .. ' into the BeamNG.Earth map instead.')
     return ok == true
@@ -466,7 +466,7 @@ function M.attach(c)
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, ok and job.id or nil; self.gpsJob = nil
     self.gpsMine, self.gpsPowerRun = nil, nil
     self.gpsPickup = nil
-    self.vipGpsId = nil
+    self.vipGpsId, self.vipRouteId = nil, nil
     self.gpsFeedback = ok and (both and ('The GPS shows the whole run: ' .. startName .. ', then ' .. stopName .. '.')
       or ('The GPS is set to ' .. stopName .. '.')) or 'Could not set the GPS.'
     return ok == true

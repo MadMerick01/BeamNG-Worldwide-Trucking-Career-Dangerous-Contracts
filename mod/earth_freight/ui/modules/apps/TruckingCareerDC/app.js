@@ -1677,6 +1677,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       scope.vipTeleport = function (j) { if (vipId(j) && j.teleportAllowed) core('vipTeleport(' + j.id + ')') }
       scope.vipGps = function (j) { if (vipId(j) && scope.data.gpsAllowed) core('vipGps(' + j.id + ')') }
+      // Before the VIP gets in: the route from the pickup to the drop-off. Stopping there doesn't start the clock.
+      scope.vipGpsRoute = function (j) { if (vipId(j) && scope.data.gpsAllowed) core('vipGpsRoute(' + j.id + ')') }
+      // The GPS on a VIP job's row: the pickup, or once there, the route on to the drop-off. It sits on the row, so
+      // it doesn't open or close the row too.
+      scope.vipGpsRow = function (j, event) {
+        if (event && event.stopPropagation) event.stopPropagation()
+        if (j && j.atPickup) scope.vipGpsRoute(j)
+        else scope.vipGps(j)
+      }
       scope.vipPickUp = function (j) { if (vipId(j) && j.pickUpAllowed) core('vipPickUp(' + j.id + ')') }
       scope.vipGpsDropOff = function () { if (scope.data.gpsAllowed && scope.data.vip && scope.data.vip.run) core('vipGpsDropOff()') }
       scope.vipCancel = function () { if (scope.data.vip && scope.data.vip.run && scope.data.vip.run.cancelAllowed) core('vipCancel()') }

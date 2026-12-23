@@ -366,7 +366,7 @@ function M.attach(c)
     self.diag:event('gps', ok and ('power_source:' .. key) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPowerRun = nil, nil, nil, nil, nil; self.gpsJob = nil
     self.gpsMine = ok and key or nil
-    self.gpsPickup, self.vipGpsId = nil, nil
+    self.gpsPickup, self.vipGpsId, self.vipRouteId = nil, nil, nil
     self.gpsFeedback = ok and ('The GPS is set to ' .. spot.name .. '.')
       or ('Could not set the GPS. Paste ' .. string.format('%.5f, %.5f', spot.latitude, spot.longitude) .. ' into the BeamNG.Earth map instead.')
     return ok == true
@@ -437,7 +437,7 @@ function M.attach(c)
     self.diag:event('gps', ok and ('power_run:' .. job.id .. (both and ':route' or '')) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsMine = nil, nil, nil, nil, nil; self.gpsJob = nil
     self.gpsPowerRun = ok and job.id or nil
-    self.gpsPickup, self.vipGpsId = nil, nil
+    self.gpsPickup, self.vipGpsId, self.vipRouteId = nil, nil, nil
     self.gpsFeedback = ok and (both and ('The GPS shows the whole run: ' .. spot.name .. ', then ' .. job.plant.name .. '.')
       or ('The GPS is set to ' .. job.plant.name .. '.')) or 'Could not set the GPS.'
     return ok == true

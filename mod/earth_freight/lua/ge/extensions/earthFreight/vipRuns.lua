@@ -132,12 +132,30 @@ function M.attach(c)
     end
     local ok = self.adapter:setDestination(j.from.point, 'VIP pickup: ' .. j.from.name)
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil; self.gpsJob = nil
-    self.vipGpsId = ok and id or nil
+    self.vipGpsId, self.vipRouteId = ok and id or nil, nil
     self.vipFeedback = ok and ('The GPS is set to the pickup at ' .. j.from.name .. '. Stop there and ' .. j.vip.name
       .. ' gets in, then the GPS goes on to ' .. j.to.name .. '.')
       or ('Could not set the GPS. Paste ' .. string.format('%.5f, %.5f', j.from.point.latitude, j.from.point.longitude)
         .. ' into the BeamNG.Earth map instead.')
     return ok == true
+  end
+
+  -- GPS to a job's drop-off before the VIP gets in, to look at the route from the pickup. It is not the pickup's GPS,
+  -- so stopping at the pickup doesn't pick the VIP up and start the clock: Pick up passenger still does that.
+  function c:vipGpsRoute(id)
+    local j = self:vipJob(id)
+    if not j or not self.adapter.setDestination or self.state ~= 'READY' or not self.arrived or self.hire then
+      self.vipFeedback = 'The GPS cannot be set right now.'
+      return false
+    end
+    local ok = self.adapter:setDestination(j.to.point, 'VIP drop-off: ' .. j.to.name) == true
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil; self.gpsJob = nil
+    self.vipGpsId, self.vipRouteId = nil, ok and id or nil
+    self.vipFeedback = ok and ('The GPS shows the route to the drop-off at ' .. j.to.name .. '. The clock starts when you'
+      .. ' press Pick up passenger.')
+      or ('Could not set the GPS. Paste ' .. string.format('%.5f, %.5f', j.to.point.latitude, j.to.point.longitude)
+        .. ' into the BeamNG.Earth map instead.')
+    return ok
   end
 
   -- Teleport to pickup: a free relocation to a spot a little off the pickup, so two players don't land on each other.
@@ -163,7 +181,7 @@ function M.attach(c)
       return false
     end
     local ok = self:teleportToBooking()
-    if ok then self.vipGpsId, self.vipLanded = nil, j.id end
+    if ok then self.vipGpsId, self.vipRouteId, self.vipLanded = nil, nil, j.id end
     self.vipFeedback = ok and ('Off to ' .. j.from.name .. '. Let the world load and take your time: the clock only starts'
       .. ' when you press Pick up passenger.')
       or (self.shippingFeedback or 'BeamNG.Earth did not take the teleport.')
@@ -198,7 +216,7 @@ function M.attach(c)
     self.vipCancelArmed, self.vipLanded = nil, nil
     self.vipRun = { job = j, elapsed = 0, model = self.ownedParts and self.ownedParts.model, online = self:vipOnline() }
     if self.vipRun.online then self.mp:vipGo(j.id) end
-    self.vipGpsId, self.vipFeedback = nil, nil
+    self.vipGpsId, self.vipRouteId, self.vipFeedback = nil, nil, nil
     local gps = self:vipGpsDropOff()
     self:showFlash('delivered', 'VIP ON BOARD: GO!', j.vip.name .. ' is in. Get them to '
       .. j.to.name .. ' in ' .. vip.clock(j.target) .. ' (' .. vip.clock(j.early) .. ' for the ' .. math.floor(vip.BONUS_SHARE * 100 + 0.5) .. '% bonus).'
@@ -213,6 +231,7 @@ function M.attach(c)
     if not run or not self.adapter.setDestination then return false end
     local ok = self.adapter:setDestination(run.job.to.point, 'VIP drop-off: ' .. run.job.to.name) == true
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsPickup = nil, nil, nil, nil, nil; self.gpsJob = nil
+    self.vipRouteId = nil
     run.gps = ok
     return ok
   end
@@ -223,7 +242,7 @@ function M.attach(c)
     if not id then return end
     local j = self:vipJob(id)
     if not j or j.done then
-      self.vipGpsId = nil
+      self.vipGpsId, self.vipRouteId = nil, nil
       return
     end
     local here = self.lastSample
@@ -401,6 +420,7 @@ function M.attach(c)
         pickUpProblem = pickProblem,
         teleportAllowed = not j.done and problem == nil and not self.booking and not (d and d <= vip.PICKUP_METRES) or nil,
         gps = self.vipGpsId == j.id or nil,
+        routeGps = self.vipRouteId == j.id or nil,
         pickup = { latitude = j.from.point.latitude, longitude = j.from.point.longitude } }
       -- The job waiting where the player is, for the card at the top of the HUD on any tab: the one with the GPS on
       -- it first. Not while VIPs are off for now (a load on board, say), so driving past an airport shows nothing.
