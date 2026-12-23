@@ -1,0 +1,1 @@
+- **The radio no longer has a Favourites list.** Psyndora Chill and Add your own station are gone, and the radio just plays the live stations near your truck, the way it picks them as you drive. Any stations you had added yourself are no longer shown. Your saves still work.

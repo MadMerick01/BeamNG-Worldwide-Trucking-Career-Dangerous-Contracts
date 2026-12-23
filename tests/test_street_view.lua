@@ -245,11 +245,13 @@ do
   T.check(c2:view().radio.feedback == nil, 'nothing claimed while off')
   T.eq(F.controller():view().radio, nil, 'no server, no radio')
   local page = require('earthFreight/radioPage').html
-  for _, part in ipairs({ 'radio-browser.info', "fetch('/position?radio='", 'Follow my truck', 'Push the volume knob', 'Tune: next station', 'Preset ', 'textContent',
-      "name: 'Psyndora Chill'", 'Add your own station', 'Remove' }) do
+  for _, part in ipairs({ 'radio-browser.info', "fetch('/position?radio='", 'Follow my truck', 'Push the volume knob', 'Tune: next station', 'Preset ', 'textContent' }) do
     T.check(page:find(part, 1, true) ~= nil, 'radio page has ' .. part)
   end
   T.check(page:find('innerHTML', 1, true) == nil, 'station names never go in as HTML')
+  for _, gone in ipairs({ 'Favourites', 'Psyndora', 'Add your own station' }) do
+    T.check(page:find(gone, 1, true) == nil, 'radio page has no ' .. gone)
+  end
 end
 
 -- What the radio page says it plays: decoded, plain text, short.
