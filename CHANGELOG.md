@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 469 · 23 Dec 2026
+
+- Use Trucking Radio Lite for optional dash audio on Windows x64. BeamMP players can download just the small player from Dispatch → Radio. Single-player drivers can use the combined ZIP. Tune local stations with six presets and Follow.
+
 ## Build 468 · 23 Dec 2026
 
 - **The radio no longer has a Favourites list.** Psyndora Chill and Add your own station are gone, and the radio just plays the live stations near your truck, the way it picks them as you drive. Any stations you had added yourself are no longer shown. Your saves still work.
