@@ -74,6 +74,14 @@
     .ef-rsetup figure { flex:1 1 300px; margin:0 auto; max-width:360px; text-align:center; font-size:12px }
     .ef-rsetup figcaption { font:bold 11px sans-serif; color:#9ccbe8; text-transform:uppercase; letter-spacing:2px }
     .ef-rsetup img { display:block; width:100%; margin:10px auto }
+    .ef-radio-invite { display:flex; align-items:center; margin:6px 0 1px; border:1px solid #765832; border-radius:6px; background:linear-gradient(105deg,#302316,#15181b 75%) }
+    .ef-radio-invite button { background:transparent; border:none; color:#ffbe61; cursor:pointer; border-radius:5px; padding:7px }
+    .ef-radio-invite button:hover { background:#ffbc5814 }
+    .ef-radio-invite button:first-child { flex:1; display:flex; align-items:center; gap:9px; text-align:left; font:bold 14px sans-serif }
+    .ef-radio-invite svg { flex:none }
+    .ef-radio-invite small { display:block; font:12px/1.3 sans-serif; color:#e2d7c6 }
+    .ef-radio-invite strong { margin-left:auto; font:bold 12px sans-serif; white-space:nowrap }
+    .ef-radio-invite button:last-child { font:18px sans-serif; color:#c9d6d2; padding:5px 9px }
     .ef-receiver { display:flex; align-items:center; gap:5px; margin-top:5px; padding-top:5px; border-top:1px solid #354857 }
     .ef-receiver button { cursor:pointer; padding:0 5px; min-width:26px; min-height:26px; color:#eee; background:linear-gradient(#393939,#111); border:1px solid #444; border-radius:4px; font:bold 16px sans-serif }
     .ef-receiver button:hover { border-color:#ffbf66 }
@@ -403,6 +411,17 @@
       <button type="button" ng-click="help()" data-ef-cab="open" title="How to play: every part of the game explained" aria-label="Help: how to play"><b>Help</b> <small>how to play</small></button>
       <button type="button" ng-click="copySupport()" class="ef-dmenu-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : 'Buy MadMerick a coffee'}}</button>
       <div ng-if="hud.supportCopied" role="status" style="padding:2px 8px 4px;font-size:12px;color:#c9ad5f;">Paste it into your web browser. Thank you!</div>
+    </div>
+    <div class="ef-radio-invite" ng-if="showRadioInvite(data)">
+      <button type="button" ng-click="openDesk('radio')" data-ef-cab="open">
+        <svg aria-hidden="true" width="29" height="29" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M5 10L24 3"/><rect x="2" y="10" width="28" height="19" rx="3"/>
+          <circle cx="11" cy="20" r="5"/><path d="M20 16h6m-6 4h6m-6 4h3"/>
+        </svg>
+        <span>Free dash radio<small>Hear local stations as you drive</small></span>
+        <strong>Set up ›</strong>
+      </button>
+      <button type="button" ng-click="dismissRadioInvite()" data-ef-cab="tap" title="Hide this invitation" aria-label="Hide radio invitation">×</button>
     </div>
     <div ng-if="data.radio.cab" class="ef-receiver" ng-class="{'ef-wide': hud.radioExpanded, 'ef-lit': data.radio.cab.connected && data.radio.cab.power}">
       <button type="button" class="ef-power" aria-label="Radio power" ng-attr-aria-pressed="{{data.radio.cab.power}}" ng-disabled="!data.radio.cab.connected" ng-click="controlCabRadio('power')" data-ef-cab="tap">⏻</button>

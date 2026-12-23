@@ -2945,3 +2945,19 @@ test('Cab radio setup offers the fixed native download and enables the dash', ()
   assert.equal(a.commands.at(-1), fixed("controlCabRadio('enable')"))
   assert.equal(a.scope.hud.radioLinkCopied, true)
 })
+
+test('Radio invitation is dismissible and stays hidden after cab setup', () => {
+  const d = { state: 'READY', balance: 0, radio: {} }
+  const a = app()
+  a.state(d)
+  assert.equal(a.scope.showRadioInvite(d), true)
+  for (const radio of [null, { open: true }, { playing: 'Coast' }, { cab: { connected: false } }]) {
+    assert.equal(a.scope.showRadioInvite({ ...d, radio }), false)
+  }
+  a.scope.dismissRadioInvite()
+  assert.equal(a.scope.showRadioInvite(d), false)
+  const b = app()
+  b.state({ ...d, radio: { cab: { connected: true } } })
+  b.state(d)
+  assert.equal(b.scope.showRadioInvite(d), false)
+})
