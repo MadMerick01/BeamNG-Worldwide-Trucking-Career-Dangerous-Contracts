@@ -336,6 +336,7 @@ Open Dispatch > More > Radio. For browser playback, choose Open radio.
 For dash audio on Windows 10/11 x64, keep your current mod. BeamNG.Earth Add-ons and the standard single-player ZIP include the controls. On BeamMP the server supplies them. You only need the separate player once per PC.
 Choose Download Radio Player. This enables the controls and copies the link in case the browser does not open. Save TruckingRadio.exe in a permanent folder and double-click it. If you already have it from the combined ZIP, run that copy and choose Enable cab radio.
 Look for Connected, then press the power knob on the dash. Press ▼ for six nearby presets. Scan searches again. Follow retunes as you travel. Try Paradise if nearby stations are unavailable.
+Press ☆ Save while a station plays to store it on this PC. Press its name to tune in anywhere, or × to clear that slot. Selecting a favourite pauses Follow until you pick a local station or press Scan.
 The player lives in the Windows system tray near the clock. Right-click its icon for Start with Windows or Exit. Otherwise run it again after restarting Windows. While powered, it sends approximate in-game coordinates to Radio Browser.
 Street View and the browser radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.
 Street View, the radio, the base map, Stickman GPS and the track maker share one browser window, with a tab for each down its left side. Once it's open, their buttons on the HUD switch its tab instead of opening another window.

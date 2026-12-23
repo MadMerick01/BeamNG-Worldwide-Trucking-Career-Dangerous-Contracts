@@ -98,6 +98,10 @@
     .ef-band { grid-column:1/-1; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:4px }
     .ef-band > div { grid-column:1/-1; display:flex; gap:4px }
     .ef-band button { flex:auto; font:bold 11px sans-serif; padding:3px }
+    .ef-band .ef-memory { display:flex; flex:1 1 0; min-width:0 }
+    .ef-memory button { min-width:0; min-height:28px; color:#ffcf88; border-color:#75532a; background:linear-gradient(#473721,#17120c); white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+    .ef-memory button[aria-pressed=true] { color:#ffcf74; border-color:#fbb94d; text-shadow:0 0 6px #ffae32; background:#382209 }
+    .ef-memory button.ef-clear { flex:0 0 24px; color:#eee; font-size:16px }
     .ef-band small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font:10px sans-serif }
     .ef-band button[aria-pressed=true] { color:#ffbf66; box-shadow:inset 0 2px 5px #000; border-color:#926331 }
     .ef-wide .ef-minus { grid-area:2/2 }
@@ -414,10 +418,22 @@
       <button type="button" ng-if="hud.radioExpanded" class="ef-settings" ng-click="data.radio.cab.band && data.radio.cab.power ? controlCabRadio('next') : openDesk('radio')" ng-attr-aria-label="{{data.radio.cab.band && data.radio.cab.power ? 'Next station' : 'Radio settings'}}" data-ef-cab="dial">{{data.radio.cab.band && data.radio.cab.power ? '▶' : '⚙︎'}}</button>
       <div class="ef-band" ng-if="hud.radioExpanded && data.radio.cab.band && data.radio.cab.power">
         <button type="button" ng-repeat="n in [1,2,3,4,5,6]" ng-disabled="!data.radio.cab.band.presets[$index]" ng-click="controlCabRadio('preset' + n)" ng-attr-title="{{data.radio.cab.band.presets[$index]}}" aria-pressed="{{data.radio.cab.band.selected === n}}" data-ef-cab="tap">{{n}}<small>{{data.radio.cab.band.presets[$index] || '—'}}</small></button>
+        <div ng-if="data.radio.cab.band.favourites" role="group" aria-label="Favourite stations">
+          <span class="ef-memory" ng-repeat="n in [1,2,3]">
+            <button type="button" ng-if="!data.radio.cab.band.favourites['f'+n]" ng-click="controlCabRadio('save'+n)"
+              ng-disabled="data.radio.cab.status !== 'playing'" data-ef-cab="tap"
+              ng-attr-title="{{data.radio.cab.status === 'playing' ? 'Save ' + data.radio.cab.band.station + ' as favourite ' + n : 'Play a station to save it'}}">☆ Save</button>
+            <button type="button" ng-if="data.radio.cab.band.favourites['f'+n]" ng-click="controlCabRadio('recall'+n)"
+              aria-pressed="{{data.radio.cab.band.favourites.active === n}}" data-ef-cab="tap"
+              ng-attr-title="Play {{data.radio.cab.band.favourites['f'+n]}} and pause Follow">★ {{data.radio.cab.band.favourites['f'+n]}}</button>
+            <button type="button" class="ef-clear" ng-if="data.radio.cab.band.favourites['f'+n]" ng-click="controlCabRadio('clear'+n)"
+              ng-attr-title="Clear {{data.radio.cab.band.favourites['f'+n]}}" aria-label="Clear favourite {{n}}" data-ef-cab="tap">×</button>
+          </span>
+        </div>
         <div>
           <button type="button" ng-click="controlCabRadio('prev')" aria-label="Previous station" data-ef-cab="dial">◀︎</button>
           <button type="button" ng-click="controlCabRadio('scan')" data-ef-cab="tap">Scan</button>
-          <button type="button" ng-click="controlCabRadio('follow')" aria-pressed="{{data.radio.cab.follow}}" data-ef-cab="tap">Follow {{data.radio.cab.follow ? 'on' : 'off'}}</button>
+          <button type="button" ng-click="controlCabRadio('follow')" ng-disabled="data.radio.cab.band.favourites.held" ng-attr-title="{{data.radio.cab.band.favourites.held ? 'Choose a local station or Scan to resume' : 'Follow the truck'}}" aria-pressed="{{data.radio.cab.follow && !data.radio.cab.band.favourites.held}}" data-ef-cab="tap">Follow {{data.radio.cab.band.favourites.held ? 'paused' : data.radio.cab.follow ? 'on' : 'off'}}</button>
           <button type="button" ng-click="controlCabRadio('main')" title="Radio Paradise" data-ef-cab="tap">Paradise</button>
         </div>
       </div>
@@ -2505,7 +2521,7 @@
               <li><b>Get the player</b>
                 <div>BeamNG.Earth Add-ons, BeamMP or standard ZIP? You only need the free Windows player.</div>
                 <button type="button" class="ef-yard-buy" ng-click="downloadRadio()" data-ef-cab="open">Download Radio Player</button>
-                <small>325 KB · Unsigned</small>
+                <small>Windows x64 · Unsigned</small>
                 <div ng-if="hud.radioLinkCopied" role="status">Link copied. Paste it into your browser if needed.</div>
               </li>
               <li><b>Run TruckingRadio.exe</b>
@@ -2521,9 +2537,12 @@
             <figure>
               <figcaption>Dash preview</figcaption>
               <img src="/ui/modules/apps/TruckingCareerDC/radio-preview.png" alt="Expanded radio with station dial, volume controls and six presets">
-              <div>Follow retunes as you drive. Scan searches again.</div>
+              <div>☆ Save stores the station. Select ★ to play it or × to clear it.</div>
             </figure>
           </div>
+          <p ng-if="data.radio.cab.connected && !data.radio.cab.band.favourites">For favourite slots, download the latest TruckingRadio.exe, exit the old tray player and run the new copy.
+            <button type="button" class="ef-yard-buy" ng-click="downloadRadio()" data-ef-cab="open">Update Radio Player</button>
+          </p>
           <p ng-if="data.radio.cab.connected">Connected. Press ⏻ on the dash, then ▼ to scan or pick a preset. For automatic startup, right-click the player near the Windows clock and select Start with Windows.</p>
           <div style="font-size:12px;color:#abbdc8;margin:8px 0;">While powered, the player uses your approximate in-game position to find stations on Radio Browser.</div>
           <span ng-if="data.radio.cab">{{cabStatus(data.radio.cab)}} · {{data.radio.cab.volume}}%

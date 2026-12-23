@@ -14,6 +14,8 @@ In Dispatch > More > Radio, enable cab radio. Press power on the dash and expand
 Use the six presets, tune knob, previous button or Scan. Follow retunes as you
 travel. Paradise selects Radio Paradise. The station display opens settings.
 
+Press ☆ Save while listening to store a station in one of three slots. Select the station to listen anywhere, or × to clear it. Choosing a favourite pauses Follow until you select a local station or press Scan. Favourites stay in your Windows account across single player and BeamMP.
+
 While powered on, the app searches Radio Browser using approximate in-game
 coordinates rounded to three decimals. Streams come directly from broadcasters,
 some over unencrypted HTTP. Unsupported stations are skipped. Game controls

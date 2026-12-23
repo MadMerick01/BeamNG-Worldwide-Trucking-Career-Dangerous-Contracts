@@ -178,7 +178,23 @@ struct Player {
     }
 };
 
+// Per-user storage shared by single player and BeamMP. Never send stream URLs to the mod.
+static constexpr wchar_t settingsKey[]=L"Software\\WorldwideTrucking\\Radio";
+static bool saveFavourites(const Favourites& favourites) {
+    auto bytes=favourites.encode();
+    return RegSetKeyValueW(HKEY_CURRENT_USER,settingsKey,L"Favourites",REG_BINARY,
+                           bytes.data(),DWORD(bytes.size()))==ERROR_SUCCESS;
+}
+static Favourites loadFavourites() {
+    char bytes[32768];
+    DWORD size=sizeof(bytes);
+    if(RegGetValueW(HKEY_CURRENT_USER,settingsKey,L"Favourites",RRF_RT_REG_BINARY,
+                    nullptr,bytes,&size)!=ERROR_SUCCESS) return {};
+    return Favourites::decode(string(bytes,size));
+}
+
 struct Radio {
+    Radio(){ tuner.favourites=loadFavourites(); }
     Player player;
     Tuner tuner;
     std::shared_ptr<std::atomic_bool> cancelled;
@@ -189,8 +205,7 @@ struct Radio {
         if(cancelled) *cancelled=true;
         pending={};
         player.stop();
-        tuner=Tuner{};
-        tuner.serial=serial;
+        tuner.reset(serial);
         nextSearch=nextGps=0;
     }
     ~Radio(){reset();}
@@ -207,7 +222,8 @@ struct Radio {
             if(p.valid()) { tuner.here=p; nextGps=now+5000; }
         }
         auto before=tuner.current.url;
-        tuner.command(id,c.value("action",""));
+        auto action=c.value("action","");
+        tuner.command(id,action,player.status()=="playing" && player.active==before,saveFavourites);
         if(pending.valid() && pending.wait_for(std::chrono::milliseconds(0))==std::future_status::ready)
             tuner.refresh(pending.get());
         if(!pending.valid() && tuner.here && (tuner.scan || !tuner.searched ||

@@ -2028,7 +2028,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.openTrackMaker = function () { core('openTrackMaker()') }
       scope.controlCabRadio = function (action) {
         if (!scope.data.radio || ['enable', 'disable', 'power', 'up', 'down', 'prev', 'next', 'scan', 'follow', 'main',
-          'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6'].indexOf(action) < 0) return
+          'preset1', 'preset2', 'preset3', 'preset4', 'preset5', 'preset6',
+          'save1', 'save2', 'save3', 'recall1', 'recall2', 'recall3', 'clear1', 'clear2', 'clear3'].indexOf(action) < 0) return
         core("controlCabRadio('" + action + "')")
       }
       scope.cabStatus = function (cab) {

@@ -1,0 +1,1 @@
+- Save three favourite stations on the expanded dash. Select a favourite to listen anywhere, or × to clear it. Update TruckingRadio.exe from Dispatch → Radio to see the new buttons.

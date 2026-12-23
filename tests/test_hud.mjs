@@ -2921,13 +2921,15 @@ test('Cab sound files are packaged PCM and existing delivery and EMP controls st
 test('Cab radio only sends fixed controls and shows confirmed playback', () => {
   const a = app()
   a.state({ state: 'READY', radio: {} })
-  for (const action of ['enable', 'power', 'up', 'down', 'disable', 'follow', 'prev', 'next', 'scan', 'main', 'preset1', 'preset6']) {
+  for (const action of ['enable', 'power', 'up', 'down', 'disable', 'follow', 'prev', 'next', 'scan', 'main', 'preset1', 'preset6', 'save1', 'save2', 'save3', 'recall1', 'recall2', 'recall3', 'clear1', 'clear2', 'clear3']) {
     a.scope.controlCabRadio(action)
     assert.equal(a.commands.at(-1), fixed("controlCabRadio('" + action + "')"))
   }
   const n = a.commands.length
   a.scope.controlCabRadio('unknown')
   a.scope.controlCabRadio('preset7')
+  a.scope.controlCabRadio('save4')
+  a.scope.controlCabRadio('clear0')
   assert.equal(a.commands.length, n)
   assert.equal(a.scope.cabStatus({connected: false}), 'Start TruckingRadio.exe')
   assert.equal(a.scope.cabStatus({connected: true, power: true, status: 'off'}), 'Tuning…')

@@ -76,6 +76,8 @@ Open **Dispatch → More → Radio**. For browser playback, choose **Open radio*
 2. When **Connected** appears, press **⏻** on the dash, then **▼** to choose a station. **Scan** searches again, **Follow** retunes as you drive and **Paradise** plays a fixed station. Stop browser playback first to avoid hearing two stations.
 3. To start the player automatically, right-click its icon near the Windows clock and choose **Start with Windows**. Otherwise run it again after restarting Windows.
 
+Press ☆ Save while listening to store a station in one of three slots. Select the station to listen anywhere, or × to clear it. Choosing a favourite pauses Follow until you select a local station or press Scan. Favourites stay in your Windows account across single player and BeamMP.
+
 If the dash says **Start TruckingRadio.exe**, check the system tray, including hidden icons. The player has no main window. While powered on, it sends approximate in-game truck coordinates to Radio Browser to find nearby stations.
 
 ## Play alone: install

@@ -151,6 +151,10 @@ function M.new(env)
   s.cabVolume, s.cabFollow, s.cabSerial = 35, true, 0
   local tuning = { next = true, prev = true, scan = true, main = true }
   for i = 1, 6 do tuning['preset' .. i] = true end
+  local memory = {}
+  for i = 1, 3 do
+    for _, kind in ipairs({'save', 'recall', 'clear'}) do memory[kind .. i] = i end
+  end
   local cabStates = { off = true, tuning = true, playing = true, error = true }
   local function disconnectCab()
     s.cabPower, s.cabSeen, s.cabStatus = false, nil, nil
@@ -179,7 +183,15 @@ function M.new(env)
     if not state then return false end
     if action == 'power' and state.connected then self.cabPower = not self.cabPower
     elseif action == 'follow' and state.band then self.cabFollow = not self.cabFollow
-    elseif tuning[action] and state.band and state.power then
+    elseif (tuning[action] or memory[action]) and state.band and state.power then
+      if memory[action] then
+        local slots = state.band.favourites
+        if not slots then return false end
+        local occupied = slots['f' .. memory[action]] ~= nil
+        if action:sub(1,4) == 'save' then
+          if occupied or state.status ~= 'playing' then return false end
+        elseif not occupied then return false end
+      end
       self.cabAction, self.cabSerial = action, self.cabSerial + 1
     elseif action == 'up' then self.cabVolume = math.min(100, self.cabVolume + 5)
     elseif action == 'down' then self.cabVolume = math.max(0, self.cabVolume - 5)
@@ -242,6 +254,10 @@ function M.new(env)
         local q, presets = M.query(path, 60), {}
         for i = 1, 6 do presets[i] = q['p' .. i] end
         s.cabBand = { station = q.station, info = q.info, presets = presets, selected = tonumber(q.selected) }
+        if q.memory == '1' then
+          s.cabBand.favourites = { f1 = q.f1, f2 = q.f2, f3 = q.f3, active = tonumber(q.active),
+            held = (tonumber(q.held) or 0) > 0 }
+        end
       end
       return json(function()
         local reply = { version = 1, power = state.power, volume = state.volume }

@@ -1,6 +1,7 @@
 #pragma once
 #include <json.hpp>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <optional>
 #include <string>
@@ -59,7 +60,39 @@ inline Stations nearby(const Json& rows, Point here, int radius) {
     return list;
 }
 
+struct Favourites {
+    std::array<std::optional<Station>,3> slots{};
+    string encode() const {
+        Json rows=Json::array();
+        for(const auto& s:slots) {
+            if(!s) rows.push_back(nullptr);
+            else rows.push_back({{"name",s->name},{"url",s->url},{"geo_lat",s->at.lat},{"geo_long",s->at.lon}});
+        }
+        return rows.dump();
+    }
+    static Favourites decode(const string& data) {
+        Favourites result;
+        auto rows=Json::parse(data,nullptr,false);
+        if(!rows.is_array() || rows.size()!=3) return result;
+        for(int i=0;i<3;++i) {
+            // Apply the same URL and coordinate checks as for directory results.
+            auto valid=nearby(Json::array({rows[i]}),{0,0},20100);
+            if(!valid.empty()) result.slots[i]=valid.front();
+        }
+        return result;
+    }
+};
+
 struct Tuner {
+    Favourites favourites;
+    int recalled=0;
+    bool saveError=false;
+    void reset(int id) {
+        auto keep=std::move(favourites);
+        *this=Tuner{};
+        favourites=std::move(keep);
+        serial=id;
+    }
     Station current=paradise;
     Stations stations;
     std::optional<Point> here, searched;
@@ -78,12 +111,37 @@ struct Tuner {
         scan=scanning=false;
         failures=0;
     }
-    void command(int id, const string& action) {
+    void command(int id, const string& action, bool playing=false,
+                 bool (*persist)(const Favourites&)=nullptr) {
         if (serial==id) return;
         serial=id;
+        saveError=false;
+        for(int n=1;n<=3;++n) {
+            auto suffix=std::to_string(n);
+            const auto& slot=favourites.slots[n-1];
+            if(action=="recall"+suffix && slot) {
+                current=*slot;
+                recalled=n;
+                fixed=true;
+                scan=false;
+                failures=0;
+                return;
+            }
+            bool clear=action=="clear"+suffix;
+            if(clear || action=="save"+suffix) {
+                if(clear ? !slot : (slot || !playing)) return;
+                auto updated=favourites;
+                if(clear) updated.slots[n-1].reset();
+                else updated.slots[n-1]=current;
+                if(!persist || !persist(updated)) { saveError=true; return; }
+                favourites=std::move(updated);
+                if(clear && recalled==n) { recalled=0; fixed=false; }
+                return;
+            }
+        }
         failures=0;
-        if (action=="main") { current=paradise; fixed=true; scan=false; return; }
-        if (action=="scan") { scan=true; fixed=false; return; }
+        if (action=="main") { recalled=0; current=paradise; fixed=true; scan=false; return; }
+        if (action=="scan") { recalled=0; scan=true; fixed=false; return; }
         int n=(int)stations.size(), i=index();
         if (!n) return;
         if (action=="next") i=(i+1)%n;
@@ -91,10 +149,11 @@ struct Tuner {
         else if (action.size()==7 && action.rfind("preset",0)==0 && action[6]>='1' && action[6]<='6')
             i=action[6]-'1';
         else return;
-        if (i>=0 && i<n) { current=stations[i]; fixed=scan=false; }
+        if (i>=0 && i<n) { recalled=0; current=stations[i]; fixed=scan=false; }
     }
     void skip() {
         if (current.url==paradise.url) return;
+        if (recalled) { recalled=0; fixed=false; }
         if (++failures >= (int)stations.size()) current=paradise;
         else current=stations[(index()+1)%stations.size()];
     }
@@ -103,10 +162,19 @@ struct Tuner {
         if (scanning) info="Scanning...";
         else if (here && current.url!=paradise.url) info=std::to_string(lround(here->km(current.at)))+" km";
         else if (searched && stations.empty()) info="No local stations";
+        if(saveError) info="Could not update favourite";
         string path="/cab-radio/v1/"+status+"?local=1&loc="+(locate?"1":"0")+
             "&station="+escape(current.name)+"&info="+escape(info)+"&selected="+std::to_string(index()+1);
         for (size_t i=0;i<stations.size() && i<6;++i)
             path+="&p"+std::to_string(i+1)+"="+escape(stations[i].name);
+        path+="&memory=1&held="+std::to_string(recalled);
+        for(int i=0;i<3;++i) {
+            const auto& slot=favourites.slots[i];
+            if(!slot) continue;
+            path+="&f"+std::to_string(i+1)+"="+escape(slot->name);
+            if(slot->url==current.url && (!recalled || recalled==i+1))
+                path+="&active="+std::to_string(i+1);
+        }
         return path;
     }
 };
