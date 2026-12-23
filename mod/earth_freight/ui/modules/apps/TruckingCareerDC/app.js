@@ -1639,6 +1639,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         restoreDistance = false
         kept.distance = distance
       }
+      // Roll: deals the jobs board again, with new drop-offs and pay (core.lua rollJobs).
+      scope.rollJobs = function () {
+        if (!scope.boardTown(scope.data) || scope.data.load) return
+        core('rollJobs()')
+      }
       scope.hasOutside = function (list) { return listOf(list).some(function (j) { return !!j.outside }) }
       scope.takeJob = function (job) {
         if (!scope.data.town || scope.data.load || !job || !job.allowed || !plainId(job.id)) return
@@ -2939,7 +2944,8 @@ function jobsMapFactory() {
       // Before the jobs board opens there are no jobs yet (a town deals them when you stop at its pickup point), so
       // the map shows where to go instead: the pickup point, the fuel depot and the Nearby towns and businesses. A
       // click on one sets the GPS to it, as its GPS button does.
-      var NEARBY_PINS = 8
+      // Every Nearby row (towns and businesses alike) gets a pin, so the map shows all the pickups around you.
+      var NEARBY_PINS = 12
       var places = function () {
         var d = scope.data || {}, t = town(), out = []
         if (t && t.pickup && valid(t.pickup.at)) {

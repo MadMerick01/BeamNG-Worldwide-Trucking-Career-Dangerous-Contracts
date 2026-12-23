@@ -352,23 +352,37 @@ function M.new(adapter, scene, report, catalog, townPickup)
   -- Independent of the moving scene window. Keep only small filtered answers
   -- across board revisions, never the regional tile set or all Long matches.
   local filtered, slot = {}, 0
-  function d:candidates(origin, band, targets, haulTarget)
+  function d:candidates(origin, band, targets, haulTargets)
     destinations = destinations + 1
     local found, seen = {}, {}
-    local far, bestHaul, bestGap = {}, nil, nil
+    local far = {}
+    -- The best few towns and the best few businesses for each long haul's distance: as many as
+    -- there are long hauls, since earlier long hauls can only have taken one fewer.
+    local hauls = {}
+    for i = 1, 2 * #(haulTargets or {}) do hauls[i] = {} end
+    local keep = haulTargets and #haulTargets or 0
     local function eligible(stop, metres) return jobs.freightDistanceAllowed(origin, stop, metres) end
     local function add(stop, metres)
       if stop.id == origin.id or seen[stop.id] or not metres or metres <= band[1]*1000
           or metres > band[2]*1000 or not eligible(stop, metres) then return end
       local km = metres / 1000
-      -- With a local pool the three ordinary jobs cannot use a stop beyond
-      -- 20 km. Only the best long-haul match there can win. If the local
-      -- pool is empty the original selector needs the entire sparse list.
-      if haulTarget and km > jobs.MAX_KM then
-        local gap = math.abs(km - haulTarget)
-        if not bestGap or gap < bestGap or gap == bestGap and
-            (km < bestHaul.km or km == bestHaul.km and stop.id < bestHaul.place.id) then
-          bestHaul, bestGap = { place = stop, km = km }, gap
+      -- With a local pool the ordinary jobs cannot use a stop beyond 20 km. Only the best long-haul
+      -- matches there can win. If the local pool is empty the original selector needs the entire
+      -- sparse list.
+      if haulTargets and km > jobs.MAX_KM then
+        for i, target in ipairs(haulTargets) do
+          local rows, gap = hauls[2 * i - (stop.type == 'business' and 0 or 1)], math.abs(km - target)
+          local position = #rows + 1
+          for j, row in ipairs(rows) do
+            if gap < row.gap or gap == row.gap and (km < row.km or km == row.km and stop.id < row.place.id) then
+              position = j
+              break
+            end
+          end
+          if position <= keep then
+            table.insert(rows, position, { place = stop, km = km, gap = gap })
+            rows[keep + 1] = nil
+          end
         end
         if #found == 0 then
           seen[stop.id] = true
@@ -401,8 +415,27 @@ function M.new(adapter, scene, report, catalog, townPickup)
       for _, stop in ipairs(depots) do add(stop, places.roadEstimate(origin, stop)) end
     end
     if ownedDepot then add(ownedDepot, places.roadEstimate(origin, ownedDepot)) end
+    -- A business pickup sends loads to towns as well as businesses: the board takes turns
+    -- between them (jobs.board). A town's own board already covers the towns.
+    if origin.type == 'business' then
+      places.ensure(origin)
+      for _, town in ipairs(places.within(origin, band[2] * 1000 / places.ROAD_FACTOR)) do
+        add(town, places.roadEstimate(origin, town))
+      end
+    end
     if #found == 0 then found = far
-    elseif bestHaul then found[#found+1] = bestHaul end
+    else
+      local added = {}
+      for _, row in ipairs(found) do added[row.place.id] = true end
+      for _, rows in ipairs(hauls) do
+        for _, row in ipairs(rows) do
+          if not added[row.place.id] then
+            added[row.place.id] = true
+            found[#found+1] = { place = row.place, km = row.km }
+          end
+        end
+      end
+    end
     if #found == 0 and origin.type == 'business' then
       for _, row in ipairs(jobs.destinations(origin, math.max(jobs.MAX_KM, band[2]))) do
         if eligible(row.place, row.km * 1000) then found[#found+1] = row end

@@ -1,0 +1,6 @@
+- **Jobs boards are much fuller.** Every town's board now has three jobs each of parts, bricks and its fluid instead of one, spread evenly over short, medium and long distances, plus three long hauls instead of one, so a town posts 13 jobs instead of 5. Business freight pickups post 12 jobs instead of 4. The jobs map fills up with pins, even in quiet places like the south of New Zealand.
+- **New ROLL button on the jobs board.** Press ROLL next to the ? at the top of the jobs board for a fresh set of jobs from the same pickup. It's free and you can roll as often as you like.
+- Towns now count as much as businesses: a business pickup's loads take turns between towns and businesses, instead of nearly always going to another business.
+- Before you reach the pickup point, the jobs map now shows up to 12 nearby towns and freight pickups instead of 8.
+- With more jobs on a board, a good never goes to the same town or business twice, and the Short, Medium and Long buttons spread their jobs from one end of the range to the other.
+- Your saves still work. Nothing to delete.

@@ -40,7 +40,9 @@ In a town, the Jobs page is a map of the town's jobs, so you can see what each t
 Green pay is better than usual, red is worse. A shortage pays double, and a jackpot pays even more.
 Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one with the Any, Short, Medium and Long buttons at the top of the Jobs page.
 Prefer miles? Press mi on the km | mi switch next to those buttons, or pick Miles on the start page. Every distance and speed then shows in miles, feet and mph, on the HUD and in the game's messages. It stays set on this PC for every save, and online play works the same either way.
-Every board also has a long haul of parts or bricks to a town {longHaulMinKm} to {longHaulMaxKm} km away, for bigger pay.
+Every town's board has {jobRounds} jobs each of parts, bricks and its fluid, spread evenly over short, medium and long distances, plus {longHauls} long hauls of parts or bricks to towns {longHaulMinKm} to {longHaulMaxKm} km away, for bigger pay, and an off-road drop.
+Business freight pickups add their own jobs on top, and their loads go to towns as often as to businesses.
+Don't like what's on offer? Press ROLL at the top of the jobs board for a fresh set of jobs from the same pickup. It's free and you can roll as often as you like. Finishing a job deals a new board too.
 Too big for your car? Use the Load slider on the jobs board to take part of a job, for part of the pay.
 Rough roads and steep ground pay more. The number next to the town's name shows how much, such as ×2.7.
 Press GPS on a job's line to see the route before you take it. The button turns yellow and the GPS says where it's set.
@@ -51,7 +53,7 @@ Pay only goes up when a road is measured: a job never pays less than the board s
 # depot | Pickup points and the jobs board
 Every town has a pickup point near its middle, on the nearest road. Stop your truck within {pickupMetres} m of it and Dispatch opens on the Jobs page with the jobs board.
 The buttons at the top of the Jobs page pick what you see: Any, Short, Medium and Long show the map, and Contracts shows the contract cards. Your choice is kept for next time.
-On the map you're the white arrow in the middle and each job is a pin with its pay. Pick a pin and that job's card opens under the map with its details, GPS, Load slider and Take job, and the pin gets a gold ring. When a pin has several jobs, each click picks the next one. Click the card's top line to close it. Press Take job and Dispatch closes so you can drive.
+On the map you're the white arrow in the middle and each job is a pin with its pay. Pick a pin and that job's card opens under the map with its details, GPS, Load slider and Take job, and the pin gets a gold ring. ROLL, next to the ?, deals a new set of jobs. When a pin has several jobs, each click picks the next one. Click the card's top line to close it. Press Take job and Dispatch closes so you can drive.
 The map zooms to fit every job at the distance you pick, even far ones, and zooms again each time you press a distance. + and - zoom it yourself.
 Picking a job also sets the GPS to it. Once the GPS has planned the route, the map draws it along the roads and the card's pay goes by the real road distance. A winding road pays more, and the pay never drops below what the card first showed.
 Press Full screen in the map's corner and Dispatch grows to fill almost the whole screen, with a much bigger map. Press Smaller to bring it back.
@@ -80,6 +82,7 @@ If your trailer falls out of the world with part of your job in it, the job is k
 # freight | Business freight
 Yellow DELIVERIES HERE flags mark freight pickups. Stop within {freightVehicleMetres} m, or park within that distance and walk up to the freight door. Dispatch opens the same jobs board for either approach.
 Nearby, on the Jobs page, lists towns and businesses. Select GPS beside a business to route to its pickup. The distance filter also sets the board's delivery range.
+A business's jobs board takes turns between towns and businesses, so half its loads go to a town's pickup point.
 Business jobs work online too. They use compatible cargo and a minimum of {freightMinMetres} m straight-line separation. Businesses inside a town share that town's demand and shortage bonuses.
 Finish or abandon your current contract before taking another job or loading a dedicated fuel run.
 If you lose the route, use GPS to delivery on your job on the Jobs page to restore it.

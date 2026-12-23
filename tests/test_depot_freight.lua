@@ -29,9 +29,14 @@ c.garage.fitted.box = 'pickup_cargo_load_box_m'
 
 F.drive(c, a, origin)
 c.freightOrigin, c.freightOriginSelected = origin, true
+-- Towns and businesses take turns on a business's board, so Roll until the one business here gets a parcel.
 local offer
-for _, job in ipairs(c:board(origin)) do
-  if job.to == destination.id then offer = job; break end
+for _ = 1, 30 do
+  for _, job in ipairs(c:board(origin)) do
+    if job.to == destination.id and job.good ~= 'water' and job.good ~= 'fuel' then offer = job; break end
+  end
+  if offer then break end
+  c:rollJobs()
 end
 T.check(offer, 'a nearby ordinary business offer is available at an owned physical depot')
 if not offer then T.done('Native freight at a physical depot'); return end
