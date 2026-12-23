@@ -286,7 +286,7 @@ function M.attach(c)
     self.diag:event('gps', ok and ('pickup:' .. place.id) or tostring(why), ok and 'I' or 'W')
     self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun = nil, nil, nil, nil; self.gpsJob = nil
     self.gpsPickup = ok and place.id or nil
-    self.vipGpsId = nil
+    self.vipGpsId, self.vipRouteId = nil, nil
     self.gpsFeedback = ok and ('The GPS is set to the ' .. name .. '.') or 'Could not set the GPS.'
     return ok == true
   end
