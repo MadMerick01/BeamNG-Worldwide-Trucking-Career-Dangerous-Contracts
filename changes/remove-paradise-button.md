@@ -1,0 +1,1 @@
+- Removed the Paradise button from the dash radio. Radio Paradise remains the automatic fallback.
