@@ -5,7 +5,7 @@ local location = require('earthFreight/location')
 
 -- The routes: every one has a unique id, both points, and its two ends within 50 km of each other.
 do
-  T.eq(#vip.ROUTES, 94, 'the 94 airport and racetrack pairs')
+  T.eq(#vip.ROUTES, 93, 'the 93 airport and racetrack pairs')
   local seen = {}
   for _, r in ipairs(vip.ROUTES) do
     T.check(not seen[r.id], 'route ids are unique: ' .. r.id)

@@ -20,6 +20,7 @@
 -- ROUTES: every airport with airline flights within 50 km of a well-known circuit (OurAirports, F1DB and Wikipedia
 -- for where they are; OpenStreetMap routing for km, the road distance). Each point is on the road nearest the airport's
 -- reference point or the circuit's middle (OpenStreetMap routing again), so it can be driven to; not checked in game. Pure data and maths; the controller's side is vipRuns.lua.
+-- Left out: Guia Circuit (Macau), whose roads don't drive well in game (MadMerick, 23 Dec).
 -- The server (the private trucking-server repo) keeps a copy of each route's id and km, and the same maths: a test
 -- there checks they agree.
 local location = require('earthFreight/location')
@@ -72,8 +73,6 @@ M.ROUTES = {
     air = { latitude = -33.41250, longitude = 149.65544 }, circuit = { latitude = -33.44850, longitude = 149.55433 } },
   { id = 'sandown_raceway_mbw', track = 'Sandown Raceway', airport = 'Melbourne Moorabbin Airport', iata = 'MBW', country = 'Australia', km = 13.7,
     air = { latitude = -37.97677, longitude = 145.09505 }, circuit = { latitude = -37.95007, longitude = 145.16407 } },
-  { id = 'guia_circuit_mfm', track = 'Guia Circuit (Macau)', airport = 'Macau International Airport', iata = 'MFM', country = 'Macau', km = 14.2,
-    air = { latitude = 22.14690, longitude = 113.58746 }, circuit = { latitude = 22.19749, longitude = 113.55048 } },
   { id = 'laguna_seca_mry', track = 'Laguna Seca', airport = 'Monterey Regional Airport', iata = 'MRY', country = 'USA', km = 14.4,
     air = { latitude = 36.58677, longitude = -121.84690 }, circuit = { latitude = 36.58459, longitude = -121.75348 } },
   { id = 'autodromo_internacional_de_curitiba_cwb', track = 'Autódromo Internacional de Curitiba', airport = 'Curitiba-Afonso Pena International Airport', iata = 'CWB', country = 'Brazil', km = 15.0,
