@@ -91,9 +91,9 @@ jobs:
             echo
             echo "## Install"
             echo
-            echo '**BeamMP** — The server supplies the mod. For optional dash audio on Windows x64, download only `TruckingRadio.exe`, save it to a permanent folder and run it. Choose Dispatch → Radio → Enable cab radio.'
+            echo '**BeamNG.Earth Add-ons or BeamMP** — Add-ons installs the mod in single player. On BeamMP the server supplies it. Skip both ZIPs. For optional dash audio on Windows x64, download only `TruckingRadio.exe`, save it to a permanent folder and run it. Choose Dispatch → Radio → Enable cab radio.'
             echo
-            echo 'For single player, choose one ZIP.'
+            echo 'For a manual single-player installation, choose one ZIP.'
             echo
             echo '**Windows x64 with dash radio** — Extract `worldwide-trucking-with-radio-win-x64.zip` outside the mods folder and follow INSTALL.txt. It includes the mod and optional Windows player.'
             echo

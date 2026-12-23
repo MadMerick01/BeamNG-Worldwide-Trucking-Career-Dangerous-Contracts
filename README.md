@@ -61,7 +61,26 @@ Your money and trucks are kept on the server, apart from your single-player care
 - **Browser window with Street View, Earth Radio and Stickman GPS.** Follow your truck in Google Street View, listen to live local radio stations that change as you drive, and plan truck routes with turn-by-turn directions on [Stickman GPS](docs/STICKMAN.md). Open them from **More** in Dispatch.
 - **Relocate and go sightseeing.** Pay to move anywhere on Earth, or swap your truck for a free car to look around and come back to your job.
 
+## Optional radio in single player and BeamMP
+
+Open **Dispatch → More → Radio**. For browser playback, choose **Open radio**. For dash playback on Windows 10/11 x64, use the player below.
+
+| How you got the mod | What to do for dash audio |
+|---|---|
+| BeamNG.Earth → Add-ons | Keep the add-on installed. Download only the player. |
+| BeamMP | Join the server as usual. Download only the player on your PC. |
+| Standard single-player ZIP | Keep the ZIP installed. Download only the player. |
+| Combined Windows ZIP | Extract the outer ZIP outside the mods folder. Run the included player. For a fresh single-player install, put only the inner mod ZIP in the mods folder. |
+
+1. Choose **Download Radio Player** in the game. This enables the controls and copies the link if your browser does not open. Save the unsigned `TruckingRadio.exe` in a permanent folder and double-click it. Already have the player? Run it and choose **Enable cab radio**.
+2. When **Connected** appears, press **⏻** on the dash, then **▼** to choose a station. **Scan** searches again, **Follow** retunes as you drive and **Paradise** plays a fixed station. Stop browser playback first to avoid hearing two stations.
+3. To start the player automatically, right-click its icon near the Windows clock and choose **Start with Windows**. Otherwise run it again after restarting Windows.
+
+If the dash says **Start TruckingRadio.exe**, check the system tray, including hidden icons. The player has no main window. While powered on, it sends approximate in-game truck coordinates to Radio Browser to find nearby stations.
+
 ## Play alone: install
+
+Already installed Worldwide Trucking through **BeamNG.Earth → Add-ons**? Skip steps 1 and 2. For a manual installation, follow all three steps.
 
 1. Download `worldwide-trucking-dangerous-contracts.zip` from the [latest release](../../releases/latest).
 2. Drop it, **still zipped**, into the `mods` folder of your BeamNG user folder. If an older `earth-freight-sim.zip` or `earth_freight.zip` is there, delete it so two copies don't load. Your saves carry over.
@@ -85,7 +104,7 @@ The career works with the base game alone. These mods add road train parts, km/h
 
 ## Updating
 
-Online, the server always sends you the newest build. Playing alone, download the new `worldwide-trucking-dangerous-contracts.zip`, delete the old one from your `mods` folder and drop the new one in. Your saves carry over unless the [changelog](CHANGELOG.md) says otherwise.
+Online, the server supplies its version. If you installed through BeamNG.Earth Add-ons, update there. For a manual installation, download the new `worldwide-trucking-dangerous-contracts.zip`, delete the old one from your `mods` folder and drop the new one in. Your saves carry over unless the [changelog](CHANGELOG.md) says otherwise.
 
 ## Feedback and bugs
 

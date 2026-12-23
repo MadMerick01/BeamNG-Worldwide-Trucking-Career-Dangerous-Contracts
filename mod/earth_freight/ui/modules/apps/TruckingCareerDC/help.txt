@@ -332,14 +332,16 @@ Delete removes a player track for good. It asks twice, and a track that's on thi
 To pick next week's tracks yourself, press Next week on three tracks, then Set next week. Leave it and next week gets the random pick. Use the random pick undoes your choice.
 
 # extras | Street View, sightseeing and radio
-For the optional Windows player, run TruckingRadio.exe, then select Radio and Enable cab radio. Power on and expand the dash radio for six nearby stations. The right knob tunes the next station. Scan finds local stations again. Follow retunes when you travel out of range. Paradise selects Radio Paradise. The companion sends approximate truck coordinates to Radio Browser while powered on. Right-click its tray icon to start with Windows or exit. The browser radio remains separate.
+Open Dispatch > More > Radio. For browser playback, choose Open radio.
+For dash audio on Windows 10/11 x64, keep your current mod. BeamNG.Earth Add-ons and the standard single-player ZIP include the controls. On BeamMP the server supplies them. You only need the separate player once per PC.
+Choose Download Radio Player. This enables the controls and copies the link in case the browser does not open. Save TruckingRadio.exe in a permanent folder and double-click it. If you already have it from the combined ZIP, run that copy and choose Enable cab radio.
+Look for Connected, then press the power knob on the dash. Press ▼ for six nearby presets. Scan searches again. Follow retunes as you travel. Try Paradise if nearby stations are unavailable.
+The player lives in the Windows system tray near the clock. Right-click its icon for Start with Windows or Exit. Otherwise run it again after restarting Windows. While powered, it sends approximate in-game coordinates to Radio Browser.
 Street View and the browser radio open in your web browser and follow your truck. Play BeamNG in Borderless or Windowed mode to switch with Alt+Tab.
 Street View, the radio, the base map, Stickman GPS and the track maker share one browser window, with a tab for each down its left side. Once it's open, their buttons on the HUD switch its tab instead of opening another window.
-The radio keeps playing while you look at another tab, and the maps stay where you left them.
 The start page opens once every time you load in, online too. Online, the name box starts with the name you joined the server with, until you type your own. Press Back to the road to start playing. The start page plays the title music in the background while it is open. It fades out gently when you press Back to the road. Press Music: Off on the start page to turn it off. It stays off until you turn it back on.
 Open Stickman GPS from Dispatch to see it in the browser window. The arrow shows which way your truck is facing. Stickman GPS plans a route to your delivery's pickup or drop-off and can read out the turns. It needs an internet connection for its maps and routes. If its online route planner is down, it shows the route from the game's own GPS instead, without turn-by-turn directions, when the game's GPS is set to the same place. It switches back to the online route as soon as it can. Choose Open expanded map or use the pop-out button for the full-size map. Open Settings to choose a destination, vehicle profile or map appearance.
 Street View's own settings, like pop out, zoom and how often it updates, are on its page in the browser.
-The radio finds live stations around you and can switch to a nearby one as you drive. Play, Stop, Next station and the volume are on its page. Stations come from Radio Browser, a free list of internet radio, and use about 60 MB of internet an hour.
 Go sightseeing saves your game and swaps your truck for a free car, so you can teleport anywhere and look around. Return to your job brings it all back.
 
 # tour | World Tour

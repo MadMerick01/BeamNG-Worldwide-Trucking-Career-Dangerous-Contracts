@@ -1,7 +1,8 @@
 Trucking Radio Lite | Windows 10/11 x64
 
 Extract the outer download to a permanent folder outside BeamNG's mods folder.
-Single player: copy worldwide-trucking-dangerous-contracts.zip into mods intact.
+BeamNG.Earth Add-ons: keep your existing installation. Skip the mod ZIP.
+Manual single player: copy worldwide-trucking-dangerous-contracts.zip into mods intact.
 BeamMP: the server supplies the trucking mod. Skip the mod installation.
 
 Run TruckingRadio.exe. No installer, administrator access or separate runtime is
@@ -9,7 +10,7 @@ required on standard Windows editions with Media Foundation. Windows N editions
 may require the Media Feature Pack. This preview is unsigned. Use trusted builds.
 Right-click the tray icon for optional Start with Windows or Exit.
 
-In Dispatch > Radio, enable cab radio. Press power on the dash and expand it.
+In Dispatch > More > Radio, enable cab radio. Press power on the dash and expand it.
 Use the six presets, tune knob, previous button or Scan. Follow retunes as you
 travel. Paradise selects Radio Paradise. The station display opens settings.
 

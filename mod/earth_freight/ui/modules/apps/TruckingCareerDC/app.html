@@ -63,6 +63,17 @@
     .ef-chip:hover { border-color: #9ccbe8 } .ef-chip-on { background: #f5c542; color: #0a0f15; font-weight: bold; border-color: #f5c542 }
     @keyframes efHelpGlow { 0%, 100% { box-shadow: 0 0 0 rgba(242,201,76,0) } 50% { box-shadow: 0 0 10px rgba(242,201,76,.9) } } .ef-help-new { background: #f2c94c !important; color: #0a0f15 !important; border-color: #f2c94c !important; animation: efHelpGlow 1.6s ease-in-out 4 }
     .ef-mayday { box-sizing: border-box; padding: 8px 10px; border: 2px solid #eb5757; border-radius: 6px; background: rgba(10,15,21,.94); color: #f2f6f5; font: 13px/1.4 sans-serif; text-align: left; box-shadow: 0 0 18px rgba(235,87,87,.35) }
+    .ef-rsetup { display:flex; flex-wrap:wrap; align-items:center; gap:16px; font:13px/1.45 sans-serif; color:#c9d6d2 }
+    .ef-rsetup ol { flex:1 1 320px; margin:0; padding:0; list-style:none; counter-reset:step }
+    .ef-rsetup li { position:relative; padding-left:36px; counter-increment:step }
+    .ef-rsetup li + li { margin-top:14px }
+    .ef-rsetup li::before { content:counter(step); position:absolute; left:0; top:0; text-align:center; width:25px; font:bold 14px/25px sans-serif; border-radius:50%; background:#352e17; color:#f5c542; border:1px solid #806928 }
+    .ef-rsetup b { color:#fff; font-size:15px }
+    .ef-rsetup button { margin:6px 5px 3px 0 }
+    .ef-rsetup small { font-size:12px }
+    .ef-rsetup figure { flex:1 1 300px; margin:0 auto; max-width:360px; text-align:center; font-size:12px }
+    .ef-rsetup figcaption { font:bold 11px sans-serif; color:#9ccbe8; text-transform:uppercase; letter-spacing:2px }
+    .ef-rsetup img { display:block; width:100%; margin:10px auto }
     .ef-receiver { display:flex; align-items:center; gap:5px; margin-top:5px; padding-top:5px; border-top:1px solid #354857 }
     .ef-receiver button { cursor:pointer; padding:0 5px; min-width:26px; min-height:26px; color:#eee; background:linear-gradient(#393939,#111); border:1px solid #444; border-radius:4px; font:bold 16px sans-serif }
     .ef-receiver button:hover { border-color:#ffbf66 }
@@ -76,6 +87,7 @@
     .ef-receiver.ef-wide button.ef-display { grid-area:1/2/2/5; text-align:center; padding:5px; color:#ccb692; background:#130f09; box-shadow:inset 0 0 8px #000,0 1px #555 }
     .ef-wide .ef-display b { font:bold 15px monospace; letter-spacing:.5px }
     .ef-receiver.ef-lit button.ef-display { color:#ffbc58; text-shadow:0 0 7px #ffaf4066 }
+    .ef-meter { display:none }
     .ef-wide .ef-meter { display:block; position:relative; margin:6px 6px 2px; height:7px; border-bottom:1px solid #a28a62;
       background:repeating-linear-gradient(90deg,#bcab85 0 1px,transparent 1px 5%) }
     .ef-meter i { position:absolute; top:-3px; bottom:-2px; width:2px; background:#ff5833; box-shadow:0 0 4px #ff5829 }
@@ -2488,16 +2500,32 @@
         <div ng-if="!data.radio" style="color:#c9d6d2;">The radio is not available in this version of BeamNG.</div>
         <div ng-if="data.radio" class="ef-gpanel" style="margin-bottom:8px;">
           <div class="ef-gph">Cab radio · Windows 10/11 x64</div>
-          <div ng-if="!data.radio.cab.connected">
-            <p>Listen to nearby stations from the dash. Save TruckingRadio.exe in a permanent folder and run it once. For automatic startup, right-click its tray icon and choose Start with Windows.</p>
-            <p>On BeamMP the server supplies the mod. You only need the optional unsigned Windows player. Downloading enables the dash controls.</p>
-            <button type="button" class="ef-yard-buy" ng-click="downloadRadio()" data-ef-cab="open">Download Radio Player</button>
-            <button type="button" ng-click="openRadio()" data-ef-cab="open">Use Browser Radio Instead</button>
-            <p ng-if="hud.radioLinkCopied" role="status">Download link copied. If needed, paste it into your browser.</p>
+          <div ng-if="!data.radio.cab.connected" class="ef-rsetup">
+            <ol>
+              <li><b>Get the player</b>
+                <div>BeamNG.Earth Add-ons, BeamMP or standard ZIP? You only need the free Windows player.</div>
+                <button type="button" class="ef-yard-buy" ng-click="downloadRadio()" data-ef-cab="open">Download Radio Player</button>
+                <small>325 KB · Unsigned</small>
+                <div ng-if="hud.radioLinkCopied" role="status">Link copied. Paste it into your browser if needed.</div>
+              </li>
+              <li><b>Run TruckingRadio.exe</b>
+                <div>Save it in a permanent folder and double-click it. Got the combined ZIP? Run the copy inside the extracted folder.</div>
+              </li>
+              <li><b>Switch on the dash radio</b>
+                <div ng-if="!data.radio.cab">Downloading enables the controls. Already have the player?</div>
+                <button type="button" class="ef-yard-buy" ng-if="!data.radio.cab" ng-click="controlCabRadio('enable')" data-ef-cab="tap">Enable cab radio</button>
+                <div ng-if="data.radio.cab" role="status">Waiting for the player. Check the tray near the Windows clock.</div>
+                <div>Once connected, press ⏻ on the dash, then ▼ for stations.</div>
+              </li>
+            </ol>
+            <figure>
+              <figcaption>Dash preview</figcaption>
+              <img src="/ui/modules/apps/TruckingCareerDC/radio-preview.png" alt="Expanded radio with station dial, volume controls and six presets">
+              <div>Follow retunes as you drive. Scan searches again.</div>
+            </figure>
           </div>
-          <p ng-if="data.radio.cab.connected">Connected. Press power on the dash and expand the radio to scan or choose a preset. Follow retunes as you travel.</p>
-          <p>While powered, the player searches Radio Browser using your approximate in-game position.</p>
-          <button type="button" class="ef-yard-buy" ng-if="!data.radio.cab" ng-click="controlCabRadio('enable')" data-ef-cab="tap">Enable cab radio</button>
+          <p ng-if="data.radio.cab.connected">Connected. Press ⏻ on the dash, then ▼ to scan or pick a preset. For automatic startup, right-click the player near the Windows clock and select Start with Windows.</p>
+          <div style="font-size:12px;color:#abbdc8;margin:8px 0;">While powered, the player uses your approximate in-game position to find stations on Radio Browser.</div>
           <span ng-if="data.radio.cab">{{cabStatus(data.radio.cab)}} · {{data.radio.cab.volume}}%
             <button type="button" ng-click="controlCabRadio('disable')" data-ef-cab="tap">Turn off and hide</button>
           </span>
@@ -2506,11 +2534,10 @@
         </div>
         <div ng-if="data.radio" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="display:flex;align-items:baseline;gap:8px;">
-            <div style="flex:1;font-weight:bold;color:#9ccbe8;">Local radio</div>
+            <div style="flex:1;font-weight:bold;color:#9ccbe8;">Browser radio <button type="button" class="ef-q" ng-click="help('extras')" data-ef-cab="open" title="Radio help">?</button></div>
             <div ng-style="{color: data.radio.playing ? '#6fcf97' : '#7d8b88'}" style="font-size:13px;font-weight:bold;">{{data.radio.playing ? 'On air' : (data.radio.open ? 'Open' : 'Off')}}</div>
           </div>
           <div ng-if="data.radio.playing" style="margin-top:4px;font-size:16px;font-weight:bold;overflow-wrap:anywhere;">&#9835; {{data.radio.playing}}</div>
-          <div style="margin-top:2px;font-size:13px;">Live radio stations near your truck, wherever you are on Earth, in your web browser. <button type="button" class="ef-q" ng-click="help('extras')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button></div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
             <button type="button" ng-click="openRadio()" ng-style="data.radio.open ? {} : {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'}" style="padding:7px 12px;border:1px solid #4d6f86;border-radius:4px;">{{data.radio.open ? 'Open again' : 'Open radio'}}</button>
           </div>
