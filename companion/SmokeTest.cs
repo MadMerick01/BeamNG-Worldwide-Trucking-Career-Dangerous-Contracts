@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using LibVLCSharp.Shared;
 using System.Text;
 using System.Text.Json;
@@ -6,10 +7,21 @@ namespace CabRadio;
 
 internal static class SmokeTest
 {
-    // Test the published native decoder with a generated local WAV and dummy audio output.
+    // Test the published native decoder with a generated local WAV and an in-memory audio sink.
     internal static int Run(LibVLC vlc, MediaPlayer player)
     {
         string file = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
+        // The dummy backend has no volume control. Measure the resulting PCM
+        // directly so the test exercises the decoder and gain without speakers.
+        int peak = 0;
+        player.SetAudioFormat("S16N", 44100, 1);
+        player.SetAudioCallbacks((_, samples, count, _) =>
+        {
+            int max = 0;
+            for (int i = 0; i < count; i++)
+                max = Math.Max(max, Math.Abs((int)Marshal.ReadInt16(samples, 2 * i)));
+            Volatile.Write(ref peak, max);
+        }, null, null, null, null);
         var receiver = new Receiver(vlc, player);
         try
         {
@@ -28,10 +40,16 @@ internal static class SmokeTest
             var play = JsonSerializer.Deserialize<Controls>("""{"version":1,"power":true,"volume":30}""", JsonSerializerOptions.Web)!;
             receiver.Apply(play, source);
             if (!SpinWait.SpinUntil(() => receiver.Status == "playing", 6000)) return 2;
-            receiver.Apply(play with { Volume = 55 }, source);
-            if (!SpinWait.SpinUntil(() => Math.Abs(player.Volume - 55) <= 1, 1500))
+            int Measure(int target)
             {
-                File.WriteAllText("test-error.txt", $"Dummy output volume {player.Volume}, playback {player.State}");
+                receiver.Apply(play with { Volume = target }, source);
+                Thread.Sleep(650);
+                return Volatile.Read(ref peak);
+            }
+            int low = Measure(30), high = Measure(80), muted = Measure(0);
+            if (low <= 0 || high <= low || muted > 3)
+            {
+                File.WriteAllText("test-error.txt", $"PCM levels {low}, {high}, {muted}. Volume {player.Volume}, state {player.State}");
                 return 3;
             }
             receiver.Apply(play with { Power = false });

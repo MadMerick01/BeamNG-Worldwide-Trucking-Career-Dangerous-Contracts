@@ -17,8 +17,7 @@ internal static class Program
         try
         {
             Core.Initialize();
-            using var vlc = new LibVLC("--no-video", "--no-media-library", "--network-caching=1200",
-                test ? "--aout=dummy" : "--quiet");
+            using var vlc = new LibVLC("--no-video", "--no-media-library", "--network-caching=1200", "--quiet");
             using var player = new MediaPlayer(vlc);
             if (test) return SmokeTest.Run(vlc, player);
             using var radio = new RadioTray(new Receiver(vlc, player));

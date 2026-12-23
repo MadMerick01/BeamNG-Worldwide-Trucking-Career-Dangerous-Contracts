@@ -13,7 +13,7 @@ To remove, turn off Windows startup from the tray menu, select Exit and delete t
 
 ## Development
 
-Build on Windows with the .NET 10 SDK using `dotnet publish companion/CabRadio.csproj -c Release -o dist/CabRadio`. The GitHub Cab Radio workflow builds the self-contained player and runs `CabRadio.exe --self-test` using a generated WAV with dummy audio output. It also packages the matching mod for testing. The test does not contact the station.
+Build on Windows with the .NET 10 SDK using `dotnet publish companion/CabRadio.csproj -c Release -o dist/CabRadio`. The GitHub Cab Radio workflow builds the self-contained player and runs `CabRadio.exe --self-test` using a generated WAV and measuring decoded audio levels in memory. It also packages the matching mod for testing. The test does not contact the station.
 
 Before release, test live playback in BeamNG, adjust volume, close the game while playing, relaunch with the player open, and verify power stays off. Check disconnects, offline startup and the original browser player.
 
