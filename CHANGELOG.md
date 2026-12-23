@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 470 · 23 Dec 2026
+
+- Save three favourite stations on the expanded dash. Select a favourite to listen anywhere, or × to clear it. Update TruckingRadio.exe from Dispatch → Radio to see the new buttons.
+
 ## Build 469 · 23 Dec 2026
 
 - Use Trucking Radio Lite for optional dash audio on Windows x64. BeamMP players can download just the small player from Dispatch → Radio. Single-player drivers can use the combined ZIP. Tune local stations with six presets and Follow.
