@@ -3975,12 +3975,12 @@ function M.new(deps)
     local ok, why = server:controlCab(action, self.clock)
     if not ok then
       if action == 'enable' then
-        self.radioFeedback = why == 'port_busy' and 'Radio port in use. Close the other server and retry.'
+        self.cabFeedback = why == 'port_busy' and 'Radio port in use. Close the other server and retry.'
           or 'The local radio connection is unavailable.'
       end
       return false
     end
-    if action == 'enable' or action == 'disable' then self.radioFeedback = nil end
+    if action == 'enable' or action == 'disable' then self.cabFeedback = nil end
     if action ~= 'power' then self:rememberStreetView(server.on) end
     return true
   end
@@ -3988,7 +3988,7 @@ function M.new(deps)
   function c:radioView()
     if not self.streetView then return nil end
     local live = self.streetView.radio and self.streetView:radio(self.clock) or nil
-    return { on = self.streetView.on, url = self.streetView:windowUrl('radio'), feedback = self.streetView.on and self.radioFeedback or nil,
+    return { on = self.streetView.on, url = self.streetView:windowUrl('radio'), feedback = self.streetView.on and self.radioFeedback or nil, cabFeedback = self.cabFeedback,
       cab = self.streetView.cabRadio and self.streetView:cabRadio(self.clock) or nil,
       open = live ~= nil, playing = live and live.playing or nil }
   end

@@ -21,7 +21,11 @@ jobs:
       - name: Check packaged player and playback controls
         run: |
           $player = Start-Process -FilePath dist/CabRadio/CabRadio.exe -ArgumentList '--self-test' -Wait -PassThru
-          if ($player.ExitCode -ne 0) { throw "Playback test failed ($($player.ExitCode))" }
+          if ($player.ExitCode -ne 0) {
+            $detail = if (Test-Path test-error.txt) { (Get-Content test-error.txt -First 1) } else { 'See SmokeTest.cs' }
+            Write-Output "::error::Playback test failed ($($player.ExitCode)) $detail"
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: CabRadio-win-x64

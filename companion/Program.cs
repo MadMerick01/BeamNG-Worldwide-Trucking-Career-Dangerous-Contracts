@@ -27,7 +27,11 @@ internal static class Program
         }
         catch (Exception ex)
         {
-            if (test) throw;
+            if (test)
+            {
+                File.WriteAllText("test-error.txt", ex.ToString());
+                return 10;
+            }
             MessageBox.Show("Extract the full Cab Radio folder before starting.\n" + ex.Message,
                 "Worldwide Trucking Radio", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
@@ -154,7 +158,8 @@ internal sealed class RadioTray : ApplicationContext
             or System.Text.Json.JsonException or InvalidDataException)
         {
             if (closing) return;
-            if (lastContact == 0 || Stopwatch.GetElapsedTime(lastContact).TotalSeconds >= 4)
+            if (ex is HttpRequestException { StatusCode: System.Net.HttpStatusCode.NotFound } ||
+                lastContact == 0 || Stopwatch.GetElapsedTime(lastContact).TotalSeconds >= 4)
             {
                 radio.Apply(null);
                 tray.Text = Name + " · Waiting for BeamNG";

@@ -29,7 +29,11 @@ internal static class SmokeTest
             receiver.Apply(play, source);
             if (!SpinWait.SpinUntil(() => receiver.Status == "playing", 6000)) return 2;
             receiver.Apply(play with { Volume = 55 }, source);
-            if (!SpinWait.SpinUntil(() => Math.Abs(player.Volume - 55) <= 1, 1500)) return 3;
+            if (!SpinWait.SpinUntil(() => Math.Abs(player.Volume - 55) <= 1, 1500))
+            {
+                File.WriteAllText("test-error.txt", $"Dummy output volume {player.Volume}, playback {player.State}");
+                return 3;
+            }
             receiver.Apply(play with { Power = false });
             if (receiver.Status != "off" || player.IsPlaying) return 4;
             receiver.Apply(play, source);

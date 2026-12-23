@@ -2451,6 +2451,7 @@
           <span ng-if="data.radio.cab">{{cabStatus(data.radio.cab)}} · {{data.radio.cab.volume}}%
             <button type="button" ng-click="controlCabRadio('disable')" data-ef-cab="tap">Turn off and hide</button>
           </span>
+          <div role="status" ng-if="data.radio.cabFeedback" style="color:#f5c542;">{{data.radio.cabFeedback}}</div>
           <div ng-if="data.radio.playing && data.radio.cab">Stop browser playback before using the cab radio to avoid two stations playing together.</div>
         </div>
         <div ng-if="data.radio" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
