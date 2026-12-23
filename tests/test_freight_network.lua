@@ -77,6 +77,14 @@ local rolled = {}
 for _, j in ipairs(c:view().town.jobs) do rolled[#rolled + 1] = j.id end
 T.check(table.concat(rolled, ',') ~= table.concat(before, ','), 'Roll deals new jobs')
 T.eq(#rolled, #before, 'and a full board')
+T.eq(c:view().town.rolled, true, 'the HUD is told the roll is used')
+T.check(not c:rollJobs(), 'only one roll between deliveries')
+local again = {}
+for _, j in ipairs(c:view().town.jobs) do again[#again + 1] = j.id end
+T.eq(table.concat(again, ','), table.concat(rolled, ','), 'a refused roll keeps the board')
+c.profile.progression.jobsDone = (c.profile.progression.jobsDone or 0) + 1
+T.eq(c:view().town.rolled, nil, 'a delivery gives the roll back')
+T.check(c:rollJobs(), 'and it can be used again')
 for _, filter in ipairs({ 'short', 'medium', 'long' }) do
   c:setJobDistance(filter); c:tick(0.1)
   local ids, destinations, cargo, pairs_ = {}, {}, {}, {}
@@ -96,7 +104,7 @@ for _, filter in ipairs({ 'short', 'medium', 'long' }) do
 end
 
 -- Find a seed that selects the two short, in-town fixture stops for the pricing tests.
-c.boardRolls = 0
+c.profile.progression.rolledAt = nil
 c:setJobDistance('short')
 local view, first, other
 for seed = 152, 400 do

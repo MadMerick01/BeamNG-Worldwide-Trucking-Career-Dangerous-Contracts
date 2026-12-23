@@ -2234,20 +2234,27 @@ function M.new(deps)
     return self:pickupProblem(place, false)
   end
 
-  -- What a board is seeded by: how many jobs the player has done, and how many times they have
-  -- pressed Roll since (it deals every board afresh). Roll is not saved: loading a game brings the
-  -- boards back to how they were after the last job.
+  -- What a board is seeded by: how many jobs the player has done, and whether they have used their
+  -- one Roll since the last delivery. The roll is saved (progression.rolledAt), so reloading a save
+  -- doesn't hand out another one (MadMerick, 24 Dec: unlimited rolls let you cheat out better jobs).
+  function c:boardRolled()
+    local progression = self.profile and self.profile.progression
+    return progression ~= nil and progression.rolledAt ~= nil and progression.rolledAt == (progression.jobsDone or 0)
+  end
+
   function c:boardSeed()
     local progression = self.profile and self.profile.progression
     local done = progression and progression.jobsDone or 0
-    if (self.boardRolls or 0) == 0 then return done end
-    return done .. 'r' .. self.boardRolls
+    if not self:boardRolled() then return done end
+    return done .. 'r1'
   end
 
-  -- Roll on the jobs board: every board is dealt again, with new drop-offs and pay.
+  -- Roll on the jobs board: every board is dealt again, with new drop-offs and pay. Once between
+  -- deliveries.
   function c:rollJobs()
-    if self.load or self.pendingFreightTake then return false end
-    self.boardRolls = (self.boardRolls or 0) + 1
+    local progression = self.profile and self.profile.progression
+    if not progression or self.load or self.pendingFreightTake or self:boardRolled() then return false end
+    progression.rolledAt = progression.jobsDone or 0
     self.browsing, self.freightBoards = nil, {}
     return true
   end
@@ -4242,6 +4249,8 @@ function M.new(deps)
         problem = not freightBoard and (problem == ON_FOOT and 'Get back in your truck for town pickup and delivery.' or problem) or nil,
         region = place.region, boost = jobs.roadBonusFor(places.boost(place)), character = characterText[kind],
         jobs = board, distance = self.jobDistance or 'any',
+        -- Whether this board's one Roll is used (until the next delivery).
+        rolled = self:boardRolled() or nil,
         -- The board's town and the player (with the way they face), for the jobs board's map.
         at = location.copy(place),
         me = location.valid(current) and { latitude = current.latitude, longitude = current.longitude,
@@ -4771,7 +4780,7 @@ function M.new(deps)
     local saved, why = self:record({
       base = self.profile.base, resume = self:careerSavePose(fresh),
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm, lastPunctureKm = progression.lastPunctureKm,
-        jobsDone = progression.jobsDone, contractsDone = copy(progression.contractsDone),
+        jobsDone = progression.jobsDone, rolledAt = progression.rolledAt, contractsDone = copy(progression.contractsDone),
         towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence),
         worldTour = copy(progression.worldTour),
         licenceRules = progression.licenceRules },

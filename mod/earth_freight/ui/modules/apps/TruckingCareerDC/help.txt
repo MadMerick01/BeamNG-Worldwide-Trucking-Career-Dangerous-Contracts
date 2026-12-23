@@ -42,7 +42,7 @@ Short jobs are up to 8 km, medium 8 to 13 km and long 13 to 300 km. Pick one wit
 Prefer miles? Press mi on the km | mi switch next to those buttons, or pick Miles on the start page. Every distance and speed then shows in miles, feet and mph, on the HUD and in the game's messages. It stays set on this PC for every save, and online play works the same either way.
 Every town's board has {jobRounds} jobs each of parts, bricks and its fluid, spread evenly over short, medium and long distances, plus {longHauls} long hauls of parts or bricks to towns {longHaulMinKm} to {longHaulMaxKm} km away, for bigger pay, and an off-road drop.
 Business freight pickups add their own jobs on top, and their loads go to towns as often as to businesses.
-Don't like what's on offer? Press ROLL at the top of the jobs board for a fresh set of jobs from the same pickup. It's free and you can roll as often as you like. Finishing a job deals a new board too.
+Don't like what's on offer? Press ROLL at the top of the jobs board for a fresh set of jobs. It's free, but you get one roll between deliveries: it turns grey once used and comes back after your next delivery. Finishing a job deals a new board too.
 Too big for your car? Use the Load slider on the jobs board to take part of a job, for part of the pay.
 Rough roads and steep ground pay more. The number next to the town's name shows how much, such as ×2.7.
 Press GPS on a job's line to see the route before you take it. The button turns yellow and the GPS says where it's set.

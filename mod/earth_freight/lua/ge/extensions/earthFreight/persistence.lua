@@ -68,6 +68,8 @@ local function progression(p)
       or p.totalDistanceKm < 0 or p.totalDistanceKm > MAX_INTEGER then return nil end
   if not amount(p.lastPunctureKm) then return nil end
   if p.jobsDone ~= nil and not integer(p.jobsDone, 0) then return nil end
+  -- The jobs done count when the player last pressed Roll: a bad value only gives the roll back.
+  local rolledAt = integer(p.rolledAt, 0) and p.rolledAt or nil
   if p.towOwed ~= nil and not integer(p.towOwed, 1) then return nil end
   if p.insuranceOwed ~= nil and not integer(p.insuranceOwed, 1) then return nil end
   local done
@@ -83,7 +85,7 @@ local function progression(p)
   end
   -- The licence (licence.lua): a career saved before licences, or with an unreadable one, gets one
   -- worked out again from the rigs it owns.
-  return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, lastPunctureKm = p.lastPunctureKm, jobsDone = p.jobsDone,
+  return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, lastPunctureKm = p.lastPunctureKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
     contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed, licence = require('earthFreight/licence').clean(p.licence),
     worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,
     licenceRules = p.licenceRules == require('earthFreight/licence').RULES and p.licenceRules or nil }

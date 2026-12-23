@@ -1639,9 +1639,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         restoreDistance = false
         kept.distance = distance
       }
-      // Roll: deals the jobs board again, with new drop-offs and pay (core.lua rollJobs).
+      // Roll: deals the jobs board again, with new drop-offs and pay, once between deliveries (core.lua rollJobs).
       scope.rollJobs = function () {
-        if (!scope.boardTown(scope.data) || scope.data.load) return
+        if (!scope.boardTown(scope.data) || scope.data.load || scope.data.town.rolled) return
         core('rollJobs()')
       }
       scope.hasOutside = function (list) { return listOf(list).some(function (j) { return !!j.outside }) }
