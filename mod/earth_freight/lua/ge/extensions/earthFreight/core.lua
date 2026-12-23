@@ -2234,11 +2234,34 @@ function M.new(deps)
     return self:pickupProblem(place, false)
   end
 
-  -- The job board of a place: its jobs, seeded by how many jobs the player has done, in the band
-  -- picked on the Distance filter.
-  function c:board(place)
+  -- What a board is seeded by: how many jobs the player has done, and whether they have used their
+  -- one Roll since the last delivery. The roll is saved (progression.rolledAt), so reloading a save
+  -- doesn't hand out another one (MadMerick, 24 Dec: unlimited rolls let you cheat out better jobs).
+  function c:boardRolled()
     local progression = self.profile and self.profile.progression
-    local seed, now = progression and progression.jobsDone or 0, self.now()
+    return progression ~= nil and progression.rolledAt ~= nil and progression.rolledAt == (progression.jobsDone or 0)
+  end
+
+  function c:boardSeed()
+    local progression = self.profile and self.profile.progression
+    local done = progression and progression.jobsDone or 0
+    if not self:boardRolled() then return done end
+    return done .. 'r1'
+  end
+
+  -- Roll on the jobs board: every board is dealt again, with new drop-offs and pay. Once between
+  -- deliveries.
+  function c:rollJobs()
+    local progression = self.profile and self.profile.progression
+    if not progression or self.load or self.pendingFreightTake or self:boardRolled() then return false end
+    progression.rolledAt = progression.jobsDone or 0
+    self.browsing, self.freightBoards = nil, {}
+    return true
+  end
+
+  -- The job board of a place: its jobs, seeded by boardSeed, in the band picked on the Distance filter.
+  function c:board(place)
+    local seed, now = self:boardSeed(), self.now()
     local freight = self.freight
     -- A saved business may still be the active stop before live data is available.
     if place and place.type == 'business' and not freight then return {} end
@@ -4175,7 +4198,7 @@ function M.new(deps)
     local place = self:boardOrigin(here, current)
     if not place then self.browsing = nil; return end
     local previous = self.browsing
-    local seed = self.profile and self.profile.progression and self.profile.progression.jobsDone or 0
+    local seed = self:boardSeed()
     local window = math.floor(self.now() / jobs.SHORTAGE_SECONDS)
     if previous and previous.id == place.id and previous.revision == self.freight.revision
         and previous.seed == seed and previous.window == window then return end
@@ -4226,6 +4249,8 @@ function M.new(deps)
         problem = not freightBoard and (problem == ON_FOOT and 'Get back in your truck for town pickup and delivery.' or problem) or nil,
         region = place.region, boost = jobs.roadBonusFor(places.boost(place)), character = characterText[kind],
         jobs = board, distance = self.jobDistance or 'any',
+        -- Whether this board's one Roll is used (until the next delivery).
+        rolled = self:boardRolled() or nil,
         -- The board's town and the player (with the way they face), for the jobs board's map.
         at = location.copy(place),
         me = location.valid(current) and { latitude = current.latitude, longitude = current.longitude,
@@ -4624,7 +4649,7 @@ function M.new(deps)
       trailerSlotPrice = dollars(trailers.SLOT_PRICE),
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
-      abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2],
+      abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE),
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       contractFee = dollars(contracts.FEE), relocateLearner = dollars(shipping.classFee(1)),
@@ -4755,7 +4780,7 @@ function M.new(deps)
     local saved, why = self:record({
       base = self.profile.base, resume = self:careerSavePose(fresh),
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm, lastPunctureKm = progression.lastPunctureKm,
-        jobsDone = progression.jobsDone, contractsDone = copy(progression.contractsDone),
+        jobsDone = progression.jobsDone, rolledAt = progression.rolledAt, contractsDone = copy(progression.contractsDone),
         towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence),
         worldTour = copy(progression.worldTour),
         licenceRules = progression.licenceRules },
@@ -5447,6 +5472,7 @@ function M.setFreightPanel(panel) return safely(function() ensure():setFreightPa
 function M.setJobDistance(distance, explicit)
   return safely(function() return ensure():setJobDistance(distance, explicit == true) end)
 end
+function M.rollJobs() return safely(function() return ensure():rollJobs() end) end
 -- The HUD's km | mi switch: whether the game's messages give distances in kilometres or miles (distanceUnits.lua).
 function M.takeFuelRun(job, share)
   local s = type(share) == 'number' and share >= jobs.SHARE_STEP and share <= 100 and share % jobs.SHARE_STEP == 0 and share or 100

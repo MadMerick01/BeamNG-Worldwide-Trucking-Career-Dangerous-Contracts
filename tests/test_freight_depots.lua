@@ -148,7 +148,11 @@ compass = c:view().freightCompass
 T.check(compass.door, 'compass switches to the placed door')
 T.near(compass.distanceMetres, 12, 1, 'door coordinates replace the business pin')
 T.near(compass.arrow, 270, 1, 'on foot the needle follows the camera heading')
-T.eq(c:view().town.jobs[1].to, 'Destination Freight', 'a freight destination precedes fallback towns')
+local toBusiness, toTown = false, false
+for _, j in ipairs(c:view().town.jobs) do
+  if j.to == 'Destination Freight' then toBusiness = true elseif not j.drop then toTown = true end
+end
+T.check(toBusiness and toTown, 'a business board sends loads to the freight destination and to towns')
 local parked = c.footCar
 c.footCar = location.destination(atDepot, 0, 100)
 T.check(not c:takeJob(job.id), 'truck has to be parked nearby')

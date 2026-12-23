@@ -181,16 +181,20 @@ do
   T.eq(v.space.slots, 4, 'the box gives 4 slots')
   T.eq(#v.nearbyRows, 6, 'nearby list shows 6 places'); T.check(v.nearbyRows[1].distanceMetres > 3000 * places.ROAD_FACTOR, 'distances are road estimates')
   T.eq(#v.nearbyRows[1].dots, 4, 'a dot per good: parts, bricks, water and fuel')
-  T.eq(#v.town.jobs, 5, 'the board lists parts, bricks, a fluid, a long haul and the off-road drop (the Shed in the Desert is off for now)')
+  T.eq(#v.town.jobs, 3 * jobs.ROUNDS + jobs.LONG_HAULS + 1, 'the board lists rounds of parts, bricks and a fluid, the long hauls and the off-road drop (the Shed in the Desert is off for now)')
   T.eq(v.town.jobs[1].goodId, 'parts', 'parts first'); T.eq(v.town.jobs[2].goodId, 'bricks', 'then bricks')
   T.eq(v.town.jobs[3].goodId, jobs.fluid(penrith).id, 'then the town fluid')
-  T.check(v.town.jobs[4].long and v.town.jobs[4].distanceMetres > 20000, 'then a long haul past 20 km')
-  T.check(v.town.jobs[5].drop, 'then the drop')
+  local count = #v.town.jobs
+  local firstLong = count - jobs.LONG_HAULS
+  for i = firstLong, count - 1 do
+    T.check(v.town.jobs[i].long and v.town.jobs[i].distanceMetres > 20000, 'then the long hauls past 20 km')
+  end
+  T.check(v.town.jobs[count].drop, 'then the drop')
   -- The jobs board's map: each job's drop-off, the board's town and the player.
   for _, j in ipairs(v.town.jobs) do
     if not (j.contract and j.contract.special) then T.check(location.valid(j.at), 'job ' .. j.goodId .. ' has a place on the map') end
   end
-  T.check(location.distance(v.town.at, v.town.jobs[4].at) > 20000, "the long haul's pin is out past 20 km")
+  T.check(location.distance(v.town.at, v.town.jobs[firstLong].at) > 20000 / places.ROAD_FACTOR, "the long haul's pin is out past 20 km by road")
   T.check(location.valid(v.town.at), "the board's town is on the map")
   T.check(location.valid(v.town.me), 'so is the player')
   T.check(location.valid(v.town.pickup.at), 'and the pickup point, for the map before the jobs board opens')

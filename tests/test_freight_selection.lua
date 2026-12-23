@@ -41,11 +41,29 @@ for _, spec in ipairs({{'Belgium',50.65391,5.43912}, {'Munich',48.24042,11.63064
       end
     end
     T.check(#list > 0, spec[1] .. ' fixture has businesses in ' .. filter)
+    -- A business pickup sends loads to towns too.
+    local towns = 0
+    for _, town in ipairs(places.within(origin, band[2] * 1000 / places.ROAD_FACTOR)) do
+      local metres = places.roadEstimate(origin, town)
+      if metres > band[1] * 1000 and metres <= band[2] * 1000 and jobs.freightDistanceAllowed(origin, town, metres) then
+        list[#list+1] = {place=town,km=metres/1000}
+        towns = towns + 1
+      end
+    end
+    table.sort(list, function(a, b) return a.km < b.km or a.km == b.km and a.place.id < b.place.id end)
     local distances = {}
     for _, seed in ipairs({0,1,17}) do
+      -- Town shortages move the first job of a good; the reference skips them, so both do here.
+      local shortage = jobs.shortage
+      jobs.shortage = function() return false end
       local board = jobs.board(origin,seed,{},50000,filter,supply)
+      jobs.shortage = shortage
       local expected = exhaustive(origin,list,seed,filter)
-      T.eq(#board,4,'standard cargo count')
+      T.eq(#board,#expected,'standard cargo count')
+      if #list >= 3*jobs.ROUNDS+jobs.LONG_HAULS then T.eq(#board,3*jobs.ROUNDS+jobs.LONG_HAULS,spec[1] .. ' ' .. filter .. ' a full board') end
+      local kinds = {}
+      for _, j in ipairs(board) do kinds[j.destination.type == 'business' and 'business' or 'town'] = true end
+      if towns > 0 then T.check(kinds.town and kinds.business, spec[1] .. ' ' .. filter .. ' sends loads to towns and businesses') end
       for i,j in ipairs(board) do
         T.eq(j.to, expected[i].to, spec[1] .. ' ' .. filter .. ' target ' .. i)
         T.eq(j.good, expected[i].good,'native cargo')
@@ -54,9 +72,13 @@ for _, spec in ipairs({{'Belgium',50.65391,5.43912}, {'Munich',48.24042,11.63064
         if seed==0 then distances[i]=string.format('%.2f',j.km) end
       end
       if filter=='long' then
-        T.check(math.max(board[1].km,board[2].km,board[3].km,board[4].km)>60,'regional reach')
+        local farthest = 0
+        for _, j in ipairs(board) do farthest = math.max(farthest, j.km) end
+        T.check(farthest>60,'regional reach')
         local before=db:cacheStats()
+        jobs.shortage = function() return false end
         local repeated=jobs.board(origin,seed,{},50000,filter,supply)
+        jobs.shortage = shortage
         T.eq(repeated[1].id,board[1].id,'same seed')
         T.eq(db:cacheStats().loads,before.loads,'no equivalent reload')
         T.eq(db:cacheStats().searches,before.searches,'no equivalent rescan')

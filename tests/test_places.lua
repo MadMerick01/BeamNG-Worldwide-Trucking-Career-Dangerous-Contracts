@@ -147,11 +147,14 @@ do
   T.check(count > 0 and count < total * 0.03, 'shortages are rare: ' .. count .. ' of ' .. total)
 end
 
--- The board: three town jobs within 20 km and a long haul of 20 to 60 km, always one decent, the
--- same until a job is done. Dangerous contracts are off for now, so the board ends with the drop.
+-- The board: ROUNDS jobs of each good within 20 km, spread over the distance bands, and LONG_HAULS
+-- long hauls of 20 to 60 km, always one decent, the same until a job is done. Dangerous contracts
+-- are off for now, so the board ends with the drop.
 do
   T.eq(jobs.CONTRACTS, false, 'dangerous contracts are off for now')
+  T.check(jobs.ROUNDS >= 3 and jobs.LONG_HAULS >= 3, 'boards are full: ' .. jobs.ROUNDS .. ' rounds, ' .. jobs.LONG_HAULS .. ' long hauls')
   local jackpots, jobsSeen, sweet = 0, 0, 0
+  local perBand = { 0, 0, 0 }
   for _, n in ipairs(places.nearest(penrith, 20)) do
     for seed = 0, 9 do
       local board = jobs.board(n.place, seed, {}, 5000)
@@ -167,17 +170,41 @@ do
       local metres = location.distance(n.place, drop.drop)
       T.check(metres >= jobs.DROP_MIN - 1 and metres <= jobs.DROP_MAX + 1, 'the drop spot is 1.8 to 3.2 km out: ' .. math.floor(metres))
       T.near(drop.km, metres / 1000, 1e-9, 'its distance is the straight line')
-      local long = table.remove(board)
-      T.check(long.long and long.id:match('^long_') ~= nil, n.place.name .. ' posts a long haul before the drop')
-      T.check(long.good == 'parts' or long.good == 'bricks', 'of parts or bricks')
-      T.check(long.km > jobs.LONG_HAUL[1] and long.km <= jobs.LONG_HAUL[2] and long.to ~= n.place.id, 'to a town 20 to 60 km away: ' .. long.km)
-      T.eq(#board, 3, n.place.name .. ' posts three town jobs')
-      T.eq(board[1].good, 'parts', 'parts'); T.eq(board[2].good, 'bricks', 'bricks')
-      T.eq(board[3].good, jobs.fluid(n.place).id, 'and the town fluid')
-      local ids, decent = { [drop.id] = true, [long.id] = true }, jobs.quote(long, 10, {}, 5000).factor >= 1
+      local longs = {}
+      while board[#board] and board[#board].long do table.insert(longs, 1, table.remove(board)) end
+      T.eq(#longs, jobs.LONG_HAULS, n.place.name .. ' posts its long hauls before the drop')
+      local long = longs[1]
+      local longTo = {}
+      for _, l in ipairs(longs) do
+        T.check(l.id:match('^long_') ~= nil, 'a long haul')
+        T.check(l.good == 'parts' or l.good == 'bricks', 'of parts or bricks')
+        T.check(l.km > jobs.LONG_HAUL[1] and l.km <= jobs.LONG_HAUL[2] and l.to ~= n.place.id, 'to a town 20 to 60 km away: ' .. l.km)
+        T.check(not longTo[l.to], 'each long haul to a town of its own'); longTo[l.to] = true
+      end
+      T.eq(#board, 3 * jobs.ROUNDS, n.place.name .. ' posts ' .. jobs.ROUNDS .. ' rounds of town jobs')
+      for r = 0, jobs.ROUNDS - 1 do
+        T.eq(board[r * 3 + 1].good, 'parts', 'parts'); T.eq(board[r * 3 + 2].good, 'bricks', 'bricks')
+        T.eq(board[r * 3 + 3].good, jobs.fluid(n.place).id, 'and the town fluid')
+      end
+      local towns = {}
+      for _, j in ipairs(board) do
+        T.check(not longTo[j.to], 'the long hauls go to towns of their own')
+        for b, band in ipairs(jobs.BANDS) do if j.km > band[1] and j.km <= band[2] then perBand[b] = perBand[b] + 1 end end
+        T.check(not towns[j.good .. j.to], 'a good goes to a town once'); towns[j.good .. j.to] = true
+      end
+      local plan = jobs.boardPlan(n.place, seed)
+      for i = 1, 3 do
+        local bands = {}
+        for r = 0, jobs.ROUNDS - 1 do bands[plan[r * 3 + i].band] = true end
+        T.check(bands[1] and bands[2] and bands[3], 'each good is offered in every distance band')
+      end
+      local ids, decent = { [drop.id] = true }, false
+      for _, l in ipairs(longs) do
+        T.check(not ids[l.id], 'each job once'); ids[l.id] = true
+        if jobs.quote(l, 10, {}, 5000).factor >= 1 then decent = true end
+      end
       for _, j in ipairs(board) do
         T.check(not ids[j.id], 'each job once'); ids[j.id] = true
-        T.check(j.to ~= long.to, 'the long haul goes to a town of its own')
         T.check(j.km <= jobs.MAX_KM + 1e-9 and j.to ~= n.place.id, 'jobs go to another town within 20 km')
         local q = jobs.quote(j, 10, {}, 5000)
         if q.factor >= 1 then decent = true end
@@ -192,6 +219,8 @@ do
     end
   end
   T.check(jackpots > 0 and jackpots < jobsSeen * 0.12, 'about one job in 20 is a jackpot: ' .. jackpots .. ' of ' .. jobsSeen)
+  local least, most = math.min(perBand[1], perBand[2], perBand[3]), math.max(perBand[1], perBand[2], perBand[3])
+  T.check(least > most * 0.6, 'town jobs spread evenly over the distance bands: ' .. table.concat(perBand, ', '))
   local a, b = jobs.board(penrith, 3, {}, 5000), jobs.board(penrith, 3, {}, 5000)
   T.eq(a[1].id, b[1].id, 'a board stays the same')
   local changed = false
@@ -241,9 +270,10 @@ do
       for _, x in ipairs(list) do if x.km > band[1] and x.km <= band[2] then count = count + 1 end end
       for seed = 0, 4 do
         local board = jobs.board(n.place, seed, {}, 5000, name)
-        T.eq(#board, 5, 'still three town jobs, the drop and the contract')
+        local townJobs = 3 * jobs.ROUNDS + jobs.LONG_HAULS
+        T.check(#board <= townJobs + 1 and #board - 1 >= math.min(townJobs, 3), 'the town jobs and the drop: ' .. #board)
         local towns = {}
-        for i = 1, 3 do
+        for i = 1, #board - 1 do
           local j = board[i]
           if count > 0 then
             T.check(j.km > band[1] and j.km <= band[2], n.place.name .. ' ' .. name .. ' job in its band: ' .. j.km)
@@ -256,14 +286,14 @@ do
         end
         local distinct = 0
         for _ in pairs(towns) do distinct = distinct + 1 end
-        T.check(distinct >= math.min(3, count > 0 and count or #list), n.place.name .. ' ' .. name .. ' jobs go to different towns')
+        T.check(distinct >= math.min(#board - 1, count > 0 and count or #list), n.place.name .. ' ' .. name .. ' jobs go to different towns: ' .. distinct)
       end
     end
   end
   T.eq(jobs.FILTERS.long[2], 300, 'Long reaches 300 km')
   T.check(farthest > 150, 'long runs go well past 20 km: ' .. farthest)
   local any, none = jobs.board(penrith, 3, {}, 5000), jobs.board(penrith, 3, {}, 5000, 'any')
-  for i = 1, 3 do T.eq(none[i].id, any[i].id, 'Any keeps the usual mix'); T.eq(any[i].outside, nil, 'never outside') end
+  for i = 1, #any do T.eq(none[i].id, any[i].id, 'Any keeps the usual mix'); T.eq(any[i].outside, nil, 'never outside') end
   local far = jobs.board({ id = 'lonely', name = 'Lonely', latitude = penrith.latitude + 0.05, longitude = penrith.longitude, size = 'village' }, 0, {}, 5000)
   T.check(#far >= 3, 'a board away from the list still has jobs')
 end

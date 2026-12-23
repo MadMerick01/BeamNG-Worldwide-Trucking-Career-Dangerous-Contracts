@@ -65,31 +65,56 @@ local function count(set)
 end
 c:setJobDistance('any'); c:tick(0.1)
 local any = c:view().town.jobs
-T.eq(#any, 4, 'Any uses the native cargo mix and extra parcel')
-T.check(any[4].long and any[4].distanceMetres > 20000 and any[4].distanceMetres <= 60000, 'native long haul')
+T.eq(#any, 3 * jobs.ROUNDS + jobs.LONG_HAULS, 'Any uses the native cargo mix and the long hauls')
+for i = #any - jobs.LONG_HAULS + 1, #any do
+  T.check(any[i].long and any[i].distanceMetres > 20000 and any[i].distanceMetres <= 60000, 'native long haul')
+end
+-- Roll deals the board again: new drop-offs from the same pickup.
+local before = {}
+for _, j in ipairs(any) do before[#before + 1] = j.id end
+T.check(c:rollJobs(), 'Roll works at the pickup'); c:tick(0.1)
+local rolled = {}
+for _, j in ipairs(c:view().town.jobs) do rolled[#rolled + 1] = j.id end
+T.check(table.concat(rolled, ',') ~= table.concat(before, ','), 'Roll deals new jobs')
+T.eq(#rolled, #before, 'and a full board')
+T.eq(c:view().town.rolled, true, 'the HUD is told the roll is used')
+T.check(not c:rollJobs(), 'only one roll between deliveries')
+local again = {}
+for _, j in ipairs(c:view().town.jobs) do again[#again + 1] = j.id end
+T.eq(table.concat(again, ','), table.concat(rolled, ','), 'a refused roll keeps the board')
+c.profile.progression.jobsDone = (c.profile.progression.jobsDone or 0) + 1
+T.eq(c:view().town.rolled, nil, 'a delivery gives the roll back')
+T.check(c:rollJobs(), 'and it can be used again')
 for _, filter in ipairs({ 'short', 'medium', 'long' }) do
   c:setJobDistance(filter); c:tick(0.1)
-  local ids, destinations, cargo = {}, {}, {}
+  local ids, destinations, cargo, pairs_ = {}, {}, {}, {}
   local view = c:view()
   T.check(view.town.pickup.inZone and view.town.id == origin.id, 'the pickup opens the board for this origin')
   for _, j in ipairs(view.town.jobs) do
     local band = jobs.FILTERS[filter]
     T.check(j.distanceMetres > band[1] * 1000 and j.distanceMetres <= band[2] * 1000, 'offer is within ' .. filter)
     T.check(not ids[j.id], 'no duplicate offer IDs')
-    ids[j.id], destinations[j.toId], cargo[j.goodId] = true, true, true
+    T.check(not pairs_[j.goodId .. j.toId], 'a good goes to a destination once')
+    ids[j.id], destinations[j.toId], cargo[j.goodId], pairs_[j.goodId .. j.toId] = true, true, true, true
     T.check(j.network and j.distanceMetres > 0, 'filtered freight keeps its endpoints')
     if j.fluid then T.check(not j.allowed, 'fluid jobs remain listed in a truck without a tank') end
   end
-  T.eq(count(destinations), 4, 'one distinct destination per native offer')
+  T.check(count(destinations) >= 4, 'the offers spread over many destinations: ' .. count(destinations))
   T.eq(count(cargo), 3, 'parcels and the pickup fluid')
 end
 
--- This seed selects the two short, in-town fixture stops for the pricing tests.
-c.profile.progression.jobsDone = 152
-c:setJobDistance('short'); c:tick(0.1)
-local view = c:view()
-local first = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[2].id end)
-local other = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[3].id end)
+-- Find a seed that selects the two short, in-town fixture stops for the pricing tests.
+c.profile.progression.rolledAt = nil
+c:setJobDistance('short')
+local view, first, other
+for seed = 152, 400 do
+  c.profile.progression.jobsDone = seed
+  c:tick(0.1)
+  view = c:view()
+  first = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[2].id end)
+  other = find(view.town.jobs, function(j) return j.allowed and j.toId == stops[3].id end)
+  if first and other then break end
+end
 assert(first and other)
 local theBoard = c:board(c:boardOrigin(c:here(), c.lastSample))
 T.eq(c:board(c:boardOrigin(c:here(), c.lastSample)), theBoard, 'unchanged board refresh reuses its offers')
@@ -173,7 +198,7 @@ local townOrigin = pin(1000, location.destination(town, 90, 251), 'Town fallback
 local solo = jobs.board(townOrigin, 0, {}, 1, 'short', function()
   return { { place = town, km = jobs.roadKm(townOrigin, town) } }
 end)
-T.eq(#solo, 4, 'one eligible fallback can serve four offers')
+T.eq(#solo, 3, 'one eligible fallback serves one offer of each good')
 T.eq(solo[1].destination.id, town.id, 'business-to-town uses the same generator')
 local tooClose = pin(1010, location.destination(pickup, 90, 249.9), 'Short of minimum')
 local exact = pin(1011, location.destination(pickup, 90, 250), 'Minimum distance')
@@ -181,7 +206,7 @@ local function candidates(from)
   return { { place = tooClose, km = jobs.roadKm(from, tooClose) }, { place = exact, km = jobs.roadKm(from, exact) } }
 end
 local minimum = jobs.board(origin, 0, {}, 1, 'short', candidates)
-T.eq(#minimum, 4, 'only the eligible destination gets offers')
+T.eq(#minimum, 3, 'only the eligible destination gets offers')
 T.eq(minimum[1].to, exact.id, 'exactly 250 geographic metres is allowed')
 local townToBusiness = jobs.board(town, 0, {}, 1, 'short', function()
   return { { place = origin, km = jobs.roadKm(town, origin) } }
