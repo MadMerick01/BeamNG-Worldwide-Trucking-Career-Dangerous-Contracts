@@ -294,7 +294,7 @@ function M.new(deps)
     self:clearDepotFleet()
     if self.depot then self.depot:clear() end
     self.freightGpsPending = nil
-    self.browsing, self.nearbySnapshot, self.cachedCompass = nil, nil, nil
+    self.browsing, self.nearbySnapshot, self.cachedCompass, self.nearestPickup = nil, nil, nil, nil
     self.freightBoards, self.freightOrigin, self.pendingFreightTake, self.freightRoadFailures = {}, nil, nil, {}
     self.freightOriginSelected = nil
     self.nearbyBusinessPins, self.previousNearbyBusinessPins = nil, nil
@@ -4136,17 +4136,25 @@ function M.new(deps)
     return { on = self.streetView.on, url = self.streetView:windowUrl('street-view'), feedback = self.streetViewFeedback }
   end
 
+  -- What Nearby lists from here: the nearest towns and the nearest businesses, NEARBY_COUNT of each, or once the
+  -- player picks a distance, those in its band; nearest first by estimated road distance. The place the player is
+  -- at is left out. Returns the rows as { place, metres }.
+  function c:nearbyPlaces(current, here, place, pickup, explicit)
+    local freight = self.freight
+    local band = freight and explicit and (jobs.FILTERS[self.jobDistance] or { 0, jobs.LONG_KM }) or nil
+    local businesses = freight and freight:nearby(current, explicit and (self.jobDistance or 'any') or 'nearest')
+    local except = pickup and pickup.inZone and place.type == 'business' and place.id or here and here.id
+    return places.nearby(current, band, NEARBY_COUNT, except, businesses)
+  end
+
   function c:nearbyView(current, here, place, pickup, now, explicit)
-    local nearbyRows = {}
+    local nearbyRows, found = {}, {}
     if current then
-      local freight = self.freight
-      local band = freight and explicit and (jobs.FILTERS[self.jobDistance] or { 0, jobs.LONG_KM }) or nil
-      local businesses = freight and freight:nearby(current, explicit and (self.jobDistance or 'any') or 'approach')
+      found = self:nearbyPlaces(current, here, place, pickup, explicit)
       local pins = {}
       local changed = false
       local currentPins = self.nearbyBusinessPins or {}
-      local localPickup = pickup and pickup.inZone and place.type == 'business' and place.id or here and here.id
-      for _, row in ipairs(places.nearby(current, band, NEARBY_COUNT, localPickup, businesses)) do
+      for _, row in ipairs(found) do
         local stop = row.place
         local isBusiness = stop.type == 'business'
         local bearing = location.bearing(current, stop)
@@ -4165,31 +4173,86 @@ function M.new(deps)
       if changed then self.previousNearbyBusinessPins = currentPins end
       self.nearbyBusinessPins = pins
     end
-    return nearbyRows
+    return nearbyRows, found
+  end
+
+  -- Whether a Nearby search made at snap.point is out of date: the businesses changed, or the player has driven on.
+  function c:nearbyStale(snap, current)
+    return not snap or snap.generation ~= self.freight.generation or snap.revision ~= self.freight.revision
+      or self.clock - snap.at >= 1 and location.distance(snap.point, current) >= 25
+  end
+
+  -- The top of Nearby's local preview, for the dash's compass, kept like a Nearby search.
+  local function nearestStop(self, current, rows)
+    return { point = location.copy(current), revision = self.freight.revision, generation = self.freight.generation,
+      at = self.clock, place = rows[1] and rows[1].place }
   end
 
   function c:refreshNearby(current, explicit)
     local here = self:freightTownHere(self:here())
     local place = self:boardOrigin(here, current)
     local pickup = place and self:pickupView(place, current)
+    local rows, found = self:nearbyView(current, here, place, pickup, self.now(), explicit)
     self.nearbySnapshot = { point = location.copy(current), revision = self.freight.revision,
-      generation = self.freight.generation, explicit = explicit, at = self.clock,
-      rows = self:nearbyView(current, here, place, pickup, self.now(), explicit) }
+      generation = self.freight.generation, explicit = explicit, at = self.clock, rows = rows }
+    if not explicit then
+      self.nearestPickup = nearestStop(self, current, found)
+    end
+  end
+
+  -- The dash's compass to the nearest pickup, town or business alike: the top of Nearby's local preview (even while
+  -- Nearby shows a chosen distance), with the same estimated road distance. Nearby leaves out where the player is:
+  -- the town they are in counts until they reach its pickup point, and the business pickup they are at counts so
+  -- that on foot the needle leads to its door.
+  -- Within pickups.COUNTDOWN_METRES it counts down the metres to the pickup point itself.
+  function c:pickupCompass(current, heading)
+    local nearest, here = self.nearestPickup, self:freightTownHere(self:here())
+    local place = self:boardOrigin(here, current)
+    if self:nearbyStale(nearest, current) then
+      nearest = nearestStop(self, current, self:nearbyPlaces(current, here, place, place and self:pickupView(place, current), false))
+      self.nearestPickup = nearest
+    end
+    local stop = nearest.place
+    local function nearer(other, untilThere)
+      if not other or other == stop then return end
+      local pickup = untilThere and self:pickupView(other, current)
+      if pickup and pickup.inZone then return end
+      if not stop or (location.distance(current, other) or math.huge) <= (location.distance(current, stop) or math.huge) then
+        stop = other
+      end
+    end
+    nearer(here, true)
+    if place and place.type == 'business' then nearer(place) end
+    if not stop then return nil end
+    local view
+    if stop.type == 'business' then
+      view = self.freight:guide(stop, current, heading, self.onFoot)
+    else
+      view = pickupLogic.town.compass(current, self:pickupSpot(stop), heading)
+      if view then
+        view.id, view.name, view.radiusMetres = stop.id, stop.name, pickupLogic.town.RADIUS
+        view.inZone = view.distanceMetres <= view.radiusMetres
+      end
+    end
+    if not view then return nil end
+    view.type = stop.type or 'town'
+    if view.distanceMetres > pickupLogic.town.COUNTDOWN_METRES then
+      view.distanceMetres = places.roadEstimate(current, stop) or view.distanceMetres
+    end
+    return view
   end
 
   -- The route filter is a one-shot search. Driving only updates the local
   -- preview. The job board has a separate lifetime tied to the Dispatch tab.
   function c:updateFreightPanel(current)
     local heading = self.onFoot and current.cameraHeading or current.heading
-    self.cachedCompass = not self.load and not self.hire
-      and self.freight:compass(current, heading or self.heading, self.onFoot) or nil
     local snapshot = self.nearbySnapshot
-    if not snapshot or snapshot.generation ~= self.freight.generation
-        or snapshot.revision ~= self.freight.revision
-        or not snapshot.explicit and self.clock - snapshot.at >= 1
-          and location.distance(snapshot.point, current) >= 25 then
+    if not snapshot or snapshot.generation ~= self.freight.generation or snapshot.revision ~= self.freight.revision
+        or not snapshot.explicit and self:nearbyStale(snapshot, current) then
       self:refreshNearby(current, false)
     end
+    self.cachedCompass = not self.load and not self.hire
+      and self:pickupCompass(current, heading or self.heading) or nil
     if self.freightPanel ~= 'town' or self.load or self.hire then
       self.browsing = nil
       return

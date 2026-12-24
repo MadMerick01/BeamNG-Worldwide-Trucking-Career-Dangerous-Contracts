@@ -1,5 +1,6 @@
 ﻿local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
 local F = require('fixtures')
+local goods = require('earthFreight/goods')
 local location = require('earthFreight/location')
 local places = require('earthFreight/places')
 local layout = require('earthFreight/depotLayout')
@@ -92,7 +93,10 @@ T.check(not approach.freightCompass.inZone, 'the compass remains outside at 51 m
 T.check(#signs > 0 and signs[1].pos.z == ruralCareer.depotSite.depot.height, 'the physical pickup flag uses the depot deck')
 local depotOffer
 for _, fellow in ipairs(ruralCareer.freight:origins()) do if fellow.id == stop.id then stop = fellow end end
-for _, job in ipairs(ruralCareer:board(stop)) do if job.to == customer.id then depotOffer = job; break end end
+-- A dry load: whether the board's first load to the customer is a fluid depends on the date, and the van has no tank.
+for _, job in ipairs(ruralCareer:board(stop)) do
+  if job.to == customer.id and goods.get(job.good).kind ~= 'fluid' then depotOffer = job; break end
+end
 T.check(depotOffer and not ruralCareer:takeJob(depotOffer.id, 50, true), 'there is no yard-wide acceptance')
 F.drive(ruralCareer, ruralAdapter, location.destination(stop, 180, 49))
 local board = ruralCareer:view()
