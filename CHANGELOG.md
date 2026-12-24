@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 484 · 24 Dec 2026
+
+- **Roadside part offers are no longer called off with "The locals couldn't find anywhere to leave your parts".** Steep ground is now fine for a drop. When there's no road beside the spot to leave the parts near, or only water, they wait where the offer first marked them instead.
+- Your saves still work.
+
 ## Build 483 · 24 Dec 2026
 
 - **Roadside part offers no longer have a time limit.** Take as long as you need to reach one, so a slow truck or careful driving never loses it. An offer you drive on past goes once you're 10 km from it and heading away, or when your job ends, so a new one can come along.
