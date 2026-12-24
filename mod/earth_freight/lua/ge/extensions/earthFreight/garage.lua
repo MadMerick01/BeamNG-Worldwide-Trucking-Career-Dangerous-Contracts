@@ -925,6 +925,68 @@ function M.new(environment)
     return out
   end
 
+  -- The truck's slots a loot drop can fill (lootDrops.lua): each filled slot whose part can drop, with the parts that
+  -- could go there instead. { { path, kind, replaces, value, options = { { part, name, value } } } }, or nil when the
+  -- truck's parts can't be read.
+  function g:lootSlots()
+    local _, id = current()
+    if id == nil then return nil end
+    local data = vehicleData(id)
+    if not data or type(data.config.partsTree) ~= 'table' then return nil end
+    local ok, jbeam = pcall(env.jbeam)
+    if not ok or type(jbeam) ~= 'table' or type(jbeam.getPart) ~= 'function' or data.ioCtx == nil then return nil end
+    local loot = require('earthFreight/lootDrops')
+    local function getPart(name)
+      local partOK, part = pcall(jbeam.getPart, data.ioCtx, name)
+      return partOK and type(part) == 'table' and part or nil
+    end
+    local function info(part, name)
+      local i = part and part.information
+      local value = modPrices.part(name, type(i) == 'table' and tonumber(i.value) or nil)
+      if not value or value ~= value or value == math.huge or value < 0 then value = 0 end
+      local title = type(i) == 'table' and type(i.name) == 'string' and i.name ~= '' and i.name or name
+      return value, title
+    end
+    local cache, out = {}, {}
+    local function visit(node, depth, key)
+      if type(node) ~= 'table' or depth > 64 then return end
+      local chosen = node.chosenPartName
+      local part = type(chosen) == 'string' and chosen ~= '' and getPart(chosen) or nil
+      local types = slotTypes(part)
+      local kind = depth > 1 and part and #types > 0 and loot.kindOf(types, node.id or key,
+        type(part.information) == 'table' and part.information.description or nil)
+      if kind then
+        local options, seen = {}, {}
+        for _, slotType in ipairs(types) do
+          for _, name in ipairs(partsForSlot(jbeam, data.ioCtx, slotType, cache)) do
+            if name ~= chosen and not seen[name] then
+              local candidate = getPart(name)
+              for _, t in ipairs(slotTypes(candidate)) do
+                if t == slotType then
+                  local value, title = info(candidate, name)
+                  options[#options + 1] = { part = name, name = title, value = value }
+                  seen[name] = true
+                  break
+                end
+              end
+            end
+          end
+        end
+        if #options > 0 then
+          local value, title = info(part, chosen)
+          out[#out + 1] = { path = tostring(node.path or node.id or ''), kind = kind, replaces = title, value = value,
+            options = options }
+        end
+      end
+      if type(node.children) == 'table' then
+        for childKey, child in pairs(node.children) do visit(child, depth + 1, childKey) end
+      end
+    end
+    visit(data.config.partsTree, 1)
+    table.sort(out, function(a, b) return a.path < b.path end)
+    return out
+  end
+
   -- Fits one part in the slot at this path and respawns the vehicle where it stands, which also
   -- mends every part. The new part's own slots are left for the game to fill with its defaults.
   -- Returns true once the game accepted the respawn.

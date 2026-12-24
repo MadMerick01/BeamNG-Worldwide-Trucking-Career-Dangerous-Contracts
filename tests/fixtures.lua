@@ -65,6 +65,8 @@ function F.adapter(pose)
     if not self.valid then return { valid = false, reason = self.reason or 'vehicle_required' } end
     return {
       valid = true, latitude = self.pose.latitude, longitude = self.pose.longitude, vehicle = F.copy(self.vehicle),
+      -- Which way the truck faces and how fast it goes (m/s), when a test gives the pose them.
+      heading = self.pose.heading, speed = self.pose.speed,
     }
   end
   function a:setDestination(point, name)
@@ -262,6 +264,30 @@ function F.garage()
   end
   g.partsMenus = 0
   function g:openPartsMenu() self.partsMenus = self.partsMenus + 1; return true end
+  -- Loot drops (lootDrops.lua): the truck's slots a drop can fill (tests set lootList), and Fit, which respawns it.
+  function g:lootSlots()
+    if not self.lootList then return nil end
+    local out = {}
+    for _, s in ipairs(self.lootList) do
+      if self.fitted[s.path] then
+        local slot = F.copy(s)
+        slot.value = self.values[self.fitted[s.path]] or 0
+        slot.options = {}
+        for _, o in ipairs(s.options) do
+          if o.part ~= self.fitted[s.path] then slot.options[#slot.options + 1] = F.copy(o) end
+        end
+        out[#out + 1] = slot
+      end
+    end
+    return out
+  end
+  g.fits = {}
+  function g:fitPart(path, part)
+    if not self.accepts then return false, 'repair_failed' end
+    self.fits[#self.fits + 1] = { path = path, part = part }
+    self.fitted[path], self.damage = part, 0
+    return true
+  end
   -- Respawns the player vehicle (or the vehicle with id) with config: a parts table, or a .pc path,
   -- which puts a trailer back to the deck it spawns with.
   g.trailerRepairs = 0

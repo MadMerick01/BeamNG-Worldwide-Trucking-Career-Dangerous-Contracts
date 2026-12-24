@@ -866,6 +866,8 @@ function M.attach(c)
     -- Part changes keep a second-hand car's value and kilometres, and a Car yard car's price.
     if owned.used then snapshot.value, snapshot.used, snapshot.km = owned.value, true, owned.km end
     if owned.paid then snapshot.value, snapshot.paid = owned.value, true end
+    -- A free part fitted at a loot drop (lootDrops.lua): taken in as paid for, with no bill, once the truck has it.
+    if self.lootFitting and self.lootFitted and pricing.partsDiff(owned, snapshot) then return self:lootFitted(snapshot) end
     if self.pendingCar then
       self.pendingCar = nil
       self.carFeedback = 'Back in your own car. Nothing to pay.'

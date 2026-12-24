@@ -2961,3 +2961,19 @@ test('Radio invitation is dismissible and stays hidden after cab setup', () => {
   b.state(d)
   assert.equal(b.scope.showRadioInvite(d), false)
 })
+
+test('loot drop card: Fit only for a part that can go on, the ✕ ends the drop or closes its note, GPS goes to it', () => {
+  const a = app()
+  a.state({ state: 'READY', mode: 'play', loot: { at: { latitude: 1, longitude: 2 }, arrived: true,
+    parts: [{ n: 1, name: 'Carbon door' }, { n: 2, name: 'Race intake', problem: 'Wait a moment.' }, { n: 3, fitted: true }] } })
+  a.commands.length = 0
+  a.scope.lootFit(a.scope.data.loot.parts[0]); a.scope.lootFit(a.scope.data.loot.parts[1]); a.scope.lootFit(a.scope.data.loot.parts[2])
+  a.scope.lootGps(); a.scope.closeLoot()
+  assert.deepEqual(a.commands.map(c => c.match(/earthFreight_core\.(\w+\([^)]*\))/)[1]), ['lootFit(1)', 'lootGps()', 'closeLoot()'])
+  a.state({ state: 'READY', mode: 'play', loot: { gone: true, note: 'The locals gave up waiting at the loot drop.' } })
+  a.commands.length = 0
+  a.scope.closeLoot()
+  assert.match(a.commands[0], /dismissLootNote\(\)/)
+  assert.match(html, /ng-repeat="p in data\.loot\.parts track by p\.n"/)
+  assert.match(html, /LOOT DROP/)
+})

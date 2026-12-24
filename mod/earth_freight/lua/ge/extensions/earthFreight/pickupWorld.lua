@@ -55,6 +55,33 @@ function M.new(environment)
     return ok and result or nil
   end
 
+  -- The ground's height at x, y, found from well above z (a loot drop's slope check). Nil where it isn't loaded.
+  function w:ground(x, y, z)
+    local ok, h = pcall(function()
+      local be = env.be and env.be() or rawget(_G, 'be')
+      if not be or type(be.getSurfaceHeightBelow) ~= 'function' then return nil end
+      return be:getSurfaceHeightBelow(env.point(x, y, z + 3000))
+    end)
+    if not ok or type(h) ~= 'number' or h ~= h or h < -1e5 or math.abs(h - z) > 3000 then return nil end
+    return h
+  end
+
+  -- Whether x, y at ground height z is under one of the world's water blocks (a loot drop is never left in water).
+  function w:wet(x, y, z)
+    local ok, wet = pcall(function()
+      local tree = rawget(_G, 'scenetree')
+      if not tree or type(tree.findClassObjects) ~= 'function' then return false end
+      for _, name in ipairs(tree.findClassObjects('WaterBlock') or {}) do
+        local obj = tree.findObject(name)
+        local box = obj and obj.getWorldBox and obj:getWorldBox()
+        local lo, hi = box and box.minExtents, box and box.maxExtents
+        if lo and hi and x >= lo.x and x <= hi.x and y >= lo.y and y <= hi.y and z < hi.z then return true end
+      end
+      return false
+    end)
+    return ok and wet == true
+  end
+
   return w
 end
 

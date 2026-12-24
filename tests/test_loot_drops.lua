@@ -1,0 +1,175 @@
+local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
+local F = require('fixtures')
+local geo = require('earthFreight/location')
+local loot = require('earthFreight/lootDrops')
+
+-- Which parts can drop: CarKov's rules, and nothing that changes a delivery.
+T.eq(loot.kindOf({ 'pickup_engine' }, 'pickup_engine'), 'Engine', 'an engine drops')
+T.eq(loot.kindOf({ 'pickup_door_FL' }, 'pickup_door_FL'), 'Door', 'a door drops')
+T.check(loot.isBody('Door') and not loot.isBody('Engine'), 'a door is a body part, an engine is not')
+for _, slot in ipairs({ 'pickup_frame', 'pickup_subframe_F', 'pickup_body', 'pickup_axle_R', 'pickup_steering',
+  'pickup_cargo_load_box', 'pickup_fluid_tank', 'semi_fifthwheel', 'pickup_hitch', 'pickup_bed', 'pickup_flatbed_deck',
+  'pickup_fueltank', 'pickup_driveshaft', 'pickup_jato' }) do
+  T.eq(loot.kindOf({ slot }, slot), nil, slot .. ' never drops')
+end
+T.eq(loot.kindOf({ 'pickup_body_trim' }, 'pickup_body_trim'), 'Body part', 'trim is not the body shell')
+T.eq(loot.kindOf({ 'odd_slot' }, 'odd_slot', 'Cargo tray'), nil, 'nor a slot whose description is a cargo one')
+
+-- Choosing: an upgrade of the sort wanted where there is one.
+local seq = { 0.0, 0.0, 0.0, 0.0 }
+local function fixed(v) return function() return v end end
+local slots = {
+  { path = 'door', kind = 'Door', value = 200, options = { { part = 'door_cheap', value = 100 }, { part = 'door_good', value = 400 } } },
+  { path = 'engine', kind = 'Engine', value = 4000, options = { { part = 'engine_small', value = 2000 } } },
+}
+local s, o = loot.choose(slots, 'body', fixed(0))
+T.eq(s.path, 'door', 'body part from the body slot'); T.eq(o.part, 'door_good', 'the upgrade')
+s, o = loot.choose(slots, 'other', fixed(0))
+T.eq(s.path, 'engine', 'mechanical from the engine slot'); T.eq(o.part, 'engine_small', 'any part when no upgrade fits')
+s = loot.choose(slots, 'body', fixed(0), { door = true })
+T.eq(s.path, 'engine', 'another slot when the body one is used')
+T.eq(loot.choose({}, 'body', fixed(0)), nil, 'nothing from no slots')
+
+-- Where a drop goes: about 5 km ahead, within 60 degrees either side, toward the drop-off.
+local here = F.position(-33.75, 150.69)
+for _, r in ipairs({ 0, 0.25, 0.5, 0.75, 0.999 }) do
+  local p = loot.pick(here, 90, nil, fixed(r))
+  local away, bearing = geo.distance(here, p), geo.bearing(here, p)
+  T.check(away >= loot.AHEAD_MIN - 1 and away <= loot.AHEAD_MAX + 1, 'about 5 km ahead at ' .. r)
+  T.check(math.abs(loot.turn(90, bearing)) <= loot.CONE + 0.5, 'within 60 degrees of the heading at ' .. r)
+end
+local far = geo.destination(here, 0, 30000)
+T.eq(loot.pick(here, 180, far, fixed(0.5)), nil, 'never behind the job')
+T.check(loot.pick(here, 20, far, fixed(0.5)) ~= nil, 'ahead, toward the drop-off')
+T.eq(loot.pick(here, 0, geo.destination(here, 0, 5000), fixed(0.5)), nil, 'none with the drop-off under 6 km away')
+
+-- Off road: a spot on the road moves beside it; one already 40 to 150 m off stays.
+local road = { x = 0, y = 0, dx = 0, dy = 1, metres = 0 }
+local x, y = loot.offRoad(road, 0, 0, fixed(0.5))
+local off = math.abs(x)
+T.check(off >= loot.OFF_ROAD_MIN and off <= loot.OFF_ROAD_MAX, 'moved off the road: ' .. off)
+x, y = loot.offRoad({ x = 0, y = 0, dx = 0, dy = 1, metres = 80 }, 80, 0, fixed(0.5))
+T.eq(x, 80, 'already off road stays')
+x = loot.offRoad({ x = 0, y = 0, dx = 0, dy = 1, metres = 400 }, -400, 0, fixed(0.5))
+T.check(x < 0 and -x <= loot.OFF_ROAD_MAX, 'too far off comes closer, on the same side')
+T.check(loot.gentle(10, { 10.5, 9.5, 11, 9 }, 6), 'gentle ground')
+T.check(not loot.gentle(10, { 15, 10, 10, 10 }, 6), 'too steep')
+
+-- In the game: a road running north through where the truck is, flat ground everywhere.
+local world = {}
+function world:where() return { x = 0, y = 0, z = 0 } end
+function world:road(px, py) return { x = 0, y = py, dx = 0, dy = 1, radius = 4, metres = math.abs(px) } end
+function world:ground() return 0 end
+function world:wet() return false end
+local rolls = 0.1
+local places = require('earthFreight/places')
+local penrith
+for _, p in ipairs(places.list) do if p.name == 'Penrith' then penrith = p.id end end
+local g = F.garage()
+g.fitted.door, g.values.pickup_door, g.values.pickup_door_carbon = 'pickup_door', 300, 900
+local c, io, a = F.controller({ pickupWorld = world, garage = g, random = function() return rolls end })
+F.advance(c, 4)
+g.lootList = {
+  { path = 'intake', kind = 'Intake', replaces = 'Stock intake', options = { { part = 'pickup_intake_race', name = 'Race intake', value = 800 } } },
+  { path = 'door', kind = 'Door', replaces = 'Door', options = { { part = 'pickup_door_carbon', name = 'Carbon door', value = 900 } } },
+}
+T.eq(c.pendingParts, nil, 'no bill to start with')
+a.pose = F.copy(a.pose); a.pose.heading, a.pose.speed = 0, 20
+c:tick(0.1)
+T.eq(c:lootView(), nil, 'no drop without a job')
+local drop = geo.destination(a.pose, 0, 40000)
+c.load = { good = 'food', units = 1, slots = 1, kg = 10, pay = 1000, from = penrith, to = penrith, drivenKm = 0,
+  drop = { latitude = drop.latitude, longitude = drop.longitude } }
+c:tick(0.1)
+T.eq(c:lootView(), nil, 'not before 5 km driven')
+c.load.drivenKm = 5.1
+c:tick(0.1)
+local v = c:lootView()
+T.check(v and v.at, 'a drop after 5 km')
+T.eq(v.message, loot.MESSAGE, 'the locals offer free parts')
+T.check(v.distanceMetres >= loot.AHEAD_MIN - 1 and v.distanceMetres <= loot.AHEAD_MAX + 1, 'about 5 km ahead')
+T.check(v.arrow ~= nil and v.direction ~= nil, 'with a needle')
+T.eq(c:view().loot.message, loot.MESSAGE, 'the HUD gets the card')
+a.beams = {}; c:drawLootBeam()
+T.eq(#a.beams, 0, 'no beam from 5 km')
+T.check(c:lootGps(), 'GPS to the drop'); T.eq(a.gps[#a.gps].name, 'Loot drop', 'named')
+c.load.drivenKm = 12
+c:tick(0.1)
+T.eq(geo.distance(c:lootView().at, v.at), 0, 'one drop at a time')
+
+-- Nearing it: it moves off the road onto flat ground, and the blue beam shows.
+-- Drives in 100 m steps (a jump would be a teleport), facing the way it goes.
+local function goTo(to, speed)
+  local left = geo.distance(a.pose, to)
+  while left > 100 do
+    local b = geo.bearing(a.pose, to)
+    a.pose = geo.destination(a.pose, b, 100); a.pose.heading, a.pose.speed = b, 50
+    c:tick(2)
+    left = geo.distance(a.pose, to)
+  end
+  local h = a.pose.heading
+  a.pose = F.copy(to); a.pose.heading, a.pose.speed = h, speed
+  c:tick(1.1)
+end
+local spot = c.lootDrop.point
+goTo(geo.destination(spot, 180, 1000), 20)
+T.check(c.lootDrop.settled, 'settled off the road')
+a.beams = {}; c:drawLootBeam()
+T.eq(#a.beams, 1, 'beam within 2 km'); T.eq(a.beams[1].color, 'blue', 'in CarKov loot blue, not the World Tour yellow')
+spot = c.lootDrop.point
+T.eq(c:lootView().parts, nil, 'no parts before getting there')
+goTo(spot, 5)
+T.eq(c:lootView().arrived, nil, 'only once stopped')
+a.pose.speed = 0
+c:tick(0.1)
+v = c:lootView()
+T.check(v.arrived, 'stopped at the drop')
+T.eq(#v.parts, 2, 'two parts')
+T.eq(v.parts[1].kind, 'Door', 'a body part first'); T.eq(v.parts[1].name, 'Carbon door', 'an upgrade')
+T.eq(v.parts[2].kind, 'Intake', 'then a mechanical one')
+
+-- Fit: free, no bill, and the truck keeps it.
+local balance = c.profile.progression.balance
+T.check(c:lootFit(1), 'fitted')
+T.eq(g.fits[#g.fits].part, 'pickup_door_carbon', 'the part went on')
+c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+T.eq(c.pendingParts, nil, 'no parts bill')
+T.eq(c.ownedParts.parts.door, 'pickup_door_carbon', 'owned as paid for')
+T.eq(c.profile.progression.balance, balance, 'free')
+T.check(not c:lootFit(1), 'not twice'); T.eq(c:lootView().parts[1].fitted, true, 'shown as fitted')
+-- Driving away: the other part is gone, never stored.
+goTo(geo.destination(spot, 0, loot.LEAVE_METRES + 20), 10)
+T.eq(c.lootDrop, nil, 'the drop ends')
+T.check(c:lootView().note:find('gone'), 'its parts are gone')
+T.check(not c:lootFit(2), 'and cannot be fitted later')
+T.check(c:dismissLootNote(), 'the note can be closed'); T.eq(c:lootView(), nil, 'and goes')
+
+-- The ✕ ends a drop for good.
+c.load.drivenKm = 20; c:tick(0.1)
+T.check(c.lootDrop ~= nil, 'another drop')
+T.check(c:closeLoot(), 'closed'); T.eq(c:lootView(), nil, 'gone, with no note')
+
+-- None on a Dangerous Contract, and a drop ends with the job.
+c.load.drivenKm = 30; c:tick(0.1)
+T.check(c.lootDrop ~= nil, 'a drop on the job')
+c.load = nil; c:tick(0.1)
+T.eq(c.lootDrop, nil, 'ends with the job')
+c.load = { good = 'food', units = 1, slots = 1, kg = 10, pay = 1000, from = penrith, to = penrith, drivenKm = 50,
+  contract = 'death_road', drop = { latitude = drop.latitude, longitude = drop.longitude } }
+c:tick(0.1); c.load.drivenKm = 80; c:tick(0.1)
+T.eq(c.lootDrop, nil, 'none on a Dangerous Contract')
+
+-- A drop not reached goes after 20 minutes; rolls over 1 in 6 bring none.
+c.load.contract = nil
+c:tick(0.1); c.load.drivenKm = 90; c:tick(0.1)
+T.check(c.lootDrop ~= nil, 'a drop')
+c.clock = c.clock + loot.LIFETIME_SECONDS + 1; c:tick(0.1)
+T.eq(c.lootDrop, nil, 'expired'); T.check(c:lootView().note:find('gave up'), 'told why')
+rolls = 0.5
+c.load.drivenKm = 200; c:tick(0.1)
+T.eq(c.lootDrop, nil, 'a roll over 1 in 6 brings none')
+
+-- The help page has the numbers.
+local rules = c:view().rules
+T.eq(rules.lootAheadKm, 5, 'about 5 km ahead'); T.eq(rules.lootCone, 60, '60 degrees'); T.eq(rules.lootEveryKm, 30, 'about every 30 km')
+T.done('Loot drops')
