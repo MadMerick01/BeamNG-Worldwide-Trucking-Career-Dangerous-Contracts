@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 479 · 24 Dec 2026
+
+- **Loot drops: helpful locals now offer you 2 free parts for your truck on deliveries.** About once every 30 km on a job, a Loot drop card shows under the dash and a blue light beam, like CarKov's loot, stands over a spot about 5 km ahead and a short way off the road. Drive there, stop by the beam, and press Fit to put each part on for free, there and then. One is a body part and one is mechanical, upgrades where your truck has them. Parts you don't fit at the drop are gone: they can't be fitted later in the Garage.
+- Loot drops never have frames, axles, steering, cargo boxes, tanks, hitches or beds, so your job is never affected. Crashes on the way cost what they always do, and the Tow button gets you unstuck. Press ✕ on the card to turn a drop down.
+- On a job out of town, the Jobs page now opens on a map of the way, with your drop-off and any loot drop on it.
+- Your saves still work.
+
 ## Build 478 · 24 Dec 2026
 
 - **Insurance now pays for every repair, and you keep your job.** Instead, each crash costs you 10% of the job's pay, taken off when you deliver, at most 30% a job. The job card shows how many crashes you've had and what comes off. With no job on, a crash costs 2% of what your truck is worth (at least $100), paid straight away. If you can't cover it, it's added to your insurance debt.
