@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 481 · 24 Dec 2026
+
+- **Only real hits count as crashes now.** A crash is a sudden knock. Big trucks and road trains were being charged for crashes that never happened, because their frame slowly takes on damage under the weight of the load and trailers. That slow wear no longer counts. Your save still works.
+
 ## Build 480 · 24 Dec 2026
 
 - Look out for roadside offers from locals and workshops up to 15 km ahead on deliveries. Rare offers give you better odds of an upgrade, and gold offers can include a third free part.

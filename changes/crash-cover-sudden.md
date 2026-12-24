@@ -1,1 +1,0 @@
-- **Only real hits count as crashes now.** A crash is a sudden knock. Big trucks and road trains were being charged for crashes that never happened, because their frame slowly takes on damage under the weight of the load and trailers. That slow wear no longer counts. Your save still works.
