@@ -1,1 +1,0 @@
-- **The Nearby list on the Jobs page now has alternating row colours**, so it's easier to follow a town or freight pickup across to its dots, distance and GPS button. Your save still works.
