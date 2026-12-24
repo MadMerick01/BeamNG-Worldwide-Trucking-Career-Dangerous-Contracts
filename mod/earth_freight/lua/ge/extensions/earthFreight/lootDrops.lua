@@ -6,9 +6,10 @@ local M = {}
 -- A drop lands a tier-dependent distance ahead, within CONE degrees either side of the truck's heading, and within
 -- TOWARD_DROP degrees of the way to the job's drop-off, so it is never behind the job.
 M.CONE, M.TOWARD_DROP = 60, 90
--- Once the truck is within SETTLE_METRES the drop moves OFF_ROAD_MIN to OFF_ROAD_MAX metres off the nearest road, on
--- ground no steeper than MAX_SLOPE degrees and not in water, checked every SETTLE_SECONDS, at most TRIES times.
-M.SETTLE_METRES, M.OFF_ROAD_MIN, M.OFF_ROAD_MAX, M.MAX_SLOPE = 1500, 40, 150, 15
+-- Once the truck is within SETTLE_METRES the drop moves OFF_ROAD_MIN to OFF_ROAD_MAX metres off the nearest road, out
+-- of water, tried every SETTLE_SECONDS. Any ground will do, steep or not (MadMerick, 24 Dec: "it's fine anywhere"). When
+-- TRIES goes find no such spot (no road map there yet, say), the drop stays where it was picked: it is never called off.
+M.SETTLE_METRES, M.OFF_ROAD_MIN, M.OFF_ROAD_MAX = 1500, 40, 150
 M.SETTLE_SECONDS, M.TRIES = 1, 8
 -- Every ROLL_KM driven on a job with no drop out, a new one comes with CHANCE: about one every 30 km.
 M.ROLL_KM, M.CHANCE = 5, 1 / 6
@@ -197,16 +198,6 @@ function M.offRoad(road, x, y, random)
   return road.x + nx * side * away, road.y + ny * side * away
 end
 
--- Whether ground heights around a spot (centre, then the points spacing metres away) make it gentle enough to drive to.
-function M.gentle(centre, around, spacing)
-  if not location.finite(centre) then return false end
-  local most = math.tan(math.rad(M.MAX_SLOPE)) * spacing
-  for _, h in ipairs(around or {}) do
-    if not location.finite(h) or math.abs(h - centre) > most then return false end
-  end
-  return true
-end
-
 function M.rewards(slots, tier, random)
   local parts, skip = {}, {}
   for i = 1, tier.count do
@@ -264,7 +255,7 @@ function M.attach(c)
     return me.x + math.sin(math.rad(b)) * d, me.y + math.cos(math.rad(b)) * d
   end
 
-  -- Moves the drop off the nearest road onto gentle dry ground. True once placed, false when this go found no spot.
+  -- Moves the drop off the nearest road, out of water. True once placed, false when this go found no spot.
   local function settle(self, drop, here)
     local w = self.pickupWorld
     local me = w and w:where()
@@ -276,13 +267,9 @@ function M.attach(c)
     local nx, ny = M.offRoad(road, x, y, self.random)
     local again = w:road(nx, ny, me.z)
     if again and location.finite(again.metres) and again.metres < M.OFF_ROAD_MIN then return false end
-    if w.ground then
-      local h = w:ground(nx, ny, me.z)
-      local around = {}
-      for _, o in ipairs({ { 6, 0 }, { -6, 0 }, { 0, 6 }, { 0, -6 } }) do around[#around + 1] = w:ground(nx + o[1], ny + o[2], me.z) end
-      if not M.gentle(h, around, 6) then return false end
-      if w.wet and w:wet(nx, ny, h) then return false end
-    end
+    -- Only water rules a spot out. Ground not loaded yet reads as dry.
+    local h = w.ground and w:ground(nx, ny, me.z)
+    if h and w.wet and w:wet(nx, ny, h) then return false end
     local dx, dy = nx - me.x, ny - me.y
     local spot = location.destination(here, (math.deg(math.atan2(dx, dy)) + 360) % 360, math.sqrt(dx * dx + dy * dy))
     if not (spot and location.valid(spot)) then return false end
@@ -351,7 +338,9 @@ function M.attach(c)
       if drop.nextTry and self.clock < drop.nextTry then return end
       drop.nextTry, drop.tries = self.clock + M.SETTLE_SECONDS, (drop.tries or 0) + 1
       if not settle(self, drop, here) and drop.tries >= M.TRIES then
-        return clear(self, 'unplaced', "The locals couldn't find anywhere to leave your parts, so this loot drop is off.")
+        -- No spot beside a road: the parts wait where they were picked, rather than the offer being called off.
+        drop.settled = true
+        self.diag:event('loot_drop_kept', string.format('%.5f,%.5f', drop.point.latitude, drop.point.longitude))
       end
       return
     end

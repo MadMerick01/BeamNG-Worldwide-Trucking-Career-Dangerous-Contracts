@@ -52,8 +52,6 @@ x, y = loot.offRoad({ x = 0, y = 0, dx = 0, dy = 1, metres = 80 }, 80, 0, fixed(
 T.eq(x, 80, 'already off road stays')
 x = loot.offRoad({ x = 0, y = 0, dx = 0, dy = 1, metres = 400 }, -400, 0, fixed(0.5))
 T.check(x < 0 and -x <= loot.OFF_ROAD_MAX, 'too far off comes closer, on the same side')
-T.check(loot.gentle(10, { 10.5, 9.5, 11, 9 }, 6), 'gentle ground')
-T.check(not loot.gentle(10, { 15, 10, 10, 10 }, 6), 'too steep')
 
 -- In the game: a road running north through where the truck is, flat ground everywhere.
 local world = {}
@@ -252,6 +250,43 @@ local offer = c:lootView()
 T.eq(offer.color, gold.color, "gold marker")
 T.eq(offer.count, 3, "three potential parts")
 T.eq(offer.parts, nil, "parts hidden until arrival")
+
+-- Never called off for want of a spot: steep ground is fine, and with no road (or only water) beside it the drop
+-- stays where it was picked.
+do
+  local saved = { road = world.road, ground = world.ground, wet = world.wet }
+  local s = F.copy(c.lastSample)
+  local function near(p)
+    local q = geo.destination(p, 180, 1000)
+    s.latitude, s.longitude, s.heading, s.speed = q.latitude, q.longitude, 0, 20
+  end
+  local function fresh()
+    c.lootDrop = { point = geo.destination(c.lastSample, 0, 5000), at = c.clock, tier = loot.TIERS[1], title = 'Test', message = 'Test' }
+    c.lootDrop.point = { latitude = c.lootDrop.point.latitude, longitude = c.lootDrop.point.longitude }
+    return c.lootDrop.point
+  end
+  -- Steep: the ground drops 30 m every 6 m around the spot.
+  world.ground = function(_, x) return x * 5 end
+  local p = fresh(); near(p); c:watchLoot(s)
+  T.check(c.lootDrop and c.lootDrop.settled, 'steep ground is fine: placed at the first go')
+  T.check(geo.distance(c.lootDrop.point, p) > 1, 'and moved off the road')
+  world.ground = saved.ground
+  -- No road map there.
+  world.road = function() return nil end
+  p = fresh(); near(p)
+  for _ = 1, loot.TRIES do c.clock = c.clock + loot.SETTLE_SECONDS + 0.01; c:watchLoot(s) end
+  T.check(c.lootDrop ~= nil, 'no road: the offer is not called off')
+  T.check(c.lootDrop.settled, 'it is placed where it was picked')
+  T.eq(geo.distance(c.lootDrop.point, p), 0, 'right there')
+  world.road = saved.road
+  -- Only water beside the road.
+  world.wet = function() return true end
+  p = fresh(); near(p)
+  for _ = 1, loot.TRIES do c.clock = c.clock + loot.SETTLE_SECONDS + 0.01; c:watchLoot(s) end
+  T.check(c.lootDrop ~= nil and c.lootDrop.settled, 'water: kept where it was picked, not called off')
+  world.wet = saved.wet
+  c.lootDrop = nil
+end
 
 -- The help page has the numbers.
 local rules = c:view().rules

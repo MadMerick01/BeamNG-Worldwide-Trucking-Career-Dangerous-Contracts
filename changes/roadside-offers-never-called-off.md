@@ -1,0 +1,2 @@
+- **Roadside part offers are no longer called off with "The locals couldn't find anywhere to leave your parts".** Steep ground is now fine for a drop. When there's no road beside the spot to leave the parts near, or only water, they wait where the offer first marked them instead.
+- Your saves still work.
