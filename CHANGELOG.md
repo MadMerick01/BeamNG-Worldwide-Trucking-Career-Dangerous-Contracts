@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 480 · 24 Dec 2026
+
+- Look out for roadside offers from locals and workshops up to 15 km ahead on deliveries. Rare offers give you better odds of an upgrade, and gold offers can include a third free part.
+- Set GPS or minimise the offer to keep just the direction, distance and countdown on your dash. Stop within 15 m of the beam to see what fits.
+
 ## Build 479 · 24 Dec 2026
 
 - **Loot drops: helpful locals now offer you 2 free parts for your truck on deliveries.** About once every 30 km on a job, a Loot drop card shows under the dash and a blue light beam, like CarKov's loot, stands over a spot about 5 km ahead and a short way off the road. Drive there, stop by the beam, and press Fit to put each part on for free, there and then. One is a body part and one is mechanical, upgrades where your truck has them. Parts you don't fit at the drop are gone: they can't be fitted later in the Garage.
