@@ -1,6 +1,0 @@
-- **Insurance now pays for every repair, and you keep your job.** Instead, each crash costs you 10% of the job's pay, taken off when you deliver, at most 30% a job. The job card shows how many crashes you've had and what comes off. With no job on, a crash costs 2% of what your truck is worth (at least $100), paid straight away. If you can't cover it, it's added to your insurance debt.
-- **To fix your truck, stop and reset it, or press Repair on the Garage tab.** Both are free now. A flat tyre is fixed the same way.
-- Resetting while you're moving now counts as a crash, so pull up before you reset.
-- The mod no longer gives you random flat tyres. Flats the game causes itself still happen.
-- The insurance claim after a serious crash is gone, except on dangerous contracts, which keep their own rules. Repairs there still cost money, as before.
-- Old repair bills you never paid are written off. Insurance debt you already owe stays, and still comes out of your deliveries. Your save still works.

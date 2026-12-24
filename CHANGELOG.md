@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 478 · 24 Dec 2026
+
+- **Insurance now pays for every repair, and you keep your job.** Instead, each crash costs you 10% of the job's pay, taken off when you deliver, at most 30% a job. The job card shows how many crashes you've had and what comes off. With no job on, a crash costs 2% of what your truck is worth (at least $100), paid straight away. If you can't cover it, it's added to your insurance debt.
+- **To fix your truck, stop and reset it, or press Repair on the Garage tab.** Both are free now. A flat tyre is fixed the same way.
+- Resetting while you're moving now counts as a crash, so pull up before you reset.
+- The mod no longer gives you random flat tyres. Flats the game causes itself still happen.
+- The insurance claim after a serious crash is gone, except on dangerous contracts, which keep their own rules. Repairs there still cost money, as before.
+- Old repair bills you never paid are written off. Insurance debt you already owe stays, and still comes out of your deliveries. Your save still works.
+
 ## Build 477 · 24 Dec 2026
 
 - **The Garage page's parking bays are now one row per vehicle**, across the full width of the page. Each row reads left to right: bay number, the vehicle's name, its fuel and any repair owed, its storage note, its price, then Drive and Sell. Long names fit on one line instead of squeezing into a narrow card, and stored vehicles no longer show a small picture. The vehicle you're driving keeps its big picture at the top of the page.
