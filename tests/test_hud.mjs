@@ -2975,5 +2975,11 @@ test('loot drop card: Fit only for a part that can go on, the ✕ ends the drop 
   a.scope.closeLoot()
   assert.match(a.commands[0], /dismissLootNote\(\)/)
   assert.match(html, /ng-repeat="p in data\.loot\.parts track by p\.n"/)
-  assert.match(html, /LOOT DROP/)
+  assert.match(html, /data\.loot\.folded/)
+  a.commands.length = 0
+  a.scope.toggleLoot()
+  assert.equal(a.commands.length, 0)
+  a.state({state:'READY', loot:{ folded:true, title:'Fleet renewal' }})
+  a.scope.toggleLoot()
+  assert.equal(a.commands.at(-1), fixed('toggleLoot()'))
 })

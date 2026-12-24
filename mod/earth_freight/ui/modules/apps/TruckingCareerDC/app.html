@@ -116,6 +116,12 @@
     .ef-wide .ef-plus { grid-area:2/4 }
     .ef-wide .ef-fold { grid-area:2/5 }
     .ef-wide::before { content:'VOL'; grid-area:2/1; text-align:center; font:bold 10px sans-serif; letter-spacing:1px; color:#cec6b4 }
+    .ef-loot { box-sizing:border-box; max-width:440px; margin-top:6px; border:2px solid #4d99ff; border-radius:6px; background:#0a0f15; color:#f2f6f5; font-size:13px; pointer-events:auto }
+    .ef-loot button { cursor:pointer; border:1px solid #4d6f86; border-radius:4px; padding:5px 10px; background:#1c2c39; color:#fff; font:bold 13px sans-serif }
+    .ef-loot button:disabled { opacity:.5; cursor:default }
+    .ef-loot .ef-loot-bar { display:flex; align-items:center; gap:8px; padding:4px 9px; width:100%; border:none; background:transparent; white-space:nowrap }
+    .ef-loot-actions { display:flex; gap:6px; margin-top:7px }
+    .ef-loot-actions button:last-child { margin-left:auto }
     .ef-dash { display: block; box-sizing: border-box; width: 100%; max-width: 440px; pointer-events: auto; padding: 6px 10px; background: rgba(10,15,21,.92); color: #f2f6f5; font: 14px/1.35 sans-serif; border: 1px solid #4d6f86; border-radius: 8px }
     .ef-dbtn.ef-desk-btn { padding: 3px 20px; font-size: 17px; font-weight: 900; letter-spacing: 1px; background: #f5c542; border: 2px solid #f5c542; color: #0a0f15; border-radius: 6px; box-shadow: 0 0 10px rgba(156,203,232,.45) }
     .ef-dbtn.ef-desk-btn:hover { background: #c6e2f4; border-color: #c6e2f4 }
@@ -544,28 +550,44 @@
       <button type="button" ng-click="closeMaydayCard()" data-ef-cab="close" style="padding:4px 14px;border:1px solid #4d6f86;border-radius:4px;">Not now</button>
     </div>
   </div>
-  <div ng-if="data.loot" role="status" class="ef-loot" style="max-width:440px;margin-top:6px;padding:8px 10px;border:2px solid #4d99ff;border-radius:6px;background:#0a0f15;color:#f2f6f5;font-size:13px;pointer-events:auto;">
-    <div style="display:flex;align-items:center;gap:8px;">
-      <div style="flex:1;min-width:0;font-weight:bold;letter-spacing:1px;font-size:15px;color:#4d99ff;">LOOT DROP{{data.loot.arrived ? ' &middot; 2 FREE PARTS' : ''}}</div>
-      <div ng-if="data.loot.secondsLeft != null" title="How long the locals wait" style="flex:none;color:#c9d6d2;">{{until(data.loot.secondsLeft)}}</div>
-      <button type="button" ng-click="closeLoot()" data-ef-cab="close" title="{{data.loot.gone ? 'Close' : 'Close: the drop is gone for good'}}" aria-label="Close" style="flex:none;padding:0 7px;border:1px solid #4d6f86;border-radius:4px;">&#10005;</button>
-    </div>
-    <div ng-if="!data.loot.gone && !data.loot.arrived" style="display:flex;align-items:center;gap:10px;margin-top:4px;">
-      <div ng-if="data.loot.arrow != null" aria-hidden="true" ng-style="arrowStyle(data.loot)" style="flex:none;width:40px;height:40px;color:#4d99ff;"><svg viewBox="0 0 24 24" width="100%" height="100%" style="display:block;"><polygon points="12,1 18.5,22.5 12,17.5 5.5,22.5" fill="currentColor" stroke="#0a0f15" stroke-width="1.2" stroke-linejoin="round" /><circle cx="12" cy="14" r="1.6" fill="#0a0f15" /></svg></div>
-      <div style="flex:1;min-width:0;">
-        <div>{{data.loot.message}}</div>
-        <div ng-if="data.loot.distanceMetres != null" style="margin-top:2px;font-weight:bold;font-size:15px;">{{dist(data.loot.distanceMetres)}}<span ng-if="data.loot.direction"> {{data.loot.direction}}</span> <span style="font-weight:normal;font-size:12px;color:#c9d6d2;">&middot; off road, under the blue beam. Stop within {{short(data.loot.fitMetres)}}.</span></div>
+  <div ng-if="data.loot" class="ef-loot" ng-style="{borderColor:data.loot.color}">
+    <button type="button" ng-if="data.loot.folded" class="ef-loot-bar" ng-click="toggleLoot()" data-ef-cab="open"
+      ng-attr-aria-label="Expand {{data.loot.title}}" aria-expanded="false">
+      <b ng-if="data.loot.arrow != null" ng-style="{transform:'rotate('+data.loot.arrow+'deg)',color:data.loot.color}" style="font-size:19px;">↑</b>
+      <b class="ef-line" style="flex:1;text-align:left;" ng-style="{color:data.loot.color}">{{data.loot.title}}</b>
+      <b ng-if="data.loot.distanceMetres != null" ng-style="data.loot.distanceMetres <= 250 ? {fontSize:'17px'} : {}">{{data.loot.distanceMetres <= 250 ? short(data.loot.distanceMetres) : dist(data.loot.distanceMetres)}}</b>
+      <span>{{clock(data.loot.secondsLeft)}}</span> ▾
+    </button>
+    <div ng-if="!data.loot.folded" style="padding:8px 10px;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <b style="flex:1;font-size:15px;" ng-style="{color:data.loot.color}">{{data.loot.title || 'Roadside opportunity'}}</b>
+        <span ng-if="data.loot.secondsLeft != null">{{clock(data.loot.secondsLeft)}}</span>
+        <button type="button" ng-if="data.loot.gone" ng-click="closeLoot()" data-ef-cab="close">Close</button>
       </div>
+      <div ng-if="!data.loot.gone && !data.loot.arrived">
+        <div style="margin:5px 0;">{{data.loot.message}}</div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <b ng-if="data.loot.arrow != null" ng-style="{transform:'rotate('+data.loot.arrow+'deg)',color:data.loot.color}" style="font-size:22px;">↑</b>
+          <b ng-if="data.loot.distanceMetres != null">{{data.loot.distanceMetres <= 250 ? short(data.loot.distanceMetres) : dist(data.loot.distanceMetres)}} {{data.loot.direction}}</b>
+          <span>Up to {{data.loot.count}} free parts</span>
+        </div>
+        <div>Stop within {{short(data.loot.fitMetres)}} of the off-road beam.</div>
+        <div class="ef-loot-actions">
+          <button type="button" ng-if="data.loot.gpsAllowed" ng-click="lootGps()" ng-style="{background:data.loot.color,color:'#0a0f15'}">Set GPS</button>
+          <button type="button" ng-click="toggleLoot()" aria-expanded="true" data-ef-cab="tap">Minimise</button>
+          <button type="button" ng-click="closeLoot()" data-ef-cab="close" title="Decline this offer permanently">Pass</button>
+        </div>
+      </div>
+      <div ng-if="data.loot.arrived" style="margin-top:4px;">Fit parts here for free. Leave and any unused parts are gone.</div>
+      <div ng-repeat="p in data.loot.parts track by p.n" style="display:flex;align-items:center;gap:8px;margin-top:6px;padding:5px 6px;border:1px solid rgba(77,153,255,.45);border-radius:4px;">
+        <div style="flex:1;min-width:0;"><b>{{p.name}}</b> <span style="color:#c9d6d2;">&middot; {{p.kind}}<span ng-if="p.replaces"> in place of {{p.replaces}}</span><span ng-if="p.value"> &middot; worth ${{p.value | number:0}}</span></span>
+          <div ng-if="p.problem && !p.fitted" style="font-size:12px;color:#c9d6d2;">{{p.problem}}</div></div>
+        <button type="button" ng-if="!p.fitted" ng-click="lootFit(p)" ng-disabled="p.problem" ng-style="{background:data.loot.color,borderColor:data.loot.color}" style="flex:none;padding:4px 14px;background:#4d99ff;color:#0a0f15;font-weight:bold;border:1px solid #4d99ff;border-radius:4px;">Fit free</button>
+        <span ng-if="p.fitted" style="flex:none;color:#6fcf97;font-weight:bold;">Fitted</span>
+      </div>
+      <div ng-if="data.loot.note" style="margin-top:4px;color:#c9d6d2;">{{data.loot.note}}</div>
+      <button type="button" ng-if="data.loot.arrived" ng-click="closeLoot()" data-ef-cab="close" style="margin-top:6px;">Leave opportunity</button>
     </div>
-    <button type="button" ng-if="!data.loot.gone && !data.loot.arrived && data.loot.gpsAllowed" ng-click="lootGps()" style="margin-top:6px;padding:4px 12px;">GPS</button>
-    <div ng-if="data.loot.arrived" style="margin-top:4px;">Fit them here, for free, or drive on without them. Parts you don't fit here are gone.</div>
-    <div ng-repeat="p in data.loot.parts track by p.n" style="display:flex;align-items:center;gap:8px;margin-top:6px;padding:5px 6px;border:1px solid rgba(77,153,255,.45);border-radius:4px;">
-      <div style="flex:1;min-width:0;"><b>{{p.name}}</b> <span style="color:#c9d6d2;">&middot; {{p.kind}}<span ng-if="p.replaces"> in place of {{p.replaces}}</span><span ng-if="p.value"> &middot; worth ${{p.value | number:0}}</span></span>
-        <div ng-if="p.problem && !p.fitted" style="font-size:12px;color:#c9d6d2;">{{p.problem}}</div></div>
-      <button type="button" ng-if="!p.fitted" ng-click="lootFit(p)" ng-disabled="p.problem" style="flex:none;padding:4px 14px;background:#4d99ff;color:#0a0f15;font-weight:bold;border:1px solid #4d99ff;border-radius:4px;">Fit</button>
-      <span ng-if="p.fitted" style="flex:none;color:#6fcf97;font-weight:bold;">Fitted</span>
-    </div>
-    <div ng-if="data.loot.note" style="margin-top:4px;color:#c9d6d2;">{{data.loot.note}}</div>
   </div>
     <div ng-if="data.away" role="status" style="margin:8px 0;padding:8px 10px;border:2px solid #f2c94c;border-radius:6px;background:#0a0f15;color:#f2f6f5;font-size:13px;">
       <div style="display:flex;align-items:baseline;gap:8px;">
@@ -1259,7 +1281,7 @@
       <div ng-if="jobsPane('town')">
         <div ng-if="data.load" role="status" style="margin:0 0 8px;color:#c9d6d2;">Finish or abandon your job to take another one or load a fuel run.</div>
         <div ng-if="routeMap(data)" class="ef-jobsmap" earth-freight-jobs-map></div>
-        <div ng-if="routeMap(data)" class="ef-maphint">The green pin is your drop-off<span ng-if="data.loot.at">, the blue one a loot drop</span>. Click one to set the GPS there.</div>
+        <div ng-if="routeMap(data)" class="ef-maphint">The green pin is your drop-off<span ng-if="data.loot.at">, the other marks {{data.loot.title}}</span>. Click one to set the GPS there.</div>
         <div ng-if="!data.load && !data.town && !boardButton(data) && !data.fuelRuns.hub && !data.nearbyRows" style="color:#c9d6d2;">Stop at a town or freight pickup to take jobs. Nearby, below, lists the stops around you.</div>
         <div ng-if="!data.vip.run && data.vip.waiting" role="status" style="margin:0 0 8px;padding:10px 12px;border:2px solid #bb6bd9;border-radius:8px;background:#0a0f15;color:#f2f6f5;">
           <div style="font-size:11px;font-weight:bold;letter-spacing:2px;color:#bb6bd9;">VIP RACE TRANSIT &middot; YOU'RE AT THE PICKUP</div>

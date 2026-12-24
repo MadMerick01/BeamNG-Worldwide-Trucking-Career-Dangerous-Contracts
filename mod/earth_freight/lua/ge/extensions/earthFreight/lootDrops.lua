@@ -1,16 +1,11 @@
--- Loot drops (MadMerick, 24 Dec). Now and then on a delivery, helpful locals offer the player 2 free parts for their
--- truck: a drop about 5 km ahead, off road, under a blue light beam like CarKov's loot spots, with a pin on the Jobs
--- map and a card under the dash. Stopped at the beam, the player can fit each part there and then, for free. Parts
--- that are not fitted at the drop are gone: they are never stored, and can't be fitted later in the Garage.
--- A detour is normal driving: crashes and repairs cost what they always do, and the Tow button gets a stuck truck out.
--- The pure part is first; the controller's side (attach) below. The game calls are the garage's and pickupWorld's.
+-- Roadside opportunities on ordinary deliveries. Unfitted parts expire when the driver leaves.
 local location = require('earthFreight/location')
 local M = {}
 
 -- One-line settings. Tune these after testing in game.
--- A drop lands AHEAD_MIN to AHEAD_MAX metres ahead, within CONE degrees either side of the truck's heading, and within
+-- A drop lands a tier-dependent distance ahead, within CONE degrees either side of the truck's heading, and within
 -- TOWARD_DROP degrees of the way to the job's drop-off, so it is never behind the job.
-M.AHEAD_MIN, M.AHEAD_MAX, M.CONE, M.TOWARD_DROP = 4500, 5500, 60, 90
+M.CONE, M.TOWARD_DROP = 60, 90
 -- Once the truck is within SETTLE_METRES the drop moves OFF_ROAD_MIN to OFF_ROAD_MAX metres off the nearest road, on
 -- ground no steeper than MAX_SLOPE degrees and not in water, checked every SETTLE_SECONDS, at most TRIES times.
 M.SETTLE_METRES, M.OFF_ROAD_MIN, M.OFF_ROAD_MAX, M.MAX_SLOPE = 1500, 40, 150, 15
@@ -20,13 +15,69 @@ M.ROLL_KM, M.CHANCE = 5, 1 / 6
 -- No drop when the job's drop-off is under MIN_DROP_OFF_METRES away, nor within KEEP_CLEAR metres of the drop-off.
 M.MIN_DROP_OFF_METRES, M.KEEP_CLEAR = 6000, 1000
 -- The beam shows within BEAM_METRES. The parts can be fitted stopped (under STOPPED m/s) within FIT_METRES of it.
-M.BEAM_METRES, M.FIT_METRES, M.STOPPED = 2000, 15, 1
+M.BEAM_METRES, M.FIT_METRES, M.STOPPED = 2000, 15, 0.15
 -- Driving LEAVE_METRES away from the drop after reaching it ends it. A drop left BEHIND_METRES further away than the
--- truck ever came, behind it, goes; so does one not reached within LIFETIME_SECONDS.
-M.LEAVE_METRES, M.BEHIND_METRES, M.LIFETIME_SECONDS = 50, 1000, 1200
--- The two parts: a body part, then one that isn't (what makes the truck go, stop and grip).
-M.PARTS = { 'body', 'other' }
-M.MESSAGE = 'Helpful locals have offered you 2 free parts for your truck. Drive to the marker to fit them.'
+-- truck ever came, behind it, goes; so does one not reached within the tier time limit.
+M.LEAVE_METRES, M.BEHIND_METRES = 50, 1000
+M.COLLAPSE_SECONDS = 15
+M.PARTS = { 'body', 'other', 'other' }
+-- Stories are independent of the truck and part slots. The player discovers the parts at the beam.
+M.TIERS = {
+  { beam='blue', color='#4d99ff', min=2000, max=8000, minutes=20, rolls=1, count=2, stories={
+    {'Helpful locals', 'A local driver heard you were coming through. He has spare parts you can fit before your next run.'},
+    {'Retired trucker', 'A retired haulier is clearing his shed. He wants his spares back on the road.'},
+    {'Workshop clear-out', 'A mechanic needs room for a new service bay. Collect the spares before the builders arrive.'},
+    {'Fellow driver', 'A driver has traded in her rig. She left the spare parts for whoever comes through next.'},
+    {'Farmyard find', 'A farmer found unopened boxes of truck parts while clearing the machinery shed.'},
+    {'Depot move', 'The local haulier is moving yards. Take what you can use before the last truck leaves.'},
+    {'Roadside favour', 'A driver you passed put in a good word at the yard. The crew kept some spare parts for you.'},
+    {'Old stock', 'A parts counter is making room for a new shipment. The last of the old stock is free to working drivers.'},
+    {'Truck club', 'The local truck club has finished its swap meet. Members left a few parts for passing drivers.'},
+    {'Return load', 'A driver needs space for a return load. He can spare a few parts from his workshop kit.'}
+  }},
+  { beam='amber', color='#ff922e', min=5000, max=12000, minutes=25, rolls=3, count=2, stories={
+    {'Fleet renewal', 'A haulage company just replaced its fleet. Its mechanics have set aside surplus parts for you.'},
+    {'Cancelled order', 'A workshop was left with an uncollected order. The customer paid the bill and asked them to pass it on.'},
+    {'Closing down', 'A supplier is shutting up shop. The owner is giving the last stock to drivers on shift.'},
+    {'Service campaign', 'A distributor is running a free fitting day. The crew has a gap before its next booking.'},
+    {'Demo stock', 'A travelling parts rep has finished the last show of the season. The display stock is yours to fit.'},
+    {'Training workshop', 'Apprentices need a working vehicle for a supervised fitting session. The college covers the parts.'},
+    {'Parts exchange', 'Two local fleets pooled their surplus stock. A dispatcher put your name down for a collection.'},
+    {'Warehouse move', 'A supplier is merging warehouses. A pallet of surplus parts has been released for local fitting.'},
+    {'Rebuild surplus', 'A fleet rebuild came in under budget. The workshop has spare components left over.'},
+    {'Driver appreciation', 'A freight co-op is thanking drivers who keep the region supplied. Stop by for a free fitting.'}
+  }},
+  { beam='gold', color='#ffdc54', min=8000, max=15000, minutes=35, rolls=5, count=3, stories={
+    {'Driver sponsorship', 'A parts maker is sponsoring a working driver on this route. Your rig has been selected.'},
+    {'Liquidation clearance', 'A transport company has closed. The drivers’ association bought the remaining stock to share.'},
+    {'A trucker’s legacy', 'A veteran driver is passing on a lifetime collection. His family kept a selection for your run.'},
+    {'Field trials', 'A manufacturer wants components on vehicles doing real freight work. It will cover your fitting today.'},
+    {'Workshop anniversary', 'A family workshop is celebrating fifty years on the road by outfitting one passing rig.'},
+    {'Fleet sponsorship', 'A regional fleet has offered to sponsor your next service. Its parts team is waiting for you.'},
+    {'Driver relief fund', 'A local transport charity has funded a parts package for an owner-driver on this route.'},
+    {'Show truck spares', 'A show team has retired its display rig. Its sponsor is giving away the remaining spare stock.'},
+    {'Supply contract', 'A distributor has won a new supply contract. It is celebrating with a free fitting for a working driver.'},
+    {'Factory open day', 'A factory open day has one fitting slot left. The crew has reserved it for your truck.'}
+  }}
+}
+
+function M.tier(roll, remaining)
+  local i = roll < 0.80 and 1 or roll < 0.97 and 2 or 3
+  while i > 1 and remaining < M.TIERS[i].min + M.KEEP_CLEAR do i = i - 1 end
+  return M.TIERS[i]
+end
+
+function M.story(tier, history, random)
+  local pool, recent = {}, {}
+  for _, title in ipairs(history) do recent[title] = true end
+  for _, story in ipairs(tier.stories) do
+    if not recent[story[1]] then pool[#pool+1] = story end
+  end
+  local story = pool[math.min(#pool, math.floor(random() * #pool) + 1)]
+  history[#history+1] = story[1]
+  if #history > 4 then table.remove(history, 1) end
+  return story
+end
 
 -- Parts. Every part slot on the truck can turn up, as in CarKov: its kind is the first of these whose word is in the
 -- slot's type or name; else the slot's own description; else 'Body part'.
@@ -110,15 +161,18 @@ end
 -- Signed degrees from bearing a round to bearing b, -180 to 180.
 function M.turn(a, b) return ((b - a) % 360 + 540) % 360 - 180 end
 
--- Where a new drop goes: about AHEAD metres out within CONE of heading, toward the drop-off, at least KEEP_CLEAR from it.
+-- Where a new drop goes: within its distance band within CONE of heading, toward the drop-off, at least KEEP_CLEAR from it.
 -- nil when no such point turns up in TRIES goes, or the drop-off is too close.
-function M.pick(here, heading, dropOff, random)
+function M.pick(here, heading, dropOff, random, tier)
+  tier = tier or M.TIERS[1]
   if not location.valid(here) or not location.finite(heading) then return nil end
   local toDrop = location.valid(dropOff) and location.bearing(here, dropOff) or nil
   if toDrop and (location.distance(here, dropOff) or 0) < M.MIN_DROP_OFF_METRES then return nil end
+  local limit = toDrop and math.min(tier.max, location.distance(here, dropOff) - M.KEEP_CLEAR) or tier.max
+  if limit < tier.min then return nil end
   for _ = 1, M.TRIES do
     local bearing = (heading + (random() * 2 - 1) * M.CONE) % 360
-    local metres = M.AHEAD_MIN + (M.AHEAD_MAX - M.AHEAD_MIN) * random()
+    local metres = tier.min + (limit - tier.min) * random()
     local point = location.destination(here, bearing, metres)
     if point and location.valid(point) and (not toDrop or math.abs(M.turn(toDrop, bearing)) <= M.TOWARD_DROP)
         and (not toDrop or (location.distance(point, dropOff) or 0) >= M.KEEP_CLEAR) then
@@ -152,6 +206,26 @@ function M.gentle(centre, around, spacing)
   return true
 end
 
+function M.rewards(slots, tier, random)
+  local parts, skip = {}, {}
+  for i = 1, tier.count do
+    local slot, option, upgrade
+    for _ = 1, tier.rolls do
+      local candidate, part = M.choose(slots, M.PARTS[i], random, skip)
+      if not candidate then break end
+      local better = (part.value or 0) > (candidate.value or 0)
+      if not slot or (better and not upgrade) or (better == upgrade and (part.value or 0) > (option.value or 0)) then
+        slot, option, upgrade = candidate, part, better
+      end
+    end
+    if not slot then break end
+    skip[slot.path] = true
+    parts[#parts+1] = { path = slot.path, part = option.part, name = option.name, kind = slot.kind,
+      replaces = slot.replaces, value = option.value, wasValue = slot.value }
+  end
+  return #parts > 0 and parts or nil
+end
+
 function M.attach(c)
   local function dropOff(self)
     local load = self.load
@@ -171,9 +245,15 @@ function M.attach(c)
   end
 
   local function clear(self, why, note)
+    local drop = self.lootDrop
+    if drop and drop.gps and why ~= 'ended' and self.load and self.load == self.lootLoad
+        and (not self.adapter.destinationMatches or self.adapter:destinationMatches(drop.gps)) then
+      local target = dropOff(self)
+      if location.valid(target) then self.adapter:setDestination(target, 'Delivery') end
+    end
     if self.lootDrop then self.diag:event('loot_drop_' .. why, '') end
     self.lootDrop = nil
-    if note then self.lootFeedback = note end
+    self.lootFeedback = note
   end
 
   -- The world point of a drop, from the truck's world place: { x, y, z } relative to where it is.
@@ -205,26 +285,20 @@ function M.attach(c)
     local dx, dy = nx - me.x, ny - me.y
     local spot = location.destination(here, (math.deg(math.atan2(dx, dy)) + 360) % 360, math.sqrt(dx * dx + dy * dy))
     if not (spot and location.valid(spot)) then return false end
+    local target = dropOff(self)
+    if location.valid(target) and (location.distance(spot, target) or 0) < M.KEEP_CLEAR then return false end
     drop.point, drop.settled = { latitude = spot.latitude, longitude = spot.longitude }, true
     self.diag:event('loot_drop_settled', string.format('%.5f,%.5f', spot.latitude, spot.longitude))
     return true
   end
 
-  -- The two parts at a drop, rolled once the player gets there.
-  local function rollParts(self)
+  -- Read the JBeam catalogue once. Each slot gets independent draws from the
+  -- normal pool. Prefer upgrades, then price, and never offer the same slot twice.
+  local function rollParts(self, tier)
     if not (self.garage and self.garage.lootSlots) then return nil end
     local slots = self.garage:lootSlots()
     if not slots or #slots == 0 then return nil end
-    local parts, skip = {}, {}
-    for _, want in ipairs(M.PARTS) do
-      local slot, option = M.choose(slots, want, self.random, skip)
-      if slot then
-        skip[slot.path] = true
-        parts[#parts + 1] = { path = slot.path, part = option.part, name = option.name, kind = slot.kind,
-          replaces = slot.replaces, value = option.value, wasValue = slot.value }
-      end
-    end
-    return #parts > 0 and parts or nil
+    return M.rewards(slots, tier, self.random)
   end
 
   -- Every tick: new drops while driving a job, moving a drop off road as the truck nears, and ending old ones.
@@ -239,6 +313,7 @@ function M.attach(c)
     end
     local load = self.load
     if self.lootLoad ~= load then
+      if drop then clear(self, 'ended'); drop = nil end
       self.lootLoad, self.lootNextKm = load, (load.drivenKm or 0) + M.ROLL_KM
     end
     local here = sample and sample.valid and location.valid(sample) and sample or nil
@@ -247,12 +322,18 @@ function M.attach(c)
       if self.onFoot or (load.drivenKm or 0) < self.lootNextKm then return end
       self.lootNextKm = self.lootNextKm + M.ROLL_KM
       if self.random() >= M.CHANCE then return end
-      local point = M.pick(here, sample.heading, dropOff(self), self.random)
+      local target = dropOff(self)
+      if not location.valid(target) then return end
+      local tier = M.tier(self.random(), location.distance(here, target))
+      local point = M.pick(here, sample.heading, target, self.random, tier)
       if not point then return end
-      self.lootDrop = { point = point, at = self.clock, closest = location.distance(here, point) }
+      self.lootHistory = self.lootHistory or {}
+      local story = M.story(tier, self.lootHistory, self.random)
+      self.lootDrop = { point = point, at = self.clock, closest = location.distance(here, point),
+        tier = tier, title = story[1], message = story[2], expires = self.clock + tier.minutes * 60 }
       self.lootFeedback = nil
       self.diag:event('loot_drop', string.format('%.5f,%.5f', point.latitude, point.longitude))
-      self:toast('info', 'Loot drop', M.MESSAGE)
+      self:toast('info', story[1], 'Roadside opportunity • up to ' .. tier.count .. ' free parts')
       return
     end
     local away = location.distance(here, drop.point)
@@ -262,7 +343,7 @@ function M.attach(c)
       return
     end
     drop.closest = math.min(drop.closest or away, away)
-    if self.clock - drop.at > M.LIFETIME_SECONDS then
+    if self.clock >= drop.expires then
       return clear(self, 'expired', 'The locals gave up waiting at the loot drop.')
     end
     local heading = sample.heading
@@ -278,22 +359,36 @@ function M.attach(c)
       end
       return
     end
-    if drop.settled and away <= M.FIT_METRES and not self.onFoot and (sample.speed or 0) < M.STOPPED then
-      drop.parts = rollParts(self)
+    if drop.settled and away <= M.FIT_METRES and not self.onFoot and location.finite(sample.speed) and math.abs(sample.speed) < M.STOPPED then
+      drop.parts = rollParts(self, drop.tier)
       if not drop.parts then return clear(self, 'no_parts', 'The locals had no parts that fit your truck.') end
       drop.arrived, drop.closed = true, nil
+      self.lootFeedback = nil
       self.diag:event('loot_drop_reached', tostring(#drop.parts) .. ' parts')
     end
   end
 
-  -- Every frame: the blue beam over a drop within BEAM_METRES.
+  -- Every frame: the coloured beam over a drop within BEAM_METRES.
   function c:drawLootBeam()
     local drop, here = self.lootDrop, self.lastSample
     if not drop or not self.adapter.drawBeam or not (here and location.valid(here)) then return end
-    if (location.distance(here, drop.point) or math.huge) <= M.BEAM_METRES then self.adapter:drawBeam(drop.point, 'blue') end
+    if (location.distance(here, drop.point) or math.huge) <= M.BEAM_METRES then self.adapter:drawBeam(drop.point, drop.tier.beam) end
   end
 
-  -- ✕ on the card: the drop is gone for good.
+  function c:toggleLoot()
+    local drop = self.lootDrop
+    if not drop or drop.arrived then return false end
+    drop.folded = not self:lootFolded(drop)
+    return true
+  end
+
+  function c:lootFolded(drop)
+    if drop.arrived then return false end
+    if drop.folded ~= nil then return drop.folded end
+    return self.clock - drop.at >= M.COLLAPSE_SECONDS
+  end
+
+  -- Pass or Leave ends the opportunity.
   function c:closeLoot()
     if not self.lootDrop then return false end
     clear(self, 'closed', nil)
@@ -306,6 +401,11 @@ function M.attach(c)
     local drop = self.lootDrop
     if not drop or not self.adapter.setDestination then return false end
     local ok = self.adapter:setDestination(drop.point, 'Loot drop')
+    if ok then
+      drop.gps, drop.folded = location.copy(drop.point), true
+    else
+      drop.folded = false
+    end
     self.lootFeedback = ok and 'The GPS is set to the loot drop. Follow the needle for the last part, off road.'
       or string.format('Could not set the GPS. Paste %.5f, %.5f into the BeamNG.Earth map instead.', drop.point.latitude, drop.point.longitude)
     return ok == true
@@ -315,6 +415,11 @@ function M.attach(c)
   function c:lootFitProblem(part)
     local drop = self.lootDrop
     if not drop or not drop.arrived then return 'Stop at the loot drop first.' end
+    local sample = self.lastSample
+    if not sample or not sample.valid or not location.finite(sample.speed) or math.abs(sample.speed) >= M.STOPPED
+        or (location.distance(sample, drop.point) or math.huge) > M.FIT_METRES then
+      return 'Stop beside the beam to fit parts.'
+    end
     if not part then return 'That part is gone.' end
     if part.fitted then return 'Already fitted.' end
     if self.lootFitting then return 'Fitting the other part. Wait a moment.' end
@@ -377,8 +482,10 @@ function M.attach(c)
   function c:lootView()
     local drop, here = self.lootDrop, self.lastSample
     if not drop then return self.lootFeedback and { note = self.lootFeedback, gone = true } or nil end
-    local v = { at = location.copy(drop.point), message = M.MESSAGE, arrived = drop.arrived or nil, note = self.lootFeedback,
-      secondsLeft = not drop.arrived and math.max(0, math.floor(M.LIFETIME_SECONDS - (self.clock - drop.at) + 0.5)) or nil,
+    local v = { at = location.copy(drop.point), message = drop.message, title = drop.title,
+      color = drop.tier.color, count = drop.parts and #drop.parts or drop.tier.count,
+      folded = self:lootFolded(drop), arrived = drop.arrived or nil, note = self.lootFeedback,
+      secondsLeft = not drop.arrived and math.max(0, math.floor(drop.expires - self.clock + 0.5)) or nil,
       fitMetres = M.FIT_METRES, gpsAllowed = self.adapter.setDestination ~= nil or nil }
     if here and location.valid(here) then
       local metres, bearing = location.distance(here, drop.point), location.bearing(here, drop.point)

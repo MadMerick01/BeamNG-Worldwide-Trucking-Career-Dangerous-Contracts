@@ -4682,13 +4682,11 @@ function M.new(deps)
       -- World Tour (worldTour.lua).
       tourBeamKm = require('earthFreight/worldTour').BEAM_METRES / 1000,
       -- Loot drops (lootDrops.lua).
-      lootAheadKm = math.floor((require('earthFreight/lootDrops').AHEAD_MIN + require('earthFreight/lootDrops').AHEAD_MAX) / 2000 + 0.5),
       lootCone = require('earthFreight/lootDrops').CONE,
       lootEveryKm = math.floor(require('earthFreight/lootDrops').ROLL_KM / require('earthFreight/lootDrops').CHANCE + 0.5),
       lootBeamKm = require('earthFreight/lootDrops').BEAM_METRES / 1000,
       lootFitMetres = require('earthFreight/lootDrops').FIT_METRES,
       lootLeaveMetres = require('earthFreight/lootDrops').LEAVE_METRES,
-      lootMinutes = math.floor(require('earthFreight/lootDrops').LIFETIME_SECONDS / 60 + 0.5),
       basePrice = dollars(home.PRICE), baseRepairOff = percent(home.REPAIR_SHARE),
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
@@ -5314,6 +5312,7 @@ function M.tourGps() return cabAction('route', function() return ensure():tourGp
 -- Loot drops (lootDrops.lua): the card's GPS, Fit and ✕, and the note left once a drop ends.
 function M.lootGps() return cabAction('route', function() return ensure():lootGps() end) end
 function M.lootFit(n) return safely(function() return ensure():lootFit(tonumber(n)) end) end
+function M.toggleLoot() return safely(function() return ensure():toggleLoot() end) end
 function M.closeLoot() return safely(function() return ensure():closeLoot() end) end
 function M.dismissLootNote() return safely(function() return ensure():dismissLootNote() end) end
 function M.buyLicence() return cabAction('licence', function() return ensure():buyLicence() end) end

@@ -78,16 +78,14 @@ Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it 
 Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig, or press Recover rig on the tool board at the top of the Garage tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
-On a job out of town, the Jobs page opens on a map of the way: you, your drop-off (the green pin) and any loot drop (the blue pin). Click a pin to set the GPS there.
+On a job out of town, the Jobs page opens on a map of the way: you, your drop-off (the green pin) and any roadside opportunity (blue, amber or gold). Click a pin to set the GPS there.
 
-# loot | Loot drops
-Now and then on a delivery, helpful locals offer you 2 free parts for your truck. A Loot drop card shows under the dash, a blue pin shows on the Jobs map, and a blue light beam stands over the spot once you're within {lootBeamKm} km.
-A drop is about {lootAheadKm} km ahead, within {lootCone}° either side of the way you're heading, and a short way off the road. There's about one every {lootEveryKm} km of driving on a job, and only one at a time. None come on Dangerous Contracts, VIP runs or with a beacon's package on board.
-The card's needle points to it, and GPS takes you to the road beside it. Leave the road and stop within {lootFitMetres} m of the beam: the card shows the two parts, a body part and a mechanical one, upgrades where your truck has them.
-Press Fit to put a part on for free, right there. Fit one, both or neither. Parts you don't fit at the drop are gone once you drive {lootLeaveMetres} m away: they're never kept, and can't be fitted later in the Garage.
-Drops never have frames, axles, steering, cargo boxes, tanks, hitches, fifth wheels or beds, nor anything that would take your rig above your licence, so your job is never touched.
-Driving off road is normal driving: a crash costs what it always does. If you get stuck, use the Tow button or Recover rig.
-Press ✕ on the card to turn a drop down for good. A drop you don't reach within {lootMinutes} minutes, or leave behind, goes too.
+# loot | Roadside opportunities
+On ordinary deliveries, locals, workshops and fleets sometimes offer free parts. Expect a chance of a stop about every {lootEveryKm} km. The Jobs map pin matches the beam, visible within {lootBeamKm} km.
+Blue offers appear 2–8 km ahead and last 20 minutes. Amber offers appear 5–12 km ahead and last 25 minutes. Both offer up to two parts. Rare gold offers appear 8–15 km ahead, last 35 minutes and offer up to three. Amber and gold favour more valuable parts.
+Set GPS routes you towards the stop. Follow the arrow off road. The card shrinks after 15 seconds or when you set GPS. Press Minimise to fold it sooner or tap the slim row to reopen it. Pass declines the offer.
+Stop within {lootFitMetres} m of the beam to reveal the parts. Stay stopped to fit each one for free. Unused parts disappear when you leave or drive {lootLeaveMetres} m away. If your GPS still points to the stop, it returns to the delivery.
+Normal damage costs apply. If you get stuck, use Tow or Recover rig.
 
 # freight | Business freight
 Yellow DELIVERIES HERE flags mark freight pickups. Stop within {freightVehicleMetres} m, or park within that distance and walk up to the freight door. Dispatch opens the same jobs board for either approach.
