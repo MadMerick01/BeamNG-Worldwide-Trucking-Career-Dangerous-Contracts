@@ -354,6 +354,7 @@ The world map shows completed legs in green and the next checkpoint in gold. Das
 Worldwide Logistics pays $2,500 for every new 0.1% of tour progress, up to $2,500,000. The HUD shows the next payment and the forward progress needed. Delivery income is separate.
 Start in Invercargill with an empty vehicle. Follow the gold arrow to each town in order. It shows straight-line distance and leaves your delivery GPS alone.
 Drive within 100 metres of the next marker. Your closest approach counts towards the tour percentage. Detours add to your driving distance without losing progress.
-At a port, unload and choose Board ship for free travel. Stay here lets you keep working. Return to the marker and open World Tour to board later.
+At a port, unload and choose Board ship for free travel. Stay here lets you keep working. Return to the departure marker and open World Tour to board later.
+A yellow light beam stands over the next checkpoint, or over the ship's departure marker, once you are within {tourBeamKm} km. Lost it? Press GPS on the World Tour tab to set the GPS there.
 Ordinary relocations pause your tour. Return to World Tour takes you back to where you left for free, even after more trips. Shipping adds no driving distance.
 On a server, your tour carries on into the next season: you keep your checkpoint, distance and sponsorship. Return to World Tour takes you back to where you left off.

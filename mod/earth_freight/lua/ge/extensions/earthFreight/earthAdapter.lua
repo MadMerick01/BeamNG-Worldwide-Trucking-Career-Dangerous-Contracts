@@ -427,6 +427,31 @@ function M.new(environment)
     return x, y, self:entrancePose() or pose
   end
 
+  -- A tall coloured light beam standing on the ground at point, drawn for this frame only (like CarKov's markers):
+  -- call it every frame to keep it. It stands on the ground found from well above, or, where that hasn't loaded yet,
+  -- runs a long way up and down from the car's height so it still shows. False when it can't be drawn now.
+  local BEAM_COLORS = { yellow = { 1, 0.8, 0.2 } }
+  function a:drawBeam(point, color)
+    local drawer = rawget(_G, 'debugDrawer')
+    if not drawer or not location.valid(point) then return false end
+    local okR, rebasing = call('rebasing')
+    if okR and rebasing then return false end
+    local x, y = self:entrancePoint(point.latitude, point.longitude)
+    local car = self:entrancePose()
+    if not (location.finite(x) and location.finite(y) and car) then return false end
+    local c = BEAM_COLORS[color] or BEAM_COLORS.yellow
+    return pcall(function()
+      local z, ground = car.z, nil
+      local be = rawget(_G, 'be')
+      if be and type(be.getSurfaceHeightBelow) == 'function' then
+        local h = be:getSurfaceHeightBelow(vec3(x, y, z + 3000))
+        if type(h) == 'number' and h == h and h > -1e5 and math.abs(h - z) < 3000 then ground = h end
+      end
+      local bottom, top = (ground or z - 600) - 5, (ground or z + 300) + 300
+      drawer:drawCylinder(vec3(x, y, bottom), vec3(x, y, top), 1.5, ColorF(c[1], c[2], c[3], 0.45))
+    end) == true
+  end
+
   -- Prove the whole nearest-road search lies inside collision terrain, with
   -- room for Earth's graph clipping at the edge. Future versions can omit
   -- these internals and still resolve access from the matched GPS endpoint.
