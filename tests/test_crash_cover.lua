@@ -35,6 +35,14 @@ do
   T.check(c:view().crashCover ~= nil, 'the Garage tab explains the cover'); T.eq(c:view().crashCover.percent, 10, '10% a crash')
   g.damage = 500; c:tick(0.1)
   T.eq(c:view().crashes, nil, 'a scrape is no crash')
+  -- Damage that creeps up as a heavy truck settles under its load is no crash, however far it creeps (Hobo, 24 Dec).
+  for _ = 1, 20 do g.damage = g.damage + 300; c:tick(1) end
+  T.eq(c:view().crashes, nil, 'slow creep is no crash'); T.eq(c.load.crashes, nil, 'nothing counted')
+  -- A hit spread over a few frames still counts.
+  local from = g.damage
+  for i = 1, 5 do g.damage = from + i * 220; c:tick(0.1) end
+  T.eq(c.load.crashes, 1, 'a hit over half a second is a crash'); c.load.crashes = nil
+  g.damage = 500; for _ = 1, 3 do c:tick(1) end
   g.damage = 1600; c:tick(0.1)
   T.eq(c.load.crashes, 1, 'a crash'); T.eq(c:view().flash.title, 'CRASH', 'told so')
   T.check(c:view().flash.text:find('comes off this job', 1, true), 'that it comes off the pay')
@@ -63,7 +71,9 @@ do
   T.eq(c.load.crashes, 4, 'counted'); T.check(c:view().flash.text:find('already lost the most', 1, true), 'but the cut is capped')
   -- Saved and reloaded, the crashes are still there.
   T.check(c:manualSave(), 'saved')
-  T.eq(io.files[P.DIRECTORY .. 'save-a.json'].load.crashes or io.files[P.DIRECTORY .. 'save-b.json'].load.crashes, 4, 'the save keeps them')
+  local sa, sb = io.files[P.DIRECTORY .. 'save-a.json'], io.files[P.DIRECTORY .. 'save-b.json']
+  local newest = (not sa or (sb and sb.generation > sa.generation)) and sb or sa
+  T.eq(newest.load.crashes, 4, 'the save keeps them')
   -- Delivered: 30% off, and the message says so.
   local before = c:view().balance
   F.drive(c, a, stClair); T.check(c:deliver(), 'delivered')

@@ -6,7 +6,9 @@
 --    it, it is owed as insurance debt (workshop.lua), which comes out of the next deliveries.
 --  * Repairs of the truck are free: reset it once stopped, or press Repair. Resetting while moving counts as a crash, so
 --    a reset can't save a bad corner. A flat tyre is fixed the same way: stop, then reset.
--- A crash is CRASH_DAMAGE of new damage since the last crash (or since the truck was last fixed). Dangerous contracts
+-- A crash is CRASH_DAMAGE of new damage within CRASH_SECONDS: a sudden hit. Damage that creeps up slowly, as a heavy
+-- truck's frame and springs settle under its load and trailers, is no crash (Hobo, 24 Dec: 7 crashes for one light
+-- post on a road train). Dangerous contracts
 -- (a job with a contract, the desert run included) keep their own rules: nothing here applies on one, and repairs are
 -- priced as before. attach(c) adds these methods to a controller made by core.new.
 local pricing = require('earthFreight/pricing')
@@ -15,7 +17,7 @@ local M = {}
 -- One-line settings. Tune these after testing in game. ON false goes back to the old rules everywhere: repairs owed
 -- at their price and the insurance claim after a serious crash.
 M.ON = true
-M.CRASH_DAMAGE = 1000
+M.CRASH_DAMAGE, M.CRASH_SECONDS = 1000, 2
 M.JOB_SHARE, M.MAX_JOB_SHARE = 0.10, 0.30
 M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
 -- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
@@ -69,7 +71,7 @@ function M.attach(c)
   end
 
   -- Counts one crash: off the job's pay, or paid now with no job on. why is 'damage' or 'moving_reset'.
-  function c:countCrash(why)
+  function c:countCrash(why, detail)
     if not self.profile then return end
     local title = why == 'moving_reset' and 'RESET WHILE MOVING' or 'CRASH'
     local first = why == 'moving_reset' and 'Resetting while moving counts as a crash. ' or ''
@@ -78,7 +80,7 @@ function M.attach(c)
       local before = self:crashCut(load)
       load.crashes = (load.crashes or 0) + 1
       local cut = self:crashCut(load)
-      self.diag:event('crash', string.format('%s job %d -> %d', why, before, cut))
+      self.diag:event('crash', string.format('%s job %d -> %d', why, before, cut) .. (detail and (' (' .. detail .. ')') or ''))
       local text = cut > before
         and (dollars(cut - before) .. ' comes off this job\'s pay for insurance, ' .. dollars(cut) .. ' in all.')
         or ('This job has already lost the most it can: ' .. dollars(cut) .. '.')
@@ -91,7 +93,7 @@ function M.attach(c)
     if paid > 0 then self:spend(paid, 'insurance') end
     local short = fee - paid
     if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
-    self.diag:event('crash', string.format('%s no job %d (%d owed)', why, fee, short))
+    self.diag:event('crash', string.format('%s no job %d (%d owed)', why, fee, short) .. (detail and (' (' .. detail .. ')') or ''))
     self:showFlash('crash', title, first .. 'The insurance cost ' .. dollars(fee) .. '.'
       .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or '')
       .. ' Stop and reset to fix the truck for free.')
@@ -117,23 +119,37 @@ function M.attach(c)
     if self.odometer and not self.odometer:stopped() then self:countCrash('moving_reset') end
   end
 
-  -- Called every tick with the truck's damage reading (as vehicleDamage gives it): counts a crash for each
-  -- CRASH_DAMAGE of new damage. A lower reading (a reset, a repair, a new car) starts again from there.
+  -- Called every tick with the truck's damage reading (as vehicleDamage gives it): counts a crash when the damage rose
+  -- by CRASH_DAMAGE or more within the last CRASH_SECONDS. The readings of that window are kept; after a crash, or a
+  -- lower reading (a reset, a repair, a new car), it starts again from the reading now.
   function c:watchCrashes(raw)
     local owned = self.ownedParts
     if not raw or not owned or raw.id ~= owned.id or self.hire or self.onFoot or self.ourRespawn
         or self.insurancePending or self.pendingParts or self.pendingCar or not self:repairCovered() then
-      self.crashBase = nil
+      self.crashWindow = nil
       return
     end
-    local base = self.crashBase
-    if not base or base.id ~= raw.id or raw.damage < base.damage then
-      self.crashBase = { id = raw.id, damage = raw.damage }
+    local now = self.clock or 0
+    local window = self.crashWindow
+    if not window or window.id ~= raw.id then
+      self.crashWindow = { id = raw.id, readings = { { at = now, damage = raw.damage } } }
       return
     end
-    if raw.damage - base.damage >= M.CRASH_DAMAGE then
-      self.crashBase = { id = raw.id, damage = raw.damage }
-      self:countCrash('damage')
+    local kept, lowest = {}, raw.damage
+    for _, r in ipairs(window.readings) do
+      if now - r.at <= M.CRASH_SECONDS then
+        kept[#kept + 1] = r
+        lowest = math.min(lowest, r.damage)
+      end
+    end
+    local last = window.readings[#window.readings]
+    if last and raw.damage < last.damage then kept, lowest = {}, raw.damage end
+    kept[#kept + 1] = { at = now, damage = raw.damage }
+    window.readings = kept
+    local hit = raw.damage - lowest
+    if hit >= M.CRASH_DAMAGE then
+      window.readings = { { at = now, damage = raw.damage } }
+      self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
     end
   end
 
