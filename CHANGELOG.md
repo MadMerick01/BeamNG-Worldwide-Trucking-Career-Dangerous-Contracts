@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 476 · 24 Dec 2026
+
+- **The World Tour's next stop is now easy to find again.** A tall yellow light beam stands over the next checkpoint, or over the ship's departure marker when you are waiting to board, once you are within 5 km of it.
+- The World Tour tab has a new **GPS** button that sets the GPS to the next checkpoint, or to the departure marker when your next leg is by ship, so you can drive past the port to finish a job and still find your way back. Your saves still work.
+
 ## Build 475 · 24 Dec 2026
 
 - **The Nearby list on the Jobs page now has alternating row colours**, so it's easier to follow a town or freight pickup across to its dots, distance and GPS button. Your save still works.

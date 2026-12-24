@@ -1,2 +1,0 @@
-- **The World Tour's next stop is now easy to find again.** A tall yellow light beam stands over the next checkpoint, or over the ship's departure marker when you are waiting to board, once you are within 5 km of it.
-- The World Tour tab has a new **GPS** button that sets the GPS to the next checkpoint, or to the departure marker when your next leg is by ship, so you can drive past the port to finish a job and still find your way back. Your saves still work.
