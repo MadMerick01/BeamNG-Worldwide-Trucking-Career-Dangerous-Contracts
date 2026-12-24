@@ -1,2 +1,0 @@
-- **Roadside part offers no longer have a time limit.** Take as long as you need to reach one, so a slow truck or careful driving never loses it. An offer you drive on past goes once you're 10 km from it and heading away, or when your job ends, so a new one can come along.
-- Your saves still work.

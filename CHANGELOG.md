@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 483 · 24 Dec 2026
+
+- **Roadside part offers no longer have a time limit.** Take as long as you need to reach one, so a slow truck or careful driving never loses it. An offer you drive on past goes once you're 10 km from it and heading away, or when your job ends, so a new one can come along.
+- Your saves still work.
+
 ## Build 482 · 24 Dec 2026
 
 - **Licences now take more driving, and the gap grows evenly from one to the next.** Your Car licence still needs 100 km. After that each licence needs about one and a half times the driving of the one before: Light Commercial at 247 km in all, Light Rigid 465 km, Medium Rigid 786 km, Heavy Rigid 1,258 km, Heavy Combination 1,956 km, Multi Combination 2,984 km and Road Train Master 4,500 km (it was 1,850 km). Prices haven't changed, and rough roads still count up to three times.
