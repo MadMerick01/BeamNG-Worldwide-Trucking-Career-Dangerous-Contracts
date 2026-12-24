@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 477 · 24 Dec 2026
+
+- **The Garage page's parking bays are now one row per vehicle**, across the full width of the page. Each row reads left to right: bay number, the vehicle's name, its fuel and any repair owed, its storage note, its price, then Drive and Sell. Long names fit on one line instead of squeezing into a narrow card, and stored vehicles no longer show a small picture. The vehicle you're driving keeps its big picture at the top of the page.
+- The Shop's four buttons (Car yard, Used lot, Trailer Yard and Parts counter) now sit in one strip above the parking bays.
+- On a narrow screen, Drive and Sell move under the vehicle's name. The Drive button for a vehicle at a depot now reads "Drive from E-08" rather than "Drive from bay E-08". Your saves still work and there is nothing to do.
+
 ## Build 476 · 24 Dec 2026
 
 - **The World Tour's next stop is now easy to find again.** A tall yellow light beam stands over the next checkpoint, or over the ship's departure marker when you are waiting to board, once you are within 5 km of it.
