@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 474 · 24 Dec 2026
+
+- **The pickup needle on the dash now always agrees with Nearby on the Jobs page.** With no job on, it points to whatever is at the top of Nearby, a town or a business, whichever is closer, and shows the same distance. Before, the dash only ever pointed to businesses, sometimes ones Nearby didn't list, and jumped between them as you drove.
+- When no business is within 3 km, Nearby now still lists the closest one beside the towns, instead of only towns.
+- Far off, the dash shows the same estimated distance by road as Nearby. Close to the pickup it counts down the metres to the spot where you stop.
+- Your saves still work. Nothing to delete.
+
 ## Build 473 · 23 Dec 2026
 
 - **Jobs boards are much fuller.** Every town's board now has three jobs each of parts, bricks and its fluid instead of one, spread evenly over short, medium and long distances, plus three long hauls instead of one, so a town posts 13 jobs instead of 5. Business freight pickups post 12 jobs instead of 4. The jobs map fills up with pins, even in quiet places like the south of New Zealand.

@@ -1,4 +1,0 @@
-- **The pickup needle on the dash now always agrees with Nearby on the Jobs page.** With no job on, it points to whatever is at the top of Nearby, a town or a business, whichever is closer, and shows the same distance. Before, the dash only ever pointed to businesses, sometimes ones Nearby didn't list, and jumped between them as you drove.
-- When no business is within 3 km, Nearby now still lists the closest one beside the towns, instead of only towns.
-- Far off, the dash shows the same estimated distance by road as Nearby. Close to the pickup it counts down the metres to the spot where you stop.
-- Your saves still work. Nothing to delete.
