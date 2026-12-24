@@ -9,6 +9,9 @@ local fuel = require('earthFreight/fuel')
 local location = require('earthFreight/location')
 local contracts = require('earthFreight/contracts')
 local workshop = require('earthFreight/workshop')
+-- These tests check the garage's own rules: repairs owed at their price and the insurance claim, which still apply on
+-- a dangerous contract. Crash cover, which replaces them everywhere else, is tested in test_crash_cover.lua.
+require('earthFreight/crashCover').ON = false
 local A, B = P.DIRECTORY .. 'save-a.json', P.DIRECTORY .. 'save-b.json'
 -- The newer of the two save slots: the one the game loads.
 local function newest(io)

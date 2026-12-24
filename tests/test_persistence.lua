@@ -22,7 +22,6 @@ local edits = {
   function(s) s.vehicle.config={ model = 'pickup', vars = { x = 0/0 } } end,
   function(s) s.vehicle.config={ model = 'pickup', [true] = 1 } end,
   function(s) s.atStart=false end, function(s) s.vehicle.fuelLitres=-1 end, function(s) s.vehicle.worth=-1 end, function(s) s.vehicle.fuelLitres=0/0 end,
-  function(s) s.progression.lastPunctureKm=-1 end,
   function(s) s.playerName='' end, function(s) s.playerName=' Sam' end, function(s) s.playerName=('x'):rep(81) end,
   function(s) s.playerName='Sam"' end, function(s) s.playerName='Sam\n' end, function(s) s.playerName=7 end,
   function(s) s.load='food' end, function(s) s.load={ slots=1, paid=1, from='gn1', condition=1 } end,

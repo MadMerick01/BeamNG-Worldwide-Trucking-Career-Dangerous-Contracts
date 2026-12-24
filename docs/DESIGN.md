@@ -307,7 +307,7 @@ Copy from [`earth-enduro---rust-to-race-car`](https://github.com/MadMerick01/ear
 | repair and car pricing in `core.lua` | — | extract | `repairCost` scaled by car Value, parts bills, trade-ins |
 | mileage and teleport checks in `core.lua` | — | extract | `addMileage` and the 150 m/s teleport rule |
 | arrival logic in `core.lua` | — | extract | "within radius of a point" from resume / finish |
-| `punctures.lua` | ~95 | as is | |
+| `punctures.lua` | ~95 | removed (MadMerick, 24 Dec: no random flats) | |
 | `roadEvents.lua` | ~60 | adapt | **friendly village free-part offer only** (decided, Q16); bandits left out |
 | `hostile.lua` | ~330 | not now | no hostiles for now (Q16) |
 | `landmask.lua` + `tools/make_land_mask.py` | | pattern | the town-list generator follows the same "build data offline, ship a Lua table" approach |

@@ -955,7 +955,7 @@ test('folding sections remember how the player left them, and open by themselves
     assert.ok(html.includes(`ng-click="toggle('${id}')"`), id + ' folds')
   }
   assert.ok(!html.includes("toggle('cargo')"), 'the Garage tab has no Cargo space section: job cards say what a job needs')
-  assert.ok(html.includes("gToolOpen('repair', data.repairOwed > 0 || data.puncture)"), 'a repair owed or a puncture opens Repair')
+  assert.ok(html.includes("gToolOpen('repair', data.repairOwed > 0)"), 'a repair owed opens Repair')
   assert.ok(html.includes("gToolOpen('tow', data.tow.owed || data.tow.onFoot)"), 'a tow fee owed or being on foot opens Tow')
   for (const id of ['repair', 'tow', 'fuel', 'recover', 'licence']) assert.ok(html.includes(`ng-click="gTool('${id}')"`), id + ' opens from the service bay')
   // A drawer's header is followed by its contents, never by the rest of an old tag shown as text.
@@ -983,7 +983,7 @@ test('the dash shows money, the job and where you are', () => {
   assert.equal(a.scope.distance(800), '800 m'); assert.equal(a.scope.distance(4900), '4.9 km'); assert.equal(a.scope.distance(null), '')
   assert.equal(a.scope.fuelStyle({ litres: 30, capacity: 60 }).width, '50%')
   assert.equal(a.scope.fuelStyle({ litres: 5, capacity: 60 }).background, '#eb5757', 'red when nearly empty')
-  assert.equal(a.scope.flashBad({ flash: { kind: 'puncture' } }), true); assert.equal(a.scope.flashBad({ flash: { kind: 'delivered' } }), false)
+  assert.equal(a.scope.flashBad({ flash: { kind: 'crash' } }), true); assert.equal(a.scope.flashBad({ flash: { kind: 'delivered' } }), false)
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   for (const part of ['data.balance', 'fuelStyle(data.fuel)', 'trip(data).to', 'data.where.title', 'data.where.area', 'data.where.street', 'DELIVER HERE', 'dashAlert(data)']) assert.ok(dash.includes(part), part)
 })

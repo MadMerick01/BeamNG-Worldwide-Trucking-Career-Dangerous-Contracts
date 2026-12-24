@@ -9,8 +9,8 @@ local browser = require('earthFreight/browser')
 local hud = require('earthFreight/hud')
 local earthAdapter = require('earthFreight/earthAdapter')
 local garage = require('earthFreight/garage')
-local punctures = require('earthFreight/punctures')
 local pricing = require('earthFreight/pricing')
+local crashCover = require('earthFreight/crashCover')
 local odometer = require('earthFreight/odometer')
 local places = require('earthFreight/places')
 local goods = require('earthFreight/goods')
@@ -63,7 +63,7 @@ M.POLICE_FINE = POLICE_FINE
 M.STARTER_MODEL, M.STARTER_CONFIG = workshop.STARTER_MODEL, workshop.STARTER_CONFIG
 -- How many places the nearby list shows.
 local NEARBY_COUNT = 6
--- How long the HUD shows a delivery, a cancelled job or a puncture.
+-- How long the HUD shows a delivery, a cancelled job or a crash.
 local FLASH_SECONDS = 8
 -- After Teleport there, the button waits this long for Earth to load the terrain and place the car.
 local TELEPORT_WAIT_SECONDS = 30
@@ -96,9 +96,6 @@ M.GHOSTS_FILE = GHOSTS_FILE
 M.DEPOT_LOADS_FILE = '/settings/earthFreight/depotloads.json'
 M.ROADS_FILE = ROADS_FILE
 M.AUTOSAVE_SECONDS, M.TIMED_SAVE_SECONDS = AUTOSAVE_SECONDS, TIMED_SAVE_SECONDS
--- A puncture's tyre repair, as damage points, so every repair quote and bill includes it. Like
--- other damage it is priced by the car's Value: TYRE_REPAIR_COST on a REFERENCE_CAR_VALUE car.
-local PUNCTURE_DAMAGE = punctures.TYRE_REPAIR_COST / pricing.REPAIR_COST_PER_DAMAGE
 local dollars = pricing.dollars
 
 local labels = {
@@ -189,8 +186,6 @@ function M.new(deps)
     random = deps.random or math.random,
     -- Wall-clock seconds, which the paid-shipping offers rotate by.
     now = deps.now or os.time,
-    -- Bursts tyres and tells whether the car is off road; without it there are no punctures.
-    punctures = deps.punctures,
     -- Adds the load's weight to the car, and reads and sets its fuel; without them the load has no
     -- weight and there is no Refuel.
     cargo = deps.cargo, fuelTank = deps.fuel,
@@ -222,9 +217,10 @@ function M.new(deps)
     layouts = deps.layouts,
     -- The game side of a time trial run; without it there are no Time Trials (none while they are being rebuilt).
     trialWorld = deps.trialWorld,
-    punctureDamage = 0, owedDamage = 0, refuelSerial = 0,
+    owedDamage = 0, refuelSerial = 0,
   }
   workshop.attach(c)
+  crashCover.attach(c)
   camera.attach(c, deps.io)
   flights.attach(c)
   trailers.attach(c)
@@ -312,8 +308,6 @@ function M.new(deps)
     self.roadsideLanding=nil
     self.tourSnap = nil
     self.booking, self.stranded, self.shippingFeedback, self.lastDriven, self.landing = nil, nil, nil, nil, nil
-    -- A puncture not yet repaired; a reload respawns the car, so its tyre repair is owed instead.
-    self.punctureDamage, self.offRoad, self.offRoadCheckedAt = 0, nil, nil
     self.fuel, self.fuelReadAt, self.refuelPending, self.appliedWeight, self.tankReading = nil, nil, nil, nil, nil
     self.pump, self.pumpBill = nil, nil
     self.ourRespawn, self.rawDamage = nil, nil
@@ -1282,7 +1276,6 @@ function M.new(deps)
     if self.licenceDrive then self:licenceDrive(metres / 1000, sample) end
     -- Away chasing a thief, the job waits where it was left (thief.lua).
     if self.load and not self:awayFromJob() then self.load.drivenKm = self.load.drivenKm + metres / 1000 end
-    self:roadPuncture(sample, metres, dt)
   end
 
   function c:unstrand()
@@ -2091,33 +2084,6 @@ function M.new(deps)
     self.diag:event('shipping_cancelled', self.booking.id)
     self.booking, self.bookingTeleportAt = nil, nil
     return true
-  end
-
-  -- Road punctures. Each stretch driven has a small chance of bursting a tyre (see punctures.lua):
-  -- more at speed, double off road, never within GAP_KM of the last one or SAFE_FINISH_METRES of
-  -- the drop-off. The tyre repair is added to the repair, which mends it.
-  function c:roadPuncture(sample, metres, dt)
-    if not self.punctures or self.paused() or self.pendingParts or self.pendingCar then return end
-    local progression = self.profile.progression
-    if progression.lastPunctureKm and progression.totalDistanceKm - progression.lastPunctureKm < punctures.GAP_KM then return end
-    local goal = self.load and (self.load.destination or self.load.business or self.load.to and places.get(self.load.to))
-    local left = goal and location.distance(sample, goal)
-    if left and left <= punctures.SAFE_FINISH_METRES then return end
-    if not self.offRoadCheckedAt or self.clock - self.offRoadCheckedAt >= punctures.OFF_ROAD_CHECK_SECONDS then
-      local ok, offRoad = pcall(self.punctures.offRoad, self.punctures)
-      self.offRoad, self.offRoadCheckedAt = ok and offRoad == true, self.clock
-    end
-    if self.random() >= punctures.chance(metres, metres / dt * 3.6, self.offRoad) then return end
-    local ok, why, detail = self.punctures:burst()
-    if not ok then
-      self.diag:event('puncture_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
-      return
-    end
-    progression.lastPunctureKm = progression.totalDistanceKm
-    self.punctureDamage = self.punctureDamage + PUNCTURE_DAMAGE
-    self.quote = nil
-    self:showFlash('puncture', 'PUNCTURE!', 'A tyre burst on the road. Repair it on the Garage tab.')
-    self.diag:event('puncture', string.format('%.1f km%s', progression.totalDistanceKm, self.offRoad and ' off road' or ''))
   end
 
   function c:observe(sample, dt)
@@ -3081,6 +3047,9 @@ function M.new(deps)
     end
     local load, good = self.load, goods.get(self.load.good)
     self:loseRocketPay(load)
+    -- Crash cover: the job's crashes come off its pay (crashCover.lua). Never on a dangerous contract.
+    local crashLine
+    load.pay, crashLine = self:payAfterCrashes(load)
     self:addMoney(load.pay)
     self:cashSound()
     -- A delivered dangerous contract's road is counted for the career page (it stays on the boards).
@@ -3100,7 +3069,7 @@ function M.new(deps)
       self.diag:event('offer_paid', self.offer.name .. ':' .. self.offer.fee)
       self.offer = nil
     end
-    refund = refund .. self:payDebtFrom(load.pay) .. (load.rockets and (' ' .. rockets.PAID_NOTHING) or '')
+    refund = crashLine .. refund .. self:payDebtFrom(load.pay) .. (load.rockets and (' ' .. rockets.PAID_NOTHING) or '')
     local section = load.contract and contracts.get(load.contract)
     -- An off-road drop counts for the turf of the town it was taken in, at both ends.
     local town = not load.beacon and not section and places.get(load.from) or nil
@@ -3165,6 +3134,9 @@ function M.new(deps)
     end
     local load, good = self.load, goods.get(self.load.good)
     self:loseRocketPay(load)
+    -- Crash cover: the job's crashes come off its pay (crashCover.lua).
+    local crashLine
+    load.pay, crashLine = self:payAfterCrashes(load)
     self:addMoney(load.pay)
     self:cashSound()
     local economicTown = places.economicTown(place)
@@ -3179,7 +3151,7 @@ function M.new(deps)
       self.diag:event('offer_paid', self.offer.name .. ':' .. self.offer.fee)
       self.offer = nil
     end
-    refund = refund .. self:payDebtFrom(load.pay) .. (load.rockets and (' ' .. rockets.PAID_NOTHING) or '')
+    refund = crashLine .. refund .. self:payDebtFrom(load.pay) .. (load.rockets and (' ' .. rockets.PAID_NOTHING) or '')
     self:showFlash('delivered', (load.fuelRun and 'FUEL RUN DELIVERED: +' or load.powerRun and 'POWER RUN DELIVERED: +' or 'DELIVERED: +') .. dollars(load.pay), amount(good, load.units) .. ' to '
       .. (load.business and (load.business.name .. ', ') or '') .. place.name
       .. '. ' .. self:named('Nice driving') .. '.' .. tollLine(load) .. refund)
@@ -3318,7 +3290,7 @@ function M.new(deps)
     self.tradeFeedback = 'Picked up: ' .. beacons.line(b.line):lower():gsub('%.$', '') .. '. Take it '
       .. distanceUnits.metres(away) .. ' to the ' .. location.compassPoint(location.bearing(b.pickup, b.drop))
       .. ', off road: follow the arrow and stop within ' .. beacons.RADIUS .. ' m of the drop. It pays ' .. dollars(beacons.PAY)
-      .. '. A crash loses it, and an insurance claim costs at least ' .. dollars(beacons.INSURANCE_FEE) .. '.'
+      .. '.'
     self.diag:event('beacon_picked_up', string.format('%.5f,%.5f', b.drop.latitude, b.drop.longitude))
     self:saveNowOrSoon('your pickup')
     return true
@@ -4605,7 +4577,11 @@ function M.new(deps)
       flash = flashShown and { kind = self.flash.kind, title = self.flash.title, text = self.flash.text } or nil,
       repairQuoteAllowed = active and self.garage ~= nil and not self.hire and not self.onFoot and not (self.desertLoad and self:desertLoad()),
       repairQuote = quote and quote.cost or nil,
-      repairOwed = self.owedDamage > 0 and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
+      -- Crash cover (crashCover.lua): what it costs, and the crashes on the job on board.
+      crashCover = self:crashCoverView(),
+      crashes = self.load and (self.load.crashes or 0) > 0 and self:crashCut() > 0 and { count = self.load.crashes, cut = self:crashCut(),
+        percent = math.floor(crashCover.JOB_SHARE * 100 + 0.5), maxPercent = math.floor(crashCover.MAX_JOB_SHARE * 100 + 0.5) } or nil,
+      repairOwed = self.owedDamage > 0 and not self:repairCovered() and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
       repairAllowed = quote ~= nil and not self.pendingParts and not self.pendingCar and not self.onFoot,
       repairFeedback = self.repairFeedback,
       insurance = self:insuranceView(),
@@ -4675,10 +4651,6 @@ function M.new(deps)
         distanceMetres = location.distance(current, self.stranded),
       } or nil,
       saveFeedback = self:serverSaveWarning() or self.feedback,
-      puncture = self.punctureDamage > 0 and {
-        tyreCost = math.floor(self.punctureDamage / PUNCTURE_DAMAGE + 0.5)
-          * math.floor(PUNCTURE_DAMAGE * pricing.repairRate(self:carValueOf(self.ownedParts and self.ownedParts.id)) + 0.5),
-      } or nil,
     }
   end
 
@@ -4718,6 +4690,8 @@ function M.new(deps)
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE),
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
+      crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
+      crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
       contractFee = dollars(contracts.FEE), relocateLearner = dollars(shipping.classFee(1)),
       relocateRoadTrain = dollars(shipping.classFee(#shipping.CLASS_FEES)), relocateKmStep = shipping.KM_STEP,
       relocateKmShare = math.floor(shipping.KM_SHARE * 100 + 0.5) .. '%', relocateMaxTimes = shipping.MAX_TIMES,
@@ -4845,7 +4819,7 @@ function M.new(deps)
     local progression = self.profile.progression
     local saved, why = self:record({
       base = self.profile.base, resume = self:careerSavePose(fresh),
-      progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm, lastPunctureKm = progression.lastPunctureKm,
+      progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm,
         jobsDone = progression.jobsDone, rolledAt = progression.rolledAt, contractsDone = copy(progression.contractsDone),
         towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence),
         worldTour = copy(progression.worldTour),
@@ -5127,7 +5101,7 @@ local function gameIO()
 end
 -- BeamMP's sending and events, set up below once safely is (multiplayer.lua).
 local gameMultiplayer
--- Whether the game is paused; punctures wait while it is.
+-- Whether the game is paused.
 local function gamePaused()
   for _, name in ipairs({ 'bullettime', 'simTimeAuthority' }) do
     local timing = rawget(_G, name)
@@ -5234,7 +5208,7 @@ local function ensure()
   if not active then
     local adapter = earthAdapter.new()
     active = M.new({ io = gameIO(), adapter = adapter, garage = garage.new(), trialWorld = trialWorld.new(adapter),
-      punctures = punctures.new(), cargo = cargo.new(), fuel = fuel.new(), aircraft = aircraft.new(), thiefCar = thiefCar.new(), raiderCar = raiderCar.new(), pickupWorld = pickupWorld.new(),
+      cargo = cargo.new(), fuel = fuel.new(), aircraft = aircraft.new(), thiefCar = thiefCar.new(), raiderCar = raiderCar.new(), pickupWorld = pickupWorld.new(),
       freightScene = freightEntrance, freightCatalog = freightCatalog.new(),
       log = rawget(_G, 'log'), camera = gameCamera(),
       streetView = streetView.new(), openUrl = gameOpenUrl, multiplayer = gameMultiplayer(), nametagsOff = gameNametagsOff, layout = gameLayout,
@@ -5782,6 +5756,8 @@ function M.onVehicleSpawned(vehicleId) return safely(function() if active then a
 function M.onVehicleResetted(vehicleId)
   return safely(function()
     if active then
+      -- Before vehicleReset, whose settle time would hide it: a reset while moving is a crash (crashCover.lua).
+      active:crashCoverReset(vehicleId)
       active:vehicleReset(vehicleId)
       active:trialVehicleReset(vehicleId)
     end

@@ -110,7 +110,7 @@ function M.attach(c)
       -- What it was worth with its parts when it was parked, else its price.
       value = car.worth or car.value or value
       known = { name = car.name or name or model, value = value, preview = preview, km = car.km, fuelLitres = car.fuelLitres,
-        repair = car.damage and value and pricing.repairCost(car.damage, value) or 0 }
+        repair = car.damage and value and not self:repairCovered() and pricing.repairCost(car.damage, value) or 0 }
       self.carCards[car] = known
     end
     return known
@@ -236,7 +236,7 @@ function M.attach(c)
     self.depotActiveCarId, self.depotActiveCarBay = stored.assetId or stored.parking and stored.parking.id, stored.parking
     self.storedCars[index] = outgoing
     -- The parked car owes the repair it was parked with; nothing the other car needed carries over.
-    self.owedDamage, self.punctureDamage = stored.damage or 0, 0
+    self.owedDamage = stored.damage or 0
     self.lastDamage, self.rawDamage, self.quote, self.repairFeedback = nil, nil, nil, nil
     -- Each photo is of one car: both are taken again as the car stands still.
     if self.garage.removePhoto then

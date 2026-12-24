@@ -281,17 +281,6 @@ function F.garage()
   end
   return g
 end
--- Stand-in for the puncture maker: counts bursts; tests set whether the car is off road.
-function F.punctures()
-  local p = { bursts = 0, off = false, checks = 0 }
-  function p:burst()
-    if self.fails then return false, 'burst_failed', 'rejected' end
-    self.bursts = self.bursts + 1
-    return true
-  end
-  function p:offRoad() self.checks = self.checks + 1; return self.off end
-  return p
-end
 -- Stand-in for the cargo weight: records each weight set and each ask for the tanks' size. Tests
 -- answer through the controller's tanksRead, as the car would.
 function F.cargo()
@@ -330,7 +319,7 @@ function F.controller(options)
   local fuel = options.fuel or F.fuel()
   local events, logs = {}, {}
   local c = Core.new({ io = io, camera = options.camera, adapter = adapter, garage = garage, paused = options.paused, random = options.random,
-    punctures = options.punctures, cargo = cargo, fuel = fuel, aircraft = options.aircraft,
+    cargo = cargo, fuel = fuel, aircraft = options.aircraft,
     streetView = options.streetView, openUrl = options.openUrl, multiplayer = options.multiplayer,
     nametagsOff = options.nametagsOff, pickupWorld = options.pickupWorld, layout = options.layout, layouts = options.layouts,
     freightScene = options.freightScene, freightCatalog = options.freightCatalog,
