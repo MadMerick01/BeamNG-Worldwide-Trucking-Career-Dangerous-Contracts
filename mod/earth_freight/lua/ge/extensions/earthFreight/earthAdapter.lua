@@ -197,9 +197,15 @@ function M.new(environment)
   -- Sets Earth's GPS destination: Earth plans a road route there, draws it on its map and puts
   -- the game's route arrows on the road. Guarded like the reads: with no Earth, no GPS module or
   -- a changed setDestination it does nothing and returns false and why. Returns true once called.
+  -- Do not overwrite a destination the driver picked after setting the detour.
+  function a:destinationMatches(point)
+    local ok, g = call('gps')
+    return ok and type(g) == 'table' and g.lat and g.lon
+      and (location.distance(point, {latitude=g.lat, longitude=g.lon}) or math.huge) < 1
+  end
+
   function a:clearJobDestination(point)
-    local ok,g=call('gps')
-    if ok and g and g.lat and g.lon and (location.distance(point,{latitude=g.lat,longitude=g.lon}) or math.huge)<1 then
+    if self:destinationMatches(point) then
       call('gpsClear')
     end
   end
@@ -430,8 +436,8 @@ function M.new(environment)
   -- A tall coloured light beam standing on the ground at point, drawn for this frame only (like CarKov's markers):
   -- call it every frame to keep it. It stands on the ground found from well above, or, where that hasn't loaded yet,
   -- runs a long way up and down from the car's height so it still shows. False when it can't be drawn now.
-  -- Yellow for the World Tour, CarKov's loot blue for a loot drop (lootDrops.lua).
-  local BEAM_COLORS = { yellow = { 1, 0.8, 0.2 }, blue = { 0.3, 0.6, 1 } }
+  -- Yellow for the World Tour, blue, amber and gold for roadside opportunities (lootDrops.lua).
+  local BEAM_COLORS = { yellow = { 1, 0.8, 0.2 }, blue = { 0.3, 0.6, 1 }, amber = { 1, 0.4, 0.05 }, gold = { 1, 0.87, 0.12 } }
   function a:drawBeam(point, color)
     local drawer = rawget(_G, 'debugDrawer')
     if not drawer or not location.valid(point) then return false end

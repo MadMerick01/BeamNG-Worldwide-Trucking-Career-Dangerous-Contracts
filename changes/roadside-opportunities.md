@@ -1,0 +1,2 @@
+- Look out for roadside offers from locals and workshops up to 15 km ahead on deliveries. Rare offers give you better odds of an upgrade, and gold offers can include a third free part.
+- Set GPS or minimise the offer to keep just the direction, distance and countdown on your dash. Stop within 15 m of the beam to see what fits.

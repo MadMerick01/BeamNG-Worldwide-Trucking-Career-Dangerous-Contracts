@@ -2090,6 +2090,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       scope.tourGps = function () { if (scope.data.tour && scope.data.tour.marker) core('tourGps()') }
       // Loot drops (lootDrops.lua): the card's GPS, Fit and ✕, and closing the note left once a drop ends.
+      scope.toggleLoot = function () {
+        var offer = scope.data.loot
+        if (offer && !offer.gone && !offer.arrived) core('toggleLoot()')
+      }
       scope.lootGps = function () { if (scope.data.loot && scope.data.loot.at) core('lootGps()') }
       scope.lootFit = function (p) { if (p && !p.fitted && !p.problem && typeof p.n === 'number') core('lootFit(' + p.n + ')') }
       scope.closeLoot = function () { if (scope.data.loot) core(scope.data.loot.gone ? 'dismissLootNote()' : 'closeLoot()') }
@@ -2966,15 +2970,15 @@ function jobsMapFactory() {
           out.push({ key: 'depot', at: f.spot, name: 'Fuel depot', sub: scope.dist(f.distanceMetres), color: '#f2994a',
             picked: !!f.gps, go: function () { scope.gpsToDepot() } })
         }
-        // On a job: the drop-off, and a loot drop (lootDrops.lua) when the locals have left one, in CarKov's loot blue.
+        // On a job: the drop-off, and a loot drop (lootDrops.lua) when the locals have left one, in its beam colour.
         var me = you()
         if (d.load && valid(d.load.destination)) {
           out.push({ key: 'dropoff', at: d.load.destination, name: 'Drop-off', sub: me ? scope.dist(metresBetween(me, d.load.destination)) : '',
             color: '#6fcf97', big: true, go: function () { scope.gpsToDelivery() } })
         }
         if (d.loot && valid(d.loot.at)) {
-          out.push({ key: 'loot' + d.loot.at.latitude.toFixed(4) + ',' + d.loot.at.longitude.toFixed(4), at: d.loot.at, name: 'Loot drop',
-            sub: scope.dist(d.loot.distanceMetres), color: '#4d99ff', big: true, go: function () { scope.lootGps() } })
+          out.push({ key: 'loot' + d.loot.at.latitude.toFixed(4) + ',' + d.loot.at.longitude.toFixed(4), at: d.loot.at, name: d.loot.title || 'Loot drop',
+            sub: scope.dist(d.loot.distanceMetres), color: d.loot.color || '#4d99ff', big: true, go: function () { scope.lootGps() } })
         }
         if (d.load && !t) return out
         ;(Array.isArray(d.nearbyRows) ? d.nearbyRows : []).slice(0, NEARBY_PINS).forEach(function (p) {

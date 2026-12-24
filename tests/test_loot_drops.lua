@@ -30,12 +30,12 @@ s = loot.choose(slots, 'body', fixed(0), { door = true })
 T.eq(s.path, 'engine', 'another slot when the body one is used')
 T.eq(loot.choose({}, 'body', fixed(0)), nil, 'nothing from no slots')
 
--- Where a drop goes: about 5 km ahead, within 60 degrees either side, toward the drop-off.
+-- Where a drop goes: in the standard band, within 60 degrees either side, toward the drop-off.
 local here = F.position(-33.75, 150.69)
 for _, r in ipairs({ 0, 0.25, 0.5, 0.75, 0.999 }) do
   local p = loot.pick(here, 90, nil, fixed(r))
   local away, bearing = geo.distance(here, p), geo.bearing(here, p)
-  T.check(away >= loot.AHEAD_MIN - 1 and away <= loot.AHEAD_MAX + 1, 'about 5 km ahead at ' .. r)
+  T.check(away >= loot.TIERS[1].min - 1 and away <= loot.TIERS[1].max + 1, 'in the standard band at ' .. r)
   T.check(math.abs(loot.turn(90, bearing)) <= loot.CONE + 0.5, 'within 60 degrees of the heading at ' .. r)
 end
 local far = geo.destination(here, 0, 30000)
@@ -61,6 +61,45 @@ function world:where() return { x = 0, y = 0, z = 0 } end
 function world:road(px, py) return { x = 0, y = py, dx = 0, dy = 1, radius = 4, metres = math.abs(px) } end
 function world:ground() return 0 end
 function world:wet() return false end
+-- Check tier boundaries, limits on short jobs and the history exclusion.
+local blue, amber, gold = unpack(loot.TIERS)
+T.eq(loot.tier(0.7999, 30000), blue, '80 percent standard')
+T.eq(loot.tier(0.80, 30000), amber, 'amber lower boundary')
+T.eq(loot.tier(0.9699, 30000), amber, 'amber upper boundary')
+T.eq(loot.tier(0.97, 30000), gold, 'gold threshold')
+T.eq(loot.tier(0.99, 8500), amber, 'downgrade on short route')
+T.eq(loot.tier(0.99, 5500), blue, 'no room for amber')
+local history, names = {}, {}
+for _, tier in ipairs(loot.TIERS) do
+  for _, story in ipairs(tier.stories) do
+    T.check(not names[story[1]] and #story[2]>15, 'distinct story '..story[1])
+    names[story[1]]=true
+  end
+  for i=1,10 do
+    local last=table.concat(history,'|')
+    local story=loot.story(tier, history, fixed(0))
+    T.check(not last:find(story[1],1,true) and #history<=4,'skip recent stories')
+  end
+  for _, r in ipairs({0,0.5,0.99999}) do
+    local point=loot.pick(here,0,far,fixed(r),tier)
+    local distance=geo.distance(here,point)
+    T.near(distance,tier.min+(tier.max-tier.min)*r,1,'tier distance')
+  end
+end
+local short=geo.destination(here,0,10000)
+T.check(geo.distance(here,loot.pick(here,0,short,fixed(0.999),gold))<=9001,'leave room for delivery')
+local choice={{path='door',kind='Door',value=1,options={{part='one',value=2},{part='two',value=9}}}}
+local calls=0
+local selected=loot.rewards(choice,amber,function() calls=calls+1; return calls==2 and 0.95 or 0 end)
+T.eq(selected[1].part,'two','best of three')
+T.eq(calls,3,'three amber rolls')
+T.eq(#loot.rewards(slots,gold,fixed(0)),2,'fewer slots than promised maximum')
+local three=F.copy(slots)
+three[3]={path='brakes',kind='Brakes',options={{part='brakes_new',value=90}}}
+local prizes=loot.rewards(three,gold,fixed(0))
+T.eq(#prizes,3,'third gold part')
+T.check(prizes[2].path~=prizes[3].path,'distinct mechanical slots')
+T.eq(loot.rewards({},gold,fixed(0)),nil,'no parts')
 local rolls = 0.1
 local places = require('earthFreight/places')
 local penrith
@@ -86,13 +125,20 @@ c.load.drivenKm = 5.1
 c:tick(0.1)
 local v = c:lootView()
 T.check(v and v.at, 'a drop after 5 km')
-T.eq(v.message, loot.MESSAGE, 'the locals offer free parts')
-T.check(v.distanceMetres >= loot.AHEAD_MIN - 1 and v.distanceMetres <= loot.AHEAD_MAX + 1, 'about 5 km ahead')
+T.eq(v.message, c.lootDrop.message, 'the locals offer free parts')
+T.check(v.distanceMetres >= loot.TIERS[1].min - 1 and v.distanceMetres <= loot.TIERS[1].max + 1, 'in the standard band')
 T.check(v.arrow ~= nil and v.direction ~= nil, 'with a needle')
-T.eq(c:view().loot.message, loot.MESSAGE, 'the HUD gets the card')
+T.eq(c:view().loot.message, c.lootDrop.message, 'the HUD gets the card')
 a.beams = {}; c:drawLootBeam()
 T.eq(#a.beams, 0, 'no beam from 5 km')
+T.check(not v.folded and v.color==blue.color and v.title,'initial story')
+c.clock=c.clock+15
+T.check(c:lootView().folded,'auto fold after 15 seconds')
+T.check(c:toggleLoot() and not c:lootView().folded,'reopen')
+T.check(c:toggleLoot() and c:lootView().folded,'minimise')
+T.check(c:toggleLoot(),'open before GPS')
 T.check(c:lootGps(), 'GPS to the drop'); T.eq(a.gps[#a.gps].name, 'Loot drop', 'named')
+T.check(c:lootView().folded,'GPS folds')
 c.load.drivenKm = 12
 c:tick(0.1)
 T.eq(geo.distance(c:lootView().at, v.at), 0, 'one drop at a time')
@@ -124,6 +170,10 @@ a.pose.speed = 0
 c:tick(0.1)
 v = c:lootView()
 T.check(v.arrived, 'stopped at the drop')
+T.check(not v.folded and not c:toggleLoot(), 'arrival forces full card')
+a.pose.speed=6; c:tick(0.1)
+T.check(not c:lootFit(1) and #g.fits==0,'moving after arrival blocks Fit')
+a.pose.speed=0; c:tick(0.1)
 T.eq(#v.parts, 2, 'two parts')
 T.eq(v.parts[1].kind, 'Door', 'a body part first'); T.eq(v.parts[1].name, 'Carbon door', 'an upgrade')
 T.eq(v.parts[2].kind, 'Intake', 'then a mechanical one')
@@ -140,6 +190,7 @@ T.check(not c:lootFit(1), 'not twice'); T.eq(c:lootView().parts[1].fitted, true,
 -- Driving away: the other part is gone, never stored.
 goTo(geo.destination(spot, 0, loot.LEAVE_METRES + 20), 10)
 T.eq(c.lootDrop, nil, 'the drop ends')
+T.eq(a.gps[#a.gps].name,'Delivery','restore delivery GPS')
 T.check(c:lootView().note:find('gone'), 'its parts are gone')
 T.check(not c:lootFit(2), 'and cannot be fitted later')
 T.check(c:dismissLootNote(), 'the note can be closed'); T.eq(c:lootView(), nil, 'and goes')
@@ -147,7 +198,11 @@ T.check(c:dismissLootNote(), 'the note can be closed'); T.eq(c:lootView(), nil, 
 -- The ✕ ends a drop for good.
 c.load.drivenKm = 20; c:tick(0.1)
 T.check(c.lootDrop ~= nil, 'another drop')
-T.check(c:closeLoot(), 'closed'); T.eq(c:lootView(), nil, 'gone, with no note')
+T.check(c:lootGps(),'choose detour again')
+a.destinationMatches=function() return false end
+local routes=#a.gps
+T.check(c:closeLoot(), 'closed')
+T.eq(#a.gps,routes,'preserve changed destination'); T.eq(c:lootView(), nil, 'gone, with no note')
 
 -- None on a Dangerous Contract, and a drop ends with the job.
 c.load.drivenKm = 30; c:tick(0.1)
@@ -163,13 +218,25 @@ T.eq(c.lootDrop, nil, 'none on a Dangerous Contract')
 c.load.contract = nil
 c:tick(0.1); c.load.drivenKm = 90; c:tick(0.1)
 T.check(c.lootDrop ~= nil, 'a drop')
-c.clock = c.clock + loot.LIFETIME_SECONDS + 1; c:tick(0.1)
+c.clock = c.clock + loot.TIERS[1].minutes * 60 + 1; c:tick(0.1)
 T.eq(c.lootDrop, nil, 'expired'); T.check(c:lootView().note:find('gave up'), 'told why')
 rolls = 0.5
 c.load.drivenKm = 200; c:tick(0.1)
 T.eq(c.lootDrop, nil, 'a roll over 1 in 6 brings none')
 
+-- Force a gold opportunity through the normal controller and HUD.
+local draws = { 0.1, 0.99 }
+c.random = function() return table.remove(draws, 1) or 0.5 end
+c.lastSample.heading = geo.bearing(c.lastSample, drop)
+c.load.drivenKm = 210
+c:watchLoot(c.lastSample)
+local offer = c:lootView()
+T.eq(offer.color, gold.color, "gold marker")
+T.eq(offer.count, 3, "three potential parts")
+T.eq(offer.secondsLeft, 2100, "35 minutes")
+T.eq(offer.parts, nil, "parts hidden until arrival")
+
 -- The help page has the numbers.
 local rules = c:view().rules
-T.eq(rules.lootAheadKm, 5, 'about 5 km ahead'); T.eq(rules.lootCone, 60, '60 degrees'); T.eq(rules.lootEveryKm, 30, 'about every 30 km')
+T.eq(rules.lootCone, 60, '60 degrees'); T.eq(rules.lootEveryKm, 30, 'about every 30 km')
 T.done('Loot drops')
