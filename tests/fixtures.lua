@@ -82,6 +82,12 @@ function F.adapter(pose)
     if not self.routeMetres then return nil, 'planning' end
     return self.routeMetres
   end
+  -- The light beams drawn this frame (the World Tour's): a test clears beams before a tick.
+  a.beams = {}
+  function a:drawBeam(point, color)
+    self.beams[#self.beams + 1] = { latitude = point.latitude, longitude = point.longitude, color = color }
+    return true
+  end
   -- Earth's status bar names: nil unless a test sets them.
   function a:placeNames() return self.names end
   function a:teleport(point, name)

@@ -3674,6 +3674,7 @@ function M.new(deps)
     self:watchCorp()
     self:watchDepot(sample)
     self:watchTurf()
+    self:drawTourBeam()
     self:reportWhere(sample)
     self:reportLive(sample)
     self:provideVehicle()
@@ -4702,6 +4703,8 @@ function M.new(deps)
       vipEarly = percent(1 - require('earthFreight/vip').EARLY_SHARE), vipBonus = percent(require('earthFreight/vip').BONUS_SHARE),
       vipLate = percent(require('earthFreight/vip').LATE_SHARE - 1),
       vipNextMinutes = math.floor(require('earthFreight/vip').REPLACE_SECONDS / 60 + 0.5),
+      -- World Tour (worldTour.lua).
+      tourBeamKm = require('earthFreight/worldTour').BEAM_METRES / 1000,
       basePrice = dollars(home.PRICE), baseRepairOff = percent(home.REPAIR_SHARE),
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
@@ -5321,6 +5324,7 @@ function M.buyParts() return safely(function() return ensure():buyParts() end) e
 function M.tourTravel(op)
   return safely(function() return ensure():tourTravel(op) end)
 end
+function M.tourGps() return cabAction('route', function() return ensure():tourGps() end) end
 function M.buyLicence() return cabAction('licence', function() return ensure():buyLicence() end) end
 function M.closeLicenceCongrats() return safely(function() return ensure():closeLicenceCongrats() end) end
 -- The HUD's Buy parts button is about to open the parts menu.

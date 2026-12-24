@@ -2084,6 +2084,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.tourOffer.confirm = false
         core("tourTravel('" + t.action + "')")
       }
+      scope.tourGps = function () { if (scope.data.tour && scope.data.tour.marker) core('tourGps()') }
       scope.buyLicence = function () { if (scope.data.licence && scope.data.licence.canBuy) core('buyLicence()') }
       scope.closeLicenceCongrats = function () { if (scope.data.licence && scope.data.licence.congrats) core('closeLicenceCongrats()') }
       scope.revertParts = function () { if (scope.data.revertPartsAllowed) core('revertParts()') }

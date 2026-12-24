@@ -23,6 +23,8 @@ T.eq(c:view().cashSound, sounds + 1, 'delivery sound at first checkpoint')
 T.eq(c:tourView().marker.latitude, route[2][3], 'map follows the next checkpoint')
 T.eq(c.profile.progression.balance, cash, "free start")
 T.eq(c:tourView().done, 1, 'start')
+T.check(c:tourGps(), 'GPS to the next checkpoint')
+T.eq(a.gps[#a.gps].latitude, c:tourView().marker.latitude, 'the GPS goes to the next checkpoint')
 local origin = geo.copy(c.lastSample)
 a.pose = F.copy(F.PLACES.bormio)
 c:tick(0.1)
@@ -30,6 +32,10 @@ F.advance(c, 4)
 T.check(c:payRelocation(), 'pay')
 T.check(c:tourView().paused, 'paused')
 T.eq(c:tourView().marker, nil, 'hide map guide on detours')
+T.check(not c:tourGps(), 'no tour GPS while paused')
+a.beams = {}
+c:drawTourBeam()
+T.eq(#a.beams, 0, 'no beam while paused')
 c:pauseTour(a.pose)
 T.check(c:manualSave(), "save detour")
 local reload = F.controller({io = io})
@@ -76,6 +82,34 @@ for i = 2, #route do
   T.eq(c:tourView().stops[i].longitude, row[4], "map longitude")
   if row[5] then
     T.eq(c:tourView().marker.latitude, route[i-1][3], 'map points at departure port')
+    if i == 3 then
+      -- Waiting to board: the light beam and the GPS button both find the departure marker.
+      -- The test moves the car by jumps, which counts as a relocation; driving there doesn't.
+      local stranded = c.stranded
+      c.stranded = nil
+      local port = c:tourView().marker
+      a.beams = {}
+      c:drawTourBeam()
+      T.eq(#a.beams, 1, 'a light beam over the departure marker')
+      T.eq(a.beams[1].latitude, port.latitude, 'the beam stands on the departure marker')
+      local away = geo.destination(port, 0, 2000)
+      a.pose, c.lastSample = away, away
+      a.beams = {}
+      c:drawTourBeam()
+      T.eq(#a.beams, 1, 'the beam still shows 2 km away')
+      T.check(c:tourView().problem, 'cannot board away from the marker')
+      T.check(c:tourGps(), 'GPS to the departure marker')
+      T.eq(a.gps[#a.gps].latitude, port.latitude, 'the GPS goes to the departure marker')
+      T.check(a.gps[#a.gps].name:find('ship to'), 'named for the ship')
+      T.check(c:tourView().gpsNote:find('departure marker'), 'says where the GPS goes')
+      local far = geo.destination(port, 0, tour.BEAM_METRES + 500)
+      a.pose, c.lastSample = far, far
+      a.beams = {}
+      c:drawTourBeam()
+      T.eq(#a.beams, 0, 'no beam far away')
+      a.pose, c.lastSample = geo.copy(port), geo.copy(port)
+      c.stranded = stranded
+    end
     local balance = c.profile.progression.balance
     travel('board')
     T.eq(c.profile.progression.balance, balance, 'no payment at sea')

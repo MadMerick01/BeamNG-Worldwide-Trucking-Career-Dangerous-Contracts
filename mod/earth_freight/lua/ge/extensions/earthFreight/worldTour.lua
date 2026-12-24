@@ -3,6 +3,10 @@ local geo = require('earthFreight/location')
 local M = {}
 local route, byId, stops, total = {}, {}, {}, 0
 local radius = 100
+-- The yellow light beam over the next checkpoint or the ship's departure marker shows within this distance; further
+-- away the World Tour tab's GPS button finds it.
+local BEAM_METRES = 5000
+M.BEAM_METRES = BEAM_METRES
 local steps, reward, prize = 1000, 2500, 500000
 local dollars = require('earthFreight/pricing').dollars
 for i, row in ipairs(require('earthFreight/worldTourRoute')) do
@@ -117,6 +121,16 @@ local function marker(c, target, here)
   return point or target
 end
 
+-- Where the player drives to next: the ship's departure marker when the next stop is over the sea, else the next
+-- checkpoint (on the road when it is close). Nil when paused or finished.
+local function aim(c, t, here)
+  local i = t and byId[t.stop]
+  local target = i and route[i + 1]
+  if not target or t.paused then return nil end
+  if target.sea then return t.port or route[i], target end
+  return marker(c, target, here), target
+end
+
 local function action(t, nextStop)
   if not t then return 'start' end
   if t.paused then return 'resume' end
@@ -187,6 +201,37 @@ function M.attach(c)
     end
   end
 
+  -- GPS to the next checkpoint, or to the ship's departure marker when waiting to board.
+  function c:tourGps()
+    local t = state(self)
+    local here = self.lastSample
+    local point, target = aim(self, t, geo.valid(here) and here or nil)
+    if not point or not self.adapter.setDestination or self.booking or self.stranded then
+      self.tourFeedback = 'The GPS cannot be set right now.'
+      return false
+    end
+    local name = target.sea and ('World Tour: ship to ' .. target.name) or ('World Tour: ' .. target.name)
+    local ok, why = self.adapter:setDestination(point, name)
+    self.diag:event('gps', ok and ('tour:' .. target.id) or tostring(why), ok and 'I' or 'W')
+    self.gpsTown, self.gpsContract, self.gpsDepot, self.gpsRun, self.gpsFeedback = nil, nil, nil, nil, nil; self.gpsJob = nil
+    self.gpsMine, self.gpsPowerRun, self.gpsPickup = nil, nil, nil
+    self.vipGpsId, self.vipRouteId = nil, nil
+    self.tourFeedback = ok and (target.sea and 'The GPS is set to the departure marker for the ship to ' .. target.name .. '.'
+      or 'The GPS is set to ' .. target.name .. '.')
+      or string.format('Could not set the GPS. Paste %.5f, %.5f into the BeamNG.Earth map instead.', point.latitude, point.longitude)
+    return ok == true
+  end
+
+  -- Every frame: a yellow light beam stands over where the tour goes next, once the player is within BEAM_METRES.
+  function c:drawTourBeam()
+    local t = state(self)
+    local here = self.lastSample
+    if not t or not self.adapter.drawBeam or self.booking or self.stranded or self.hire or self.trial
+        or not geo.valid(here) then return end
+    local point = aim(self, t, here)
+    if point and geo.distance(here, point) <= BEAM_METRES then self.adapter:drawBeam(point, 'yellow') end
+  end
+
   function c:tourDelivery(pay)
     local t = state(self)
     if t and not t.paused and route[byId[t.stop]+1] then
@@ -211,11 +256,11 @@ function M.attach(c)
       outstanding = math.max(0, earned - paid) * reward,
       nextPercent = earned < steps and (earned + 1) / 10 or nil,
       nextKm = earned < steps and math.max(0, (earned + 1) * total / steps - metres) / 1000 or nil,
-      booking = self.booking and self.booking.tour ~= nil, stops = stops }
+      booking = self.booking and self.booking.tour ~= nil, stops = stops, gpsNote = self.tourFeedback }
     if t and target and target.length > 0 then v.leg = math.min(99.9, 100*t.best/target.length) end
     if op then v.problem = problem(self, t, op) end
     if t and target and not t.paused and geo.valid(here) and not self.stranded then
-      local point = target.sea and (t.port or route[i]) or marker(self, target, here)
+      local point = aim(self, t, here)
       v.marker = geo.copy(point)
       v.distance = geo.distance(here, point)
       v.atPort = target.sea and v.distance <= radius
