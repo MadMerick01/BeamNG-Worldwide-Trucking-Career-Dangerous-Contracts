@@ -214,12 +214,30 @@ c.load = { good = 'food', units = 1, slots = 1, kg = 10, pay = 1000, from = penr
 c:tick(0.1); c.load.drivenKm = 80; c:tick(0.1)
 T.eq(c.lootDrop, nil, 'none on a Dangerous Contract')
 
--- A drop not reached goes after 20 minutes; rolls over 1 in 6 bring none.
+-- No time limit: a drop waits however long it takes, and goes once the truck is 10 km from it heading away.
 c.load.contract = nil
 c:tick(0.1); c.load.drivenKm = 90; c:tick(0.1)
 T.check(c.lootDrop ~= nil, 'a drop')
-c.clock = c.clock + loot.TIERS[1].minutes * 60 + 1; c:tick(0.1)
-T.eq(c.lootDrop, nil, 'expired'); T.check(c:lootView().note:find('gave up'), 'told why')
+T.eq(c:lootView().secondsLeft, nil, 'no countdown on the card')
+c.clock = c.clock + 3 * 3600; c:tick(0.1)
+T.check(c.lootDrop ~= nil, 'still there hours later')
+do
+  local p = c.lootDrop.point
+  -- Jump the truck about (the controller's teleport rules are not what is tested here): set the sample directly.
+  local s = F.copy(c.lastSample)
+  local function at(metres, facing)
+    local q = geo.destination(p, 180, metres)
+    s.latitude, s.longitude, s.heading, s.speed = q.latitude, q.longitude, facing, 20
+    c:watchLoot(s)
+  end
+  at(9000, 180)
+  T.check(c.lootDrop ~= nil, 'under 10 km away, heading away: kept')
+  at(12000, 0)
+  T.check(c.lootDrop ~= nil, '12 km away but heading toward it: kept')
+  at(10500, 180)
+  T.eq(c.lootDrop, nil, '10 km away and heading away: gone')
+  T.check(c:lootView().note:find('drove on past'), 'told why')
+end
 rolls = 0.5
 c.load.drivenKm = 200; c:tick(0.1)
 T.eq(c.lootDrop, nil, 'a roll over 1 in 6 brings none')
@@ -233,10 +251,9 @@ c:watchLoot(c.lastSample)
 local offer = c:lootView()
 T.eq(offer.color, gold.color, "gold marker")
 T.eq(offer.count, 3, "three potential parts")
-T.eq(offer.secondsLeft, 2100, "35 minutes")
 T.eq(offer.parts, nil, "parts hidden until arrival")
 
 -- The help page has the numbers.
 local rules = c:view().rules
-T.eq(rules.lootCone, 60, '60 degrees'); T.eq(rules.lootEveryKm, 30, 'about every 30 km')
+T.eq(rules.lootCone, 60, '60 degrees'); T.eq(rules.lootGoneKm, 10, 'gone 10 km past'); T.eq(rules.lootEveryKm, 30, 'about every 30 km')
 T.done('Loot drops')

@@ -82,7 +82,8 @@ On a job out of town, the Jobs page opens on a map of the way: you, your drop-of
 
 # loot | Roadside opportunities
 On ordinary deliveries, locals, workshops and fleets sometimes offer free parts. Expect a chance of a stop about every {lootEveryKm} km. The Jobs map pin matches the beam, visible within {lootBeamKm} km.
-Blue offers appear 2–8 km ahead and last 20 minutes. Amber offers appear 5–12 km ahead and last 25 minutes. Both offer up to two parts. Rare gold offers appear 8–15 km ahead, last 35 minutes and offer up to three. Amber and gold favour more valuable parts.
+Blue offers appear 2–8 km ahead and amber ones 5–12 km ahead. Both offer up to two parts. Rare gold offers appear 8–15 km ahead and offer up to three. Amber and gold favour more valuable parts.
+There's no time limit: take as long as you need to get there. An offer you drive on past goes once you're {lootGoneKm} km from it and heading away, and so does one when your job ends.
 Set GPS routes you towards the stop. Follow the arrow off road. The card shrinks after 15 seconds or when you set GPS. Press Minimise to fold it sooner or tap the slim row to reopen it. Pass declines the offer.
 Stop within {lootFitMetres} m of the beam to reveal the parts. Stay stopped to fit each one for free. Unused parts disappear when you leave or drive {lootLeaveMetres} m away. If your GPS still points to the stop, it returns to the delivery.
 Normal damage costs apply. If you get stuck, use Tow or Recover rig.

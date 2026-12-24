@@ -4687,6 +4687,7 @@ function M.new(deps)
       lootBeamKm = require('earthFreight/lootDrops').BEAM_METRES / 1000,
       lootFitMetres = require('earthFreight/lootDrops').FIT_METRES,
       lootLeaveMetres = require('earthFreight/lootDrops').LEAVE_METRES,
+      lootGoneKm = require('earthFreight/lootDrops').GONE_METRES / 1000,
       basePrice = dollars(home.PRICE), baseRepairOff = percent(home.REPAIR_SHARE),
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
