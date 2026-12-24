@@ -6,7 +6,8 @@
 -- KM are career totals: the km driven in earlier classes carry over. A player's km only grow
 -- while they drive their highest class (for Heavy Combination, Medium Rigid counts as well as
 -- Heavy Rigid, as in the real rule), so nobody can drive a car up to the road train number.
--- The numbers come from how far online players drove in season 1 (MadMerick).
+-- Each step from one licence to the next is about 1.47 times the one before: 100 km from Learner to Car,
+-- and 4,500 km in all for Road Train Master (MadMerick, 24 Dec; before that the top was 1,850 km).
 --
 -- Driving the km makes the player eligible; they buy the licence for its price (MadMerick, 18 Dec), and
 -- a card congratulates them and says what they can now drive. Until they buy it their km stop at its
@@ -18,13 +19,13 @@ local location = require('earthFreight/location')
 M.CLASSES = {
   { id = 'L', name = 'Learner', km = 0, price = 0 },
   { id = 'C', name = 'Car', km = 100, price = 1000 },
-  { id = 'LC', name = 'Light Commercial', km = 175, price = 2500 },
-  { id = 'LR', name = 'Light Rigid', km = 275, price = 5000 },
-  { id = 'MR', name = 'Medium Rigid', km = 450, price = 10000 },
-  { id = 'HR', name = 'Heavy Rigid', km = 650, price = 20000 },
-  { id = 'HC', name = 'Heavy Combination', km = 950, price = 40000 },
-  { id = 'MC', name = 'Multi Combination', km = 1350, price = 75000 },
-  { id = 'RT', name = 'Road Train Master', km = 1850, price = 150000 },
+  { id = 'LC', name = 'Light Commercial', km = 247, price = 2500 },
+  { id = 'LR', name = 'Light Rigid', km = 465, price = 5000 },
+  { id = 'MR', name = 'Medium Rigid', km = 786, price = 10000 },
+  { id = 'HR', name = 'Heavy Rigid', km = 1258, price = 20000 },
+  { id = 'HC', name = 'Heavy Combination', km = 1956, price = 40000 },
+  { id = 'MC', name = 'Multi Combination', km = 2984, price = 75000 },
+  { id = 'RT', name = 'Road Train Master', km = 4500, price = 150000 },
 }
 
 local BY_ID = {}
@@ -229,10 +230,11 @@ function M.existing(totalKm, ownedIndex)
   return { class = held.id, km = math.max(km, held.km) }
 end
 
--- A clean copy of a saved licence, or nil.
+-- A clean copy of a saved licence, or nil. Its km are at least its class's number: the numbers went up on 24 Dec, and
+-- a licence saved before then starts its bar to the next class from the new number, not below it.
 function M.clean(saved)
   if type(saved) ~= 'table' or not BY_ID[saved.class] or not num(saved.km) or saved.km < 0 or saved.km > 1e9 then return nil end
-  return { class = saved.class, km = saved.km }
+  return { class = saved.class, km = math.max(saved.km, M.get(saved.class).km) }
 end
 
 -- Which split of the classes a save's licence was checked against (its progression's licenceRules). The split changed on 20 Dec: Learner became light
