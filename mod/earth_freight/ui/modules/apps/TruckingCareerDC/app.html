@@ -51,6 +51,7 @@
     .ef-kind:hover { border-color: #9ccbe8 } .ef-kind b { min-width: 12px; padding: 0 6px; border-radius: 9px; background: rgba(77,111,134,.4); font-size: 12px; line-height: 18px; text-align: center }
     .ef-kind-on b { background: rgba(10,15,21,.85); color: #f2f6f5 }
     .ef-nearby-big { margin: 0 0 10px; padding: 6px 12px 4px; border: 2px solid #9ccbe8 !important; border-radius: 8px; background: rgba(156,203,232,.06) }
+    .ef-nrow { margin: 0 -4px; padding: 2px 4px; border-radius: 3px } .ef-nrow-alt { background: rgba(156,203,232,.08) }
     .ef-nearby-big .ef-t { font-size: 18px; color: #9ccbe8 } .ef-nearby-big .ef-hit { cursor: default }
     .ef-maphint { margin: 2px 0 6px; text-align: center; font-size: 13px; color: #c9d6d2 }
     .ef-jcard { margin: 4px 0 8px; padding: 2px 8px 6px; border: 2px solid #f5c542; border-radius: 8px; background: rgba(245,197,66,.06) }
@@ -1538,7 +1539,7 @@
               <div style="width:58px;text-align:right;font-size:11px;color:#7d8b88;">{{units()}}</div>
               <div style="width:40px;"></div>
             </div>
-            <div ng-repeat="p in data.nearbyRows track by p.id" style="display:flex;align-items:center;gap:6px;padding:2px 0;font-size:13px;">
+            <div ng-repeat="p in data.nearbyRows track by p.id" class="ef-nrow" ng-class-even="'ef-nrow-alt'" style="display:flex;align-items:center;gap:6px;font-size:13px;">
               <div style="flex:1;min-width:0;overflow-wrap:anywhere;" title="{{p.name}}"><span ng-style="{fontWeight: p.destination ? 'bold' : 'normal', color: p.destination ? '#f2c94c' : '#f2f6f5'}">{{p.name}}</span> <span ng-if="p.type === 'business'" style="color:#9ccbe8;font-size:11px;">Freight pickup</span></div>
               <div ng-repeat="g in p.dots" style="width:18px;text-align:center;"><span title="{{g.name}}: {{!g.level ? 'demand unavailable' : (g.level === 'sweet' ? 'shortage, pays double' : (g.level === 'high' ? 'wanted, pays well' : (g.level === 'low' ? 'has plenty, pays less' : 'usual pay')))}}" ng-style="g.level ? {background: dotColor(g.level)} : {border:'1px solid #7d8b88'}" style="display:inline-block;width:9px;height:9px;box-sizing:border-box;border-radius:5px;"></span></div>
               <div style="width:58px;text-align:right;color:#c9d6d2;white-space:nowrap;" title="Estimated distance by road">{{km(p.distanceMetres)}} <span ng-if="p.letters" style="font-size:11px;color:#9ccbe8;">{{p.letters}}</span></div>
