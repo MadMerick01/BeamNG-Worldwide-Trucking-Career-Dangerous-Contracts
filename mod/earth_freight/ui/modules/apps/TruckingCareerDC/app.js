@@ -447,7 +447,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           return !d.load && listOf(t.jobs).some(function (j) { return j.allowed })
         },
         garage: function (d) {
-          return !!d.partsChange || !!d.carChange || d.repairOwed > 0 || !!d.puncture || !!d.insurance ||
+          return !!d.partsChange || !!d.carChange || d.repairOwed > 0 || !!d.insurance ||
             !!(d.tow && d.tow.owed > 0) || !!trailerStuck(d)
         },
         // Truckers asking to join the player's corp, online.
@@ -523,7 +523,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.deskBackdrop = function (event) { if (event && event.target === event.currentTarget) { cabCue('close'); scope.closeDesk() } }
       scope.hudAlert = function (d) {
         d = d || scope.data || {}
-        if (d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'puncture')) return 'bad'
+        if (d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'crash')) return 'bad'
         if (scope.maydayCard(d)) return 'mayday'
         if (scope.thiefCard(d) && !scope.robberyGood(d.thief)) return 'bad'
         if (d.admin && d.admin.drive) return 'bad'
@@ -1231,7 +1231,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Dot and pay colours: green pays above the usual, red below, gold for a shortage or a jackpot.
       var colors = { high: '#6fcf97', low: '#eb5757', sweet: '#f2c94c' }
       scope.dotColor = function (level) { return colors[level] || '#7d8b88' }
-      // Folding sections. One that needs the player (money owed, a puncture, a confirm waiting) is
+      // Folding sections. One that needs the player (money owed, a confirm waiting) is
       // open whatever was chosen, until it is dealt with.
       if (!kept.folds) kept.folds = storedFolds()
       scope.isOpen = function (id, needed) {
@@ -1384,7 +1384,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         trip.danger = !!(l.contract || l.beacon)
         return trip
       }
-      scope.flashBad = function (d) { return !!(d && d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'puncture')) }
+      scope.flashBad = function (d) { return !!(d && d.flash && (d.flash.kind === 'cancelled' || d.flash.kind === 'crash')) }
       // Every distance on the HUD goes through these, so BeamNG's Units setting changes them all.
       // units(): 'km' or 'mi'. km(metres): the number alone, in the player's unit, to one decimal.
       // dist(metres): '12.3 km' or '7.6 mi'. distKm(km, digits): the same from a number of km, with thousands
@@ -1452,7 +1452,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.notice = function (d) {
         if (!d) return null
         if (d.flash) {
-          var bad = d.flash.kind === 'cancelled' || d.flash.kind === 'puncture'
+          var bad = d.flash.kind === 'cancelled' || d.flash.kind === 'crash'
           notice.title = d.flash.title; notice.text = d.flash.text
           notice.color = bad ? '#eb5757' : '#6fcf97'; notice.alert = bad; notice.flash = true
           return notice
@@ -1481,7 +1481,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (!d) return null
         if (d.insurance) return note('Serious crash.', 'Claim insurance on the Garage page.', '#eb5757', 'garage', true)
         if (d.partsChange || d.carChange) return note('A bill is waiting.', 'Pay or undo it on the Garage page.', '#f2c94c', 'garage')
-        if (d.puncture) return note('Puncture.', 'See Repair on the Garage page.', '#eb5757', 'garage', true)
         if (d.repairOwed > 0) return note('Repair owed:', dollars(d.repairOwed) + ' on the Garage page.', '#f2c94c', 'garage')
         if (trailerStuck(d) === 'unhitched') return note('Trailer not hitched.', 'Back up to it to hitch it before you deliver.', '#f2c94c', 'garage', true)
         if (trailerStuck(d) === 'returning') return note('Trailer coming back.', 'Stop on the road and it comes out behind you.', '#f2c94c', 'garage')
@@ -2313,7 +2312,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.garageBill = function (d) {
         return !!(d && (d.carChange || d.partsChange || (d.trailer && d.trailer.bill) || d.trailerPartsChange))
       }
-      scope.carHurt = function (d) { return !!(d && ((d.car && d.car.repair > 0) || d.repairOwed > 0 || d.puncture)) }
+      scope.carHurt = function (d) { return !!(d && ((d.car && d.car.repair > 0) || d.repairOwed > 0)) }
       // The Condition gauge: how much of the car's worth the repair would cost, as a bar from full (no damage) down.
       scope.carCondition = function (d) {
         var car = d && d.car

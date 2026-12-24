@@ -274,7 +274,7 @@ function M.attach(c)
       return false
     end
     self.fuel = h.fuel and { vehicleId = owned.id, litres = h.fuel, restore = true } or nil
-    self.owedDamage, self.punctureDamage, self.lastDamage, self.quote = h.carDamage or 0, 0, nil, nil
+    self.owedDamage, self.lastDamage, self.quote = h.carDamage or 0, nil, nil
     h.stage, h.swapAt, h.respawned = 'swapping', self.clock, nil
     self:awayFeedback(nil)
     return true

@@ -125,7 +125,7 @@ function M.attach(c)
   function c:inspectDamage()
     local vehicle, why = self:vehicleDamage()
     if not vehicle then return nil, why end
-    return { id = vehicle.id, damage = vehicle.damage + self.owedDamage + self.punctureDamage }
+    return { id = vehicle.id, damage = vehicle.damage + self.owedDamage }
   end
 
   -- Starts (or extends) the settle time: SETTLE_SECONDS, or seconds. A spawned or reset car starts
@@ -180,7 +180,7 @@ function M.attach(c)
     local d, worth = self.lastDamage, pricing.carWorth(owned)
     return { name = owned.name or owned.model, value = worth,
       preview = self:carPicture(owned.model, owned.configFile),
-      repair = d and d.id == owned.id and pricing.repairCost(d.damage, worth) or 0,
+      repair = d and d.id == owned.id and self:carRepairPrice(d.damage, worth) or 0,
       climb = M.climb(worth) }
   end
 
@@ -220,7 +220,7 @@ function M.attach(c)
       -- A second-hand car is worth what was paid for it; the worth saved with it counts its parts.
       value = saved.worth or saved.value or value
       known = { from = saved, model = model, configFile = configFile, name = saved.name or name or model, value = value,
-        repair = saved.damage and pricing.repairCost(saved.damage, value) or 0,
+        repair = saved.damage and not self:repairCovered() and pricing.repairCost(saved.damage, value) or 0,
         space = cargo.capacity({ parts = M.configParts(config) }) }
       self.savedCar = known
     end
@@ -275,8 +275,8 @@ function M.attach(c)
     if inDesert(self) then return nil, 'desert' end
     local vehicle, why = self:inspectDamage()
     if not vehicle then return nil, why end
-    -- Half price at home.
-    return vehicle, self:repairPrice(vehicle.damage, self:carValueOf(vehicle.id))
+    -- Half price at home; free under crash cover (crashCover.lua).
+    return vehicle, self:carRepairPrice(vehicle.damage, self:carValueOf(vehicle.id))
   end
 
   local repairMessages = {
@@ -298,6 +298,11 @@ function M.attach(c)
       return false
     end
     self.diag:event('repair_quote', string.format('%.1f damage, %d', vehicle.damage, cost))
+    if cost == 0 and self:repairCovered() and vehicle.damage >= pricing.REPAIR_MIN_DAMAGE then
+      self.quote = { vehicleId = vehicle.id, cost = 0 }
+      self.repairFeedback = 'Your insurance covers it. Press Repair to fix it for free, or stop and reset the car.'
+      return true
+    end
     if cost == 0 then
       self.quote, self.repairFeedback = nil, 'No damage to repair.'
       return true
@@ -360,9 +365,9 @@ function M.attach(c)
       self.diag:event('repair_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
-    self:spend(cost, 'repair')
-    self.quote, self.owedDamage, self.punctureDamage = nil, 0, 0
-    self.repairFeedback = 'Repaired for ' .. dollars(cost) .. '.'
+    if cost > 0 then self:spend(cost, 'repair') end
+    self.quote, self.owedDamage = nil, 0
+    self.repairFeedback = cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.'
     self:autoSaveSoon('your repair')
     -- The bay's photo showed the dents: take it again of the mended truck.
     self:photoSoon()
@@ -382,7 +387,7 @@ function M.attach(c)
   function c:insuranceFee()
     local minimum = self.load and self.load.beacon and beacons.INSURANCE_FEE or M.INSURANCE_FEE
     local d = self.lastDamage
-    local repair = d and self:repairPrice(d.damage, self:carValueOf(d.id)) or 0
+    local repair = d and self:carRepairPrice(d.damage, self:carValueOf(d.id)) or 0
     return M.claimFee(repair, self:insuranceWealth(), minimum)
   end
 
@@ -431,6 +436,8 @@ function M.attach(c)
   end
 
   function c:insuranceAllowed()
+    -- Under crash cover the job is kept and repairs are free, so there is nothing to claim (crashCover.lua).
+    if self:repairCovered() then return false end
     return self.profile ~= nil and not self.error and self.garage ~= nil and self.arrived and self:seriousCrash()
       and not self.hire and not self.onFoot and not self.pendingParts and not self.pendingCar and not self.insurancePending
       and not inDesert(self)
@@ -491,7 +498,7 @@ function M.attach(c)
       self.diag:event('job_lost', 'insurance:' .. self.load.good)
       self:finishJob()
     end
-    self.quote, self.owedDamage, self.punctureDamage, self.lastDamage = nil, 0, 0, nil
+    self.quote, self.owedDamage, self.lastDamage = nil, 0, nil
     self.insuredUntil = self.clock + M.GRACE_SECONDS
     self.repairFeedback = nil
     local owes = short > 0 and (' You were ' .. dollars(short) .. ' short: half of each delivery\'s pay goes to it until it is paid.') or ''
@@ -508,14 +515,14 @@ function M.attach(c)
   -- The insurance card on the HUD, after a serious crash.
   function c:insuranceView()
     if not self.insurancePending and not (self.garage and self.arrived and self:seriousCrash()) then return nil end
-    if not self.insurancePending and inDesert(self) then return nil end
+    if not self.insurancePending and (inDesert(self) or self:repairCovered()) then return nil end
     local d = self.lastDamage
     return { fee = self:insuranceFee(), armed = self.insuranceArmed, pending = self.insurancePending ~= nil,
       allowed = self:insuranceAllowed(), loseJob = self.load ~= nil and not self:jobCarParked(),
       wealth = self:insuranceWealth(), topWealth = M.TOP_WEALTH,
       topPercent = math.floor(M.TOP_SHARE * 100 + 0.5), sharePercent = math.floor(M.TOP_SHARE * 100 * math.min(1, self:insuranceWealth() / M.TOP_WEALTH) + 0.5),
       short = math.max(0, self:insuranceFee() - (self.profile and self.profile.progression.balance or 0)),
-      repair = d and self:repairPrice(d.damage, self:carValueOf(d.id)) or nil }
+      repair = d and self:carRepairPrice(d.damage, self:carValueOf(d.id)) or nil }
   end
 
   -- Tow, on the Garage tab's Repair card: the player gets out, walks to a clear spot within
@@ -736,6 +743,8 @@ function M.attach(c)
     local before = self.rawDamage
     self.rawDamage = raw
     if not before or before.id ~= raw.id or before.damage - raw.damage <= M.RESET_DAMAGE_DROP then return end
+    -- Under crash cover a reset fixes the truck for free: its crashes were paid for as they happened (crashCover.lua).
+    if self:repairCovered() then return end
     self.owedDamage = self.owedDamage + before.damage - raw.damage
     self.quote = nil
     self.diag:event('reset_owed', string.format('%.1f damage', before.damage - raw.damage))
@@ -871,12 +880,11 @@ function M.attach(c)
         local pending = self.pendingParts
         if not self.ourRespawn then
           self.owedDamage = (pending.damage or 0) + math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage))
-          self.punctureDamage = 0
         end
       elseif self.respawned and not self.ourRespawn then
         -- The game reloaded the car with the same parts, which mends it: its repair is still owed.
         local d = self.lastDamage
-        if d and d.id == snapshot.id then self.owedDamage, self.punctureDamage = d.damage, 0 end
+        if d and d.id == snapshot.id then self.owedDamage = d.damage end
       end
       self.pendingParts = nil
       return true
@@ -886,8 +894,8 @@ function M.attach(c)
     self.selectorVehicle = nil
     local previous = self.pendingParts
     local damage = previous and previous.damage
-      or (self.lastDamage and self.lastDamage.id == snapshot.id and self.lastDamage.damage) or (self.owedDamage + self.punctureDamage)
-    local repair = self:repairPrice(damage, self:carValueOf(snapshot.id))
+      or (self.lastDamage and self.lastDamage.id == snapshot.id and self.lastDamage.damage) or self.owedDamage
+    local repair = self:carRepairPrice(damage, self:carValueOf(snapshot.id))
     local position = previous and previous.position
       or (self.lastSample and self.lastSample.valid and location.copy(self.lastSample)) or nil
     self.pendingParts = {
@@ -994,7 +1002,7 @@ function M.attach(c)
   -- Both go by what the car is worth with its parts.
   function c:tradeIn(oldDamage)
     local worth = pricing.carWorth(self.ownedParts)
-    local repair = pricing.repairCost(oldDamage, worth)
+    local repair = self:repairCovered() and 0 or pricing.repairCost(oldDamage, worth)
     return math.max(0, math.floor((worth or pricing.DEFAULT_CAR_PRICE) * pricing.CAR_TRADE_IN_SHARE + 0.5) - repair), repair
   end
 
@@ -1002,7 +1010,7 @@ function M.attach(c)
   function c:carDamageNow()
     local owned = self.ownedParts
     return (self.pendingParts and self.pendingParts.damage)
-      or (self.lastDamage and self.lastDamage.id == owned.id and self.lastDamage.damage) or (self.owedDamage + self.punctureDamage)
+      or (self.lastDamage and self.lastDamage.id == owned.id and self.lastDamage.damage) or self.owedDamage
   end
 
   function c:quoteCar(snapshot)
@@ -1219,7 +1227,7 @@ function M.attach(c)
       if snapshot.model ~= previous then self.garage:removePhoto(snapshot.model) end
     end
     self.photoModel, self.photoStamp = nil, nil
-    self.owedDamage, self.punctureDamage, self.fuel = 0, 0, nil
+    self.owedDamage, self.fuel = 0, nil
     self.carFeedback = 'Bought ' .. tostring(pending.name) .. ' for ' .. dollars(cost) .. '.'
       .. (kept and (' Your ' .. tostring(kept.name or kept.config.model) .. ' is parked in slot ' .. tostring(#self.storedCars + 1) .. ' of Your cars.') or '')
     self:autoSaveSoon('buying your car')
@@ -1379,7 +1387,7 @@ function M.attach(c)
         self.diag:event('car_revert_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
         return false
       end
-      self.owedDamage, self.punctureDamage = pending.oldDamage, 0
+      self.owedDamage = pending.oldDamage
     end
     self.pendingCar = nil
     self.carFeedback = droveOff and 'You drove off without paying, so your own car is back.' or 'Your own car is back.'
@@ -1422,6 +1430,7 @@ function M.attach(c)
       return
     end
     self:watchResets()
+    self:watchCrashes(self.rawDamage)
     self:watchPhoto()
     local inspected = self:inspectDamage()
     if inspected then self.lastDamage = inspected end
@@ -1507,7 +1516,7 @@ function M.attach(c)
     if pending.cost > 0 then self:cashSound() end
     self:adoptParts(self.fittedParts)
     -- The bill paid the repair owed when it opened; a reset since then is still owed.
-    self.owedDamage, self.punctureDamage = math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage)), 0
+    self.owedDamage = math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage))
     self.partsFeedback = 'Bought for ' .. dollars(pending.cost) .. '.'
     self:autoSaveSoon('buying parts')
     self:photoSoon()
@@ -1531,7 +1540,7 @@ function M.attach(c)
       return false
     end
     -- The bill's damage already includes what was owed before the change.
-    self.pendingParts, self.punctureDamage = nil, 0
+    self.pendingParts = nil
     self.owedDamage = (pending.damage or 0) + math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage))
     self.partsFeedback = (droveOff and 'You drove off without paying, so the paid parts were put back.'
       or 'Changes undone: your paid parts are back.') .. (pending.repair > 0 and ' Its repair is still owed.' or '')
@@ -1590,8 +1599,9 @@ function M.attach(c)
     end
     -- The car given is all that is owed for: the starter is new, and the saved car owes what it was
     -- saved with. Nothing the car it replaced needed carries over.
-    self.owedDamage = self.mode == 'start' and 0 or (saved and saved.damage or 0)
-    self.punctureDamage, self.lastDamage, self.rawDamage, self.quote = 0, nil, nil, nil
+    -- Under crash cover nothing is owed: repairs are free (crashCover.lua), so old unpaid repairs are let off.
+    self.owedDamage = (self.mode == 'start' or self:repairCovered()) and 0 or (saved and saved.damage or 0)
+    self.lastDamage, self.rawDamage, self.quote = nil, nil, nil
     self.diag:event(label, 'spawned')
   end
 
@@ -1620,7 +1630,7 @@ function M.attach(c)
   -- The damage Save keeps with the car: what it has now plus what is still owed, or, with a parts
   -- bill open, what it had before the change mended it. A restored car owes its repair.
   function c:savedVehicleDamage()
-    local damage = self.owedDamage + self.punctureDamage
+    local damage = self.owedDamage
     if self.pendingCar then damage = self.pendingCar.oldDamage
     elseif self.pendingParts then damage = self.pendingParts.damage
     elseif self.garage and self.ownedParts then

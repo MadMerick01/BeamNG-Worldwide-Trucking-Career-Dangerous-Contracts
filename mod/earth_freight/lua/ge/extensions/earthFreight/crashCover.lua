@@ -1,0 +1,155 @@
+-- Crash cover: insurance that keeps the job (MadMerick, 24 Dec). Repair bills cost so much that skipping them was the
+-- sensible choice, so players never paid them and learnt that crashes cost nothing. Now every crash costs a little,
+-- straight away or out of the job's pay, and the truck's repairs are covered:
+--  * On a job, each crash takes JOB_SHARE of that job's pay, at most MAX_JOB_SHARE in all, off the pay at delivery.
+--  * With no job on, a crash costs NO_JOB_SHARE of what the truck is worth (at least NO_JOB_MIN), paid now. Short of
+--    it, it is owed as insurance debt (workshop.lua), which comes out of the next deliveries.
+--  * Repairs of the truck are free: reset it once stopped, or press Repair. Resetting while moving counts as a crash, so
+--    a reset can't save a bad corner. A flat tyre is fixed the same way: stop, then reset.
+-- A crash is CRASH_DAMAGE of new damage since the last crash (or since the truck was last fixed). Dangerous contracts
+-- (a job with a contract, the desert run included) keep their own rules: nothing here applies on one, and repairs are
+-- priced as before. attach(c) adds these methods to a controller made by core.new.
+local pricing = require('earthFreight/pricing')
+local M = {}
+
+-- One-line settings. Tune these after testing in game. ON false goes back to the old rules everywhere: repairs owed
+-- at their price and the insurance claim after a serious crash.
+M.ON = true
+M.CRASH_DAMAGE = 1000
+M.JOB_SHARE, M.MAX_JOB_SHARE = 0.10, 0.30
+M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
+-- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
+-- mod asked for) is that move's, not the player's.
+M.OWN_MOVE_SECONDS = 10
+
+local dollars = pricing.dollars
+
+-- What a job's crashes take off its pay: JOB_SHARE each, at most MAX_JOB_SHARE, in whole dollars.
+function M.jobCut(pay, crashes)
+  if type(pay) ~= 'number' or pay <= 0 or type(crashes) ~= 'number' or crashes <= 0 then return 0 end
+  return math.floor(pay * math.min(M.MAX_JOB_SHARE, crashes * M.JOB_SHARE) + 0.5)
+end
+
+-- What a crash with no job on costs, for a truck worth this much.
+function M.noJobFee(worth)
+  worth = tonumber(worth) or 0
+  if worth ~= worth or worth < 0 then worth = 0 end
+  return math.max(M.NO_JOB_MIN, math.floor(worth * M.NO_JOB_SHARE + 0.5))
+end
+
+local function percent(share) return math.floor(share * 100 + 0.5) end
+
+function M.attach(c)
+  -- Whether crash cover applies now: always, except on a dangerous contract.
+  function c:repairCovered()
+    local load = self.load
+    return M.ON and not (load and load.contract)
+  end
+
+  -- The repair price of the player's own truck: nothing while covered, else what the garage charges.
+  function c:carRepairPrice(damage, value)
+    if self:repairCovered() then return 0 end
+    return self:repairPrice(damage, value)
+  end
+
+  -- The job a crash comes off, or nil: the job on board, unless it is in the truck parked for a robber chase.
+  local function coveredJob(self)
+    local load = self.load
+    if not load or load.contract or self.bulkLoad then return nil end
+    if self.jobCarParked and self:jobCarParked() then return nil end
+    if type(load.pay) ~= 'number' or load.pay <= 0 then return nil end
+    return load
+  end
+
+  -- What the crashes so far take off the job on board.
+  function c:crashCut(load)
+    load = load or self.load
+    if not load or load.contract then return 0 end
+    return M.jobCut(load.pay, load.crashes or 0)
+  end
+
+  -- Counts one crash: off the job's pay, or paid now with no job on. why is 'damage' or 'moving_reset'.
+  function c:countCrash(why)
+    if not self.profile then return end
+    local title = why == 'moving_reset' and 'RESET WHILE MOVING' or 'CRASH'
+    local first = why == 'moving_reset' and 'Resetting while moving counts as a crash. ' or ''
+    local load = coveredJob(self)
+    if load then
+      local before = self:crashCut(load)
+      load.crashes = (load.crashes or 0) + 1
+      local cut = self:crashCut(load)
+      self.diag:event('crash', string.format('%s job %d -> %d', why, before, cut))
+      local text = cut > before
+        and (dollars(cut - before) .. ' comes off this job\'s pay for insurance, ' .. dollars(cut) .. ' in all.')
+        or ('This job has already lost the most it can: ' .. dollars(cut) .. '.')
+      self:showFlash('crash', title, first .. text .. ' Stop and reset to fix the truck for free.')
+      self:autoSaveSoon('a crash')
+      return
+    end
+    local fee = M.noJobFee(self:carWorth())
+    local paid = math.min(fee, self.profile.progression.balance)
+    if paid > 0 then self:spend(paid, 'insurance') end
+    local short = fee - paid
+    if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
+    self.diag:event('crash', string.format('%s no job %d (%d owed)', why, fee, short))
+    self:showFlash('crash', title, first .. 'The insurance cost ' .. dollars(fee) .. '.'
+      .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or '')
+      .. ' Stop and reset to fix the truck for free.')
+    self:autoSaveSoon('a crash')
+  end
+
+  -- Whether one of the mod's own moves of the car could have caused a reset just now.
+  function c:ownMove()
+    local now, grace = self.clock or 0, M.OWN_MOVE_SECONDS
+    local function recent(at) return at ~= nil and now - at <= grace end
+    return self.ourRespawn or self.insurancePending or (self.insuredUntil and now <= self.insuredUntil)
+      or (self.recoverUntil and now <= self.recoverUntil) or recent(self.towedAt)
+      or recent(self.contractTeleportAt) or recent(self.bookingTeleportAt)
+      or self.pendingParts or self.pendingCar or self.trailerSpawning
+      or (self.settleUntil and now < self.settleUntil) or false
+  end
+
+  -- The game reset the player's truck (Insert or the recovery menu). Moving, that is a crash; stopped, it is free.
+  function c:crashCoverReset(vehicleId)
+    local owned = self.ownedParts
+    if not owned or vehicleId ~= owned.id or not self.vehicleProvided or not self.arrived then return end
+    if self.hire or self.onFoot or not self:repairCovered() or self:ownMove() then return end
+    if self.odometer and not self.odometer:stopped() then self:countCrash('moving_reset') end
+  end
+
+  -- Called every tick with the truck's damage reading (as vehicleDamage gives it): counts a crash for each
+  -- CRASH_DAMAGE of new damage. A lower reading (a reset, a repair, a new car) starts again from there.
+  function c:watchCrashes(raw)
+    local owned = self.ownedParts
+    if not raw or not owned or raw.id ~= owned.id or self.hire or self.onFoot or self.ourRespawn
+        or self.insurancePending or self.pendingParts or self.pendingCar or not self:repairCovered() then
+      self.crashBase = nil
+      return
+    end
+    local base = self.crashBase
+    if not base or base.id ~= raw.id or raw.damage < base.damage then
+      self.crashBase = { id = raw.id, damage = raw.damage }
+      return
+    end
+    if raw.damage - base.damage >= M.CRASH_DAMAGE then
+      self.crashBase = { id = raw.id, damage = raw.damage }
+      self:countCrash('damage')
+    end
+  end
+
+  -- For the Garage tab: what crash cover costs, or nil when it doesn't apply.
+  function c:crashCoverView()
+    if not self:repairCovered() then return nil end
+    return { percent = percent(M.JOB_SHARE), maxPercent = percent(M.MAX_JOB_SHARE), noJobFee = M.noJobFee(self:carWorth()) }
+  end
+
+  -- A delivery's pay after its crashes, and a line for the delivery message ('' when none).
+  function c:payAfterCrashes(load)
+    local cut = self:crashCut(load)
+    if cut <= 0 then return load.pay, '' end
+    local n = load.crashes or 0
+    return math.max(0, load.pay - cut), ' Insurance took ' .. dollars(cut) .. ' for ' .. n .. (n == 1 and ' crash.' or ' crashes.')
+  end
+end
+
+return M

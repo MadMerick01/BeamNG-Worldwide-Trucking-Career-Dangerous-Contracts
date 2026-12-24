@@ -932,7 +932,7 @@ function M.attach(c)
       self.diag:event('truck_back_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
-    self.owedDamage, self.punctureDamage = damage, 0
+    self.owedDamage = damage
     return true
   end
 

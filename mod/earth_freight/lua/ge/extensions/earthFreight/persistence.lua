@@ -57,7 +57,7 @@ M.plainConfig = plainConfig
 -- The most dangerous contract roads kept as delivered; a longer list is cut, not refused.
 local MAX_CONTRACTS_DONE = 4096
 
--- The money and distance driven, where the last puncture was, how many jobs are done (the job
+-- The money and distance driven, how many jobs are done (the job
 -- boards are seeded from it), the dangerous contract roads delivered (a list of section ids,
 -- counted on the career page; they stay in rotation on the boards), and what is owed for tows
 -- and for insurance claims.
@@ -66,7 +66,6 @@ local MAX_CONTRACTS_DONE = 4096
 local function progression(p)
   if type(p) ~= 'table' or not integer(p.balance, 0) or not location.finite(p.totalDistanceKm)
       or p.totalDistanceKm < 0 or p.totalDistanceKm > MAX_INTEGER then return nil end
-  if not amount(p.lastPunctureKm) then return nil end
   if p.jobsDone ~= nil and not integer(p.jobsDone, 0) then return nil end
   -- The jobs done count when the player last pressed Roll: a bad value only gives the roll back.
   local rolledAt = integer(p.rolledAt, 0) and p.rolledAt or nil
@@ -85,7 +84,7 @@ local function progression(p)
   end
   -- The licence (licence.lua): a career saved before licences, or with an unreadable one, gets one
   -- worked out again from the rigs it owns.
-  return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, lastPunctureKm = p.lastPunctureKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
+  return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
     contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed, licence = require('earthFreight/licence').clean(p.licence),
     worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,
     licenceRules = p.licenceRules == require('earthFreight/licence').RULES and p.licenceRules or nil }
@@ -206,7 +205,9 @@ local function load(l)
     -- JATO rockets were fitted on this job online (rockets.lua): it pays nothing.
     toll = toll, fuelRun = l.fuelRun, powerRun = l.powerRun, freight = l.freight == true or nil, rockets = l.rockets == true or nil,
     -- A town job's measured road km, or the estimate it was taken at while its road is still to be measured.
-    roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil }
+    roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil,
+    -- Crashes on this job so far (crashCover.lua): each takes a share of its pay at delivery. Dropped if odd.
+    crashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil }
 end
 
 -- A "don't ask questions" job found and not yet picked up: its pickup and drop spots, which line

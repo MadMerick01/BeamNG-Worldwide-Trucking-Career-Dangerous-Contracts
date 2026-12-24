@@ -213,9 +213,9 @@ do
   T.eq(c:view().fuelRuns, nil, 'the card is hidden while on a job')
   T.check(c:view().load.fuelRun ~= nil, 'the job card says fuel run')
   T.check(not c:takeFuelRun(run.id), 'one run at a time')
-  -- A crash changes nothing.
+  -- A crash keeps the job: its pay stays as it was, and the insurance cut comes off at delivery (crashCover.lua).
   g.damage = 8000; c:tick(1)
-  T.eq(c:view().load.pay, run.pay, 'a crash does not change the pay')
+  T.eq(c:view().load.pay, run.pay, 'a crash does not change the pay'); T.eq(c:view().crashes.count, 1, 'it is counted')
   g.damage = 0; c:tick(1)
   -- Saved mid-run, and back after a reload.
   T.check(c:manualSave(), 'saved mid-run')
@@ -226,7 +226,8 @@ do
   -- Delivered at the station's town.
   local before = r.profile.progression.balance
   F.drive(r, a, places.get(r.load.to))
-  T.check(r:deliver(), 'delivered'); T.eq(r.profile.progression.balance, before + run.pay, 'paid in full')
+  T.check(r:deliver(), 'delivered')
+  T.eq(r.profile.progression.balance, before + run.pay - require('earthFreight/crashCover').jobCut(run.pay, 1), 'paid less the crash, kept by the save')
   T.check(r:view().flash.title:find('FUEL RUN DELIVERED') ~= nil, 'the message says so')
   -- No wait for the next one.
   local next = r:view().fuelRuns

@@ -391,6 +391,7 @@
         <div ng-if="!data.load.bulk" title="Paid on delivery" style="flex:none;font-size:21px;font-weight:900;color:#6fcf97;">${{data.load.pay | number:0}}</div>
       </div>
       <div ng-if="data.load.rockets" style="font-size:12px;font-weight:bold;color:#eb5757;">JATO rockets were fitted on this job, so it pays nothing.</div>
+      <div ng-if="data.crashes && !data.load.bulk" class="ef-line" style="font-size:12px;font-weight:bold;color:#eb5757;" title="Each crash takes {{data.crashes.percent}}% of the pay, at most {{data.crashes.maxPercent}}%">{{data.crashes.count}} {{data.crashes.count == 1 ? 'crash' : 'crashes'}}: insurance takes ${{data.crashes.cut | number:0}} off the pay.</div>
       <div ng-if="data.load.business && !data.load.business.near && !data.load.powerRun" class="ef-line" style="font-size:12px;color:#c9d6d2;">{{data.load.business.kind}} in {{data.load.to}} &middot; stop within {{short(data.load.business.radiusMetres)}} of the spot out front</div>
       <div ng-if="data.load.business && !data.load.business.near && data.load.powerRun" class="ef-line" style="font-size:12px;color:#c9d6d2;">{{data.load.business.kind}} near {{data.load.to}} &middot; stop within {{short(data.load.business.radiusMetres)}} of the plant</div>
       <div ng-if="data.load.business.near && !data.load.business.inZone" role="status" style="font-size:13px;font-weight:bold;color:#f2c94c;">{{distance(data.load.business.distanceMetres)}} to {{data.load.business.name}} &middot; <span ng-if="!data.load.powerRun">pull up out front</span><span ng-if="data.load.powerRun">pull up at the plant</span></div>
@@ -608,7 +609,7 @@
             <div style="flex:1;min-width:0;">
               <div ng-if="!data.beacon.inZone && data.beacon.distanceMetres != null" style="font-size:18px;font-weight:bold;">Beacon <span ng-if="data.beacon.distanceMetres >= 1000">{{dist(data.beacon.distanceMetres)}}</span><span ng-if="data.beacon.distanceMetres < 1000">{{distance(data.beacon.distanceMetres)}}</span><span ng-if="data.beacon.direction"> {{data.beacon.direction}}</span></div>
               <div ng-if="data.beacon.inZone" style="font-size:18px;font-weight:bold;color:#6fcf97;">At the beacon</div>
-              <div style="font-size:12px;color:#c9d6d2;">Goes quiet in {{clock(data.beacon.secondsLeft)}}. No GPS: follow the arrow and stop within {{short(data.beacon.radiusMetres)}}. A crash loses it, and an insurance claim costs at least ${{data.beacon.insurance | number:0}}.</div>
+              <div style="font-size:12px;color:#c9d6d2;">Goes quiet in {{clock(data.beacon.secondsLeft)}}. No GPS: follow the arrow and stop within {{short(data.beacon.radiusMetres)}}.</div>
             </div>
           </div>
           <div style="display:flex;gap:6px;margin-top:4px;">
@@ -687,7 +688,7 @@
               <div ng-if="data.load.drop.inZone" style="font-size:18px;font-weight:bold;color:#6fcf97;">{{data.load.contract ? (data.load.contract.special ? 'At the shed' : 'At the finish') : 'In the drop zone'}}</div>
               <div ng-if="data.load.contract.special" style="font-size:12px;color:#c9d6d2;">No roads: follow the arrow across the dunes to the shed. Stop within {{short(data.load.drop.radiusMetres)}} of it to deliver. Fail to make the drop and you lose the lot.</div>
               <div ng-if="data.load.contract && !data.load.contract.special" style="font-size:12px;color:#c9d6d2;">Follow the road and the arrow to the finish. Stop within {{short(data.load.drop.radiusMetres)}} of it to deliver. A crash ends the contract.</div>
-              <div ng-if="!data.load.contract" style="font-size:12px;color:#c9d6d2;">No GPS route: head off road and follow the arrow. Stop within {{short(data.load.drop.radiusMetres)}} of the spot to deliver.<span ng-if="data.load.beacon"> A crash loses it, and an insurance claim costs at least ${{data.load.insurance | number:0}}.</span></div>
+              <div ng-if="!data.load.contract" style="font-size:12px;color:#c9d6d2;">No GPS route: head off road and follow the arrow. Stop within {{short(data.load.drop.radiusMetres)}} of the spot to deliver.</div>
             </div>
           </div>
           <div ng-if="data.load.drop.delivery.problem && data.load.drop.inZone" style="margin-top:4px;color:#c9d6d2;">{{data.load.drop.delivery.problem}}</div>
@@ -1228,6 +1229,7 @@
           </div>
           <div ng-if="!data.load.bulk" title="Paid on delivery" style="flex:none;font-size:26px;font-weight:900;color:#6fcf97;">${{data.load.pay | number:0}}</div>
         </div>
+        <div ng-if="data.crashes && !data.load.bulk" class="ef-line" style="margin:0 0 6px;font-size:13px;font-weight:bold;color:#eb5757;" title="Each crash takes {{data.crashes.percent}}% of the pay, at most {{data.crashes.maxPercent}}%">{{data.crashes.count}} {{data.crashes.count == 1 ? 'crash' : 'crashes'}}: insurance takes ${{data.crashes.cut | number:0}} off the pay.</div>
         <div ng-repeat="s in data.shortages" role="alert" style="margin:0 0 6px;padding:4px 8px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;font-size:13px;" title="Towns nearby have the job"><b>Shortage:</b> {{s.town}} pays &times;{{s.pays}} for {{s.good | lowercase}} &middot; {{clock(s.secondsLeft)}}<span ng-if="s.distanceMetres > 0"> &middot; &asymp; {{dist(s.distanceMetres)}}</span></div>
         <div ng-if="data.bestJob" style="margin:0 0 6px;font-size:13px;color:#6fcf97;">Best job in {{data.bestJob.from}}: {{data.bestJob.good | lowercase}} to {{data.bestJob.to}}, &asymp; {{dist(data.bestJob.distanceMetres)}}, ${{data.bestJob.pay | number:0}}</div>
       </div>
@@ -1745,19 +1747,19 @@
             </div>
           </div>
           <div ng-if="!garageBill(data)" class="ef-tools">
-            <button type="button" class="ef-tool" ng-click="gTool('repair')" data-ef-cab="tap" ng-class="{'ef-tool-red': data.repairOwed > 0 || data.puncture || data.car.repair > 0, 'ef-tool-on': gToolOpen('repair')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Repair</b><span><span ng-if="data.repairOwed > 0">${{data.repairOwed | number:0}} owed</span><span ng-if="!(data.repairOwed > 0) && data.puncture">puncture</span><span ng-if="!(data.repairOwed > 0) && !data.puncture && data.repairQuote != null">${{data.repairQuote | number:0}}</span><span ng-if="!(data.repairOwed > 0) && !data.puncture && data.repairQuote == null">{{data.car.repair > 0 ? 'about $' + (data.car.repair | number:0) : 'get a quote'}}</span></span></button>
+            <button type="button" class="ef-tool" ng-click="gTool('repair')" data-ef-cab="tap" ng-class="{'ef-tool-red': data.repairOwed > 0 || data.car.repair > 0, 'ef-tool-on': gToolOpen('repair')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Repair</b><span><span ng-if="data.repairOwed > 0">${{data.repairOwed | number:0}} owed</span><span ng-if="!(data.repairOwed > 0) && data.crashCover">insured</span><span ng-if="!(data.repairOwed > 0) && !data.crashCover && data.repairQuote != null">${{data.repairQuote | number:0}}</span><span ng-if="!(data.repairOwed > 0) && !data.crashCover && data.repairQuote == null">{{data.car.repair > 0 ? 'about $' + (data.car.repair | number:0) : 'get a quote'}}</span></span></button>
             <button type="button" class="ef-tool" ng-click="refuel()" ng-disabled="!(data.refuel && data.refuel.allowed)" ng-class="{'ef-tool-red': data.refuel.roadside || (data.refuel.warning && !data.refuel.atPump)}" title="{{data.refuel.problem || ''}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="10" height="18" rx="1"/><path d="M4 10h10M14 7l4 3v8a2 2 0 0 0 2-2V8l-3-3"/></svg><b>Refuel</b><span><span ng-if="data.refuel.full">tank full</span><span ng-if="!data.refuel.full && data.refuel.allowed">${{data.refuel.cost | number:0}}<span ng-if="data.refuel.atPump"> at the pump</span><span ng-if="!data.refuel.atPump && data.refuel.townTimes && !data.refuel.roadside"> &middot; town price</span><span ng-if="data.refuel.roadside"> &middot; roadside</span></span><span ng-if="!data.refuel.full && !data.refuel.allowed">not here</span></span></button>
             <button type="button" class="ef-tool" ng-if="data.tow" ng-click="gTool('tow')" data-ef-cab="tap" ng-class="{'ef-tool-hot': data.tow.onFoot || data.tow.owed, 'ef-tool-on': gToolOpen('tow')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10a4 4 0 1 1-4-4"/><path d="M8 2h8"/></svg><b>Tow car to you</b><span><span ng-if="data.tow.owed">${{data.tow.owed | number:0}} owed</span><span ng-if="!data.tow.owed">{{data.tow.fee > 0 ? '$' + (data.tow.fee | number:0) : 'free if stuck'}}</span></span></button>
             <button type="button" class="ef-tool" ng-if="data.recover" ng-click="gTool('recover')" data-ef-cab="tap" ng-class="{'ef-tool-on': gToolOpen('recover')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M12 16V4M7 9l5-5 5 5"/></svg><b>Recover rig</b><span>fell through?</span></button>
           </div>
         </div>
-        <div ng-if="((!data.carChange && !data.partsChange) || data.repairOwed > 0 || data.puncture || (data.partsChange && data.balance < data.partsChange.cost) || (data.carChange && data.balance < data.carChange.cost)) && gToolOpen('repair', data.repairOwed > 0 || data.puncture)" class="ef-drawer">
+        <div ng-if="((!data.carChange && !data.partsChange) || data.repairOwed > 0 || (data.partsChange && data.balance < data.partsChange.cost) || (data.carChange && data.balance < data.carChange.cost)) && gToolOpen('repair', data.repairOwed > 0)" class="ef-drawer">
           <div class="ef-drawer-h"><span>Repair</span><button type="button" class="ef-drawer-x" ng-click="gTool('repair')" data-ef-cab="tap" aria-label="Close">&times;</button></div>
             <div ng-if="data.repairOwed > 0">Repair still owed: ${{data.repairOwed | number:0}}</div>
-            <div ng-if="data.puncture" style="color:#eb5757;">Puncture: the tyre repair adds ${{data.puncture.tyreCost | number:0}} to the repair.</div>
-            <div ng-if="data.repairQuote != null">Repair quote: ${{data.repairQuote | number:0}}</div>
+            <div ng-if="data.crashCover" style="font-size:13px;color:#6fcf97;">Your insurance covers repairs. Stop, then reset the car or press Repair to fix it for free. Each crash costs {{data.crashCover.percent}}% of the job's pay at delivery (at most {{data.crashCover.maxPercent}}%), or ${{data.crashCover.noJobFee | number:0}} with no job on.</div>
+            <div ng-if="data.repairQuote != null && !data.crashCover">Repair quote: ${{data.repairQuote | number:0}}</div>
             <div ng-if="data.repairAtHome" style="font-size:13px;color:#6fcf97;">You are at your base: repairs are half price.</div>
-            <div ng-if="!(data.repairOwed > 0) && !data.puncture && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;">Get a quote to price the damage to the car you are in.</div>
+            <div ng-if="!(data.repairOwed > 0) && !data.crashCover && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;">Get a quote to price the damage to the car you are in.</div>
             <div style="display:flex;gap:8px;margin-top:4px;">
               <button type="button" ng-click="requestRepairQuote()" ng-disabled="!data.repairQuoteAllowed" style="padding:5px 12px;">Get repair quote</button>
               <button type="button" ng-click="repairVehicle()" ng-disabled="!data.repairAllowed" style="padding:5px 12px;">Repair</button>
