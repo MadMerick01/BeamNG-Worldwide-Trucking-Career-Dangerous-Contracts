@@ -1287,6 +1287,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.nearbyMap = function (d) {
         return !!(scope.nearbyFirst(d) && d.nearbyMe && typeof d.nearbyMe.latitude === 'number' && d.nearbyRows && d.nearbyRows.length)
       }
+      // On a job out of town, the Jobs page leads with a map of the way: you, the drop-off and any loot drop (MadMerick,
+      // 24 Dec: "the map should be visible while doing a delivery").
+      scope.routeMap = function (d) {
+        return !!(d && d.load && !d.town && d.nearbyMe && typeof d.nearbyMe.latitude === 'number')
+      }
       scope.setJobKind = function (id) {
         if (KINDS.indexOf(id) < 0) return
         kept.kind = id; storeKind(id)
@@ -2084,6 +2089,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         core("tourTravel('" + t.action + "')")
       }
       scope.tourGps = function () { if (scope.data.tour && scope.data.tour.marker) core('tourGps()') }
+      // Loot drops (lootDrops.lua): the card's GPS, Fit and ✕, and closing the note left once a drop ends.
+      scope.lootGps = function () { if (scope.data.loot && scope.data.loot.at) core('lootGps()') }
+      scope.lootFit = function (p) { if (p && !p.fitted && !p.problem && typeof p.n === 'number') core('lootFit(' + p.n + ')') }
+      scope.closeLoot = function () { if (scope.data.loot) core(scope.data.loot.gone ? 'dismissLootNote()' : 'closeLoot()') }
       scope.buyLicence = function () { if (scope.data.licence && scope.data.licence.canBuy) core('buyLicence()') }
       scope.closeLicenceCongrats = function () { if (scope.data.licence && scope.data.licence.congrats) core('closeLicenceCongrats()') }
       scope.revertParts = function () { if (scope.data.revertPartsAllowed) core('revertParts()') }
@@ -2957,6 +2966,17 @@ function jobsMapFactory() {
           out.push({ key: 'depot', at: f.spot, name: 'Fuel depot', sub: scope.dist(f.distanceMetres), color: '#f2994a',
             picked: !!f.gps, go: function () { scope.gpsToDepot() } })
         }
+        // On a job: the drop-off, and a loot drop (lootDrops.lua) when the locals have left one, in CarKov's loot blue.
+        var me = you()
+        if (d.load && valid(d.load.destination)) {
+          out.push({ key: 'dropoff', at: d.load.destination, name: 'Drop-off', sub: me ? scope.dist(metresBetween(me, d.load.destination)) : '',
+            color: '#6fcf97', big: true, go: function () { scope.gpsToDelivery() } })
+        }
+        if (d.loot && valid(d.loot.at)) {
+          out.push({ key: 'loot' + d.loot.at.latitude.toFixed(4) + ',' + d.loot.at.longitude.toFixed(4), at: d.loot.at, name: 'Loot drop',
+            sub: scope.dist(d.loot.distanceMetres), color: '#4d99ff', big: true, go: function () { scope.lootGps() } })
+        }
+        if (d.load && !t) return out
         ;(Array.isArray(d.nearbyRows) ? d.nearbyRows : []).slice(0, NEARBY_PINS).forEach(function (p) {
           var at = { latitude: p.latitude, longitude: p.longitude }
           if (!p || !valid(at) || (t && p.id === t.id)) return

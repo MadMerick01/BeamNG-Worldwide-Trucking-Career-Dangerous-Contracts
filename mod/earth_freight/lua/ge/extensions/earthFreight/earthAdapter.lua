@@ -430,7 +430,8 @@ function M.new(environment)
   -- A tall coloured light beam standing on the ground at point, drawn for this frame only (like CarKov's markers):
   -- call it every frame to keep it. It stands on the ground found from well above, or, where that hasn't loaded yet,
   -- runs a long way up and down from the car's height so it still shows. False when it can't be drawn now.
-  local BEAM_COLORS = { yellow = { 1, 0.8, 0.2 } }
+  -- Yellow for the World Tour, CarKov's loot blue for a loot drop (lootDrops.lua).
+  local BEAM_COLORS = { yellow = { 1, 0.8, 0.2 }, blue = { 0.3, 0.6, 1 } }
   function a:drawBeam(point, color)
     local drawer = rawget(_G, 'debugDrawer')
     if not drawer or not location.valid(point) then return false end

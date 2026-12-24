@@ -228,6 +228,7 @@ function M.new(deps)
   require('earthFreight/depotController').attach(c)
   fleet.attach(c)
   require('earthFreight/worldTour').attach(c)
+  require('earthFreight/lootDrops').attach(c)
   require('earthFreight/carYard').attach(c)
   fuelruns.attach(c)
   -- (Required where used, not as a local: the controller already sees as many locals as Lua allows.)
@@ -3647,6 +3648,8 @@ function M.new(deps)
     self:watchDepot(sample)
     self:watchTurf()
     self:drawTourBeam()
+    self:watchLoot(sample)
+    self:drawLootBeam()
     self:reportWhere(sample)
     self:reportLive(sample)
     self:provideVehicle()
@@ -4627,6 +4630,7 @@ function M.new(deps)
       heli = self:heliView(current), beacon = self:beaconView(current),
       shipping = self:shippingView(current),
       mayday = self:maydayView(current),
+      loot = self:lootView(),
       vip = self:vipView(current),
       thief = self:thiefView() or self:robberView() or self:robberyResultView(),
       robbery = self:robberyView(),
@@ -4677,6 +4681,14 @@ function M.new(deps)
       vipNextMinutes = math.floor(require('earthFreight/vip').REPLACE_SECONDS / 60 + 0.5),
       -- World Tour (worldTour.lua).
       tourBeamKm = require('earthFreight/worldTour').BEAM_METRES / 1000,
+      -- Loot drops (lootDrops.lua).
+      lootAheadKm = math.floor((require('earthFreight/lootDrops').AHEAD_MIN + require('earthFreight/lootDrops').AHEAD_MAX) / 2000 + 0.5),
+      lootCone = require('earthFreight/lootDrops').CONE,
+      lootEveryKm = math.floor(require('earthFreight/lootDrops').ROLL_KM / require('earthFreight/lootDrops').CHANCE + 0.5),
+      lootBeamKm = require('earthFreight/lootDrops').BEAM_METRES / 1000,
+      lootFitMetres = require('earthFreight/lootDrops').FIT_METRES,
+      lootLeaveMetres = require('earthFreight/lootDrops').LEAVE_METRES,
+      lootMinutes = math.floor(require('earthFreight/lootDrops').LIFETIME_SECONDS / 60 + 0.5),
       basePrice = dollars(home.PRICE), baseRepairOff = percent(home.REPAIR_SHARE),
       startSlots = fleet.START_SLOTS, baseSlots = fleet.BASE_SLOTS, boughtSlots = fleet.BOUGHT_SLOTS,
       slotPrice = dollars(fleet.SLOT_PRICE), driveFee = dollars(fleet.SWAP_FEE), sellShare = percent(pricing.CAR_TRADE_IN_SHARE),
@@ -5299,6 +5311,11 @@ function M.tourTravel(op)
   return safely(function() return ensure():tourTravel(op) end)
 end
 function M.tourGps() return cabAction('route', function() return ensure():tourGps() end) end
+-- Loot drops (lootDrops.lua): the card's GPS, Fit and ✕, and the note left once a drop ends.
+function M.lootGps() return cabAction('route', function() return ensure():lootGps() end) end
+function M.lootFit(n) return safely(function() return ensure():lootFit(tonumber(n)) end) end
+function M.closeLoot() return safely(function() return ensure():closeLoot() end) end
+function M.dismissLootNote() return safely(function() return ensure():dismissLootNote() end) end
 function M.buyLicence() return cabAction('licence', function() return ensure():buyLicence() end) end
 function M.closeLicenceCongrats() return safely(function() return ensure():closeLicenceCongrats() end) end
 -- The HUD's Buy parts button is about to open the parts menu.
