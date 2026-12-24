@@ -93,12 +93,11 @@ for _, distance in ipairs({ 300, 9000, 90000 }) do
   local sparse = F.freightCatalog({ s35e150 = record(1, east(distance)) })
   local tracker = depots.new({}, {}, function() end, sparse)
   tracker:update(origin, nil, 0)
-  local marker = tracker:compass(origin, 0, false)
-  T.eq(marker ~= nil, distance < 50000, 'bounded compass at ' .. distance)
+  local rows = tracker:catalogNearby(origin, 'nearest')
+  T.eq(#rows, distance < 50000 and 1 or 0, 'Nearby looks for businesses up to 50 km away: ' .. distance)
   local n = sparse:cacheStats().searches
-  T.eq(n, distance == 300 and 1 or distance == 9000 and 3 or 4, 'expansion stops at first success')
-  for i = 1, 20 do tracker:update(origin, nil, i); tracker:compass(origin, i, false) end
-  T.eq(sparse:cacheStats().searches, n, 'positive and negative compass answers persist')
+  for i = 1, 20 do tracker:update(origin, nil, i); tracker:catalogNearby(origin, 'nearest') end
+  T.eq(sparse:cacheStats().searches, n, 'the wider search is kept while the player stays put')
 end
 
 -- Compare the bounded selector against a full ordered scan of the shipped data.

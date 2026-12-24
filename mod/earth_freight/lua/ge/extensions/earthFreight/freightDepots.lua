@@ -9,6 +9,8 @@ local catalogConfig = require('earthFreight/freightCatalog')
 -- Metres and seconds. Door lookup and collection retain their own limits.
 local LOCAL_RADIUS, REFRESH, SCENE_RANGE, REMOVE_RANGE = 1500, 500, 600, 800
 local SCAN_SECONDS, WORK_SECONDS, COMPASS_MOVE = 1, 0.25, 100
+-- Nearby's preview lists this many of the nearest businesses, beside as many of the nearest towns.
+local NEAREST = 6
 local SEARCH_RADIUS, DOOR_RANGE = 3000, 500
 local EXPANSION = { 12000, 50000 }
 local TOWN_RANGE, TOWN_REMOVE = 180, 225
@@ -31,11 +33,11 @@ function M.new(adapter, scene, report, catalog, townPickup)
   local markers, entrances, request = {}, {}, nil
   local catalogCache, localTown, localDepots, commercial = {}, nil, {}, {}
   local ownedDepot, ownedProperty, ownedName
-  local centre, localRows, approach, outer, expanded, compass, lastScan
+  local centre, localRows, approach, outer, expanded
   local refreshes, destinations, reportAt = 0, 0, 60
 
   function d:invalidate()
-    centre, localRows, approach, expanded, compass, lastScan, scanAt = nil, nil, nil, nil, nil, nil, nil
+    centre, localRows, approach, expanded, scanAt = nil, nil, nil, nil, nil
     outer, catalogCache = nil, {}
     self.generation = (self.generation or 0) + 1
   end
@@ -58,7 +60,6 @@ function M.new(adapter, scene, report, catalog, townPickup)
   end
 
   local function clearScene()
-    compass = nil
     for _, marker in pairs(markers) do releaseMarker(marker) end
     markers, entrances, request, scanAt, workAt = {}, {}, nil, nil, nil
   end
@@ -133,6 +134,33 @@ function M.new(adapter, scene, report, catalog, townPickup)
         approach = { point = location.copy(point), rows = rows }
       end
       return approach.rows
+    end
+    if distance == 'nearest' then
+      -- The nearest businesses, as the nearest towns are, so Nearby and the dash's compass weigh towns and businesses
+      -- the same: up to NEAREST within SEARCH_RADIUS, and with none that close, the nearest out to the last
+      -- EXPANSION. The wider search is kept until the next refresh.
+      local rows = closest(point, LOCAL_RADIUS, NEAREST)
+      if #rows >= NEAREST then return rows end
+      if not expanded then
+        expanded = search(point, SEARCH_RADIUS, NEAREST)
+        for i = 1, #EXPANSION do
+          if #expanded > 0 then break end
+          expanded = search(point, EXPANSION[i], NEAREST)
+        end
+      end
+      local out, seen = {}, {}
+      for _, list in ipairs({ rows, expanded }) do
+        for _, row in ipairs(list) do
+          local metres = not seen[row.place.id] and location.distance(point, row.place)
+          if metres then
+            seen[row.place.id] = true
+            out[#out + 1] = { place = row.place, metres = metres }
+          end
+        end
+      end
+      table.sort(out, function(a, b) return a.metres < b.metres or a.metres == b.metres and a.place.id < b.place.id end)
+      for i = #out, NEAREST + 1, -1 do out[i] = nil end
+      return out
     end
     local key = distance or 'any'
     local cached = catalogCache[key]
@@ -231,59 +259,16 @@ function M.new(adapter, scene, report, catalog, townPickup)
     return point or stop, point
   end
 
-  function d:compass(current, heading, onFoot)
-    if current then refresh(current) end
-    if not current or (not ownedDepot and next(self.towns) == nil and not localTown and not catalog) then return nil end
-    -- Select once per scan or meaningful movement. Direction, actual access
-    -- distance and pickup eligibility remain live between scans.
-    local function display(stop, town, catalogued)
-      local target = onFoot and self:pickupPoint(stop) or self:accessPoint(stop)
-      local view = pickups.compass(current, target, heading)
-      if not view then return end
-      local inside, _, door, radius = self:proximity(stop, current, onFoot)
-      view.id, view.town, view.name, view.catalog = stop.id, town, stop.name, catalogued
-      view.inZone, view.door, view.radiusMetres = inside, door, radius
-      return view
-    end
-    if compass and compass.foot == onFoot and compass.revision == self.revision
-        and location.distance(compass.point, current) < COMPASS_MOVE then
-      if compass.stop then return display(compass.stop, compass.town, compass.catalog) end
-      return nil
-    end
-    compass = { point = location.copy(current), foot = onFoot, revision = self.revision }
-    local best, seen = nil, {}
-    local function approach(stop, town, catalogued)
-      local point = onFoot and self:pickupPoint(stop) or self:accessPoint(stop)
-      local view = pickups.compass(current, point, heading)
-      if not view or view.distanceMetres > SEARCH_RADIUS then return end
-      if best and (view.distanceMetres > best.distanceMetres
-          or view.distanceMetres == best.distanceMetres and stop.id >= best.id) then return end
-      view.id = stop.id
-      compass.stop, compass.town, compass.catalog = stop, town, catalogued
-      best = view
-    end
-    if ownedDepot and not onFoot then approach(ownedDepot) end
-    -- Discovery covers 3 km around each town, so any pickup within 3 km is linked to a town within 6 km.
-    for _, town in ipairs(places.within(current, 2 * SEARCH_RADIUS)) do
-      for _, depot in ipairs(self:depots(town.id) or {}) do
-        seen[depot.id] = true
-        approach(depot, town.id)
-      end
-    end
-    for _, row in ipairs(self:catalogNearby(current, 'approach')) do
-      if not seen[row.place.id] then approach(row.place, nil, true) end
-    end
-    if not best and catalog then
-      if not expanded or location.distance(expanded.point, current) >= REFRESH then
-        expanded = { point = location.copy(current) }
-        for i = 1, #EXPANSION do
-          local row = search(current, EXPANSION[i], 1)[1]
-          if row then expanded.stop = row.place; break end
-        end
-      end
-      compass.stop, compass.catalog = expanded.stop, true
-    end
-    if compass.stop then return display(compass.stop, compass.town, compass.catalog) end
+  -- The compass view of one business pickup: the needle to its access point (its door on foot), and whether the
+  -- truck, or the player on foot, is close enough to open its jobs board.
+  function d:guide(stop, current, heading, onFoot)
+    local target = onFoot and self:pickupPoint(stop) or self:accessPoint(stop)
+    local view = pickups.compass(current, target, heading)
+    if not view then return nil end
+    local inside, _, door, radius = self:proximity(stop, current, onFoot)
+    view.id, view.name = stop.id, stop.name
+    view.inZone, view.door, view.radiusMetres = inside, door, radius
+    return view
   end
 
   function d:origins(townId)
@@ -580,10 +565,6 @@ function M.new(adapter, scene, report, catalog, townPickup)
     if not centre or location.distance(centre, current) >= REFRESH then scanAt = nil end
     if clock >= (scanAt or 0) then
       refresh(current)
-      if lastScan and location.distance(lastScan, current) >= 10 then
-        compass, lastScan = nil, nil
-      end
-      lastScan = lastScan or location.copy(current)
       if catalogConfig.diagnostics and catalog and clock >= reportAt then
         reportAt = clock + 60
         local stats, signs = catalog:cacheStats(), 0
@@ -652,7 +633,6 @@ function M.new(adapter, scene, report, catalog, townPickup)
             if request and request.marker == marker then request = nil end
             releaseMarker(marker)
             markers[id] = nil
-            compass = nil
           end
         end
       end
