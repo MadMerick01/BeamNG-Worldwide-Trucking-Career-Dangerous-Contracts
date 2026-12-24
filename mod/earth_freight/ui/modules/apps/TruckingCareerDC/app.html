@@ -8,8 +8,6 @@
     .ef-placement-actions button:hover { background:#2c4a60 }
     .ef-placement-status { margin:8px 0; padding:6px; background:#ffffff08; border-left:3px solid currentColor; font-size:12px }
     .ef-placement-primary:not(:disabled) { background:#f5c542; color:#0a0f15; font-weight:bold }
-    .ef-fleet-heading { display:flex; align-items:center; gap:8px }
-    .ef-fleet-details { flex:1; min-width:0 }
     .ef-fleet-name { font-weight:bold; overflow-wrap:break-word }
     .ef-fleet-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin-top:6px }
     .ef-fleet-actions button { max-width:100%; white-space:normal }
@@ -186,7 +184,7 @@
     .ef-bay-svg { width: 100%; height: auto }
     .ef-bay-no { position: absolute; top: 0; left: 0; font: 900 26px/1 "Arial Black", Arial, sans-serif; color: rgba(245,197,66,.18); letter-spacing: 1px; z-index: 1 }
     .ef-bay-info { flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 4px }
-    .ef-bay-tag, .ef-pbay-tag { font: bold 10px sans-serif; letter-spacing: 2px; color: #6fcf97 }
+    .ef-bay-tag { font: bold 10px sans-serif; letter-spacing: 2px; color: #6fcf97 }
     .ef-bay-name { font-size: 19px; font-weight: bold; overflow-wrap: anywhere }
     .ef-bay-sub { font-size: 12px; color: #c9d6d2 }
     .ef-gauges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
@@ -212,6 +210,7 @@
     .ef-garage .ef-drawer-x { padding: 0 7px; font-size: 14px; line-height: 18px }
     .ef-grow { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start }
     .ef-grow > * { flex: 1 1 320px; min-width: 0 }
+    .ef-grow > .ef-gfull { flex-basis: 100% }
     .ef-gpanel { padding: 10px 12px; border: 1px solid #2a3744; border-radius: 10px; background: #0d141a }
     .ef-gph { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; font: bold 11px sans-serif; letter-spacing: 2px; color: #9ccbe8; text-transform: uppercase }
     .ef-gph > span { margin-left: auto; font-weight: normal; letter-spacing: 0; text-transform: none; color: #7d8b88; font-size: 12px }
@@ -255,12 +254,22 @@
     .ef-garage .ef-tile:hover { border-color: #ffd866; background: linear-gradient(180deg, rgba(245,197,66,.24), rgba(245,197,66,.08)) }
     .ef-tile svg { width: 32px; height: 32px; stroke: #f5c542; stroke-width: 1.8 }
     .ef-tile b { color: #f5c542; font-size: 13px } .ef-tile small { font-size: 11px }
-    .ef-pbays { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px }
-    .ef-pbay { position: relative; min-height: 70px; padding: 6px 8px; border: 1px solid #4d6f86; border-radius: 7px; background: rgba(77,111,134,.1); font-size: 13px }
-    .ef-pbay .ef-fleet-heading { flex-wrap: wrap; padding-right: 18px }
-    .ef-pbay-n { position: absolute; top: 2px; right: 7px; font: 900 18px "Arial Black", Arial, sans-serif; color: rgba(255,255,255,.14) }
-    .ef-pbay-drive { border-color: #6fcf97; background: rgba(111,207,151,.07) } .ef-pbay-drive .ef-pbay-n { color: rgba(111,207,151,.5) }
-    .ef-pbay-empty { display: flex; align-items: flex-end; border-style: dashed; border-color: #2f4454; background: none; color: #7d8b88; font-style: italic }
+    /* Parking bays: one striped row per vehicle, reading across. Drive and Sell wrap below the name when the page is narrow. */
+    .ef-garage .ef-shop.ef-shop-strip { grid-template-columns: repeat(4, 1fr) }
+    .ef-shop-strip .ef-tile { padding: 8px 6px }
+    .ef-prows { border: 1px solid #2a3744; border-radius: 7px; overflow: hidden }
+    .ef-prow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 8px 12px; border-top: 1px solid #1c2731; font-size: 13px }
+    .ef-prow:first-child { border-top: 0 }
+    .ef-prow:nth-child(even) { background: rgba(77,111,134,.12) }
+    .ef-prow-n { flex: 0 0 26px; text-align: center; font: 900 18px "Arial Black", Arial, sans-serif; color: rgba(255,255,255,.22) }
+    .ef-prow-main { flex: 1 1 240px; min-width: 0 }
+    .ef-prow .ef-fleet-name { font-size: 14px }
+    .ef-prow .ef-fleet-guide { margin: 2px 0 0; color: #7d8b88; font-style: italic }
+    .ef-prow-sub { font-size: 12px; color: #c9d6d2 }
+    .ef-prow-val { flex: 0 0 90px; text-align: right; color: #c9d6d2 }
+    .ef-prow .ef-fleet-actions { flex: 0 0 auto; min-width: 270px; margin: 0 0 0 auto; justify-content: flex-end }
+    .ef-prow-drive { background: rgba(111,207,151,.08) !important; box-shadow: inset 3px 0 0 #6fcf97 } .ef-prow-drive .ef-prow-n { color: #6fcf97 }
+    .ef-prow-empty { color: #7d8b88; font-style: italic }
     .ef-hitch.ef-need { border-color: #f2c94c }
     .ef-hitch .ef-sh { padding: 0 } .ef-hitch .ef-sb { padding: 8px 0 0 }
     /* A bill is a workshop invoice pinned in the bay: paper, dark ink. */
@@ -1915,9 +1924,9 @@
           <div ng-if="data.carFeedback" role="status" style="margin-top:4px;">{{data.carFeedback}}</div>
         </div>
         <div class="ef-grow">
-        <div ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel">
+        <div ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel ef-gfull">
           <div class="ef-gph">Shop</div>
-          <div class="ef-shop">
+          <div class="ef-shop ef-shop-strip">
             <button type="button" class="ef-tile" ng-click="openCarYard(true)" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-6h10v6"/><path d="M7 18h10"/></svg><b>Car yard</b><small>Every car new, by licence</small></button>
             <button type="button" class="ef-tile" ng-click="openUsedCars(true)" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><b>Used lot</b><small>Second hand, this town's own</small></button>
             <button type="button" class="ef-tile" ng-click="openTrailerYard()" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v11H2zM5 16v4"/><circle cx="14" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg><b>Trailer Yard</b><small>Trailers and dollies</small></button>
@@ -1926,42 +1935,37 @@
           <div ng-if="data.garageLocked" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.garageLocked}}</div>
           <div style="margin-top:4px;font-size:12px;color:#7d8b88;">Nothing is paid until you see the bill here. <button type="button" class="ef-q" ng-click="help('car')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button></div>
         </div>
-        <div ng-if="data.fleet && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel">
+        <div ng-if="data.fleet && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel ef-gfull">
           <div class="ef-gph">Parking bays<span>{{data.fleet.used}} of {{data.fleet.slots}} used<span ng-if="data.fleet.worth > 0"> &middot; ${{data.fleet.worth | number:0}}</span></span></div>
             <div ng-if="data.fleet.depotParking && data.fleet.parked.length" class="ef-fleet-guide">
               {{data.fleet.bayAdvice}}
               <button type="button" ng-if="data.fleet.guideBay && !data.fleet.parkReady" ng-click="guideDepotSwitch()">Mark bay {{data.fleet.guideBay}}</button>
             </div>
-          <div class="ef-pbays">
-            <div ng-if="data.fleet.driving" class="ef-pbay ef-pbay-drive">
-              <span class="ef-pbay-n">1</span>
-              <div class="ef-pbay-tag">DRIVING</div><div class="ef-fleet-name">{{data.fleet.driving.name}}</div>
-              <div ng-if="data.fleet.driving.value" style="font-size:12px;color:#c9d6d2;">${{data.fleet.driving.value | number:0}}</div>
+          <div class="ef-prows">
+            <div ng-if="data.fleet.driving" class="ef-prow ef-prow-drive">
+              <span class="ef-prow-n">1</span>
+              <div class="ef-prow-main"><div class="ef-fleet-name">{{data.fleet.driving.name}}</div><div class="ef-prow-sub" style="color:#6fcf97;">Driving now</div></div>
+              <span class="ef-prow-val"><span ng-if="data.fleet.driving.value">${{data.fleet.driving.value | number:0}}</span></span>
             </div>
-            <div ng-repeat="car in data.fleet.parked track by car.index" class="ef-pbay">
-              <div class="ef-fleet-heading">
-                <span class="ef-pbay-n">{{car.slot}}</span>
-                <img ng-if="car.preview" ng-src="{{car.preview}}" alt="" style="width:56px;height:32px;object-fit:cover;border-radius:3px;flex:none;">
-                <div class="ef-fleet-details">
-                  <div class="ef-fleet-name">{{car.name}}</div>
-                  <div style="font-size:12px;color:#c9d6d2;">Parked<span ng-if="car.fuelLitres != null"> &middot; {{volume(car.fuelLitres)}}</span><span ng-if="car.km != null"> &middot; {{distKm(car.km)}}</span><span ng-if="car.repair" style="color:#f2c94c;"> &middot; repair ${{car.repair | number:0}}</span><span ng-if="!car.repair"> &middot; no damage</span></div>
-                  <div ng-if="isConfirming('sell' + car.index, car.sale)" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;">
-                    <span style="font-size:13px;font-weight:bold;">Sell it for ${{car.sale | number:0}}?</span>
-                    <button type="button" ng-click="cancelPay(); sellParkedCar(car)" ng-disabled="!car.sellAllowed" style="padding:3px 10px;background:#f2c94c;color:#0a0f15;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Yes, sell</button>
-                    <button type="button" ng-click="cancelPay()" data-ef-cab="close" style="padding:3px 10px;">Cancel</button>
-                  </div>
-                </div>
-                <span ng-if="car.value" style="flex:none;font-size:13px;color:#c9d6d2;">${{car.value | number:0}}</span>
+            <div ng-repeat="car in data.fleet.parked track by car.index" class="ef-prow">
+              <span class="ef-prow-n">{{car.slot}}</span>
+              <div class="ef-prow-main">
+                <div class="ef-fleet-name">{{car.name}}</div>
+                <div class="ef-prow-sub">Parked<span ng-if="car.fuelLitres != null"> &middot; {{volume(car.fuelLitres)}}</span><span ng-if="car.km != null"> &middot; {{distKm(car.km)}}</span><span ng-if="car.repair" style="color:#f2c94c;"> &middot; repair ${{car.repair | number:0}}</span><span ng-if="!car.repair"> &middot; no damage</span></div>
+                <div ng-if="car.bayStatus" class="ef-fleet-guide">{{car.bayStatus}}</div>
               </div>
-              <div ng-if="car.bayStatus" class="ef-fleet-guide">{{car.bayStatus}}</div>
+              <span class="ef-prow-val"><span ng-if="car.value">${{car.value | number:0}}</span></span>
               <div class="ef-fleet-actions">
-                <button type="button" ng-click="swapCars(car)" title="{{car.bayStatus}}" ng-disabled="!car.driveAllowed" ng-style="car.driveAllowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:3px 10px;border:1px solid #4d6f86;border-radius:4px;">{{car.bay ? 'Drive from bay ' + car.bay : 'Drive'}}<span ng-if="data.fleet.fee > 0"> &middot; ${{data.fleet.fee | number:0}}</span></button>
-                <button type="button" ng-if="data.fleet.depotParking" ng-click="parkDepotVehicle(car)" title="{{data.fleet.bayAdvice}}" ng-disabled="!data.fleet.parkReady" style="padding:3px 10px;">Park here &amp; switch</button>
+                <span ng-if="isConfirming('sell' + car.index, car.sale)" style="font-weight:bold;">Sell it for ${{car.sale | number:0}}?</span>
+                <button type="button" ng-if="isConfirming('sell' + car.index, car.sale)" ng-click="cancelPay(); sellParkedCar(car)" ng-disabled="!car.sellAllowed" style="padding:3px 10px;background:#f2c94c;color:#0a0f15;font-weight:bold;border:1px solid #f2c94c;border-radius:4px;">Yes, sell</button>
+                <button type="button" ng-if="isConfirming('sell' + car.index, car.sale)" ng-click="cancelPay()" data-ef-cab="close" style="padding:3px 10px;">Cancel</button>
+                <button type="button" ng-if="!isConfirming('sell' + car.index, car.sale)" ng-click="swapCars(car)" title="{{car.bayStatus}}" ng-disabled="!car.driveAllowed" ng-style="car.driveAllowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" style="padding:3px 10px;border:1px solid #4d6f86;border-radius:4px;">{{car.bay ? 'Drive from ' + car.bay : 'Drive'}}<span ng-if="data.fleet.fee > 0"> &middot; ${{data.fleet.fee | number:0}}</span></button>
+                <button type="button" ng-if="data.fleet.depotParking && !isConfirming('sell' + car.index, car.sale)" ng-click="parkDepotVehicle(car)" title="{{data.fleet.bayAdvice}}" ng-disabled="!data.fleet.parkReady" style="padding:3px 10px;">Park here &amp; switch</button>
                 <button type="button" ng-if="!isConfirming('sell' + car.index, car.sale)" ng-click="askToPay('sell' + car.index, car.sale)" data-ef-cab="tap" ng-disabled="!car.sellAllowed" style="padding:3px 10px;">Sell &middot; ${{car.sale | number:0}}</button>
               </div>
             </div>
-            <div ng-repeat="n in fleetEmpty(data.fleet) track by n" class="ef-pbay ef-pbay-empty">
-              <span class="ef-pbay-n">{{n}}</span><span>Empty<span ng-if="$first">: when you buy a car, keep your old one here</span></span>
+            <div ng-repeat="n in fleetEmpty(data.fleet) track by n" class="ef-prow ef-prow-empty">
+              <span class="ef-prow-n">{{n}}</span><span class="ef-prow-main">Empty<span ng-if="$first">: when you buy a car, keep your old one here</span></span>
             </div>
           </div>
           <div ng-if="data.fleet.over" style="margin-top:4px;font-size:13px;color:#f2c94c;">You have {{data.fleet.used}} cars and {{data.fleet.slots}} slots. Your cars are safe and you can still drive or sell them, but you can't keep another one until you sell some.</div>

@@ -593,7 +593,7 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
 test('the Garage tab shop has Parts counter, Trailer Yard, Used lot and Car yard tiles, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
-  const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel"')
+  const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel ef-gfull"')
   const inside = garage.slice(card, garage.indexOf('class="ef-gpanel ef-hitch"'))
   assert.ok(card > 0, 'the shop is on the Garage tab')
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('<b>Parts counter</b><small>Buy parts'), 'Parts counter buys parts')
@@ -2605,7 +2605,7 @@ test('physical Base uses a compact right placement toolbar and restores Dispatch
 
 test('Garage keeps parked vehicle details, guidance and wrapping actions in separate rows', () => {
   const row = html.match(/ng-repeat="car in data.fleet.parked[\s\S]+?(?=ng-repeat="n in fleetEmpty)/)[0]
-  assert.match(row, /fleet-heading[\s\S]*fleet-name[\s\S]*\{\{car.name\}\}[\s\S]*fleet-guide[\s\S]*fleet-actions/)
+  assert.match(row, /ef-prow-main[\s\S]*fleet-name[\s\S]*\{\{car.name\}\}[\s\S]*fleet-guide[\s\S]*fleet-actions/)
   assert.match(html, /fleet-actions \{ display:flex; flex-wrap:wrap/)
   assert.match(html, /ng-click="guideDepotSwitch\(\)"/)
   assert.ok(!html.includes('ng-click="depotParkingAction()"'))
