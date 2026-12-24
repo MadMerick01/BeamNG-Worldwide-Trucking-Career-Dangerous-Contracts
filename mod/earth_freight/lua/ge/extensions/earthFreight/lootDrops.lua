@@ -16,14 +16,15 @@ M.ROLL_KM, M.CHANCE = 5, 1 / 6
 M.MIN_DROP_OFF_METRES, M.KEEP_CLEAR = 6000, 1000
 -- The beam shows within BEAM_METRES. The parts can be fitted stopped (under STOPPED m/s) within FIT_METRES of it.
 M.BEAM_METRES, M.FIT_METRES, M.STOPPED = 2000, 15, 0.15
--- Driving LEAVE_METRES away from the drop after reaching it ends it. A drop left BEHIND_METRES further away than the
--- truck ever came, behind it, goes; so does one not reached within the tier time limit.
-M.LEAVE_METRES, M.BEHIND_METRES = 50, 1000
+-- Driving LEAVE_METRES away from the drop after reaching it ends it. There is no time limit (MadMerick, 24 Dec: it
+-- only punished slow trucks and careful driving): a drop not reached goes once the truck is GONE_METRES from it and
+-- heading away, so an ignored one never blocks the next.
+M.LEAVE_METRES, M.GONE_METRES = 50, 10000
 M.COLLAPSE_SECONDS = 15
 M.PARTS = { 'body', 'other', 'other' }
 -- Stories are independent of the truck and part slots. The player discovers the parts at the beam.
 M.TIERS = {
-  { beam='blue', color='#4d99ff', min=2000, max=8000, minutes=20, rolls=1, count=2, stories={
+  { beam='blue', color='#4d99ff', min=2000, max=8000, rolls=1, count=2, stories={
     {'Helpful locals', 'A local driver heard you were coming through. He has spare parts you can fit before your next run.'},
     {'Retired trucker', 'A retired haulier is clearing his shed. He wants his spares back on the road.'},
     {'Workshop clear-out', 'A mechanic needs room for a new service bay. Collect the spares before the builders arrive.'},
@@ -35,7 +36,7 @@ M.TIERS = {
     {'Truck club', 'The local truck club has finished its swap meet. Members left a few parts for passing drivers.'},
     {'Return load', 'A driver needs space for a return load. He can spare a few parts from his workshop kit.'}
   }},
-  { beam='amber', color='#ff922e', min=5000, max=12000, minutes=25, rolls=3, count=2, stories={
+  { beam='amber', color='#ff922e', min=5000, max=12000, rolls=3, count=2, stories={
     {'Fleet renewal', 'A haulage company just replaced its fleet. Its mechanics have set aside surplus parts for you.'},
     {'Cancelled order', 'A workshop was left with an uncollected order. The customer paid the bill and asked them to pass it on.'},
     {'Closing down', 'A supplier is shutting up shop. The owner is giving the last stock to drivers on shift.'},
@@ -47,7 +48,7 @@ M.TIERS = {
     {'Rebuild surplus', 'A fleet rebuild came in under budget. The workshop has spare components left over.'},
     {'Driver appreciation', 'A freight co-op is thanking drivers who keep the region supplied. Stop by for a free fitting.'}
   }},
-  { beam='gold', color='#ffdc54', min=8000, max=15000, minutes=35, rolls=5, count=3, stories={
+  { beam='gold', color='#ffdc54', min=8000, max=15000, rolls=5, count=3, stories={
     {'Driver sponsorship', 'A parts maker is sponsoring a working driver on this route. Your rig has been selected.'},
     {'Liquidation clearance', 'A transport company has closed. The drivers’ association bought the remaining stock to share.'},
     {'A trucker’s legacy', 'A veteran driver is passing on a lifetime collection. His family kept a selection for your run.'},
@@ -329,8 +330,7 @@ function M.attach(c)
       if not point then return end
       self.lootHistory = self.lootHistory or {}
       local story = M.story(tier, self.lootHistory, self.random)
-      self.lootDrop = { point = point, at = self.clock, closest = location.distance(here, point),
-        tier = tier, title = story[1], message = story[2], expires = self.clock + tier.minutes * 60 }
+      self.lootDrop = { point = point, at = self.clock, tier = tier, title = story[1], message = story[2] }
       self.lootFeedback = nil
       self.diag:event('loot_drop', string.format('%.5f,%.5f', point.latitude, point.longitude))
       self:toast('info', story[1], 'Roadside opportunity • up to ' .. tier.count .. ' free parts')
@@ -342,14 +342,10 @@ function M.attach(c)
       if away > M.LEAVE_METRES then clear(self, 'left', 'You drove away from the loot drop, so its parts are gone.') end
       return
     end
-    drop.closest = math.min(drop.closest or away, away)
-    if self.clock >= drop.expires then
-      return clear(self, 'expired', 'The locals gave up waiting at the loot drop.')
-    end
     local heading = sample.heading
     local behind = location.finite(heading) and math.abs(M.turn(heading, location.bearing(here, drop.point) or heading)) > 90
-    if away > drop.closest + M.BEHIND_METRES and behind then
-      return clear(self, 'passed', 'You left the loot drop behind.')
+    if away >= M.GONE_METRES and behind then
+      return clear(self, 'passed', 'You drove on past the roadside offer, so it has gone.')
     end
     if not drop.settled and away <= M.SETTLE_METRES and not self.onFoot then
       if drop.nextTry and self.clock < drop.nextTry then return end
@@ -485,7 +481,6 @@ function M.attach(c)
     local v = { at = location.copy(drop.point), message = drop.message, title = drop.title,
       color = drop.tier.color, count = drop.parts and #drop.parts or drop.tier.count,
       folded = self:lootFolded(drop), arrived = drop.arrived or nil, note = self.lootFeedback,
-      secondsLeft = not drop.arrived and math.max(0, math.floor(drop.expires - self.clock + 0.5)) or nil,
       fitMetres = M.FIT_METRES, gpsAllowed = self.adapter.setDestination ~= nil or nil }
     if here and location.valid(here) then
       local metres, bearing = location.distance(here, drop.point), location.bearing(here, drop.point)
