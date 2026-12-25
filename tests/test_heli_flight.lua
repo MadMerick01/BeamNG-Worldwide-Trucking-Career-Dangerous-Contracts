@@ -520,8 +520,9 @@ do
   end
   function newTemporalSmoothing() return {} end
   function log(_, _, m) T.check(false, 'logged: ' .. m) end
-  local heard, made, plays, heavier, told, words, tank, height, wall, broken, cost, energy, moved, speed
+  local heard, played, made, plays, heavier, told, words, tank, height, wall, broken, cost, energy, moved, speed
   local function start(seated, remote)
+    played = {}
     heard, made, plays, wall, broken, cost, energy, moved, speed = {}, 0, 0, nil, {}, 0, 0, {}, vec3(0, 0, 0)
     beamstate = { brokenBreakGroups = {}, addDamage = function(d) cost = cost + d end,
                   breakBreakGroup = function(g) beamstate.brokenBreakGroups[g] = true; broken[#broken + 1] = g end }
@@ -548,7 +549,7 @@ do
         T.check(f, 'the sound file is there: ' .. path); if f then f:close() end
         T.check(node, 'played from a hub'); return name
       end,
-      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function() plays = plays + 1 end,
+      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function(_, id) plays = plays + 1; played[id] = (played[id] or 0) + 1 end,
       applyForceVector = function(_, _, f) lift, pushes = lift + f.z, pushes + 1 end,
     }
     local c = dofile(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/lua/controller/efHeliFlight.lua')
@@ -558,9 +559,17 @@ do
   local c, step = start(true)
   T.check(input.state.efh_collective and input.state.efh_yaw, 'its controls are registered')
   local lift, pushes = step()
+  T.eq(heard.starter[1] + heard.turbine[1], 0, 'silent until the engines are switched on')
   T.near(lift, 0, 1, 'the engines are off to begin with'); T.check(words[1]:find('press I'), 'and it says how to start them')
-  c.toggleEngines()
-  for _ = 1, 25 * 60 do lift, pushes = step() end
+  local loops = plays
+  c.toggleEngines(); step()
+  T.check(heard.starter[1] >= 0.5, 'the starter is loud in the very next frame'); T.eq(played.engine_start, 1, 'with a clunk')
+  T.eq(plays, loops * 2 + 1, 'the loops are started again')
+  local least = 1
+  for _ = 1, 15 * 60 do step(); least = math.min(least, heard.starter[1] + heard.turbine[1] + heard.rotor_slow[1] + heard.rotor[1]) end
+  T.check(least > 0.25, 'and there is never a silence while they start (' .. least .. ')')
+  T.eq(heard.starter[1], 0, 'the starter has let go'); T.eq(played.engine_start, 1, 'one clunk')
+  for _ = 1, 10 * 60 do lift, pushes = step() end
   T.eq(pushes, #NODES, 'every node is pushed')
   T.near(lift / 2000 * 60 / (9500 * G), 1, 0.1, 'held still at full rpm, the push over a frame matches the weight')
   T.near(electrics.values.efh_rpm, 240, 0.5, 'at 240 rpm')
@@ -570,7 +579,7 @@ do
   T.eq(electrics.values.efh_blur_f + electrics.values.efh_blur_r, 2, 'the blur discs show')
   T.eq(electrics.values.efh_alt, 50, 'the altimeter'); T.eq(electrics.values.efh_heading, 180, 'facing south')
   T.eq(electrics.values.efh_roll, 0, 'level'); T.eq(electrics.values.efh_aspd, 0, 'and not moving')
-  T.eq(made, 4, 'four sounds, made once')
+  T.eq(made, 6, 'five loops and the clunk, made once')
   T.check(heard.rotor[1] > 0.7 and heard.turbine[1] > 0.3, 'the rotors and engines are heard')
   T.near(heard.rotor[2], 1, 0.01, 'at their natural pitch')
   -- A load on board: the nodes are weighed again within a second, so it is held up too.
@@ -588,9 +597,9 @@ do
   T.eq(electrics.values.efh_blur_f + electrics.values.efh_blur_r, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
   before = electrics.values.efh_rotor; step(); T.eq(electrics.values.efh_rotor, before, 'the blades stand still')
   c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
-  c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds')
-  T.eq(plays, 8, 'but starts them all again'); step(); T.eq(plays, 8, 'once')
-  c.toggleEngines(); step(); T.eq(plays, 12, 'and again when the engines start')
+  local n = plays; c.reset(); step(); T.eq(made, 6, 'a reset makes no new sounds')
+  T.eq(plays, n + 5, 'but starts them all again'); step(); T.eq(plays, n + 5, 'once')
+  c.toggleEngines(); step(); T.eq(plays, n + 11, 'and again when the engines start, with the clunk')
   for _ = 1, 25 * 60 do step() end
   c.reset(); step(); T.near(electrics.values.efh_rpm, 240, 5, 'a reset in flight leaves them running')
   -- On the ground: parked, then braked by the key, and stopped by an empty tank.
@@ -602,7 +611,8 @@ do
   energyStorage = nil; T.check(pcall(step), 'no tank at all is no trouble')
   c.reset(); step(); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
   c, step = start(true, true); T.eq(select(2, step()), 0, 'another player\'s copy is never pushed')
-  T.check(electrics.values.efh_rotor > 0 and made == 4, 'but its blades turn and it is heard')
+  T.check(electrics.values.efh_rotor > 0 and made == 5, 'but its blades turn and it is heard')
+  electrics.values.efh_starting = 1; step(); T.check(heard.starter[1] >= 0.5 and played.engine_start == 1, 'their starter is heard too'); electrics.values.efh_starting = 0
   electrics.values.efh_rpm = 0; before = electrics.values.efh_rotor; step()
   T.eq(electrics.values.efh_rotor, before, 'and they stop when its own player stops them')
   c, step = start(false); T.eq(select(2, step()), 0, 'nor one the player never sat in')
