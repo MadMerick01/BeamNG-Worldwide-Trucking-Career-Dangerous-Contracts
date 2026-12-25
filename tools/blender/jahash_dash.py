@@ -33,7 +33,7 @@ def use_our_materials():
 
 def open_cowling(ob):
     """Takes off the cowling's flat lid behind the firewall and its closed back end, both of which hid the cockpit, and
-    returns a lining for its sides and floor, facing in."""
+    returns a lining for its sides, floor and firewall, facing in."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     bm.transform(ob.matrix_world)
@@ -49,6 +49,12 @@ def open_cowling(ob):
         v.co.x *= 0.985
         v.co.z += 0.012 if v.co.z < 1.2 else 0
     bmesh.ops.reverse_faces(inside, faces=inside.faces)
+    # The firewall closes the front, from side to side.
+    ring = sorted((v for v in inside.verts if abs(v.co.y - FIREWALL_Y) < 1e-4), key=lambda v: math.atan2(v.co.z - 1.5, -v.co.x))
+    wall = inside.faces.new(ring)
+    wall.normal_update()
+    if wall.normal.y < 0:
+        wall.normal_flip()
     out = ob.data.copy()
     bm.transform(ob.matrix_world.inverted())
     bm.to_mesh(out)
@@ -108,10 +114,8 @@ def build():
     flat = dash()
     fixed = Mesh().add(flat, Matrix.Translation(G.DASH) @ lean @ UPRIGHT)
     x, y, z = G.on_dash(0, G.HIGH, 0)
-    # The visor over the dials, reaching from the firewall, and the wall behind.
-    for lip in (Mesh().bevel_box(-0.79, 0.79, FIREWALL_Y - 0.12, y + 0.075, z - 0.002, z + 0.026, 'dark', 0.012, 3),
-                Mesh().box(-0.8, 0.8, FIREWALL_Y - 0.12, FIREWALL_Y - 0.1, 0.84, z, 'cabin')):
-        fixed.add(lip)
+    # The visor over the dials, reaching over the firewall.
+    fixed.bevel_box(-0.79, 0.79, FIREWALL_Y - 0.12, y + 0.075, z - 0.002, z + 0.026, 'dark', 0.012, 3)
     for s in (-1, 1):                   # each yoke's column, on to the panel
         fixed.cylinder((s * 0.415, -1.81, 1.863), 0.027, 0.24, 'y', 'metal', 16)
     out = [finish(fixed, 'efj_dash', (0, 0, 0))]

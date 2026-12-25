@@ -126,6 +126,22 @@ do
 
   local source = read(BASE .. 'lua/controller/efPlaneFlight.lua')
   local actions, keys, orders = readJson(BASE .. 'input_actions_ef_jahash.json'), readJson(BASE .. 'inputmaps/keyboard.json'), {}
+  -- The game writes the number where VALUE stands and runs the line: it must work, and mirror, either side of the middle.
+  for _, folder in ipairs({ 'ef_jahash', 'ef_packhorse' }) do
+    for name, act in pairs(readJson('vehicles/' .. folder .. '/input_actions_' .. folder .. '.json')) do
+      local at = {}
+      for i, x in ipairs(act.isCentered and { 0.5, 0, -0.5 } or act.onChange and { 0, 0.5 } or {}) do
+        local line = act.onChange:gsub('VALUE', ('%f'):format(x)):gsub('FILTERTYPE', '2')
+        local run = loadstring(line)
+        T.check(run, name .. ' at ' .. x .. ' is a line that runs: ' .. line)
+        if run then
+          setfenv(run, { input = { event = function(_, v) at[i] = v end }, controller = { getController = function() end } })
+          run()
+        end
+      end
+      if act.isCentered then T.near(math.abs((at[1] or 0) - (at[3] or 0)), 1, 1e-6, name .. ' moves both ways') end
+    end
+  end
   for name, a in pairs(actions) do
     T.check(a.order > 0 and a.order < 1 and not orders[a.order], name .. ' has a place of its own, before the game\'s'); orders[a.order] = true
     local call = (a.onChange or a.onDown):match('c%.(%w+)%(')
