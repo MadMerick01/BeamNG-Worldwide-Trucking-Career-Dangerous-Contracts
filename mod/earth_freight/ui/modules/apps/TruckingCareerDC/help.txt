@@ -27,7 +27,7 @@ It fades away by itself once your car is ready and the world has finished freezi
 The dash in the top corner shows your money, fuel and car on its top line, your licence under them, and in the middle where you're going: the job's drop-off with how far, which way and what it pays, or the nearest pickup point.
 Under that is one big button for the one thing to do next: Deliver, Open jobs board, a bill to pay or undo, or a licence that is ready to buy. Beside it, Dispatch opens every page of the game.
 Its bottom line shows other news waiting for you, such as low fuel, a trailer that isn't hitched or a shortage nearby. Press it to go there.
-Press ⋯ on the dash for Save, Stuck? (Recover rig and the tow, right under the dash), Help and Buy MadMerick a coffee.
+Press ⋯ on the dash for Save, Stuck? (Recover rig and the tow, right under the dash) and Help. The mod is free: Buy MadMerick a coffee at the top of the dash copies the Ko-fi link.
 When you can deliver, pick up a beacon or start a race, a big button also shows in the middle of the screen. Press either one. At the drop-off, if something still stops you delivering, Deliver shows greyed out with the reason under it.
 Robbers, Mayday calls, beacons and other news show as cards under the dash, and short news shows as a note at the top of the screen.
 Dispatch has its main pages down its side: Jobs, Garage, Relocate and Base, and Mayday Rescue while a call is out. Under More are Time Trials, Land Race, Street View, Radio and Stickman GPS. Help is at the bottom.
