@@ -11,6 +11,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jahash_gauges as G  # noqa: E402
+import jahash_skin as skin  # noqa: E402
 import lifter_mesh  # noqa: E402
 from jahash_materials import MATERIALS  # noqa: E402
 from lifter_interior import case, gauge, pointer  # noqa: E402
@@ -19,8 +20,8 @@ from lifter_mesh import Mesh  # noqa: E402
 FIREWALL_Y, SEAT_Y = -2.0, -1.07        # the cowling is open above from behind the dash back to the cabin
 OLD = ('Instrument hood', 'MFD')        # pieces in the .blend that this dash takes the place of
 # The Waler helpers' names for materials: ours.
-SAME = {'trim': 'graphite', 'metal': 'alloy', 'seal': 'gasket', 'dark': 'rubber', 'orange': 'needle', 'mark': 'mark',
-        'dial': 'dial', 'graphite': 'graphite', 'cabin': 'cabin', 'alloy': 'alloy', 'needle': 'needle', 'ball': 'dial'}
+SAME = {'trim': 'inner', 'metal': 'alloy', 'seal': 'gasket', 'dark': 'rubber', 'orange': 'needle', 'mark': 'mark',
+        'dial': 'dial', 'graphite': 'inner', 'ivory': 'ivory', 'cabin': 'cabin', 'alloy': 'alloy', 'needle': 'needle', 'ball': 'dial'}
 SAME.update({f'lamp{i}': f'lamp{i}' for i in range(len(G.LAMPS))})
 UPRIGHT = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0))).to_4x4()           # a, b, c to x, z, y
 
@@ -73,7 +74,9 @@ def finish(m, name, origin):
     ob.data.set_sharp_from_angle(angle=math.radians(35))
     layer = ob.data.uv_layers.new(name='UVMap').data
     for p in ob.data.polygons:
-        for i, c in zip(p.loop_indices, m.uvs.get(p.index, [(0.9, 0.05)] * p.loop_total)):
+        key = SAME[m.mats[p.index]]
+        plain = [skin.uv(key, 'body', ob.data.vertices[v].co, p.normal) for v in p.vertices]
+        for i, c in zip(p.loop_indices, m.uvs.get(p.index, plain)):
             layer[i].uv = c
     return ob
 
