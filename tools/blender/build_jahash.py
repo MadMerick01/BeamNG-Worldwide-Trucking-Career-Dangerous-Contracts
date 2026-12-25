@@ -191,13 +191,13 @@ group("01   Fuselage")
 
 # Y, half beam, belly, crown, corner radius. A single skin blends into the tail.
 stations = [
-    (-1.07, 1, 0.82, 2.64, 0.22),
-    (-0.52, 1, 0.81, 2.64, 0.29),
-    (0.7, 1, 0.81, 2.65, 0.335),
-    (1.98, 1, 0.81, 2.656, 0.338),
-    (2.68, 1, 0.818, 2.638, 0.338),
-    (3.16, 0.981, 0.831, 2.601, 0.35),
-    (3.42, 0.952, 0.858, 2.575, 0.353),
+    (-1.07, 1, 0.82, 2.892, 0.132),
+    (-0.52, 1, 0.81, 2.893, 0.215),
+    (0.7, 1, 0.81, 2.842, 0.307),
+    (1.98, 1, 0.81, 2.749, 0.338),
+    (2.68, 1, 0.818, 2.676, 0.338),
+    (3.16, 0.981, 0.831, 2.617, 0.35),
+    (3.42, 0.952, 0.858, 2.581, 0.353),
     (3.61, 0.923, 0.924, 2.551, 0.359),
     (3.76, 0.899, 1.016, 2.53, 0.389),
     (4.04, 0.865, 1.198, 2.489, 0.355),
@@ -240,12 +240,15 @@ def skin(inset, material):
 
 skin(0, O)
 skin(0.036, A)
+# The header runs into the crown of the first cabin hoop.
+header = (-1.535, 0.928, 2.785, 2.858, 0.036)
 shell(
     "Brow",
     [
-        (-1.57, 0.945, 2.52, 2.61, 0.043),
-        (-1.1, 1, 2.51, 2.64, 0.06),
-        (-0.95, 1, 2.51, 2.64, 0.06),
+        header,
+        (-1.43, 0.962, 2.774, 2.884, 0.054),
+        (-1.25, 0.988, 2.764, 2.891, 0.062),
+        (-1.07, 1, 2.755, stations[0][3], 0.067),
     ],
     K,
 )
@@ -254,7 +257,10 @@ shell(
 # Carry one uninterrupted paint break from the spinner to the saddle.
 def forward_ring(y, w, low, high, r, seam):
     result = []
-    for x, _, z in section(y, w, low, high, r):
+    for i, (x, _, z) in enumerate(section(y, w, low, high, r)):
+        if i >= 14 and r < 0.20:
+            x, _, z = section(y, w, low, high, 0.205)[i]
+            z = low + (z - low) * r / 0.205
         if z <= low + r + 0.00001:
             z = low + (z - low) * (seam - low) / r
         result.append((x, y, z))
@@ -268,14 +274,14 @@ nose = [
     (-4.22, 0.485, 0.924, 2.028, 0.39, 1.44),
     (-3.84, 0.525, 0.88, 2.087, 0.405, 1.469),
     (-3.52, 0.552, 0.861, 2.119, 0.416, 1.49),
-    (-3.12, 0.584, 0.841, 2.139, 0.427, 1.516),
-    (-2.82, 0.6, 0.831, 2.14, 0.413, 1.52),
-    (-2.48, 0.674, 0.825, 2.128, 0.373, 1.52),
-    (-2.28, 0.743, 0.82, 2.084, 0.334, 1.52),
-    (-2.083, 0.818, 0.818, 1.919, 0.267, 1.52),
-    (-1.88, 0.879, 0.816, 1.86, 0.193, 1.52),
-    (-1.42, 0.974, 0.816, 1.86, 0.189, 1.52),
-    (-1.07, 1, 0.82, 1.86, 0.19, 1.52),
+    (-3.12, 0.584, 0.841, 2.145, 0.427, 1.516),
+    (-2.82, 0.60, 0.831, 2.158, 0.413, 1.52),
+    (-2.48, 0.674, 0.825, 2.174, 0.298, 1.52),
+    (-2.29, 0.753, 0.82, 2.195, 0.157, 1.52),
+    (-2.083, 0.818, 0.818, 2.157, 0.103, 1.52),
+    (-1.88, 0.879, 0.816, 2.140, 0.082, 1.52),
+    (-1.42, 0.974, 0.816, 2.130, 0.073, 1.52),
+    (-1.07, 1, 0.82, 2.130, 0.073, 1.52),
 ]
 cow = loft("Turbo cowling", [forward_ring(*st) for st in nose], K).data
 cow.materials.append(S)
@@ -366,19 +372,35 @@ for s in [-1, 1]:
                 "Flush rivet",
                 6,
             )
-    a = (0, -2.117, 1.86)
-    b = (s * 0.814, -2.087, 1.86)
-    c = (s * 0.936, -1.54, 2.55)
-    d = (0, -1.57, 2.55)
-    e = (s * 1, -1.065, 2.535)
-    f = (s * 1, -1.065, 1.85)
-    for pts in [[a, b, c, d], [b, c, e, f]]:
-        panel("Flight deck glass", pts, G)
-        line(pts + [pts[0]], 0.031, K)
-    line([b, (s * 0.976, -1.44, 1.84), f], 0.026, K)
+    # Use the actual curved lip of the cowl as the lower glazing rail.
+    lip = forward_ring(*nose[9])
+    lower = [(0, lip[6][1], lip[6][2])] + [
+        (s * x, y, z) for x, y, z in reversed(lip[:7])
+    ]
+    upper = [(0, header[0], header[2])] + [
+        (s * (0.784 + 0.14 * i / 6), header[0], header[2] + 0.02 * (i / 6) ** 2)
+        for i in range(7)
+    ]
+    for i in range(7):
+        panel("Windshield", [lower[i], lower[i + 1], upper[i + 1], upper[i]], G)
+    if s == 1:
+        line([lower[0], upper[0]], 0.021, K)
+    line(lower, 0.018, K)
+    b = lower[-1]
+    c = upper[-1]
+    f = (s, -1.07, 2.057)
+    sill = [(s * w, y, top - r) for y, w, _, top, r, _ in nose[9:]]
+    lintel = [c, (s * 0.957, -1.43, 2.79), (s * 0.987, -1.25, 2.78), (s, -1.07, 2.762)]
+    for i in range(3):
+        panel("Side glazing", [sill[i], sill[i + 1], lintel[i + 1], lintel[i]], G)
+    line([b, c] + lintel[1:] + list(reversed(sill)), 0.028, K)
     line(
-        [(s * 0.23, -1.99, 2.06), (s * 0.54, -1.908, 2.12), (s * 0.61, -1.79, 2.27)],
-        0.012,
+        [
+            (s * 0.16, -2.261, 2.234),
+            (s * 0.525, -2.148, 2.322),
+            (s * 0.66, -1.931, 2.484),
+        ],
+        0.01,
         B,
     )
     line(
@@ -412,6 +434,7 @@ def foil(name, s, stations, c):
 
 
 for s in (-1, 1):
+    wing_start = len(col.objects)
     foil(
         "High wing",
         s,
@@ -453,8 +476,12 @@ for s in (-1, 1):
                 0.006,
                 K,
             )
+    # Raise the complete wing, lights and hinges with the root fairing.
+    wing_raise = 0.206
+    for part in list(col.objects)[wing_start:]:
+        part.location.z += wing_raise
     a = (s * 0.94, -0.107, 1.01)
-    b = (s * 3.75, 0.26, 2.655)
+    b = (s * 3.75, 0.26, 2.655 + wing_raise)
     o = rod(a, b, 0.105, S, "Lift strut", 16)
     o.scale.y = 1.35
     for p in (a, b):
@@ -683,6 +710,8 @@ for s in (-1, 1):
         0.021,
         K,
     )
+for fitting in col.objects:
+    fitting.location.z += 0.242
 group("06   Freight bay")
 block("Deck", (0, 0.925, 0.948), (1.7, 3.5, 0.055), K)
 for s in [-1, 1]:
@@ -785,6 +814,7 @@ for name, loc, target, lens in [
     ("profile", (22, -4.6, 1.12), (0, 1.28, 1.89), 55),
     ("rear", (1.04, 11.7, 0.75), (0, 3.6, 1.48), 43),
     ("quarter", (10.4, 13.3, 3.64), (0, 1.92, 1.76), 38),
+    ("cabin", (6.4, -4.6, 2.65), (0, -1.93, 2.05), 55),
     ("hero", (12, -16, 6), (0, 0.1, 1.55), 38),
 ]:
     cam = obj(name, bpy.data.cameras.new(name), loc)
