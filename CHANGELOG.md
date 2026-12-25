@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 497 · 25 Dec 2026
+
+- **The Packhorse's skin no longer wobbles like jelly.** Some of the points that let its sides dent were loose, so the whole body shook. They are now braced, and the frame is stronger.
+- The Packhorse no longer loses a rotor from a knock or two. A knock leaves that rotor weaker and shaking, but it still flies so you can land. Only flying on into something, or a crash that bends the mast, breaks the blades off.
+- Your save still works. If your Packhorse is already damaged, repair or reset it once after updating.
+
 ## Build 496 · 25 Dec 2026
 
 - **The Packhorse can now be damaged.** Its nose, sides and frame bend when you hit something, its windows crack, and its doors and rear ramp tear off. Land much too fast and the wheel legs give way.
