@@ -1020,24 +1020,26 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // the player opens it from Profile. Music: On / Off on the start page turns it off for good on this PC.
       scope.music = { on: true }
       try { scope.music.on = window.localStorage.getItem(MUSIC_KEY) !== 'off' } catch (e) {}
-      var music = null
+      // One player for the whole game, kept on the window: the game can build a second HUD, or load this file again, without
+      // closing the old one, and music each HUD held for itself then played on with nothing left to stop it. owner is the
+      // HUD in charge of it: the newest one, or the one the player last pressed something on.
+      var title = window.earthFreightTitleMusic || (window.earthFreightTitleMusic = { audio: null, owner: null, fading: 0, fades: 0 })
+      var me = title.owner = {}
       // Closing the start page fades the music out over MUSIC_FADE_MS instead of cutting it off.
-      // fading is the number of the fade under way; a new number makes an older fade's next step do nothing.
-      var fading = 0, fades = 0
-      var stopFade = function () { fading = 0 }
+      // title.fading is the number of the fade under way; a new number makes an older fade's next step do nothing.
+      var stopMusic = function () {
+        title.fading = 0
+        try { title.audio.pause() } catch (e) {}
+        title.audio.volume = MUSIC_VOLUME
+      }
       var fadeMusic = function () {
-        var mine = fading = ++fades
-        var start = music.volume, steps = Math.max(1, Math.round(MUSIC_FADE_MS / 100)), step = 0
+        var mine = title.fading = ++title.fades
+        var start = title.audio.volume, steps = Math.max(1, Math.round(MUSIC_FADE_MS / 100)), step = 0
         var tick = function () {
-          if (fading !== mine) return
+          if (title.fading !== mine) return
           step++
-          if (step >= steps) {
-            fading = 0
-            try { music.pause() } catch (e) {}
-            music.volume = MUSIC_VOLUME
-            return
-          }
-          music.volume = Math.max(0, start * (1 - step / steps))
+          if (step >= steps) { stopMusic(); return }
+          title.audio.volume = Math.max(0, start * (1 - step / steps))
           setTimeout(tick, 100)
         }
         setTimeout(tick, 100)
@@ -1045,37 +1047,39 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // A WAV, like every other HUD sound (the game's browser didn't play it as Ogg), loaded as the HUD starts so it is
       // ready the moment the start page opens.
       var loadMusic = function () {
-        if (music || typeof Audio === 'undefined') return music
+        if (title.audio || typeof Audio === 'undefined') return title.audio
         try {
-          music = new Audio(MUSIC)
+          var music = new Audio(MUSIC)
           music.loop = true
           music.preload = 'auto'
           music.volume = MUSIC_VOLUME
           if (typeof music.load === 'function') music.load()
-        } catch (e) { music = null }
-        return music
+          title.audio = music
+        } catch (e) { title.audio = null }
+        return title.audio
       }
+      var wantMusic = function () { return !!(scope.music.on && ((scope.intro && scope.intro.open) || scope.curtain(scope.data))) }
       var syncMusic = function (fade) {
-        var want = scope.music.on && ((scope.intro && scope.intro.open) || scope.curtain(scope.data))
-        if (want) {
+        if (!title.owner) title.owner = me
+        if (title.owner !== me) return
+        if (wantMusic()) {
           if (!loadMusic()) return
           // Opened again while fading out: back to full volume and carry on.
-          if (fading) { stopFade(); music.volume = MUSIC_VOLUME }
-          if (music.paused === false) return
+          if (title.fading) { title.fading = 0; title.audio.volume = MUSIC_VOLUME }
+          if (title.audio.paused === false) return
           try {
-            var played = music.play()
+            var played = title.audio.play()
             if (played && played.catch) played.catch(function (e) { soundFailed(MUSIC, e) })
           } catch (e) { soundFailed(MUSIC, e) }
-        } else if (music && music.paused === false) {
-          if (fade && scope.music.on) { if (!fading) fadeMusic(); return }
-          stopFade()
-          try { music.pause() } catch (e) {}
-          music.volume = MUSIC_VOLUME
+        } else if (title.audio && title.audio.paused === false) {
+          if (fade && scope.music.on) { if (!title.fading) fadeMusic(); return }
+          stopMusic()
         }
       }
       scope.toggleMusic = function () {
         scope.music.on = !scope.music.on
         try { window.localStorage.setItem(MUSIC_KEY, scope.music.on ? 'on' : 'off') } catch (e) {}
+        title.owner = me
         syncMusic()
       }
       if (scope.music.on) loadMusic()
@@ -1089,6 +1093,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         var known = d || scope.data || {}
         scope.intro.name = known.playerName || scope.cleanName(known.onlineName) || ''
         scope.intro.open = true
+        title.owner = me
         syncMusic()
         fit()
         checkServer()
@@ -1105,6 +1110,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (name !== ((scope.data && scope.data.playerName) || '')) core('setPlayerName("' + name + '")')
         scope.typing(false)
         scope.intro.open = false
+        title.owner = me
         syncMusic(true)
         fit()
         scope.cancelNewGame()
@@ -2665,7 +2671,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.$evalAsync(function () {
           if (disposed) return
           // Compared with the last state any app saw, so a rebuilt app does not reopen a tab.
-          var curtainWas = scope.curtain(kept.last)
+          var curtainWas = scope.curtain(kept.last), curtainShown = scope.curtain(scope.data)
           follow(kept.last || {}, data)
           syncRhinoHum(data)
           syncFreightPanel(data)
@@ -2675,7 +2681,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           // Remember prior setup even if the player later turns off the dash controls.
           if (data.radio && data.radio.cab && !scope.hud.radioInviteHidden) scope.dismissRadioInvite()
           // The curtain going up starts the title music; lifting fades it out, unless the start page carries on with it.
-          if (scope.curtain(data) !== curtainWas) syncMusic(true)
+          if (scope.curtain(data) !== curtainWas || scope.curtain(data) !== curtainShown) syncMusic(true)
           if (!placingDepot(data)) { scope.stopDepotHold(); if (dragEnd) dragEnd() }
           if (data.home && data.home.physical && data.home.physical.preview && data.home.physical.preview.aerial &&
               (!scope.lastConstruction || Date.now() - scope.lastConstruction > 1000)) {
@@ -2694,6 +2700,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (disposed) return
         mount(true)
         if (scope.intro.open) checkServer()
+        // Whatever closed the start page or the curtain, the music never outlasts it by more than a moment.
+        if (!wantMusic()) syncMusic(true)
         if (Date.now() - lastMessage > 6000) {
           scope.$evalAsync(function () {
             if (disposed) return
@@ -2705,11 +2713,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         }
       }, 3000)
       scope.$on('$destroy', function () {
+        // First, so nothing below can leave it playing. A newer HUD already in charge keeps its music.
+        if (title.owner === me) { title.owner = null; if (title.audio) stopMusic() }
         if (freightPanel) core("setFreightPanel('')")
         if (scope.data.home && scope.data.home.physical && scope.data.home.physical.preview) core("depotCommand('cancel')")
         scope.stopDepotHold()
         if (dragEnd) dragEnd()
-        if (music) { try { music.pause() } catch (e) {} }
         if (rhinoHum) { try { rhinoHum.pause() } catch (e) {} }
         stopThrust(rhinoThrust.up, false); stopThrust(rhinoThrust.down, false)
         disposed = true

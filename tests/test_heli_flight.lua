@@ -221,15 +221,28 @@ do
   end
   for mesh in pairs(shown) do if mesh:find('^efp_needle_') then T.check(hides[mesh], mesh .. ' goes too') end end
   T.check(not hides.efp_body and not hides.efp_cab and not hides.efp_tyre_fl, 'the outside stays')
+  -- The cockpit camera is the game's own driver camera, held by real nodes.
+  local cam = part.camerasInternal[#part.camerasInternal]
+  T.eq(part.camerasInternal[1][1], 'type', 'cameras say their type'); T.eq(cam[1], 'driver', 'the pilot has a driver camera')
+  T.eq(cam[12].isInside, true, 'inside the cockpit')
+  for i = 6, 11 do T.check(at[cam[i]], 'the camera hangs on ' .. tostring(cam[i])) end
   -- The hold: each slot takes its own XL box, which the career counts as one, and the freight version has all three.
   local cargo = require('earthFreight/cargo')
   local boxes, freight = json.decode(readAll('ef_packhorse_cargo.jbeam')), json.decode(readAll('freight.pc'))
   T.eq(#part.slots, 4, 'three slots in the hold')
+  local lastEnd = -math.huge
   for i = 2, #part.slots do
     local slot = part.slots[i][1]
     local box = boxes[freight.parts[slot]]
     T.check(box and box.slotType == slot, slot .. ' takes its box'); T.eq(part.slots[i][2], '', 'and starts empty')
-    T.check(dae:find('<node id="' .. box.flexbodies[2][1] .. '"', 1, true) ~= nil, slot .. "'s box is in the model")
+    -- The box is the game's own mesh, as on a truck, so it is not in our model; only its straps are.
+    T.eq(box.flexbodies[2][1], 'cargo_load_box_xl', slot .. " is drawn with the game's box")
+    T.check(dae:find('<node id="' .. box.flexbodies[3][1] .. '"', 1, true) ~= nil, slot .. "'s straps are in the model")
+    local low, high, sum = math.huge, -math.huge, 0
+    for _, n in ipairs(box.nodes) do if type(n[2]) == 'number' then low, high, sum = math.min(low, n[3]), math.max(high, n[3]), sum + n[3] end end
+    T.near(box.flexbodies[2][4].pos.y, sum / 8, 0.001, slot .. "'s box is drawn where its nodes are")
+    T.near(high - low, 1.18, 0.001, slot .. "'s nodes are the size of the game's box")
+    T.check(low >= lastEnd, slot .. ' is clear of the box in front'); lastEnd = high
     local own = {}
     for _, n in ipairs(box.nodes) do if type(n[2]) == 'number' then own[n[1]] = true; T.check(not at[n[1]], n[1] .. ' is a new node') end end
     for _, b in ipairs(box.beams) do if b[1] and b[1] ~= 'id1:' then T.check(own[b[1]] and (own[b[2]] or at[b[2]]), b[1] .. '-' .. b[2] .. ' joins real nodes') end end

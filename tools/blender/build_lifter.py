@@ -516,37 +516,18 @@ def build_wheels(key, x, y):
     return [m.to_object(f'efp_wheels_{key}'), rim.to_object(f'efp_rim_{key}'), rubber.to_object(f'efp_tyre_{key}')]
 
 
-def build_box(place, y):
-    """An XL cargo box on its pallet, strapped to the floor: ribbed sides, steel corners and doors with bars at the back."""
+def build_straps(place, y):
+    """Two ratchet straps over one of the hold's XL cargo boxes, down to rings in the floor. The box is the game's own mesh."""
     m = Mesh()
-    w, long, high = XL_BOX
-    y0, y1, z0, z1 = y - long / 2, y + long / 2, HOLD_Z + 0.13, HOLD_Z + high
-    for x in (-0.72, 0, 0.72):
-        m.box(x - 0.08, x + 0.08, y0, y1, HOLD_Z, z0, 'dark')
-    m.bevel_box(-w / 2, w / 2, y0, y1, z0 - 0.02, z0 + 0.03, 'metal', 0.006)
-    m.box(-w / 2 + 0.03, w / 2 - 0.03, y0 + 0.03, y1 - 0.03, z0 + 0.03, z1 - 0.03, 'cabin')
-    for x in (-w / 2, w / 2):                                # steel posts and rails
-        for yy in (y0, y1):
-            m.bevel_box(*sorted((x, x - math.copysign(0.08, x))), *sorted((yy, yy + (0.08 if yy == y0 else -0.08))), z0, z1, 'stripe', 0.012)
-        for z in (z0 + 0.03, z1 - 0.07):
-            m.bevel_box(*sorted((x, x - math.copysign(0.06, x))), y0 + 0.08, y1 - 0.08, z, z + 0.07, 'stripe', 0.01)
-        for i in range(9):
-            yy = y0 + 0.2 + i * (long - 0.4) / 8
-            m.bevel_box(*sorted((x - math.copysign(0.035, x), x - math.copysign(0.008, x))), yy - 0.045, yy + 0.045, z0 + 0.1, z1 - 0.08, 'cabin', 0.01)
-    for yy, d in ((y0, 1), (y1, -1)):
-        for z in (z0 + 0.03, z1 - 0.07):
-            m.bevel_box(-w / 2 + 0.08, w / 2 - 0.08, *sorted((yy, yy + d * 0.06)), z, z + 0.07, 'stripe', 0.01)
-    m.box(-0.006, 0.006, y1 - 0.032, y1 - 0.026, z0 + 0.1, z1 - 0.07, 'seal')
-    for x in (-0.5, -0.14, 0.14, 0.5):                       # door bars and handles
-        m.tube([(x, y1 - 0.005, z0 + 0.06), (x, y1 - 0.005, z1 - 0.04)], 0.014, 'metal', 6)
-        m.bevel_box(x - 0.025, x + 0.09, y1 - 0.01, y1 + 0.012, z0 + 0.55, z0 + 0.585, 'metal', 0.004)
-    m.text('XL', 0.34, (-0.5, y1 - 0.027, z1 - 0.32), 'back', 'yellow', 0.0)
-    m.text('EARTH FREIGHT', 0.09, (0.45, y1 - 0.027, z1 - 0.3), 'back', 'stripe', 0.0)
-    for yy in (y - 0.5, y + 0.5):                            # ratchet straps down to the floor rings
-        m.prism([(-w / 2 - 0.16, yy - 0.025, HOLD_Z), (-w / 2 - 0.004, yy - 0.025, z1 + 0.004), (w / 2 + 0.004, yy - 0.025, z1 + 0.004), (w / 2 + 0.16, yy - 0.025, HOLD_Z),
-                 (w / 2 + 0.152, yy - 0.025, HOLD_Z), (w / 2, yy - 0.025, z1), (-w / 2, yy - 0.025, z1), (-w / 2 - 0.152, yy - 0.025, HOLD_Z)], (0, 0.05, 0), 'yellow')
-        m.bevel_box(w / 2 + 0.05, w / 2 + 0.11, yy - 0.04, yy + 0.04, z0 + 0.45, z0 + 0.6, 'metal', 0.01)
-    return m.to_object('efp_cargo_xl_' + place)
+    w, _long, high = XL_BOX
+    half, top = w / 2, HOLD_Z + high
+    for yy in (y - 0.3, y + 0.3):
+        m.prism([(-half - 0.16, yy - 0.025, HOLD_Z), (-half - 0.004, yy - 0.025, top + 0.004), (half + 0.004, yy - 0.025, top + 0.004), (half + 0.16, yy - 0.025, HOLD_Z),
+                 (half + 0.152, yy - 0.025, HOLD_Z), (half, yy - 0.025, top), (-half, yy - 0.025, top), (-half - 0.152, yy - 0.025, HOLD_Z)], (0, 0.05, 0), 'yellow')
+        m.bevel_box(half + 0.05, half + 0.11, yy - 0.04, yy + 0.04, HOLD_Z + 0.4, HOLD_Z + 0.55, 'metal', 0.01)
+        for x in (-half - 0.156, half + 0.156):
+            m.bevel_box(x - 0.035, x + 0.035, yy - 0.045, yy + 0.045, HOLD_Z - 0.02, HOLD_Z + 0.02, 'metal', 0.006)
+    return m.to_object('efp_straps_' + place)
 
 
 def build_hook():
@@ -565,7 +546,7 @@ def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
     objects = build_cab() + interior.build_needles() + build_body() + build_tower() + [build_ramp(), build_hook()]
-    objects += [build_box(place, y) for place, y in HOLD]
+    objects += [build_straps(place, y) for place, y in HOLD]
     objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()] + [ob for k, (x, y) in WHEELS.items() for ob in build_wheels(k, x, y)]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):
         objects += build_rotor(prefix, hub, phase, spin)

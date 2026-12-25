@@ -1530,6 +1530,41 @@ test('Title music: loops at 80% while the start page is open, fades out over six
   b.scope.toggleMusic()
   assert.equal(storage['earthFreight.titleMusic'], 'on', 'and turned back on')
 })
+test('Title music never gets stuck: it stops with the start page whatever closed it, and two HUDs share one player', () => {
+  const made = []
+  class Audio {
+    constructor(src) { this.src = src; this.paused = true; made.push(this) }
+    load() {} play() { this.paused = false; return { catch() {} } } pause() { this.paused = true }
+  }
+  const run = a => { while (a.timeouts.length) a.timeouts.shift().fn() }
+  const music = () => made.filter(x => x.src.endsWith('/title_music.wav'))
+  const a = app(undefined, undefined, { Audio })
+  a.scope.openIntro()
+  const m = music()[0]
+  a.scope.intro.open = false                       // closed without closeIntro
+  a.advance(3000); run(a)
+  assert.ok(m.paused && m.volume === 0.8, 'the next heartbeat fades it out')
+  // A second script on the same page, as when the mod loads again without closing the old HUD.
+  const window = {}
+  const old = app(undefined, undefined, { Audio, window })
+  old.scope.openIntro()
+  const count = music().length, shared = music().at(-1)
+  assert.ok(!shared.paused)
+  const fresh = app(undefined, undefined, { Audio, window })
+  assert.equal(music().length, count, 'the new HUD takes over the same player')
+  run(fresh)
+  fresh.advance(3000); run(fresh)
+  assert.ok(shared.paused, 'and stops music its own start page did not ask for')
+  old.advance(3000); run(old)
+  assert.ok(shared.paused, 'the old HUD does not start it again')
+  fresh.scope.openIntro()
+  old.handlers.$destroy()
+  assert.ok(!shared.paused, 'closing the old HUD leaves the new one its music')
+  // Anything going wrong as a HUD closes still stops the music.
+  fresh.scope.data = null
+  try { fresh.handlers.$destroy() } catch (e) {}
+  assert.ok(shared.paused, 'closing the HUD stops it')
+})
 test('Gate sound: plays once each time a depot gate near the player starts to open', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }

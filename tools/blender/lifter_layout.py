@@ -61,9 +61,11 @@ def uv(key, p, n):
 
 # --- The cargo hold ------------------------------------------------------------------------------------------------
 # Three places for an XL cargo box, along the middle of the hold and balanced about the helicopter's middle: the place
-# and the y of its centre. A box is (width, length, height) in metres and stands on the floor at HOLD_Z.
-HOLD = (('front', -1.0), ('middle', 1.3), ('rear', 3.6))
-HOLD_Z, XL_BOX = 0.975, (1.8, 2.0, 1.45)
+# and the y of its centre. The box is the game's own, the one trucks and trailers carry: XL_BOX is the size (width,
+# length, height, in metres) of its mesh XL_MESH, turned XL_TURN degrees as on the trailers, standing on the floor at HOLD_Z.
+HOLD = (('front', -0.2), ('middle', 1.3), ('rear', 2.8))
+HOLD_Z, XL_BOX = 0.975, (1.0, 1.18, 1.034)
+XL_MESH, XL_TURN = 'cargo_load_box_xl', 90
 
 
 # --- The instrument picture ----------------------------------------------------------------------------------------
