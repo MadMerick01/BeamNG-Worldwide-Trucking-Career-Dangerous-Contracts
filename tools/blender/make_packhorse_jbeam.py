@@ -36,17 +36,51 @@ GEAR = {'fl': (1.3, -4.5), 'fr': (-1.3, -4.5), 'rl': (1.6, 4.6), 'rr': (-1.6, 4.
 FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 400, 115
 
 FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
-# The wheel legs. Each is a small stiff carrier (two tyre contacts, two low corners, a top and a fork) held by level arms
+# The wheel legs. Each is a small stiff carrier (an axle, two low corners, a top and a fork) held by level arms
 # to the next station, low and high, so it can only slide straight up and down. A spring and damper strut from the low
 # corners to the roof carries the weight; past STROKE a bump stop takes over. Rates are for a whole leg.
 LEG_BEAM = {'beamSpring': 4000000, 'beamDamp': 400, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 LEGS = {   # by axle: the station the arms reach to, the station whose roof carries the strut, N/m, N s/m squashing and stretching
-    'f': {'arms': 's0', 'strut': 's1', 'spring': 160000, 'damp': 15000, 'rebound': 24000},
-    'r': {'arms': 's3', 'strut': 's4', 'spring': 280000, 'damp': 26000, 'rebound': 42000},
+    'f': {'arms': 's0', 'strut': 's1', 'spring': 190000, 'damp': 16500, 'rebound': 26000},
+    'r': {'arms': 's3', 'strut': 's4', 'spring': 330000, 'damp': 28500, 'rebound': 45500},
 }
 STROKE = 0.16                 # metres a leg squashes from standing empty to its bump stop
 STOP_SPRING, STOP_DAMP = 1200000, 15000
-TYRE_X, AXLE_Z = 0.16, 0.45   # each tyre's middle, either side of the leg; axle height
+CORNER_X, AXLE_X, AXLE_Z = 0.16, 0.2, 0.45   # low corners and axle ends, either side of the leg; axle height
+# The front axles also turn about the leg, on a knuckle: a steering ram from the fork to the outer axle end turns each
+# STEER_DEG either way (keep it as in earthFreightHeli/ground.lua).
+STEER_DEG, KNUCKLE_Y, FORK_Y = 35, -0.3, 0.35
+STEER_BEAM = {'beamSpring': 3000000, 'beamDamp': 600, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+# The tyres: one of the game's own wheels a leg, as wide as the pair. The spring and friction numbers follow the game's
+# heavy twin tyres, firmer for this weight.
+WHEEL_RAYS, HUB_NODE_KG, TYRE_NODE_KG = 16, 1.8, 0.8
+WHEEL_KG = 2 * WHEEL_RAYS * (HUB_NODE_KG + TYRE_NODE_KG)
+WHEEL = {
+    'disableMeshBreaking': True, 'disableHubMeshBreaking': True, 'hasTire': True,
+    'enableTireReinfBeams': False, 'enableTireLbeams': True, 'enableTireSideReinfBeams': False,
+    'enableTreadReinfBeams': True, 'enableTirePeripheryReinfBeams': True,
+    'radius': 0.45, 'tireWidth': 0.54, 'hubRadius': 0.26, 'hubWidth': 0.5, 'wheelOffset': 0, 'numRays': WHEEL_RAYS,
+    'hubTreadBeamSpring': 2001000, 'hubTreadBeamDamp': 10, 'hubPeripheryBeamSpring': 2001000, 'hubPeripheryBeamDamp': 10,
+    'hubSideBeamSpring': 2001000, 'hubSideBeamDamp': 10, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
+    'hubNodeWeight': HUB_NODE_KG, 'hubNodeMaterial': '|NM_METAL', 'hubFrictionCoef': 0.5,
+    'wheelSideBeamSpring': 130000, 'wheelSideBeamDamp': 80, 'wheelSideBeamSpringExpansion': 691500, 'wheelSideBeamDampExpansion': 80,
+    'wheelSideTransitionZone': 0.08, 'wheelSideBeamPrecompression': 0.99,
+    'wheelReinfBeamSpring': 25000, 'wheelReinfBeamDamp': 190, 'wheelReinfBeamDampCutoffHz': 500, 'wheelReinfBeamPrecompression': 0.99,
+    'wheelTreadBeamSpring': 160000, 'wheelTreadBeamDamp': 110, 'wheelTreadBeamDampCutoffHz': 500, 'wheelTreadBeamPrecompression': 0.99,
+    'wheelTreadReinfBeamSpring': 260000, 'wheelTreadReinfBeamDamp': 85, 'wheelTreadReinfBeamDampCutoffHz': 500, 'wheelTreadReinfBeamPrecompression': 0.99,
+    'wheelPeripheryBeamSpring': 100000, 'wheelPeripheryBeamDamp': 65, 'wheelPeripheryBeamDampCutoffHz': 500, 'wheelPeripheryBeamPrecompression': 0.99,
+    'wheelPeripheryReinfBeamSpring': 150000, 'wheelPeripheryReinfBeamDamp': 55, 'wheelPeripheryReinfBeamDampCutoffHz': 500,
+    'wheelPeripheryReinfBeamPrecompression': 0.99,
+    'nodeWeight': TYRE_NODE_KG, 'nodeMaterial': '|NM_RUBBER', 'triangleCollision': False, 'pressurePSI': 100, 'dragCoef': 0,
+    'frictionCoef': 1.0, 'slidingFrictionCoef': 1.0, 'treadCoef': 0.7,
+    'noLoadCoef': 1.35, 'loadSensitivitySlope': 0.00005, 'fullLoadCoef': 0.6, 'softnessCoef': 0.7,
+    'wheelSideBeamDeform': 'FLT_MAX', 'wheelSideBeamStrength': 'FLT_MAX', 'wheelTreadBeamDeform': 'FLT_MAX', 'wheelTreadBeamStrength': 'FLT_MAX',
+    'wheelPeripheryBeamDeform': 'FLT_MAX', 'wheelPeripheryBeamStrength': 'FLT_MAX',
+    'brakeTorque': 8000, 'parkingTorque': 10000, 'enableBrakeThermals': False, 'selfCollision': False, 'collision': True,
+}
+# The fuel tank (litres): the game's own kind, so its fuel gauge, pumps and Refuel work. The fuel's weight goes on these
+# floor nodes, near the middle between the rotors. Turbines burn diesel happily, and truck stops sell it.
+TANK_LITRES, START_LITRES, TANK_NODES = 3800, 1900, ('s3fl', 's3fr', 's4fl', 's4fr')
 LATCH_BEAM = {'beamSpring': 100000, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 SOLID = {   # the doors give a little when they hit something; the ramp and floor carry a loaded truck
     'DOOR_BEAM': {'beamSpring': 400000, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
@@ -54,7 +88,7 @@ SOLID = {   # the doors give a little when they hit something; the ramp and floo
     'DECK_BEAM': {'beamSpring': 2500000, 'beamDamp': 1000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
 }
 
-MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_hook_c', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl', 'efp_gear_rr',
+MESHES = ['efp_cab', 'efp_cab_fine', 'efp_cockpit', 'efp_body', 'efp_body_fine', 'efp_cabin', 'efp_tower', 'efp_tower_fine', 'efp_hook_c', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl', 'efp_gear_rr',
           'efp_rotor_f_blur', 'efp_rotor_r_blur']
 # The turning parts: (electrics value, mesh, station whose nodes carry it, axis, degrees at 1). Each turns about its own
 # origin. The blades turn about the hub by efh_rotor (degrees, from efHeliFlight.lua): a floor node, the
@@ -143,22 +177,48 @@ def latches(stations):
 
 
 def leg_nodes(k, stations):
-    """One wheel leg's nodes: tyre contacts c, low corners l, top t and fork f. The corners stand level with the arms'
-    station, floor and roof, so the arms swing the whole leg straight up."""
+    """One wheel leg's nodes: outer and inner axle end ao and ai, the leg's foot p between them, low corners l, top t, fork f and, on
+    the front legs, the knuckle h that steers with the axle. The corners stand level with the arms' station, floor and
+    roof, so the arms swing the whole leg straight up."""
     x, y = GEAR[k]
+    out = math.copysign(AXLE_X, x)
     top = next(n[3] for n in stations if n[0] == LEGS[k[0]]['arms'] + 'rl')
-    kg = GEAR_KG / 6
-    return [(f'g{k}_c1', x + TYRE_X, y, 0.0, kg), (f'g{k}_c2', x - TYRE_X, y, 0.0, kg),
-            (f'g{k}_l1', x + TYRE_X, y, FLOOR_Z, kg), (f'g{k}_l2', x - TYRE_X, y, FLOOR_Z, kg),
-            (f'g{k}_t', x, y, top, kg), (f'g{k}_f', x, y + 0.35, AXLE_Z, kg)]
+    nodes = [('ao', x + out, y, AXLE_Z), ('ai', x - out, y, AXLE_Z), ('p', x, y, AXLE_Z), ('t', x, y, top),
+             ('l1', x + CORNER_X, y, FLOOR_Z), ('l2', x - CORNER_X, y, FLOOR_Z), ('f', x, y + FORK_Y, AXLE_Z)]
+    if k[0] == 'f':
+        nodes.insert(4, ('h', x, y + KNUCKLE_Y, AXLE_Z))
+    return [(f'g{k}_{n}', *place, GEAR_KG / len(nodes)) for n, *place in nodes]
 
 
 def leg_carrier(k):
-    """The stiff beams of one leg: every node to every other, and the arms."""
+    """The stiff beams of one leg: every node to every other, and the arms. A front axle is held only to its knuckle and
+    to the leg's foot and top, so it can turn about them."""
     side, far = k[1], LEGS[k[0]]['arms']
-    beams = list(itertools.combinations([f'g{k}_{n}' for n in ('c1', 'c2', 'l1', 'l2', 't', 'f')], 2))
+    still = ('p', 'l1', 'l2', 't', 'f') + (() if k[0] == 'f' else ('ao', 'ai'))
+    beams = [(f'g{k}_{a}', f'g{k}_{b}') for a, b in itertools.combinations(still, 2)]
+    if k[0] == 'f':
+        beams += [(f'g{k}_{a}', f'g{k}_{b}') for a, b in itertools.combinations(('ao', 'ai', 'h', 'p', 't'), 2) if (a, b) != ('p', 't')]
     beams += [(f'g{k}_{n}', f'{far}f{e}') for n in ('l1', 'l2') for e in (side, 'c')]
     return beams + [(f'g{k}_t', f'{far}r{e}') for e in (side, 'c')]
+
+
+def steering():
+    """The two steering rams. efh_steer (-1 to 1, + = right, from efHeliFlight.lua) makes the left one longer and the right
+    one shorter, each by what turns its axle STEER_DEG."""
+    straight = math.hypot(AXLE_X, FORK_Y)
+    swing = 2 * AXLE_X * FORK_Y * math.sin(math.radians(STEER_DEG))
+    limits = {'inLimit': round(math.sqrt(straight ** 2 - swing) / straight, 4), 'outLimit': round(math.sqrt(straight ** 2 + swing) / straight, 4)}
+    return [['id1:', 'id2:'], {**STEER_BEAM, **limits, 'inputSource': 'efh_steer', 'inRate': 4, 'outRate': 4}] + \
+           [['g' + k + '_ao', 'g' + k + '_f', {'inputFactor': 1 if k == 'fl' else -1}] for k in ('fl', 'fr')]
+
+
+def wheels():
+    """The four wheels, on their axles. The brakes push against the knuckle in front and the fork at the back."""
+    rows = [['name', 'hubGroup', 'group', 'node1:', 'node2:', 'nodeS', 'nodeArm:', 'wheelDir'], dict(WHEEL)]
+    for k in GEAR:
+        n = k.upper()
+        rows.append([n, 'wheel_' + n, 'tire_' + n, f'g{k}_ao', f'g{k}_ai', 9999, f"g{k}_{'h' if k[0] == 'f' else 'f'}", 1 if k[1] == 'r' else -1])
+    return rows
 
 
 def leg_struts(pos, weights):
@@ -242,13 +302,14 @@ def build():
     solid_nodes, solid_beams, solid_tris = solid_parts(stations)
     every = stations + pylon + tower + gear + latch_nodes + solid_nodes
     total = sum(n[4] for n in every)
-    scale = EMPTY_KG / total
+    dry = EMPTY_KG - WHEEL_KG * len(GEAR)                 # the game adds the wheels' own nodes to these
+    scale = dry / total
     pos = {n[0]: (n[1], n[2], n[3]) for n in every}
 
     middle = sum(n[2] * n[4] for n in every) / total
     front, rear = GEAR['fl'][1], GEAR['rl'][1]
     share = {'f': (rear - middle) / (rear - front) / 2, 'r': (middle - front) / (rear - front) / 2}
-    weights = {k: EMPTY_KG * 9.81 * share[k[0]] for k in GEAR}
+    weights = {k: (EMPTY_KG * share[k[0]] - WHEEL_KG - GEAR_KG * scale) * 9.81 for k in GEAR}      # what each spring holds up
 
     beams = []
     # Each station braced across, and every node joined to every node of the next station.
@@ -283,7 +344,7 @@ def build():
     tris += solid_tris
 
     def node_rows(group):
-        return [[n[0], round(n[1], 3), round(n[2], 3), round(n[3], 3)] for n in group]
+        return [[n[0], round(n[1], 3), round(n[2], 3), round(n[3], 3)] + ([{'engineGroup': 'fuel'}] if n[0] in TANK_NODES else []) for n in group]
 
     nodes = [['id', 'posX', 'posY', 'posZ'],
              {'collision': True, 'selfCollision': False, 'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL',
@@ -293,10 +354,12 @@ def build():
             nodes.append({'nodeWeight': round(kg * scale, 2)})
             nodes += node_rows([n for n in group if n[4] == kg])
     # The legs, doors and ramp are not in efp_frame: the body's meshes follow every node of that group, so a part that moves
-    # would stretch them. Each leg has its own group, which its wheels' mesh follows.
-    nodes += [{'nodeWeight': round(GEAR_KG / 6 * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
+    # would stretch them. Each axle has its own group, which its fork and brakes follow; a front one steers, so the rest of its leg is apart.
+    nodes += [{'collision': False}]
     for k, group in legs.items():
-        nodes += [{'group': 'efp_leg_' + k}, {'collision': True}] + node_rows(group[:2]) + [{'collision': False}] + node_rows(group[2:])
+        turning = 5 if k[0] == 'f' else len(group)
+        nodes += [{'nodeWeight': round(group[0][4] * scale, 2)}, {'group': 'efp_axle_' + k}] + node_rows(group[:turning])
+        nodes += [{'group': 'efp_leg_' + k}] + node_rows(group[turning:]) if turning < len(group) else []
     nodes += [{'collision': True}]
     nodes += [{'group': 'efp_solid'}, {'nodeWeight': round(LATCH_KG * scale, 2)}, {'collision': False}] + node_rows(latch_nodes) + [{'collision': True}]
     for kg in sorted({n[4] for n in solid_nodes}):
@@ -318,7 +381,9 @@ def build():
         ],
         'controller': [['fileName'], ['efHeliFlight', {}], ['efHeliDoors', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES]
-                       + [['efp_wheels_' + k, ['efp_leg_' + k]] for k in GEAR],
+                       + [['efp_wheels_' + k, ['efp_axle_' + k]] for k in GEAR]
+                       + [['efp_rim_' + k, ['wheel_' + k.upper()]] for k in GEAR]
+                       + [['efp_tyre_' + k, ['wheel_' + k.upper(), 'tire_' + k.upper()]] for k in GEAR],
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
                    'offset', 'multiplier']]
                  + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
@@ -334,6 +399,10 @@ def build():
                  + [dict(LATCH_BEAM)] + [list(b) for b in latch_beams]
                  + [x for kind, group in solid_beams.items() for x in [dict(SOLID[kind])] + [list(b) for b in group]]
                  + leg_struts(pos, weights),              # last, so their settings reach no other beam
+        'hydros': steering(),
+        'pressureWheels': wheels(),
+        'energyStorage': [['type', 'name'], ['fuelTank', 'mainTank']],
+        'mainTank': {'energyType': 'diesel', 'fuelCapacity': TANK_LITRES, 'startingFuelCapacity': START_LITRES, 'fuel': {'[engineGroup]:': ['fuel']}},
         'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in tris],
     }
     # A beam option set inside the list stays set for later beams in the same section; end on the frame's values.
@@ -386,7 +455,7 @@ def main():
         parts = {'ef_packhorse_hold_' + place: hold_part(place) if fitted else '' for place, _y in HOLD}
         (OUT / f'{config}.pc').write_text(json.dumps({'format': 2, 'model': 'ef_packhorse', 'mainPartName': 'ef_packhorse', 'parts': parts, 'vars': {}}, indent=2) + '\n')
     (OUT / 'main.materials.json').write_text(json.dumps(materials(), indent=1) + '\n')
-    total = sum(n[4] * scale for n in every)
+    total = sum(n[4] * scale for n in every)               # without the wheels
     mid = [sum(n[k] * n[4] * scale for n in every) / total for k in (1, 2, 3)]
     print(f'{len(every)} nodes, {total:.0f} kg, centre of mass x {mid[0]:.2f} y {mid[1]:.2f} z {mid[2]:.2f}')
 

@@ -110,7 +110,7 @@ M.CARS = {
 -- The Aircraft yard (MadMerick, 25 Dec): our own aircraft, shipped with this mod. They fly the same jobs as trucks and
 -- need a Pilot licence (licence.lua), so they have no place on the truck licences' lots.
 M.AIRCRAFT = {
-  { model = 'ef_packhorse', key = 'freight', name = 'EF-2 Packhorse', price = 2400000, slots = 384, kg = 7500,
+  { model = 'ef_packhorse', key = 'freight', name = 'EF-2 Packhorse', price = 2400000, slots = 384, kg = 7500, tank = 3800,
     about = 'Heavy-lift helicopter with three XL cargo boxes in the hold' },
 }
 

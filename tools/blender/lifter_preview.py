@@ -21,6 +21,7 @@ SHOTS = {
     'lifter-gauges': ((-0.75, -5.45, 1.95), (-0.72, -6.3, 1.6), 30, False, 1.0),
     'lifter-doors': ((9.2, -13.0, 3.0), (0.6, -4.4, 2.0), 45, False, 0),
     'lifter-freight': ((4.6, 14.2, 2.9), (0.1, 4.5, 1.9), 42, True, 0.4),
+    'lifter-far': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),       # as the game draws it from far away
     'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
 }
 
@@ -70,7 +71,7 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
     fill.rotation_euler = (math.radians(-38), 0, 0)
     scene.collection.objects.link(fill)
     # The needles as they stand in a gentle cruise.
-    shown = {'efh_aspd': 160, 'efh_rpm': 240, 'efh_alt': 420, 'efh_heading': 40, 'efh_vsi': 1.5, 'efh_power_kw': 1900, 'efh_lever': 0.45, 'efh_roll': 6}
+    shown = {'efh_aspd': 160, 'efh_rpm': 240, 'efh_alt': 420, 'efh_heading': 40, 'efh_vsi': 1.5, 'efh_power_kw': 1900, 'efh_lever': 0.45, 'efh_ng': 0.88, 'efh_fuel': 0.6, 'efh_roll': 6}
     for name, value, per, *_ in G.NEEDLES + G.HORIZONS:
         o = bpy.data.objects['efp_needle_' + name]
         o.rotation_euler = (math.radians(G.TILT_DEG), -math.radians(shown[value] * per), 0)
@@ -80,6 +81,9 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
         for o in bpy.data.objects:
             if o.name.startswith('efp_cargo_xl_'):
                 o.hide_render = name != 'lifter-freight'
+            elif o.name.startswith('efp_') and not o.name.endswith('_blur'):       # what packhorseDetail.lua hides
+                fine = o.name.endswith('_fine') or o.name.startswith(('efp_cockpit', 'efp_cabin', 'efp_needle_', 'efp_hook_c', 'efp_gear_', 'efp_wheels_'))
+                o.hide_render = name == 'lifter-far' and fine
         ramp.rotation_euler[0] = math.radians(-ramp_degrees if down else 0)
         swing = math.radians(door_degrees if name == 'lifter-doors' else 0)
         left.rotation_euler[2], right.rotation_euler[2] = -swing, swing

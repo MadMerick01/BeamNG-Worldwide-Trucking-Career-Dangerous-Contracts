@@ -146,7 +146,7 @@ The Aircraft yard is in the Garage's shop. It sells the EF-2 Packhorse, our own 
 You need a Pilot licence to buy one and to take jobs in it. It costs {pilotPrice} once, at the Aircraft yard, whatever your truck licence. Flying doesn't add km to your truck licence.
 It comes with three XL cargo boxes that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
 Fly to the pickup, land close to it and stop, then load. A hover doesn't count: it has to be on the ground. Deliver in the same way.
-It burns no fuel yet. The Packhorse help section has the controls.
+It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Packhorse help section has the controls.
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
@@ -223,13 +223,16 @@ Our own helicopter, the EF-2 Packhorse, is what you hire online. You can also bu
 # flyingtruck | Packhorse
 Online, the Packhorse tab hires our own heavy-lift helicopter, the EF-2 Packhorse, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version.
 The dash shows speed in km/h, rotor RPM, height, heading and climb for each pilot, with engine power, lift and turbine gauges beside the screens. Green is normal, amber is a warning and red is too far.
-The wheels have springs and dampers. Come down gently: a hard landing uses up their travel and hits the stops.
+The wheels roll, brake and steer, on springs and dampers. Come down gently: a hard landing uses up their travel and hits the stops.
+On the ground with the rotors at full speed, hold the stick (or up arrow) forward to taxi, and turn with the pedals (A and D). Pull back to brake, then to back up. Let go and it stops and parks itself. Space is the wheel brake.
 Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. You can drive a vehicle up the ramp, but nothing ties it down in flight.
-The rotors start by themselves and take about 15 seconds to spin up.
+Press I (X on a gamepad) to start the engines. The rotors reach full speed in about 20 seconds, and it can't lift off before that. Press I again to stop them. In the air you have to press it twice.
+It burns fuel faster the harder it works: a heavy load, climbing and hovering use the most. The fuel gauge is beside the left screen, and a message warns you when fuel is low.
+If the tank runs dry in flight, both engines stop. Keep some forward speed and the rotors keep turning on the way down, but expect a very hard landing.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 For a joystick, sit in the Packhorse, open Options, Controls, and bind your axes to the Packhorse's cyclic, pedals and collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
-N turns the flying assists off and on, and I stops or starts the rotors.
+N turns the flying assists off and on.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.

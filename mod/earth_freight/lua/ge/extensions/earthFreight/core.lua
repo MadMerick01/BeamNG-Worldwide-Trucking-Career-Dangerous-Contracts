@@ -4760,6 +4760,7 @@ function M.new(deps)
     rules.pilotPrice = dollars(licence.PILOT.price)
     rules.packhorsePrice = dollars(require('earthFreight/carYard').AIRCRAFT[1].price)
     rules.packhorseLoad = tonnes(require('earthFreight/carYard').AIRCRAFT[1].kg)
+    rules.packhorseTank = require('earthFreight/measurements').litres(require('earthFreight/carYard').AIRCRAFT[1].tank)
     rules.licencePriceMC = price('MC'); rules.licencePriceRT = price('RT')
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end
@@ -5697,8 +5698,11 @@ function M.builderDropKey()
   end)
 end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
+local packhorseDetail
 function M.onUpdate(dtReal, dtSim)
   return safely(function()
+    packhorseDetail = packhorseDetail or require('earthFreight/packhorseDetail').new()
+    packhorseDetail:update(dtReal)
     if active and active.trial then active:trialUpdate(dtReal, dtSim)
     elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end
   end)

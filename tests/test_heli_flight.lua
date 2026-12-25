@@ -9,6 +9,8 @@ local rotor = dofile(heli .. 'rotor.lua')
 local mixer = dofile(heli .. 'mixer.lua')
 local assists = dofile(heli .. 'assists.lua')
 local flight = dofile(heli .. 'flight.lua')
+local turbine = dofile(heli .. 'turbine.lua')
+local ground = dofile(heli .. 'ground.lua')
 local V = flight.vec
 local rad, deg = math.rad, math.deg
 
@@ -102,6 +104,18 @@ local function readJbeam()
       nodes[#nodes + 1] = { id = row[1], local_ = V.v(row[2], row[3], row[4]), mass = weight }
     end
   end
+  -- The game makes the wheels' own nodes, so they stand in for them here: their weight on the axles, and where the tyres touch.
+  local w = part.pressureWheels[2]
+  for i = 3, #part.pressureWheels do
+    for _, end_ in ipairs({ 4, 5 }) do
+      for _, n in ipairs(nodes) do
+        if n.id == part.pressureWheels[i][end_] then
+          nodes[#nodes + 1] = { local_ = V.v(n.local_.x, n.local_.y, n.local_.z - w.radius), mass = w.numRays * (w.hubNodeWeight + w.nodeWeight) }
+          break
+        end
+      end
+    end
+  end
   return part, nodes
 end
 local part, NODES = readJbeam()
@@ -113,7 +127,7 @@ do
   T.near(mid.x, 0, 0.01, 'centred side to side')
   T.check(mid.y > -4.3 + 4 and mid.y < 7.2 - 4, 'centre of mass between the rotors (' .. mid.y .. ')')
   local names = {}
-  for _, n in ipairs(NODES) do names[n.id] = true end
+  for _, n in ipairs(NODES) do if n.id then names[n.id] = true end end
   T.check(names.hubf and names.hubr, 'the jbeam has both hub nodes the flight script looks for')
   for _, ref in ipairs(part.refNodes[2]) do T.check(names[ref], 'refNode ' .. ref .. ' exists') end
   -- Every mesh the jbeam shows is in the model, and every material in the model is in the game's list.
@@ -139,7 +153,7 @@ do
   -- Each wheel leg has its own nodes, which its wheels follow, a wound-up spring and a stop, and no stiff beam to the body
   -- that would hold it still: its arms are level, so it can only slide up and down.
   local at, spring, stop = {}, {}, {}
-  for _, n in ipairs(NODES) do at[n.id] = n.local_ end
+  for _, n in ipairs(NODES) do if n.id then at[n.id] = n.local_ end end
   local set = {}
   for _, b in ipairs(part.beams) do
     if b[1] == nil then for k, x in pairs(b) do set[k] = x end
@@ -159,9 +173,54 @@ do
   end
   for _, leg in ipairs({ 'fl', 'fr', 'rl', 'rr' }) do
     T.eq(spring[leg], 2, leg .. ' has its springs'); T.eq(stop[leg], 2, leg .. ' has its stops')
-    T.eq(groupOf['g' .. leg .. '_c1'], 'efp_leg_' .. leg, leg .. ' is a group of its own')
+    T.eq(groupOf['g' .. leg .. '_ao'], 'efp_axle_' .. leg, leg .. ' is a group of its own')
     T.check(dae:find('<node id="efp_wheels_' .. leg .. '"', 1, true) ~= nil, leg .. ' has wheels')
   end
+  -- The wheels: one on each axle, that rolls and brakes; the front two steer on a ram each and the back two are held straight.
+  local wheel, rolling = part.pressureWheels[2], {}
+  for i = 3, #part.pressureWheels do
+    local w = part.pressureWheels[i]
+    T.check(at[w[4]] and at[w[5]] and at[w[7]], w[1] .. ' is on real nodes')
+    T.near(at[w[4]].z, wheel.radius, 1e-6, w[1] .. ' touches the ground')
+    T.check(math.abs(at[w[4]].x) > math.abs(at[w[5]].x), w[1] .. ' starts from its outer end')
+    T.eq(w[8], at[w[4]].x < 0 and 1 or -1, w[1] .. ' rolls the way the game\'s own do'); rolling[w[2]], rolling[w[3]] = true, true
+  end
+  T.eq(#part.pressureWheels, 6, 'four wheels'); T.check(wheel.brakeTorque > 0 and wheel.parkingTorque > 0, 'with brakes')
+  for i = 2, #part.flexbodies do
+    local mesh, groups = part.flexbodies[i][1], part.flexbodies[i][2]
+    if mesh:find('^efp_rim_') or mesh:find('^efp_tyre_') then for _, g in ipairs(groups) do T.check(rolling[g], mesh .. ' rolls') end end
+  end
+  T.eq(#part.hydros, 4, 'two steering rams')
+  for i = 3, 4 do
+    local ram, o = part.hydros[i], part.hydros[2]
+    local a, f = at[ram[1]], at[ram[2]]
+    local mid = V.v((a.x > 0 and 1 or -1) * 1.3, a.y, a.z)
+    local function length(steer)       -- the axle turned to the right by steer degrees (clockwise from above)
+      local t, x, y = rad(-steer), a.x - mid.x, a.y - mid.y
+      return V.len(V.sub(V.v(mid.x + x * math.cos(t) - y * math.sin(t), mid.y + x * math.sin(t) + y * math.cos(t), a.z), f))
+    end
+    for _, way in ipairs({ 1, -1 }) do
+      local put = way * ram[3].inputFactor
+      T.near(length(way * ground.STEER_DEG) / length(0), put > 0 and o.outLimit or o.inLimit, 1e-3, ram[1] .. ' steers ' .. way)
+    end
+    T.eq(o.inputSource, 'efh_steer', 'by the pedals')
+  end
+  -- The fuel tank: the game's own kind, burning diesel, its weight on real nodes near the middle.
+  T.eq(part.energyStorage[2][2], 'mainTank', 'a fuel tank'); T.eq(part.mainTank.energyType, 'diesel', 'of diesel, which the pumps sell')
+  T.eq(part.mainTank.fuelCapacity, require('earthFreight/carYard').AIRCRAFT[1].tank, 'as big as the yard says')
+  local wet = 0
+  for _, n in ipairs(part.nodes) do if type(n[5]) == 'table' and n[5].engineGroup == 'fuel' then wet = wet + 1 end end
+  T.eq(wet, 4, 'on four nodes')
+  -- The detail that goes with distance is all in the model, and none of it is the outside skin.
+  local detail, shown = require('earthFreight/packhorseDetail'), {}
+  for i = 2, #part.flexbodies do shown[part.flexbodies[i][1]] = true end
+  for i = 2, #part.props do shown[part.props[i][2]] = true end
+  local inside, hides = 0, {}
+  for _, list in ipairs({ detail.INSIDE, detail.FINE }) do
+    for _, mesh in ipairs(detail.meshes(list)) do T.check(shown[mesh], mesh .. ' is a real mesh'); hides[mesh] = true end
+  end
+  for mesh in pairs(shown) do if mesh:find('^efp_needle_') then T.check(hides[mesh], mesh .. ' goes too') end end
+  T.check(not hides.efp_body and not hides.efp_cab and not hides.efp_tyre_fl, 'the outside stays')
   -- The hold: each slot takes its own XL box, which the career counts as one, and the freight version has all three.
   local cargo = require('earthFreight/cargo')
   local boxes, freight = json.decode(readAll('ef_packhorse_cargo.jbeam')), json.decode(readAll('freight.pc'))
@@ -226,7 +285,7 @@ local function newSim(height, scale)
   for _, n in ipairs(NODES) do lowest = math.min(lowest, n.local_.z) end
   local sim = { P = V.v(0, 0, com.z - lowest + height), vel = V.v(0, 0, 0), w = V.v(0, 0, 0), f = V.v(0, -1, 0),
                 u = V.v(0, 0, 1), com = com, scale = scale or 1, restZ = com.z - lowest, t = 0 }
-  sim.state = flight.new(rotor, mixer, assists)
+  sim.state = flight.new(rotor, mixer, assists, turbine, ground)
   return sim
 end
 
@@ -278,7 +337,7 @@ local function attitude(sim) return flight.attitude(sim.f, sim.u, sim.w) end
 -- Hovering hands off, high up, rotors at speed: it stays put and level.
 do
   local sim = newSim(60)
-  sim.state.spool = 1
+  turbine.runUp(sim.state.engines)
   local z0 = sim.P.z
   local r = fly(sim, {}, 20)
   local a = attitude(sim)
@@ -302,7 +361,7 @@ end
 
 -- Collective up climbs, down sinks, at about the rates the assists ask for.
 do
-  local sim = newSim(60); sim.state.spool = 1
+  local sim = newSim(60); turbine.runUp(sim.state.engines)
   fly(sim, {}, 3)
   fly(sim, { collective = 1 }, 8)
   T.check(sim.vel.z > assists.CLIMB * 0.6, 'full collective climbs (' .. sim.vel.z .. ' m/s)')
@@ -312,7 +371,7 @@ end
 
 -- Pedal right turns the nose right on the spot, holding height.
 do
-  local sim = newSim(60); sim.state.spool = 1
+  local sim = newSim(60); turbine.runUp(sim.state.engines)
   local z0 = sim.P.z
   fly(sim, { pedal = 1 }, 6)
   local rate = deg(attitude(sim).yawRate)
@@ -324,7 +383,7 @@ end
 
 -- Fully loaded to 18 t it still hovers.
 do
-  local sim = newSim(60, 18000 / 9500); sim.state.spool = 1
+  local sim = newSim(60, 18000 / 9500); turbine.runUp(sim.state.engines)
   local z0 = sim.P.z
   local r = fly(sim, {}, 15)
   T.check(math.abs(sim.P.z - z0) < 2, 'at 18 t it holds its height (' .. sim.P.z - z0 .. ' m)')
@@ -336,12 +395,73 @@ do
   local sim = newSim(0)
   local z0 = sim.P.z
   local r = fly(sim, {}, 16)
-  T.near(r.spool, 1, 1e-9, 'the rotors spin up in about 15 seconds')
+  T.eq(r.spool, 0, 'the engines are off until started')
+  fly(sim, { collective = 1 }, 2); T.eq(sim.state.pilot.lever <= assists.GROUND_LEVER, true, 'and the lever stays down')
+  sim.state.engines.on = true
+  r = fly(sim, { collective = 1 }, 10); T.check(r.spool > 0 and r.spool < 0.5, 'the rotors start to turn'); T.check(sim.P.z - z0 < 0.05, 'and cannot lift it yet')
+  r = fly(sim, {}, 11)
+  T.near(r.spool, 1, 0.01, 'at full speed in about 20 seconds'); T.near(r.rpm, 240, 2, 'at 240 rpm')
   T.check(sim.P.z - z0 < 0.05, 'and it sits on the ground until asked')
   fly(sim, { collective = 1 }, 6)
   T.check(sim.P.z - z0 > 10, 'collective up lifts it off (' .. sim.P.z - z0 .. ' m)')
   fly(sim, {}, 10)
   T.check(math.abs(sim.vel.z) < 1, 'let go and it holds a hover (' .. sim.vel.z .. ' m/s)')
+end
+
+-- The governor holds the rotors through a hard pull, fuel is burnt by the work done, and too much weight is too much.
+do
+  for _, kg in ipairs({ 9500, 18000 }) do
+    local sim = newSim(60, kg / 9500); turbine.runUp(sim.state.engines); fly(sim, {}, 6)
+    local low = 2
+    for _ = 1, 8 * 60 do low = math.min(low, frame(sim, { collective = 1 }, 1 / 60).spool) end
+    T.check(low > 0.9, kg .. ' kg: a hard pull keeps the rotors turning (' .. low .. ')')
+    T.check(sim.vel.z > 4, 'and climbs (' .. sim.vel.z .. ' m/s)')
+  end
+  local sim = newSim(60, 18000 / 9500); turbine.runUp(sim.state.engines)
+  local r = fly(sim, {}, 8)
+  T.near(r.engines.flow * 3600, 1130, 120, 'a hover at 18 t burns about 1.1 t of fuel an hour'); T.eq(r.engines.lit, 2, 'on both engines')
+  -- Out of fuel: the engines stop. Flying along, the air keeps the rotors turning and it comes down hard, not like a stone.
+  sim = newSim(120); turbine.runUp(sim.state.engines); fly(sim, { forward = 0.6 }, 12)
+  local touch
+  for _ = 1, 40 * 60 do
+    local v, high = sim.vel.z, sim.P.z - sim.restZ
+    r = frame(sim, { forward = high < 16 and -0.5 or 0.6, fuelled = false }, 1 / 60)
+    if sim.P.z <= sim.restZ + 0.01 then touch = v; break end
+  end
+  T.eq(r.engines.lit, 0, 'an empty tank stops the engines'); T.check(touch and touch > -12, 'and it glides down (' .. tostring(touch) .. ' m/s)')
+  r = fly(sim, { fuelled = false }, 60); T.eq(r.spool, 0, 'then the rotors stop')
+end
+
+-- On its wheels: the stick taxis it, letting go brakes and parks it, and the pedals steer.
+do
+  local on = { onGround = true, ready = true, assisted = true, speed = 0 }
+  local function at(input, speed, change)
+    local s = {}
+    for k, x in pairs(on) do s[k] = x end
+    for k, x in pairs(change or {}) do s[k] = x end
+    s.speed = speed
+    return ground.controls(input, s)
+  end
+  T.eq(at({}, 0).park, true, 'stopped, it is parked'); T.eq(at({}, 5).brake, ground.LET_GO_BRAKE, 'let go, it brakes')
+  T.eq(at({ forward = 1 }, 0).taxi, 1, 'forward taxis'); T.eq(at({ forward = 1 }, 0).park, false, 'with the brakes off')
+  T.eq(at({ forward = 1 }, 9).taxi, 0, 'up to its taxi speed'); T.eq(at({ forward = -1 }, 5).brake, 1, 'back brakes')
+  T.eq(at({ forward = -1 }, 0).taxi, -1, 'then backs up'); T.eq(at({ pedal = 1 }, 0).steer, 1, 'the pedals steer')
+  T.check(at({ pedal = 1 }, 20).steer < 0.2, 'gently at speed'); T.eq(at({ brake = 1 }, 5).brake, 1, 'the brake key brakes')
+  T.eq(at({ forward = 1 }, 0, { ready = false }).park, true, 'parked with the engines off')
+  T.eq(at({ forward = 1 }, 0, { ready = false }).taxi, 0, 'and going nowhere')
+  T.eq(at({}, 5, { assisted = false }).brake, 0, 'assists off: only the key brakes')
+  local air = at({ pedal = 1 }, 5, { onGround = false }); T.eq(air.steer, 0, 'in the air the wheels are straight'); T.eq(air.park, false, 'and free')
+  T.near(ground.steer(0, 1, 0.1), 0.1 * ground.STEER_RATE, 1e-9, 'the wheels turn over a moment')
+  -- The rotors pull it along without lifting it.
+  local sim = newSim(0); turbine.runUp(sim.state.engines); fly(sim, {}, 1)
+  local total = 0
+  for _, n in ipairs(NODES) do total = total + n.mass end
+  local r, pull = nil, 0
+  local real = flight.update
+  flight.update = function(...) local F, Tq, x = real(...); pull = F; return F, Tq, x end
+  r = fly(sim, { forward = 1 }, 1)
+  T.check(-pull.y / total > 0.3, 'it pulls forward (' .. -pull.y / total .. ' m/s2)'); T.check(pull.z < total * G * 0.8, 'with the weight still on its wheels')
+  fly(sim, { forward = -1 }, 1); T.check(pull.y / total > 0.3, 'and back'); flight.update = real
 end
 
 -- ===== The game glue (efHeliFlight.lua) in a stand-in for the game's vehicle Lua ====================================
@@ -356,24 +476,29 @@ do
   function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
   function mt:length() return math.sqrt(self.x ^ 2 + self.y ^ 2 + self.z ^ 2) end
   function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground' }) do
     package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
   end
   function newTemporalSmoothing() return {} end
   function log(_, _, m) T.check(false, 'logged: ' .. m) end
-  local heard, made, plays, heavier
+  local heard, made, plays, heavier, told, words, tank, height
   local function start(seated, remote)
     heard, made, plays = {}, 0, 0
     local lift, pushes = 0, 0
     v = { data = { nodes = {} }, mpVehicleType = remote and 'R' or nil }
     for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id } end
-    input, electrics, playerInfo = { state = {} }, { values = {} }, { anyPlayerSeated = seated }
+    told, words, height = {}, {}, nil
+    input = { state = {}, event = function(name, x) told[name] = x end }
+    electrics, playerInfo = { values = {} }, { anyPlayerSeated = seated }
+    gui = { message = function(m) words[#words + 1] = m end }
+    tank = { capacity = 3800, remainingVolume = 1900, setRemainingVolume = function(t, x) t.remainingVolume = x end }
+    energyStorage = { getStorage = function(name) return name == 'mainTank' and tank or nil end }
     obj = {
       getPosition = function() return vec3(0, 0, 50) end, getVelocity = function() return vec3(0, 0, 0) end,
       getDirectionVector = function() return vec3(0, -1, 0) end, getDirectionVectorUp = function() return vec3(0, 0, 1) end,
       getNodeMass = function(_, cid) return NODES[cid + 1].mass * (heavier or 1) end,
       getNodePosition = function(_, cid) local l = NODES[cid + 1].local_; return vec3(l.x, l.y, l.z) end,
-      castRayStatic = function(_, _, _, max) return max end,
+      castRayStatic = function(_, _, _, max) return height or max end,
       createSFXSource2 = function(_, path, _, _, node)
         made = made + 1
         local name = path:match('^/vehicles/ef_packhorse/sounds/([%w_]+)%.ogg$')
@@ -390,8 +515,10 @@ do
   end
   local c, step = start(true)
   T.check(input.state.efh_collective and input.state.efh_yaw, 'its controls are registered')
-  local lift, pushes
-  for _ = 1, 18 * 60 do lift, pushes = step() end
+  local lift, pushes = step()
+  T.near(lift, 0, 1, 'the engines are off to begin with'); T.check(words[1]:find('press I'), 'and it says how to start them')
+  c.toggleEngines()
+  for _ = 1, 25 * 60 do lift, pushes = step() end
   T.eq(pushes, #NODES, 'every node is pushed')
   T.near(lift / 2000 * 60 / (9500 * G), 1, 0.1, 'held still at full rpm, the push over a frame matches the weight')
   T.near(electrics.values.efh_rpm, 240, 0.5, 'at 240 rpm')
@@ -408,21 +535,36 @@ do
   heavier = 1.5; for _ = 1, 3 * 60 do lift = step() end
   T.near(lift / 2000 * 60 / (1.5 * 9500 * G), 1, 0.1, 'a load is carried as well'); heavier = nil
   for _ = 1, 3 * 60 do step() end
-  c.toggleRotors(); for _ = 1, 16 * 60 do lift = step() end
-  T.near(lift, 0, 1, 'rotors off: no lift')
+  T.check(tank.remainingVolume < 1900 and tank.remainingVolume > 1880, 'fuel is burnt (' .. tank.remainingVolume .. ' L left)')
+  T.near(electrics.values.efh_fuel, 0.5, 0.01, 'and the gauge shows it')
+  tank.remainingVolume = 300; step(); T.check(words[#words]:find('fuel is low'), 'it warns when fuel is low')
+  local said = #words; step(); T.eq(#words, said, 'once'); tank.remainingVolume = 1900; step()
+  T.eq(told.parkingbrake, 0, 'flying, the wheels are free')
+  c.toggleEngines(); lift = step(); T.check(lift > 0 and words[#words]:find('Press again'), 'in the air one press only asks')
+  c.toggleEngines(); for _ = 1, 60 * 60 do lift = step() end
+  T.near(lift, 0, 1, 'engines off: no lift')
   T.eq(electrics.values.efh_blur, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
   before = electrics.values.efh_rotor; step(); T.eq(electrics.values.efh_rotor, before, 'the blades stand still')
   c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
   c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds')
   T.eq(plays, 8, 'but starts them all again'); step(); T.eq(plays, 8, 'once')
-  c.toggleRotors(); step(); T.eq(plays, 8, 'not when the rotors stop'); c.toggleRotors(); step(); T.eq(plays, 12, 'and again when they start')
+  c.toggleEngines(); step(); T.eq(plays, 12, 'and again when the engines start')
+  for _ = 1, 25 * 60 do step() end
+  c.reset(); step(); T.near(electrics.values.efh_rpm, 240, 5, 'a reset in flight leaves them running')
+  -- On the ground: parked, then braked by the key, and stopped by an empty tank.
+  height = 0.05; step(); T.eq(told.parkingbrake, 1, 'on the ground it is parked'); T.eq(electrics.values.parkingbrake, 1, 'both ways')
+  c.setBrake(1); step(); T.eq(told.brake, 1, 'the brake key brakes'); c.setBrake(0); step(); T.eq(told.brake, 0, 'and lets go')
+  tank.remainingVolume = 0; for _ = 1, 60 do step() end
+  T.check(electrics.values.efh_ng < 0.6, 'an empty tank stops the engines')
+  c.toggleEngines(); c.toggleEngines(); T.check(words[#words]:find('tank is empty'), 'and they will not start without fuel')
+  energyStorage = nil; T.check(pcall(step), 'no tank at all is no trouble')
   c.reset(); step(); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
   c, step = start(true, true); T.eq(select(2, step()), 0, 'another player\'s copy is never pushed')
   T.check(electrics.values.efh_rotor > 0 and made == 4, 'but its blades turn and it is heard')
   electrics.values.efh_rpm = 0; before = electrics.values.efh_rotor; step()
   T.eq(electrics.values.efh_rotor, before, 'and they stop when its own player stops them')
   c, step = start(false); T.eq(select(2, step()), 0, 'nor one the player never sat in')
-  T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(made, 0, 'and it is silent')
+  T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(told.parkingbrake, 1, 'parked'); T.eq(made, 0, 'and it is silent')
   playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
   T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
 end
@@ -459,7 +601,7 @@ do
     v.data.beams = {}
     local id = {}
     for i, n in ipairs(NODES) do
-      id[n.id] = i + 10; v.data.nodes[i + 10] = { cid = i + 10, name = n.id, pos = at0[n.id] }
+      id[n.id or i] = i + 10; v.data.nodes[i + 10] = { cid = i + 10, name = n.id, pos = at0[n.id] }
     end
     for i, b in ipairs(part.beams) do
       if type(b[1]) == 'string' and id[b[1]] then v.data.beams[i] = { cid = i, id1 = id[b[1]], id2 = id[b[2]] } end
@@ -541,7 +683,26 @@ do
   end
   T.eq(S.levels(240, 1000, 1).slap[1], 0, 'no slap flying lightly')
   T.check(S.levels(240, 4000, 1).slap[1] > 0.5, 'slap when working hard')
-  T.check(S.windUp(0, true, 1) > 0 and S.windUp(1, false, 1) < 1, 'the engines wind up and down')
+end
+
+
+-- ===== The detail that goes with distance ===========================================================================
+do
+  local D = require('earthFreight/packhorseDetail')
+  T.eq(D.level(10, 0), 0, 'close up: everything'); T.eq(D.level(D.NEAR, 0), 1, 'further off: no inside'); T.eq(D.level(D.FAR, 1), 2, 'far: no fine detail')
+  T.eq(D.level(D.NEAR * 0.95, 1), 1, 'it does not flicker at the edge'); T.eq(D.level(D.NEAR * 0.8, 1), 0, 'and all comes back')
+  local alpha, calls, x, ids = {}, 0, 0, 7
+  local function car(jbeam) return { jbeam = jbeam, getID = function() return ids end, getPosition = function() return { x = x, y = 0, z = 0 } end,
+    setMeshAlpha = function(_, a, mesh) alpha[mesh] = a; calls = calls + 1 end } end
+  local list = { car('ef_packhorse') }
+  local d = D.new({ camera = function() return { x = 0, y = 0, z = 0 } end, vehicles = function() return list end })
+  d:update(1); T.eq(calls, 0, 'close up the game is left alone')
+  x = 120; d:update(1); T.eq(alpha.efp_cockpit, 0, 'the cockpit goes'); T.eq(alpha.efp_body_fine, 1, 'the rivets stay'); T.eq(alpha.efp_needle_rpm_l, 0, 'the needles too')
+  local n = calls; d:update(0.3); T.eq(calls, n, 'told once'); d:update(2); T.check(calls > n, 'and again now and then')
+  x = 400; d:update(1); T.eq(alpha.efp_body_fine, 0, 'then the rivets'); T.eq(alpha.efp_body, nil, 'never the body')
+  x = 5; d:update(1); T.eq(alpha.efp_cockpit, 1, 'close again, all back'); T.eq(alpha.efp_gear_fl, 1, 'legs too')
+  list[1], calls, x = car('pickup'), 0, 400; d:update(1); T.eq(calls, 0, 'no other vehicle is touched')
+  T.check(pcall(function() D.new():update(1) end), 'without the game\'s calls it does nothing')
 end
 
 T.done('test_heli_flight')

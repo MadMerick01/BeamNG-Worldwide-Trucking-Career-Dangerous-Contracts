@@ -83,6 +83,11 @@ def profile(half, z0, z1, r_bottom, r_top, side_z=(), n=5):
     return pts + [(-x, z) for x, z in reversed(pts)]
 
 
+# A piece of the model smaller than this (metres), or thinner than this, is fine detail: only shown close up.
+# Lamps and white lettering catch the eye, so only the really small ones count.
+FINE_SIZE, FINE_WIDTH, BRIGHT, BRIGHT_SIZE = 0.38, 0.07, ('white', 'lamp'), 0.12
+
+
 class Mesh:
     def __init__(self):
         self.verts, self.faces, self.mats = [], [], []
@@ -120,6 +125,43 @@ class Mesh:
         self.faces += [[base + i for i in f] for f in other.faces]
         self.mats += other.mats
         return self
+
+    def split_fine(self):
+        """Takes the small and thin pieces (rivets, seams, handles, pipes) out of this Mesh and returns them as another, so
+        the game can leave them out from far away."""
+        parent = list(range(len(self.verts)))
+
+        def root(i):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for f in self.faces:
+            for i in f[1:]:
+                parent[root(i)] = root(f[0])
+        low, high = {}, {}
+        for i, v in enumerate(self.verts):
+            r = root(i)
+            low[r] = [min(a, b) for a, b in zip(low.get(r, v), v)]
+            high[r] = [max(a, b) for a, b in zip(high.get(r, v), v)]
+        fine, bright = set(), {root(f[0]) for f, mat in zip(self.faces, self.mats) if mat in BRIGHT}
+        for r in low:
+            size = sorted(b - a for a, b in zip(low[r], high[r]))
+            if size[2] < BRIGHT_SIZE or r not in bright and (size[2] < FINE_SIZE or size[1] < FINE_WIDTH):
+                fine.add(r)
+        parts = [Mesh(), Mesh()]
+        for n, (f, mat) in enumerate(zip(self.faces, self.mats)):
+            m = parts[root(f[0]) in fine]
+            if n in self.uvs:
+                m.uvs[len(m.faces)] = self.uvs[n]
+            m.faces.append(f)
+            m.mats.append(mat)
+        for m in parts:
+            used = {i: k for k, i in enumerate(sorted({i for f in m.faces for i in f}))}
+            m.verts = [self.verts[i] for i in used]
+            m.faces = [[used[i] for i in f] for f in m.faces]
+        self.verts, self.faces, self.mats, self.uvs = parts[0].verts, parts[0].faces, parts[0].mats, parts[0].uvs
+        return parts[1]
 
     def take(self, ob):
         """A Blender object's faces with their materials; the object is removed."""

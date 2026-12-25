@@ -15,6 +15,14 @@
     {
       "action": "efh_roll",
       "control": "thumbrx"
+    },
+    {
+      "action": "efh_brake",
+      "control": "btn_a"
+    },
+    {
+      "action": "efh_rotors",
+      "control": "btn_x"
     }
   ],
   "devicetype": "xinput",

@@ -322,7 +322,7 @@ function M.attach(c)
           return
         end
         if h.packhorse then
-          self:showFlash('delivered', 'PACKHORSE HIRED', 'The rotors take about 15 seconds to spin up. Then W and S climb and'
+          self:showFlash('delivered', 'PACKHORSE HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
             .. ' descend, A and D turn, and the arrow keys lean it. Let go and it holds still. Scout the towns and their jobs'
             .. ' on the Packhorse tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
           return

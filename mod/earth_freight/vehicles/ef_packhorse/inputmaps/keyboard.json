@@ -47,6 +47,10 @@
     {
       "action": "efh_doors",
       "control": "k"
+    },
+    {
+      "action": "efh_brake",
+      "control": "space"
     }
   ]
 }
