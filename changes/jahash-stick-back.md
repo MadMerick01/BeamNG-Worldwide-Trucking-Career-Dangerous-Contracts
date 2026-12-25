@@ -1,1 +1,0 @@
-- **Fixed: pulling the stick back did nothing in the EF-3 Jahash.** On a joystick or gamepad only pushing forward worked, so the plane took off but couldn't climb. Both ways work now, and you don't need to change your controls.

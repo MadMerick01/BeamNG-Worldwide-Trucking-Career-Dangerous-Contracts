@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 506 · 25 Dec 2026
+
+- **The EF-3 Jahash has a working dashboard.** The pilot now has dials for speed, height, heading and climb, an artificial horizon and a slip ball, and nine small gauges for the propeller, engine, oil, fuel, volts and flaps. The passenger has speed, height and a clock with your own time.
+- Six warning lights show a stall, a wrecked engine, low oil pressure, low fuel, an open hatch and the parking brake.
+- Fixed: a panel over the Jahash's cockpit hid the dashboard, the controls and the floor from the pilot's seat. The seat view has also moved back a little, so you can see the dials and the runway together.
+- You can hear the wind over the Jahash's cabin, louder the faster you fly, and the flap motor when the flaps move.
+- Your saves still work, and there's nothing you need to do.
+- **Fixed: pulling the stick back did nothing in the EF-3 Jahash.** On a joystick or gamepad only pushing forward worked, so the plane took off but couldn't climb. Both ways work now, and you don't need to change your controls.
+
 ## Build 505 · 25 Dec 2026
 
 - **The EF-3 Jahash can now be damaged.** Its body and wings bend, and hard hits tear off a wing tip, a whole wing or the tail, which fall away from the plane.
