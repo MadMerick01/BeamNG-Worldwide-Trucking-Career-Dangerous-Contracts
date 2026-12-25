@@ -5703,6 +5703,7 @@ function M.onUpdate(dtReal, dtSim)
   return safely(function()
     packhorseDetail = packhorseDetail or require('earthFreight/packhorseDetail').new()
     packhorseDetail:update(dtReal)
+    if core_input_actions then require('earthFreight/controlsOrder').install(core_input_actions) end
     if active and active.trial then active:trialUpdate(dtReal, dtSim)
     elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end
   end)

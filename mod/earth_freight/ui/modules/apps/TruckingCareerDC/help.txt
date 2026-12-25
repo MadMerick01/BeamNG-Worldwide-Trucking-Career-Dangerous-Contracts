@@ -234,7 +234,7 @@ It dents, its windows crack, and the doors and ramp tear off if you hit somethin
 Keep the blades clear of the ground, trees and buildings. A touch with the tips leaves a rotor weak and shaking, so land soon. A harder hit breaks the blades off, and it can't fly on one rotor.
 A hard crash can weaken or stop an engine. It still flies on one engine with a light load. If both stop, keep some forward speed and glide down. Repairing or resetting it mends everything.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
-For a joystick, sit in the Packhorse, open Options, Controls, and bind your axes to the Packhorse's cyclic, pedals and collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
+For a joystick, sit in the Packhorse, open Options, Controls, and and bind your axes to the first few Packhorse controls under Vehicle Specific: the two cyclic axes, the pedals and the collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
 N turns the flying assists off and on.
 The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.

@@ -4,3 +4,4 @@
 - Repairing or resetting the Packhorse mends everything. Broken blades and engines make the repair cost more. Your saves still work.
 - If you put a Packhorse test ZIP in your mods folder, delete it. An old one hides the new cockpit and everything else that has changed since.
 - The Packhorse's rear ramp now has motors. A motor and gearbox on each side wall grips the ramp's curved arm, and the gears turn as the ramp moves. Before, the arms ended in mid-air.
+- **The Packhorse's joystick controls are easy to find now.** They sit together at the top of Vehicle Specific in Options, Controls, with the axes first. The game used to scatter them through the list, so some, such as cyclic forward and back, were far below the rest.
