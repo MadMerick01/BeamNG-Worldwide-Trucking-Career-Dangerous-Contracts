@@ -42,7 +42,9 @@ do
   local from = g.damage
   for i = 1, 5 do g.damage = from + i * 220; c:tick(0.1) end
   T.eq(c.load.crashes, 1, 'a hit over half a second is a crash'); c.load.crashes = nil
-  g.damage = 500; for _ = 1, 3 do c:tick(1) end
+  -- Start again from a mended truck for the rest.
+  g.damage = 0; for _ = 1, 3 do c:tick(1) end
+  c.owedDamage, c.insured, c.flash = 0, nil, nil
   g.damage = 1600; c:tick(0.1)
   T.eq(c.load.crashes, 1, 'a crash'); T.eq(c:view().flash.title, 'CRASH', 'told so')
   T.check(c:view().flash.text:find('comes off this job', 1, true), 'that it comes off the pay')
@@ -66,6 +68,26 @@ do
   for _ = 1, 10 do c:tick(0.6) end
   T.eq(c.load.crashes, 3, 'the reset once stopped is free'); T.eq(c.owedDamage, 0, 'and owes nothing')
   T.check(not (c:view().flash and c:view().flash.title == 'REPAIR STILL OWED'), 'no repair warning')
+  -- Other damage is not insured: a normal repair, paid. Small knocks that are no crash...
+  for _ = 1, 4 do g.damage = g.damage + 300; c:tick(1) end
+  local balance2 = c:view().balance
+  T.check(c:requestRepairQuote(), 'quoted'); local price = c.quote.cost
+  T.eq(price, c:repairPrice(1200, c:carValueOf(1)), 'the knocks are priced as a normal repair')
+  -- ...are charged by a reset once stopped.
+  for _ = 1, 3 do c:tick(0.6) end
+  c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+  for _ = 1, 10 do c:tick(0.6) end
+  T.eq(c:view().balance, balance2 - price, 'the reset charged the repair'); T.eq(c.load.crashes, 3, 'and is no crash')
+  T.check(c:view().flash.title:find('REPAIRED', 1, true), 'told so')
+  -- A tow's reset leaves them owed on the Garage tab instead.
+  for _ = 1, 4 do g.damage = g.damage + 300; c:tick(1) end
+  c.towedAt = c.clock; c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+  for _ = 1, 10 do c:tick(0.6) end
+  T.check(c:view().repairOwed ~= nil, 'owed after a tow'); c.towedAt = nil
+  balance2 = c:view().balance
+  T.check(c:requestRepairQuote(), 'quoted'); local owedPrice = c.quote.cost; T.check(owedPrice > 0, 'at a price')
+  T.check(c:repairVehicle(), 'paid'); T.eq(c:view().balance, balance2 - owedPrice, 'charged'); T.eq(c:view().repairOwed, nil, 'nothing owed now')
+  c:vehicleSpawned(); for _ = 1, 3 do c:tick(0.6) end
   -- A fourth crash takes nothing more.
   g.damage = 2000; c:tick(0.1)
   T.eq(c.load.crashes, 4, 'counted'); T.check(c:view().flash.text:find('already lost the most', 1, true), 'but the cut is capped')
@@ -116,6 +138,22 @@ do
   T.check(c:view().insuranceDebt ~= nil, 'shown as insurance debt')
 end
 
+-- Saved, the uninsured repair stays owed with the car; an older save's unpaid repairs are written off once.
+do
+  local c, io, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  for _ = 1, 3 do g.damage = g.damage + 200; c:tick(1) end
+  T.check(c:manualSave(), 'saved')
+  local sa, sb = io.files[P.DIRECTORY .. 'save-a.json'], io.files[P.DIRECTORY .. 'save-b.json']
+  local newest = (not sa or (sb and sb.generation > sa.generation)) and sb or sa
+  T.eq(newest.vehicle.damage, 600, 'the knocks are saved'); T.eq(newest.progression.damageRules, cover.DAMAGE_RULES, 'under these rules')
+  local r = F.controller({ io = io }); r:tick(0.1); r:tick(0.6); r:tick(0.6)
+  T.eq(r.owedDamage, 600, 'still owed after a reload')
+  newest.progression.damageRules = nil
+  local old = F.controller({ io = io }); old:tick(0.1); old:tick(0.6); old:tick(0.6)
+  T.eq(old.owedDamage, 0, 'an older save owes nothing')
+end
+
 -- A dangerous contract keeps its own rules: no crash cut, and repairs priced as before.
 do
   local c, _, _, g = F.controller()
@@ -126,6 +164,11 @@ do
   g.damage = 5000; c:tick(0.1)
   T.eq(c.load.crashes, nil, 'no crash counted'); T.eq(c:view().crashCover, nil, 'no cover shown')
   T.check(c:carRepairPrice(5000, 20000) > 0, 'repairs cost money')
+  -- A failed part with next to no damage showing (a clutch) can still be repaired, for the call-out fee.
+  g.damage = 0; for _ = 1, 3 do c:tick(1) end
+  c.owedDamage = 0
+  T.check(c:requestRepairQuote(), 'quoted with no damage'); T.eq(c.quote.cost, 100, 'the call-out fee')
+  T.check(c:repairVehicle(), 'repaired')
   c.load = nil
 end
 

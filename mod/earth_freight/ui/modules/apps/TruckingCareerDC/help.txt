@@ -184,9 +184,10 @@ Storing your first trailer takes the whole road train with it. After Recover rig
 Finish your job before you add or park a trailer: the load is split between them when you take it.
 
 # repair | Repairs, towing, insurance and fuel
-Your insurance pays for every repair, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.
+Your insurance pays to fix crash damage, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.
 With no job on, a crash costs {crashNoJob} of what your truck is worth, at least {crashNoJobMin}, paid straight away.
-To fix your truck, stop, then reset it, or press Repair on the Garage tab's tool board. Both are free. A flat tyre is fixed the same way.
+To fix crash damage, stop, then reset the truck, or press Repair on the Garage tab's tool board. Both are free. A flat tyre is fixed the same way.
+Other damage, like small knocks or a part that breaks, such as the clutch, is a normal repair. Press Repair, then Get repair quote, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off. Resetting with that damage on the truck charges the same repair.
 Resetting while you're moving counts as a crash, so pull up first.
 Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job.
 The game's reset puts your truck back where you last loaded or delivered a job, if that's newer than your last reset, so your trailers are still there.

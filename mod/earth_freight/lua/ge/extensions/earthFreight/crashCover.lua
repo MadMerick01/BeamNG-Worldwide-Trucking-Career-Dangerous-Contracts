@@ -4,8 +4,13 @@
 --  * On a job, each crash takes JOB_SHARE of that job's pay, at most MAX_JOB_SHARE in all, off the pay at delivery.
 --  * With no job on, a crash costs NO_JOB_SHARE of what the truck is worth (at least NO_JOB_MIN), paid now. Short of
 --    it, it is owed as insurance debt (workshop.lua), which comes out of the next deliveries.
---  * Repairs of the truck are free: reset it once stopped, or press Repair. Resetting while moving counts as a crash, so
---    a reset can't save a bad corner. A flat tyre is fixed the same way: stop, then reset.
+--  * A crash's damage is insured: reset once stopped, or press Repair, and it is fixed for free. Resetting while moving
+--    counts as a crash, so a reset can't save a bad corner. A flat tyre is fixed the same way.
+--  * Any other damage (small knocks, a part that failed, such as a clutch) is a normal repair, paid at the garage's
+--    price (MadMerick, 25 Dec: "players should be able to choose to repair any damage or use insurance"). A reset once
+--    stopped with such damage on the truck charges that repair, owed as insurance debt when short; a reset from one of
+--    the mod's own moves (a tow, a teleport) leaves it owed on the Garage tab instead.
+-- The insured damage is self.insured ({ id, damage }): the crash hits since the truck was last fixed.
 -- A crash is CRASH_DAMAGE of new damage within CRASH_SECONDS: a sudden hit. Damage that creeps up slowly, as a heavy
 -- truck's frame and springs settle under its load and trailers, is no crash (Hobo, 24 Dec: 7 crashes for one light
 -- post on a road train). Dangerous contracts
@@ -23,6 +28,9 @@ M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
 -- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
 -- mod asked for) is that move's, not the player's.
 M.OWN_MOVE_SECONDS = 10
+-- Saves written under these rules keep the uninsured repair owed with the car. An older save's damage was the old,
+-- unpaid repair bills, which are written off once (progression.damageRules).
+M.DAMAGE_RULES = 2
 
 local dollars = pricing.dollars
 
@@ -48,10 +56,25 @@ function M.attach(c)
     return M.ON and not (load and load.contract)
   end
 
-  -- The repair price of the player's own truck: nothing while covered, else what the garage charges.
-  function c:carRepairPrice(damage, value)
-    if self:repairCovered() then return 0 end
-    return self:repairPrice(damage, value)
+  -- How much of this truck's damage is insured: the crash hits since it was last fixed. A respawn keeps it for the bill
+  -- the respawn opens (insuredStash), until the parts are checked.
+  function c:insuredFor(id)
+    if not self:repairCovered() then return 0 end
+    for _, held in ipairs({ self.insured, self.insuredStash }) do
+      if held and held.id == id then return held.damage end
+    end
+    return 0
+  end
+
+  -- The damage of the truck that is not insured: all of it when crash cover doesn't apply.
+  function c:uninsuredDamage(damage, id)
+    return math.max(0, (damage or 0) - self:insuredFor(id))
+  end
+
+  -- The repair price of the player's own truck (id when known): its uninsured damage at the garage's price.
+  function c:carRepairPrice(damage, value, id)
+    if id == nil and self.ownedParts then id = self.ownedParts.id end
+    return self:repairPrice(self:uninsuredDamage(damage, id), value)
   end
 
   -- The job a crash comes off, or nil: the job on board, unless it is in the truck parked for a robber chase.
@@ -116,7 +139,39 @@ function M.attach(c)
     local owned = self.ownedParts
     if not owned or vehicleId ~= owned.id or not self.vehicleProvided or not self.arrived then return end
     if self.hire or self.onFoot or not self:repairCovered() or self:ownMove() then return end
-    if self.odometer and not self.odometer:stopped() then self:countCrash('moving_reset') end
+    self.lastReset = { at = self.clock or 0, id = vehicleId, moving = self.odometer and not self.odometer:stopped() or false }
+    if self.lastReset.moving then
+      local raw = self.rawDamage
+      if raw and raw.id == vehicleId then self.insured = { id = vehicleId, damage = raw.damage } end
+      self:countCrash('moving_reset')
+    end
+  end
+
+  -- The game reset the truck, mending damage that was not insured (watchResets). After the player's own reset once
+  -- stopped, that repair is charged now (owed as insurance debt when short); after anything else, it stays owed.
+  function c:chargeReset(uninsured, vehicleId)
+    local reset = self.lastReset
+    local mine = reset and reset.id == vehicleId and not reset.moving and (self.clock or 0) - reset.at <= M.OWN_MOVE_SECONDS
+    self.lastReset = nil
+    if uninsured < pricing.REPAIR_MIN_DAMAGE then return end
+    local value = self:carValueOf(vehicleId)
+    if not mine then
+      self.owedDamage = self.owedDamage + uninsured
+      self.quote = nil
+      self.diag:event('reset_owed', string.format('%.1f uninsured damage', uninsured))
+      self:showFlash('cancelled', 'REPAIR STILL OWED', 'Only crash damage is insured. '
+        .. dollars(self:repairPrice(self.owedDamage, value)) .. ' of other damage is still owed on the Garage tab.')
+      return
+    end
+    local cost = self:repairPrice(uninsured, value)
+    local paid = math.min(cost, self.profile.progression.balance)
+    if paid > 0 then self:spend(paid, 'repair') end
+    local short = cost - paid
+    if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
+    self.diag:event('reset_repair', string.format('%.1f uninsured damage, %d (%d owed)', uninsured, cost, short))
+    self:showFlash('cancelled', 'REPAIRED: ' .. dollars(cost), 'Only crash damage is insured, so the reset charged the repair of the rest.'
+      .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or ''))
+    self:autoSaveSoon('your repair')
   end
 
   -- Called every tick with the truck's damage reading (as vehicleDamage gives it): counts a crash when the damage rose
@@ -149,6 +204,7 @@ function M.attach(c)
     local hit = raw.damage - lowest
     if hit >= M.CRASH_DAMAGE then
       window.readings = { { at = now, damage = raw.damage } }
+      self.insured = { id = raw.id, damage = math.min(raw.damage, self:insuredFor(raw.id) + hit) }
       self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
     end
   end
@@ -156,7 +212,9 @@ function M.attach(c)
   -- For the Garage tab: what crash cover costs, or nil when it doesn't apply.
   function c:crashCoverView()
     if not self:repairCovered() then return nil end
-    return { percent = percent(M.JOB_SHARE), maxPercent = percent(M.MAX_JOB_SHARE), noJobFee = M.noJobFee(self:carWorth()) }
+    local owned = self.ownedParts
+    return { percent = percent(M.JOB_SHARE), maxPercent = percent(M.MAX_JOB_SHARE), noJobFee = M.noJobFee(self:carWorth()),
+      insured = owned and self:insuredFor(owned.id) >= pricing.REPAIR_MIN_DAMAGE or nil }
   end
 
   -- A delivery's pay after its crashes, and a line for the delivery message ('' when none).

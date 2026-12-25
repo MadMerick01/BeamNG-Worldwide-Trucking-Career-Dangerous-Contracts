@@ -254,7 +254,8 @@ do
   local stClair
   for _, p in ipairs(places.list) do if p.name == 'St Clair' then stClair = p end end
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a truck job on board')
-  g.damage = 2000; c:tick(0.1)
+  -- Knocks, not a crash: a crash's damage is insured and owes nothing (crashCover.lua).
+  for _ = 1, 10 do g.damage = g.damage + 200; c:tick(1) end
   hire(c, g)
   ac.ground = 30
   T.check(not c:backToCar(), 'asks first'); T.check(c:view().heli.hired.backArmed, 'Confirm shown')
