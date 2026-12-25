@@ -126,6 +126,11 @@ do
   g.damage = 5000; c:tick(0.1)
   T.eq(c.load.crashes, nil, 'no crash counted'); T.eq(c:view().crashCover, nil, 'no cover shown')
   T.check(c:carRepairPrice(5000, 20000) > 0, 'repairs cost money')
+  -- A failed part with next to no damage showing (a clutch) can still be repaired, for the call-out fee.
+  g.damage = 0; for _ = 1, 3 do c:tick(1) end
+  c.owedDamage = 0
+  T.check(c:requestRepairQuote(), 'quoted with no damage'); T.eq(c.quote.cost, 100, 'the call-out fee')
+  T.check(c:repairVehicle(), 'repaired')
   c.load = nil
 end
 

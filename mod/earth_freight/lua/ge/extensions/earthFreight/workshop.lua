@@ -276,7 +276,14 @@ function M.attach(c)
     local vehicle, why = self:inspectDamage()
     if not vehicle then return nil, why end
     -- Half price at home; free under crash cover (crashCover.lua).
-    return vehicle, self:carRepairPrice(vehicle.damage, self:carValueOf(vehicle.id))
+    local cost = self:carRepairPrice(vehicle.damage, self:carValueOf(vehicle.id))
+    -- A part can fail with next to no damage showing, such as a burnt-out clutch: the repair still puts it right, for
+    -- the call-out fee (MadMerick, 25 Dec).
+    if cost == 0 and not self:repairCovered() then
+      cost = pricing.REPAIR_CALLOUT_FEE
+      if self.atHome and self:atHome() then cost = math.floor(cost * require('earthFreight/home').REPAIR_SHARE + 0.5) end
+    end
+    return vehicle, cost
   end
 
   local repairMessages = {
@@ -298,17 +305,15 @@ function M.attach(c)
       return false
     end
     self.diag:event('repair_quote', string.format('%.1f damage, %d', vehicle.damage, cost))
-    if cost == 0 and self:repairCovered() and vehicle.damage >= pricing.REPAIR_MIN_DAMAGE then
+    -- Always a quote, even with no damage showing: a failed part such as a clutch is put right by the repair too.
+    if cost == 0 then
       self.quote = { vehicleId = vehicle.id, cost = 0 }
       self.repairFeedback = 'Your insurance covers it. Press Repair to fix it for free, or stop and reset the car.'
       return true
     end
-    if cost == 0 then
-      self.quote, self.repairFeedback = nil, 'No damage to repair.'
-      return true
-    end
     self.quote = { vehicleId = vehicle.id, cost = cost }
-    self.repairFeedback = self:canAfford(cost) and 'Press Repair to fix every damaged part.'
+    self.repairFeedback = self:canAfford(cost) and ('Press Repair to fix every damaged part'
+      .. (vehicle.damage < pricing.REPAIR_MIN_DAMAGE and ', and any part that has failed, such as the clutch.' or '.'))
       or ('Not enough money yet. You need ' .. dollars(cost - self.profile.progression.balance) .. ' more.')
     return true
   end
