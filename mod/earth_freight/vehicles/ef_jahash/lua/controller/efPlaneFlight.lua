@@ -12,6 +12,7 @@ local FLAP_SECONDS = 4           -- the flaps from up to full
 local SURFACE_RATE = 2.4         -- full travels a second for the other surfaces: about 60 degrees a second
 local HATCH_SECONDS = 4
 local LEVER_RATE = 0.6           -- how fast the power keys move the lever
+local LEVER_REST = 0.08          -- a sprung stick this near its middle leaves the lever alone
 local OUT = 0.033                -- a main leg hanging this much (m) further than when parked empty is off the ground
 local NOTCHES = { 0, 0.5, 1 }
 -- Where the frame is measured from: a node near the middle, and its place in the model (aft and up).
@@ -261,6 +262,7 @@ local function updateGFX(dt)
 
   -- The power lever: the keys nudge it, a joystick sets it.
   local key = value('efj_lever')
+  if math.abs(key) < LEVER_REST then key = 0 end
   if key ~= 0 then lever = clamp(lever + key * LEVER_RATE * dt, 0, 1) end
   local brake, park, wantSteer, back = parts.ground.controls(
     { yaw = value('efj_yaw'), brake = brakeKey, lever = lever, back = -key },

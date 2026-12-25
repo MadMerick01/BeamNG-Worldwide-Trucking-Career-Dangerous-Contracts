@@ -132,7 +132,8 @@ do
     if call then T.check(source:find('M.' .. call .. ' =', 1, true), name .. ' calls ' .. call) end
   end
   local used = {}
-  for _, file in ipairs({ keys, readJson(BASE .. 'inputmaps/xidevice.json') }) do
+  for _, file in ipairs({ keys, readJson(BASE .. 'inputmaps/xidevice.json'),
+                              readJson(BASE .. 'inputmaps/1002346e.json'), readJson(BASE .. 'inputmaps/0405044f.json') }) do
     used = {}
     for _, b in ipairs(file.bindings) do T.check(actions[b.action], b.action .. ' is real'); T.check(not used[b.control], b.control .. ' does one thing'); used[b.control] = true end
   end
@@ -310,6 +311,7 @@ do
   g.c.setLever(0.12); g.run(8); T.check(g.speed > 8, 'a little power rolls it (' .. g.speed .. ' km/h)')
   local lean, before = 0, g.track; g.run(5, function() lean = math.max(lean, math.abs(g.bank)); return { yaw = 1 } end)
   T.check(lean < 6, 'full pedal at ' .. g.speed .. ' km/h does not tip it over (' .. lean .. ')'); T.check((g.track - before + 540) % 360 - 180 > 15, 'right pedal turns right')
+  local before = electrics.values.efj_power; g.run(5, { lever = 0.05 }); T.near(electrics.values.efj_power, before, 0.01, 'a sprung power stick near its middle changes nothing')
   g.c.setLever(0); g.c.setBrake(1); g.run(6); T.check(g.speed < 0.5, 'the brakes stop it'); T.eq(g.told.parkingbrake, 1, 'and it parks'); g.c.setBrake(0)
   local x = g.pos; g.run(8, { lever = -1 }); T.check((g.pos - x):length() > 3 and g.speed < 13, 'and it reverses, no faster than a jog (' .. (g.pos - x):length() .. ' m)')
   g.show('backing up'); g.run(8); g.show('and stopping'); T.check(g.speed < 0.6 and math.abs(g.bank) < 2, 'then stops, still upright')
