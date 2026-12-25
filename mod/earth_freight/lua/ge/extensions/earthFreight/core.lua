@@ -366,6 +366,11 @@ function M.new(deps)
     self:resolveInfrastructure()
     -- Your cars: the parked ones (a car kept at a base or corp yard before Your cars is one of them now).
     self.storedCars = self.profile and copy(self.profile.storedCars) or {}
+    -- A save from before crash cover kept the old, unpaid repair bills with its cars: written off once (crashCover.lua).
+    if self.profile and crashCover.ON and self.profile.progression.damageRules ~= crashCover.DAMAGE_RULES then
+      if type(self.profile.vehicle) == 'table' then self.profile.vehicle.damage = nil end
+      for _, car in ipairs(self.storedCars) do car.damage = nil end
+    end
     self:refreshDepotParking()
     self.carCards, self.fleetFeedback = nil, nil
     self.extraCarSlot = self.profile and self.profile.extraCarSlot or nil
@@ -4584,7 +4589,7 @@ function M.new(deps)
       crashCover = self:crashCoverView(),
       crashes = self.load and (self.load.crashes or 0) > 0 and self:crashCut() > 0 and { count = self.load.crashes, cut = self:crashCut(),
         percent = math.floor(crashCover.JOB_SHARE * 100 + 0.5), maxPercent = math.floor(crashCover.MAX_JOB_SHARE * 100 + 0.5) } or nil,
-      repairOwed = self.owedDamage > 0 and not self:repairCovered() and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
+      repairOwed = self.owedDamage > 0 and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
       repairAllowed = quote ~= nil and not self.pendingParts and not self.pendingCar and not self.onFoot,
       repairFeedback = self.repairFeedback,
       insurance = self:insuranceView(),
@@ -4832,7 +4837,7 @@ function M.new(deps)
       base = self.profile.base, resume = self:careerSavePose(fresh),
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm,
         jobsDone = progression.jobsDone, rolledAt = progression.rolledAt, contractsDone = copy(progression.contractsDone),
-        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, licence = copy(progression.licence),
+        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, damageRules = crashCover.ON and crashCover.DAMAGE_RULES or progression.damageRules, licence = copy(progression.licence),
         worldTour = copy(progression.worldTour),
         licenceRules = progression.licenceRules },
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),

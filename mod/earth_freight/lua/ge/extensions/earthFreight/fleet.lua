@@ -110,7 +110,7 @@ function M.attach(c)
       -- What it was worth with its parts when it was parked, else its price.
       value = car.worth or car.value or value
       known = { name = car.name or name or model, value = value, preview = preview, km = car.km, fuelLitres = car.fuelLitres,
-        repair = car.damage and value and not self:repairCovered() and pricing.repairCost(car.damage, value) or 0 }
+        repair = car.damage and value and pricing.repairCost(car.damage, value) or 0 }
       self.carCards[car] = known
     end
     return known
