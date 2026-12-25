@@ -1,0 +1,68 @@
+{
+  "bindings": [
+    {
+      "action": "efj_power_up",
+      "control": "w"
+    },
+    {
+      "action": "efj_power_down",
+      "control": "s"
+    },
+    {
+      "action": "efj_yaw_left",
+      "control": "a"
+    },
+    {
+      "action": "efj_yaw_right",
+      "control": "d"
+    },
+    {
+      "action": "efj_pitch_forward",
+      "control": "up"
+    },
+    {
+      "action": "efj_pitch_back",
+      "control": "down"
+    },
+    {
+      "action": "efj_roll_left",
+      "control": "left"
+    },
+    {
+      "action": "efj_roll_right",
+      "control": "right"
+    },
+    {
+      "action": "efj_engine",
+      "control": "i"
+    },
+    {
+      "action": "efj_assists",
+      "control": "n"
+    },
+    {
+      "action": "efj_hatch",
+      "control": "o"
+    },
+    {
+      "action": "efj_brake",
+      "control": "space"
+    },
+    {
+      "action": "efj_flaps_down",
+      "control": "f"
+    },
+    {
+      "action": "efj_flaps_up",
+      "control": "g"
+    },
+    {
+      "action": "efj_trim_up",
+      "control": "pageup"
+    },
+    {
+      "action": "efj_trim_down",
+      "control": "pagedown"
+    }
+  ]
+}

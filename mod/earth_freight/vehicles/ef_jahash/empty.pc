@@ -1,0 +1,9 @@
+{
+ "format": 2,
+ "model": "ef_jahash",
+ "mainPartName": "ef_jahash",
+ "parts": {
+  "ef_jahash_load": ""
+ },
+ "vars": {}
+}

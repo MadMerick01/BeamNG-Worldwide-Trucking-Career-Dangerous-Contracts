@@ -1,0 +1,24 @@
+// The EF-3 Jahash's own controls (MadMerick's bush plane, docs/PLANE.md), read by lua/controller/efPlaneFlight.lua. The
+// joystick axes come first in Options, Controls. The orders are below 1 so that they stay ahead of the game's own.
+{
+"efj_pitch"      :{"order": 0.01, "onChange":"input.event('efj_pitch', -VALUE, FILTERTYPE)", "isCentered":true, "title":"Jahash: stick forward and back (axis)", "desc":"Back lifts the nose, forward lowers it"},
+"efj_roll"       :{"order": 0.02, "onChange":"input.event('efj_roll', VALUE, FILTERTYPE)", "isCentered":true, "title":"Jahash: stick left and right (axis)", "desc":"Bank left or right"},
+"efj_yaw"        :{"order": 0.03, "onChange":"input.event('efj_yaw', VALUE, FILTERTYPE)", "isCentered":true, "title":"Jahash: rudder pedals and nose wheel (axis)", "desc":"Swing the nose left or right, and steer on the ground"},
+"efj_throttle"   :{"order": 0.04, "onChange":"local c = controller.getController('efPlaneFlight') if c then c.setLever(VALUE) end", "title":"Jahash: power lever (joystick throttle)", "desc":"Engine power, from idle to full"},
+"efj_brake"      :{"order": 0.05, "onChange":"local c = controller.getController('efPlaneFlight') if c then c.setBrake(VALUE) end", "title":"Jahash: wheel brakes", "desc":"Hold to brake the wheels on the ground"},
+"efj_engine"     :{"order": 0.06, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.toggleEngine() end", "title":"Jahash: engine start and stop", "desc":"Start or stop the engine. In the air, press twice to stop it"},
+"efj_flaps_down" :{"order": 0.07, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.moveFlaps(1) end", "title":"Jahash: flaps down", "desc":"Flaps from up to half, then full, to fly slower"},
+"efj_flaps_up"   :{"order": 0.08, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.moveFlaps(-1) end", "title":"Jahash: flaps up", "desc":"Flaps from full to half, then up"},
+"efj_assists"    :{"order": 0.09, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.toggleAssists() end", "title":"Jahash: assists on and off", "desc":"Turn the flying assists on or off"},
+"efj_hatch"      :{"order": 0.10, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.toggleHatch() end", "title":"Jahash: cargo hatch", "desc":"Open or close the freight hatch under the tail"},
+"efj_trim_up"    :{"order": 0.11, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.moveTrim(1) end", "title":"Jahash: trim nose up", "desc":"With assists off, holds the nose higher with the stick let go"},
+"efj_trim_down"  :{"order": 0.12, "onDown":"local c = controller.getController('efPlaneFlight') if c then c.moveTrim(-1) end", "title":"Jahash: trim nose down", "desc":"With assists off, holds the nose lower with the stick let go"},
+"efj_pitch_back" :{"order": 0.13, "onChange":"input.event('efj_pitch', VALUE, FILTERTYPE)", "title":"Jahash: stick back", "desc":"Nose up, climb"},
+"efj_pitch_forward":{"order": 0.14, "onChange":"input.event('efj_pitch', -VALUE, FILTERTYPE)", "title":"Jahash: stick forward", "desc":"Nose down, descend"},
+"efj_roll_left"  :{"order": 0.15, "onChange":"input.event('efj_roll', -VALUE, FILTERTYPE)", "title":"Jahash: stick left", "desc":"Bank left"},
+"efj_roll_right" :{"order": 0.16, "onChange":"input.event('efj_roll', VALUE, FILTERTYPE)", "title":"Jahash: stick right", "desc":"Bank right"},
+"efj_yaw_left"   :{"order": 0.17, "onChange":"input.event('efj_yaw', -VALUE, FILTERTYPE)", "title":"Jahash: left pedal", "desc":"Nose left, and steer left on the ground"},
+"efj_yaw_right"  :{"order": 0.18, "onChange":"input.event('efj_yaw', VALUE, FILTERTYPE)", "title":"Jahash: right pedal", "desc":"Nose right, and steer right on the ground"},
+"efj_power_up"   :{"order": 0.19, "onChange":"input.event('efj_lever', VALUE, FILTERTYPE)", "title":"Jahash: more power", "desc":"Hold to open the power lever. It stays where you leave it"},
+"efj_power_down" :{"order": 0.20, "onChange":"input.event('efj_lever', -VALUE, FILTERTYPE)", "title":"Jahash: less power, then reverse", "desc":"Hold to close the power lever. On the ground with it closed, it reverses the propeller to stop or back up"}
+}

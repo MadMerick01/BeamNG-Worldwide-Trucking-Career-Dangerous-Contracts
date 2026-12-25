@@ -1,0 +1,35 @@
+"""Where things are on MadMerick's EF-3 Jahash, shared by its game model, its jbeam and its pictures.
+
+Metres, as in BeamNG: forward is minus Y, left is plus X, up is plus Z from the ground.
+"""
+import math
+
+PROP_HUB = (0.0, -4.70, 1.605)
+WING_HINGE_Y, TAIL_HINGE_Y = 0.92, 7.0
+FLAP_X, AILERON_X = (1.02, 4.73), (4.77, 6.98)
+def wing_z(x):
+    """The height of the wing's middle at x."""
+    return 2.856 + abs(x) * 0.018
+
+
+HATCH_HINGE = (0.0, 4.96, 1.796)
+HATCH_OPEN_DEG = round(180 - math.degrees(math.atan(0.65)) - 6, 1)      # as build_jahash.py's last frame
+FLAP_DEG, AILERON_DEG, ELEVATOR_DEG, RUDDER_DEG = 35, 20, 25, 25
+
+# Each moving part's hinge: (mesh, x, y, z). Every one but the rudders turns about a line across the aircraft.
+SURFACES = {
+    **{f'efj_flap_{k}': (s * sum(FLAP_X) / 2, WING_HINGE_Y, wing_z(sum(FLAP_X) / 2)) for k, s in (('l', 1), ('r', -1))},
+    **{f'efj_aileron_{k}': (s * sum(AILERON_X) / 2, WING_HINGE_Y, wing_z(sum(AILERON_X) / 2)) for k, s in (('l', 1), ('r', -1))},
+    'efj_elevator': (0.0, TAIL_HINGE_Y, 2.491),
+    'efj_rudder_l': (1.925, TAIL_HINGE_Y, 2.9), 'efj_rudder_r': (-1.925, TAIL_HINGE_Y, 2.9),
+}
+
+NOSE_WHEEL, MAIN_WHEEL = (0.0, -3.61), (1.5, 1.25)
+NOSE_R, MAIN_R = 0.275, 0.472
+MOUNT = (0.87, 0.92, 1.09)              # where a main leg meets the cabin
+DRAG_MOUNT = (0.81, 1.84, 0.94)         # and the strut behind it
+
+# The game's own L cargo boxes, in a row down the middle of the deck: (the letter in its slot's name, y). The middle of
+# the row is at the balance point's freight station (balance.lua). The size is for the pictures only.
+BOX_Z, L_BOX = 0.99, (0.6, 0.6, 0.5)
+BOXES = [('B', -0.434), ('C', 0.216), ('D', 0.866)]

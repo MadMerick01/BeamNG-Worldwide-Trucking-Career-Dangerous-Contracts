@@ -1,0 +1,5 @@
+- **You can fly the EF-3 Jahash, our own bush plane.** Pick EF-3 Jahash in the game's vehicle selector. It's a first test version, so it isn't for sale or hire in your career yet, and it has no damage.
+- It takes off, turns, stalls and lands like a small cargo plane, with a turbine you start with I, flaps on F and G, wheel brakes and reverse thrust. Flying help is on to begin with: let go of the controls and it flies level. N turns it off.
+- The Freight version has three of the game's own L cargo boxes strapped down inside. Open the hatch under the tail with O, or use the cargo camera, to see them.
+- The help page has a new Jahash section with all the controls and how to take off and land.
+- Your saves still work. There's nothing you need to do.

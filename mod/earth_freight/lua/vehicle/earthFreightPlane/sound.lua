@@ -1,0 +1,39 @@
+-- earthFreightPlane/sound: how loud and how high each of the EF-3 Jahash's sounds plays, and its propeller's angle.
+-- Pure maths: efPlaneFlight.lua does the playing. prop and stall are made by tools/make_jahash_sounds.py; the turbine and
+-- its starter are the Waler's.
+local M = {}
+
+M.PROP_RPM = 2000                -- the propeller's speed in prop.ogg. Must match tools/make_jahash_sounds.py
+M.BLUR_RPM = 500                 -- the blades give way to the blur from here
+M.STARTER_OUT = 1.2              -- seconds the starter takes to fade once the engine runs
+M.WAILS = math.rad(12.5)         -- the stall horn sounds from this angle between the wing and the air
+M.PATHS = {
+  prop = '/vehicles/ef_jahash/sounds/prop.ogg', stall = '/vehicles/ef_jahash/sounds/stall.ogg',
+  turbine = '/vehicles/ef_packhorse/sounds/turbine.ogg', starter = '/vehicles/ef_packhorse/sounds/starter.ogg',
+  engine_start = '/vehicles/ef_packhorse/sounds/engine_start.ogg',
+  hatch_motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg', hatch_latch = '/vehicles/ef_packhorse/sounds/ramp_latch.ogg',
+}
+M.LOOPS = { 'prop', 'turbine', 'starter', 'stall', 'hatch_motor' }
+
+local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
+
+function M.turn(angle, rpm, dt) return (angle + rpm * 6 * dt) % 360 end
+
+function M.fadeStarter(now, starting, dt) return starting and 1 or math.max(0, now - dt / M.STARTER_OUT) end
+
+-- Fills out with { volume, pitch } for each loop. share = engine power, 0 to 1; ng = how fast the engine turns, 0 to 1.
+function M.levels(out, rpm, share, ng, starter, stalling, hatch)
+  local turn = clamp(rpm / M.PROP_RPM, 0, 1.2)
+  local function set(name, volume, pitch)
+    out[name] = out[name] or {}
+    out[name][1], out[name][2] = volume, pitch
+  end
+  set('prop', turn < 0.02 and 0 or (0.25 + 0.6 * clamp(share, 0, 1)) * turn, clamp(turn, 0.15, 1.3))
+  set('turbine', clamp(ng, 0, 1) ^ 0.8 * 0.35, 0.35 + 0.8 * clamp(ng, 0, 1))
+  set('starter', 0.55 * clamp(starter, 0, 1), 0.6 + 0.5 * clamp(ng / 0.6, 0, 1))
+  set('stall', stalling and 0.6 or 0, 1)
+  set('hatch_motor', hatch and 0.4 or 0, 1.25)
+  return out
+end
+
+return M

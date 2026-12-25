@@ -241,6 +241,17 @@ N turns the flying assists off and on.
 The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
+# jahash | Jahash
+The EF-3 Jahash is our own bush plane. This is a first test version to try outside your career: it isn't for sale, can't be hired and has no damage yet. Pick EF-3 Jahash in the game's vehicle selector.
+Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
+On the ground, A and D steer and Space brakes. With the power closed, hold S to reverse the propeller, which stops you sooner and backs you up. It parks itself when it stops.
+To take off, press F once for half flap, hold W to full power and pull back with the down arrow at about 110 km/h. Press G to raise the flaps once you are climbing.
+Left and right arrows bank it, and that turns it. Let go of everything and it flies level by itself. N turns this help off and on, and Page Up and Page Down trim the nose when it's off.
+To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up.
+A horn means you are too slow and about to stall. Lower the nose and add power.
+The Freight version has three L cargo boxes strapped down inside. O opens the hatch under the tail, and the cargo camera looks over them.
+For a joystick, sit in the Jahash, open Options, Controls, and bind your axes to the first four Jahash controls under Vehicle Specific.
+
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.
 // # contracts | Dangerous contracts
 // Some job boards offer a dangerous contract on a famous road, such as Death Road in Bolivia. It pays several times a normal job.
