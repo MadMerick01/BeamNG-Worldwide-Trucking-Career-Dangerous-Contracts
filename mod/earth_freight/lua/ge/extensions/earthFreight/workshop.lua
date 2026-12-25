@@ -288,7 +288,7 @@ function M.attach(c)
 
   local repairMessages = {
     unavailable = 'Repairs are unavailable right now. Check the status above.',
-    heli = 'Repairs are for your own car. Press Back to my car on the Heli tab first.',
+    heli = 'Repairs are for your own car. Press Back to my car on the Hire EF-2 Waler tab first.',
     vehicle_required = 'Enter a vehicle to get a repair quote.',
     on_foot = 'Get back in your car to get a repair quote.',
     desert = M.DESERT_NO_REPAIRS,

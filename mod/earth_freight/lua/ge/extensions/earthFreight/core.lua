@@ -4810,7 +4810,7 @@ function M.new(deps)
     if self.hire then
       return self.hire.sightseeing and 'Press Return to your job before saving.'
         or self.hire.trial and 'Press Back to my car on the Time Trials tab before saving.'
-        or 'Press Back to my car on the Heli tab before saving.', 'temporary_vehicle'
+        or 'Press Back to my car on the ' .. self:heliTab() .. ' before saving.', 'temporary_vehicle'
     end
     if self.onFoot then return 'Get back in your car before saving.', 'on_foot' end
     if not self.arrived then return 'Reach the resume point and wait for your vehicle before saving.', 'not_arrived' end

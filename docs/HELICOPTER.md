@@ -877,11 +877,11 @@ The Waler slots into the Heli tab’s existing hire, beacon and Back to my car f
 
 | Area | Today | With the Waler |
 | --- | --- | --- |
-| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online (online done, `heli.ONLINE_HIRE`); the search and the “install this mod” text go |
+| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online (done, `heli.HIRE`: from the Garage's Shop and beside Relocate); the search and the “install this mod” text go |
 | Hire fee, crash fee, crash damage | Rules in `heli.lua` | Unchanged; crash damage threshold re-tuned for an 18 t airframe after testing |
 | Back to my car | Swap in place or teleport | Unchanged |
 | Heli beacons (`beacons.lua`) | Found while flying above 30 m | Unchanged |
-| Hover Rhino (`earthFreightHover.lua`) | Online hire | No longer on hire (MadMerick, 25 Dec); its code stays, and `heli.ONLINE_HIRE` can bring it back |
+| Hover Rhino (`earthFreightHover.lua`) | Online hire | No longer on hire (MadMerick, 25 Dec); its code stays, and `heli.HIRE` can bring it back |
 | HUD | Truck job strip | Heli panel while flying (section 14) |
 | Help page (`help.txt`) | Heli section names the forum mod | Rewritten for the Waler: controls, assist modes, hooking a load. Prices stay `{name}` values from `rulesView` |
 | Changelog |  | A `changes/` file for each pull request, as the repo’s rules require |

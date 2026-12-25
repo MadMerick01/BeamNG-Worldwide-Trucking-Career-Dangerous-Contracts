@@ -23,7 +23,6 @@ Your money and trucks are kept on the server, apart from your single-player care
 
 - **BeamNG.drive 0.41.**
 - **[BeamNG.Earth](https://github.com/TecnaGamer/BeamNG.Earth) 1.11 or later**, installed and working, with its companion app running. Follow its own install guide first.
-- Optional, for heli flights: the **[Revamped Bell 407](https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/)** by stefan750.
 
 ## Features
 
@@ -37,7 +36,7 @@ Your money and trucks are kept on the server, apart from your single-player care
 ### Contracts
 
 - **VIP Race Transit.** Get a star driver, team boss or their family between an airport and a racetrack against the clock. Online, everyone races for the same two jobs.
-- **Heli flights.** Hire a Bell 407 to scout towns from the air, and pick up "Don't ask questions" beacons.
+- **Heli flights.** Hire our own helicopter, the EF-2 Waler, to scout towns from the air, and pick up "Don't ask questions" beacons.
 
 ### Your rig
 
@@ -149,7 +148,6 @@ Every pull request adds a line for players as a new file in [`changes/`](changes
 [BeamNG.Earth](https://github.com/TecnaGamer/BeamNG.Earth) by TecnaGamer, the real-world map this career runs on.
 Stickman GPS is made by stickman and included with their permission. Its routes come from the free [FOSSGIS Valhalla server](https://valhalla1.openstreetmap.de). See [Stickman GPS integration and routing](docs/STICKMAN.md).
 Earth Radio's stations come from [Radio Browser](https://www.radio-browser.info), a free list of internet radio.
-The [Revamped Bell 407](https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/) by stefan750 (based on DrowsySam's Bell 407), used for heli flights and not included in this mod.
 The recommended parts and trailers are their makers' own mods, not included in this one: [RHD T-Series, Road Train Parts & KMH Gauges](https://www.beamng.com/resources/rhd-t-series-road-train-parts-and-kmh-gauges.39742/) by Watson inc. and [Big Rig Challenge](https://www.beamng.com/resources/big-rig-challenge-t-series-flatbed-28ft-tridem-variables-weights.31773/) by iMoDzF4N4TiK.
 Place data © [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (`cities500`, every place over 500 people). Elevation for the region pay boost: [Mapzen terrain tiles](https://registry.opendata.aws/terrain-tiles/) on AWS (SRTM, GMTED and other sources).
 
