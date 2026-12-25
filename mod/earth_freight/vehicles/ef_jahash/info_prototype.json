@@ -1,0 +1,6 @@
+{
+ "Configuration": "Flight test",
+ "Config Type": "Custom",
+ "Population": 0,
+ "Description": "Experimental fixed-load Jahash. I starts, W/S change power, arrows fly, A/D steer, P releases park."
+}

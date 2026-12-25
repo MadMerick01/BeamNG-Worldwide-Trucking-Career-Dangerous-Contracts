@@ -1,0 +1,264 @@
+{
+  "efj_safety_orange": {
+    "name": "efj_safety_orange",
+    "mapTo": "efj_safety_orange",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.9399999976158142,
+          0.14800000190734863,
+          0.014999999664723873,
+          1
+        ],
+        "metallicFactor": 0.23000000417232513,
+        "roughnessFactor": 0.30000001192092896
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_cabin": {
+    "name": "efj_cabin",
+    "mapTo": "efj_cabin",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.23999999463558197,
+          0.2750000059604645,
+          0.28999999165534973,
+          1
+        ],
+        "metallicFactor": 0.3499999940395355,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_graphite": {
+    "name": "efj_graphite",
+    "mapTo": "efj_graphite",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.028999999165534973,
+          0.04100000113248825,
+          0.05900000035762787,
+          1
+        ],
+        "metallicFactor": 0.33000001311302185,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_satin_alloy": {
+    "name": "efj_satin_alloy",
+    "mapTo": "efj_satin_alloy",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.47999998927116394,
+          0.5400000214576721,
+          0.5899999737739563,
+          1
+        ],
+        "metallicFactor": 0.7200000286102295,
+        "roughnessFactor": 0.28999999165534973
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_gaskets": {
+    "name": "efj_gaskets",
+    "mapTo": "efj_gaskets",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.007000000216066837,
+          0.010999999940395355,
+          0.014999999664723873,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.699999988079071
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_ivory": {
+    "name": "efj_ivory",
+    "mapTo": "efj_ivory",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.949999988079071,
+          0.9100000262260437,
+          0.7799999713897705,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_smoked_glazing": {
+    "name": "efj_smoked_glazing",
+    "mapTo": "efj_smoked_glazing",
+    "Stages": [
+      {
+        "diffuseColor": [
+          0.07999999821186066,
+          0.12800000607967377,
+          0.15000000596046448,
+          0.21
+        ]
+      },
+      {},
+      {},
+      {}
+    ],
+    "doubleSided": true,
+    "class": "Material",
+    "translucent": true,
+    "translucentZWrite": false,
+    "translucentBlendOp": "LerpAlpha"
+  },
+  "efj_navigation": {
+    "name": "efj_navigation",
+    "mapTo": "efj_navigation",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.009999999776482582,
+          1.0,
+          0.10000000149011612,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_navigation_001": {
+    "name": "efj_navigation_001",
+    "mapTo": "efj_navigation_001",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1.0,
+          0.009999999776482582,
+          0.003000000026077032,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_safety_yellow": {
+    "name": "efj_safety_yellow",
+    "mapTo": "efj_safety_yellow",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1.0,
+          0.5400000214576721,
+          0.019999999552965164,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_bush_rubber": {
+    "name": "efj_bush_rubber",
+    "mapTo": "efj_bush_rubber",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.02199999988079071,
+          0.024000000208616257,
+          0.026000000536441803,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.800000011920929
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_flight_display": {
+    "name": "efj_flight_display",
+    "mapTo": "efj_flight_display",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          0.009999999776482582,
+          0.5299999713897705,
+          0.7400000095367432,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  },
+  "efj_warm_lamps": {
+    "name": "efj_warm_lamps",
+    "mapTo": "efj_warm_lamps",
+    "version": 1.5,
+    "activeLayers": 1,
+    "Stages": [
+      {
+        "baseColorFactor": [
+          1.0,
+          0.8299999833106995,
+          0.550000011920929,
+          1
+        ],
+        "metallicFactor": 0.0,
+        "roughnessFactor": 0.3799999952316284
+      }
+    ],
+    "doubleSided": true,
+    "class": "Material"
+  }
+}

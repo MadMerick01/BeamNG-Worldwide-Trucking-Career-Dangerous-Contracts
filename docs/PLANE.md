@@ -2,11 +2,45 @@
 
 25 December 2026 · MadMerick
 
+## Free Roam flight test
+
+Choose **Earth Freight → EF-3 Jahash → Flight test** on a long paved runway. The prototype starts parked, engine off. The 1,880 kg test load includes the pilot and full fuel. The aircraft is absent from the career yard.
+
+| Action | Keyboard | Xbox default |
+| --- | --- | --- |
+| Start or stop | I | X |
+| Parking brake | P | B |
+| Hold wheel brakes | Space | A |
+| Increase / decrease power | W / S | RT / LT |
+| Rudder and nose steering | A / D | Left stick horizontal |
+| Bank | Left / Right | Right stick horizontal |
+| Nose up / down | Down / Up | Right stick back / forward |
+| Cycle flaps 0°, 20°, 40° | F | Y |
+| Trim up / down | Page Up / Page Down | Assign in Controls |
+
+**First run.** Check all wheels settle, then check the moving surfaces in external view. Press I and allow four seconds for spool-up. Release P and use short W taps for taxi. S reduces the lever, which stays where you leave it. Check steering and brakes before attempting take-off. Use F once for 20° flaps. Hold W to full power, keep straight and try a gentle pull around 100–105 km/h. Retract flaps once climbing comfortably above 125 km/h. These speeds are starting estimates for this load. Check pitch and brake direction before relying on the default bindings.
+
+**Scope.** The Lua adapter converts body forces and moments to per-node impulses using the Waler rigid-body helpers. The model has 95 structural and suspension nodes plus native pressure wheels. It uses a fixed fuel mass, a simple power ramp, rate damping, static cockpit art, a closed hatch and rigid test bracing. No reverse binding, sound set, damage model, career jobs or multiplayer support yet. Remote BeamMP copies receive no local flight pushes. Taxi, flight stability, mesh alignment and the ten-minute parking test still need BeamNG verification.
+
+### Rebuild and test
+
+Run from the repository root. Export uses Python with bpy 4.2 and its COLLADA exporter. The structural diagnostic requires NumPy.
+
+```sh
+python3 tools/blender/make_jahash.py
+python3 tools/blender/export_jahash.py
+python3 tools/blender/check_jahash.py
+python3 tests/run.py --child tests/test_plane_flight.lua
+python3 tests/run.py --child tests/test_jahash.lua
+```
+
+The structural check looks for exactly six free rigid-body motions. With fixed axle supports, gravity and spring preload, the model predicts about 13 mm of tip drop. The vehicle test uses a fixed pose and condensed wheel masses. Neither test drives the BeamNG solver.
+
 ## Concept 05 engineering baseline
 
 [Editable Blender model](../tools/blender/EF-3%20Jahash.blend) · [Generator](../tools/blender/build_jahash.py) · [Lua core](../mod/earth_freight/lua/vehicle/earthFreightPlane/flight.lua) · [Regression tests](../tests/test_plane_flight.lua)
 
-The repository model now supersedes the [original design](https://claude.ai/artifact/V8WVZqA5GZCs5SyGf8Ag8M) for shape and stations. Sections below this baseline describe design targets and earlier simulator studies. Only the checks listed here have been reproduced with the current core. There is no spawnable Jahash or yard entry yet.
+The repository model now supersedes the [original design](https://claude.ai/artifact/V8WVZqA5GZCs5SyGf8Ag8M) for shape and stations. Sections below this baseline describe design targets and earlier simulator studies. Only the checks listed here have been reproduced with the current core. The test configuration above uses these dimensions.
 
 Open the packed file in Blender 4.2. The side view is active. Select the wipers camera for the parked blades. Frame 1 closes the hatch and frame 60 opens it. The sample pallet marks a mass station. Loading through the hatch and XL box fit still need testing.
 
@@ -45,7 +79,7 @@ Load `earthFreightPlane/balance` and `earthFreightPlane/flight` from the vehicle
 - Power is shaft watts. Positive aileron, elevator and rudder command right roll, nose up and right yaw. Inputs span −1 to 1, flap spans 0 to 1. Reverse requires both leftGround and rightGround. Set feather for low drag at zero power. The lost mask indexes left strips 1–10 and right strips 11–20 from root out.
 - The reused result contains body forces x/y/z in N and roll/pitch/yaw moments about CG in N·m. Gravity and contact forces are external. Copy values before the next call.
 - The 20 strips use an effective slope of 5.18 per radian and local induced drag. Effective prop efficiency rises from 0.66 to 0.76. Both parameters were fitted to the reference performance table. Agreement measures regression against those targets, not independent flight validation. Tail area is about 4.15 m² and both fins together about 2.7 m². Wash and downwash are averaged.
-- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. Free-flight recovery, dynamic stability, spar load distribution, turbine transients and the JBeam adapter remain open. Next build a test airframe and measure these before career integration.
+- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. Free-flight recovery, dynamic stability, spar load distribution and turbine transients remain open. Measure these on the test airframe before career integration.
 
 ## The aircraft
 
@@ -848,7 +882,7 @@ Build the flight code and its tests first, then a plain grey test airframe, and 
 ### Build order
 
 1. **Flight core and tests.** Done when every performance test passes outside the game.
-2. **Test airframe.** Grey boxes, real nodes, gear and wings. Done when it taxis, flies a circuit, and sits still when parked for ten minutes.
+2. **Test airframe.** Concept 05 mesh, real nodes, gear and wings. Done when it taxis, flies a circuit, and sits still when parked for ten minutes.
 3. **Controls and assists.** Done when a new player takes off and lands on a keyboard in ten minutes.
 4. **Damage.** Done when a wing can come off without the game stuttering.
 5. **Blender model.** Outside, doors, cockpit, textures, gauges.

@@ -1,0 +1,90 @@
+{
+ "efj_engine": {
+  "title": "Jahash: Start or stop turbine",
+  "desc": "Start or stop turbine",
+  "onDown": "local c = controller.getController('efPlaneFlight') if c then c.command('engine', 1) end"
+ },
+ "efj_park": {
+  "title": "Jahash: Parking brake",
+  "desc": "Parking brake",
+  "onDown": "local c = controller.getController('efPlaneFlight') if c then c.command('park', 1) end"
+ },
+ "efj_flaps": {
+  "title": "Jahash: Cycle flaps",
+  "desc": "Cycle flaps",
+  "onDown": "local c = controller.getController('efPlaneFlight') if c then c.command('flaps', 1) end"
+ },
+ "efj_more": {
+  "title": "Jahash: Increase power",
+  "desc": "Increase power",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('more', VALUE) end"
+ },
+ "efj_less": {
+  "title": "Jahash: Decrease power",
+  "desc": "Decrease power",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('less', VALUE) end"
+ },
+ "efj_brake": {
+  "title": "Jahash: Wheel brakes",
+  "desc": "Wheel brakes",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('brake', VALUE) end"
+ },
+ "efj_left": {
+  "title": "Jahash: Bank left",
+  "desc": "Bank left",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('left', VALUE) end"
+ },
+ "efj_right": {
+  "title": "Jahash: Bank right",
+  "desc": "Bank right",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('right', VALUE) end"
+ },
+ "efj_up": {
+  "title": "Jahash: Pull nose up",
+  "desc": "Pull nose up",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('up', VALUE) end"
+ },
+ "efj_down": {
+  "title": "Jahash: Push nose down",
+  "desc": "Push nose down",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('down', VALUE) end"
+ },
+ "efj_rudderL": {
+  "title": "Jahash: Left pedal",
+  "desc": "Left pedal",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('rudderL', VALUE) end"
+ },
+ "efj_rudderR": {
+  "title": "Jahash: Right pedal",
+  "desc": "Right pedal",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('rudderR', VALUE) end"
+ },
+ "efj_trimUp": {
+  "title": "Jahash: Trim nose up",
+  "desc": "Trim nose up",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('trimUp', VALUE) end"
+ },
+ "efj_trimDown": {
+  "title": "Jahash: Trim nose down",
+  "desc": "Trim nose down",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('trimDown', VALUE) end"
+ },
+ "efj_pitch": {
+  "title": "Jahash: Elevator axis",
+  "desc": "Elevator axis",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('pitch', -VALUE) end",
+  "isCentered": true
+ },
+ "efj_roll": {
+  "title": "Jahash: Aileron axis",
+  "desc": "Aileron axis",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('roll', VALUE) end",
+  "isCentered": true
+ },
+ "efj_yaw": {
+  "title": "Jahash: Rudder axis",
+  "desc": "Rudder axis",
+  "onChange": "local c = controller.getController('efPlaneFlight') if c then c.command('yaw', VALUE) end",
+  "isCentered": true
+ }
+}

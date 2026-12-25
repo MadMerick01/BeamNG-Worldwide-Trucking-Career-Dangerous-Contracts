@@ -1,0 +1,60 @@
+{
+ "bindings": [
+  {
+   "action": "efj_engine",
+   "control": "i"
+  },
+  {
+   "action": "efj_park",
+   "control": "p"
+  },
+  {
+   "action": "efj_flaps",
+   "control": "f"
+  },
+  {
+   "action": "efj_more",
+   "control": "w"
+  },
+  {
+   "action": "efj_less",
+   "control": "s"
+  },
+  {
+   "action": "efj_brake",
+   "control": "space"
+  },
+  {
+   "action": "efj_left",
+   "control": "left"
+  },
+  {
+   "action": "efj_right",
+   "control": "right"
+  },
+  {
+   "action": "efj_up",
+   "control": "down"
+  },
+  {
+   "action": "efj_down",
+   "control": "up"
+  },
+  {
+   "action": "efj_rudderL",
+   "control": "a"
+  },
+  {
+   "action": "efj_rudderR",
+   "control": "d"
+  },
+  {
+   "action": "efj_trimUp",
+   "control": "pageup"
+  },
+  {
+   "action": "efj_trimDown",
+   "control": "pagedown"
+  }
+ ]
+}
