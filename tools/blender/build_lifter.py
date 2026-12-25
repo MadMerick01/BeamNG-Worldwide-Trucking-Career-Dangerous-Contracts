@@ -19,6 +19,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lifter_interior as interior  # noqa: E402
+from lifter_layout import HOLD, HOLD_Z, XL_BOX  # noqa: E402
 from lifter_mesh import Mesh, cut, loft_object, make_materials, profile  # noqa: E402
 
 # --- Sizes from the design document (metres) ---------------------------------------------------------------------
@@ -457,28 +458,87 @@ def build_ramp():
 
 
 def build_gear(key, x, y):
-    """A twin-wheel leg: tyres with grooves, rims with bolts, axle, oleo strut, scissor link and brace."""
+    """The fixed half of a wheel leg: the shock absorber's sleeve with its braces, hose, guide eye and a taxi lamp."""
     m = Mesh()
     s = 1 if x > 0 else -1
-    tyre = [(-0.5, 0.62), (-0.5, 0.84), (-0.42, 0.95), (-0.3, 1.0), (-0.12, 1.0), (-0.1, 0.97), (-0.05, 0.97), (-0.03, 1.0),
-            (0.03, 1.0), (0.05, 0.97), (0.1, 0.97), (0.12, 1.0), (0.3, 1.0), (0.42, 0.95), (0.5, 0.84), (0.5, 0.62)]
+    m.lathe((x, y, 0.79), [(0, 0.05), (0, 0.082), (0.035, 0.088), (0.05, 0.078), (0.2, 0.078), (0.21, 0.09), (0.25, 0.09), (0.26, 0.078), (0.42, 0.078)], 'z', 'white', 20)
+    m.cylinder((x, y, 0.8), 0.091, 0.018, 'z', 'yellow', 20)
+    m.bevel_box(x - 0.055, x + 0.055, y - 0.13, y - 0.05, 0.88, 0.98, 'metal', 0.01)
+    for k in (1, -1):                                       # the drag brace, a pair of rods up into the belly
+        m.tube([(x + k * 0.05, y - 0.1, 0.93), (x + k * 0.12, y - 0.62, 1.05)], 0.024, 'metal', 8)
+        m.cylinder((x + k * 0.05, y - 0.1, 0.93), 0.035, 0.03, 'x', 'dark', 10)
+    m.bevel_box(x - 0.03, x + 0.03, y + 0.06, y + 0.165, 0.83, 0.88, 'dark', 0.008)        # the eye the guide rod slides through
+    m.pipe((x, y + 0.15, 0.855), 0.032, 0.018, 0.07, 'z', 'dark', 'seal', 10)
+    m.tube([(x + s * 0.07, y - 0.05, 1.05), (x + s * 0.1, y - 0.07, 0.92), (x + s * 0.09, y - 0.06, 0.82), (x + s * 0.075, y - 0.03, 0.81)], 0.01, 'rubber', 6)
+    m.lathe((x, y - 0.15, 0.93), [(0, 0.0), (0, 0.03), (-0.05, 0.045), (-0.055, 0.045), (-0.05, 0.0)], 'y', 'dark', 12)
+    m.cylinder((x, y - 0.203, 0.93), 0.038, 0.006, 'y', 'lamp', 12)
+    return m.to_object(f'efp_gear_{key}')
+
+
+def build_wheels(key, x, y):
+    """The sliding half: grooved tyres, spoked rims with hub caps, brakes, the fork and the bright piston that runs up
+    into the sleeve. The game moves it with the leg (make_packhorse_jbeam.py)."""
+    m = Mesh()
+    tyre = [(-0.5, 0.62), (-0.52, 0.72), (-0.5, 0.86), (-0.43, 0.95), (-0.34, 0.99), (-0.32, 1.0), (-0.24, 1.0), (-0.23, 0.965), (-0.19, 0.965), (-0.18, 1.0),
+            (-0.04, 1.0), (-0.03, 0.965), (0.03, 0.965), (0.04, 1.0), (0.18, 1.0), (0.19, 0.965), (0.23, 0.965), (0.24, 1.0), (0.32, 1.0), (0.34, 0.99),
+            (0.43, 0.95), (0.5, 0.86), (0.52, 0.72), (0.5, 0.62)]
     for off in (-0.16, 0.16):
         c = Vector((x + off, y, WHEEL_R))
-        m.lathe(c, [(a * WHEEL_W, r * WHEEL_R) for a, r in tyre], 'x', 'rubber', 26)
         out = 1 if off > 0 else -1
-        m.lathe(c, [(-0.09, 0.285), (0.095, 0.285), (0.085, 0.25), (0.045, 0.22), (0.05, 0.1), (0.1, 0.085), (0.1, 0.0)], 'x', 'metal', 20, flip=out < 0)
-        m.cylinder(c - Vector((out * 0.06, 0, 0)), 0.24, 0.03, 'x', 'dark', 24)
-        for i in range(8):
-            an = i * math.pi / 4
-            m.cylinder(c + Vector((out * 0.055, math.cos(an) * 0.16, math.sin(an) * 0.16)), 0.016, 0.03, 'x', 'dark', 6)
-    m.cylinder((x, y, WHEEL_R), 0.055, 0.42, 'x', 'dark', 14)
-    m.cylinder((x, y, 0.68), 0.04, 0.46, 'z', 'chrome', 16)
-    m.cylinder((x, y, 0.95), 0.075, 0.34, 'z', 'white', 18)
-    m.cylinder((x, y, 0.79), 0.085, 0.04, 'z', 'dark', 18)
-    m.tube([(x, y + 0.08, 0.86), (x, y + 0.24, 0.68), (x, y + 0.06, 0.48)], 0.02, 'metal', 8)
-    m.tube([(x, y - 0.05, 0.82), (x - s * 0.02, y - 0.5, 1.0)], 0.028, 'metal', 10)
-    m.tube([(x + s * 0.06, y - 0.05, 1.0), (x + s * 0.09, y - 0.07, 0.75), (x + s * 0.04, y - 0.06, 0.5)], 0.01, 'rubber', 6)
-    return m.to_object(f'efp_gear_{key}')
+        m.lathe(c, [(a * WHEEL_W, r * WHEEL_R) for a, r in tyre], 'x', 'rubber', 30)
+        for k in (1, -1):                                   # a moulded ring on each wall
+            m.lathe(c + Vector((k * 0.1135, 0, 0)), [(0, 0.345), (k * 0.004, 0.35), (k * 0.004, 0.358), (0, 0.363)], 'x', 'rubber', 30)
+        m.lathe(c, [(-0.1, 0.285), (-0.1, 0.27), (0.085, 0.27), (0.1, 0.29), (0.108, 0.285), (0.1, 0.262), (0.05, 0.245), (0.035, 0.21), (0.055, 0.12), (0.075, 0.11), (0.078, 0.0)], 'x', 'white', 26, flip=out < 0)
+        m.lathe(c + Vector((out * 0.076, 0, 0)), [(0, 0.075), (0.03, 0.07), (0.045, 0.05), (0.048, 0.0)], 'x', 'metal', 16, flip=out < 0)
+        for i in range(10):
+            an = i * math.pi / 5
+            d = Vector((0, math.cos(an), math.sin(an)))
+            m.cylinder(c + d * 0.17 + Vector((out * 0.044, 0, 0)), 0.024, 0.012, 'x', 'seal', 8)               # cooling holes
+            m.cylinder(c + d * 0.095 + Vector((out * 0.08, 0, 0)), 0.011, 0.02, 'x', 'metal', 6)               # wheel nuts
+        m.cylinder(c - Vector((out * 0.085, 0, 0)), 0.2, 0.014, 'x', 'metal', 24)                              # brake disc
+        m.bevel_box(*sorted((c.x - out * 0.115, c.x - out * 0.06)), y + 0.1, y + 0.21, WHEEL_R - 0.07, WHEEL_R + 0.07, 'red', 0.012)
+        m.tube([(c.x - out * 0.09, y + 0.16, WHEEL_R + 0.07), (x + out * 0.03, y + 0.12, 0.6), (x + out * 0.03, y + 0.06, 0.62)], 0.008, 'rubber', 6)
+    m.cylinder((x, y, WHEEL_R), 0.055, 0.42, 'x', 'dark', 16)
+    m.bevel_box(x - 0.045, x + 0.045, y - 0.075, y + 0.075, WHEEL_R - 0.08, WHEEL_R + 0.1, 'white', 0.02, 2)
+    m.lathe((x, y, 0.53), [(0, 0.0), (0, 0.072), (0.03, 0.07), (0.05, 0.052), (0.05, 0.0)], 'z', 'dark', 16)
+    m.cylinder((x, y, 0.86), 0.048, 0.6, 'z', 'chrome', 20)
+    m.bevel_box(x - 0.02, x + 0.02, y + 0.05, y + 0.17, 0.475, 0.51, 'dark', 0.006)                            # guide rod, so the wheels cannot twist
+    m.cylinder((x, y + 0.15, 0.79), 0.013, 0.6, 'z', 'metal', 8)
+    m.frame([(x - 0.035, y - 0.077, WHEEL_R - 0.05), (x + 0.035, y - 0.077, WHEEL_R - 0.05), (x + 0.035, y - 0.077, WHEEL_R), (x - 0.035, y - 0.077, WHEEL_R)], 0.012, 0.012, 'yellow')
+    return m.to_object(f'efp_wheels_{key}')
+
+
+def build_box(place, y):
+    """An XL cargo box on its pallet, strapped to the floor: ribbed sides, steel corners and doors with bars at the back."""
+    m = Mesh()
+    w, long, high = XL_BOX
+    y0, y1, z0, z1 = y - long / 2, y + long / 2, HOLD_Z + 0.13, HOLD_Z + high
+    for x in (-0.72, 0, 0.72):
+        m.box(x - 0.08, x + 0.08, y0, y1, HOLD_Z, z0, 'dark')
+    m.bevel_box(-w / 2, w / 2, y0, y1, z0 - 0.02, z0 + 0.03, 'metal', 0.006)
+    m.box(-w / 2 + 0.03, w / 2 - 0.03, y0 + 0.03, y1 - 0.03, z0 + 0.03, z1 - 0.03, 'cabin')
+    for x in (-w / 2, w / 2):                                # steel posts and rails
+        for yy in (y0, y1):
+            m.bevel_box(*sorted((x, x - math.copysign(0.08, x))), *sorted((yy, yy + (0.08 if yy == y0 else -0.08))), z0, z1, 'stripe', 0.012)
+        for z in (z0 + 0.03, z1 - 0.07):
+            m.bevel_box(*sorted((x, x - math.copysign(0.06, x))), y0 + 0.08, y1 - 0.08, z, z + 0.07, 'stripe', 0.01)
+        for i in range(9):
+            yy = y0 + 0.2 + i * (long - 0.4) / 8
+            m.bevel_box(*sorted((x - math.copysign(0.035, x), x - math.copysign(0.008, x))), yy - 0.045, yy + 0.045, z0 + 0.1, z1 - 0.08, 'cabin', 0.01)
+    for yy, d in ((y0, 1), (y1, -1)):
+        for z in (z0 + 0.03, z1 - 0.07):
+            m.bevel_box(-w / 2 + 0.08, w / 2 - 0.08, *sorted((yy, yy + d * 0.06)), z, z + 0.07, 'stripe', 0.01)
+    m.box(-0.006, 0.006, y1 - 0.032, y1 - 0.026, z0 + 0.1, z1 - 0.07, 'seal')
+    for x in (-0.5, -0.14, 0.14, 0.5):                       # door bars and handles
+        m.tube([(x, y1 - 0.005, z0 + 0.06), (x, y1 - 0.005, z1 - 0.04)], 0.014, 'metal', 6)
+        m.bevel_box(x - 0.025, x + 0.09, y1 - 0.01, y1 + 0.012, z0 + 0.55, z0 + 0.585, 'metal', 0.004)
+    m.text('XL', 0.34, (-0.5, y1 - 0.027, z1 - 0.32), 'back', 'yellow', 0.0)
+    m.text('EARTH FREIGHT', 0.09, (0.45, y1 - 0.027, z1 - 0.3), 'back', 'stripe', 0.0)
+    for yy in (y - 0.5, y + 0.5):                            # ratchet straps down to the floor rings
+        m.prism([(-w / 2 - 0.16, yy - 0.025, HOLD_Z), (-w / 2 - 0.004, yy - 0.025, z1 + 0.004), (w / 2 + 0.004, yy - 0.025, z1 + 0.004), (w / 2 + 0.16, yy - 0.025, HOLD_Z),
+                 (w / 2 + 0.152, yy - 0.025, HOLD_Z), (w / 2, yy - 0.025, z1), (-w / 2, yy - 0.025, z1), (-w / 2 - 0.152, yy - 0.025, HOLD_Z)], (0, 0.05, 0), 'yellow')
+        m.bevel_box(w / 2 + 0.05, w / 2 + 0.11, yy - 0.04, yy + 0.04, z0 + 0.45, z0 + 0.6, 'metal', 0.01)
+    return m.to_object('efp_cargo_xl_' + place)
 
 
 def build_hook():
@@ -497,7 +557,8 @@ def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
     objects = build_cab() + interior.build_needles() + [build_body(), build_tower(), build_ramp(), build_hook()]
-    objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()]
+    objects += [build_box(place, y) for place, y in HOLD]
+    objects += [part(k, x, y) for k, (x, y) in WHEELS.items() for part in (build_gear, build_wheels)]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):
         objects += build_rotor(prefix, hub, phase, spin)
     total = 0

@@ -57,6 +57,8 @@ do
   s.progression.jobsDone=4; s.needs={ { place='gn2', good='food', drop=0.15, at=1761400000 } }
   local v=P.validate(s)
   T.eq(v.load.pay,2000,'pay kept'); T.eq(v.load.units,10,'units kept'); T.eq(v.progression.jobsDone,4,'jobs done kept')
+  s.progression.pilot=true; T.eq(P.validate(s).progression.pilot,true,'the Pilot licence is kept')
+  s.progression.pilot='x'; T.eq(P.validate(s).progression.pilot,nil,'but only a real one'); s.progression.pilot=nil
   s.progression.loanOwed=1350; T.check(P.validate(s)~=nil,'an old save with a loan still loads'); T.eq(P.validate(s).progression.loanOwed,nil,'and the loan is cleared')
   s.progression.rolledAt=4; T.eq(P.validate(s).progression.rolledAt,4,'a used Roll is kept, so reloading does not give it back')
   s.progression.rolledAt='x'; T.check(P.validate(s)~=nil and P.validate(s).progression.rolledAt==nil,'a bad Roll record only gives the roll back')

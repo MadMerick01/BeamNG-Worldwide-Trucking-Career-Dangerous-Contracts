@@ -1078,11 +1078,14 @@ function M.attach(c)
     local need = self.billClass and self:billClass('car')
     local licence = require('earthFreight/licence')
     local needClass, heldClass = need and licence.CLASSES[need], held and licence.get(held.class)
+    if licence.isAircraft(pending.model) then needClass = licence.PILOT end
     -- How to get there: the licence ready to buy now, or the km still to drive for the one needed.
     local hint
     local ready = held and licence.ready(held)
     if ready and ready.id == (needClass and needClass.id) then
       hint = 'Your ' .. ready.name .. ' licence is ready: get it for ' .. dollars(ready.price) .. ' on the Licence card on the Garage page.'
+    elseif needClass == licence.PILOT then
+      hint = 'Get the Pilot licence for ' .. dollars(licence.PILOT.price) .. ' at the Aircraft yard on the Garage page.'
     elseif needClass and held then
       local left = math.max(0, needClass.km - (held.km or 0))
       hint = left > 0 and ('A ' .. needClass.name .. ' licence takes ' .. math.ceil(left) .. ' km more of driving in your highest class, then each licence on the way.')

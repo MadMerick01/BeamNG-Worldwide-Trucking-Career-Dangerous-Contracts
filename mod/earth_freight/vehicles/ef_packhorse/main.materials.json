@@ -580,6 +580,44 @@
    {}
   ]
  },
+ "efp_dials": {
+  "name": "efp_dials",
+  "mapTo": "efp_dials",
+  "class": "Material",
+  "Stages": [
+   {
+    "colorMap": "/vehicles/ef_packhorse/textures/efp_dials.color.png",
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_instrument_panel": {
+  "name": "efp_instrument_panel",
+  "mapTo": "efp_instrument_panel",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_worn.color.png",
+    "metallicFactor": 0.1,
+    "baseColorFactor": [
+     0.4236,
+     0.443,
+     0.4614,
+     1
+    ],
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_worn.normal.png",
+    "roughnessFactor": 0.6
+   },
+   {},
+   {},
+   {}
+  ]
+ },
  "efp_gauge_face": {
   "name": "efp_gauge_face",
   "mapTo": "efp_gauge_face",

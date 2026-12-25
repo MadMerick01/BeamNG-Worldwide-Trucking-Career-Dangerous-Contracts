@@ -243,4 +243,16 @@ do
   T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
+-- The player's own Packhorse loads and unloads only on the ground; other vehicles are not asked.
+do
+  local c = game(heli.PACKHORSE)
+  local height = 40
+  c.aircraft = { height = function() return height end, where = function() return nil end }
+  T.eq(c:flyingProblem(), nil, 'a pickup is never flying')
+  c.ownedParts.model = heli.PACKHORSE.model
+  T.check((c:flyingProblem() or ''):find('Land first', 1, true) ~= nil, 'a hover is not landed')
+  height = 0.7; T.eq(c:flyingProblem(), nil, 'on its wheels it is')
+  height = nil; T.eq(c:flyingProblem(), nil, 'and an unreadable height stops nobody')
+end
+
 T.done('test_flying_truck')

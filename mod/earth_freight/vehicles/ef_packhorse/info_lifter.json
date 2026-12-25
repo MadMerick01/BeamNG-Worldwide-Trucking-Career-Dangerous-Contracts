@@ -1,6 +1,7 @@
 {
-  "Configuration": "Lifter (test flight)",
+  "Configuration": "Lifter",
   "Config Type": "Factory",
   "Population": 0,
-  "Description": "Early test version of MadMerick's tandem-rotor heavy lifter: a box model that hovers and flies."
+  "Description": "MadMerick's tandem-rotor heavy lifter with an empty hold: for scouting, or fit your own cargo boxes.",
+  "Value": 2400000
 }

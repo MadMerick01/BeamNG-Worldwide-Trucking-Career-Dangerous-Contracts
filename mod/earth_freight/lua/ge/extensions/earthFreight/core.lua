@@ -1458,6 +1458,8 @@ function M.new(deps)
   -- its price: the licence held when the rig can't be read yet, else Learner.
   function c:relocationClass()
     local licence = require('earthFreight/licence')
+    -- An aircraft is moved at a heavy truck's price.
+    if self.ownAircraft and self:ownAircraft() then return licence.index('HR') end
     local class = self.rigClass and self:rigClass() or nil
     if class then return class end
     local held = self.profile and self.profile.progression and self.profile.progression.licence
@@ -2182,6 +2184,14 @@ function M.new(deps)
     return places.at(sample)
   end
 
+  -- Why the player's own Packhorse can't load or unload yet: a hover counts as stopped, but it has to be on the ground.
+  -- Nil on the ground, in any other vehicle, and when the height can't be read.
+  function c:flyingProblem()
+    if self.onFoot or not self.aircraft or not self.ownedParts or self.ownedParts.model ~= heli.PACKHORSE.model then return nil end
+    local height = self.aircraft:height()
+    return height and height > heli.LANDED_METRES and 'Land first: the Packhorse has to be on the ground.' or nil
+  end
+
   -- Why taking or delivering a job at this place is not possible now, or nil when it is.
   function c:tradeProblem(place, allowOnFoot)
     if self.bulkLoad then return 'Unload your bulk fuel first.' end
@@ -2192,6 +2202,7 @@ function M.new(deps)
     if self.vipRun then return 'Drop your VIP off first.' end
     if not place then return 'Drive into a town to find a job.' end
     if not allowOnFoot and not self.odometer:stopped() then return 'Stop the car to take or deliver a job.' end
+    if not allowOnFoot and self:flyingProblem() then return self:flyingProblem() end
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
     return nil
@@ -2892,7 +2903,7 @@ function M.new(deps)
         .. distanceUnits.metres(needed) .. ' this job needs.'
     end
     if not self.onFoot and not self.odometer:stopped() then return 'Stop the truck to deliver.' end
-    return nil
+    return self:flyingProblem()
   end
 
   -- Takes a dangerous contract: pays the relocation and asks Earth to teleport the car to the start.
@@ -3041,7 +3052,7 @@ function M.new(deps)
         .. distanceUnits.metres(needed) .. ' this job needs.'
     end
     if not self.odometer:stopped() then return 'Stop the car to deliver.' end
-    return nil
+    return self:flyingProblem()
   end
 
   -- Delivers an off-road drop at its spot, paid in full. No town's need changes.
@@ -3274,7 +3285,7 @@ function M.new(deps)
     if self.stranded then return 'You teleported without paying for a relocation. Pay in the pop-up, or go back to where you left from.' end
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Settle your garage bill first.' end
     if not self.odometer:stopped() then return 'Stop the car to pick it up.' end
-    return nil
+    return self:flyingProblem()
   end
 
   -- Picks up the beacon's package: a job with no weight, delivered off road at the beacon's drop
@@ -4746,6 +4757,9 @@ function M.new(deps)
     local function price(id) return dollars(licence.get(id).price) end
     rules.licencePriceC = price('C'); rules.licencePriceLC = price('LC'); rules.licencePriceLR = price('LR')
     rules.licencePriceMR = price('MR'); rules.licencePriceHR = price('HR'); rules.licencePriceHC = price('HC')
+    rules.pilotPrice = dollars(licence.PILOT.price)
+    rules.packhorsePrice = dollars(require('earthFreight/carYard').AIRCRAFT[1].price)
+    rules.packhorseLoad = tonnes(require('earthFreight/carYard').AIRCRAFT[1].kg)
     rules.licencePriceMC = price('MC'); rules.licencePriceRT = price('RT')
     -- Time Trials (trialRuns.lua).
     for k, v in pairs(self:trialRules()) do rules[k] = v end
@@ -4839,7 +4853,7 @@ function M.new(deps)
         jobsDone = progression.jobsDone, rolledAt = progression.rolledAt, contractsDone = copy(progression.contractsDone),
         towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, damageRules = crashCover.ON and crashCover.DAMAGE_RULES or progression.damageRules, licence = copy(progression.licence),
         worldTour = copy(progression.worldTour),
-        licenceRules = progression.licenceRules },
+        licenceRules = progression.licenceRules, pilot = progression.pilot or nil },
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),
         -- The car's name, for the start page before the car is back and for the car once it is.
         name = self:savedVehicleName(),
@@ -5425,6 +5439,13 @@ function M.buyUsedCar(slot)
   return safely(function() return ensure():buyUsedCar(slot) end)
 end
 function M.openTrailerYard() return safely(function() return ensure():openTrailerYard() end) end
+function M.openAircraftYard() return safely(function() return ensure():openAircraftYard() end) end
+function M.buyPilotLicence() return cabAction('licence', function() return ensure():buyPilotLicence() end) end
+-- index is the aircraft's place in the Aircraft yard's list, from 1.
+function M.buyAircraft(index)
+  if type(index) ~= 'number' or index ~= math.floor(index) or index < 1 or index > 99 then return false end
+  return safely(function() return ensure():buyAircraft(index) end)
+end
 function M.reviewYardTrailer(index)
   if type(index) ~= 'number' or index < 1 or index ~= math.floor(index) then return false end
   return safely(function() return ensure():reviewYardTrailer(index) end)

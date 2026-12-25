@@ -125,6 +125,34 @@ T.eq(view.problem, 'Stop the car to look at the Car yard.', 'the yard says why')
 T.eq(view.classes[1].cars[1].allowed, false, 'and Buy is off')
 
 c.usedCarProblem = function() end
+-- The Aircraft yard and the Pilot licence, apart from the truck licences.
+do
+  local held, class = c.profile.progression.balance, c.profile.progression.licence.class
+  c.profile.progression.balance = 3000000
+  local spend = c.spend
+  c.spend = function(self, n) if self.profile.progression.balance < n then return false end self.profile.progression.balance = self.profile.progression.balance - n; return true end
+  T.eq(c:buyAircraft(1), false, 'only from its own yard')
+  c:openAircraftYard()
+  local v = c:carYardView()
+  T.eq(v.aircraftYard, true, 'the Aircraft yard'); T.eq(v.aircraft[1].name, 'EF-2 Packhorse', 'sells the Packhorse')
+  T.eq(v.aircraft[1].allowed, false, 'not without a Pilot licence'); T.eq(v.pilot.canBuy, true, 'which can be bought at once')
+  spawned = nil
+  T.eq(c:buyAircraft(1), false, 'refused'); T.check(c.carFeedback:find('Pilot licence', 1, true) ~= nil, 'with why'); T.eq(spawned, nil, 'and nothing comes out')
+  T.eq(c:buyPilotLicence(), true, 'bought'); T.eq(c.profile.progression.balance, 2950000, 'for $50,000'); T.eq(c:buyPilotLicence(), false, 'only once')
+  T.eq(c.profile.progression.licence.class, class, 'the truck licence is as it was')
+  T.eq(c:buyAircraft(1), true, 'now it comes out'); T.eq(spawned, 'ef_packhorse vehicles/ef_packhorse/freight.pc', 'with its cargo boxes')
+  T.eq(c.secondHand.price, 2400000, 'at its price')
+  -- Owned: it takes jobs with a Learner licence and a Pilot licence, and its km add nothing.
+  local owned, km = c.ownedParts, c.profile.progression.licence.km
+  c.ownedParts = { id = 5, model = 'ef_packhorse', name = 'Packhorse', parts = {} }
+  T.eq(c:jobLicenceProblem(), nil, 'jobs in it need no truck licence')
+  c:licenceDrive(50); T.eq(c.profile.progression.licence.km, km, 'flying earns no truck licence km')
+  T.eq((c:licenceView() or {}).rig, nil, 'and the licence card says nothing of its class')
+  c.profile.progression.pilot = nil
+  T.check(c:jobLicenceProblem():find('Pilot licence', 1, true) ~= nil, 'but a Pilot licence')
+  c.ownedParts, c.spend, c.profile.progression.balance = owned, spend, held
+  c:openCarYard(true)
+end
 -- Use the regular licence purchase while the selected yard remains open.
 local upgrade = L.CLASSES[2]
 local charged = 0

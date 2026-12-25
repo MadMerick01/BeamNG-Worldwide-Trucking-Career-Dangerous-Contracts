@@ -1,0 +1,11 @@
+{
+  "format": 2,
+  "model": "ef_packhorse",
+  "mainPartName": "ef_packhorse",
+  "parts": {
+    "ef_packhorse_hold_front": "ef_packhorse_cargo_load_box_XL_front",
+    "ef_packhorse_hold_middle": "ef_packhorse_cargo_load_box_XL_middle",
+    "ef_packhorse_hold_rear": "ef_packhorse_cargo_load_box_XL_rear"
+  },
+  "vars": {}
+}

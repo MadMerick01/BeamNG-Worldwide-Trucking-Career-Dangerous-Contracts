@@ -136,6 +136,47 @@ do
     end
   end
   T.eq(swinging, 24, 'every swinging node checked'); T.check(held[groupOf.s3fc], 'and the body hangs on the frame')
+  -- Each wheel leg has its own nodes, which its wheels follow, a wound-up spring and a stop, and no stiff beam to the body
+  -- that would hold it still: its arms are level, so it can only slide up and down.
+  local at, spring, stop = {}, {}, {}
+  for _, n in ipairs(NODES) do at[n.id] = n.local_ end
+  local set = {}
+  for _, b in ipairs(part.beams) do
+    if b[1] == nil then for k, x in pairs(b) do set[k] = x end
+    elseif at[b[1]] and at[b[2]] then
+      local leg, other = b[1]:match('^g(%a%a)_'), b[2]:match('^g(%a%a)_')
+      if leg and not other then
+        if set.beamType == '|BOUNDED' then
+          spring[leg] = (spring[leg] or 0) + 1
+          T.check(set.beamPrecompression > 1 and set.beamDampRebound > set.beamDamp, leg .. ' is wound up and slower to spring back')
+        elseif set.beamType == '|SUPPORT' then
+          stop[leg] = (stop[leg] or 0) + 1; T.check(set.beamPrecompression < 1, leg .. ' has travel before its stop')
+        else
+          T.near(at[b[1]].z, at[b[2]].z, 1e-6, b[1] .. '-' .. b[2] .. ' is level')
+        end
+      end
+    end
+  end
+  for _, leg in ipairs({ 'fl', 'fr', 'rl', 'rr' }) do
+    T.eq(spring[leg], 2, leg .. ' has its springs'); T.eq(stop[leg], 2, leg .. ' has its stops')
+    T.eq(groupOf['g' .. leg .. '_c1'], 'efp_leg_' .. leg, leg .. ' is a group of its own')
+    T.check(dae:find('<node id="efp_wheels_' .. leg .. '"', 1, true) ~= nil, leg .. ' has wheels')
+  end
+  -- The hold: each slot takes its own XL box, which the career counts as one, and the freight version has all three.
+  local cargo = require('earthFreight/cargo')
+  local boxes, freight = json.decode(readAll('ef_packhorse_cargo.jbeam')), json.decode(readAll('freight.pc'))
+  T.eq(#part.slots, 4, 'three slots in the hold')
+  for i = 2, #part.slots do
+    local slot = part.slots[i][1]
+    local box = boxes[freight.parts[slot]]
+    T.check(box and box.slotType == slot, slot .. ' takes its box'); T.eq(part.slots[i][2], '', 'and starts empty')
+    T.check(dae:find('<node id="' .. box.flexbodies[2][1] .. '"', 1, true) ~= nil, slot .. "'s box is in the model")
+    local own = {}
+    for _, n in ipairs(box.nodes) do if type(n[2]) == 'number' then own[n[1]] = true; T.check(not at[n[1]], n[1] .. ' is a new node') end end
+    for _, b in ipairs(box.beams) do if b[1] and b[1] ~= 'id1:' then T.check(own[b[1]] and (own[b[2]] or at[b[2]]), b[1] .. '-' .. b[2] .. ' joins real nodes') end end
+  end
+  local space = cargo.capacity({ parts = freight.parts })
+  T.eq(space.slots, 384, 'three XL boxes'); T.eq(space.kg, 7500, 'carrying 7.5 t'); T.eq(space.boot, false, 'not a boot')
   local fixed = {}
   for i = 2, #part.flexbodies do fixed[part.flexbodies[i][1]] = true end
   for i = 2, #part.props do
@@ -320,9 +361,9 @@ do
   end
   function newTemporalSmoothing() return {} end
   function log(_, _, m) T.check(false, 'logged: ' .. m) end
-  local heard, made
+  local heard, made, plays, heavier
   local function start(seated, remote)
-    heard, made = {}, 0
+    heard, made, plays = {}, 0, 0
     local lift, pushes = 0, 0
     v = { data = { nodes = {} }, mpVehicleType = remote and 'R' or nil }
     for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id } end
@@ -330,7 +371,7 @@ do
     obj = {
       getPosition = function() return vec3(0, 0, 50) end, getVelocity = function() return vec3(0, 0, 0) end,
       getDirectionVector = function() return vec3(0, -1, 0) end, getDirectionVectorUp = function() return vec3(0, 0, 1) end,
-      getNodeMass = function(_, cid) return NODES[cid + 1].mass end,
+      getNodeMass = function(_, cid) return NODES[cid + 1].mass * (heavier or 1) end,
       getNodePosition = function(_, cid) local l = NODES[cid + 1].local_; return vec3(l.x, l.y, l.z) end,
       castRayStatic = function(_, _, _, max) return max end,
       createSFXSource2 = function(_, path, _, _, node)
@@ -340,7 +381,7 @@ do
         T.check(f, 'the sound file is there: ' .. path); if f then f:close() end
         T.check(node, 'played from a hub'); return name
       end,
-      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function() end,
+      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function() plays = plays + 1 end,
       applyForceVector = function(_, _, f) lift, pushes = lift + f.z, pushes + 1 end,
     }
     local c = dofile(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/lua/controller/efHeliFlight.lua')
@@ -363,12 +404,19 @@ do
   T.eq(made, 4, 'four sounds, made once')
   T.check(heard.rotor[1] > 0.7 and heard.turbine[1] > 0.3, 'the rotors and engines are heard')
   T.near(heard.rotor[2], 1, 0.01, 'at their natural pitch')
+  -- A load on board: the nodes are weighed again within a second, so it is held up too.
+  heavier = 1.5; for _ = 1, 3 * 60 do lift = step() end
+  T.near(lift / 2000 * 60 / (1.5 * 9500 * G), 1, 0.1, 'a load is carried as well'); heavier = nil
+  for _ = 1, 3 * 60 do step() end
   c.toggleRotors(); for _ = 1, 16 * 60 do lift = step() end
   T.near(lift, 0, 1, 'rotors off: no lift')
   T.eq(electrics.values.efh_blur, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
   before = electrics.values.efh_rotor; step(); T.eq(electrics.values.efh_rotor, before, 'the blades stand still')
   c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
-  c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds'); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
+  c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds')
+  T.eq(plays, 8, 'but starts them all again'); step(); T.eq(plays, 8, 'once')
+  c.toggleRotors(); step(); T.eq(plays, 8, 'not when the rotors stop'); c.toggleRotors(); step(); T.eq(plays, 12, 'and again when they start')
+  c.reset(); step(); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
   c, step = start(true, true); T.eq(select(2, step()), 0, 'another player\'s copy is never pushed')
   T.check(electrics.values.efh_rotor > 0 and made == 4, 'but its blades turn and it is heard')
   electrics.values.efh_rpm = 0; before = electrics.values.efh_rotor; step()
@@ -377,6 +425,25 @@ do
   T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(made, 0, 'and it is silent')
   playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
   T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
+end
+
+-- ===== A joystick's throttle as the collective lever ================================================================
+do
+  T.eq(assists.throttleStick(0.5), 0, 'the middle holds'); T.eq(assists.throttleStick(0.53), 0, 'and so does close to it')
+  T.eq(assists.throttleStick(1), 1, 'full up'); T.eq(assists.throttleStick(0), -1, 'full down')
+  local air = { pitch = 0, roll = 0, pitchRate = 0, rollRate = 0, yawRate = 0, climb = 0, onGround = false }
+  local function lever(input, mode, from, seconds)
+    local s = assists.new(); s.mode, s.lever = mode, from
+    local out
+    for _ = 1, seconds * 60 do local _, _, _, l = assists.step(s, input, air, 0.5, 1 / 60); out = l end
+    return out
+  end
+  T.near(lever({ throttle = 0.5 }, 'assisted', 0.5, 1), 0.5, 1e-6, 'assists on, middle: holds')
+  T.check(lever({ throttle = 1 }, 'assisted', 0.5, 1) > 0.6, 'up: climbs'); T.check(lever({ throttle = 0 }, 'assisted', 0.5, 1) < 0.4, 'down: descends')
+  T.near(lever({ throttle = 0.8 }, 'off', 0.1, 1), 0.8, 1e-6, 'assists off: the lever goes where the throttle is')
+  T.check(lever({ throttle = 1 }, 'off', 0, 0.1) < 0.25, 'without jumping')
+  T.check(lever({ throttle = 0.5, collective = 1 }, 'assisted', 0.5, 1) > 0.6, 'a held key wins')
+  T.near(lever({}, 'off', 0.3, 1), 0.3, 1e-9, 'without a throttle nothing changes')
 end
 
 -- ===== The doors and the ramp =======================================================================================

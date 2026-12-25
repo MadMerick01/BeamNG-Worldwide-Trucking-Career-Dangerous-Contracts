@@ -1,0 +1,6 @@
+- **You can buy a Packhorse and fly freight with it.** The new Aircraft yard in the Garage's shop sells our helicopter for $2,400,000. Once you own it, it takes the same jobs as a truck, both online and in single player. Land and stop at the pickup or drop: a hover doesn't count.
+- There's a new Pilot licence. You need it to buy an aircraft and to take jobs in one. It costs $50,000 at the Aircraft yard, with no km to drive first. Flying doesn't add km to your truck licence.
+- The Packhorse has its first parts: three slots in the hold, each for an XL cargo box. Together they carry 384 slots and 7,500 kg. Fit them or take them out in the parts menu.
+- The Packhorse's wheels have springs and dampers, so they squash when you land and drop when you lift off. The wheels, hubs and brakes have more detail too.
+- The Packhorse's cockpit has much more in it. The gauges have numbers, scales and coloured warning bands, more of the needles move, and there are new screens, labelled switches, warning lights, headsets, sun visors and a coffee.
+- Your saves still work, and the vehicles you own are not changed.

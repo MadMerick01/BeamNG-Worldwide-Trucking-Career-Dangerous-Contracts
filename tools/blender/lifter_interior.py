@@ -3,11 +3,13 @@
 Instrument panels are drawn flat, in the pilot's view (a = right, b = up, c = towards the pilot), then stood in place.
 The needles that move are objects of their own (build_needles), placed by lifter_gauges.py; the rest are fixed.
 """
+import itertools
 import math
 
 from mathutils import Matrix, Vector
 
 import lifter_gauges as G
+from lifter_layout import WORDS
 from lifter_mesh import Mesh
 
 FLOOR_Z = 0.95
@@ -22,42 +24,46 @@ def stand(origin, normal):
 
 
 # --- Instruments ---------------------------------------------------------------------------------------------------
-def bar(m, a, b, angle, r0, r1, width, z, mat):
-    """A flat mark or needle pointing at an angle (degrees clockwise from the top)."""
+def pointer(m, a, b, angle, r, length, mat):
+    """A gauge's needle: a slim blade with a pointed tip and a short tail."""
     d = Vector((math.sin(math.radians(angle)), math.cos(math.radians(angle)), 0))
-    s = Vector((d.y, -d.x, 0)) * width / 2
-    o = Vector((a, b, z))
-    m.raw([o + d * r0 + s, o + d * r1 + s * 0.6, o + d * r1 - s * 0.6, o + d * r0 - s], [(0, 1, 2, 3)], mat)
+    s, o = Vector((d.y, -d.x, 0)) * r, Vector((a, b, 0))
+    m.raw([o - d * r * 0.22 + s * 0.05, o + s * 0.055, o + d * r * (length - 0.14) + s * 0.03, o + d * r * length,
+           o + d * r * (length - 0.14) - s * 0.03, o - s * 0.055, o - d * r * 0.22 - s * 0.05], [tuple(reversed(range(7)))], mat)
 
 
-def gauge(m, a, b, r, needles, ticks=16, sweep=270):
-    m.pipe((a, b, 0.012), r, r * 0.88, 0.026, 'z', 'dark', 'seal', 18 if r > 0.05 else 12)
-    m.raw([(a + math.cos(t) * r * 0.9, b + math.sin(t) * r * 0.9, 0.006) for t in (i * math.pi / 12 for i in range(24))], [tuple(range(24))], 'face')
-    for i in range(ticks + 1):
-        big = i % 4 == 0
-        bar(m, a, b, -sweep / 2 + sweep * i / ticks, r * (0.62 if big else 0.72), r * 0.82, r * (0.07 if big else 0.035), 0.008, 'mark')
-    for angle, length, mat in needles:
-        bar(m, a, b, angle, -r * 0.15, r * length, r * 0.09, 0.012, mat)
-    m.cylinder((a, b, 0.013), r * 0.1, 0.008, 'z', 'dark', 10)
+def case(m, a, b, r, knob=False):
+    """An instrument's case: a square flange with four screws, a round bezel, and a setting knob if it has one."""
+    w = r * 1.04
+    m.bevel_box(a - w, a + w, b - w, b + w, 0, 0.0055, 'trim', 0.004)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            m.cylinder((a + x * w * 0.86, b + y * w * 0.86, 0.007), r * 0.09, 0.004, 'z', 'metal', 6)
+    m.lathe((a, b, 0.0055), [(0, r), (0.012, r * 0.99), (0.017, r * 0.94), (0.015, r * 0.89), (0.001, r * 0.87)], 'z', 'seal', 28 if r > 0.05 else 20)
+    if knob:
+        m.cylinder((a - w * 0.8, b - w * 0.8, 0.016), 0.011, 0.02, 'z', 'dark', 10)
+        m.box(a - w * 0.8 - 0.001, a - w * 0.8 + 0.001, b - w * 0.8, b - w * 0.8 + 0.009, 0.026, 0.027, 'mark')
+
+
+def gauge(m, a, b, r, face, needle=None, knob=False):
+    """A round gauge with its painted face; needle = where a fixed one points. The moving ones come from build_needles."""
+    case(m, a, b, r, knob)
+    m.disc(face, a, b, r * 0.9, 0.0065)
+    if needle is not None:
+        n = Mesh()
+        pointer(n, 0, 0, needle, r, 0.72, 'mark')
+        m.add(n, Matrix.Translation((a, b, 0.012)))
+    m.cylinder((a, b, 0.0145), r * 0.1, 0.005, 'z', 'dark', 10)
 
 
 def horizon(m, a, b, r):
-    """An attitude indicator's case and the fixed wings; horizon_ball is the part that rolls."""
-    m.pipe((a, b, 0.012), r, r * 0.88, 0.03, 'z', 'dark', 'seal', 28)
+    """An attitude indicator's case, the fixed wings and the roll pointer; the ball that rolls is a needle."""
+    case(m, a, b, r, True)
     for s in (1, -1):
-        m.box(*sorted((a + s * r * 0.22, a + s * r * 0.55)), b - r * 0.035, b + r * 0.035, 0.011, 0.014, 'orange')
-
-
-def horizon_ball(m, a, b, r):
-    """Sky over earth, with the pitch lines."""
-    for k, mat in ((0, 'sky'), (1, 'earth')):
-        m.raw([(a + math.cos(t) * r * 0.9, b + math.sin(t) * r * 0.9, 0.006) for t in (k * math.pi + i * math.pi / 14 for i in range(15))], [tuple(range(15))], mat)
-    for dy, w in ((0, 0.8), (0.25, 0.3), (-0.25, 0.3), (0.45, 0.2), (-0.45, 0.2)):
-        m.box(a - r * w, a + r * w, b + r * dy - r * 0.012, b + r * dy + r * 0.012, 0.007, 0.009, 'mark')
-
-
-def label(m, a, b, words, size):
-    m.add(Mesh().text(words, size, (a, b, 0.0075), 'flat', 'mark', 0, 1))
+        m.box(*sorted((a + s * r * 0.2, a + s * r * 0.55)), b - r * 0.03, b + r * 0.03, 0.011, 0.014, 'orange')
+        m.box(*sorted((a + s * r * 0.2, a + s * r * 0.26)), b - r * 0.12, b + r * 0.03, 0.011, 0.014, 'orange')
+    m.box(a - r * 0.03, a + r * 0.03, b - r * 0.03, b + r * 0.03, 0.011, 0.014, 'orange')
+    m.raw([(a - r * 0.07, b + r * 0.6, 0.012), (a + r * 0.07, b + r * 0.6, 0.012), (a, b + r * 0.73, 0.012)], [(0, 1, 2)], 'orange')
 
 
 def build_needles():
@@ -67,49 +73,37 @@ def build_needles():
     out = []
     for name, _value, _per, a, b, r, zero, length, mat in G.NEEDLES:
         flat = Mesh()
-        bar(flat, 0, 0, zero, -r * 0.15, r * length, r * 0.09, 0, mat)
-        out.append(Mesh().add(flat, upright).to_pivot('efp_needle_' + name, G.on_dash(a, b, 0.012 + 0.0008 * ('short' in name)), False))
+        pointer(flat, 0, 0, zero, r, length, mat)
+        out.append(Mesh().add(flat, upright).to_pivot('efp_needle_' + name, G.on_dash(a, b, 0.0115 + 0.0008 * ('short' in name)), False))
     for name, _value, _per, a, b, r in G.HORIZONS:
-        flat = Mesh()
-        horizon_ball(flat, 0, 0, r)
+        flat = Mesh().disc('ball', 0, 0, r * 0.9, 0.0065)
         out.append(Mesh().add(flat, upright).to_pivot('efp_needle_' + name, G.on_dash(a, b, 0), False))
     return out
 
 
 def screen(m, a, b, w, h, kind):
-    """A square display with buttons round it: a moving map or a radar picture."""
+    """A square display with buttons round it: a moving map or the systems page."""
     m.bevel_box(a - w / 2, a + w / 2, b - h / 2, b + h / 2, -0.005, 0.03, 'dark', 0.008)
     iw, ih = w * 0.8, h * 0.8
-    m.box(a - iw / 2, a + iw / 2, b - ih / 2, b + ih / 2, 0.028, 0.032, 'map' if kind == 'map' else 'screen')
-    z = 0.034
-    if kind == 'map':
-        def road(points, width, mat):
-            for p, q in zip(points, points[1:]):
-                p, q = Vector((a + p[0] * iw, b + p[1] * ih, z)), Vector((a + q[0] * iw, b + q[1] * ih, z))
-                n = Vector((-(q - p).y, (q - p).x, 0)).normalized() * width
-                m.raw([p - n, q - n, q + n, p + n], [(0, 1, 2, 3)], mat)
-        road([(-0.5, -0.3), (-0.2, -0.1), (0.05, 0.12), (0.5, 0.4)], 0.004, 'mark')
-        road([(-0.1, 0.5), (0.05, 0.12), (0.12, -0.5)], 0.003, 'mark')
-        road([(-0.5, 0.25), (-0.15, 0.2), (0.05, 0.12)], 0.002, 'yellow')
-        road([(0.0, -0.32), (0.05, 0.12), (0.3, 0.27)], 0.002, 'glow')
-        m.raw([(a, b - 0.02, z + 0.002), (a + 0.012, b - 0.035, z + 0.002), (a, b + 0.012, z + 0.002), (a - 0.012, b - 0.035, z + 0.002)], [(0, 1, 2, 3)], 'orange')
-    else:
-        for r in (0.18, 0.34, 0.48):
-            n = 36
-            c = [(a + math.cos(i * 2 * math.pi / n) * ih * q, b + math.sin(i * 2 * math.pi / n) * ih * q, z) for q in (r, r + 0.012) for i in range(n)]
-            m.raw(c, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], 'glow')
-        bar(m, a, b, 35, 0, ih * 0.48, 0.006, z + 0.001, 'glow')
-        for dx, dy in ((0.12, 0.2), (-0.25, 0.1), (0.2, -0.22)):
-            m.box(a + dx * iw - 0.004, a + dx * iw + 0.004, b + dy * ih - 0.004, b + dy * ih + 0.004, z, z + 0.001, 'orange')
+    m.frame([(a - iw / 2 - 0.006, b - ih / 2 - 0.006, 0.031), (a + iw / 2 + 0.006, b - ih / 2 - 0.006, 0.031),
+             (a + iw / 2 + 0.006, b + ih / 2 + 0.006, 0.031), (a - iw / 2 - 0.006, b + ih / 2 + 0.006, 0.031)], 0.006, 0.006, 'seal')
+    m.picture(kind, a, b, iw, ih, 0.0325)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            m.cylinder((a + x * w * 0.465, b + y * h * 0.468, 0.031), 0.005, 0.003, 'z', 'metal', 6)
     for i in range(5):
         t = -0.4 + i * 0.2
         for s in (1, -1):
-            m.box(a + s * w * 0.45 - 0.007, a + s * w * 0.45 + 0.007, b + t * ih - 0.006, b + t * ih + 0.006, 0.03, 0.036, 'panel')
-            m.box(a + t * iw - 0.008, a + t * iw + 0.008, b + s * h * 0.45 - 0.006, b + s * h * 0.45 + 0.006, 0.03, 0.036, 'panel')
+            m.bevel_box(a + s * w * 0.45 - 0.008, a + s * w * 0.45 + 0.008, b + t * ih - 0.008, b + t * ih + 0.008, 0.03, 0.037, 'panel')
+            m.box(a + s * w * 0.45 - 0.005, a + s * w * 0.45 + 0.005, b + t * ih - 0.001, b + t * ih + 0.001, 0.037, 0.0375, 'mark')
+            m.bevel_box(a + t * iw - 0.009, a + t * iw + 0.009, b + s * h * 0.45 - 0.007, b + s * h * 0.45 + 0.007, 0.03, 0.037, 'panel')
+
+
+WORD = itertools.count()
 
 
 def switches(m, a0, a1, b0, b1, cols, rows, reds=()):
-    """A block of toggle switches on its own plate, with a white mark over each; some red-guarded."""
+    """A block of toggle switches on its own plate, with a word over each; some red-guarded."""
     m.bevel_box(a0, a1, b0, b1, 0, 0.008, 'panel', 0.004)
     for p in ((a0, b0), (a1, b0), (a0, b1), (a1, b1)):
         m.cylinder((p[0] + (0.01 if p[0] == a0 else -0.01), p[1] + (0.01 if p[1] == b0 else -0.01), 0.009), 0.005, 0.004, 'z', 'metal', 6)
@@ -117,7 +111,8 @@ def switches(m, a0, a1, b0, b1, cols, rows, reds=()):
         for j in range(rows):
             a = a0 + (a1 - a0) * (i + 0.5) / cols
             b = b0 + (b1 - b0) * (j + 0.5) / rows
-            m.box(a - 0.01, a + 0.01, b + 0.017, b + 0.02, 0.008, 0.0095, 'mark')
+            wide = min(0.036, (a1 - a0) / cols * 0.94)
+            m.picture(f'word{next(WORD) % len(WORDS)}', a, b + 0.0205, wide, wide * 0.244, 0.0085)
             if (i, j) in reds:
                 m.bevel_box(a - 0.01, a + 0.01, b - 0.016, b + 0.014, 0.008, 0.028, 'red', 0.003)
             elif (i * 7 + j * 3) % 5 == 0:
@@ -219,25 +214,30 @@ def build_cockpit(m, back_y, nose_y):
     m.prism([(1.5, -6.2, 1.3), (-1.5, -6.2, 1.3), (-1.42, -6.2, 1.18), (1.42, -6.2, 1.18)], (0, -0.4, 0), 'panel')
     d = Mesh()
     for s in (1, -1):                                      # the same flying instruments for each pilot
+        d.prism([(s * 0.355, 0.05, -0.012), (s * 1.285, 0.05, -0.012), (s * 1.285, 0.32, -0.012), (s * 1.17, 0.42, -0.012),
+                 (s * 0.99, 0.465, -0.012), (s * 0.355, 0.465, -0.012)], (0, 0, 0.0125), 'instr')
+        for a, b in ((0.37, 0.065), (1.27, 0.065), (1.27, 0.31), (0.37, 0.45), (0.98, 0.45), (0.68, 0.065)):
+            d.cylinder((s * a, b, 0.002), 0.006, 0.004, 'z', 'metal', 6)
         horizon(d, s * 0.78, 0.36, 0.085)
-        for a, b, r, ticks, sweep, words in ((0, 0.165, 0.082, 20, 360, 'ALT'), (-0.185, 0.355, 0.07, 24, 270, 'KM/H'),
-                                             (-0.185, 0.19, 0.07, 24, 270, 'RPM'), (0.185, 0.355, 0.07, 16, 360, 'HDG'),
-                                             (0.185, 0.19, 0.07, 24, 270, 'CLIMB')):
-            gauge(d, s * 0.78 + a, b, r, [], ticks, sweep)
-            label(d, s * 0.78 + a, b - r * 0.42, words, r * 0.24)
-        for j in range(3):
-            gauge(d, s * 1.1, 0.13 + j * 0.115, 0.045, [(j * 50 - 60, 0.7, 'mark')], 8)
-            if j < 2:
-                gauge(d, s * 1.215, 0.13 + j * 0.115, 0.045, [(j * 80 - 20, 0.7, 'orange')], 8)
-        screen(d, s * 0.165, 0.25, 0.3, 0.33, 'map' if s < 0 else 'radar')
-        for j in range(4):                                  # engine gauges by the screens
-            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, [(-40 + j * 25, 0.72, 'orange' if j == 3 else 'mark')] if j > 1 else [], 8)
-            if j < 2:
-                label(d, s * 0.415, 0.1 + j * 0.098 - 0.02, ('KW', 'LIFT')[j], 0.011)
-    d.bevel_box(-0.36, 0.36, 0.445, 0.51, 0, 0.02, 'panel', 0.006)        # caution lights
+        gauge(d, s * 0.78, 0.165, 0.082, 'alt', knob=True)
+        for a, b, face, knob in ((-0.185, 0.355, 'speed', False), (-0.185, 0.19, 'rpm', False), (0.185, 0.355, 'heading', True),
+                                 (0.185, 0.19, 'climb', False)):
+            gauge(d, s * 0.78 + a, b, 0.07, face, knob=knob)
+        for a, faces in ((1.1, ('oil_p', 'oil_t', 'egt')), (1.215, ('hyd', 'volts'))):
+            for j, face in enumerate(faces):
+                gauge(d, s * a, 0.13 + j * 0.115, 0.045, face)
+        for j, face in enumerate(('power', 'lift', 'turbine', 'fuel' if s < 0 else 'clock')):       # engine gauges by the screens
+            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, face, {'fuel': 75, 'clock': 128}.get(face))
+        n = Mesh()
+        if s > 0:                                           # the clock's hour hand
+            pointer(n, 0, 0, 310, 0.043, 0.45, 'mark')
+            d.add(n, Matrix.Translation((s * 0.415, 0.394, 0.0125)))
+        screen(d, s * 0.165, 0.25, 0.3, 0.33, 'map' if s < 0 else 'systems')
+    d.bevel_box(-0.36, 0.36, 0.445, 0.515, 0, 0.02, 'panel', 0.006)       # caution lights
     for i in range(12):
-        lit = {2: 'orange', 7: 'glow', 8: 'glow'}.get(i, 'face')
-        d.bevel_box(-0.335 + i * 0.0565, -0.29 + i * 0.0565, 0.458, 0.497, 0.018, 0.024, lit, 0.003)
+        d.bevel_box(-0.339 + i * 0.0565, -0.2855 + i * 0.0565, 0.4655, 0.4945, 0.018, 0.0235, 'dark', 0.003)
+        d.picture(f'warn{i}', -0.31225 + i * 0.0565, 0.48, 0.05, 0.0225, 0.024)
+    d.picture('placard', 0, 0.045, 0.2, 0.056, 0.001)
     switches(d, -0.56, -0.42, 0.012, 0.045, 5, 1)
     switches(d, 0.42, 0.56, 0.012, 0.045, 5, 1)
     m.add(d, stand(G.DASH, (0, 1, G.LEAN)))
@@ -248,9 +248,8 @@ def build_cockpit(m, back_y, nose_y):
     switches(p, -0.19, -0.005, 0.4, 0.55, 4, 3)
     switches(p, 0.005, 0.19, 0.4, 0.55, 4, 3, ((0, 2), (1, 2)))
     p.bevel_box(-0.19, 0.19, 0.24, 0.39, 0, 0.012, 'panel', 0.004)
-    p.box(-0.1, 0.07, 0.265, 0.365, 0.012, 0.015, 'screen')
-    for i in range(4):
-        p.box(-0.085, -0.085 + (0.13, 0.09, 0.14, 0.06)[i], 0.345 - i * 0.022, 0.352 - i * 0.022, 0.015, 0.016, 'glow')
+    p.bevel_box(-0.108, 0.078, 0.258, 0.372, 0.01, 0.016, 'seal')
+    p.picture('radio', -0.015, 0.315, 0.17, 0.1, 0.0165)
     for i in range(6):
         p.cylinder((0.105 + (i % 2) * 0.05, 0.275 + (i // 2) * 0.04, 0.02), 0.013, 0.02, 'z', 'dark', 12)
         p.cylinder((-0.15, 0.275 + (i // 2) * 0.04, 0.02), 0.013, 0.02, 'z', 'dark', 12)
@@ -286,10 +285,53 @@ def build_cockpit(m, back_y, nose_y):
     for x in (0.75, -0.75):
         seat(m, x)
         controls(m, x)
+    cockpit_extras(m, back_y)
     # Fire extinguisher by the door, and a compass on the centre post.
     extinguisher(m, (-0.6, back_y - 0.15, 1.0))
     m.bevel_box(-0.045, 0.045, -6.42, -6.34, 2.6, 2.68, 'dark', 0.015, 2)
-    m.box(-0.03, 0.03, -6.339, -6.337, 2.62, 2.66, 'mark')
+    card = Mesh().disc('heading', 0, 0, 0.032, 0)
+    m.add(card, stand((0, -6.337, 2.64), (0, 1, 0)))
+
+
+def cockpit_extras(m, back_y):
+    """What a working crew leaves about: sun visors, headsets, papers, padding, handles, wiring and a coffee."""
+    for s in (1, -1):
+        # Tinted sun visor on two arms under the roof, over the windscreen.
+        m.bevel_box(*sorted((s * 0.5, s * 1.08)), -6.42, -6.405, 2.66, 2.83, 'glass', 0.004)
+        m.frame([(s * 0.5, -6.412, 2.66), (s * 1.08, -6.412, 2.66), (s * 1.08, -6.412, 2.83), (s * 0.5, -6.412, 2.83)], 0.012, 0.02, 'dark')
+        for x in (0.6, 0.98):
+            m.tube([(s * x, -6.41, 2.83), (s * x, -6.3, 2.92), (s * x, -6.25, 2.97)], 0.007, 'metal', 6)
+        # Grab handle by the windscreen post, and the wiring that runs up it.
+        m.tube([(s * 1.36, -6.36, 1.86), (s * 1.31, -6.3, 1.9), (s * 1.3, -6.3, 2.12), (s * 1.35, -6.36, 2.16)], 0.013, 'yellow', 8)
+        m.tube([(s * 1.44, -6.3, 1.45), (s * 1.42, -6.33, 1.9), (s * 1.41, -6.31, 2.4), (s * 1.36, -6.2, 2.86)], 0.009, 'rubber', 6)
+        # Quilted padding on the bulkhead below the breaker panels.
+        for i in range(4):
+            for j in range(3):
+                m.bevel_box(*sorted((s * (0.52 + i * 0.255), s * (0.765 + i * 0.255))), back_y - 0.075, back_y - 0.045, 1.02 + j * 0.27, 1.28 + j * 0.27, 'fabric', 0.02, 2)
+        # A headset on its hook beside the doorway.
+        x, y, z = s * 0.7, back_y - 0.1, 2.44
+        m.tube([(x, back_y - 0.04, z + 0.1), (x, y - 0.03, z + 0.1), (x, y - 0.03, z + 0.13)], 0.007, 'metal', 6)
+        arc = [(x + math.cos(t) * 0.085, y, z + math.sin(t) * 0.1) for t in (k * math.pi / 8 for k in range(9))]
+        m.tube(arc, 0.01, 'trim', 6)
+        for k in (1, -1):
+            m.cylinder((x + k * 0.08, y, z - 0.025), 0.042, 0.04, 'x', 'trim', 16)
+            m.cylinder((x + k * 0.058, y, z - 0.025), 0.036, 0.016, 'x', 'seal', 16)
+        m.tube([(x + 0.09, y, z - 0.05), (x + 0.08, y - 0.07, z - 0.1), (x + 0.03, y - 0.09, z - 0.11)], 0.004, 'metal', 4)
+        m.tube([(x - 0.08, y, z - 0.06), (x - 0.09, y, z - 0.25), (x - 0.03, y + 0.01, z - 0.36), (x + 0.04, y + 0.02, z - 0.28)], 0.005, 'rubber', 4)
+        m.bevel_box(*sorted((s * 0.62, s * 0.9)), -5.98, -5.62, FLOOR_Z, FLOOR_Z + 0.008, 'rubber', 0.004)        # heel mat
+    # Papers: the checklist on the left of the co-pilot's dash, a folded chart on the flat of the cowl.
+    paper = Mesh()
+    paper.bevel_box(-0.05, 0.05, -0.068, 0.068, 0, 0.006, 'dark', 0.003)
+    paper.picture('checklist', 0, 0, 0.09, 0.124, 0.007)
+    paper.bevel_box(-0.018, 0.018, 0.056, 0.074, 0.006, 0.012, 'metal', 0.002)
+    m.add(paper, stand((-1.33, -6.13, 1.48), (0.45, 1, 0.5)))
+    chart = Mesh().picture('chart', 0, 0, 0.3, 0.238, 0.004)
+    m.add(chart, stand((0.32, -6.42, 1.915), (0, 0, 1)))
+    # Coffee, in a ring on the pedestal's side.
+    x, y, z = 0.275, -5.3, 1.1
+    m.pipe((x, y, z), 0.045, 0.04, 0.012, 'z', 'metal', 'metal', 16)
+    m.lathe((x, y, z - 0.05), [(0, 0.0), (0, 0.028), (0.105, 0.038), (0.108, 0.04), (0.112, 0.038), (0.112, 0.012), (0.114, 0.0)], 'z', 'white', 16)
+    m.cylinder((x, y, z + 0.005), 0.0375, 0.04, 'z', 'orange', 16)
 
 
 def extinguisher(m, p):
