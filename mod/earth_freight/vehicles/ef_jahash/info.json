@@ -1,0 +1,12 @@
+{
+  "Brand": "Earth Freight",
+  "Name": "EF-3 Jahash",
+  "Type": "Aircraft",
+  "Derby Class": "Plane",
+  "Body Style": "Plane",
+  "Years": {
+    "min": 2026,
+    "max": 2026
+  },
+  "default_pc": "freight"
+}

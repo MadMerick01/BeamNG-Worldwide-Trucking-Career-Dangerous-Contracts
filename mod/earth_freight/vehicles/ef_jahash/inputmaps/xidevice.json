@@ -1,0 +1,45 @@
+{
+  "bindings": [
+    {
+      "action": "efj_pitch",
+      "control": "thumbly"
+    },
+    {
+      "action": "efj_roll",
+      "control": "thumblx"
+    },
+    {
+      "action": "efj_yaw",
+      "control": "thumbrx"
+    },
+    {
+      "action": "efj_power_up",
+      "control": "triggerr"
+    },
+    {
+      "action": "efj_power_down",
+      "control": "triggerl"
+    },
+    {
+      "action": "efj_brake",
+      "control": "btn_a"
+    },
+    {
+      "action": "efj_engine",
+      "control": "btn_x"
+    },
+    {
+      "action": "efj_flaps_down",
+      "control": "dpov"
+    },
+    {
+      "action": "efj_flaps_up",
+      "control": "upov"
+    }
+  ],
+  "devicetype": "xinput",
+  "guid": "xinput0",
+  "name": "XBox Controller 1",
+  "version": 1,
+  "vidpid": "XIDevice"
+}

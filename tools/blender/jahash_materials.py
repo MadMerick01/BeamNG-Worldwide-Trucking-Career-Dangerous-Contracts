@@ -1,0 +1,28 @@
+"""The materials of MadMerick's EF-3 Jahash, shared by the game's model and its main.materials.json."""
+
+# key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
+MATERIALS = {
+    'orange': ('efj_paint_orange', (0.80, 0.13, 0.012), 0.38, 0.1, 1, 0),       # as the Waler's
+    'graphite': ('efj_paint_graphite', (0.029, 0.041, 0.059), 0.42, 0.1, 1, 0),
+    'gasket': ('efj_gasket', (0.007, 0.011, 0.015), 0.7, 0, 1, 0),
+    'rubber': ('efj_rubber', (0.022, 0.024, 0.026), 0.85, 0, 1, 0),
+    'ivory': ('efj_ivory', (0.90, 0.86, 0.74), 0.4, 0, 1, 0),
+    'alloy': ('efj_alloy', (0.48, 0.54, 0.59), 0.3, 0.8, 1, 0),
+    'cabin': ('efj_cabin', (0.24, 0.275, 0.29), 0.6, 0.1, 1, 0),
+    'yellow': ('efj_yellow', (0.90, 0.48, 0.02), 0.45, 0, 1, 0),
+    'glass': ('efj_glass', (0.03, 0.045, 0.05), 0.03, 0, 0.22, 0),
+    'lamp': ('efj_cabin_lamp', (1, 0.83, 0.55), 0.4, 0, 1, 5),
+    'display': ('efj_display', (0.01, 0.30, 0.42), 0.2, 0, 1, 1),
+    'nav_red': ('efj_nav_red', (1, 0.01, 0.003), 0.2, 0, 1, 3),
+    'nav_green': ('efj_nav_green', (0.01, 1, 0.1), 0.2, 0, 1, 3),
+    'blade': ('efj_blade', (0.029, 0.031, 0.034), 0.5, 0, 1, 0),
+    'blade_tip': ('efj_blade_tip', (0.90, 0.48, 0.02), 0.45, 0, 1, 0),
+    'blur': ('efj_prop_still', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),            # unseen until the propeller is up to speed
+}
+
+# The names in 'EF-3 Jahash.blend'. The left wing tip's light is red and the right one's green.
+FROM_BLEND = {
+    'Safety orange': 'orange', 'Graphite': 'graphite', 'Gaskets': 'gasket', 'Bush rubber': 'rubber', 'Ivory': 'ivory',
+    'Satin alloy': 'alloy', 'Cabin': 'cabin', 'Safety yellow': 'yellow', 'Smoked glazing': 'glass', 'Warm lamps': 'lamp',
+    'Flight display': 'display', 'Navigation': 'nav_green', 'Navigation.001': 'nav_red',
+}

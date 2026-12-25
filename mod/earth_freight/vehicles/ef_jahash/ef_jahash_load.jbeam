@@ -1,0 +1,578 @@
+{
+ "ef_jahash_load_3L": {
+  "information": {
+   "authors": "MadMerick",
+   "name": "Three Load Boxes, Strapped",
+   "value": 0
+  },
+  "slotType": "ef_jahash_load",
+  "slots2": [
+   [
+    "name",
+    "allowTypes",
+    "denyTypes",
+    "default",
+    "description"
+   ],
+   [
+    "cargo_load_box_L_B",
+    [
+     "cargo_load_box_L_B"
+    ],
+    [],
+    "cargo_load_box_L_B",
+    "Box B",
+    {
+     "coreSlot": true,
+     "nodeMove": {
+      "x": 0,
+      "y": -0.434,
+      "z": 0.99
+     },
+     "variables": {
+      "$dragCoef": 0
+     }
+    }
+   ],
+   [
+    "cargo_load_box_L_C",
+    [
+     "cargo_load_box_L_C"
+    ],
+    [],
+    "cargo_load_box_L_C",
+    "Box C",
+    {
+     "coreSlot": true,
+     "nodeMove": {
+      "x": 0,
+      "y": 0.216,
+      "z": 0.99
+     },
+     "variables": {
+      "$dragCoef": 0
+     }
+    }
+   ],
+   [
+    "cargo_load_box_L_D",
+    [
+     "cargo_load_box_L_D"
+    ],
+    [],
+    "cargo_load_box_L_D",
+    "Box D",
+    {
+     "coreSlot": true,
+     "nodeMove": {
+      "x": 0,
+      "y": 0.866,
+      "z": 0.99
+     },
+     "variables": {
+      "$dragCoef": 0
+     }
+    }
+   ]
+  ],
+  "flexbodies": [
+   [
+    "mesh",
+    "[group]:",
+    "nonFlexMaterials"
+   ],
+   {
+    "deformGroup": "box_B__crate_Strap",
+    "deformMaterialBase": "woodplanks",
+    "deformMaterialDamaged": "invis"
+   },
+   [
+    "woodplanks_straps_boxutility_small",
+    [
+     "box_B"
+    ],
+    [],
+    {
+     "pos": {
+      "x": 0,
+      "y": -0.434,
+      "z": 1.0
+     },
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "scale": {
+      "x": 0.57,
+      "y": 0.6,
+      "z": 0.51
+     }
+    }
+   ],
+   {
+    "deformGroup": "box_C__crate_Strap",
+    "deformMaterialBase": "woodplanks",
+    "deformMaterialDamaged": "invis"
+   },
+   [
+    "woodplanks_straps_boxutility_small",
+    [
+     "box_C"
+    ],
+    [],
+    {
+     "pos": {
+      "x": 0,
+      "y": 0.216,
+      "z": 1.0
+     },
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "scale": {
+      "x": 0.57,
+      "y": 0.6,
+      "z": 0.51
+     }
+    }
+   ],
+   {
+    "deformGroup": "box_D__crate_Strap",
+    "deformMaterialBase": "woodplanks",
+    "deformMaterialDamaged": "invis"
+   },
+   [
+    "woodplanks_straps_boxutility_small",
+    [
+     "box_D"
+    ],
+    [],
+    {
+     "pos": {
+      "x": 0,
+      "y": 0.866,
+      "z": 1.0
+     },
+     "rot": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+     },
+     "scale": {
+      "x": 0.57,
+      "y": 0.6,
+      "z": 0.51
+     }
+    }
+   ],
+   {
+    "deformGroup": ""
+   }
+  ],
+  "beams": [
+   [
+    "id1:",
+    "id2:"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamType": "|NORMAL",
+    "beamLongBound": 1,
+    "beamShortBound": 1
+   },
+   {
+    "beamSpring": 750000,
+    "beamDamp": 100,
+    "beamDeform": 22000,
+    "beamStrength": 60000
+   },
+   {
+    "breakGroup": "box_B__crate_Strap"
+   },
+   {
+    "deformGroup": "box_B__crate_Strap"
+   },
+   [
+    "box_B_5",
+    "c0fl"
+   ],
+   [
+    "box_B_5",
+    "c0fr"
+   ],
+   [
+    "box_B_5",
+    "c0rc"
+   ],
+   [
+    "box_B_5",
+    "c1fl"
+   ],
+   [
+    "box_B_5",
+    "c1fr"
+   ],
+   [
+    "box_B_5",
+    "c1rc"
+   ],
+   [
+    "box_B_7",
+    "c0fl"
+   ],
+   [
+    "box_B_7",
+    "c0fr"
+   ],
+   [
+    "box_B_7",
+    "c0rc"
+   ],
+   [
+    "box_B_7",
+    "c1fl"
+   ],
+   [
+    "box_B_7",
+    "c1fr"
+   ],
+   [
+    "box_B_7",
+    "c1rc"
+   ],
+   [
+    "box_B_8",
+    "c0fl"
+   ],
+   [
+    "box_B_8",
+    "c0fr"
+   ],
+   [
+    "box_B_8",
+    "c0rc"
+   ],
+   [
+    "box_B_8",
+    "c1fl"
+   ],
+   [
+    "box_B_8",
+    "c1fr"
+   ],
+   [
+    "box_B_8",
+    "c1rc"
+   ],
+   [
+    "box_B_12",
+    "c0fl"
+   ],
+   [
+    "box_B_12",
+    "c0fr"
+   ],
+   [
+    "box_B_12",
+    "c0rc"
+   ],
+   [
+    "box_B_12",
+    "c1fl"
+   ],
+   [
+    "box_B_12",
+    "c1fr"
+   ],
+   [
+    "box_B_12",
+    "c1rc"
+   ],
+   [
+    "box_B_14",
+    "c0fl"
+   ],
+   [
+    "box_B_14",
+    "c0fr"
+   ],
+   [
+    "box_B_14",
+    "c0rc"
+   ],
+   [
+    "box_B_14",
+    "c1fl"
+   ],
+   [
+    "box_B_14",
+    "c1fr"
+   ],
+   [
+    "box_B_14",
+    "c1rc"
+   ],
+   {
+    "breakGroup": "box_C__crate_Strap"
+   },
+   {
+    "deformGroup": "box_C__crate_Strap"
+   },
+   [
+    "box_C_5",
+    "c1fl"
+   ],
+   [
+    "box_C_5",
+    "c1fr"
+   ],
+   [
+    "box_C_5",
+    "c1rc"
+   ],
+   [
+    "box_C_5",
+    "c2fl"
+   ],
+   [
+    "box_C_5",
+    "c2fr"
+   ],
+   [
+    "box_C_5",
+    "c2rc"
+   ],
+   [
+    "box_C_7",
+    "c1fl"
+   ],
+   [
+    "box_C_7",
+    "c1fr"
+   ],
+   [
+    "box_C_7",
+    "c1rc"
+   ],
+   [
+    "box_C_7",
+    "c2fl"
+   ],
+   [
+    "box_C_7",
+    "c2fr"
+   ],
+   [
+    "box_C_7",
+    "c2rc"
+   ],
+   [
+    "box_C_8",
+    "c1fl"
+   ],
+   [
+    "box_C_8",
+    "c1fr"
+   ],
+   [
+    "box_C_8",
+    "c1rc"
+   ],
+   [
+    "box_C_8",
+    "c2fl"
+   ],
+   [
+    "box_C_8",
+    "c2fr"
+   ],
+   [
+    "box_C_8",
+    "c2rc"
+   ],
+   [
+    "box_C_12",
+    "c1fl"
+   ],
+   [
+    "box_C_12",
+    "c1fr"
+   ],
+   [
+    "box_C_12",
+    "c1rc"
+   ],
+   [
+    "box_C_12",
+    "c2fl"
+   ],
+   [
+    "box_C_12",
+    "c2fr"
+   ],
+   [
+    "box_C_12",
+    "c2rc"
+   ],
+   [
+    "box_C_14",
+    "c1fl"
+   ],
+   [
+    "box_C_14",
+    "c1fr"
+   ],
+   [
+    "box_C_14",
+    "c1rc"
+   ],
+   [
+    "box_C_14",
+    "c2fl"
+   ],
+   [
+    "box_C_14",
+    "c2fr"
+   ],
+   [
+    "box_C_14",
+    "c2rc"
+   ],
+   {
+    "breakGroup": "box_D__crate_Strap"
+   },
+   {
+    "deformGroup": "box_D__crate_Strap"
+   },
+   [
+    "box_D_5",
+    "c2fl"
+   ],
+   [
+    "box_D_5",
+    "c2fr"
+   ],
+   [
+    "box_D_5",
+    "c2rc"
+   ],
+   [
+    "box_D_5",
+    "c1fl"
+   ],
+   [
+    "box_D_5",
+    "c1fr"
+   ],
+   [
+    "box_D_5",
+    "c1rc"
+   ],
+   [
+    "box_D_7",
+    "c2fl"
+   ],
+   [
+    "box_D_7",
+    "c2fr"
+   ],
+   [
+    "box_D_7",
+    "c2rc"
+   ],
+   [
+    "box_D_7",
+    "c1fl"
+   ],
+   [
+    "box_D_7",
+    "c1fr"
+   ],
+   [
+    "box_D_7",
+    "c1rc"
+   ],
+   [
+    "box_D_8",
+    "c2fl"
+   ],
+   [
+    "box_D_8",
+    "c2fr"
+   ],
+   [
+    "box_D_8",
+    "c2rc"
+   ],
+   [
+    "box_D_8",
+    "c1fl"
+   ],
+   [
+    "box_D_8",
+    "c1fr"
+   ],
+   [
+    "box_D_8",
+    "c1rc"
+   ],
+   [
+    "box_D_12",
+    "c2fl"
+   ],
+   [
+    "box_D_12",
+    "c2fr"
+   ],
+   [
+    "box_D_12",
+    "c2rc"
+   ],
+   [
+    "box_D_12",
+    "c1fl"
+   ],
+   [
+    "box_D_12",
+    "c1fr"
+   ],
+   [
+    "box_D_12",
+    "c1rc"
+   ],
+   [
+    "box_D_14",
+    "c2fl"
+   ],
+   [
+    "box_D_14",
+    "c2fr"
+   ],
+   [
+    "box_D_14",
+    "c2rc"
+   ],
+   [
+    "box_D_14",
+    "c1fl"
+   ],
+   [
+    "box_D_14",
+    "c1fr"
+   ],
+   [
+    "box_D_14",
+    "c1rc"
+   ],
+   {
+    "breakGroup": ""
+   },
+   {
+    "deformGroup": ""
+   }
+  ]
+ }
+}

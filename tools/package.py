@@ -9,7 +9,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 # The game converts a model and its pictures once, keeps the result in the player's temp folder and goes by the file dates
 # to see whether it is still good. Every file here has the same date, so a changed model kept its old look. In the ZIP the
 # files under these folders carry a mark made from their contents in their names, so a changed file is a new file.
-MARKED = ('vehicles/ef_packhorse/',)
+MARKED = ('vehicles/ef_packhorse/', 'vehicles/ef_jahash/')
 
 
 def mark_names(entries: dict[str, bytes]) -> dict[str, bytes]:
