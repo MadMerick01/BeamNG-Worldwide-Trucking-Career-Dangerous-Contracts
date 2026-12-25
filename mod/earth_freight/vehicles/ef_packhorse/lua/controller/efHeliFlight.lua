@@ -1,7 +1,7 @@
 -- efHeliFlight: flies MadMerick's EF-2 Packhorse (milestone 1, docs/HELICOPTER.md). The game glue only: it reads the
 -- pilot's controls and where the helicopter is, hands them to lua/vehicle/earthFreightHeli/flight.lua (which runs the
 -- two rotors, the mixer and the assists) and pushes every node so the whole helicopter moves and turns as one, the
--- way the Hover Rhino is flown. The rotors spin up by themselves after spawning and take about 15 seconds.
+-- way the Hover Rhino is flown. It also turns the rotor blades and plays the sounds. The rotors spin up by themselves after spawning and take about 15 seconds.
 local M = {}
 M.type = 'auxiliary'
 M.defaultOrder = 60
@@ -18,6 +18,8 @@ end
 
 local flight, state, nodes, hubs, lastF, lastU, lastS
 local ours = false
+local sound, angle, engines = nil, 0, 0
+local loops   -- the playing sounds: name to sound id
 
 local function vec(t) return vec3(t.x, t.y, t.z) end
 
@@ -43,7 +45,46 @@ local function groundBelow(pos)
   return d
 end
 
+-- Starts the four loops, silent, on the front hub (the turbines on the rear one, where the engines are). Once only: a
+-- reset keeps them.
+local function startSounds()
+  if loops or not sound then return end
+  loops = {}
+  nodeList()
+  for _, name in ipairs({ 'rotor', 'rotor_slow', 'slap', 'turbine' }) do
+    local ok, err = pcall(function()
+      local id = obj:createSFXSource2('/vehicles/ef_packhorse/sounds/' .. name .. '.ogg', 'AudioDefaultLoop3D', '',
+                                      name == 'turbine' and hubs.rear or hubs.front, 0)
+      obj:setVolumePitchCT(id, 0, 1, 0, 0)
+      obj:playSFX(id)
+      loops[name] = id
+    end)
+    if not ok then log('W', 'efHeliFlight', 'no ' .. name .. ' sound: ' .. tostring(err)) end
+  end
+end
+
+-- What everyone sees and hears: the blades' angle, the blur discs and the sounds.
+local function showRotors(rpm, kw, running, dt)
+  if not sound then return end
+  angle = sound.turn(angle, rpm, dt)
+  engines = sound.windUp(engines, running, dt)
+  electrics.values.efh_rotor = angle
+  electrics.values.efh_blur = rpm >= sound.BLUR_RPM and 1 or 0
+  if rpm > 0 or engines > 0.01 then startSounds() end
+  for name, level in pairs(loops and sound.levels(rpm, kw, engines) or {}) do
+    if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end
+  end
+end
+
+-- Another player's Packhorse: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
+local function showTheirs(dt)
+  local rpm = tonumber(electrics.values.efh_rpm) or (v.mpVehicleType == 'R' and sound and sound.FULL_RPM) or 0
+  showRotors(rpm, tonumber(electrics.values.efh_power_kw) or 0, rpm > 0, dt)
+end
+
 local function init()
+  sound = load('sound')
+  electrics.values.efh_rotor, electrics.values.efh_blur = 0, 0
   flight = load('flight')
   local rotor, mixer, assists = load('rotor'), load('mixer'), load('assists')
   if not (flight and rotor and mixer and assists) then flight = nil; return end
@@ -69,7 +110,8 @@ local function isOurs()
 end
 
 local function updateGFX(dt)
-  if not flight or not dt or dt <= 0 or dt > 0.2 or not isOurs() then return end
+  if not flight or not dt or dt <= 0 or dt > 0.2 then return end
+  if not isOurs() then return showTheirs(dt) end
   local pos, vel = obj:getPosition(), obj:getVelocity()
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
   local s = f:cross(u)
@@ -110,6 +152,7 @@ local function updateGFX(dt)
   electrics.values.efh_lever = readings.lever
   electrics.values.efh_power_kw = readings.power / 1000
   electrics.values.efh_assists = state.pilot.mode == 'assisted' and 1 or 0
+  showRotors(readings.rpm, readings.power / 1000, state.running, dt)
 end
 
 -- Assists on and off (the Assists key).

@@ -129,8 +129,7 @@ mod/earth_freight/
     ef_packhorse.dae             all meshes, one file, our own model
     main.materials.json          materials (PBR, colourable zones)
     textures/                    our own textures (.dds or .png)
-    sounds/ef_packhorse.sbeam    sound setup
-    sounds/*.ogg                 our own recordings or licensed sounds
+    sounds/*.ogg                 our own sounds, made by tools/make_packhorse_sounds.py
     input_actions_ef_packhorse.json   named controls
     inputmaps/keyboard.json, xidevice.json   default bindings
     lua/controller/efHeliFlight.lua    game glue: reads input, calls the model, applies forces
@@ -765,7 +764,7 @@ The Packhorse should sound like a heavy twin-rotor: a deep, double “wokka” b
 
 ### Sound layers
 
-Set up in `ef_packhorse.sbeam`, each loop driven by electrics values that `efHeliElectrics.lua` writes every frame:
+The full set. The first four loops are in, played straight from `efHeliFlight.lua` by `earthFreightHeli/sound.lua`; the rest are to come:
 
 | Layer | Driven by | Notes |
 | --- | --- | --- |
@@ -849,6 +848,7 @@ Use normal maps for rivets and seams, textures for labels and recessed grilles, 
 | `efp_rotor_f_blades`, `efp_rotor_f_blur` | prop on `rfh` | Turned by the rotor angle electric |
 | `efp_rotor_r_blades`, `efp_rotor_r_blur` | prop on `rrh` | Same, opposite direction, 60° out of phase |
 | `efp_ramp` | `efp_ramp` | Hinged rear ramp |
+| `efp_ramp_ram_l`, `efp_ramp_ram_r` | body to ramp | The ramp's hydraulic rams |
 | `efp_gear_fl` and so on | each wheel’s group | Struts |
 | `efp_hook_c`, `efp_line_c` | hook nodes | Line nodes |
 
@@ -910,7 +910,7 @@ Build in six milestones, each ending with something that flies and a test that p
 5\. Art and sound · Our own model and textures · Cockpit gauges and lights · Rotor and turbine sounds · Gate: no borrowed assets\
 6\. Into the game · Heli tab hire and Lift jobs · Help page and changelog · Online test with BeamMP · Gate: release build ships
 
-**Milestone 1 status.** The flying brick is in `mod/earth_freight/vehicles/ef_packhorse/` as the Lifter (test flight) configuration: a 50-node box truss with the engines in the rear tower, so the centre of mass sits near the middle between the rotors, and the box model from `tools/blender/build_lifter.py` hung on it. `tools/blender/make_packhorse_jbeam.py` writes the jbeam and materials. The rotor model, mixer, assists and flight maths are in `mod/earth_freight/lua/vehicle/earthFreightHeli/`, and `efHeliFlight.lua` in the vehicle folder is the game glue. The rotors spin up by themselves in about 15 seconds and run at fixed rpm; the blades do not turn yet and there is no engine, sound or hook. `tests/test_heli_flight.lua` flies the same code in a small simulator built from the jbeam's node masses: it hovers empty and at 18 t, flies forward, climbs, turns on the spot and takes off.
+**Milestone 1 status.** The flying brick is in `mod/earth_freight/vehicles/ef_packhorse/` as the Lifter (test flight) configuration: a 50-node box truss with the engines in the rear tower, so the centre of mass sits near the middle between the rotors, and the model from `tools/blender/build_lifter.py` hung on it. That model now has a cockpit and cargo cabin (`lifter_interior.py`) and about 120,000 triangles, over the budget in "3D model and art pipeline": it still needs textures, distance versions and trimming. `tools/blender/make_packhorse_jbeam.py` writes the jbeam and materials. The rotor model, mixer, assists and flight maths are in `mod/earth_freight/lua/vehicle/earthFreightHeli/`, and `efHeliFlight.lua` in the vehicle folder is the game glue. The rotors spin up by themselves in about 15 seconds and run at fixed rpm; there is no engine model or hook yet. The blades are `props` turned by `efh_rotor` (degrees), and the blur discs switch on with `efh_blur`. Four loops made by `tools/make_packhorse_sounds.py` (rotor, slow rotor, blade slap, turbines) follow rotor speed and power by `earthFreightHeli/sound.lua`. `tests/test_heli_flight.lua` flies the same code in a small simulator built from the jbeam's node masses: it hovers empty and at 18 t, flies forward, climbs, turns on the spot and takes off.
 
 Milestones 1 to 4 can use a plain box mesh; the real model (5) can be built alongside from milestone 2 onwards, since it only needs the node layout to stay fixed.
 

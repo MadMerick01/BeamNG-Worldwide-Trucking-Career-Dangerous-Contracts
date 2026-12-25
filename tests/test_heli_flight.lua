@@ -116,6 +116,13 @@ do
   for _, n in ipairs(NODES) do names[n.id] = true end
   T.check(names.hubf and names.hubr, 'the jbeam has both hub nodes the flight script looks for')
   for _, ref in ipairs(part.refNodes[2]) do T.check(names[ref], 'refNode ' .. ref .. ' exists') end
+  -- Every mesh the jbeam shows is in the model, and every material in the model is in the game's list.
+  local function readAll(name) local f = assert(io.open(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/' .. name)); local s = f:read('*a'); f:close(); return s end
+  local dae, materials = readAll('ef_packhorse.dae'), json.decode(readAll('main.materials.json'))
+  for i = 2, #part.flexbodies do
+    T.check(dae:find('<node id="' .. part.flexbodies[i][1] .. '"', 1, true) ~= nil, part.flexbodies[i][1] .. ' is in the model')
+  end
+  for name in dae:gmatch('<material id="[^"]*" name="([^"]*)"') do T.check(materials[name] ~= nil, 'material ' .. name .. ' is listed') end
   local beamed = 0
   for _, b in ipairs(part.beams) do
     if type(b[1]) == 'string' and b[1] ~= 'id1:' then
@@ -264,12 +271,14 @@ do
   mt.__mul = function(a, k) return vec3(a.x * k, a.y * k, a.z * k) end
   function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
   function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound' }) do
     package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
   end
   function newTemporalSmoothing() return {} end
   function log(_, _, m) T.check(false, 'logged: ' .. m) end
+  local heard, made
   local function start(seated, remote)
+    heard, made = {}, 0
     local lift, pushes = 0, 0
     v = { data = { nodes = {} }, mpVehicleType = remote and 'R' or nil }
     for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id } end
@@ -280,6 +289,14 @@ do
       getNodeMass = function(_, cid) return NODES[cid + 1].mass end,
       getNodePosition = function(_, cid) local l = NODES[cid + 1].local_; return vec3(l.x, l.y, l.z) end,
       castRayStatic = function(_, _, _, max) return max end,
+      createSFXSource2 = function(_, path, _, _, node)
+        made = made + 1
+        local name = path:match('^/vehicles/ef_packhorse/sounds/([%w_]+)%.ogg$')
+        local f = io.open(dir .. '/../mod/earth_freight' .. path, 'rb')
+        T.check(f, 'the sound file is there: ' .. path); if f then f:close() end
+        T.check(node, 'played from a hub'); return name
+      end,
+      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function() end,
       applyForceVector = function(_, _, f) lift, pushes = lift + f.z, pushes + 1 end,
     }
     local c = dofile(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/lua/controller/efHeliFlight.lua')
@@ -293,14 +310,43 @@ do
   T.eq(pushes, #NODES, 'every node is pushed')
   T.near(lift / 2000 * 60 / (9500 * G), 1, 0.1, 'held still at full rpm, the push over a frame matches the weight')
   T.near(electrics.values.efh_rpm, 240, 0.5, 'at 240 rpm')
+  print('hover power kW', electrics.values.efh_power_kw)
+  local before = electrics.values.efh_rotor; step()
+  T.near((electrics.values.efh_rotor - before) % 360, 24, 0.1, 'the blades turn 24 degrees a frame at 240 rpm')
+  T.eq(electrics.values.efh_blur, 1, 'the blur discs show')
+  T.eq(made, 4, 'four sounds, made once')
+  T.check(heard.rotor[1] > 0.7 and heard.turbine[1] > 0.3, 'the rotors and engines are heard')
+  T.near(heard.rotor[2], 1, 0.01, 'at their natural pitch')
   c.toggleRotors(); for _ = 1, 16 * 60 do lift = step() end
   T.near(lift, 0, 1, 'rotors off: no lift')
+  T.eq(electrics.values.efh_blur, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
+  before = electrics.values.efh_rotor; step(); T.eq(electrics.values.efh_rotor, before, 'the blades stand still')
   c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
-  c.reset(); step(); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
+  c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds'); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
   c, step = start(true, true); T.eq(select(2, step()), 0, 'another player\'s copy is never pushed')
+  T.check(electrics.values.efh_rotor > 0 and made == 4, 'but its blades turn and it is heard')
+  electrics.values.efh_rpm = 0; before = electrics.values.efh_rotor; step()
+  T.eq(electrics.values.efh_rotor, before, 'and they stop when its own player stops them')
   c, step = start(false); T.eq(select(2, step()), 0, 'nor one the player never sat in')
+  T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(made, 0, 'and it is silent')
   playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
   T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
+end
+
+-- ===== The sounds =================================================================================================
+do
+  local S = dofile(dir .. '/../mod/earth_freight/lua/vehicle/earthFreightHeli/sound.lua')
+  T.near(S.turn(350, 240, 1 / 60), 14, 1e-9, 'the angle wraps round')
+  local last = 0
+  for rpm = 0, 240, 5 do
+    local l = S.levels(rpm, 1500, 1)
+    T.check(l.rotor[1] + l.rotor_slow[1] >= last - 0.12, 'spinning up has no quiet gap at ' .. rpm)
+    last = l.rotor[1] + l.rotor_slow[1]
+    for name, x in pairs(l) do T.check(x[1] >= 0 and x[1] <= 1 and x[2] >= 0.2 and x[2] <= 2, name .. ' in range') end
+  end
+  T.eq(S.levels(240, 1000, 1).slap[1], 0, 'no slap flying lightly')
+  T.check(S.levels(240, 4000, 1).slap[1] > 0.5, 'slap when working hard')
+  T.check(S.windUp(0, true, 1) > 0 and S.windUp(1, false, 1) < 1, 'the engines wind up and down')
 end
 
 T.done('test_heli_flight')

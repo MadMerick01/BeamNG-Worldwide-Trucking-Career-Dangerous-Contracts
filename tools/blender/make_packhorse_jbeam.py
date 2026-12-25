@@ -13,6 +13,10 @@ import itertools
 import json
 from pathlib import Path
 
+from lifter_materials import MATERIALS
+
+BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_packhorse'
 
@@ -30,17 +34,13 @@ FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 40
 FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
 GEAR_BEAM = {'beamSpring': 600000, 'beamDamp': 15000, 'beamDeform': 400000, 'beamStrength': 'FLT_MAX'}
 
-MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_ramp', 'efp_hook_c', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl',
-          'efp_gear_rr', 'efp_rotor_f_blades', 'efp_rotor_f_blur', 'efp_rotor_r_blades', 'efp_rotor_r_blur']
-# Linear colours from build_lifter.py: (name, rgb, alpha).
-MATERIALS = [
-    ('efp_paint_orange', (0.85, 0.22, 0.02), 1), ('efp_paint_charcoal', (0.035, 0.037, 0.04), 1),
-    ('efp_paint_tower', (0.85, 0.22, 0.02), 1), ('efp_paint_pod', (0.05, 0.055, 0.06), 1),
-    ('efp_glass', (0.02, 0.03, 0.04), 0.85), ('efp_metal', (0.35, 0.36, 0.37), 1),
-    ('efp_dark_metal', (0.06, 0.06, 0.065), 1), ('efp_tyre', (0.015, 0.015, 0.015), 1),
-    ('efp_lettering', (0.9, 0.9, 0.9), 1), ('efp_hazard_yellow', (0.95, 0.65, 0.02), 1),
-    ('efp_rotor_blur', (0.05, 0.05, 0.05), 0.18),
-]
+MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_ramp', 'efp_hook_c', 'efp_ramp_ram_l', 'efp_ramp_ram_r', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl',
+          'efp_gear_rr', 'efp_rotor_f_blur', 'efp_rotor_r_blur']
+# The blades turn about their own origin, the hub, by efh_rotor (degrees, from efHeliFlight.lua): a floor node, the
+# one to its left and the one above it give the axes left and up, so turning about z is turning about the mast. The rear rotor turns
+# the other way.
+PROPS = [('efp_rotor_f_blades', 's1', 1), ('efp_rotor_r_blades', 's5', -1)]
+NONE = {'x': 0, 'y': 0, 'z': 0}
 
 
 def station_nodes():
@@ -119,10 +119,16 @@ def build():
         'camerasInternal': [
             ['x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
             {'nodeWeight': 1}, {'beamSpring': 1500, 'beamDamp': 110}, {'selfCollision': False}, {'collision': False},
-            [-0.7, -6.2, 2.1, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc'],
+            [-0.75, -5.22, 2.22, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc'],
         ],
         'controller': [['fileName'], ['efHeliFlight', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES],
+        'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
+                   'offset', 'multiplier']]
+                 + [['efh_rotor', mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {'x': 0, 'y': 0, 'z': 1}, NONE, -360, 360,
+                     0, way] for mesh, s, way in PROPS],
+        # The blur discs show only once the rotors are up to speed.
+        'glowMap': {BLUR: {'simpleFunction': {'efh_blur': 1}, 'off': HIDDEN, 'on': BLUR}},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
                  + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams],
@@ -139,14 +145,17 @@ def srgb(c):
 
 def materials():
     out = {}
-    for name, rgb, alpha in MATERIALS:
+    for name, rgb, _rough, _metal, alpha, glow in MATERIALS.values():
         m = {'name': name, 'mapTo': name, 'class': 'Material',
              'Stages': [{'diffuseColor': [srgb(c) for c in rgb] + [alpha]}, {}, {}, {}]}
+        if glow >= 0.5:                 # lamps, screens and gauge marks show in the dark
+            m['Stages'][0]['emissive'] = True
         if alpha < 1:
             m['translucent'] = True
             m['translucentBlendOp'] = 'LerpAlpha'
             m['translucentZWrite'] = False
         out[name] = m
+    out[HIDDEN] = {**out[BLUR], 'name': HIDDEN, 'mapTo': HIDDEN, 'Stages': [{'diffuseColor': [0, 0, 0, 0]}, {}, {}, {}]}
     return out
 
 

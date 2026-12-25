@@ -1,0 +1,79 @@
+"""Pictures of MadMerick's EF-2 Packhorse model, for looking at while it is being built."""
+import math
+import os
+
+import bpy
+from mathutils import Matrix, Vector
+
+SHOTS = {
+    # name: (camera, target, lens in mm, ramp lowered, exposure)
+    'lifter-front': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),
+    'lifter-rear': ((11.5, 17.5, 3.6), (0, 1.6, 2.75), 38, True, 0),
+    'lifter-cockpit': ((0.0, -4.42, 2.33), (0, -6.5, 1.78), 17, False, 1.25),
+    'lifter-pilot': ((-0.75, -5.2, 2.24), (-0.6, -7.5, 1.98), 15, False, 1.0),
+    'lifter-cabin': ((0.1, -4.2, 2.1), (0, 5, 1.72), 18, True, 1.5),
+    'lifter-nose': ((4.2, -10.4, 2.3), (0.2, -5.6, 2.0), 40, False, 0),
+    'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
+}
+
+
+def render(out_dir, ramp_open, open_ram, names=()):
+    """Renders the named shots, or all of them. 'draft' among the names makes small, quick ones."""
+    draft = 'draft' in names
+    names = [n for n in names if n != 'draft']
+    scene = bpy.context.scene
+    scene.render.engine = 'CYCLES'
+    scene.cycles.samples, scene.cycles.use_denoising = 12 if draft else 40, True
+    scene.cycles.max_bounces = 6
+    scene.render.resolution_x, scene.render.resolution_y = (960, 540) if draft else (1600, 900)
+    scene.view_settings.view_transform = 'AgX'
+    world = bpy.data.worlds.new('sky')
+    world.use_nodes = True
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    sky = nodes.new('ShaderNodeTexSky')
+    sky.sun_elevation, sky.sun_rotation, sky.sun_disc = math.radians(32), math.radians(130), False
+    links.new(sky.outputs['Color'], nodes['Background'].inputs['Color'])
+    nodes['Background'].inputs['Strength'].default_value = 0.16
+    scene.world = world
+    me = bpy.data.meshes.new('ground')
+    me.from_pydata([(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [], [(0, 1, 2, 3)])
+    tarmac = bpy.data.materials.new('apron')
+    tarmac.use_nodes = True
+    p = tarmac.node_tree.nodes['Principled BSDF']
+    p.inputs['Base Color'].default_value, p.inputs['Roughness'].default_value = (0.16, 0.165, 0.17, 1), 0.55
+    me.materials.append(tarmac)
+    scene.collection.objects.link(bpy.data.objects.new('ground', me))
+    sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN'))
+    sun.data.energy, sun.data.angle = 3.2, 0.03
+    sun.rotation_euler = (math.radians(52), 0, math.radians(58))
+    scene.collection.objects.link(sun)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    cam.data.clip_start = 0.03
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    for o in bpy.data.objects:
+        if o.name.endswith('_blur'):
+            o.hide_render = True
+    # Soft fill light for the cockpit picture only.
+    fill = bpy.data.objects.new('fill', bpy.data.lights.new('fill', 'AREA'))
+    fill.data.energy, fill.data.size, fill.location = 16, 1.2, (0, -4.75, 2.95)
+    fill.rotation_euler = (math.radians(-38), 0, 0)
+    scene.collection.objects.link(fill)
+    ramp = bpy.data.objects['efp_ramp']
+    closed = [bpy.data.objects['efp_ramp_ram_l'], bpy.data.objects['efp_ramp_ram_r']]
+    opened = [open_ram(1), open_ram(-1)]
+    for name in names or SHOTS:
+        place, target, lens, down, exposure = SHOTS[name]
+        ramp.matrix_world = ramp_open if down else Matrix.Identity(4)
+        for o in closed:
+            o.hide_render = down
+        for o in opened:
+            o.hide_render = not down
+        sun.rotation_euler[2] = math.radians(150 if name in ('lifter-rear', 'lifter-rotor') else 58)
+        fill.hide_render = name not in ('lifter-cockpit', 'lifter-pilot')
+        cam.location, cam.data.lens = place, lens
+        cam.rotation_euler = (Vector(target) - Vector(place)).to_track_quat('-Z', 'Y').to_euler()
+        scene.view_settings.exposure = exposure
+        scene.view_settings.look = 'AgX - Medium High Contrast' if exposure else 'AgX - Punchy'
+        scene.render.filepath = os.path.join(out_dir, name + '.png')
+        bpy.ops.render.render(write_still=True)

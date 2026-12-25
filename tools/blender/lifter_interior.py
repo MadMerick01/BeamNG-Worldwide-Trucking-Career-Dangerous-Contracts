@@ -1,0 +1,385 @@
+"""The inside of MadMerick's EF-2 Packhorse: the cockpit (part of efp_cab) and the cargo cabin (part of efp_body).
+
+Instrument panels are drawn flat, in the pilot's view (a = right, b = up, c = towards the pilot), then stood in place.
+The needles and screens are fixed for now; gauges that move come later as props.
+"""
+import math
+
+from mathutils import Matrix, Vector
+
+from lifter_mesh import Mesh
+
+FLOOR_Z = 0.95
+
+
+def stand(origin, normal):
+    """The matrix that puts a flat panel at origin, facing normal, with its right towards the pilot's right."""
+    c = Vector(normal).normalized()
+    a = Vector((-1, 0, 0))
+    b = c.cross(a)
+    return Matrix.Translation(origin) @ Matrix((a, b, c)).transposed().to_4x4()
+
+
+# --- Instruments ---------------------------------------------------------------------------------------------------
+def bar(m, a, b, angle, r0, r1, width, z, mat):
+    """A flat mark or needle pointing at an angle (degrees clockwise from the top)."""
+    d = Vector((math.sin(math.radians(angle)), math.cos(math.radians(angle)), 0))
+    s = Vector((d.y, -d.x, 0)) * width / 2
+    o = Vector((a, b, z))
+    m.raw([o + d * r0 + s, o + d * r1 + s * 0.6, o + d * r1 - s * 0.6, o + d * r0 - s], [(0, 1, 2, 3)], mat)
+
+
+def gauge(m, a, b, r, needles, ticks=16, sweep=270):
+    m.pipe((a, b, 0.012), r, r * 0.88, 0.026, 'z', 'dark', 'seal', 24)
+    m.raw([(a + math.cos(t) * r * 0.9, b + math.sin(t) * r * 0.9, 0.006) for t in (i * math.pi / 12 for i in range(24))], [tuple(range(24))], 'face')
+    for i in range(ticks + 1):
+        big = i % 4 == 0
+        bar(m, a, b, -sweep / 2 + sweep * i / ticks, r * (0.62 if big else 0.72), r * 0.82, r * (0.07 if big else 0.035), 0.008, 'mark')
+    for angle, length, mat in needles:
+        bar(m, a, b, angle, -r * 0.15, r * length, r * 0.09, 0.012, mat)
+    m.cylinder((a, b, 0.013), r * 0.1, 0.008, 'z', 'dark', 10)
+
+
+def horizon(m, a, b, r):
+    """An attitude indicator: sky over earth."""
+    m.pipe((a, b, 0.012), r, r * 0.88, 0.03, 'z', 'dark', 'seal', 28)
+    for k, mat in ((0, 'sky'), (1, 'earth')):
+        m.raw([(a + math.cos(t) * r * 0.9, b + math.sin(t) * r * 0.9, 0.006) for t in (k * math.pi + i * math.pi / 14 for i in range(15))], [tuple(range(15))], mat)
+    for dy, w in ((0, 0.8), (0.25, 0.3), (-0.25, 0.3), (0.45, 0.2), (-0.45, 0.2)):
+        m.box(a - r * w, a + r * w, b + r * dy - r * 0.012, b + r * dy + r * 0.012, 0.007, 0.009, 'mark')
+    for s in (1, -1):
+        m.box(*sorted((a + s * r * 0.22, a + s * r * 0.55)), b - r * 0.035, b + r * 0.035, 0.011, 0.014, 'orange')
+
+
+def screen(m, a, b, w, h, kind):
+    """A square display with buttons round it: a moving map or a radar picture."""
+    m.bevel_box(a - w / 2, a + w / 2, b - h / 2, b + h / 2, -0.005, 0.03, 'dark', 0.008)
+    iw, ih = w * 0.8, h * 0.8
+    m.box(a - iw / 2, a + iw / 2, b - ih / 2, b + ih / 2, 0.028, 0.032, 'map' if kind == 'map' else 'screen')
+    z = 0.034
+    if kind == 'map':
+        def road(points, width, mat):
+            for p, q in zip(points, points[1:]):
+                p, q = Vector((a + p[0] * iw, b + p[1] * ih, z)), Vector((a + q[0] * iw, b + q[1] * ih, z))
+                n = Vector((-(q - p).y, (q - p).x, 0)).normalized() * width
+                m.raw([p - n, q - n, q + n, p + n], [(0, 1, 2, 3)], mat)
+        road([(-0.5, -0.3), (-0.2, -0.1), (0.05, 0.12), (0.5, 0.4)], 0.004, 'mark')
+        road([(-0.1, 0.5), (0.05, 0.12), (0.12, -0.5)], 0.003, 'mark')
+        road([(-0.5, 0.25), (-0.15, 0.2), (0.05, 0.12)], 0.002, 'yellow')
+        road([(0.0, -0.32), (0.05, 0.12), (0.3, 0.27)], 0.002, 'glow')
+        m.raw([(a, b - 0.02, z + 0.002), (a + 0.012, b - 0.035, z + 0.002), (a, b + 0.012, z + 0.002), (a - 0.012, b - 0.035, z + 0.002)], [(0, 1, 2, 3)], 'orange')
+    else:
+        for r in (0.18, 0.34, 0.48):
+            n = 36
+            c = [(a + math.cos(i * 2 * math.pi / n) * ih * q, b + math.sin(i * 2 * math.pi / n) * ih * q, z) for q in (r, r + 0.012) for i in range(n)]
+            m.raw(c, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)], 'glow')
+        bar(m, a, b, 35, 0, ih * 0.48, 0.006, z + 0.001, 'glow')
+        for dx, dy in ((0.12, 0.2), (-0.25, 0.1), (0.2, -0.22)):
+            m.box(a + dx * iw - 0.004, a + dx * iw + 0.004, b + dy * ih - 0.004, b + dy * ih + 0.004, z, z + 0.001, 'orange')
+    for i in range(5):
+        t = -0.4 + i * 0.2
+        for s in (1, -1):
+            m.box(a + s * w * 0.45 - 0.007, a + s * w * 0.45 + 0.007, b + t * ih - 0.006, b + t * ih + 0.006, 0.03, 0.036, 'panel')
+            m.box(a + t * iw - 0.008, a + t * iw + 0.008, b + s * h * 0.45 - 0.006, b + s * h * 0.45 + 0.006, 0.03, 0.036, 'panel')
+
+
+def switches(m, a0, a1, b0, b1, cols, rows, reds=()):
+    """A block of toggle switches on its own plate, with a white mark over each; some red-guarded."""
+    m.bevel_box(a0, a1, b0, b1, 0, 0.008, 'panel', 0.004)
+    for p in ((a0, b0), (a1, b0), (a0, b1), (a1, b1)):
+        m.cylinder((p[0] + (0.01 if p[0] == a0 else -0.01), p[1] + (0.01 if p[1] == b0 else -0.01), 0.009), 0.005, 0.004, 'z', 'metal', 6)
+    for i in range(cols):
+        for j in range(rows):
+            a = a0 + (a1 - a0) * (i + 0.5) / cols
+            b = b0 + (b1 - b0) * (j + 0.5) / rows
+            m.box(a - 0.01, a + 0.01, b + 0.017, b + 0.02, 0.008, 0.0095, 'mark')
+            if (i, j) in reds:
+                m.bevel_box(a - 0.01, a + 0.01, b - 0.016, b + 0.014, 0.008, 0.028, 'red', 0.003)
+            elif (i * 7 + j * 3) % 5 == 0:
+                m.cylinder((a, b, 0.016), 0.011, 0.018, 'z', 'dark', 8)
+                m.box(a - 0.0015, a + 0.0015, b, b + 0.01, 0.025, 0.027, 'mark')
+            else:
+                m.cylinder((a, b, 0.01), 0.008, 0.006, 'z', 'metal', 6)
+                m.tube([(a, b, 0.01), (a, b + (0.008 if (i + j) % 3 else -0.008), 0.032)], 0.003, 'chrome', 4)
+
+
+# --- Cockpit -------------------------------------------------------------------------------------------------------
+def seat(m, x):
+    """A pilot's seat on rails: cushions, wings, headrest, armrests and a four-point harness."""
+    y = -5.2
+    for s in (1, -1):
+        m.box(x + s * 0.17 - 0.02, x + s * 0.17 + 0.02, y - 0.35, y + 0.33, FLOOR_Z, FLOOR_Z + 0.04, 'metal')
+        m.tube([(x + s * 0.17, y - 0.2, FLOOR_Z + 0.04), (x + s * 0.17, y + 0.12, FLOOR_Z + 0.3)], 0.018, 'dark', 8)
+        m.tube([(x + s * 0.17, y + 0.2, FLOOR_Z + 0.04), (x + s * 0.17, y - 0.12, FLOOR_Z + 0.3)], 0.018, 'dark', 8)
+    m.bevel_box(x - 0.26, x + 0.26, y - 0.28, y + 0.26, 1.23, 1.29, 'trim', 0.02)
+    m.bevel_box(x - 0.24, x + 0.24, y - 0.29, y + 0.2, 1.28, 1.41, 'fabric', 0.045, 3)
+    b = Mesh()                                             # the back, reclined a little
+    b.bevel_box(-0.25, 0.25, 0.05, 0.11, 0, 0.78, 'trim', 0.03, 2)
+    b.bevel_box(-0.22, 0.22, -0.05, 0.07, 0.02, 0.7, 'fabric', 0.045, 3)
+    for s in (1, -1):
+        b.bevel_box(*sorted((s * 0.18, s * 0.27)), -0.1, 0.07, 0.06, 0.62, 'fabric', 0.035, 3)
+        b.tube([(s * 0.07, 0.03, 0.66), (s * 0.07, 0.03, 0.84)], 0.01, 'metal', 8)
+        b.prism([(s * 0.05, -0.058, 0.7), (s * 0.1, -0.058, 0.7), (s * 0.13, -0.066, 0.2), (s * 0.08, -0.066, 0.2)], (0, 0.008, 0), 'belt')
+        b.bevel_box(s * 0.115 - 0.028, s * 0.115 + 0.028, -0.074, -0.05, 0.3, 0.36, 'metal', 0.005)
+    b.bevel_box(-0.14, 0.14, -0.05, 0.06, 0.78, 1.0, 'fabric', 0.045, 3)
+    m.add(b, Matrix.Translation((x, y + 0.2, 1.34)) @ Matrix.Rotation(math.radians(-9), 4, 'X'))
+    for s in (1, -1):
+        m.bevel_box(*sorted((x + s * 0.25, x + s * 0.31)), y - 0.16, y + 0.2, 1.56, 1.61, 'fabric', 0.02, 2)
+        m.tube([(x + s * 0.28, y + 0.2, 1.58), (x + s * 0.27, y + 0.24, 1.42)], 0.014, 'dark', 8)
+        m.prism([(x + s * 0.2, y + 0.12, 1.414), (x + s * 0.2, y + 0.07, 1.414), (x + s * 0.03, y - 0.06, 1.422), (x + s * 0.03, y - 0.01, 1.422)], (0, 0, 0.006), 'belt')
+    m.cylinder((x, y - 0.03, 1.43), 0.032, 0.02, 'z', 'metal', 14)
+
+
+def controls(m, x):
+    """One pilot's cyclic, collective and pedals."""
+    y = -5.68
+    m.lathe((x, y, FLOOR_Z), [(0, 0.09), (0.03, 0.085), (0.06, 0.06), (0.09, 0.055), (0.12, 0.03), (0.13, 0.0)], 'z', 'rubber', 16)
+    m.tube([(x, y, FLOOR_Z + 0.08), (x, y - 0.03, 1.25), (x, y - 0.01, 1.42), (x, y + 0.03, 1.5), (x, y + 0.025, 1.56)], 0.017, 'dark', 10)
+    m.tube([(x, y + 0.025, 1.55), (x, y + 0.01, 1.62), (x, y - 0.01, 1.68)], 0.026, 'trim', 12)
+    m.bevel_box(x - 0.03, x + 0.03, y - 0.045, y + 0.02, 1.67, 1.72, 'trim', 0.012, 2)
+    m.cylinder((x - 0.012, y - 0.01, 1.725), 0.009, 0.015, 'z', 'red', 10)
+    m.cylinder((x + 0.014, y - 0.02, 1.725), 0.008, 0.012, 'z', 'mark', 10)
+    m.bevel_box(x - 0.007, x + 0.007, y - 0.055, y - 0.03, 1.6, 1.64, 'red', 0.003)
+    # Collective, on the pilot's left (plus x).
+    cx = x + 0.37
+    m.bevel_box(cx - 0.05, cx + 0.05, -5.06, -4.9, FLOOR_Z, FLOOR_Z + 0.16, 'panel', 0.015)
+    m.tube([(cx, -4.98, 1.1), (cx, -5.46, 1.4)], 0.018, 'metal', 10)
+    m.tube([(cx, -5.36, 1.337), (cx, -5.5, 1.425)], 0.028, 'rubber', 12)
+    m.bevel_box(cx - 0.035, cx + 0.035, -5.58, -5.5, 1.41, 1.47, 'trim', 0.012)
+    for i in range(3):
+        m.cylinder((cx - 0.02 + i * 0.02, -5.54, 1.475), 0.006, 0.012, 'z', 'orange' if i == 1 else 'mark', 8)
+    for s in (1, -1):                                      # pedals
+        px = x + s * 0.13
+        m.tube([(px, -6.45, 1.25), (px, -6.3, 1.13)], 0.014, 'metal', 8)
+        p = Mesh().bevel_box(-0.055, 0.055, -0.012, 0.012, -0.11, 0.11, 'metal', 0.008)
+        for i in range(5):
+            p.box(-0.045, 0.045, 0.01, 0.018, -0.085 + i * 0.04, -0.07 + i * 0.04, 'rubber')
+        m.add(p, Matrix.Translation((px, -6.29, 1.12)) @ Matrix.Rotation(math.radians(22), 4, 'X'))
+
+
+def build_cockpit(m, back_y, nose_y):
+    # Floor, side consoles, lining under the windows and the bulkhead with its doorway.
+    m.box(-1.52, 1.52, -6.72, back_y, 0.7, FLOOR_Z, 'floor')
+    for i in range(9):
+        m.box(-0.38, 0.38, -5.0 - i * 0.05, -4.985 - i * 0.05, FLOOR_Z, FLOOR_Z + 0.006, 'metal')
+    for s in (1, -1):
+        m.bevel_box(*sorted((s * 1.3, s * 1.6)), -6.35, -4.75, FLOOR_Z, 1.42, 'trim', 0.03, 2)
+        c = Mesh()
+        switches(c, -0.12, 0.12, -0.7, -0.42, 3, 3, ((1, 1),))
+        switches(c, -0.12, 0.12, -0.4, -0.12, 2, 3)
+        gauge(c, 0, 0.0, 0.075, [(40, 0.7, 'mark')])
+        m.add(c, stand((s * 1.44, -5.72, 1.425), (0, 0, 1)))
+        m.box(*sorted((s * 1.585, s * 1.62)), -6.3, -4.7, 1.38, 1.42, 'trim')
+        m.bevel_box(*sorted((s * 1.55, s * 1.6)), -5.45, -5.15, 1.425, 1.45, 'metal', 0.012)       # door handle
+        m.box(*sorted((s * 0.45, s * 1.6)), back_y - 0.05, back_y, FLOOR_Z, 2.72, 'cabin')
+        m.box(*sorted((s * 0.42, s * 0.47)), back_y - 0.08, back_y + 0.02, FLOOR_Z, 2.75, 'cabin2')
+        # A breaker panel on the bulkhead behind each seat, and a loudspeaker-sized air vent up by the visor.
+        br = Mesh()
+        switches(br, -0.2, 0.2, -0.3, 0.3, 5, 6)
+        m.add(br, Matrix.Translation((s * 1.1, back_y - 0.052, 2.2)) @ Matrix.Rotation(math.pi / 2, 4, 'X'))
+        m.lathe((s * 1.32, -6.2, 2.82), [(0, 0.09), (-0.04, 0.085), (-0.05, 0.05), (-0.03, 0.02), (-0.03, 0.0)], 'z', 'dark', 20)
+        for i in range(3):
+            m.lathe((s * 1.32, -6.2, 2.775 + i * 0.008), [(0, 0.03 + i * 0.022), (0.004, 0.035 + i * 0.022)], 'z', 'metal', 20)
+        # Paint shows on the window posts from the inside too, as on the concept picture.
+        a, b = Vector((s * 1.475, nose_y(1.66) + 0.17, 1.66)), Vector((s * 1.45, nose_y(2.9) + 0.17, 2.9))
+        m.tube([a, b], 0.028, 'paint', 8)
+        m.tube([(s * 0.55, -5.95, 2.98), (s * 0.55, -5.95, 2.9)], 0.01, 'metal', 6)
+    m.box(-0.47, 0.47, back_y - 0.05, back_y, 2.7, 3.1, 'cabin')
+    m.box(-1.3, 1.3, back_y - 0.045, back_y, 2.7, 3.12, 'cabin')
+    m.box(-0.045, 0.045, nose_y(1.7) + 0.09, nose_y(1.7) + 0.14, 1.6, 1.8, 'paint')
+    m.tube([(0, nose_y(1.7) + 0.1, 1.7), (0, nose_y(2.9) + 0.1, 2.9)], 0.026, 'paint', 8)
+
+    # Dash: a wide curved cowl over the instrument panel.
+    face_y, tilt = -6.2, (0, 1, 0.16)
+    outline = [(1.5, 1.3), (1.5, 1.52), (1.36, 1.7), (1.1, 1.8), (0.6, 1.85), (-0.6, 1.85), (-1.1, 1.8), (-1.36, 1.7), (-1.5, 1.52), (-1.5, 1.3)]
+    m.prism([(x, -6.24 - (z - 1.3) * 0.16, z) for x, z in outline], (0, -0.45, 0), 'trim')
+    hood_o = [(x * 1.015, 1.3 + (z - 1.3) * 1.06) for x, z in outline]
+    for (x0, z0), (x1, z1) in zip(hood_o[1:-1], hood_o[2:-1]):
+        m.prism([(x0, -6.8, z0), (x1, -6.8, z1), (x1, -6.8, z1 + 0.03), (x0, -6.8, z0 + 0.03)], (0, 0.66, 0), 'seal')
+    m.prism([(1.5, -6.2, 1.3), (-1.5, -6.2, 1.3), (-1.42, -6.2, 1.18), (1.42, -6.2, 1.18)], (0, -0.4, 0), 'panel')
+    d = Mesh()
+    for s in (1, -1):                                      # the same flying instruments for each pilot
+        horizon(d, s * 0.78, 0.36, 0.085)
+        gauge(d, s * 0.78, 0.165, 0.082, [(130, 0.78, 'mark'), (-20, 0.5, 'mark')])
+        gauge(d, s * 0.78 - 0.185, 0.355, 0.07, [(-60, 0.75, 'mark')])
+        gauge(d, s * 0.78 - 0.185, 0.19, 0.07, [(20, 0.75, 'orange')])
+        gauge(d, s * 0.78 + 0.185, 0.355, 0.07, [(100, 0.75, 'mark'), (10, 0.45, 'mark')])
+        gauge(d, s * 0.78 + 0.185, 0.19, 0.07, [(-90, 0.75, 'mark')])
+        for j in range(3):
+            gauge(d, s * 1.1, 0.13 + j * 0.115, 0.045, [(j * 50 - 60, 0.7, 'mark')], 8)
+            if j < 2:
+                gauge(d, s * 1.215, 0.13 + j * 0.115, 0.045, [(j * 80 - 20, 0.7, 'orange')], 8)
+        screen(d, s * 0.165, 0.25, 0.3, 0.33, 'map' if s < 0 else 'radar')
+        for j in range(4):                                  # engine gauges by the screens
+            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, [(-40 + j * 25, 0.72, 'orange' if j == 3 else 'mark')], 8)
+    d.bevel_box(-0.36, 0.36, 0.445, 0.51, 0, 0.02, 'panel', 0.006)        # caution lights
+    for i in range(12):
+        lit = {2: 'orange', 7: 'glow', 8: 'glow'}.get(i, 'face')
+        d.bevel_box(-0.335 + i * 0.0565, -0.29 + i * 0.0565, 0.458, 0.497, 0.018, 0.024, lit, 0.003)
+    switches(d, -0.56, -0.42, 0.012, 0.045, 5, 1)
+    switches(d, 0.42, 0.56, 0.012, 0.045, 5, 1)
+    m.add(d, stand((0, face_y - 0.03, 1.31), tilt))
+
+    # Centre pedestal: radios, switches, engine levers and the winch panel.
+    m.prism([(0.21, -6.25, 1.32), (0.21, -5.62, 1.24), (0.21, -5.12, 1.2), (0.21, -5.12, FLOOR_Z), (0.21, -6.25, FLOOR_Z)], (-0.42, 0, 0), 'trim')
+    p = Mesh()
+    switches(p, -0.19, -0.005, 0.4, 0.55, 4, 3)
+    switches(p, 0.005, 0.19, 0.4, 0.55, 4, 3, ((0, 2), (1, 2)))
+    p.bevel_box(-0.19, 0.19, 0.24, 0.39, 0, 0.012, 'panel', 0.004)
+    p.box(-0.1, 0.07, 0.265, 0.365, 0.012, 0.015, 'screen')
+    for i in range(4):
+        p.box(-0.085, -0.085 + (0.13, 0.09, 0.14, 0.06)[i], 0.345 - i * 0.022, 0.352 - i * 0.022, 0.015, 0.016, 'glow')
+    for i in range(6):
+        p.cylinder((0.105 + (i % 2) * 0.05, 0.275 + (i // 2) * 0.04, 0.02), 0.013, 0.02, 'z', 'dark', 12)
+        p.cylinder((-0.15, 0.275 + (i // 2) * 0.04, 0.02), 0.013, 0.02, 'z', 'dark', 12)
+    switches(p, -0.19, -0.005, 0.09, 0.23, 4, 3, ((3, 0),))
+    switches(p, 0.005, 0.19, 0.09, 0.23, 4, 3)
+    p.bevel_box(-0.19, 0.19, -0.2, 0.08, 0, 0.012, 'panel', 0.004)
+    for i in range(4):
+        a = -0.03 + i * 0.05
+        p.box(a - 0.005, a + 0.005, -0.15, 0.05, 0.012, 0.014, 'seal')
+        t = 0.02 if i < 2 else -0.04
+        p.tube([(a, t - 0.02, 0.0), (a, t, 0.1)], 0.007, 'metal', 8)
+        p.bevel_box(a - 0.018, a + 0.018, t - 0.018, t + 0.022, 0.09, 0.135, 'chrome' if i < 2 else 'red', 0.008, 2)
+    switches(p, -0.18, -0.08, -0.17, 0.05, 2, 4, ((0, 3), (1, 3)))
+    m.add(p, stand((0, -5.52, 1.236), (0, 0.13, 1)))
+
+    # Overhead panel, over and between the pilots' heads.
+    m.prism([(0.62, -6.2, 3.08), (0.62, -5.4, 3.14), (0.62, -5.4, 2.97), (0.62, -6.1, 2.77)], (-1.24, 0, 0), 'trim')
+    o = Mesh()
+    for i in range(4):
+        a = -0.58 + i * 0.295
+        switches(o, a, a + 0.28, -0.33, -0.12, 5, 3, ((1, 2), (2, 2), (3, 2)) if i in (1, 2) else ())
+        switches(o, a, a + 0.28, -0.11, 0.11, 5, 3, ((0, 0), (1, 0), (2, 0), (3, 0)) if i == 1 else ())
+        switches(o, a, a + 0.28, 0.12, 0.32, 4, 2)
+    for i in range(4):
+        o.prism([(0.02 + i * 0.06, 0.325, 0.002), (0.05 + i * 0.06, 0.325, 0.002), (0.08 + i * 0.06, 0.35, 0.002), (0.05 + i * 0.06, 0.35, 0.002)], (0, 0, 0.004), 'yellow')
+    m.add(o, stand((0, -5.75, 2.864), (0, 0.27, -1)))
+    m.lathe((0, -5.0, 3.08), [(0, 0.09), (-0.03, 0.085), (-0.04, 0.0)], 'z', 'light', 20)
+    for x in (0.75, -0.75):
+        seat(m, x)
+        controls(m, x)
+    # Fire extinguisher by the door, and a compass on the centre post.
+    extinguisher(m, (-0.6, back_y - 0.15, 1.0))
+    m.bevel_box(-0.045, 0.045, -6.42, -6.34, 2.6, 2.68, 'dark', 0.015, 2)
+    m.box(-0.03, 0.03, -6.339, -6.337, 2.62, 2.66, 'mark')
+
+
+def extinguisher(m, p):
+    x, y, z = p
+    m.lathe((x, y, z), [(0, 0), (0, 0.065), (0.02, 0.075), (0.36, 0.075), (0.42, 0.045), (0.44, 0.025), (0.47, 0.025), (0.47, 0)], 'z', 'red', 18)
+    m.bevel_box(x - 0.015, x + 0.015, y - 0.05, y + 0.05, z + 0.47, z + 0.52, 'dark', 0.006)
+    m.tube([(x, y - 0.04, z + 0.48), (x - 0.07, y - 0.06, z + 0.42), (x - 0.085, y - 0.03, z + 0.2)], 0.01, 'rubber', 6)
+    m.cylinder((x, y, z + 0.2), 0.078, 0.1, 'z', 'mark', 18)
+    for q in (0.08, 0.34):
+        m.cylinder((x, y, z + q), 0.08, 0.02, 'z', 'dark', 18)
+
+
+# --- Cargo cabin ---------------------------------------------------------------------------------------------------
+def build_cabin(m, y0, y1, body_profile, floor_z, hook_y):
+    lining, inner = body_profile(0.08), body_profile(0.2)
+    # Floor with four roller tracks, seams, tie-down rings and yellow edge lines.
+    m.box(-1.5, 1.5, y0, y1, 0.72, floor_z, 'floor')
+    m.box(-1.61, 1.61, y0, y1, floor_z - 0.06, floor_z - 0.002, 'floor')
+    for i in range(12):
+        y = y0 + 0.5 + i * 0.92
+        m.box(-1.48, 1.48, y - 0.004, y + 0.004, floor_z, floor_z + 0.002, 'seal')
+    for x in (-1.0, -0.34, 0.34, 1.0):
+        for s in (1, -1):
+            m.box(x + s * 0.07 - 0.012, x + s * 0.07 + 0.012, y0 + 0.15, y1 - 0.02, floor_z, floor_z + 0.022, 'metal')
+        m.box(x - 0.058, x + 0.058, y0 + 0.15, y1 - 0.02, floor_z, floor_z + 0.004, 'cabin2')
+        y = y0 + 0.3
+        while y < y1 - 0.1:
+            m.cylinder((x, y, floor_z + 0.008), 0.018, 0.1, 'x', 'chrome', 7)
+            y += 0.28
+    for i in range(12):
+        y = y0 + 0.5 + i * 0.92
+        for x in (-1.3, -0.67, 0.67, 1.3):
+            m.cylinder((x, y, floor_z + 0.002), 0.055, 0.006, 'z', 'dark', 14)
+            m.tube([(x - 0.03, y, floor_z + 0.004), (x - 0.025, y + 0.035, floor_z + 0.014), (x + 0.025, y + 0.035, floor_z + 0.014), (x + 0.03, y, floor_z + 0.004)], 0.007, 'metal', 6)
+    for s in (1, -1):
+        y = y0 + 0.2
+        while y < y1 - 0.3:
+            m.box(s * 1.17 - 0.025, s * 1.17 + 0.025, y, y + 0.28, floor_z, floor_z + 0.003, 'yellow')
+            y += 0.42
+    # Cargo hook hatch in the floor.
+    m.frame([(-0.4, hook_y - 0.4, floor_z + 0.004), (0.4, hook_y - 0.4, floor_z + 0.004), (0.4, hook_y + 0.4, floor_z + 0.004), (-0.4, hook_y + 0.4, floor_z + 0.004)], 0.04, 0.012, 'yellow')
+
+    # Hoop frames, each a web with an inner flange, and stringers between them.
+    keep = lambda x, z: z > floor_z - 0.1  # noqa: E731
+    for i in range(13):
+        y = y0 + 0.06 + i * 0.94
+        m.ring(lining, inner, y, y + 0.02, 'cabin2', keep)
+        m.ring(body_profile(0.185), body_profile(0.2), y - 0.03, y + 0.05, 'cabin2', keep)
+        if i < 12:                                         # lightening holes, as dark discs on the web
+            for s in (1, -1):
+                for z in (1.3, 1.55, 1.8, 2.05, 2.3):
+                    m.cylinder((s * 1.56, y + 0.01, z), 0.032, 0.024, 'y', 'seal', 10)
+    n = len(lining)
+    for k in range(n):
+        x, z = lining[k]
+        if z < 1.2 or k % 2:
+            continue
+        nx, nz = body_profile(0.115)[k]
+        m.tube([(nx, y0 + 0.05, nz), (nx, y1 - 0.05, nz)], 0.014, 'cabin2', 4)
+    for x in (-0.9, -0.55, -0.2, 0.2, 0.55, 0.9):
+        m.box(x - 0.015, x + 0.015, y0 + 0.05, y1 - 0.05, 3.17, 3.21, 'cabin2')
+
+    # Light strips along the ceiling, and smaller ones low on the walls.
+    for i in range(6):
+        y = y0 + 0.62 + i * 1.88
+        for s in (1, -1):
+            m.bevel_box(s * 0.62 - 0.07, s * 0.62 + 0.07, y - 0.3, y + 0.3, 3.05, 3.1, 'dark', 0.01)
+            m.bevel_box(s * 0.62 - 0.045, s * 0.62 + 0.045, y - 0.27, y + 0.27, 3.035, 3.055, 'light', 0.008)
+    # Pipes and cable looms along the ceiling corners, clipped at each frame.
+    for s in (1, -1):
+        for j, (r, mat) in enumerate(((0.022, 'cabin'), (0.016, 'yellow'), (0.02, 'seal'), (0.013, 'metal'))):
+            x, z = s * (1.41 - j * 0.045), 2.78 + j * 0.045
+            pts = [(x + s * 0.008 * math.sin(i * 1.7 + j), y0 + 0.1 + i * 0.75, z - (0.012 if i % 2 and mat != 'cabin' else 0)) for i in range(16)]
+            m.tube([p for p in pts if p[1] < y1 - 0.1], r, mat, 6)
+
+    # Left wall (plus x): the freight door's inside, equipment boxes, first aid kit, extinguisher.
+    def wall_box(s, y, z, w, h, depth, mat):
+        m.bevel_box(*sorted((s * (1.52 - depth), s * 1.56)), y - w / 2, y + w / 2, z - h / 2, z + h / 2, mat, 0.012)
+
+    m.bevel_box(1.53, 1.6, y0 + 0.78, y0 + 2.72, floor_z, 2.72, 'cabin', 0.02)
+    for i in range(7):
+        m.bevel_box(1.505, 1.54, y0 + 0.9 + i * 0.27, y0 + 0.96 + i * 0.27, floor_z + 0.08, 2.62, 'cabin2', 0.01)
+    m.tube([(1.5, y0 + 2.5, 1.7), (1.44, y0 + 2.5, 1.72), (1.44, y0 + 2.5, 2.0), (1.5, y0 + 2.5, 2.02)], 0.014, 'yellow', 8)
+    wall_box(1, y0 + 3.4, 2.05, 0.42, 0.55, 0.16, 'cabin2')
+    wall_box(1, y0 + 3.4, 1.45, 0.3, 0.36, 0.12, 'panel')
+    wall_box(1, y0 + 4.35, 2.1, 0.32, 0.3, 0.12, 'red')
+    m.box(1.394, 1.398, y0 + 4.28, y0 + 4.42, 2.085, 2.115, 'mark')
+    m.box(1.394, 1.398, y0 + 4.335, y0 + 4.365, 2.03, 2.17, 'mark')
+    extinguisher(m, (1.38, y0 + 5.2, floor_z + 0.05))
+    wall_box(1, y0 + 6.3, 1.9, 0.6, 0.8, 0.14, 'cabin2')
+    for i in range(3):
+        m.tube([(1.38, y0 + 6.1 + i * 0.2, 1.5), (1.4, y0 + 6.1 + i * 0.2, 1.2), (1.5, y0 + 6.1 + i * 0.2, floor_z + 0.02)], 0.014, 'yellow' if i == 1 else 'seal', 6)
+    # Loadmaster's panel by the ramp: ramp and winch buttons.
+    wall_box(1, y1 - 1.35, 1.95, 0.34, 0.46, 0.1, 'panel')
+    for i in range(6):
+        m.cylinder((1.415, y1 - 1.43 + (i % 2) * 0.15, 1.82 + (i // 2) * 0.12), 0.022, 0.02, 'x', ('glow', 'red', 'orange')[i // 2], 12)
+    # Right wall (minus x): a row of folding troop seats, straps, a hung canvas bag and a hose reel.
+    for i in range(6):
+        y = y0 + 1.0 + i * 0.62
+        m.bevel_box(-1.47, -1.08, y - 0.25, y + 0.25, 1.36, 1.39, 'red', 0.012)
+        m.bevel_box(-1.5, -1.46, y - 0.25, y + 0.25, 1.45, 2.05, 'red', 0.012)
+        for t in (-0.24, 0.24):
+            m.tube([(-1.1, y + t, 1.36), (-1.46, y + t, 1.0)], 0.011, 'metal', 6)
+            m.tube([(-1.1, y + t, 1.39), (-1.47, y + t, 1.75)], 0.005, 'belt', 4)
+        for t in (-0.09, 0.09):
+            m.box(-1.458, -1.452, y + t - 0.02, y + t + 0.02, 1.4, 2.0, 'belt')
+    m.tube([(-1.09, y0 + 0.7, 1.375), (-1.09, y0 + 4.4, 1.375)], 0.014, 'metal', 8)
+    m.tube([(-1.48, y0 + 0.7, 2.06), (-1.48, y0 + 4.4, 2.06)], 0.014, 'metal', 8)
+    m.bevel_box(-1.5, -1.24, y0 + 5.3, y0 + 6.1, 1.75, 2.3, 'pod', 0.06, 2)
+    for t in (5.5, 5.9):
+        m.box(-1.235, -1.23, y0 + t - 0.025, y0 + t + 0.025, 1.76, 2.3, 'yellow')
+    m.bevel_box(-1.5, -1.1, y0 + 5.2, y0 + 6.2, floor_z, 1.55, 'cabin2', 0.02)
+    for y in (y0 + 5.45, y0 + 5.95):
+        m.bevel_box(-1.105, -1.085, y - 0.06, y + 0.06, 1.35, 1.4, 'metal', 0.006)
+    m.pipe((-1.4, y0 + 7.3, 1.75), 0.2, 0.08, 0.1, 'x', 'yellow', 'dark', 24)
+    m.pipe((-1.34, y0 + 7.3, 1.75), 0.23, 0.05, 0.015, 'x', 'cabin2', 'dark', 24)
+    m.tube([(-1.36, y0 + 7.3, 1.56), (-1.38, y0 + 7.45, 1.3), (-1.4, y0 + 7.4, 1.05), (-1.36, y0 + 7.7, 0.97)], 0.016, 'yellow', 8)
+    extinguisher(m, (-1.38, y0 + 8.3, floor_z + 0.05))
+    # Emergency exit signs over both ends.
+    m.box(-0.2, 0.2, y0 + 0.02, y0 + 0.04, 2.8, 2.9, 'glow')
