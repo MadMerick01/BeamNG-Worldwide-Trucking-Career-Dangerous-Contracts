@@ -28,6 +28,12 @@ DIALS = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/ef_jah
 OUTLINE = 0.02            # the thin rods that draw the flaps' edges are no thicker than this; real gaps replace them
 
 
+# The game does not draw a face from behind, and Blender's own pictures hide that. These flat pieces must face away from
+# the aircraft's middle, the lining must face into the cabin, and glass is seen from both sides.
+FLAT = ('Marking', 'Saddle', 'Tail stripe', 'Fin badge', 'Jahash')
+GLASS = ('Windshield', 'Side glazing')
+
+
 def base(ob):
     return re.sub(r'\.\d+$', '', ob.name)
 
@@ -61,6 +67,14 @@ class Pile:
                 made = bmesh.ops.holes_fill(bm, edges=edges, sides=0)['faces']
                 for f in made:
                     f.smooth = False
+        if base(ob) == 'Lining':
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        elif base(ob) in FLAT:
+            bm.normal_update()
+            bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.x * f.calc_center_median().x < 0])
+        elif base(ob) in GLASS:
+            both = bmesh.ops.duplicate(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:])['geom']
+            bmesh.ops.reverse_faces(bm, faces=[f for f in both if isinstance(f, bmesh.types.BMFace)])
         where = [self.slot((swap or {}).get(FROM_BLEND[n], FROM_BLEND[n])) for n in names]
         for f in bm.faces:
             f.material_index = where[min(f.material_index, len(where) - 1)]
@@ -112,7 +126,7 @@ def build():
     for ob in groups['01']:
         if base(ob) == 'Turbo cowling':
             lining = dash.open_cowling(ob)
-        pile('efj_glass' if base(ob) in ('Windshield', 'Side glazing') else 'efj_body').add(ob)
+        pile('efj_glass' if base(ob) in GLASS else 'efj_body').add(ob)
     ahead, behind = Vector((0, -1, 0)), Vector((0, 1, 0))
     wing_line, tail_line = Vector((0, L.WING_HINGE_Y, 0)), Vector((0, L.TAIL_HINGE_Y, 0))
     for ob in groups['02']:

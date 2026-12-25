@@ -1,0 +1,4 @@
+- **The needles on the gauges can now be seen** in the EF-3 Jahash and the EF-2 Waler. They were moving all along, but they faced away from the pilots, so the game never drew them.
+- The Jahash's cabin has solid walls when you look in through the hatch. Before, you could see straight out through the sides.
+- The dark stripes on both sides of the Jahash and its windows now show from every side.
+- Your saves still work.
