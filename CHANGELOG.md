@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 504 · 25 Dec 2026
+
+- **You can hire the EF-3 Jahash, our bush plane.** Press Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the EF-2 Waler, online or on your own.
+- It takes your car's place, so park at the start of about 300 m of straight, clear road first, facing along it. A crash costs $1,000 and ends the hire, and flying high can turn up beacons.
+- Your saves still work. There's nothing you need to do.
+
 ## Build 503 · 25 Dec 2026
 
 - **The EF-3 Jahash works with a joystick straight away.** A Moza AB6 base flies it as soon as you sit in it, and a Thrustmaster A320 stick beside it works the power and the rudder.
