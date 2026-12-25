@@ -7,7 +7,7 @@ Everything is modelled in BeamNG's axes, in metres: forward is minus Y, left is 
 ground under the middle of the helicopter. Sizes and hub positions come from docs/HELICOPTER.md. Each mesh object is
 named after the jbeam node group (or prop) that carries it, so keep the efp_ names. The outside is in this file; the
 cockpit and cargo cabin are in lifter_interior.py, the drawing helpers in lifter_mesh.py and the pictures in
-lifter_preview.py. No textures yet: every surface is a plain material, unwrapped and ready for painting.
+lifter_preview.py. The textures come from tools/make_packhorse_textures.py, laid out by lifter_layout.py.
 """
 import math
 import os

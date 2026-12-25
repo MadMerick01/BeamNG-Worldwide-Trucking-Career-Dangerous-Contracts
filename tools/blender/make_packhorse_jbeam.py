@@ -13,12 +13,13 @@ import itertools
 import json
 from pathlib import Path
 
-from lifter_materials import MATERIALS
+from lifter_materials import MATERIALS, textures
 
 BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_packhorse'
+TEXTURES = '/vehicles/ef_packhorse/textures/'
 
 EMPTY_KG = 9500
 # Stations along the body (y) and their half width and roof height; the cab at the nose is narrower and lower.
@@ -34,6 +35,11 @@ FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 40
 FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
 GEAR_BEAM = {'beamSpring': 600000, 'beamDamp': 15000, 'beamDeform': 400000, 'beamStrength': 'FLT_MAX'}
 LATCH_BEAM = {'beamSpring': 100000, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+SOLID = {   # the doors give a little when they hit something; the ramp and floor carry a loaded truck
+    'DOOR_BEAM': {'beamSpring': 400000, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
+    'RAMP_BEAM': {'beamSpring': 2500000, 'beamDamp': 1000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
+    'DECK_BEAM': {'beamSpring': 2500000, 'beamDamp': 1000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
+}
 
 MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_hook_c', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl', 'efp_gear_rr',
           'efp_rotor_f_blur', 'efp_rotor_r_blur']
@@ -52,7 +58,52 @@ LATCHES = [('dl_out', 'Left door latch', 1.73, -5.04, 1.33, 'l'), ('dl_in', 'Lef
            ('ramp_back', 'Rear ramp latch', 0.0, 7.18, 1.8, 'ramp'), ('ramp_side', 'Rear ramp control', 1.78, 6.62, 1.6, 'ramp'),
            ('ramp_cabin', 'Rear ramp control', 1.41, 5.65, 1.95, 'ramp'), ('ramp_pilot', 'Rear ramp switch', 0.0, -5.24, 1.26, 'ramp')]
 LATCH_KG, LATCH_ARM = 2, 0.3
+# The solid parts of the doors and the ramp, shut: (name, mass, beam, frame nodes that hold it, rows of points). Beams
+# to the frame hold every node by itself, and efHeliDoors.lua sets their lengths as the part swings, so it is solid
+# wherever it stands. The names' first letters are how that script finds them.
+RAMP_Y, RAMP_HINGE_Z = 6.97, 0.95
+PANELS = [
+    ('dlp', 4, 'DOOR_BEAM', ('s0fl', 's0rl', 's1fl', 's1rl', 's0fc', 's1rc'),
+     [[(1.69, y, z) for y in (-5.96, -4.88)] for z in (1.04, 1.95, 2.84)]),
+    ('drp', 4, 'DOOR_BEAM', ('s0fr', 's0rr', 's1fr', 's1rr', 's0fc', 's1rc'),
+     [[(-1.69, y, z) for y in (-5.96, -4.88)] for z in (1.04, 1.95, 2.84)]),
+    ('rmp', 12, 'RAMP_BEAM', ('s4fl', 's4fr', 's4rl', 's4rr', 's5fl', 's5fr', 's5rl', 's5rr'),
+     [[(x, RAMP_Y, RAMP_HINGE_Z + r) for x in (1.42, 0.0, -1.42)] for r in (0.04, 0.72, 1.4, 2.08)]),
+]
+# The cargo floor, solid so that what drives up the ramp has something to stand on.
+DECK_Z, DECK_KG, DECK_Y = 0.95, 12, (-4.5, -2.0, 1.0, 4.0, 6.95)
 NONE = {'x': 0, 'y': 0, 'z': 0}
+
+
+def grid(name, rows):
+    """Node names and two triangles for each square of a rows-by-columns sheet."""
+    ids = [[f'{name}{i}{j}' for j in range(len(row))] for i, row in enumerate(rows)]
+    tris = []
+    for a, b in zip(ids, ids[1:]):
+        for j in range(len(a) - 1):
+            tris += [(a[j], a[j + 1], b[j + 1]), (a[j], b[j + 1], b[j])]
+    return ids, tris
+
+
+def solid_parts(stations):
+    """The doors, the ramp and the cargo floor: nodes, beams by kind, and collision triangles."""
+    nodes, tris = [], []
+    beams = {'DOOR_BEAM': [], 'RAMP_BEAM': [], 'DECK_BEAM': []}
+    for name, kg, kind, holders, rows in PANELS:
+        ids, sheet = grid(name, rows)
+        tris += sheet
+        flat = [(i, *p, kg) for row, pts in zip(ids, rows) for i, p in zip(row, pts)]
+        nodes += flat
+        beams[kind] += [(n[0], h) for n in flat for h in holders]
+    rows = [[(x, y, DECK_Z) for x in (1.48, 0.0, -1.48)] for y in DECK_Y]
+    ids, sheet = grid('deck', rows)
+    tris += sheet
+    flat = [(i, *p, DECK_KG) for row, pts in zip(ids, rows) for i, p in zip(row, pts)]
+    nodes += flat
+    for n in flat:
+        near = sorted(stations, key=lambda s: (s[1] - n[1]) ** 2 + (s[2] - n[2]) ** 2 + (s[3] - n[3]) ** 2)[:8]
+        beams['DECK_BEAM'] += [(n[0], s[0]) for s in near]
+    return nodes, beams, tris
 
 
 def latches(stations):
@@ -96,7 +147,8 @@ def build():
              ('hubr', *REAR_HUB, HUB_KG)]
     gear = [(f'g{k}', x, y, 0.0, GEAR_KG) for k, (x, y) in GEAR.items()]
     latch_nodes, latch_beams, clicks = latches(stations)
-    every = stations + pylon + tower + gear + latch_nodes
+    solid_nodes, solid_beams, solid_tris = solid_parts(stations)
+    every = stations + pylon + tower + gear + latch_nodes + solid_nodes
     total = sum(n[4] for n in every)
     scale = EMPTY_KG / total
     pos = {n[0]: (n[1], n[2], n[3]) for n in every}
@@ -126,10 +178,13 @@ def build():
         a, b = f's{i}', f's{i + 1}'
         for p, q in (('fl', 'rl'), ('rr', 'fr'), ('fr', 'fc'), ('fc', 'fl'), ('rl', 'rc'), ('rc', 'rr')):
             tris += [(a + p, b + p, b + q), (a + p, b + q, a + q)]
-    for s, flip in (('s0', False), (f's{len(STATIONS) - 1}', True)):
+    # The nose, and the bulkhead behind the pilots. The tail is open: the ramp closes it.
+    for s, flip in (('s0', False), ('s1', False)):
         for t in ((s + 'fl', s + 'fc', s + 'rc'), (s + 'fl', s + 'rc', s + 'rl'),
                   (s + 'fc', s + 'fr', s + 'rr'), (s + 'fc', s + 'rr', s + 'rc')):
             tris.append(tuple(reversed(t)) if flip else t)
+
+    tris += solid_tris
 
     def node_rows(group):
         return [[n[0], round(n[1], 3), round(n[2], 3), round(n[3], 3)] for n in group]
@@ -144,6 +199,9 @@ def build():
     nodes += [{'nodeWeight': round(GEAR_KG * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
     nodes += node_rows(gear)
     nodes += [{'nodeWeight': round(LATCH_KG * scale, 2)}, {'collision': False}] + node_rows(latch_nodes) + [{'collision': True}]
+    for kg in sorted({n[4] for n in solid_nodes}):
+        nodes.append({'nodeWeight': round(kg * scale, 2)})
+        nodes += node_rows([n for n in solid_nodes if n[4] == kg])
     nodes += [{'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL'}, {'group': ''}]
 
     part = {
@@ -169,7 +227,8 @@ def build():
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
                  + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams]
-                 + [dict(LATCH_BEAM)] + [list(b) for b in latch_beams],
+                 + [dict(LATCH_BEAM)] + [list(b) for b in latch_beams]
+                 + [x for kind, group in solid_beams.items() for x in [dict(SOLID[kind])] + [list(b) for b in group]],
         'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in tris],
     }
     # A beam option set inside the list stays set for later beams in the same section; end on the frame's values.
@@ -183,7 +242,19 @@ def srgb(c):
 
 def materials():
     out = {}
-    for name, rgb, _rough, _metal, alpha, glow in MATERIALS.values():
+    for key, (name, rgb, rough, metal, alpha, glow) in MATERIALS.items():
+        names = textures(key)
+        if names:                       # painted and textured surfaces use the game's newer, physical materials
+            colour, bumps, roughness, tint = names
+            stage = {'baseColorMap': TEXTURES + colour, 'metallicFactor': metal}
+            if tint:
+                stage['baseColorFactor'] = [srgb(c) for c in rgb] + [1]
+            if bumps:
+                stage['normalMap'] = TEXTURES + bumps
+            stage.update({'roughnessMap': TEXTURES + roughness} if roughness else {'roughnessFactor': rough})
+            out[name] = {'name': name, 'mapTo': name, 'class': 'Material', 'version': 1.5, 'activeLayers': 1,
+                         'Stages': [stage, {}, {}, {}]}
+            continue
         m = {'name': name, 'mapTo': name, 'class': 'Material',
              'Stages': [{'diffuseColor': [srgb(c) for c in rgb] + [alpha]}, {}, {}, {}]}
         if glow >= 0.5:                 # lamps, screens and gauge marks show in the dark

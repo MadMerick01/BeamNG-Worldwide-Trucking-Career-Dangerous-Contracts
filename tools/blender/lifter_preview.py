@@ -5,6 +5,8 @@ import os
 import bpy
 from mathutils import Vector
 
+from lifter_mesh import MAT, wear
+
 SHOTS = {
     # name: (camera, target, lens in mm, ramp lowered, exposure)
     'lifter-front': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),
@@ -22,6 +24,8 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
     """Renders the named shots, or all of them. 'draft' among the names makes small, quick ones."""
     draft = 'draft' in names
     names = [n for n in names if n != 'draft']
+    for key in MAT:
+        wear(key)
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.samples, scene.cycles.use_denoising = 12 if draft else 40, True

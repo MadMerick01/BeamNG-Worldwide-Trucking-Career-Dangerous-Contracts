@@ -1,4 +1,5 @@
 """The materials of MadMerick's EF-2 Packhorse, shared by the Blender model and the game's main.materials.json."""
+from lifter_layout import PAINTED, TILE_OF
 
 # key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
 MATERIALS = {
@@ -41,3 +42,12 @@ MATERIALS = {
     'glow': ('efp_screen_green', (0.10, 0.9, 0.25), 0.3, 0, 1, 1.5),
     'light': ('efp_cabin_light', (1.0, 0.86, 0.66), 0.4, 0, 1, 30),
 }
+
+
+def textures(key):
+    """The pictures a material wears: (colour, normal, roughness, whether the material's colour tints it), or None."""
+    if key in PAINTED:
+        return ('efp_orange' if key in ('paint', 'tower') else 'efp_charcoal') + '.color.png', None, 'efp_paint_rough.data.png', False
+    if key in TILE_OF:
+        return f'efp_{TILE_OF[key]}.color.png', f'efp_{TILE_OF[key]}.normal.png', None, True
+    return None

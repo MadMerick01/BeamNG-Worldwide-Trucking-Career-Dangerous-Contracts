@@ -4,14 +4,52 @@ A Mesh collects shapes in BeamNG's axes (metres) and becomes one Blender object 
 where faces meet sharply and smooth ones elsewhere.
 """
 import math
+import os
 
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
 
-from lifter_materials import MATERIALS
+from lifter_layout import uv
+from lifter_materials import MATERIALS, textures
 
 MAT = {}
+PICTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mod', 'earth_freight', 'vehicles',
+                        'ef_packhorse', 'textures')
+
+
+def wear(key):
+    """Puts a material's pictures on it, the way the game will. For the preview only, after the export: the game's own
+    materials file names the pictures, so the model file should not."""
+    names = textures(key)
+    if not names:
+        return
+    m, rgb = MAT[key], MATERIALS[key][1]
+    colour, bumps, rough, tint = names
+    nodes, links = m.node_tree.nodes, m.node_tree.links
+    p = nodes['Principled BSDF']
+
+    def picture(name, data):
+        n = nodes.new('ShaderNodeTexImage')
+        n.image = bpy.data.images.load(os.path.join(PICTURES, name), check_existing=True)
+        if data:
+            n.image.colorspace_settings.name = 'Non-Color'
+        return n.outputs['Color']
+    out = picture(colour, False)
+    if tint:
+        mix = nodes.new('ShaderNodeMix')
+        mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1
+        mix.inputs[7].default_value = (*rgb, 1)
+        links.new(out, mix.inputs[6])
+        out = mix.outputs[2]
+    links.new(out, p.inputs['Base Color'])
+    if bumps:
+        n = nodes.new('ShaderNodeNormalMap')
+        links.new(picture(bumps, True), n.inputs['Color'])
+        links.new(n.outputs['Normal'], p.inputs['Normal'])
+    if rough:
+        links.new(picture(rough, True), p.inputs['Roughness'])
 
 
 def make_materials():
@@ -268,11 +306,11 @@ class Mesh:
         """An object with its origin at pivot, for a part the game turns about that point."""
         back = Vector(pivot)
         self.verts = [v - back for v in self.verts]
-        ob = self.to_object(name)
+        ob = self.to_object(name, back)
         ob.location = back
         return ob
 
-    def to_object(self, name):
+    def to_object(self, name, moved=Vector()):
         me = bpy.data.meshes.new(name)
         me.from_pydata(self.verts, [], self.faces)
         used = sorted(set(self.mats))
@@ -283,21 +321,22 @@ class Mesh:
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         if name.startswith('efp_'):
-            finish(ob)
+            finish(ob, used, moved)
         return ob
 
 
-def finish(ob):
-    """Smooth shading with hard edges kept, and an automatic unwrap for textures to come."""
+def finish(ob, keys, moved):
+    """Smooth shading with hard edges kept, and every face laid on its texture (lifter_layout.py). moved = where the
+    object's origin sits on the helicopter."""
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
     bpy.ops.object.shade_smooth()
     ob.data.set_sharp_from_angle(angle=math.radians(35))
-    bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.001)
-    bpy.ops.object.mode_set(mode='OBJECT')
+    layer = ob.data.uv_layers.new(name='UVMap').data
+    for p in ob.data.polygons:
+        for i in p.loop_indices:
+            layer[i].uv = uv(keys[p.material_index], ob.data.vertices[ob.data.loops[i].vertex_index].co + moved, p.normal)
 
 
 def loft_object(name, rings, mat, mirror_cap=False):

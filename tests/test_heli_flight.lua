@@ -141,6 +141,17 @@ do
     T.check(linked[t[1]] and linked[t[1]]:find("toggle%('%w+'%)"), t[1] .. ' opens something')
   end
   for name in dae:gmatch('<material id="[^"]*" name="([^"]*)"') do T.check(materials[name] ~= nil, 'material ' .. name .. ' is listed') end
+  -- Every picture a material wears is there, and named so the game knows what it is for.
+  for name, m in pairs(materials) do
+    for _, key in ipairs({ 'baseColorMap', 'normalMap', 'roughnessMap' }) do
+      local path = m.Stages[1][key]
+      if path then
+        local f = io.open(dir .. '/../mod/earth_freight' .. path, 'rb')
+        T.check(f, name .. ' has its picture ' .. path); if f then f:close() end
+        T.check(path:find(({ baseColorMap = '.color.png', normalMap = '.normal.png', roughnessMap = '.data.png' })[key], 1, true), path .. ' is named for ' .. key)
+      end
+    end
+  end
   local beamed = 0
   for _, b in ipairs(part.beams) do
     if type(b[1]) == 'string' and b[1] ~= 'id1:' then
@@ -353,11 +364,22 @@ end
 
 -- ===== The doors and the ramp =======================================================================================
 do
-  local made, played, motor
+  local at0 = {}
+  for _, n in ipairs(part.nodes) do if type(n[2]) == 'number' then at0[n[1]] = { x = n[2], y = n[3], z = n[4] } end end
+  local made, played, motor, lengths
   local function start(remote)
-    made, played, motor = {}, {}, 0
+    made, played, motor, lengths = {}, {}, 0, {}
     v = { data = { nodes = { [0] = { cid = 0, name = 'dl_out' }, { cid = 1, name = 'dr_out' }, { cid = 2, name = 'ramp_back' } } },
           mpVehicleType = remote and 'R' or nil }
+    -- The jbeam's real nodes and beams, for the solid parts.
+    v.data.beams = {}
+    local id = {}
+    for i, n in ipairs(NODES) do
+      id[n.id] = i + 10; v.data.nodes[i + 10] = { cid = i + 10, name = n.id, pos = at0[n.id] }
+    end
+    for i, b in ipairs(part.beams) do
+      if type(b[1]) == 'string' and id[b[1]] then v.data.beams[i] = { cid = i, id1 = id[b[1]], id2 = id[b[2]] } end
+    end
     electrics = { values = {} }
     obj = {
       createSFXSource2 = function(_, path, _, _, node)
@@ -366,6 +388,7 @@ do
         T.check(node, 'it has a place to come from')
         made[#made + 1] = path:match('([%w_]+)%.ogg$'); return #made
       end,
+      setBeamLength = function(_, cid, l) lengths[cid] = l end,
       setVolume = function() end, playSFX = function(_, id) played[#played + 1] = made[id] end,
       setVolumePitchCT = function(_, _, volume) motor = volume end,
     }
@@ -386,10 +409,34 @@ do
   c.toggle('ramp'); run(4)
   T.near(e.efh_ramp, 0.5, 0.02, 'the ramp is halfway after 4 seconds'); T.check(motor > 0, 'the motor runs')
   c.toggle('ramp'); run(1); T.check(e.efh_ramp < 0.45, 'pressed again halfway, it turns back')
-  c.toggle('ramp'); run(8); T.eq(e.efh_ramp, 1, 'down'); T.eq(motor, 0, 'the motor stops')
+  c.toggle('ramp'); run(8); T.eq(e.efh_ramp, 1, 'down');
+  -- The solid parts swing with the meshes: same hinge, axis and angle as the props, and the right beam lengths.
+  for i = 2, #part.props do
+    local p = part.props[i]
+    for _, door in pairs(c.DOORS) do
+      if door.value == p[1] then T.eq(p[7][door.axis] * p[12], door.degrees, p[2] .. ' and its solid part turn the same way') end
+    end
+  end
+  local function far(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2) end
+  local tip = c.swing(c.DOORS.ramp, at0.rmp31, 1)
+  T.check(tip.y > 8.5 and tip.z > 0 and tip.z < 0.2, 'the ramp\'s lip lies on the ground behind (' .. tip.y .. ', ' .. tip.z .. ')')
+  T.check(c.swing(c.DOORS.l, at0.dlp01, 1).x > 2.5 and c.swing(c.DOORS.r, at0.drp01, 1).x < -2.5, 'the doors swing outward')
+  local checked = 0
+  for cid, l in pairs(lengths) do
+    local b = part.beams[cid]
+    for _, door in pairs(c.DOORS) do
+      if b[1]:sub(1, #door.solid) == door.solid then
+        T.near(l, far(c.swing(door, at0[b[1]], e[door.value]), at0[b[2]]), 1e-6, 'beam ' .. b[1] .. '-' .. b[2]); checked = checked + 1
+      end
+    end
+  end
+  T.eq(checked, 2 * 36 + 96, 'every holding beam is set')
+  T.eq(motor, 0, 'the motor stops')
   T.eq(heard(), 'ramp_latch,ramp_motor,ramp_latch', 'locks, motor, then it lands')
   local count = #made; c.reset(); run(1)
-  T.eq(e.efh_ramp, 0, 'a reset shuts it'); T.eq(#made, count, 'without new sounds')
+  T.eq(e.efh_ramp, 0, 'a reset shuts it')
+  for cid, l in pairs(lengths) do T.near(l, far(at0[part.beams[cid][1]], at0[part.beams[cid][2]]), 1e-6, 'and its beams go back') end
+  T.eq(#made, count, 'without new sounds')
   -- Another player's: it follows what arrives, and cannot be opened from here.
   c, run = start(true); e = electrics.values
   c.toggle('ramp'); c.toggleBoth(); run(1); T.eq(e.efh_ramp + e.efh_door_l, 0, 'another player\'s doors stay theirs')

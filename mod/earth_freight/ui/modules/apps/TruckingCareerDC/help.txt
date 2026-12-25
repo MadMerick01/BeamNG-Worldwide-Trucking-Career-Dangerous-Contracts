@@ -214,7 +214,7 @@ Our own helicopter, the EF-2 Packhorse, is what you hire online. In single playe
 
 # flyingtruck | Packhorse | online
 Online, the Packhorse tab hires our own heavy-lift helicopter, the EF-2 Packhorse, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version: the gauges don't move yet.
-Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. Nothing drives up the ramp yet.
+Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. You can drive a vehicle up the ramp, but nothing ties it down in flight.
 The rotors start by themselves and take about 15 seconds to spin up.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
