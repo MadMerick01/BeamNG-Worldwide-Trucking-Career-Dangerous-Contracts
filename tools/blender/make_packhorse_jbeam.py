@@ -103,10 +103,12 @@ MESHES = ['efp_cab', 'efp_cab_fine', 'efp_cockpit', 'efp_body', 'efp_body_fine',
 # one to its left and the one above it give the axes left and up, so turning about z is turning about the mast. The rear rotor turns
 # the other way. The doors and the ramp go from 0 shut to 1 open (efHeliDoors.lua); the angles match build_lifter.py's
 # DOOR_OPEN_DEG and RAMP_OPEN_DEG.
+# The ramp's gears turn the other way, by build_lifter.py's ARM_R + 0.012 over PINION_R for each degree of the ramp.
+RAMP_GEARS_DEG = round(115 * 0.512 / 0.045)
 PROPS = [('efh_rotor', 'efp_rotor_f_head', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_head', 's5', 'z', -1),
          ('efh_rotor', 'efp_rotor_f_blades', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_blades', 's5', 'z', -1),
          ('efh_door_l', 'efp_door_l', 's0', 'z', -72), ('efh_door_r', 'efp_door_r', 's0', 'z', 72),
-         ('efh_ramp', 'efp_ramp', 's5', 'x', -115)]
+         ('efh_ramp', 'efp_ramp', 's5', 'x', -115), ('efh_ramp', 'efp_ramp_gears', 's5', 'x', RAMP_GEARS_DEG)]
 # What the player can click: (id, words, x, y, z, door). Each has a light node right at the latch, with one to its left
 # and one above it to say which way is which, so the click box needs no offset.
 LATCHES = [('dl_out', 'Left door latch', 1.73, -5.04, 1.33, 'l'), ('dl_in', 'Left door handle', 1.53, -5.16, 1.29, 'l'),
@@ -441,7 +443,7 @@ def build():
                        + [['efp_tyre_' + k, ['wheel_' + k.upper(), 'tire_' + k.upper()]] for k in GEAR],
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
                    'offset', 'multiplier']]
-                 + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
+                 + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -max(360, abs(degrees)), max(360, abs(degrees)), 0, degrees]
                     + ([{'breakGroup': LOSES[mesh]}] if mesh in LOSES else [])
                     for value, mesh, s, axis, degrees in PROPS]
                  + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'y': -1},

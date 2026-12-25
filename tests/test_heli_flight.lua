@@ -696,7 +696,7 @@ do
   for i = 2, #part.props do
     local p = part.props[i]
     for _, door in pairs(c.DOORS) do
-      if door.value == p[1] then T.eq(p[7][door.axis] * p[12], door.degrees, p[2] .. ' and its solid part turn the same way') end
+      if door.value == p[1] and p[2] ~= 'efp_ramp_gears' then T.eq(p[7][door.axis] * p[12], door.degrees, p[2] .. ' and its solid part turn the same way') end
     end
   end
   local function far(a, b) return math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2) end

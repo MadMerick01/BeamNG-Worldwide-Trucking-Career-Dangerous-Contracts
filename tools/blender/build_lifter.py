@@ -35,6 +35,10 @@ WHEELS = {'fl': (1.3, -4.5), 'fr': (-1.3, -4.5), 'rl': (1.6, 4.6), 'rr': (-1.6, 
 HOOK = Vector((0, 1.45, 0.35))
 RAMP_HINGE_Z = 0.95                 # rear edge of the cabin floor
 RAMP_OPEN_DEG = 115                 # lowered: the ramp's lip rests on the ground
+# The ramp's two curved racks: radius round the hinge, degrees of arc (enough to stay in the gears all the way down; the
+# shut ramp keeps the rest under the floor), and the gears' radius and place on the arc.
+ARM_R, ARM_SWEEP = 0.5, 131
+PINION_R, PINION_AT = 0.045, 102
 SKIN = 0.08                         # wall between the outside skin and the cabin lining
 WAIST_Z = 1.65                      # bottom of the windscreen, where the nose starts to rake back
 
@@ -290,6 +294,7 @@ def build_body():
     m.bevel_box(-0.5, 0.5, HOOK.y - 0.06, HOOK.y + 0.06, 0.7, 0.82, 'dark', 0.01)
     cabin = Mesh()
     interior.build_cabin(cabin, y0, y1, body_profile, RAMP_HINGE_Z, HOOK.y)
+    build_ramp_drive(cabin)
     return [m.split_fine().to_object('efp_body_fine'), m.to_object('efp_body'), cabin.to_object('efp_cabin')]
 
 
@@ -427,7 +432,7 @@ def build_rotor(prefix, hub, phase_deg, spin):
 
 
 # --- Ramp, gear, hook ----------------------------------------------------------------------------------------------
-ARM_R, ARM_SWEEP = 0.95, 108         # the ramp's two curved arms: radius about the hinge, and degrees they reach round
+
 
 
 def build_ramp():
@@ -449,9 +454,9 @@ def build_ramp():
             m.sheet([(s * 1.12, ya - 0.003, z), (s * 1.42, ya - 0.003, z + 0.12), (s * 1.42, ya - 0.003, z + 0.21), (s * 1.12, ya - 0.003, z + 0.09)], 'yellow')
         m.box(s * 0.8, s * 0.9, yb + 0.0, yb + 0.05, 1.7, 1.9, 'metal')
         m.cylinder((s * 1.2, TAIL_Y + 0.02, z0), 0.05, 0.4, 'x', 'metal', 12)
-        m.bevel_box(s * 1.36, s * 1.44, ya - 0.06, ya + 0.02, 2.22, 2.38, 'dark', 0.01)
+        m.bevel_box(s * 1.36, s * 1.44, ya - 0.04, ya + 0.02, z0 + ARM_R - 0.11, z0 + ARM_R + 0.03, 'dark', 0.01)
     m.prism([(-1.18, ya, z1), (1.18, ya, z1), (1.18, yb, z1 - 0.02), (-1.18, yb, z1 - 0.02)], (0, 0, 0.05), 'metal')
-    for s in (1, -1):                                        # curved, toothed arms: they slide into the side walls
+    for s in (1, -1):                                        # curved, toothed racks, driven by the gears of build_ramp_drive
         for i in range(27):
             q = [math.radians(90 + (i + k) * ARM_SWEEP / 27) for k in (0, 1)]
             pts = [(s * 1.4, TAIL_Y + math.cos(a) * r, z0 + math.sin(a) * r) for a, r in
@@ -465,6 +470,52 @@ def build_ramp():
     m.tube([(-0.11, yb + 0.05, 1.8), (-0.11, yb + 0.1, 1.8), (0.11, yb + 0.1, 1.8), (0.11, yb + 0.05, 1.8)], 0.017, 'yellow', 8)
     m.text('KEEP CLEAR', 0.2, (0, yb + 0.004, 1.35), 'back', 'yellow', 0.0)
     return m.to_pivot('efp_ramp', (0, TAIL_Y, z0))
+
+
+def pinion_place():
+    a, r = math.radians(PINION_AT), ARM_R + 0.012 + PINION_R
+    return TAIL_Y + math.cos(a) * r, RAMP_HINGE_Z + math.sin(a) * r
+
+
+def build_ramp_drive(m):
+    """What lowers the ramp, added to the cabin: on each side wall a motor and gearbox, whose gear grips the ramp's curved
+    rack, a roller behind the rack that keeps it in the gear, and a slot in the floor for the rack to go down."""
+    y, z = pinion_place()
+    a = math.radians(PINION_AT)
+    for s in (1, -1):
+        def box(x0, x1, y0, y1, z0, z1, mat, bevel):
+            m.bevel_box(*sorted((s * x0, s * x1)), y0, y1, z0, z1, mat, bevel)
+        box(1.45, 1.62, y - 0.2, y + 0.06, z - 0.16, z + 0.62, 'metal', 0.01)                  # plate on the wall
+        box(1.345, 1.46, y - 0.13, y + 0.05, z + 0.055, z + 0.2, 'dark', 0.015)                 # gearbox over the gear
+        box(1.345, 1.375, y - 0.06, y + 0.05, z - 0.055, z + 0.08, 'dark', 0.008)               # cheek that holds its shaft
+        m.cylinder((s * 1.4, y, z), 0.016, 0.13, 'x', 'chrome', 12)
+        m.cylinder((s * 1.4, y - 0.04, z + 0.34), 0.055, 0.28, 'z', 'yellow', 20)               # motor
+        for q in (0.215, 0.465):
+            m.cylinder((s * 1.4, y - 0.04, z + q), 0.062, 0.03, 'z', 'dark', 20)
+        m.cylinder((s * 1.4, y - 0.04, z + 0.49), 0.03, 0.03, 'z', 'metal', 12)
+        for q in (0.0, 0.03):                                                                   # hoses up the wall
+            m.tube([(s * 1.4, y - 0.07 - q, z + 0.44), (s * 1.42, y - 0.14 - q, z + 0.5), (s * 1.46, y - 0.15 - q, z + 0.7), (s * 1.47, y - 0.15 - q, 2.7)], 0.011, 'rubber', 6)
+        ry, rz = TAIL_Y + math.cos(a) * (ARM_R - 0.075), RAMP_HINGE_Z + math.sin(a) * (ARM_R - 0.075)
+        m.cylinder((s * 1.4175, ry, rz), 0.028, 0.045, 'x', 'chrome', 14)
+        m.cylinder((s * 1.43, ry, rz), 0.012, 0.12, 'x', 'dark', 8)
+        for x, y2, z2 in ((1.45, y - 0.17, z - 0.13), (1.45, y - 0.17, z + 0.58), (1.45, y + 0.03, z + 0.58), (1.45, y - 0.17, z + 0.25)):
+            m.cylinder((s * x, y2, z2), 0.012, 0.02, 'x', 'dark', 6)
+        box(1.37, 1.465, TAIL_Y - ARM_R - 0.07, TAIL_Y - ARM_R + 0.09, RAMP_HINGE_Z, RAMP_HINGE_Z + 0.006, 'metal', 0.002)
+        box(1.39, 1.445, TAIL_Y - ARM_R - 0.05, TAIL_Y - ARM_R + 0.07, RAMP_HINGE_Z + 0.004, RAMP_HINGE_Z + 0.008, 'seal', 0.001)
+
+
+def build_ramp_gears():
+    """The two gears, one mesh: they share an axis, so the game turns them together as the ramp moves."""
+    m = Mesh()
+    y, z = pinion_place()
+    for s in (1, -1):
+        m.cylinder((s * 1.4175, y, z), PINION_R - 0.008, 0.045, 'x', 'chrome', 20)
+        for i in range(10):
+            a = i * math.pi / 5
+            q = [(a - 0.13, PINION_R - 0.012), (a + 0.13, PINION_R - 0.012), (a + 0.07, PINION_R + 0.011), (a - 0.07, PINION_R + 0.011)]
+            pts = [(s * 1.4175 - 0.02, y + math.cos(t) * r, z + math.sin(t) * r) for t, r in q]
+            m.prism(pts, (0.04, 0, 0), 'chrome')
+    return m.to_pivot('efp_ramp_gears', (0, y, z))
 
 
 def build_gear(key, x, y):
@@ -553,7 +604,7 @@ def build_hook():
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
-    objects = build_cab() + interior.build_needles() + build_body() + build_tower() + [build_ramp(), build_hook()]
+    objects = build_cab() + interior.build_needles() + build_body() + build_tower() + [build_ramp(), build_ramp_gears(), build_hook()]
     objects += [build_straps(place, y) for place, y in HOLD]
     objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()] + [ob for k, (x, y) in WHEELS.items() for ob in build_wheels(k, x, y)]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):

@@ -3,3 +3,4 @@
 - A hard crash can weaken or stop the Packhorse's engines. It can fly on with one engine and a light load. Messages tell you what has broken, and there are new sounds for blades and glass breaking.
 - Repairing or resetting the Packhorse mends everything. Broken blades and engines make the repair cost more. Your saves still work.
 - If you put a Packhorse test ZIP in your mods folder, delete it. An old one hides the new cockpit and everything else that has changed since.
+- The Packhorse's rear ramp now has motors. A motor and gearbox on each side wall grips the ramp's curved arm, and the gears turn as the ramp moves. Before, the arms ended in mid-air.
