@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 507 · 25 Dec 2026
+
+- **The needles on the gauges can now be seen** in the EF-3 Jahash and the EF-2 Waler. They were moving all along, but they faced away from the pilots, so the game never drew them.
+- The Jahash's cabin has solid walls when you look in through the hatch. Before, you could see straight out through the sides.
+- The dark stripes on both sides of the Jahash and its windows now show from every side.
+- Your saves still work.
+
 ## Build 506 · 25 Dec 2026
 
 - **The EF-3 Jahash has a working dashboard.** The pilot now has dials for speed, height, heading and climb, an artificial horizon and a slip ball, and nine small gauges for the propeller, engine, oil, fuel, volts and flaps. The passenger has speed, height and a clock with your own time.
