@@ -559,7 +559,8 @@ Every control is a named action in our own Controls group, listed together and e
 | Engine start and stop | Button | I | Button |
 | Reverse | Less power, held with the lever closed on the ground | S | Left trigger |
 | Feather | Button | Unbound | None |
-| Assists on and off | Button | N | None |
+| Assisted / Simulation | Button | N | None |
+| Realistic | Button | Shift+N | None |
 | Autopilot | Button | J | None |
 | Cargo hatch | Button | O | None |
 
@@ -577,9 +578,11 @@ The test aircraft has these, except rudder and aileron trim, separate brakes, fe
 
 | Mode | Stick means | Extra help | For |
 | --- | --- | --- | --- |
-| Easy | Bank up to 45°, climb or descend | Holds height hands off, automatic rudder, can’t stall, trims itself | Keyboard, first flights |
-| Assisted (default) | Bank up to 60°, nose angle | Automatic rudder, stall protection, trims itself | Gamepad |
-| Off | Surface positions | None | Joystick |
+| Assisted (default) | Bank up to 50°, flight path angle | Self-levelling, rudder coordination, stall protection, auto trim | Keyboard |
+| Realistic | Surface positions | Angular rate damping, manual trim | Gamepad |
+| Simulation | Surface positions | Manual trim, partial local spar loads | Joystick |
+
+See [shared flight modes](FLIGHT_MODES.md) for bindings, wind sampling, structural load limits and validation.
 
 ### Assist loops
 

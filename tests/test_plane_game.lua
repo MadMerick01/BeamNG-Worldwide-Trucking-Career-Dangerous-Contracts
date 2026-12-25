@@ -560,4 +560,16 @@ do
   local r = start({ remote = true }); e.efj_aspd = 250; r.run(1); T.check(r.volume.wind > 0.2, "another player's plane is heard rushing past"); e.efj_aspd = 0
 end
 
+do
+  local g = start()
+  g.c.toggleRealistic()
+  T.check(g.said[#g.said]:find('Realistic'), 'rate damping selected')
+  for i=1,120 do g.c.windSample(0,10,0); g.step() end
+  T.near(electrics.values.efj_aspd, 36, 5, 'full headwind on the apron')
+  g.c.toggleRealistic()
+  for i=1,120 do g.c.windSample(0,10,0); g.step() end
+  T.near(electrics.values.efj_aspd, 18, 2, 'half wind in Assisted')
+  T.eq(g.told.parkingbrake,1,'headwind does not release parking brake')
+end
+
 T.done('test_plane_game')

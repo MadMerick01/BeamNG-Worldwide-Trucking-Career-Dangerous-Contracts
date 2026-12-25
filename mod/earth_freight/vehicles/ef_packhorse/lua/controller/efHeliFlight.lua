@@ -260,6 +260,7 @@ end
 local function newState(from)
   local s = flight.new(from.rotor, from.mixer, from.assists, from.turbine, from.ground, from.damage)
   s.modules = from
+  M.windSample, s.wind = from.air.new('efHeliFlight')
   return s
 end
 
@@ -271,7 +272,7 @@ local function init()
   gauges, dash = load('gauges'), nil
   electrics.values.efh_ng, electrics.values.efh_steer, electrics.values.efh_starting = 0, 0, 0
   local parts = {}
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage', 'air' }) do
     parts[name] = load(name)
     if not parts[name] then flight = nil end
   end
@@ -389,7 +390,7 @@ local function updateGFX(dt)
   local front, rear = obj:getNodePosition(hubs.front), obj:getNodePosition(hubs.rear)
   local below = groundBelow(pos)
   local body = {
-    vel = vel, w = w, f = f, u = u, mid = mid, total = total, I = I, z = pos.z,
+    vel = vel, wind = state.wind(dt, state.pilot.mode == 'assisted'), w = w, f = f, u = u, mid = mid, total = total, I = I, z = pos.z,
     hubs = { front = front, rear = rear },
     heights = { front = below and below + front.z, rear = below and below + rear.z },
     belly = below and below + lowest,
@@ -402,9 +403,20 @@ local function updateGFX(dt)
   state.airborne = not readings.onGround
   local push, alpha = flight.rigidPush(F, T, total, I)
   push, alpha = vec(push) * dt, vec(alpha) * dt
+  if state.pilot.mode == 'off' then
+    for i, n in ipairs(list) do
+      if n.cid == hubs.front then points[i].source = 'front'
+      elseif n.cid == hubs.rear then points[i].source = 'rear' end
+    end
+    local dv, dw = flight.localLoads(points, mid, total, I,
+      {front=readings.front.force, rear=readings.rear.force}, dt)
+    push, alpha = push - vec(dv), alpha - vec(dw)
+  end
   local m = vec(mid)
   for i, n in ipairs(list) do
-    obj:applyForceVector(n.cid, (push + alpha:cross(at[i] - m)) * (n.mass / STEP))
+    local impulse = (push + alpha:cross(at[i] - m)) * n.mass
+    if points[i].kick then impulse = impulse + vec(points[i].kick) end
+    obj:applyForceVector(n.cid, impulse * (1/STEP))
   end
 
   electrics.values.efh_rpm = readings.rpm
@@ -424,10 +436,18 @@ end
 
 -- Assists on and off (the Assists key).
 local function toggleAssists()
-  if not state then return end
+  if not state or v.mpVehicleType == 'R' then return end
   state.pilot.mode = state.pilot.mode == 'assisted' and 'off' or 'assisted'
   state.assists.reset(state.pilot)
-  say('Waler assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3)
+  say('Waler assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off. Simulation. Manual collective and full wind.'), 3)
+end
+
+local function toggleRealistic()
+  if not state or v.mpVehicleType == 'R' then return end
+  if state.pilot.mode == 'realistic' then return toggleAssists() end
+  state.pilot.mode = 'realistic'
+  state.assists.reset(state.pilot)
+  say('Waler Realistic. Rate damping, manual collective and full wind.', 4)
 end
 
 -- A joystick's throttle as the collective lever, 0 to 1 (the collective lever axis).
@@ -460,6 +480,7 @@ end
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
+M.toggleRealistic = toggleRealistic
 M.toggleAssists = toggleAssists
 M.toggleEngines = toggleEngines
 M.setBrake = setBrake

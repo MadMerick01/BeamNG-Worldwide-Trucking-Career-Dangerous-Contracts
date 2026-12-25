@@ -94,6 +94,29 @@ function M.rigidPush(F, T, total, I)
   return mul(F, 1 / total), alpha
 end
 
+-- Transfer a small part of the impulse to its source in Simulation mode.
+-- Return the exact translation and rotation to subtract from the rigid push.
+-- Cap direct velocity change at each node to avoid a large single-step kick.
+function M.localLoads(points, mid, total, I, loads, dt)
+  local impulse, moment = v(0,0,0), v(0,0,0)
+  local share = 0.1 * math.min(dt, 1/30)
+  for _, point in ipairs(points) do
+    local force = point.source and loads[point.source]
+    if force and point.mass > 0 then
+      local kick = mul(force, math.min(share, 0.20 * point.mass / math.max(1e-9, len(force))))
+      impulse = add(impulse, kick)
+      moment = add(moment, cross(sub(point.pos, mid), kick))
+      point.kick = kick
+    end
+  end
+  local spin = M.solve3(I, moment)
+  if not spin then
+    for _, point in ipairs(points) do point.kick = nil end
+    return v(0,0,0), v(0,0,0)
+  end
+  return mul(impulse, 1/total), spin
+end
+
 -- A first-order lag: moves x toward target with time constant tau over dt.
 function M.lag(x, target, tau, dt)
   if tau <= 0 then return target end
@@ -156,7 +179,8 @@ function M.update(s, input, body, dt)
   local f, u, vel, w = body.f, body.u, body.vel, body.w
   local att = M.attitude(f, u, w)
   local onGround = body.belly ~= nil and body.belly < M.GROUND_CLEARANCE
-  local flat = len(v(vel.x, vel.y, 0))
+  local air = body.wind and sub(vel, body.wind) or vel
+  local flat = len(v(air.x, air.y, 0))
   -- The collective that holds the weight here, for the height assist.
   local need = body.total * M.G / 2 / math.max(u.z, 0.5)
   -- Each rotor's air from the last frame, less the climb itself (the climb assist handles that): flying along with
@@ -174,7 +198,7 @@ function M.update(s, input, body, dt)
   local state = { pitch = att.pitch, roll = att.roll, pitchRate = att.pitchRate, rollRate = att.rollRate,
                   yawRate = att.yawRate, climb = vel.z, onGround = onGround }
   local cf, cr, pedal, lever = assists.step(s.pilot, input, state, leverHold, dt)
-  local assisted, ready = s.pilot.mode ~= 'off', n >= s.turbine.READY and engines.lit > 0
+  local assisted, ready = s.pilot.mode == 'assisted', n >= s.turbine.READY and engines.lit > 0
   local wheels = s.ground.controls(input, { onGround = onGround, speed = dot(vel, f), ready = ready, assisted = assisted })
   s.steer = s.ground.steer(s.steer, wheels.steer, dt)
   if onGround or engines.lit > 0 then s.flaring = nil end
@@ -189,8 +213,18 @@ function M.update(s, input, body, dt)
     end
     s.pilot.lever = lever
   end
-  local front, rear = mixer.mix(lever, cf, cr, pedal, dot(vel, f))
+  local front, rear = mixer.mix(lever, cf, cr, pedal, dot(air, f))
   front.forward, rear.forward = front.forward + wheels.taxi * M.TAXI_TILT, rear.forward + wheels.taxi * M.TAXI_TILT
+  -- In Simulation, cant the upstream wake towards the other disc as
+  -- airspeed builds. Use previous-frame induced velocity to avoid loop bias.
+  local along = dot(air, f)
+  local upstream = along >= 0 and 1 or 2
+  local wake = 0
+  if s.pilot.mode == 'off' and s.air[upstream] then
+    local alignment = math.abs(along) / math.max(1, flat)
+    wake = math.min(1.5, math.max(0, s.air[upstream].vi or 0) * 0.08)
+      * math.min(1, math.abs(along)/25) * alignment
+  end
   local F, T = v(0, 0, 0), v(0, 0, 0)
   local readings = { lever = lever, spool = n, rpm = omega * 30 / math.pi, onGround = onGround, power = 0,
     engines = engines, wheels = wheels, steer = s.steer }
@@ -200,10 +234,10 @@ function M.update(s, input, body, dt)
     tilt[1] = M.lag(tilt[1], cmd.forward, M.TILT_LAG, dt)
     tilt[2] = M.lag(tilt[2], cmd.right, M.TILT_LAG, dt)
     local r = sub(body.hubs[key], body.mid)
-    local n, vc, side, edge = M.hubAir(vel, w, r, f, u, tilt[1], tilt[2])
-    s.air[i] = { vc = vc - vel.z * n.z, side = side }
-    local out = rotor.step(cmd.theta, vc, side, body.heights and body.heights[key], rho, omega)
+    local n, vc, side, edge = M.hubAir(air, w, r, f, u, tilt[1], tilt[2])
+    local out = rotor.step(cmd.theta, vc, side, body.heights and body.heights[key], rho, omega, i ~= upstream and wake or 0)
     local whole = hurt and hurt.rotors[i] or 1
+    s.air[i] = { vc = vc - vel.z * n.z, side = side, vi = out.vi * whole }
     s.thrust[i] = M.lag(s.thrust[i], out.thrust * whole, whole > 0 and M.THRUST_LAG or 0, dt)
     local force = M.rotorForce(n, edge, s.thrust[i], out.hForce * whole, out.blowback)
     if hurt then
@@ -212,11 +246,11 @@ function M.update(s, input, body, dt)
     end
     F = add(F, force)
     T = add(T, cross(r, force))
-    readings[key] = { thrust = s.thrust[i], theta = cmd.theta, vrs = out.vrs, stalled = out.stalled }
+    readings[key] = { force = force, thrust = s.thrust[i], theta = cmd.theta, vrs = out.vrs, stalled = out.stalled }
     readings.power = readings.power + (whole > 0 and out.power or 0)
   end
   s.engines.load = readings.power
-  F = add(F, M.drag(vel, f, u, rho))
+  F = add(F, M.drag(air, f, u, rho))
   T = sub(T, mul(imul(body.I, w), M.ANGULAR_DAMP * math.min(1, n)))
   return F, T, readings
 end

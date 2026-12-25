@@ -82,7 +82,11 @@ local function nodeList(dt)
       for name in pairs(harm and harm.torn or {}) do
         for _, start in ipairs(LOOSE[name]) do if type(n.name) == 'string' and n.name:sub(1, #start) == start then off = true end end
       end
-      if not off then nodes[#nodes + 1] = { cid = n.cid } end
+      if not off then
+        local side, station = (type(n.name)=='string' and n.name or ''):match('^w([lr])([0-3])[fr][tb]$')
+        local source = station and tonumber(station) + (side == 'l' and 1 or 5)
+        nodes[#nodes + 1] = { cid = n.cid, source = source }
+      end
       if n.name then cids[n.name], rest[n.name] = n.cid, n.pos or (n.posX and { x = n.posX, y = n.posY, z = n.posZ }) end
     end
   end
@@ -222,7 +226,9 @@ local function isOurs()
   return ours
 end
 
+local wind
 local function fresh()
+  M.windSample, wind = parts.air.new('efPlaneFlight')
   fly, pilot = parts.flight.new(), parts.assists.new()
   nodes, lastF, askedAt, sentBrake, hatchTo = nil, nil, nil, nil, nil
   brakeKey, steer, reversing = 0, 0, false
@@ -237,6 +243,8 @@ local function init()
     parts[name] = load(name)
     if not parts[name] then parts = nil; return end
   end
+  parts.air = load('air', 'earthFreightHeli')
+  if not parts.air then parts = nil; return end
   parts.maths = load('flight', 'earthFreightHeli')
   if not parts.maths then parts = nil; return end
   engine = parts.engine.new()
@@ -367,6 +375,7 @@ local function showDash(pos, vel, was, a, fuel, park, dt)
   for name, x in pairs(now) do e['efj_' .. name] = x end
 end
 
+local sparLoads = {}
 local function updateGFX(dt)
   if not parts or not dt or dt <= 0 or dt > 0.2 then return end
   clock = clock + dt
@@ -389,7 +398,7 @@ local function updateGFX(dt)
 
   local list = nodeList(dt)
   local points = {}
-  for i, n in ipairs(list) do points[i] = { pos = obj:getNodePosition(n.cid), mass = n.mass } end
+  for i, n in ipairs(list) do points[i] = { pos = obj:getNodePosition(n.cid), mass = n.mass, source = n.source } end
   local total, mid, I = maths.massProperties(points)
   if not total or not cids[MIDDLE] or not cids.hub then return end
   if not harm then harm = parts.damage.new(function(name) return rest[name] end) end
@@ -404,8 +413,9 @@ local function updateGFX(dt)
   airborne = not onGround
   local below = groundBelow(pos)
   local height = below and math.max(0, below + (m.z - weight.height * u.z))      -- of the wheels
-  local speed = vel:length()
-  local along, across, down = vel:dot(f), vel:dot(s), -vel:dot(u)
+  local airVel = vel - vec(wind(dt, pilot.on))
+  local speed = airVel:length()
+  local along, across, down = airVel:dot(f), airVel:dot(s), -airVel:dot(u)
 
   -- The power lever: the keys nudge it, a joystick sets it.
   local key = value('efj_lever')
@@ -413,7 +423,7 @@ local function updateGFX(dt)
   if key ~= 0 then lever = clamp(lever + key * LEVER_RATE * dt, 0, 1) end
   local brake, park, wantSteer, back = parts.ground.controls(
     { yaw = value('efj_yaw'), brake = brakeKey, lever = lever, back = -key },
-    { onGround = onGround, speed = along, running = engine.lit, assisted = pilot.on })
+    { onGround = onGround, speed = vel:dot(f), running = engine.lit, assisted = pilot.on })
   -- The blades stay in reverse until the power has died away, or letting go would throw it forward.
   reversing = back > 0 or reversing and onGround and lever < parts.ground.OPEN and engine.share > 0.08
   steer = parts.ground.steer(steer, wantSteer, dt)
@@ -425,7 +435,7 @@ local function updateGFX(dt)
 
   local moving = speed > 3
   local a = { speed = speed, alpha = moving and math.atan2(down, along) or 0, beta = moving and math.atan2(across, math.max(1, along)) or 0,
-              bank = math.atan2(-s.z, u.z), nose = math.asin(clamp(f.z, -1, 1)), climb = moving and math.asin(clamp(vel.z / speed, -1, 1)) or 0,
+              bank = math.atan2(-s.z, u.z), nose = math.asin(clamp(f.z, -1, 1)), climb = moving and math.asin(clamp(airVel.z / speed, -1, 1)) or 0,
               p = w:dot(f), q = w:dot(s), r = -w:dot(u), onGround = onGround, height = height }
   local ele, ail, rud = parts.assists.step(pilot, value('efj_pitch'), value('efj_roll'), value('efj_yaw'), a, dt)
   local most = SURFACE_RATE * dt
@@ -438,8 +448,20 @@ local function updateGFX(dt)
   parts.damage.fly(harm, c)
   c.power, c.elevator, c.aileron, c.rudder, c.flap = power, surfaces.elevator, surfaces.aileron, surfaces.rudder, flap
   c.feather, c.reverse, c.leftGround, c.rightGround = not run.running, reversing, left, right
-  local push, spin = parts.body.push(fly, weight, { vel = vel, w = w, f = f, u = u, I = I, rho = rho, agl = height and height + 2.86 }, c, dt, maths.solve3)
+  c.loads = nil
+  c.simulation = not pilot.on and not pilot.realistic
+  if c.simulation then
+    for i=1,8 do sparLoads[i] = 0 end
+    c.loads = sparLoads
+  end
+  local push, spin = parts.body.push(fly, weight, { vel = airVel, w = w, f = f, u = u, I = I, rho = rho, agl = height and height + 2.86 }, c, dt, maths.solve3)
   push, spin = vec(push), vec(spin)
+  if c.loads then
+    -- Four nodes per station. Detached nodes are absent from the active list.
+    for i=1,8 do sparLoads[i] = u * (sparLoads[i] / (4*dt)) end
+    local dv, dw = maths.localLoads(points, mid, total, I, sparLoads, dt)
+    push, spin = push - vec(dv), spin - vec(dw)
+  end
   -- A chipped propeller shakes the whole aircraft from its hub, not the hub alone: that would bend the nose.
   local sideways, upwards = parts.damage.shake(harm, run.rpm / parts.engine.RPM, parts.engine.RPM * math.pi / 30, dt)
   if sideways ~= 0 or upwards ~= 0 then
@@ -449,7 +471,9 @@ local function updateGFX(dt)
     if turn then spin = spin + vec(turn) end
   end
   for i, n in ipairs(list) do
-    obj:applyForceVector(n.cid, (push + spin:cross(points[i].pos - m)) * (n.mass / STEP))
+    local impulse = (push + spin:cross(points[i].pos - m)) * n.mass
+    if points[i].kick then impulse = impulse + vec(points[i].kick) end
+    obj:applyForceVector(n.cid, impulse * (1/STEP))
   end
 
   moveHatch(dt)
@@ -487,9 +511,18 @@ local function toggleEngine()
 end
 
 local function toggleAssists()
-  if not parts then return end
+  if not parts or v.mpVehicleType == 'R' then return end
+  pilot.realistic = false
   parts.assists.toggle(pilot, value('efj_pitch'))
-  say('assists ' .. (pilot.on and 'on. Let go of the stick and it flies level.' or 'off. The stick moves the surfaces.'), 4)
+  say('assists ' .. (pilot.on and 'on. Let go of the stick and it flies level.' or 'off. Simulation. Manual trim and full wind.'), 4)
+end
+
+local function toggleRealistic()
+  if not parts or v.mpVehicleType == 'R' then return end
+  if pilot.realistic then return toggleAssists() end
+  if pilot.on then parts.assists.toggle(pilot, value('efj_pitch')) end
+  pilot.realistic = true
+  say('Realistic. Rate damping, manual trim and full wind.', 4)
 end
 
 -- Moves the flaps a notch down (1) or up (-1).
@@ -515,6 +548,7 @@ M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggleEngine = toggleEngine
+M.toggleRealistic = toggleRealistic
 M.toggleAssists = toggleAssists
 M.toggleHatch = toggleHatch
 M.moveFlaps = moveFlaps
