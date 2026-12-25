@@ -636,6 +636,21 @@ test('the Car yard opens, picks a dealership and buys only a car that is allowed
   a.scope.pickDealer(yard.dealers[2])
   assert.equal(a.scope.yardDealer(yard).id, 'lc', 'and shows the dealership picked')
 })
+test('the Aircraft yard opens, sells the Pilot licence and brings out only an aircraft that is allowed', () => {
+  const a = app()
+  assert.ok(html.includes('ng-click="openAircraftYard()" ng-disabled="data.garageLocked"') && html.includes('<b>Aircraft yard</b>'), 'its own tile in the shop')
+  a.scope.openAircraftYard()
+  assert.match(a.commands.at(-1), /openAircraftYard\(\)/)
+  a.scope.data.carYard = { aircraftYard: true, pilot: { held: false, canBuy: false, price: 50000 }, aircraft: [] }
+  const n = a.commands.length
+  a.scope.buyPilotLicence(); a.scope.buyAircraft({ index: 1, allowed: false })
+  assert.equal(a.commands.length, n, 'nothing without the money or the licence')
+  a.scope.data.carYard.pilot.canBuy = true
+  a.scope.buyPilotLicence()
+  assert.match(a.commands.at(-1), /buyPilotLicence\(\)/)
+  a.scope.buyAircraft({ index: 1, allowed: true })
+  assert.match(a.commands.at(-1), /buyAircraft\(1\)/)
+})
 test('a dangerous contract shows on the board and teleports to its start only when Lua allows it', () => {
   assert.match(html, /Dangerous contract/)
   assert.match(html, /ng-click="teleportToContract\(\)"/)
@@ -2113,7 +2128,7 @@ test('Help page: help.txt is read into sections, and every small ? opens a secti
   assert.equal(new Set(ids).size, ids.length, 'no two sections share an id')
   assert.ok(sections.every(s => s.title && s.lines.length), 'every section has a title and points')
   assert.ok(sections.every(s => s.lines.every(l => !l.startsWith('//'))), 'notes are not shown')
-  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['flyingtruck', 'mayday', 'online', 'halloffame', 'watchlive', 'trialprizes', 'trackmaker', 'builder', 'trialadmin'], 'online-only sections are marked')
+  assert.deepEqual([...sections.filter(s => s.online).map(s => s.id)], ['mayday', 'online', 'halloffame', 'watchlive', 'trialprizes', 'trackmaker', 'builder', 'trialadmin'], 'online-only sections are marked')
   const used = [...html.matchAll(/help\('(\w+)'\)/g)].map(m => m[1])
   assert.ok(used.length >= 10, 'small ? buttons across the HUD')
   for (const id of used) assert.ok(ids.includes(id), "help('" + id + "') has a section")

@@ -18,6 +18,7 @@ end
 
 local flight, state, nodes, hubs, lastF, lastU, lastS
 local ours = false
+local weighed = 0   -- seconds since the nodes were last weighed
 local sound, angle, engines = nil, 0, 0
 local throttle   -- a joystick throttle's place, 0 to 1, once it has moved
 local replay = false   -- start the loops again on the next frame
@@ -30,9 +31,15 @@ local function addInput(name)
                         smootherPAD = newTemporalSmoothing(10, 10, nil, 0), minLimit = -1, maxLimit = 1 }
 end
 
-local function nodeList()
+-- Every node and its mass. The masses are read again every second: a load in the cargo boxes makes their nodes heavier.
+local function nodeList(dt)
+  weighed = weighed + (dt or 0)
+  if nodes and weighed >= 1 then
+    weighed = 0
+    for _, n in ipairs(nodes) do n.mass = obj:getNodeMass(n.cid) end
+  end
   if nodes then return nodes end
-  nodes, hubs = {}, {}
+  nodes, hubs, weighed = {}, {}, 0
   for _, n in pairs(v.data.nodes) do
     nodes[#nodes + 1] = { cid = n.cid, mass = obj:getNodeMass(n.cid) }
     if n.name == 'hubf' then hubs.front = n.cid elseif n.name == 'hubr' then hubs.rear = n.cid end
@@ -147,7 +154,7 @@ local function updateGFX(dt)
   if lastF then w = (lastF:cross(f) + lastU:cross(u) + lastS:cross(s)) * (0.5 / dt) end
   lastF, lastU, lastS = f, u, s
 
-  local list = nodeList()
+  local list = nodeList(dt)
   local points, at, lowest = {}, {}, math.huge
   for i, n in ipairs(list) do
     local p = obj:getNodePosition(n.cid)

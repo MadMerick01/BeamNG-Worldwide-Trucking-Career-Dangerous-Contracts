@@ -175,7 +175,7 @@ def tiles():
     speck = noise(n, n, 40, 250)
     # Bare metal: brushed along one way, with smudges.
     brush = noise(n, n, 8, 250, (0.6, 12))
-    metal = 0.88 + 0.035 * brush + 0.04 * grime
+    metal = 0.88 + 0.018 * brush + 0.04 * grime
     # Anti-slip plate: raised lozenges in alternating directions, worn bright on top.
     k = 6
     cx, cy = (x * k) % 1 - 0.5, (y * k) % 1 - 0.5
@@ -189,7 +189,7 @@ def tiles():
     grain = 0.88 + 0.05 * speck + 0.05 * grime
     weave = np.sin(2 * np.pi * 24 * x) * np.sin(2 * np.pi * 24 * y)
     cloth = 0.84 + 0.11 * weave + 0.04 * grime
-    return {'metal': (metal, brush, 0.12), 'plate': (plate, bump, 2.5), 'worn': (worn, -marks, 0.5),
+    return {'metal': (metal, brush, 0.045), 'plate': (plate, bump, 2.5), 'worn': (worn, -marks, 0.5),
             'grain': (grain, speck, 0.25), 'cloth': (cloth, weave, 0.9)}
 
 

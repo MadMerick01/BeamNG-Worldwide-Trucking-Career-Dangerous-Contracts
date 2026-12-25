@@ -10,7 +10,7 @@ import bpy
 import bmesh
 from mathutils import Matrix, Vector
 
-from lifter_layout import uv
+from lifter_layout import on_dials, uv
 from lifter_materials import MATERIALS, textures
 
 MAT = {}
@@ -85,7 +85,8 @@ def profile(half, z0, z1, r_bottom, r_top, side_z=(), n=5):
 
 class Mesh:
     def __init__(self):
-        self.verts, self.faces, self.mats, self.words = [], [], [], []
+        self.verts, self.faces, self.mats = [], [], []
+        self.uvs = {}                    # face number: its own texture coordinates, for faces that show a picture
 
     # --- Building blocks
     def raw(self, verts, faces, mat):
@@ -114,6 +115,7 @@ class Mesh:
     def add(self, other, matrix=None):
         """Another Mesh's shapes, moved by matrix."""
         base = len(self.verts)
+        self.uvs.update({len(self.faces) + i: c for i, c in other.uvs.items()})
         self.verts += [(matrix @ v) if matrix else v.copy() for v in other.verts]
         self.faces += [[base + i for i in f] for f in other.faces]
         self.mats += other.mats
@@ -130,6 +132,17 @@ class Mesh:
             self.mats.append(slots[p.material_index])
         bpy.data.objects.remove(ob)
         return self
+
+    def picture(self, name, a, b, w, h, z):
+        """A flat rectangle at height z showing one of the instrument pictures (lifter_layout.py)."""
+        self.uvs[len(self.faces)] = [on_dials(name, u, v) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
+        return self.raw([(a - w / 2, b - h / 2, z), (a + w / 2, b - h / 2, z), (a + w / 2, b + h / 2, z), (a - w / 2, b + h / 2, z)], [(0, 1, 2, 3)], 'dial')
+
+    def disc(self, name, a, b, r, z, n=32):
+        """A round instrument picture."""
+        ring = [(math.cos(i * 2 * math.pi / n), math.sin(i * 2 * math.pi / n)) for i in range(n)]
+        self.uvs[len(self.faces)] = [on_dials(name, 0.5 + x / 2, 0.5 + y / 2) for x, y in ring]
+        return self.raw([(a + x * r, b + y * r, z) for x, y in ring], [tuple(range(n))], 'dial')
 
     # --- Shapes
     def box(self, x0, x1, y0, y1, z0, z1, mat):
@@ -327,13 +340,13 @@ class Mesh:
         ob = bpy.data.objects.new(name, me)
         bpy.context.collection.objects.link(ob)
         if name.startswith('efp_'):
-            finish(ob, used, moved)
+            finish(ob, used, moved, self.uvs)
         return ob
 
 
-def finish(ob, keys, moved):
+def finish(ob, keys, moved, pictures):
     """Smooth shading with hard edges kept, and every face laid on its texture (lifter_layout.py). moved = where the
-    object's origin sits on the helicopter."""
+    object's origin sits on the helicopter, pictures = the faces with coordinates of their own."""
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = ob
     ob.select_set(True)
@@ -341,6 +354,10 @@ def finish(ob, keys, moved):
     ob.data.set_sharp_from_angle(angle=math.radians(35))
     layer = ob.data.uv_layers.new(name='UVMap').data
     for p in ob.data.polygons:
+        if p.index in pictures:
+            for i, c in zip(p.loop_indices, pictures[p.index]):
+                layer[i].uv = c
+            continue
         for i in p.loop_indices:
             layer[i].uv = uv(keys[p.material_index], ob.data.vertices[ob.data.loops[i].vertex_index].co + moved, p.normal)
 

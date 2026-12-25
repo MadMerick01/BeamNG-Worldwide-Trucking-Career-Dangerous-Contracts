@@ -107,6 +107,13 @@ M.CARS = {
   { model = 'roamer', key = 'v8_lxt', name = 'Gavril Roamer V8 LXT long wheelbase', price = 59000 },
 }
 
+-- The Aircraft yard (MadMerick, 25 Dec): our own aircraft, shipped with this mod. They fly the same jobs as trucks and
+-- need a Pilot licence (licence.lua), so they have no place on the truck licences' lots.
+M.AIRCRAFT = {
+  { model = 'ef_packhorse', key = 'freight', name = 'EF-2 Packhorse', price = 2400000, slots = 384, kg = 7500,
+    about = 'Heavy-lift helicopter with three XL cargo boxes in the hold' },
+}
+
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
 -- each split by price into a budget lot (below under, in dollars) and a premium one, and one for prime movers at Heavy
 -- Combination (MadMerick, 21 Dec). The trailers for the classes above Heavy Rigid are sold at the Trailer Yard.
@@ -258,12 +265,45 @@ function M.attach(c)
     return true
   end
 
+  -- The Aircraft yard: every aircraft, and the Pilot licence they need.
+  function c:openAircraftYard()
+    self:openCarYard(true)
+    self.carYardOpen = 'aircraft'
+  end
+
+  local function aircraftYardProblem(self)
+    local problem = self:yardProblem()
+    return problem and (problem:gsub('the Car yard', 'the Aircraft yard'):gsub('The Car yard', 'The Aircraft yard')) or nil
+  end
+
+  function c:buyAircraft(index)
+    local entry = M.AIRCRAFT[index]
+    if self.carYardOpen ~= 'aircraft' or not entry then return false end
+    return self:bringOut({ model = entry.model, key = entry.key, config = 'vehicles/' .. entry.model .. '/' .. entry.key .. '.pc',
+      name = entry.name, price = entry.price },
+      aircraftYardProblem(self) or (self.pilotProblem and self:pilotProblem(entry.model, 'to buy this')) or nil)
+  end
+
   -- The Car yard for the Garage tab, while it is open: every class from Learner up, each with its cars, the licence
   -- held, and for a class above it how far off it is.
   function c:carYardView()
     if not self.carYardOpen then return nil end
     if self.carYardOpen == 'trailers' then
       return { trailers = self.yardTrailers, trailerYard = true, problem = trailerProblem(self) }
+    end
+    if self.carYardOpen == 'aircraft' then
+      local tradeIn = self.ownedParts and self:tradeIn(self:carDamageNow()) or 0
+      local balance = self.profile and self.profile.progression.balance or 0
+      local pilot = self.pilotView and self:pilotView() or nil
+      local problem, list = aircraftYardProblem(self), {}
+      for i, a in ipairs(M.AIRCRAFT) do
+        local cost = math.max(0, a.price - tradeIn)
+        list[i] = { index = i, name = a.name, about = a.about, price = a.price, cost = cost, slots = a.slots, kg = a.kg,
+          preview = '/vehicles/' .. a.model .. '/' .. a.key .. '.jpg', short = cost > balance and cost - balance or nil,
+          allowed = problem == nil and pilot ~= nil and pilot.held and self:canAfford(cost) or false }
+      end
+      return { aircraftYard = true, aircraft = list, pilot = pilot, problem = problem, tradeIn = tradeIn,
+        oldName = self.ownedParts and self.ownedParts.name or nil }
     end
     local list = self:yardBases()
     local problem = self:yardProblem()
@@ -322,6 +362,11 @@ function M.attach(c)
     end
     local problem = self:yardProblem()
       or (self.licenceProblem and self:licenceProblem(self:yardClass(entry), 'to buy this car')) or nil
+    return self:bringOut(entry, problem)
+  end
+
+  -- Brings a yard's vehicle out for its bill, unless there is a problem or too little money.
+  function c:bringOut(entry, problem)
     if problem then
       self.carFeedback = problem
       return false

@@ -31,6 +31,8 @@ MATERIALS = {
     'panel': ('efp_cockpit_panel', (0.085, 0.09, 0.095), 0.6, 0, 1, 0),
     'fabric': ('efp_seat_fabric', (0.07, 0.072, 0.08), 0.95, 0, 1, 0),
     'belt': ('efp_seat_belt', (0.10, 0.10, 0.095), 0.9, 0, 1, 0),
+    'dial': ('efp_dials', (0.5, 0.5, 0.5), 0.35, 0, 1, 0),                      # every instrument face, screen and label
+    'instr': ('efp_instrument_panel', (0.15, 0.165, 0.18), 0.6, 0.1, 1, 0),
     'face': ('efp_gauge_face', (0.006, 0.006, 0.007), 0.5, 0, 1, 0),
     'mark': ('efp_gauge_mark', (0.85, 0.85, 0.80), 0.5, 0, 1, 0.5),
     'orange': ('efp_gauge_needle', (0.95, 0.25, 0.02), 0.5, 0, 1, 0.6),
@@ -46,6 +48,8 @@ MATERIALS = {
 
 def textures(key):
     """The pictures a material wears: (colour, normal, roughness, whether the material's colour tints it), or None."""
+    if key == 'dial':
+        return 'efp_dials.color.png', None, None, False
     if key in PAINTED:
         return ('efp_orange' if key in ('paint', 'tower') else 'efp_charcoal') + '.color.png', None, 'efp_paint_rough.data.png', False
     if key in TILE_OF:

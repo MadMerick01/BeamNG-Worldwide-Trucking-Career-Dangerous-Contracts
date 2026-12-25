@@ -46,6 +46,12 @@ M.MODEL_CLASS = {
   -- A T-Series with two axles is a Medium Rigid; three axles, or a prime mover, make it a Heavy Rigid.
   us_semi = 'MR',
 }
+-- Aircraft (MadMerick, 25 Dec) are apart from the classes: they need the Pilot licence instead, bought once at the
+-- Aircraft yard whatever truck licence the player holds, and their km count toward no truck licence.
+M.AIRCRAFT = { ef_packhorse = true }
+M.PILOT = { id = 'PL', name = 'Pilot', price = 50000 }
+function M.isAircraft(model) return type(model) == 'string' and M.AIRCRAFT[model] == true end
+
 -- The least class index a model needs, or nil.
 function M.modelFloor(model)
   if type(model) ~= 'string' or not M.MODEL_CLASS[model] then return nil end
@@ -102,6 +108,7 @@ local function num(n) return type(n) == 'number' and n == n and n ~= math.huge a
 -- fifthwheel or pintle; a dolly carries the trailer behind it and is not counted as a trailer.
 function M.classify(rig)
   rig = type(rig) == 'table' and rig or {}
+  if M.isAircraft(rig.model) then return BY_ID.L end
   local kg = num(rig.kg) and rig.kg or 0
   local axles = num(rig.axles) and rig.axles or 2
   local count, total, heavyTrailer, semi, gooseneck, carTrailer = 0, kg, false, false, false, false
@@ -370,10 +377,43 @@ function M.attach(c)
     return class
   end
 
+  -- Whether the player's own vehicle is an aircraft.
+  function c:ownAircraft() return self.ownedParts ~= nil and M.isAircraft(self.ownedParts.model) end
+
+  function c:pilotHeld()
+    local progression = self.profile and self.profile.progression
+    return progression ~= nil and progression.pilot == true
+  end
+
+  -- Why the player can't buy or fly for money in this model without the Pilot licence, or nil.
+  function c:pilotProblem(model, doing)
+    if not M.isAircraft(model) or self:pilotHeld() then return nil end
+    return 'You need a ' .. M.PILOT.name .. ' licence ' .. doing .. '. Get it for ' .. dollars(M.PILOT.price) .. ' at the Aircraft yard on the Garage page.'
+  end
+
+  -- The Aircraft yard's Pilot licence card.
+  function c:pilotView()
+    return { id = M.PILOT.id, name = M.PILOT.name, price = M.PILOT.price, held = self:pilotHeld(),
+      canBuy = not self:pilotHeld() and self:canAfford(M.PILOT.price) }
+  end
+
+  function c:buyPilotLicence()
+    if not self.profile or self:pilotHeld() then return false end
+    if not self:spend(M.PILOT.price, 'licence ' .. M.PILOT.id) then
+      self.carFeedback = 'You need ' .. dollars(M.PILOT.price) .. ' for the ' .. M.PILOT.name .. ' licence.'
+      return false
+    end
+    self.profile.progression.pilot = true
+    self.carFeedback = 'You hold a Pilot licence. You can buy an aircraft and fly jobs in it.'
+    if self.diag then self.diag:event('licence_bought', M.PILOT.id .. ' ' .. M.PILOT.price) end
+    if self.autoSaveSoon then self:autoSaveSoon('your new licence') end
+    return true
+  end
+
   -- What would make the rig the player drives count toward their next licence (lift), or nil.
   function c:licenceLift()
     local state = self:licence()
-    if not state or not self:rigClass() then return nil end
+    if not state or not self:rigClass() or self:ownAircraft() then return nil end
     return M.lift(self.licenceRig.rig, state.class, require('earthFreight/measurements').tonnes)
   end
 
@@ -465,7 +505,7 @@ function M.attach(c)
   -- Called with each stretch the odometer counts, and where the car is.
   function c:licenceDrive(km, sample)
     local state = self:licence()
-    if not state or self.onFoot or self.hire then return end
+    if not state or self.onFoot or self.hire or self:ownAircraft() then return end
     local ready = M.drive(state, self:rigClass(), km * self:licenceTerrain(sample))
     if ready then
       self:showFlash('delivered', 'LICENCE READY: ' .. ready.id, 'You have driven enough for a ' .. ready.name
@@ -507,7 +547,7 @@ function M.attach(c)
     -- The rig they drive stays theirs for jobs, but its km stop counting when it is below the new class: say so,
     -- and what would make it count, so nobody drives on wondering why the bar stands still.
     local rig = self:rigClass()
-    if nextClass and rig and not M.counts(ready.id, rig) and rig < M.index(ready.id) then
+    if nextClass and rig and not self:ownAircraft() and not M.counts(ready.id, rig) and rig < M.index(ready.id) then
       local r = M.CLASSES[rig]
       self.licenceCongrats.oldRig = { id = r.id, name = r.name, lift = self:licenceLift() }
     end
@@ -551,6 +591,8 @@ function M.attach(c)
   function c:billLicenceProblem(kind)
     local bill = kind == 'car' and self.pendingCar or kind == 'parts' and self.pendingParts or kind == 'trailer' and self.pendingTrailer or nil
     if not bill then return nil end
+    if kind == 'car' and M.isAircraft(bill.model) then return self:pilotProblem(bill.model, 'to buy this') end
+    if kind == 'parts' and self:ownAircraft() then return nil end
     self.licenceBills = self.licenceBills or {}
     local now, cache = self.clock or 0, self.licenceBills[kind]
     if not (cache and cache.bill == bill and cache.parts == self.fittedParts and now - cache.at < 1) then
@@ -562,6 +604,7 @@ function M.attach(c)
 
   -- Why the rig the player drives cannot take a job, or nil.
   function c:jobLicenceProblem()
+    if self:ownAircraft() then return self:pilotProblem(self.ownedParts.model, 'to take jobs in this aircraft') end
     return self:licenceProblem(self:rigClass(), 'to take jobs in this rig')
   end
 
@@ -579,6 +622,7 @@ function M.attach(c)
   -- Returns the text, whether the parts take the car above the licence and whether its km count; nil without a parts
   -- bill or a licence.
   function c:partsLicenceLine()
+    if self:ownAircraft() then return nil end
     local state = self:licence()
     local rig = state and self.pendingParts and self:billClass('parts') or nil
     if not rig then return nil end
@@ -593,6 +637,10 @@ function M.attach(c)
   -- The line on the car bill: the class of the car, the licence held, and whether its km count. Returns the text,
   -- whether the car is above the licence and whether its km count; nil without a car bill, a licence or a class.
   function c:carLicenceLine()
+    if self.pendingCar and M.isAircraft(self.pendingCar.model) then
+      if self:pilotHeld() then return 'This is an aircraft. You hold the Pilot licence it needs.', false end
+      return self:pilotProblem(self.pendingCar.model, 'to buy it') .. ' Press Get my car back.', true
+    end
     local state = self:licence()
     local rig = state and self.pendingCar and self:billClass('car') or nil
     if not rig then return nil end
@@ -670,7 +718,9 @@ function M.attach(c)
   function c:licenceView()
     local state = self:licence()
     if not state then return nil end
-    local view = M.view(state, self:rigClass())
+    -- An aircraft has no truck class, so the card says nothing about the rig.
+    local view = M.view(state, not self:ownAircraft() and self:rigClass() or nil)
+    view.pilot = self:pilotHeld() or nil
     if view.ready then
       view.canBuy = self:canAfford(view.next.price)
       view.feedback = self.licenceFeedback

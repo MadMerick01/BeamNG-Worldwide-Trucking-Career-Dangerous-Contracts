@@ -87,6 +87,7 @@ local function progression(p)
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
     contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed,
     damageRules = integer(p.damageRules, 1) and p.damageRules or nil, licence = require('earthFreight/licence').clean(p.licence),
+    pilot = p.pilot == true or nil,
     worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,
     licenceRules = p.licenceRules == require('earthFreight/licence').RULES and p.licenceRules or nil }
 end

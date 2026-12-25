@@ -2,6 +2,10 @@
   "format": 2,
   "model": "ef_packhorse",
   "mainPartName": "ef_packhorse",
-  "parts": {},
+  "parts": {
+    "ef_packhorse_hold_front": "",
+    "ef_packhorse_hold_middle": "",
+    "ef_packhorse_hold_rear": ""
+  },
   "vars": {}
 }

@@ -16,7 +16,11 @@ SHOTS = {
     'lifter-pilot': ((-0.75, -5.2, 2.24), (-0.6, -7.5, 1.98), 15, False, 1.0),
     'lifter-cabin': ((0.1, -4.2, 2.1), (0, 5, 1.72), 18, True, 1.5),
     'lifter-nose': ((4.2, -10.4, 2.3), (0.2, -5.6, 2.0), 40, False, 0),
+    'lifter-gear': ((4.4, 1.2, 0.75), (1.55, 4.6, 0.62), 50, False, 0.6),
+    'lifter-wheel': ((3.0, -6.6, 0.5), (1.3, -4.5, 0.55), 50, False, 0.6),
+    'lifter-gauges': ((-0.75, -5.45, 1.95), (-0.72, -6.3, 1.6), 30, False, 1.0),
     'lifter-doors': ((9.2, -13.0, 3.0), (0.6, -4.4, 2.0), 45, False, 0),
+    'lifter-freight': ((4.6, 14.2, 2.9), (0.1, 4.5, 1.9), 42, True, 0.4),
     'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
 }
 
@@ -73,11 +77,14 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
     ramp, left, right = (bpy.data.objects[n] for n in ('efp_ramp', 'efp_door_l', 'efp_door_r'))
     for name in names or SHOTS:
         place, target, lens, down, exposure = SHOTS[name]
+        for o in bpy.data.objects:
+            if o.name.startswith('efp_cargo_xl_'):
+                o.hide_render = name != 'lifter-freight'
         ramp.rotation_euler[0] = math.radians(-ramp_degrees if down else 0)
         swing = math.radians(door_degrees if name == 'lifter-doors' else 0)
         left.rotation_euler[2], right.rotation_euler[2] = -swing, swing
-        sun.rotation_euler[2] = math.radians(150 if name in ('lifter-rear', 'lifter-rotor') else 58)
-        fill.hide_render = name not in ('lifter-cockpit', 'lifter-pilot')
+        sun.rotation_euler[2] = math.radians(150 if name in ('lifter-rear', 'lifter-rotor', 'lifter-freight') else 58)
+        fill.hide_render = name not in ('lifter-cockpit', 'lifter-pilot', 'lifter-gauges')
         cam.location, cam.data.lens = place, lens
         cam.rotation_euler = (Vector(target) - Vector(place)).to_track_quat('-Z', 'Y').to_euler()
         scene.view_settings.exposure = exposure

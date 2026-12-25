@@ -2249,6 +2249,22 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.trailerLimit = 10
         core('openTrailerYard()')
       }
+      // Aircraft yard: our own aircraft, and the Pilot licence they need.
+      scope.openAircraftYard = function () {
+        if (scope.data.garageLocked) return
+        scope.cancelPay()
+        core('openAircraftYard()')
+      }
+      scope.buyAircraft = function (craft) {
+        var yard = scope.data.carYard
+        if (yard && yard.aircraftYard && craft && craft.allowed && Number.isInteger(craft.index) && craft.index >= 1 && craft.index <= 99) {
+          core('buyAircraft(' + craft.index + ')')
+        }
+      }
+      scope.buyPilotLicence = function () {
+        var pilot = scope.data.carYard && scope.data.carYard.pilot
+        if (pilot && pilot.canBuy) core('buyPilotLicence()')
+      }
       scope.moreYardTrailers = function () { scope.trailerLimit += 10 }
       scope.reviewYardTrailer = function (index) {
         var yard = scope.data.carYard

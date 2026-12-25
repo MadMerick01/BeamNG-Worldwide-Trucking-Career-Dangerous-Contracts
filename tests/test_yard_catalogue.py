@@ -12,6 +12,7 @@ class YardCatalogueTest(unittest.TestCase):
     def test_stock_matches_export(self):
         catalogue = json.loads((ROOT / 'docs/earth_freight_vehicle_catalogue.json').read_text(encoding='utf-8'))
         lua = (MOD / 'lua/ge/extensions/earthFreight/carYard.lua').read_text(encoding='utf-8')
+        lua = lua[:lua.index('M.AIRCRAFT = {')]      # the Aircraft yard's are our own, not the game's
         stock = re.findall(r"  \{ model = '([^']+)', key = '([^']+)', name = '[^']+', price = (\d+)", lua)
         self.assertEqual(len(stock), 90)
         self.assertEqual(len({(m, k) for m, k, _ in stock}), 90)

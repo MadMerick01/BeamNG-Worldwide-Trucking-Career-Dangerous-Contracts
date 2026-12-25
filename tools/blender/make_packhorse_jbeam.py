@@ -4,16 +4,18 @@
     python tools/blender/make_packhorse_jbeam.py
 
 The frame is a box truss: six stations along the body, each with three floor and three roof nodes, a pylon under
-the front rotor, a tower under the rear one and four sprung gear pads. Every beam is stiff: the body does not bend
-in milestone 1. The rotors are not jbeam at all: efHeliFlight.lua works out their forces and pushes the nodes. The
+the front rotor, a tower under the rear one and four sprung wheel legs. Every beam of the body is stiff: it does not
+bend in milestone 1. The rotors are not jbeam at all: efHeliFlight.lua works out their forces and pushes the nodes. The
 meshes come from tools/blender/build_lifter.py and all hang on the frame. Axes as in BeamNG: forward is minus Y, left
 is plus X, up is plus Z, in metres.
 """
 import itertools
 import json
+import math
 from pathlib import Path
 
 from lifter_gauges import HORIZONS, NEEDLES, TILT_DEG
+from lifter_layout import HOLD, HOLD_Z, XL_BOX
 from lifter_materials import MATERIALS, textures
 
 BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
@@ -34,7 +36,17 @@ GEAR = {'fl': (1.3, -4.5), 'fr': (-1.3, -4.5), 'rl': (1.6, 4.6), 'rr': (-1.6, 4.
 FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 400, 115
 
 FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
-GEAR_BEAM = {'beamSpring': 600000, 'beamDamp': 15000, 'beamDeform': 400000, 'beamStrength': 'FLT_MAX'}
+# The wheel legs. Each is a small stiff carrier (two tyre contacts, two low corners, a top and a fork) held by level arms
+# to the next station, low and high, so it can only slide straight up and down. A spring and damper strut from the low
+# corners to the roof carries the weight; past STROKE a bump stop takes over. Rates are for a whole leg.
+LEG_BEAM = {'beamSpring': 4000000, 'beamDamp': 400, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+LEGS = {   # by axle: the station the arms reach to, the station whose roof carries the strut, N/m, N s/m squashing and stretching
+    'f': {'arms': 's0', 'strut': 's1', 'spring': 160000, 'damp': 15000, 'rebound': 24000},
+    'r': {'arms': 's3', 'strut': 's4', 'spring': 280000, 'damp': 26000, 'rebound': 42000},
+}
+STROKE = 0.16                 # metres a leg squashes from standing empty to its bump stop
+STOP_SPRING, STOP_DAMP = 1200000, 15000
+TYRE_X, AXLE_Z = 0.16, 0.45   # each tyre's middle, either side of the leg; axle height
 LATCH_BEAM = {'beamSpring': 100000, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 SOLID = {   # the doors give a little when they hit something; the ramp and floor carry a loaded truck
     'DOOR_BEAM': {'beamSpring': 400000, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
@@ -73,6 +85,7 @@ PANELS = [
 ]
 # The cargo floor, solid so that what drives up the ramp has something to stand on.
 DECK_Z, DECK_KG, DECK_Y = 0.95, 12, (-4.5, -2.0, 1.0, 4.0, 6.95)
+XL_KG, XL_VALUE = 80, 2500      # an empty XL box: its weight and its price in the parts menu
 NONE = {'x': 0, 'y': 0, 'z': 0}
 
 
@@ -129,6 +142,83 @@ def latches(stations):
     return nodes, beams, {'triggers': triggers, 'triggerEventLinks': links, 'events': events}
 
 
+def leg_nodes(k, stations):
+    """One wheel leg's nodes: tyre contacts c, low corners l, top t and fork f. The corners stand level with the arms'
+    station, floor and roof, so the arms swing the whole leg straight up."""
+    x, y = GEAR[k]
+    top = next(n[3] for n in stations if n[0] == LEGS[k[0]]['arms'] + 'rl')
+    kg = GEAR_KG / 6
+    return [(f'g{k}_c1', x + TYRE_X, y, 0.0, kg), (f'g{k}_c2', x - TYRE_X, y, 0.0, kg),
+            (f'g{k}_l1', x + TYRE_X, y, FLOOR_Z, kg), (f'g{k}_l2', x - TYRE_X, y, FLOOR_Z, kg),
+            (f'g{k}_t', x, y, top, kg), (f'g{k}_f', x, y + 0.35, AXLE_Z, kg)]
+
+
+def leg_carrier(k):
+    """The stiff beams of one leg: every node to every other, and the arms."""
+    side, far = k[1], LEGS[k[0]]['arms']
+    beams = list(itertools.combinations([f'g{k}_{n}' for n in ('c1', 'c2', 'l1', 'l2', 't', 'f')], 2))
+    beams += [(f'g{k}_{n}', f'{far}f{e}') for n in ('l1', 'l2') for e in (side, 'c')]
+    return beams + [(f'g{k}_t', f'{far}r{e}') for e in (side, 'c')]
+
+
+def leg_struts(pos, weights):
+    """The springs, dampers and bump stops, with their settings between them. weights = the newtons each leg carries empty:
+    the springs are wound up by that much, so the helicopter stands exactly as it is drawn and the legs drop when it lifts."""
+    rows = []
+    for k in GEAR:
+        leg, side = LEGS[k[0]], k[1]
+        for n in ('l1', 'l2'):
+            a, b = f'g{k}_{n}', f"{leg['strut']}r{side}"
+            long = math.dist(pos[a], pos[b])
+            up = (pos[b][2] - pos[a][2]) / long                    # how much of the strut's push is straight up
+            spring = leg['spring'] / 2 / up ** 2
+            wound = weights[k] / 2 / up / spring
+            rows += [{'beamType': '|BOUNDED', 'beamLongBound': 1, 'beamShortBound': 1, 'beamSpring': round(spring),
+                      'beamDamp': round(leg['damp'] / 2 / up ** 2), 'beamDampRebound': round(leg['rebound'] / 2 / up ** 2),
+                      'beamPrecompression': round(1 + wound / long, 5), 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}, [a, b],
+                     {'beamType': '|SUPPORT', 'beamSpring': STOP_SPRING // 2, 'beamDamp': STOP_DAMP // 2,
+                      'beamDampRebound': STOP_DAMP // 2, 'beamPrecompression': round(1 - STROKE * up / long, 5)}, [a, b]]
+    return rows + [{'beamType': '|NORMAL', 'beamPrecompression': 1, 'beamLongBound': 1, 'beamShortBound': 1}]
+
+
+def hold_part(place):
+    return 'ef_packhorse_cargo_load_box_XL_' + place
+
+
+def cargo_parts(stations):
+    """The parts that go in the hold: an XL cargo box for each of its three places. The names matter: the career
+    (earthFreight/cargo.lua) counts a part as an XL box by the cargo, box and XL in its name, and puts a load's weight on
+    the part's own nodes."""
+    parts = {}
+    w, long, high = XL_BOX
+    for place, y in HOLD:
+        nodes = [(f'xl{place[0]}{i}{j}{k}', x, y + (j - 0.5) * long, HOLD_Z + k * high)
+                 for i, x in enumerate((w / 2, -w / 2)) for j in (0, 1) for k in (0, 1)]
+        ids = [n[0] for n in nodes]
+        beams = list(itertools.combinations(ids, 2))
+        for n in nodes:
+            near = sorted(stations, key=lambda s: (s[1] - n[1]) ** 2 + (s[2] - n[2]) ** 2 + (s[3] - n[3]) ** 2)[:6]
+            beams += [(n[0], s[0]) for s in near]
+        corner = {n[0][-3:]: n[0] for n in nodes}
+        tris = []
+        for q in (('000', '010', '011', '001'), ('100', '101', '111', '110'), ('000', '001', '101', '100'),
+                  ('010', '110', '111', '011'), ('001', '011', '111', '101')):
+            a, b, c, d = (corner[i] for i in q)
+            tris += [[a, b, c], [a, c, d]]
+        parts[hold_part(place)] = {
+            'information': {'authors': 'MadMerick', 'name': f'Cargo Load Box XL ({place})', 'value': XL_VALUE},
+            'slotType': 'ef_packhorse_hold_' + place,
+            'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'], ['efp_cargo_xl_' + place, ['efp_xl_' + place]]],
+            'nodes': [['id', 'posX', 'posY', 'posZ'],
+                      {'nodeWeight': XL_KG / 8, 'collision': True, 'selfCollision': False, 'frictionCoef': 0.7,
+                       'nodeMaterial': '|NM_METAL', 'group': 'efp_xl_' + place}]
+                     + [[n[0], *(round(q, 3) for q in n[1:])] for n in nodes] + [{'group': ''}],
+            'beams': [['id1:', 'id2:'], dict(SOLID['DECK_BEAM'])] + [list(b) for b in beams] + [dict(FRAME)],
+            'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + tris,
+        }
+    return parts
+
+
 def station_nodes():
     nodes = []
     for i, (y, half, roof) in enumerate(STATIONS):
@@ -146,13 +236,19 @@ def build():
     tower = [('tfl', 0.7, 5.6, 4.4, TOWER_KG), ('tfr', -0.7, 5.6, 4.4, TOWER_KG),
              ('tbl', 0.7, 7.0, 4.4, TOWER_KG), ('tbr', -0.7, 7.0, 4.4, TOWER_KG),
              ('hubr', *REAR_HUB, HUB_KG)]
-    gear = [(f'g{k}', x, y, 0.0, GEAR_KG) for k, (x, y) in GEAR.items()]
+    legs = {k: leg_nodes(k, stations) for k in GEAR}
+    gear = [n for group in legs.values() for n in group]
     latch_nodes, latch_beams, clicks = latches(stations)
     solid_nodes, solid_beams, solid_tris = solid_parts(stations)
     every = stations + pylon + tower + gear + latch_nodes + solid_nodes
     total = sum(n[4] for n in every)
     scale = EMPTY_KG / total
     pos = {n[0]: (n[1], n[2], n[3]) for n in every}
+
+    middle = sum(n[2] * n[4] for n in every) / total
+    front, rear = GEAR['fl'][1], GEAR['rl'][1]
+    share = {'f': (rear - middle) / (rear - front) / 2, 'r': (middle - front) / (rear - front) / 2}
+    weights = {k: EMPTY_KG * 9.81 * share[k[0]] for k in GEAR}
 
     beams = []
     # Each station braced across, and every node joined to every node of the next station.
@@ -168,10 +264,9 @@ def build():
         beams += list(itertools.combinations(ids, 2))
         roof = [n[0] for n in stations if n[0][:2] in roofs and n[0][2] == 'r']
         beams += [(a, b) for a in ids for b in roof]
-    gear_beams = []
-    for k, (x, y) in GEAR.items():
-        near = sorted((n for n in stations if n[0][2] == 'f'), key=lambda n: (n[1] - x) ** 2 + (n[2] - y) ** 2)[:4]
-        gear_beams += [(f'g{k}', n[0]) for n in near]
+    leg_beams = []
+    for k in GEAR:
+        leg_beams += leg_carrier(k)
 
     # Skin: the outside of the box, for collisions with other vehicles (no air drag: the flight script does the air).
     tris = []
@@ -197,9 +292,12 @@ def build():
         for kg in sorted({n[4] for n in group}, reverse=True):
             nodes.append({'nodeWeight': round(kg * scale, 2)})
             nodes += node_rows([n for n in group if n[4] == kg])
-    nodes += [{'nodeWeight': round(GEAR_KG * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
-    nodes += node_rows(gear)
-    # Not in efp_frame: the body's meshes follow every node of that group, so a swinging door or ramp would stretch them.
+    # The legs, doors and ramp are not in efp_frame: the body's meshes follow every node of that group, so a part that moves
+    # would stretch them. Each leg has its own group, which its wheels' mesh follows.
+    nodes += [{'nodeWeight': round(GEAR_KG / 6 * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
+    for k, group in legs.items():
+        nodes += [{'group': 'efp_leg_' + k}, {'collision': True}] + node_rows(group[:2]) + [{'collision': False}] + node_rows(group[2:])
+    nodes += [{'collision': True}]
     nodes += [{'group': 'efp_solid'}, {'nodeWeight': round(LATCH_KG * scale, 2)}, {'collision': False}] + node_rows(latch_nodes) + [{'collision': True}]
     for kg in sorted({n[4] for n in solid_nodes}):
         nodes.append({'nodeWeight': round(kg * scale, 2)})
@@ -209,7 +307,8 @@ def build():
     part = {
         'information': {'authors': 'MadMerick', 'name': 'EF-2 Packhorse Lifter (test frame)', 'value': 2400000},
         'slotType': 'main',
-        'slots': [['type', 'default', 'description']],
+        'slots': [['type', 'default', 'description']]
+                 + [['ef_packhorse_hold_' + place, '', f'Cargo Hold ({place})'] for place, _y in HOLD],
         'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['s3fc', 's4fc', 's3fl', 's3rc']],
         'cameraExternal': {'distance': 26, 'distanceMin': 12, 'offset': {'x': 0, 'y': 0.5, 'z': 2.5}, 'fov': 65},
         'camerasInternal': [
@@ -218,7 +317,8 @@ def build():
             [-0.75, -5.22, 2.22, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc'],
         ],
         'controller': [['fileName'], ['efHeliFlight', {}], ['efHeliDoors', {}]],
-        'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES],
+        'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES]
+                       + [['efp_wheels_' + k, ['efp_leg_' + k]] for k in GEAR],
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
                    'offset', 'multiplier']]
                  + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
@@ -230,9 +330,10 @@ def build():
         'glowMap': {BLUR: {'simpleFunction': {'efh_blur': 1}, 'off': HIDDEN, 'on': BLUR}},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
-                 + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams]
+                 + [dict(LEG_BEAM)] + [list(b) for b in leg_beams]
                  + [dict(LATCH_BEAM)] + [list(b) for b in latch_beams]
-                 + [x for kind, group in solid_beams.items() for x in [dict(SOLID[kind])] + [list(b) for b in group]],
+                 + [x for kind, group in solid_beams.items() for x in [dict(SOLID[kind])] + [list(b) for b in group]]
+                 + leg_struts(pos, weights),              # last, so their settings reach no other beam
         'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in tris],
     }
     # A beam option set inside the list stays set for later beams in the same section; end on the frame's values.
@@ -248,6 +349,10 @@ def materials():
     out = {}
     for key, (name, rgb, rough, metal, alpha, glow) in MATERIALS.items():
         names = textures(key)
+        if key == 'dial':               # the instrument faces and screens are lit from behind
+            out[name] = {'name': name, 'mapTo': name, 'class': 'Material',
+                         'Stages': [{'colorMap': TEXTURES + names[0], 'emissive': True}, {}, {}, {}]}
+            continue
         if names:                       # painted and textured surfaces use the game's newer, physical materials
             colour, bumps, roughness, tint = names
             stage = {'baseColorMap': TEXTURES + colour, 'metallicFactor': metal}
@@ -276,6 +381,10 @@ def main():
     jbeam, pos, every, scale = build()
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'ef_packhorse.jbeam').write_text(json.dumps(jbeam, indent=1) + '\n')
+    (OUT / 'ef_packhorse_cargo.jbeam').write_text(json.dumps(cargo_parts(station_nodes()), indent=1) + '\n')
+    for config, fitted in (('lifter', False), ('freight', True)):
+        parts = {'ef_packhorse_hold_' + place: hold_part(place) if fitted else '' for place, _y in HOLD}
+        (OUT / f'{config}.pc').write_text(json.dumps({'format': 2, 'model': 'ef_packhorse', 'mainPartName': 'ef_packhorse', 'parts': parts, 'vars': {}}, indent=2) + '\n')
     (OUT / 'main.materials.json').write_text(json.dumps(materials(), indent=1) + '\n')
     total = sum(n[4] * scale for n in every)
     mid = [sum(n[k] * n[4] * scale for n in every) / total for k in (1, 2, 3)]
