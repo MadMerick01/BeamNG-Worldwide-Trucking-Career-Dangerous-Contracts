@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jahash_gauges as G  # noqa: E402
 import jahash_layout as L  # noqa: E402
 from jahash_materials import MATERIALS  # noqa: E402
+from jahash_skin import textures  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_jahash'
@@ -474,12 +475,19 @@ def materials():
         if alpha < 1:
             m.update({'translucent': True, 'translucentBlendOp': 'LerpAlpha', 'translucentZWrite': False})
         out[name] = m
-    for name, rgb, rough, metal, alpha, glow in MATERIALS.values():
+    for key, (name, rgb, rough, metal, alpha, glow) in MATERIALS.items():
         if glow or alpha < 1:
             flat(name, rgb, alpha, glow > 0)
         else:
             out[name] = {'name': name, 'mapTo': name, 'class': 'Material', 'version': 1.5, 'activeLayers': 1,
                          'Stages': [{'baseColorFactor': [srgb(c) for c in rgb] + [1], 'metallicFactor': metal, 'roughnessFactor': rough}, {}, {}, {}]}
+            worn = textures(key)
+            if worn:
+                stage = out[name]['Stages'][0]
+                stage.update({'baseColorMap': worn[0], 'normalMap': worn[1]})
+                if worn[2]:
+                    del stage['roughnessFactor']
+                    stage['roughnessMap'] = worn[2]
     blur = MATERIALS['blur']
     flat(BLUR, blur[1], blur[4])
     out[CRACKED] = {**out[MATERIALS['glass'][0]], 'name': CRACKED, 'mapTo': CRACKED,

@@ -53,7 +53,9 @@ Build step 2, and the controls and assists of step 3. It is in the vehicle selec
 
 | File | Job |
 | --- | --- |
-| `tools/blender/export_jahash.py` | Joins the Blender model into 26 meshes, cuts the flaps, ailerons, elevator and rudders free, and takes the pictures |
+| `tools/blender/jahash_details.py` | The cabin windows and the small fittings outside, in the freight bay and at the seats |
+| `tools/blender/jahash_skin.py`, `tools/make_jahash_textures.py` | Where the paint picture lies on the aircraft, and the paint picture itself: panel lines, rivets, dust and soot |
+| `tools/blender/export_jahash.py` | Joins the Blender model into about 50 meshes, cuts the flaps, ailerons, elevator and rudders free, and takes the pictures |
 | `tools/blender/make_jahash_jbeam.py` | Writes the jbeam, the freight bay, the materials and the configurations |
 | `tools/blender/jahash_layout.py`, `jahash_materials.py` | What those two share |
 | `tools/make_jahash_sounds.py` | Makes the propeller and stall horn; the turbine, starter and hatch motor are the Waler’s |
@@ -83,7 +85,7 @@ Where it differs from the plan below, and why:
 
 The nodes give 12,200 / 9,400 / 17,400 kg·m² (pitch / roll / yaw) at 2,800 kg with full tanks. Pitch is 12% over the target.
 
-Still to do: moving yokes and levers, paint textures, weather wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
+Still to do: moving yokes and levers, weather wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
 
 ## The aircraft
 

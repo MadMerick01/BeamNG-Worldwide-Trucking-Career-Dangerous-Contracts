@@ -14,7 +14,9 @@
      1
     ],
     "metallicFactor": 0.1,
-    "roughnessFactor": 0.38
+    "baseColorMap": "/vehicles/ef_jahash/textures/efj_paint.color.png",
+    "normalMap": "/vehicles/ef_jahash/textures/efj_paint.normal.png",
+    "roughnessMap": "/vehicles/ef_jahash/textures/efj_paint_rough.data.png"
    },
    {},
    {},
@@ -36,7 +38,9 @@
      1
     ],
     "metallicFactor": 0.1,
-    "roughnessFactor": 0.42
+    "baseColorMap": "/vehicles/ef_jahash/textures/efj_paint.color.png",
+    "normalMap": "/vehicles/ef_jahash/textures/efj_paint.normal.png",
+    "roughnessMap": "/vehicles/ef_jahash/textures/efj_paint_rough.data.png"
    },
    {},
    {},
@@ -80,7 +84,9 @@
      1
     ],
     "metallicFactor": 0,
-    "roughnessFactor": 0.85
+    "roughnessFactor": 0.85,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_grain.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_grain.normal.png"
    },
    {},
    {},
@@ -124,7 +130,31 @@
      1
     ],
     "metallicFactor": 0.8,
-    "roughnessFactor": 0.3
+    "roughnessFactor": 0.3,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_metal.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_metal.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_strut": {
+  "name": "efj_strut",
+  "mapTo": "efj_strut",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.68,
+     0.7152,
+     0.7419,
+     1
+    ],
+    "metallicFactor": 0.6,
+    "roughnessFactor": 0.38
    },
    {},
    {},
@@ -146,7 +176,153 @@
      1
     ],
     "metallicFactor": 0.1,
-    "roughnessFactor": 0.6
+    "roughnessFactor": 0.6,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_worn.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_worn.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_inner": {
+  "name": "efj_inner",
+  "mapTo": "efj_inner",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.3035,
+     0.3133,
+     0.3282,
+     1
+    ],
+    "metallicFactor": 0.1,
+    "roughnessFactor": 0.6,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_worn.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_worn.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_deck": {
+  "name": "efj_deck",
+  "mapTo": "efj_deck",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.3811,
+     0.3886,
+     0.3959,
+     1
+    ],
+    "metallicFactor": 0.4,
+    "roughnessFactor": 0.55,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_plate.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_plate.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_seat": {
+  "name": "efj_seat",
+  "mapTo": "efj_seat",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.2601,
+     0.2671,
+     0.2849,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.95,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_cloth.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_cloth.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_quilt": {
+  "name": "efj_quilt",
+  "mapTo": "efj_quilt",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.6097,
+     0.6012,
+     0.5657,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.95,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_cloth.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_cloth.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_strap": {
+  "name": "efj_strap",
+  "mapTo": "efj_strap",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.68,
+     0.3959,
+     0.1284,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.9,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_cloth.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_cloth.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_red": {
+  "name": "efj_red",
+  "mapTo": "efj_red",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.4,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_worn.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_worn.normal.png"
    },
    {},
    {},
@@ -168,7 +344,9 @@
      1
     ],
     "metallicFactor": 0,
-    "roughnessFactor": 0.45
+    "roughnessFactor": 0.45,
+    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_worn.color.png",
+    "normalMap": "/vehicles/ef_packhorse/textures/efp_worn.normal.png"
    },
    {},
    {},
