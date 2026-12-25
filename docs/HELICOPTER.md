@@ -4,6 +4,12 @@
 
 The living copy of this document, with its diagram and chart, is the Claude Doc [here](https://claude.ai/artifact/TMQB92HMDwrnzYUqRgssip). This file is a snapshot of it.
 
+## EF-2 Packhorse Lifter
+
+![Orange and charcoal Earth Freight Lifter with the rear ramp lowered, cargo bay and twin-seat cockpit](ef-2-lifter.png)
+
+*AI-generated concept artwork. Use it for the shape, colours and materials. The dimensions and hub coordinates below govern the Blender model.*
+
 ## Overview and goals
 
 We will build our own tandem-rotor heavy-lift helicopter, shipped inside the trucking mod, so the Heli tab no longer depends on a third-party mod offline or on the Hover Rhino online. Working name: **EF-2 Packhorse** (an original design; no Boeing or Chinook names, badges or exact shapes).
@@ -60,7 +66,7 @@ Lua works out each rotor’s thrust, drag and torque from proper rotor theory an
 - **A car engine fakes a turboshaft badly**: with no governor, rotor rpm sags under load. Write a turbine with a governor.
 - **Instruments are just electrics values** driving props on the dash.
 - **BeamNG couplers work as a cargo hook.**
-- **Everything as parts and slots**, so configs swap rotors, gear, hooks and assists.
+- **Parts and slots** keep the assemblies modular within one vehicle configuration.
 
 ## The EF-2 Packhorse concept
 
@@ -72,7 +78,7 @@ The Packhorse is a tandem-rotor heavy lifter in the class of a Chinook, but smal
 - **Square-section fuselage** with ribbed sides and roof rails, not the oval body with long side fairings.
 - **Single short sponson per side** holding fuel and the main wheels, not full-length side pods.
 - **Front rotor on a short mast over the cab; rear rotor on a tall, swept-back tower** with a large exhaust pair at its base, both engines inside the rear tower.
-- **Rear ramp and a side freight door**, three cargo hooks (front, centre, rear) under a belly hatch.
+- **Working rear ramp** with hydraulic cylinders, a fixed side freight door and one centre cargo hook.
 - **Livery**: Earth Freight safety orange and charcoal by default, three colourable paint zones like our trucks.
 
 ### Main dimensions and weights
@@ -84,24 +90,22 @@ The Packhorse is a tandem-rotor heavy lifter in the class of a Chinook, but smal
 | Rear hub higher than front | 1.6 m |
 | Blade chord | 0.65 m |
 | Rotor speed | 240 rpm (25.1 rad/s), tip speed 201 m/s |
-| Fuselage length | 14.0 m (25.0 m with rotors turning) |
-| Fuselage width and height | 3.4 m wide, 3.6 m tall body, 5.4 m to the rear hub |
-| Cabin | 9.0 m long, 2.3 m wide, 2.0 m high: fits a 20 ft container half-way, or a small car |
+| Fuselage length | 14.0 m (27.5 m with rotors turning) |
+| Fuselage width and height | 3.4 m wide, 3.6 m tall body, 5.6 m to the rear hub |
+| Cabin | 9.0 m long, 2.3 m wide, 2.0 m high for pallets and small vehicles. Containers travel externally. |
 | Empty mass | 9,500 kg |
 | Fuel | 3,800 L of jet fuel (about 3,050 kg) |
 | Maximum take-off mass | 18,000 kg |
-| Maximum hook load | 8,000 kg on the centre hook, 10,000 kg on all three |
+| Maximum hook load | One 8,000 kg centre hook. Keep aircraft, fuel and payload within 18,000 kg total (5,450 kg payload at full fuel before other loads). |
 | Engines | Two turboshafts, 2,300 kW (about 3,100 shp) each |
 | Cruise and top speed | 260 km/h cruise, 300 km/h never-exceed |
 | Range | About 700 km with full fuel and no load |
 
 The numbers are our own, chosen to be believable and to make hover maths work out (section 7 checks the power). They sit at about 85% of a real Chinook’s size so the jbeam stays smaller and the model is clearly not a copy.
 
-### Configs to ship
+### One configuration
 
-1. **Packhorse Hire**: the Heli tab’s default. Passenger seats, centre hook, full assists.
-2. **Packhorse Lifter**: three hooks, cargo floor, winch camera, for sling-load jobs.
-3. **Packhorse Worn**: a tired ex-forestry machine with faded paint, a weaker engine and a rougher ride, for a cheap hire or a future career purchase.
+Ship **one EF-2 Packhorse Lifter** for hire, scouting and Lift jobs in single player and BeamMP. Include full assists by default, a cargo floor, a winch camera and a simplified two-seat cockpit with essential instruments. Use fixed landing gear with working suspension.
 
 ## Mod file and folder layout
 
@@ -111,16 +115,14 @@ The Packhorse ships inside the trucking mod’s ZIP, under `mod/earth_freight/`,
 mod/earth_freight/
   vehicles/ef_packhorse/
     info.json                    model card: name, type Aircraft, default config
-    info_hire.json, hire.pc, hire.jpg       one trio per config
     info_lifter.json, lifter.pc, lifter.jpg
-    info_worn.json, worn.pc, worn.jpg
     ef_packhorse.jbeam           main part: slots, refNodes, controllers list
     ef_packhorse_body.jbeam      airframe nodes, beams, triangles, cameras
     ef_packhorse_rotors.jbeam    rotor hubs, shafts, visual blades, rotor nodes
     ef_packhorse_drive.jbeam     engines, gearboxes, sync shaft, fuel tanks
     ef_packhorse_gear.jbeam      four wheels, suspension, brakes
-    ef_packhorse_hooks.jbeam     three cargo hooks (coupler nodes)
-    ef_packhorse_cabin.jbeam     seats, interior, ramp, doors
+    ef_packhorse_hooks.jbeam     one centre hook (coupler nodes)
+    ef_packhorse_cabin.jbeam     seats, interior, ramp, fixed side panel
     ef_packhorse_assists.jbeam   assist-mode parts (off, rate, attitude, hover hold)
     ef_packhorse_lights.jbeam    nav lights, strobes, landing and search lights
     ef_packhorse_skins.jbeam     paint designs
@@ -147,7 +149,7 @@ The rule from `earthFreightHover.lua` carries over: **the maths files make no ga
 
 ## JBeam structure
 
-The airframe is a stiff box truss of about 120 nodes with two rotor heads on it; the blades are a visual mesh only, and the thrust is pushed into the rotor heads by Lua. Fewer, well-braced nodes beat a dense mesh: the Packhorse must survive 18 tonnes of lift pulling on two points.
+The airframe is a stiff box truss of about 120 nodes with two rotor heads on it; the blades are a visual mesh only, and the thrust is pushed into the rotor heads by Lua. Fewer, well-braced nodes beat a dense mesh: the Packhorse must survive 18 tonnes of lift pulling on two points. For the assembled aircraft, budget roughly 200–350 nodes and 800–1,500 beams including gear and ramp. Use simplified collision surfaces and scripted rotor forces. Profile in BeamNG.Earth before increasing complexity.
 
 ### Axes and reference nodes
 
@@ -176,7 +178,7 @@ BeamNG axes: **forward is minus Y, left is plus X, up is plus Z**, in metres, or
 | Rotor heads | 2 x 7 | 60 kg | Hub, mast base, and a ring of 5 at 0.9 m radius |
 | Sponsons and fuel | 2 x 6 | 50 to 250 kg | Fuel mass is added to these nodes as it is burnt (see section 6) |
 | Wheels and gear | 4 x (hub + tyre ring) | as BeamNG wheels | Proper `pressureWheels` with brakes |
-| Hooks | 3 x 2 | 10 kg | Coupler nodes under the belly |
+| Centre hook | 2 | 10 kg | Coupler nodes under the belly |
 
 ### Rotor heads
 
@@ -231,7 +233,7 @@ The centre of mass sits between the two rotors, slightly nearer the front one, s
 | Gearboxes (front, rear, combining) and sync shaft | 1,300 | Under each hub, shaft along the roof |
 | Rotor heads and blades (2 x 3 blades x 120 kg + hubs) | 1,100 | Hubs |
 | Landing gear and wheels | 650 | Sponsons and nose |
-| Ramp, doors, hooks, winch | 500 | Rear, belly |
+| Ramp, doors, hook, winch | 500 | Rear, belly |
 | Systems, wiring, interior | 450 | Spread |
 | **Total** | **9,500** | Centre of mass at Y +1.2 m, Z 1.7 m |
 
@@ -605,7 +607,7 @@ A PI controller holds Ω at 100% by moving Ng demand, plus a **collective feed-f
 | P gain | 4% Ng per 1% rotor rpm error |
 | I gain | 1.5% Ng per second per 1% error |
 | Feed-forward | Ng for the predicted power, from the inverse of the power formula |
-| Load sharing | Both engines get the same demand; a weaker (damaged or Worn) engine just gives less |
+| Load sharing | Both engines get the same demand; a weaker (damaged) engine just gives less |
 
 ### Start and shutdown
 
@@ -634,7 +636,7 @@ Airflow relative to the body, with dynamic pressure q = ½ ρ V², split into th
 
 | Force or moment | Model | Value |
 | --- | --- | --- |
-| Drag, forward | q × f | Flat-plate area f = 5.5 m² (boxy cab, sponsons, hooks), 6.3 m² with the hook load hanging free, plus the load’s own drag |
+| Drag, forward | q × f | Flat-plate area f = 5.5 m² (boxy cab, sponsons, hook), 6.3 m² with the hook load hanging free, plus the load’s own drag |
 | Drag, sideways | q × side area × 1.0 | 32 m² |
 | Drag, vertical | q × plan area × 0.8 | 38 m²: makes a falling helicopter sink at a believable speed |
 | Download in hover | Rotor downwash pressing on the cabin roof | 4% of thrust at hover, fading to 0 by 60 km/h |
@@ -680,7 +682,6 @@ The centre hook carries up to 8,000 kg on a line under the belly, using BeamNG�
 - The line’s beams **resist stretching but not squashing**, like a rope. Use a bounded beam type with a long-bound near 1.0 and a short-bound that lets it fold; check in milestone 4 that it behaves, and fall back to a Lua winch force if it does not.
 - The last node is a **coupler** with tag `ef_sling`, coupling radius 0.6 m, strength set to break at about 1.5 times the rated load (12,000 kg pulling), so a jerk can tear a load away.
 - **Winch**: Page Up and Page Down shorten or lengthen the line from 2 m to 15 m by changing the line beams’ length over time, at 0.5 m/s.
-- Front and rear hooks (Lifter config) are the same, 2 m in front of and behind the centre hook, for long loads like pipes, with a combined 10,000 kg limit.
 
 ### Loads
 
@@ -688,7 +689,6 @@ The centre hook carries up to 8,000 kg on a line under the belly, using BeamNG�
 | --- | --- | --- | --- |
 | Supply crate | 800 kg | 1.5 m cube | First sling job: forgiving |
 | Generator | 2,500 kg | 3 x 1.5 x 1.8 m | High drag |
-| Pipe bundle | 4,000 kg | 9 m long | Two hooks; spins if hung from one |
 | 10 ft container | 6,000 kg | 3.0 x 2.4 x 2.6 m | Tumbles above 150 km/h |
 | Small car | 1,200 to 1,800 kg | as the car | Any car fitted with our lifting-eye part |
 
@@ -817,23 +817,27 @@ The model is built in Blender from our own concept sketches, exported as one Col
 
 1. **Concept**: side, front and top sketches of the truck-cab nose, square body, sponsons and rear tower (section 3), plus a colour sheet.
 2. **Blockout**: simple boxes at the exact sizes of section 3, exported early and fitted to a first jbeam, so the frame and mesh grow together.
-3. **Final mesh**: exterior, interior, cockpit, rotor blades (still), rotor blur discs, hooks and line, gear, ramp and doors as separate objects.
+3. **Final mesh**: separate the cab, body, tower, rotor blades and blur discs, gear, centre hook, line and hinged ramp. Keep the side door in the body mesh.
 4. **UVs and textures**: one UV set for the body, one for the interior, one shared for small parts.
 5. **Materials**: `main.materials.json` with PBR maps and three colourable paint zones.
 6. **Export**: Collada, metres, BeamNG axes (forward minus Y, up plus Z), transforms applied.
 7. **In game**: check every mesh deforms with its nodes, nothing floats, and the blades spin around the hub exactly.
-8. **Thumbnails**: one picture per config for the vehicle selector, taken in game.
+8. **Thumbnail**: capture one in-game vehicle selector image for the Lifter.
 
 ### Budgets
 
 | Part | Triangles | Texture size |
-| --- | --- | --- |
-| Exterior body | 60,000 to 80,000 | 4096 x 4096 (colour, normal, roughness/metal/AO) |
-| Cockpit and cabin interior | 30,000 | 2048 x 2048 |
-| Each rotor’s 3 blades (still) | 3,000 | shared 1024 |
-| Each rotor blur disc | 200 | 1024, transparent |
-| Gear, hooks, ramp, doors | 15,000 | shared 2048 |
-| Lower detail models (distance) | 50% and 20% of the above | same textures |
+| --- | ---: | --- |
+| Exterior | 35,000–45,000 | 4096 × 4096 |
+| Cockpit and cargo bay | 15,000–20,000 | 2048 × 2048 |
+| Both rotor assemblies including blur discs | 6,000 | shared 1024 |
+| Landing gear | 6,000 | shared 2048 |
+| Ramp, hook and fittings | 5,000 | shared 2048 |
+| **Total** | **67,000–82,000** | |
+
+Aim for 75,000 triangles up close, 35,000 at medium distance and 10,000 far away. Profile these targets with multiple aircraft online.
+
+Use normal maps for rivets and seams, textures for labels and recessed grilles, and geometry for prominent fasteners and hydraulic cylinders. Simplify switches and cabin ribs. Omit hidden engine internals. Switch to blur discs at operating speed.
 
 ### Mesh names to node groups
 
@@ -844,7 +848,7 @@ The model is built in Blender from our own concept sketches, exported as one Col
 | `efp_tower` | `efp_tower` | Rear tower nodes |
 | `efp_rotor_f_blades`, `efp_rotor_f_blur` | prop on `rfh` | Turned by the rotor angle electric |
 | `efp_rotor_r_blades`, `efp_rotor_r_blur` | prop on `rrh` | Same, opposite direction, 60° out of phase |
-| `efp_ramp`, `efp_door` | `efp_ramp`, `efp_door` | Hinged parts |
+| `efp_ramp` | `efp_ramp` | Hinged rear ramp |
 | `efp_gear_fl` and so on | each wheel’s group | Struts |
 | `efp_hook_c`, `efp_line_c` | hook nodes | Line nodes |
 
@@ -852,7 +856,7 @@ The two rotors are drawn 60° out of phase, which is how a real tandem’s three
 
 ### Paint
 
-Three paint zones (body, stripe, tower and sponsons) work with the game’s paint picker. Default livery: safety orange body, charcoal stripe and sponsons, white “Earth Freight” lettering. The Worn config adds a faded, scratched overlay map.
+One colourable Earth Freight livery uses three paint zones for the body, stripe and tower/sponsons. Default to safety orange with charcoal accents, white lettering and high-visibility ramp markings.
 
 ## Integration with the trucking career mod
 
@@ -862,7 +866,7 @@ The Packhorse slots into the Heli tab’s existing hire, beacon and Back to my c
 
 | Area | Today | With the Packhorse |
 | --- | --- | --- |
-| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (Hire config), offline and online; the search and the “install this mod” text go |
+| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online; the search and the “install this mod” text go |
 | Hire fee, crash fee, crash damage | Rules in `heli.lua` | Unchanged; crash damage threshold re-tuned for an 18 t airframe after testing |
 | Back to my car | Swap in place or teleport | Unchanged |
 | Heli beacons (`beacons.lua`) | Found while flying above 30 m | Unchanged |
@@ -891,7 +895,7 @@ All prices and limits are settings in `heliFreight.lua` and appear in the help p
 
 ### Career progression (later)
 
-The project’s goal is a player who works up from a rust bucket to a rig. The Packhorse can join that ladder later: the Worn config as a cheap buy once the player has a base, the Lifter as the top prize. For the first release it stays a hire only.
+The Lifter is hire-only for the first release. Future ownership can use the same aircraft.
 
 ## Build plan, milestones and testing
 
