@@ -570,7 +570,8 @@ The test aircraft has these, except rudder and aileron trim, separate brakes, fe
 - **Joystick axes** go straight through. The player’s own curve in BeamNG’s Controls is the only one. No smoothing.
 - **Keys** move the stick at a limited rate: full travel in 0.5 s, back to centre in 0.35 s, slower at high speed.
 - **Two inputs on one control.** The last device moved wins. They must never add together, which made the helicopter choppy.
-- **Power lever.** It stays where it is put. Keys nudge it; a joystick axis sets it.
+- **Power lever.** It stays where it is put. Keys and a self-centring axis nudge it; a throttle axis sets it.
+- **Joysticks bound from the start.** `inputmaps/<vendor and product id>.json` binds a known joystick: the Moza AB6 is the stick, and a Thrustmaster A320 stick is the power and rudder. There is no file for joysticks in general, because the game adds it to a known one's and two sticks would then fight over one control.
 
 ### Three modes
 
