@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 486 · 25 Dec 2026
+
+- No changes in the game. The docs folder now has the design document for our own heavy-lift helicopter, the EF-2 Packhorse, which will one day replace the hired helicopter on the Heli tab.
+
 ## Build 485 · 25 Dec 2026
 
 - **Buy MadMerick a coffee now sits at the top of the dash**, in a slim line above your money. Pressing it copies the Ko-fi link for you to paste into your web browser. It has left the ⋯ menu, and it is still at the foot of Dispatch. The mod stays free to play.
