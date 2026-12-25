@@ -1,4 +1,4 @@
--- earthFreightHeli/turbine: the two engines of MadMerick's EF-2 Packhorse, the governor that holds the rotors at full
+-- earthFreightHeli/turbine: the two engines of MadMerick's EF-2 Waler, the governor that holds the rotors at full
 -- speed, and the rotor speed itself (docs/HELICOPTER.md, "Engines, turbine model, drivetrain and rotor speed governor").
 -- The rotors speed up when the engines give more power than the blades take and slow down when they give less, so a
 -- stopped engine, an empty tank and autorotation all follow from the same sum. Pure maths: no game calls. SI units.

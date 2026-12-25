@@ -4,7 +4,7 @@
 
 The living copy of this document, with its diagram and chart, is the Claude Doc [here](https://claude.ai/artifact/TMQB92HMDwrnzYUqRgssip). This file is a snapshot of it.
 
-## EF-2 Packhorse Lifter
+## EF-2 Waler Lifter
 
 ![Orange and charcoal Earth Freight Lifter with the rear ramp lowered, cargo bay and twin-seat cockpit](ef-2-lifter.png)
 
@@ -12,7 +12,7 @@ The living copy of this document, with its diagram and chart, is the Claude Doc 
 
 ## Overview and goals
 
-We will build our own tandem-rotor heavy-lift helicopter, shipped inside the trucking mod, so the Heli tab no longer depends on a third-party mod offline or on the Hover Rhino online. Working name: **EF-2 Packhorse** (an original design; no Boeing or Chinook names, badges or exact shapes).
+We will build our own tandem-rotor heavy-lift helicopter, shipped inside the trucking mod, so the Heli tab no longer depends on a third-party mod offline or on the Hover Rhino online. Its name: **EF-2 Waler** (an original design; no Boeing or Chinook names, badges or exact shapes).
 
 What it is for in the game:
 
@@ -68,9 +68,9 @@ Lua works out each rotor’s thrust, drag and torque from proper rotor theory an
 - **BeamNG couplers work as a cargo hook.**
 - **Parts and slots** keep the assemblies modular within one vehicle configuration.
 
-## The EF-2 Packhorse concept
+## The EF-2 Waler concept
 
-The Packhorse is a tandem-rotor heavy lifter in the class of a Chinook, but smaller and with its own look: a freight hauler with a truck-cab nose, built for the Earth Freight world. Two three-blade rotors turn in opposite directions, so their torques cancel and there is no tail rotor.
+The Waler is a tandem-rotor heavy lifter in the class of a Chinook, but smaller and with its own look: a freight hauler with a truck-cab nose, built for the Earth Freight world. Two three-blade rotors turn in opposite directions, so their torques cancel and there is no tail rotor.
 
 ### How it must look different from a Chinook
 
@@ -105,11 +105,11 @@ The numbers are our own, chosen to be believable and to make hover maths work ou
 
 ### One configuration
 
-Ship **one EF-2 Packhorse Lifter** for hire, scouting and Lift jobs in single player and BeamMP. Include full assists by default, a cargo floor, a winch camera and a simplified two-seat cockpit with essential instruments. Use fixed landing gear with working suspension.
+Ship **one EF-2 Waler Lifter** for hire, scouting and Lift jobs in single player and BeamMP. Include full assists by default, a cargo floor, a winch camera and a simplified two-seat cockpit with essential instruments. Use fixed landing gear with working suspension.
 
 ## Mod file and folder layout
 
-The Packhorse ships inside the trucking mod’s ZIP, under `mod/earth_freight/`, so nothing extra needs installing. The vehicle folder name is `ef_packhorse`, prefixed so it can never clash with another mod’s helicopter.
+The Waler ships inside the trucking mod’s ZIP, under `mod/earth_freight/`, so nothing extra needs installing. The vehicle folder name is `ef_packhorse`, prefixed so it can never clash with another mod’s helicopter.
 
 ```
 mod/earth_freight/
@@ -148,7 +148,7 @@ The rule from `earthFreightHover.lua` carries over: **the maths files make no ga
 
 ## JBeam structure
 
-The airframe is a stiff box truss of about 120 nodes with two rotor heads on it; the blades are a visual mesh only, and the thrust is pushed into the rotor heads by Lua. Fewer, well-braced nodes beat a dense mesh: the Packhorse must survive 18 tonnes of lift pulling on two points. For the assembled aircraft, budget roughly 200–350 nodes and 800–1,500 beams including gear and ramp. Use simplified collision surfaces and scripted rotor forces. Profile in BeamNG.Earth before increasing complexity.
+The airframe is a stiff box truss of about 120 nodes with two rotor heads on it; the blades are a visual mesh only, and the thrust is pushed into the rotor heads by Lua. Fewer, well-braced nodes beat a dense mesh: the Waler must survive 18 tonnes of lift pulling on two points. For the assembled aircraft, budget roughly 200–350 nodes and 800–1,500 beams including gear and ramp. Use simplified collision surfaces and scripted rotor forces. Profile in BeamNG.Earth before increasing complexity.
 
 ### Axes and reference nodes
 
@@ -325,7 +325,7 @@ Thrust depends on inflow and inflow on thrust, so solve the pair with 3 to 5 New
 
 ### Effects that fall out of these equations
 
-- **Translational lift**: as forward speed μ grows, the square root grows, λ\_i shrinks, and the same pitch gives more thrust. Between about 25 and 45 km/h the Packhorse lifts and shudders slightly, just as players expect.
+- **Translational lift**: as forward speed μ grows, the square root grows, λ\_i shrinks, and the same pitch gives more thrust. Between about 25 and 45 km/h the Waler lifts and shudders slightly, just as players expect.
 - **Climb and descent**: climbing adds to λ (more pitch needed); descending reduces it (rotor gets lift for free, up to a point).
 - **Pitch and roll damping**: the airframe’s rotation is in v\_hub, so a nose rising moves the front hub up and that rotor loses thrust, which damps the motion naturally.
 
@@ -478,7 +478,7 @@ Worked from section 7’s numbers at 18,000 kg in a hover:
 | Roll-yaw coupling in turns | Tilting both discs leans the thrust, and the long body resists turning | Turn coordination adds pedal in a banked turn |
 | Floats on landing, bounces off the cushion | Ground effect up to 33% | Collective lowered by the assist below 3 m if the player lets go |
 
-Real tandem helicopters cannot be flown safely without stability augmentation in pitch and yaw, so the Packhorse’s assists are part of the design, not a cheat. With all assists off it should still be flyable by a practised pilot with a joystick: unstable, but slowly.
+Real tandem helicopters cannot be flown safely without stability augmentation in pitch and yaw, so the Waler’s assists are part of the design, not a cheat. With all assists off it should still be flyable by a practised pilot with a joystick: unstable, but slowly.
 
 ## Controls, input and stability augmentation
 
@@ -701,7 +701,7 @@ A hanging load is a pendulum. On a 4 m line it swings once every 4 seconds; on 1
 T_{swing} = 2\pi\sqrt{\frac{L}{g}}
 ```
 
-The swing pulls the helicopter sideways and back, through the line, without any extra code. A heavy swinging load can roll the Packhorse if the player chases it with the stick, which is the real skill of sling flying.
+The swing pulls the helicopter sideways and back, through the line, without any extra code. A heavy swinging load can roll the Waler if the player chases it with the stick, which is the real skill of sling flying.
 
 **Swing damper** (in Hover hold and Easy mode): the assist measures the swing from the line’s angle under the belly and adds a small velocity command that moves the helicopter with the load, so the swing dies away in about two swings instead of ten.
 
@@ -765,11 +765,11 @@ In Easy and Assisted modes an **auto-entry** helps: when rotor rpm falls below 9
 
 ### Crashes in the game
 
-The Heli tab’s rules already treat a heli crash as a fixed fee and the end of the hire. The Packhorse sends its damage total the same way, so nothing changes there; a hard blade strike or sync-shaft break counts as a crash at once, even if the body looks fine.
+The Heli tab’s rules already treat a heli crash as a fixed fee and the end of the hire. The Waler sends its damage total the same way, so nothing changes there; a hard blade strike or sync-shaft break counts as a crash at once, even if the body looks fine.
 
 ## Sound, lights, cockpit and HUD
 
-The Packhorse should sound like a heavy twin-rotor: a deep, double “wokka” beat that changes with load, over the whine of two turbines. All sounds are our own recordings or properly licensed, credited in the mod’s credits file.
+The Waler should sound like a heavy twin-rotor: a deep, double “wokka” beat that changes with load, over the whine of two turbines. All sounds are our own recordings or properly licensed, credited in the mod’s credits file.
 
 ### Sound layers
 
@@ -869,11 +869,11 @@ One colourable Earth Freight livery uses three paint zones for the body, stripe 
 
 ## Integration with the trucking career mod
 
-The Packhorse slots into the Heli tab’s existing hire, beacon and Back to my car flow with almost no rule changes; the new part is sling-load freight jobs. Because it ships inside the mod, the Heli tab no longer asks players to install a helicopter from the forum, and the same helicopter flies online.
+The Waler slots into the Heli tab’s existing hire, beacon and Back to my car flow with almost no rule changes; the new part is sling-load freight jobs. Because it ships inside the mod, the Heli tab no longer asks players to install a helicopter from the forum, and the same helicopter flies online.
 
 ### What changes in the existing code
 
-| Area | Today | With the Packhorse |
+| Area | Today | With the Waler |
 | --- | --- | --- |
 | Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online (online done, `heli.ONLINE_HIRE`); the search and the “install this mod” text go |
 | Hire fee, crash fee, crash damage | Rules in `heli.lua` | Unchanged; crash damage threshold re-tuned for an 18 t airframe after testing |
@@ -881,7 +881,7 @@ The Packhorse slots into the Heli tab’s existing hire, beacon and Back to my c
 | Heli beacons (`beacons.lua`) | Found while flying above 30 m | Unchanged |
 | Hover Rhino (`earthFreightHover.lua`) | Online hire | No longer on hire (MadMerick, 25 Dec); its code stays, and `heli.ONLINE_HIRE` can bring it back |
 | HUD | Truck job strip | Heli panel while flying (section 14) |
-| Help page (`help.txt`) | Heli section names the forum mod | Rewritten for the Packhorse: controls, assist modes, hooking a load. Prices stay `{name}` values from `rulesView` |
+| Help page (`help.txt`) | Heli section names the forum mod | Rewritten for the Waler: controls, assist modes, hooking a load. Prices stay `{name}` values from `rulesView` |
 | Changelog |  | A `changes/` file for each pull request, as the repo’s rules require |
 
 ### New: sling-load jobs
@@ -898,7 +898,7 @@ All prices and limits are settings in `heliFreight.lua` and appear in the help p
 
 ### Online (BeamMP)
 
-- The Packhorse is an ordinary vehicle to BeamMP: node positions sync as for any car, and the flight Lua runs only on the owner’s machine. Other players see it fly smoothly as long as the sync keeps up; check how it looks at 300 km/h.
+- The Waler is an ordinary vehicle to BeamMP: node positions sync as for any car, and the flight Lua runs only on the owner’s machine. Other players see it fly smoothly as long as the sync keeps up; check how it looks at 300 km/h.
 - Loads are vehicles too, so a hooked load syncs as a second vehicle. Check that coupling holds across a sync correction; if not, the owner’s client should spawn and own the load.
 - Lift jobs online need the server’s job list to carry the new job type, so the trucking server needs a matching change in the same release.
 
@@ -967,7 +967,7 @@ Power the rotors need by airspeed, from the section 7 model, sea level, includin
 MW\
 Airspeed, km/h
 
-On one engine at 18 t, the Packhorse cannot hover and must fly faster than about 60 km/h; at 12 t it can hover on one engine. Players feel this as “heavy loads need a running take-off at altitude”.
+On one engine at 18 t, the Waler cannot hover and must fly faster than about 60 km/h; at 12 t it can hover on one engine. Players feel this as “heavy loads need a running take-off at altitude”.
 
 ### Settings in the Lua files
 

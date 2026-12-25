@@ -25,10 +25,10 @@ M.SIGHTSEEING = { model = 'moonhawk', key = 'earth_freight_sightseeing',
 function M.attach(c)
   -- The race car is a hire too (trialRuns.lua).
   trialRuns.attach(c)
-  -- Online the hire is one shipped with this mod (heli.ONLINE_HIRE: the Packhorse) instead of the Bell 407.
+  -- Online the hire is one shipped with this mod (heli.ONLINE_HIRE: the Waler) instead of the Bell 407.
   function c:onlineHire() return self.mp ~= nil and heli.ONLINE_HIRE or nil end
   function c:flyingTruck() return self:onlineHire() == heli.FLYING_TRUCK end
-  -- What the player hires, in words: 'Packhorse' online, else 'helicopter'.
+  -- What the player hires, in words: 'Waler' online, else 'helicopter'.
   function c:craftName()
     if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.craft or 'helicopter' end
     local online = self:onlineHire()
@@ -36,7 +36,7 @@ function M.attach(c)
   end
 
   -- The tab's name on the HUD (app.js, tabLabel), for messages.
-  function c:heliTab() return self:onlineHire() == heli.PACKHORSE and 'Packhorse tab' or 'Heli tab' end
+  function c:heliTab() return self:onlineHire() == heli.PACKHORSE and 'Waler tab' or 'Heli tab' end
 
   -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. Online, the mod's own.
   function c:heliConfig()
@@ -322,9 +322,9 @@ function M.attach(c)
           return
         end
         if h.packhorse then
-          self:showFlash('delivered', 'PACKHORSE HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
+          self:showFlash('delivered', 'WALER HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
             .. ' descend, A and D turn, and the arrow keys lean it. Let go and it holds still. Scout the towns and their jobs'
-            .. ' on the Packhorse tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+            .. ' on the Waler tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
           return
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'

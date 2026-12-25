@@ -1,4 +1,4 @@
--- earthFreightHeli/damage: what a knock does to the parts of MadMerick's EF-2 Packhorse that the game's own bending
+-- earthFreightHeli/damage: what a knock does to the parts of MadMerick's EF-2 Waler that the game's own bending
 -- metal can't show (docs/HELICOPTER.md, "Damage, failures and autorotation"): the rotor blades, the two engines and the
 -- cockpit glass. The body, doors and wheel legs bend and tear by themselves, by the beams in ef_packhorse.jbeam. Pure
 -- maths: no game calls. SI units.

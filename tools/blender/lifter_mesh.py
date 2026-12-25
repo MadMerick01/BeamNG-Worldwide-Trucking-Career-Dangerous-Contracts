@@ -1,4 +1,4 @@
-"""Drawing helpers for MadMerick's EF-2 Packhorse model: simple solids gathered into one mesh, each with a material.
+"""Drawing helpers for MadMerick's EF-2 Waler model: simple solids gathered into one mesh, each with a material.
 
 A Mesh collects shapes in BeamNG's axes (metres) and becomes one Blender object at the end. Shapes keep hard edges
 where faces meet sharply and smooth ones elsewhere.

@@ -1,4 +1,4 @@
--- controlsOrder.lua: every action in the game's Controls list gets a place, and the Packhorse's own come first in it.
+-- controlsOrder.lua: every action in the game's Controls list gets a place, and the Waler's own come first in it.
 local dir = arg[0]:match('^(.*)[/\\]') or '.'
 local T = dofile(dir .. '/testlib.lua')
 local json = require('json')

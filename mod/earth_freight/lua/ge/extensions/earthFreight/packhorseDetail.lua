@@ -1,6 +1,6 @@
--- The Packhorse's detail by distance. MadMerick's EF-2 Packhorse is a detailed model, most of it inside. This hides the
+-- The Waler's detail by distance. MadMerick's EF-2 Waler is a detailed model, most of it inside. This hides the
 -- parts nobody can see from where the camera is: the cockpit and hold from NEAR metres, then the rivets, pipes and
--- brakes from FAR. It does so for every Packhorse in the game, other players' too, and only on this player's screen.
+-- brakes from FAR. It does so for every Waler in the game, other players' too, and only on this player's screen.
 -- Everything is drawn until this says otherwise, so a missing game call only means full detail. The names are the
 -- meshes in vehicles/ef_packhorse/ef_packhorse.jbeam.
 local M = {}

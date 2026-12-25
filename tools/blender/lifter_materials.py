@@ -1,4 +1,4 @@
-"""The materials of MadMerick's EF-2 Packhorse, shared by the Blender model and the game's main.materials.json."""
+"""The materials of MadMerick's EF-2 Waler, shared by the Blender model and the game's main.materials.json."""
 from lifter_layout import PAINTED, TILE_OF
 
 # key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)

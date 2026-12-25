@@ -1,4 +1,4 @@
-"""The inside of MadMerick's EF-2 Packhorse: the cockpit (part of efp_cab) and the cargo cabin (part of efp_body).
+"""The inside of MadMerick's EF-2 Waler: the cockpit (part of efp_cab) and the cargo cabin (part of efp_body).
 
 Instrument panels are drawn flat, in the pilot's view (a = right, b = up, c = towards the pilot), then stood in place.
 The needles that move are objects of their own (build_needles), placed by lifter_gauges.py; the rest are fixed.

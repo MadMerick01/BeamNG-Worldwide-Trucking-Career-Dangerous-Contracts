@@ -142,12 +142,12 @@ Review deal brings the vehicle out and opens its bill. Trade in your old car or 
 For classes above Heavy Rigid, buy a prime mover at the Prime Mover Depot, then visit the Trailer Yard and hitch a trailer behind your truck.
 
 # aircraft | Aircraft yard
-The Aircraft yard is in the Garage's shop. It sells the EF-2 Packhorse, our own heavy-lift helicopter, for {packhorsePrice}. You own it like a truck: it takes the same jobs, saves with your game and is repaired in the same way.
+The Aircraft yard is in the Garage's shop. It sells the EF-2 Waler, our own heavy-lift helicopter, for {packhorsePrice}. You own it like a truck: it takes the same jobs, saves with your game and is repaired in the same way.
 You need a Pilot licence to buy one and to take jobs in it. It costs {pilotPrice} once, at the Aircraft yard, whatever your truck licence. Flying doesn't add km to your truck licence.
 It comes with three XL cargo boxes, the same ones your trucks use, that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
 Fly to the pickup, land close to it and stop, then load. A hover doesn't count: it has to be on the ground. Deliver in the same way.
-It can be damaged like a truck, and a broken rotor or engine is a costly repair. Repairs, towing, insurance and fuel says who pays. The Packhorse help section says what can break.
-It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Packhorse help section has the controls.
+It can be damaged like a truck, and a broken rotor or engine is a costly repair. Repairs, towing, insurance and fuel says who pays. The Waler help section says what can break.
+It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Waler help section has the controls.
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
@@ -219,10 +219,10 @@ Hire a Bell 407 for {heliFee} to fly anywhere and scout towns and their jobs. Th
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 The helicopter is a free mod from the BeamNG forum. The Heli tab says which one and where to get it.
-Our own helicopter, the EF-2 Packhorse, is what you hire online. You can also buy one at the Aircraft yard and fly freight with it, online or on your own.
+Our own helicopter, the EF-2 Waler, is what you hire online. You can also buy one at the Aircraft yard and fly freight with it, online or on your own.
 
-# flyingtruck | Packhorse
-Online, the Packhorse tab hires our own heavy-lift helicopter, the EF-2 Packhorse, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version.
+# flyingtruck | Waler
+Online, the Waler tab hires our own heavy-lift helicopter, the EF-2 Waler, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version.
 The dash shows speed in km/h, rotor RPM, height, heading and climb for each pilot, with engine power, lift and turbine gauges beside the screens. Green is normal, amber is a warning and red is too far.
 The wheels roll, brake and steer, on springs and dampers. Come down gently: a hard landing uses up their travel and hits the stops.
 On the ground with the rotors at full speed, hold the stick (or up arrow) forward to taxi, and turn with the pedals (A and D). Pull back to brake, then to back up. Let go and it stops and parks itself. Space is the wheel brake.
@@ -234,7 +234,7 @@ It dents, its windows crack, and the doors and ramp tear off if you hit somethin
 Keep the blades clear of the ground, trees and buildings. A knock leaves a rotor weak and shaking, but it still flies, so land soon. Flying on into something breaks the blades off, and it can't fly on one rotor.
 A hard crash can weaken or stop an engine. It still flies on one engine with a light load. If both stop, keep some forward speed and glide down. Repairing or resetting it mends everything.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
-For a joystick, sit in the Packhorse, open Options, Controls, and and bind your axes to the first few Packhorse controls under Vehicle Specific: the two cyclic axes, the pedals and the collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
+For a joystick, sit in the Waler, open Options, Controls, and and bind your axes to the first few Waler controls under Vehicle Specific: the two cyclic axes, the pedals and the collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
 N turns the flying assists off and on.
 The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.

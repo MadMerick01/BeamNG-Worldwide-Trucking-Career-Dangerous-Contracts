@@ -1,4 +1,4 @@
--- earthFreightHeli/sound: how loud and how high each of the Packhorse's sounds plays (docs/HELICOPTER.md, "Sound"),
+-- earthFreightHeli/sound: how loud and how high each of the Waler's sounds plays (docs/HELICOPTER.md, "Sound"),
 -- and how far round the rotors have turned. Pure maths, like the other files here: efHeliFlight.lua does the playing.
 -- The sounds are loops made by tools/make_packhorse_sounds.py.
 local M = {}

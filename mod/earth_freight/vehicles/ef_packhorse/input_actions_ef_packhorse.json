@@ -1,24 +1,24 @@
-// The EF-2 Packhorse's own controls (MadMerick's helicopter, docs/HELICOPTER.md). Each axis feeds an input state that
+// The EF-2 Waler's own controls (MadMerick's helicopter, docs/HELICOPTER.md). Each axis feeds an input state that
 // lua/controller/efHeliFlight.lua reads. With Assists on (the default), the stick sets how far it leans, the pedals
 // how fast it turns and the collective how fast it climbs: let go of everything and it holds still.
 // The joystick axes come first in Options, Controls. The orders are below 1 so that they stay ahead of the game's own.
 {
-"efh_pitch"          :{"order": 0.01, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: cyclic forward and back (axis)", "desc":"Lean the nose down to fly forward, up to slow down"},
-"efh_roll"           :{"order": 0.02, "onChange":"input.event('efh_roll', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: cyclic left and right (axis)", "desc":"Lean left or right"},
-"efh_yaw"            :{"order": 0.03, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: pedals (axis)", "desc":"Turn the nose left or right"},
-"efh_collective"     :{"order": 0.04, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: collective (self-centring axis)", "desc":"Climb and descend (centred holds height with assists on)"},
-"efh_throttle"       :{"order": 0.05, "onChange":"local c = controller.getController('efHeliFlight') if c then c.setThrottle(VALUE) end", "title":"Packhorse: collective lever (joystick throttle)", "desc":"For a throttle that stays where you put it: the middle holds height with assists on; with them off it is the lever itself"},
-"efh_rotors"         :{"order": 0.06, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleEngines() end", "title":"Packhorse: engines start and stop", "desc":"Start or stop both engines. In the air, press twice to stop them"},
-"efh_assists"        :{"order": 0.07, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleAssists() end", "title":"Packhorse: assists on and off", "desc":"Turn the flying assists on or off"},
-"efh_brake"          :{"order": 0.08, "onChange":"local c = controller.getController('efHeliFlight') if c then c.setBrake(VALUE) end", "title":"Packhorse: wheel brakes", "desc":"Hold to brake the wheels on the ground"},
-"efh_ramp"           :{"order": 0.09, "onDown":"local c = controller.getController('efHeliDoors') if c then c.toggle('ramp') end", "title":"Packhorse: rear ramp", "desc":"Open or close the rear ramp"},
-"efh_doors"          :{"order": 0.10, "onDown":"local c = controller.getController('efHeliDoors') if c then c.toggleBoth() end", "title":"Packhorse: cockpit doors", "desc":"Open or close both cockpit doors"},
-"efh_pitch_forward"  :{"order": 0.11, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "title":"Packhorse: cyclic forward", "desc":"Nose down, fly forward"},
-"efh_pitch_back"     :{"order": 0.12, "onChange":"input.event('efh_pitch', -VALUE, FILTERTYPE)", "title":"Packhorse: cyclic back", "desc":"Nose up, slow down"},
-"efh_roll_left"      :{"order": 0.13, "onChange":"input.event('efh_roll', -VALUE, FILTERTYPE)", "title":"Packhorse: cyclic left", "desc":"Lean left"},
-"efh_roll_right"     :{"order": 0.14, "onChange":"input.event('efh_roll', VALUE, FILTERTYPE)", "title":"Packhorse: cyclic right", "desc":"Lean right"},
-"efh_yaw_left"       :{"order": 0.15, "onChange":"input.event('efh_yaw', -VALUE, FILTERTYPE)", "title":"Packhorse: pedal left", "desc":"Turn the nose left"},
-"efh_yaw_right"      :{"order": 0.16, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "title":"Packhorse: pedal right", "desc":"Turn the nose right"},
-"efh_collective_up"  :{"order": 0.17, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "title":"Packhorse: collective up", "desc":"Climb"},
-"efh_collective_down":{"order": 0.18, "onChange":"input.event('efh_collective', -VALUE, FILTERTYPE)", "title":"Packhorse: collective down", "desc":"Descend"}
+"efh_pitch"          :{"order": 0.01, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "isCentered":true, "title":"Waler: cyclic forward and back (axis)", "desc":"Lean the nose down to fly forward, up to slow down"},
+"efh_roll"           :{"order": 0.02, "onChange":"input.event('efh_roll', VALUE, FILTERTYPE)", "isCentered":true, "title":"Waler: cyclic left and right (axis)", "desc":"Lean left or right"},
+"efh_yaw"            :{"order": 0.03, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "isCentered":true, "title":"Waler: pedals (axis)", "desc":"Turn the nose left or right"},
+"efh_collective"     :{"order": 0.04, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "isCentered":true, "title":"Waler: collective (self-centring axis)", "desc":"Climb and descend (centred holds height with assists on)"},
+"efh_throttle"       :{"order": 0.05, "onChange":"local c = controller.getController('efHeliFlight') if c then c.setThrottle(VALUE) end", "title":"Waler: collective lever (joystick throttle)", "desc":"For a throttle that stays where you put it: the middle holds height with assists on; with them off it is the lever itself"},
+"efh_rotors"         :{"order": 0.06, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleEngines() end", "title":"Waler: engines start and stop", "desc":"Start or stop both engines. In the air, press twice to stop them"},
+"efh_assists"        :{"order": 0.07, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleAssists() end", "title":"Waler: assists on and off", "desc":"Turn the flying assists on or off"},
+"efh_brake"          :{"order": 0.08, "onChange":"local c = controller.getController('efHeliFlight') if c then c.setBrake(VALUE) end", "title":"Waler: wheel brakes", "desc":"Hold to brake the wheels on the ground"},
+"efh_ramp"           :{"order": 0.09, "onDown":"local c = controller.getController('efHeliDoors') if c then c.toggle('ramp') end", "title":"Waler: rear ramp", "desc":"Open or close the rear ramp"},
+"efh_doors"          :{"order": 0.10, "onDown":"local c = controller.getController('efHeliDoors') if c then c.toggleBoth() end", "title":"Waler: cockpit doors", "desc":"Open or close both cockpit doors"},
+"efh_pitch_forward"  :{"order": 0.11, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "title":"Waler: cyclic forward", "desc":"Nose down, fly forward"},
+"efh_pitch_back"     :{"order": 0.12, "onChange":"input.event('efh_pitch', -VALUE, FILTERTYPE)", "title":"Waler: cyclic back", "desc":"Nose up, slow down"},
+"efh_roll_left"      :{"order": 0.13, "onChange":"input.event('efh_roll', -VALUE, FILTERTYPE)", "title":"Waler: cyclic left", "desc":"Lean left"},
+"efh_roll_right"     :{"order": 0.14, "onChange":"input.event('efh_roll', VALUE, FILTERTYPE)", "title":"Waler: cyclic right", "desc":"Lean right"},
+"efh_yaw_left"       :{"order": 0.15, "onChange":"input.event('efh_yaw', -VALUE, FILTERTYPE)", "title":"Waler: pedal left", "desc":"Turn the nose left"},
+"efh_yaw_right"      :{"order": 0.16, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "title":"Waler: pedal right", "desc":"Turn the nose right"},
+"efh_collective_up"  :{"order": 0.17, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "title":"Waler: collective up", "desc":"Climb"},
+"efh_collective_down":{"order": 0.18, "onChange":"input.event('efh_collective', -VALUE, FILTERTYPE)", "title":"Waler: collective down", "desc":"Descend"}
 }

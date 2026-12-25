@@ -262,6 +262,10 @@ local function corp(c)
 end
 M.cleanCorp = corp
 
+-- Vehicles of ours that have been renamed: a car saved under the old name gets the new one when it is loaded.
+local RENAMED = { ['EF-2 Packhorse'] = 'EF-2 Waler' }
+local function carName(name) return RENAMED[name or ''] or name end
+
 -- A parked car (Your cars, fleet.lua), kept as the active car is: its config, name, the damage it owes, its fuel,
 -- and for a second-hand car what was paid for it and its kilometres. Returns a clean copy, or nil.
 function M.storedCar(car)
@@ -270,7 +274,7 @@ function M.storedCar(car)
   if not config or not optionalString(car.name) or not amount(car.damage) or not amount(car.fuelLitres)
       or not amount(car.value) or not amount(car.km) or not amount(car.worth) then return nil end
   -- worth: what it was worth with its parts when it was parked, for its card in Your cars.
-  return { config = config, name = car.name, damage = car.damage, fuelLitres = car.fuelLitres, value = car.value, km = car.km,
+  return { config = config, name = carName(car.name), damage = car.damage, fuelLitres = car.fuelLitres, value = car.value, km = car.km,
     worth = car.worth, assetId = depotFleet.identity(car.assetId), parking = depotFleet.clean(car.parking), parkingSize = depotFleet.cleanSize(car.parkingSize) }
 end
 
@@ -502,7 +506,7 @@ function M.validate(s)
   return {
     schemaVersion = M.SCHEMA, profileId = 'default', generation = s.generation,
     base = location.copy(s.base), resume = resume, progression = p,
-    vehicle = { model = s.vehicle.model, configuration = s.vehicle.configuration, config = vehicleConfig, name = s.vehicle.name,
+    vehicle = { model = s.vehicle.model, configuration = s.vehicle.configuration, config = vehicleConfig, name = carName(s.vehicle.name),
       damage = s.vehicle.damage, fuelLitres = s.vehicle.fuelLitres, value = s.vehicle.value, km = s.vehicle.km,
       worth = s.vehicle.worth, assetId = depotFleet.identity(s.vehicle.assetId), parking = depotFleet.clean(s.vehicle.parking) },
     atStart = s.atStart, load = cargo, offer = offer, playerName = s.playerName, needs = recent, beacon = found,

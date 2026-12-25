@@ -1,4 +1,4 @@
-"""Builds the EF-2 Packhorse Lifter model in Blender, by MadMerick's design document and concept picture.
+"""Builds the EF-2 Waler Lifter model in Blender, by MadMerick's design document and concept picture.
 
 Run with Blender 4.2 (or the bpy 4.2 module):
     blender --background --python tools/blender/build_lifter.py -- <out.dae> [render_dir]
