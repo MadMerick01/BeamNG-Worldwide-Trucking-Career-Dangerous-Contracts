@@ -28,8 +28,9 @@ def pointer(m, a, b, angle, r, length, mat):
     """A gauge's needle: a slim blade with a pointed tip and a short tail."""
     d = Vector((math.sin(math.radians(angle)), math.cos(math.radians(angle)), 0))
     s, o = Vector((d.y, -d.x, 0)) * r, Vector((a, b, 0))
+    # Counter-clockwise as the pilot sees it: the game does not draw a face from behind.
     m.raw([o - d * r * 0.22 + s * 0.05, o + s * 0.055, o + d * r * (length - 0.14) + s * 0.03, o + d * r * length,
-           o + d * r * (length - 0.14) - s * 0.03, o - s * 0.055, o - d * r * 0.22 - s * 0.05], [tuple(reversed(range(7)))], mat)
+           o + d * r * (length - 0.14) - s * 0.03, o - s * 0.055, o - d * r * 0.22 - s * 0.05], [tuple(range(7))], mat)
 
 
 def case(m, a, b, r, knob=False):

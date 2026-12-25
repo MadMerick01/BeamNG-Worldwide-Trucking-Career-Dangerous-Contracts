@@ -753,6 +753,7 @@ Levers, switches, pedals and both sticks move with the controls. The clickable o
 - `earthFreightPlane/gauges.lua` works out exhaust heat, oil and volts with the Waler's maths.
 - Lights: stall, engine, oil, fuel low, hatch, brake.
 - The model's cowling ran back over the pilots' laps as a closed lid. `jahash_dash.py` opens it behind the firewall and lines the sides.
+- The gauge needles, the cabin lining and some stripes faced the wrong way, and the game does not draw a face from behind. Blender's pictures hide this, so `tests/test_model_faces.py` checks it.
 - Not built: moving yokes, levers and pedals, a battery switch, a trim gauge and clickable switches.
 
 ### Sound
