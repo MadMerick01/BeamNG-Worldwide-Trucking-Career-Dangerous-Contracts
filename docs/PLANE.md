@@ -49,7 +49,7 @@ Load `earthFreightPlane/balance` and `earthFreightPlane/flight` from the vehicle
 
 ## The test aircraft
 
-Build step 2, and the controls and assists of step 3. It is in the vehicle selector as **EF-3 Jahash**, in two versions: Freight, with three L cargo boxes, and Empty. It is not for sale in the career.
+Build step 2, and the controls and assists of step 3. It is in the vehicle selector as **EF-3 Jahash**, in two versions: Freight, with three L cargo boxes, and Empty. It can be hired in the career like the Waler (`heli.JAHASH`: the empty version, from the Garage's Shop and beside Relocate), but it is not for sale and carries no jobs.
 
 | File | Job |
 | --- | --- |

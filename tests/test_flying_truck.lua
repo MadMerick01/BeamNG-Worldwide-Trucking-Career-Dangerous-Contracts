@@ -162,6 +162,7 @@ local function game(online, hire)
   local c, io, a, g = F.controller({ aircraft = ac })
   g.configParts[heli.FLYING_TRUCK.config] = { body = 'us_semi_body' }
   g.configParts[heli.PACKHORSE.config] = { body = 'ef_packhorse' }
+  g.configParts[heli.JAHASH.config] = { body = 'ef_jahash' }
   local tick = c.tick
   c.tick = function(self, dt)
     a.vehicle = { id = g.vehicleId, model = g.model }
@@ -207,6 +208,42 @@ for _, online in ipairs({ true, false }) do
   T.check(c:awayText():find('Hire EF-2 Waler tab', 1, true) ~= nil, 'career buttons say so')
   g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+end
+
+-- MadMerick's Jahash, beside the Waler: its own button and confirmation, the same price and rules.
+for _, online in ipairs({ true, false }) do
+  local file = io.open(dir .. '/../mod/earth_freight/' .. heli.JAHASH.config); T.check(file ~= nil, 'the Jahash ships'); if file then file:close() end
+  local c, _, g, ac = game(online, heli.PACKHORSE)
+  local p = c:view().heli.plane
+  T.check(p.hireAllowed and not p.armed, 'on offer')
+  T.check(not c:hireHeli('plane'), 'the first press asks')
+  local v = c:view().heli
+  T.check(v.plane.armed and not v.armed, 'only its own button asks to confirm'); T.check(v.feedback:find('Jahash', 1, true) and v.feedback:find('straight, clear road', 1, true), 'and says what it needs')
+  T.check(not c:hireHeli(), 'pressing the other button only asks about the Waler'); v = c:view().heli
+  T.check(v.armed and not v.plane.armed, 'one at a time'); T.eq(c.profile.progression.balance, 5000, 'nothing paid')
+  c:hireHeli('plane'); c:watchHire(); T.check(c:view().heli.plane.armed, 'it waits for the second press')
+  T.check(c:hireHeli('plane'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.eq(g.spawns[#g.spawns].config, heli.JAHASH.config, 'the Jahash spawned')
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c:view().flash.title, 'JAHASH HIRED', 'told so'); v = c:view().heli
+  T.eq(v.craft, 'Jahash', 'named so'); T.check(v.hired.plane, 'the HUD knows which'); T.eq(v.plane, nil, 'no hiring while hired')
+  T.check(c:awayText():find('hired Jahash. Press Back to my car on the Hire EF-3 Jahash tab', 1, true) ~= nil, 'career buttons say so')
+  T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
+  if online then
+    g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+    T.eq(c:view().flash.title, 'JAHASH CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+  else
+    ac.height = function() return 0.9 end
+    c:backToCar(); T.check(c:backToCar(), 'back to the car'); c:vehicleSpawned(); c:tick(0.1)
+    T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
+  end
+end
+-- It never turns up: the money comes back.
+do
+  local c, _, g = game(false, heli.PACKHORSE)
+  c:hireHeli('plane'); c:hireHeli('plane'); g.model = 'pickup'
+  F.advance(c, heli.SPAWN_SECONDS + 1)
+  T.eq(c.hire, nil, 'called off'); T.eq(c.profile.progression.balance, 5000, 'refunded'); T.check(c.heliFeedback:find('The Jahash did not turn up', 1, true) ~= nil, 'and says so')
 end
 
 -- The Hover Rhino, if it is put back on hire: no mod needed, $1,000; it is started in the truck, and again every couple of seconds.

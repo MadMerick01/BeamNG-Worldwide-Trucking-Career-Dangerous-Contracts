@@ -392,7 +392,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
     assert.ok(html.indexOf(always) > -1 && html.indexOf(always) < panels, always)
   }
   for (const id of ['route', 'town']) assert.ok(html.includes(`ng-if="jobsPane('${id}')"`), id)
-  for (const id of ['garage', 'relocate', 'heli']) assert.ok(html.includes(`ng-if="tab === '${id}'"`), id)
+  for (const id of ['garage', 'relocate', 'heli']) assert.ok(html.includes(`ng-if="tab === '${id}'`), id)
   for (const action of ['cancelPay(); buyParts()', 'revertParts()', 'cancelPay(); buyCar()', 'revertCar()', 'requestRepairQuote()', 'repairVehicle()',
     'newGame()', 'cancelNewGame()', 'deliverJob()', 'refuel()', 'abandonJob()', 'takeJob(j)', 'claimInsurance()', 'teleportToResume()', 'startHere()']) {
     assert.ok(html.includes(`ng-click="${action}"`), action)
@@ -401,7 +401,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'home', 'tour', 'streetview', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'plane', 'home', 'tour', 'streetview', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -722,7 +722,7 @@ test('the parts bill box shows over the parts menu until closed, paid or the men
 
 test('the Heli tab hires, goes back to the car, and opens when a hire starts', () => {
   const a = app()
-  const heli = html.slice(html.indexOf(`ng-if="tab === 'heli'"`))
+  const heli = html.slice(html.indexOf(`ng-if="tab === 'heli' || tab === 'plane'"`))
   for (const part of ['ng-click="hireHeli()"', 'ng-click="backToCar()"', 'ng-click="openHeliMod()"', 'Needs the {{data.heli.modName}} mod']) {
     assert.ok(heli.includes(part), part)
   }
@@ -1252,7 +1252,7 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   const a = app()
   const pg = id => a.scope.pages.find(p => p.id === id)
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage']],
-    ['Relocate', ['relocate', 'heli']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
+    ['Relocate', ['relocate', 'heli', 'plane']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
     ['Street View', ['streetview']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
   assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'World Tour', 'Mayday Rescue'], 'the main pages, big')
   assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
@@ -1631,6 +1631,24 @@ test('Waler: the Heli button and the Shop say Hire EF-2 Waler, and the hired car
   const keys = html.slice(html.indexOf('ef-rhino-keys'), html.indexOf('ef-rhino-keys') + 700)
   assert.match(keys, /Thrust up \(Hover Rhino\)/); assert.match(keys, /Thrust down \(Hover Rhino\)/); assert.match(keys, /Gameplay/)
 })
+test('Jahash: its own buttons in the Shop and beside Relocate hire it, and its hired card shows its keys', () => {
+  const a = app()
+  const plane = { hireAllowed: false, runwayMetres: 300 }
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, plane } })
+  assert.equal(a.scope.tabLabel(a.scope.tabs.find(t => t.id === 'plane'), a.scope.data), 'Hire EF-3 Jahash')
+  a.scope.hirePlane()
+  assert.ok(!a.commands.some(c => c.includes('hireHeli')), 'nothing sent while it is not allowed')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, plane: { ...plane, hireAllowed: true } } })
+  a.scope.hirePlane()
+  assert.ok(a.commands.includes(fixed("hireHeli('plane')")), 'hire sent')
+  a.scope.setTab('route')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { plane: true, stage: 'flying', car: {} } }, beacon: { pickup: {} } })
+  assert.equal(a.scope.tab, 'plane', 'the hire opens its tab')
+  assert.equal(a.scope.tabAlert('plane'), true, 'a beacon marks it'); assert.equal(a.scope.tabAlert('heli'), false)
+  const tile = html.slice(html.indexOf('ef-shop-strip">'), html.indexOf('Parking bays<span>'))
+  assert.match(tile, /ng-if="data\.heli\.plane && !data\.heli\.hired"[^>]*ng-click="hirePlane\(\)" ng-disabled="!data\.heli\.plane\.hireAllowed"/, 'a tile in the Shop')
+  assert.match(html, /ef-hire-plane[^]{0,2500}'Confirm hire' : 'Hire EF-3 Jahash'/); assert.match(html, /ef-jahash-keys[^]{0,300}starts the engine/)
+})
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
@@ -1837,7 +1855,7 @@ test('Radio tab: opens the radio page in the browser, shows what it plays, and c
   a.scope.data.radio.url = 'http://evil.example/radio")x("'
   a.scope.copyRadio()
   assert.equal(a.commands.length, count, 'only the radio address')
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'radio'"`), html.indexOf(`ng-if="tab === 'heli'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'radio'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane'"`))
   for (const part of ['openRadio()', 'copyRadio()', 'data.radio.playing', 'Open radio', "help('extras')"]) assert.ok(panel.includes(part), part)
   assert.ok(help.includes('Radio Browser'), 'the help page says where the stations come from')
 })
@@ -1868,7 +1886,7 @@ test('every list of rows with a button keeps its rows between updates', () => {
 
 test('Time Trials tab: the free race car, races a track and runs the run buttons only when Lua allows them', () => {
   const a = app()
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane'"`))
   assert.ok(!html.includes('buyRaceCar'), 'nothing to buy: the race car is free')
   for (const part of ['raceTrack(tr)', 'trialBack()', "help('trials')", 'Last week', 'Race this track', 'data.trials.paused'])
     assert.ok(panel.includes(part), part + ' on the Time Trials tab')
@@ -1969,7 +1987,7 @@ test('Land Race and Leaderboard tab: copies the live page address, shows the rac
   assert.equal(a.commands.length, count + 1, 'one command')
   assert.equal(a.commands.at(-1), 'setClipboard("https://madmerick01.github.io/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/")', 'copies only, opens nothing')
   assert.equal(a.scope.intro.liveCopied, true)
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'race'"`), html.indexOf(`ng-if="tab === 'heli'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'race'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane'"`))
   const address = panel.indexOf('copyLiveAddress()'), online = panel.indexOf('ng-if="data.standings"'), single = panel.indexOf('ng-if="!data.online"')
   assert.ok(address >= 0 && address < online && online < single, 'the address on top, then the race, then single player')
   for (const part of ['Copy address', 'Land race', 'Season leaderboard', 'How to play online', 'The land race is online only'])
