@@ -13,6 +13,7 @@ local SURFACE_RATE = 2.4         -- full travels a second for the other surfaces
 local HATCH_SECONDS = 4
 local LEVER_RATE = 0.6           -- how fast the power keys move the lever
 local LEVER_REST = 0.08          -- a sprung stick this near its middle leaves the lever alone
+local SLIP_MOST = 20             -- degrees the slip ball can roll, as in jahash_gauges.py
 local OUT = 0.033                -- a main leg hanging this much (m) further than when parked empty is off the ground
 local NOTCHES = { 0, 0.5, 1 }
 -- Where the frame is measured from: a node near the middle, and its place in the model (aft and up).
@@ -35,11 +36,12 @@ local COST = { hit = 1500, knock = 1500, prop = 8000, engine = 15000, glass = 10
 local SAID = { tip_l = 'the left wing tip has torn off!', tip_r = 'the right wing tip has torn off!', wing_l = 'the left wing has torn off!',
                wing_r = 'the right wing has torn off!', tail = 'the tail has torn off!' }
 local PROP_RADIUS, WING_FROM, WING_END = 1.35, 2.2, 7.2     -- a wing is felt along from its first nodes to its tip
+local INSIDE = { stall = true, wind = true, flap_motor = true }      -- these sounds come from over the cockpit, the rest from the nose or the hatch
 local LEAK = 2                   -- litres a second from a torn wing, until its half of the fuel has gone
 local parts                      -- the maths files, by name
 local fly, engine, pilot         -- the air, the engine and the assists, as they stand
 local nodes, cids, rest, weighed = nil, {}, {}, 0
-local lastF, lastU, lastS
+local lastF, lastU, lastS, lastVel
 local ours, replay = false, false
 local lever, notch, flap, brakeKey, steer = 0, 1, 0, 0, 0
 local surfaces = { elevator = 0, aileron = 0, rudder = 0 }
@@ -48,7 +50,8 @@ local hatchTo
 local reversing = false
 local angle, starter, cranking = 0, 0, false
 local loops, knocks, levels = nil, {}, {}
-local hatchSeen, hatchStill = 0, 1
+local hatchSeen, hatchStill, flapSeen, flapStill = 0, 1, 0, 1
+local dash, slip = nil, 0         -- how warm the engine's gauges are, and where the slip ball hangs (degrees)
 local harm, shownNow, feel, leakTo = nil, {}, 0, nil       -- damage.lua's table, the damage last shown, and where a leak ends
 local burnt, burnWait, warned = 0, 0, false
 local sentBrake, sentPark, sentAt
@@ -114,7 +117,7 @@ local function startSounds()
   if loops then return end
   loops = {}
   for _, name in ipairs(parts.sound.LOOPS) do
-    local id = source(name, 'AudioDefaultLoop3D', name == 'hatch_motor' and 't0fc' or name == 'stall' and 'c0rc' or 'hub')
+    local id = source(name, 'AudioDefaultLoop3D', name == 'hatch_motor' and 't0fc' or INSIDE[name] and 'c0rc' or 'hub')
     if id then obj:setVolumePitchCT(id, 0, 1, 0, 0); obj:playSFX(id); loops[name] = id end
   end
 end
@@ -152,7 +155,8 @@ local function show(dt)
   showDamage()
   local starting = shown('efj_starting') > 0
   local hatch = shown('efj_hatch')
-  if starting or ng > 0.01 or hatch ~= hatchSeen then startSounds() end
+  local flaps, speed = shown('efj_flap'), shown('efj_aspd')
+  if starting or ng > 0.01 or hatch ~= hatchSeen or flaps ~= flapSeen or speed > 40 then startSounds() end
   if starting and not cranking then knock('engine_start', 'hub') end
   starter, cranking = sound.fadeStarter(starter, starting, dt), starting
   if hatch ~= hatchSeen then
@@ -160,13 +164,15 @@ local function show(dt)
     hatchStill = 0
   else hatchStill = hatchStill + dt end
   hatchSeen = hatch
+  flapSeen, flapStill = flaps, flaps ~= flapSeen and 0 or flapStill + dt
   if not loops then return end
   if replay then
     replay = false
     for _, id in pairs(loops) do obj:playSFX(id) end
   end
-  -- Online the hatch moves in steps, so its motor runs on a moment between them.
+  -- Online the hatch and the flaps move in steps, so their motors run on a moment between them.
   sound.levels(levels, rpm, share, ng, starter, shown('efj_stall') > 0, hatchStill < 0.25 and hatch > 0 and hatch < 1)
+  sound.air(levels, speed, math.abs(shown('efj_slip')), flapStill < 0.25)
   for name, level in pairs(levels) do if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end end
 end
 
@@ -221,12 +227,13 @@ local function fresh()
   nodes, lastF, askedAt, sentBrake, hatchTo = nil, nil, nil, nil, nil
   brakeKey, steer, reversing = 0, 0, false
   surfaces.elevator, surfaces.aileron, surfaces.rudder = 0, 0, 0
+  dash, slip, lastVel = nil, 0, nil
   clearDamage()
 end
 
 local function init()
   parts = {}
-  for _, name in ipairs({ 'flight', 'engine', 'ground', 'assists', 'body', 'sound', 'damage' }) do
+  for _, name in ipairs({ 'flight', 'engine', 'ground', 'assists', 'body', 'sound', 'damage', 'gauges' }) do
     parts[name] = load(name)
     if not parts[name] then parts = nil; return end
   end
@@ -327,6 +334,39 @@ local function feelDamage(vel, f, u, s, dt)
   for _, what in ipairs(D.look(harm, at, vel, bent, dt)) do broke(what) end
 end
 
+-- The dash's needles and warning lights (jahash_gauges.py lists them). vel = velocity now, was = a frame ago.
+local function showDash(pos, vel, was, a, fuel, park, dt)
+  local e = electrics.values
+  if not dash then
+    dash = parts.gauges.new()
+    if engine.lit then dt = 1e3 end                    -- a reset with the engine running: already warm
+  end
+  e.efj_aspd = math.min(400, round(a.speed * 3.6, 1))
+  e.efj_alt = round(pos.z, 1)
+  e.efj_vsi = clamp(round(vel.z, 0.1), -15, 15)
+  local f = obj:getDirectionVector()
+  e.efj_heading = round(math.deg(math.atan2(f.x, f.y)), 1) % 360
+  e.efj_roll, e.efj_nose = round(math.deg(a.bank), 0.5), clamp(round(math.deg(a.nose), 0.5), -15, 15)
+  -- The ball hangs where a weight on a string would: gravity less what the aircraft itself is doing.
+  if was and dt < 1 then
+    local u = obj:getDirectionVectorUp():normalized()
+    local s = f:normalized():cross(u)
+    local pull = (was - vel) * (1 / dt) - vec3(0, 0, 9.81)
+    local hangs = clamp(math.deg(math.atan2(pull:dot(s), math.max(1, -pull:dot(u)))), -SLIP_MOST, SLIP_MOST)
+    slip = slip + (hangs - slip) * (1 - math.exp(-dt / 0.35))
+  end
+  e.efj_slip = round(slip, 0.5)
+  local left = fuel and math.max(0, fuel.remainingVolume - burnt) / math.max(1, tonumber(fuel.capacity) or 460) or nil
+  e.efj_fuel = left and round(left, 0.005) or 1
+  local ok, t = pcall(function() return os.date('*t') end)
+  e.efj_clock = ok and type(t) == 'table' and round(t.hour % 12 + t.min / 60, 0.001) or 0
+  local now = parts.gauges.step(dash, {
+    engine = engine, propeller = engine.rpm / parts.engine.RPM, health = harm.health.engine, airborne = airborne, fuel = left,
+    fuelled = not fuel or fuel.remainingVolume - burnt > 0.3, hatch = shown('efj_hatch') > 0.01, brake = park,
+  }, dt)
+  for name, x in pairs(now) do e['efj_' .. name] = x end
+end
+
 local function updateGFX(dt)
   if not parts or not dt or dt <= 0 or dt > 0.2 then return end
   clock = clock + dt
@@ -421,6 +461,8 @@ local function updateGFX(dt)
   e.efj_stall = airborne and speed > 15 and a.alpha > parts.sound.WAILS and 1 or 0
   burn(fuel, run.flow * dt / parts.engine.FUEL_KG_PER_LITRE, dt)
   brakes(brake, park, dt)
+  showDash(pos, vel, lastVel, a, fuel, park, dt)
+  lastVel = vel
   show(dt)
 end
 

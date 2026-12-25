@@ -1,5 +1,7 @@
 """The materials of MadMerick's EF-3 Jahash, shared by the game's model and its main.materials.json."""
 
+from jahash_gauges import LAMPS
+
 # key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
 MATERIALS = {
     'orange': ('efj_paint_orange', (0.80, 0.13, 0.012), 0.38, 0.1, 1, 0),       # as the Waler's
@@ -18,6 +20,11 @@ MATERIALS = {
     'blade': ('efj_blade', (0.029, 0.031, 0.034), 0.5, 0, 1, 0),
     'blade_tip': ('efj_blade_tip', (0.90, 0.48, 0.02), 0.45, 0, 1, 0),
     'blur': ('efj_prop_still', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),            # unseen until the propeller is up to speed
+    'dial': ('efj_dials', (0.5, 0.5, 0.5), 0.35, 0, 1, 0),                      # every instrument face and label
+    'mark': ('efj_gauge_mark', (0.85, 0.85, 0.80), 0.5, 0, 1, 0.5),
+    'needle': ('efj_gauge_needle', (0.95, 0.25, 0.02), 0.5, 0, 1, 0.6),
+    # Each warning light's lit picture, unseen until the game swaps in the dials' own material.
+    **{f'lamp{i}': (f'efj_warning_{i}', (0, 0, 0), 0.6, 0, 0, 0) for i in range(len(LAMPS))},
 }
 
 # The names in 'EF-3 Jahash.blend'. The left wing tip's light is red and the right one's green.

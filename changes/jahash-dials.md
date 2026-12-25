@@ -1,0 +1,5 @@
+- **The EF-3 Jahash has a working dashboard.** The pilot now has dials for speed, height, heading and climb, an artificial horizon and a slip ball, and nine small gauges for the propeller, engine, oil, fuel, volts and flaps. The passenger has speed, height and a clock with your own time.
+- Six warning lights show a stall, a wrecked engine, low oil pressure, low fuel, an open hatch and the parking brake.
+- Fixed: a panel over the Jahash's cockpit hid the dashboard, the controls and the floor from the pilot's seat. The seat view has also moved back a little, so you can see the dials and the runway together.
+- You can hear the wind over the Jahash's cabin, louder the faster you fly, and the flap motor when the flaps move.
+- Your saves still work, and there's nothing you need to do.

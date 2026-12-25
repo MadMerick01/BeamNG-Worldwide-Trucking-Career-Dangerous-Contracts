@@ -126,6 +126,22 @@ do
 
   local source = read(BASE .. 'lua/controller/efPlaneFlight.lua')
   local actions, keys, orders = readJson(BASE .. 'input_actions_ef_jahash.json'), readJson(BASE .. 'inputmaps/keyboard.json'), {}
+  -- The game writes the number where VALUE stands and runs the line: it must work, and mirror, either side of the middle.
+  for _, folder in ipairs({ 'ef_jahash', 'ef_packhorse' }) do
+    for name, act in pairs(readJson('vehicles/' .. folder .. '/input_actions_' .. folder .. '.json')) do
+      local at = {}
+      for i, x in ipairs(act.isCentered and { 0.5, 0, -0.5 } or act.onChange and { 0, 0.5 } or {}) do
+        local line = act.onChange:gsub('VALUE', ('%f'):format(x)):gsub('FILTERTYPE', '2')
+        local run = loadstring(line)
+        T.check(run, name .. ' at ' .. x .. ' is a line that runs: ' .. line)
+        if run then
+          setfenv(run, { input = { event = function(_, v) at[i] = v end }, controller = { getController = function() end } })
+          run()
+        end
+      end
+      if act.isCentered then T.near(math.abs((at[1] or 0) - (at[3] or 0)), 1, 1e-6, name .. ' moves both ways') end
+    end
+  end
   for name, a in pairs(actions) do
     T.check(a.order > 0 and a.order < 1 and not orders[a.order], name .. ' has a place of its own, before the game\'s'); orders[a.order] = true
     local call = (a.onChange or a.onDown):match('c%.(%w+)%(')
@@ -440,7 +456,7 @@ do
     local o, l, u = at[p[3]], at[p[4]], at[p[5]]
     T.check(l.x > o.x, p[2] .. ': the second node is to the left'); T.near(l.z, o.z, 1e-6, p[2] .. ': and level'); T.near(l.y, o.y, 1e-6, p[2] .. ': and not ahead')
     T.near(u.x, o.x, 1e-6, p[2] .. ': the third is not to a side')
-    local own = p[2]:find('flap') and 'efj_wing_' .. p[2]:sub(-1) or p[2]:find('aileron') and 'efj_tip_' .. p[2]:sub(-1) or (p[2]:find('rudder') or p[2]:find('elevator')) and 'efj_tail' or 'efj_frame'
+    local own = p[2]:find('^efj_flap') and 'efj_wing_' .. p[2]:sub(-1) or p[2]:find('aileron') and 'efj_tip_' .. p[2]:sub(-1) or (p[2]:find('rudder') or p[2]:find('elevator')) and 'efj_tail' or 'efj_frame'
     for k = 3, 5 do T.eq(groupOf[p[k]], own, p[2] .. ' leaves with its piece') end
     if p[2] == 'efj_prop' then T.eq(p[13] and p[13].breakGroup, 'efj_blades', 'the propeller can be taken away') end
   end
@@ -504,6 +520,44 @@ do
   -- Another player's copy shows what arrives and breaks nothing by itself.
   g = start({ remote = true }); electrics.values.efj_lost_wing_l = 1; g.step(); g.step()
   T.eq(table.concat(g.broken, ','), 'efj_wing_l', 'their lost wing is seen here, once'); T.eq(g.cost, 0, 'their repair is theirs')
+end
+
+-- ===== The dash =========================================================================================================
+do
+  -- Every needle and warning light follows something the controller really works out.
+  local g = up(); g.run(20)
+  local needles = 0
+  local e = setmetatable({}, { __index = function(_, k) return electrics.values[k] end, __newindex = function(_, k, x) electrics.values[k] = x end })
+  for i = 2, #part.props do
+    local p = part.props[i]
+    if p[2]:find('^efj_needle_') then needles = needles + 1; T.eq(type(e[p[1]]), 'number', p[2] .. ' shows ' .. p[1]) end
+  end
+  T.eq(needles, 22, 'all the needles, the horizon and the slip ball')
+  for name, m in pairs(part.glowMap) do
+    if name:find('^efj_warning_') then T.eq(type(e[next(m.simpleFunction)]), 'number', name .. ' follows ' .. next(m.simpleFunction)) end
+  end
+  T.near(e.efj_aspd, g.speed, 1.5, 'speed'); T.near(e.efj_alt, g.height, 4, 'height'); T.near(e.efj_roll, g.bank, 1, 'lean'); T.near(e.efj_nose, g.nose, 1, 'nose')
+  T.check(e.efj_egt > 500 and e.efj_egt < 800 and e.efj_oil_p > 4 and e.efj_volts == 28, 'the engine is in the green')
+  T.near(e.efj_slip, 0, 1.5, 'the ball is in the middle')
+  T.check(e.efj_w_engine + e.efj_w_oil + e.efj_w_fuel + e.efj_w_hatch + e.efj_w_brake + e.efj_stall == 0, 'and no light is on')
+  -- A foot on the right pedal pushes the nose right: it slips left and the ball rolls left.
+  g.run(2, function() return { yaw = 0.8 } end); T.check(e.efj_slip < -2, 'too much right pedal sends the ball left (' .. e.efj_slip .. ')')
+  g = up(); g.run(1.5, function() return { roll = 0.8 } end); T.check(e.efj_roll > 15 and g.bank > 15, 'the horizon leans right in a right turn'); local h = e.efj_heading
+  g.run(5, function() return { roll = 0.8 } end); T.check((e.efj_heading - h) % 360 > 5 and (e.efj_heading - h) % 360 < 180, 'and the heading grows')
+  -- The wind and the flaps' motor.
+  T.check(g.volume.wind > 0.1, 'the wind is heard'); T.eq(g.volume.flap_motor, 0, 'the flap motor is quiet')
+  g.c.moveFlaps(1); g.run(1); T.check(g.volume.flap_motor > 0, 'until the flaps move'); g.run(4); T.eq(g.volume.flap_motor, 0, 'and stops with them')
+  -- Parked and cold, then starting.
+  g = start(); g.run(1)
+  T.eq(e.efj_w_brake, 1, 'parked: the brake light is on'); T.eq(e.efj_w_oil, 0, 'but nothing warns of a cold engine'); T.near(e.efj_volts, 24.5, 0.6, 'the battery')
+  T.eq(e.efj_aspd, 0, 'no speed'); T.near(e.efj_slip, 0, 1, 'and the ball rests in the middle')
+  g.c.toggleEngine(); g.run(3); T.check(e.efj_volts < 22 and e.efj_w_oil == 1, 'the starter drags the volts down and there is no oil pressure yet')
+  g.run(15); T.check(e.efj_volts == 28 and e.efj_w_oil == 0 and e.efj_egt > 300, 'then it runs')
+  g.c.toggleHatch(); g.run(1); T.eq(e.efj_w_hatch, 1, 'the hatch light')
+  -- A wrecked engine, and a low tank.
+  g = up(); g.run(0.5); g.jolt(vec3(0, 25, 0), 90000); g.run(2); T.eq(e.efj_w_engine, 1, 'the engine light')
+  g = up({ fuel = 25 }); g.run(1); T.eq(e.efj_w_fuel, 1, 'the fuel light'); T.check(e.efj_fuel < 0.12, 'and the needle')
+  local r = start({ remote = true }); e.efj_aspd = 250; r.run(1); T.check(r.volume.wind > 0.2, "another player's plane is heard rushing past"); e.efj_aspd = 0
 end
 
 T.done('test_plane_game')

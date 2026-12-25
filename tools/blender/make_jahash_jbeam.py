@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jahash_gauges as G  # noqa: E402
 import jahash_layout as L  # noqa: E402
 from jahash_materials import MATERIALS  # noqa: E402
 
@@ -383,7 +384,7 @@ def build():
         nodes += [{'group': 'efj_mount_' + k}] + rows([n for n in small if n[0][1] == k])
     nodes += [{'collision': True, 'group': ''}]
 
-    fitted = ['efj_body', 'efj_glass', 'efj_cockpit', 'efj_cabin', 'efj_prop_blur']
+    fitted = ['efj_body', 'efj_glass', 'efj_cockpit', 'efj_cabin', 'efj_dash', 'efj_lining', 'efj_prop_blur']
     camera = [['type', 'x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
               {'nodeWeight': 1.5}, {'beamSpring': 500, 'beamDamp': 60}, {'selfCollision': False}, {'collision': False}]
     steady = {'isInside': True, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
@@ -395,7 +396,7 @@ def build():
         'cameraExternal': {'distance': 17, 'distanceMin': 7, 'offset': {'x': 0, 'y': 0.6, 'z': 1.6}, 'fov': 65},
         'camerasInternal': camera + [
             # The pilot sits on the left. 'driver' is the game's own driver camera, as in a car.
-            ['driver', 0.41, -1.36, 2.42, 70, 'n2fl', 'n2rl', 'c0fl', 'c0rl', 'c0rc', 'n2rc', steady],
+            ['driver', *L.EYE, 70, 'n2fl', 'n2rl', 'c0fl', 'c0rl', 'c0rc', 'n2rc', steady],
             # From the back of the freight bay, over the boxes.
             ['cargo', 0.0, 2.35, 2.05, 80, 'c2fl', 'c2rl', 'c2fr', 'c3rr', 'c3fc', 'c3rl', steady]],
         'controller': [['fileName'], ['efPlaneFlight', {}]],
@@ -406,11 +407,17 @@ def build():
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max', 'offset', 'multiplier']]
                  + [[value, mesh, *hinge_nodes(mesh), NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
                     + ([{'breakGroup': 'efj_blades'}] if mesh == 'efj_prop' else [])     # taken away when it is smashed
-                    for value, mesh, axis, degrees in PROPS],
+                    for value, mesh, axis, degrees in PROPS]
+                 + [[value, 'efj_needle_' + name, 'c0fr', 'c0fl', 'c0rr', {**NONE, 'x': round(G.TILT_DEG, 3)}, {**NONE, axis: way},
+                     NONE, -20000, 20000, 0, round(per, 4)]
+                    for axis, way, needles in (('y', -1, G.NEEDLES + [G.HORIZON, G.SLIP]), ('x', 1, [G.WINGS])) for name, value, per, *_ in needles],
         # Up to speed, the blades give way to a blur. 'off' is each mesh's own material: the game puts that back itself.
         'glowMap': {MATERIALS[key][0]: {'simpleFunction': {'efj_blur': 1}, 'off': MATERIALS[key][0], 'on': on}
                     for key, on in (('blur', BLUR), ('blade', UNSEEN), ('blade_tip', UNSEEN))}
-                   | {MATERIALS['glass'][0]: {'simpleFunction': {'efj_lost_glass': 1}, 'off': MATERIALS['glass'][0], 'on': CRACKED}},
+                   | {MATERIALS['glass'][0]: {'simpleFunction': {'efj_lost_glass': 1}, 'off': MATERIALS['glass'][0], 'on': CRACKED}}
+                   # A lit warning light shows its place on the dials' picture.
+                   | {MATERIALS[f'lamp{i}'][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[f'lamp{i}'][0], 'on': MATERIALS['dial'][0]}
+                      for i, (_words, _colour, value) in enumerate(G.LAMPS)},
         'nodes': nodes,
         'beams': [['id1:', 'id2:']] + [x for kind, own in kinds for x in [dict(kind)] + [list(b) for b in own]]
                  + [x for name, own in joints.items() for x in
@@ -479,6 +486,11 @@ def materials():
                     'Stages': [{'colorMap': '/vehicles/ef_packhorse/textures/efp_cracked.color.png', 'diffuseColor': [1, 1, 1, 1]}, {}, {}, {}]}
     flat(UNSEEN, (0, 0, 0), 0)
     flat(blur[0], (0, 0, 0), 0)         # the disc is unseen until it is swapped in
+    for i in range(len(G.LAMPS)):       # and so are the lit warning lights
+        flat(MATERIALS[f'lamp{i}'][0], (0, 0, 0), 0)
+    name = MATERIALS['dial'][0]         # the instrument faces are lit from behind
+    out[name] = {'name': name, 'mapTo': name, 'class': 'Material',
+                 'Stages': [{'colorMap': '/vehicles/ef_jahash/textures/efj_dials.color.png', 'emissive': True}, {}, {}, {}]}
     return out
 
 

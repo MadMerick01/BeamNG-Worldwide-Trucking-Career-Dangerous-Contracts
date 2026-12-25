@@ -1,7 +1,8 @@
 // The EF-3 Jahash's own controls (MadMerick's bush plane, docs/PLANE.md), read by lua/controller/efPlaneFlight.lua. The
-// joystick axes come first in Options, Controls. The orders are below 1 so that they stay ahead of the game's own.
+// joystick axes come first in Options, Controls. The game writes the number in place of VALUE, so an axis turned round needs
+// brackets: -(VALUE), as --0.5 is a comment. The orders are below 1 so that they stay ahead of the game's own.
 {
-"efj_pitch"      :{"order": 0.01, "onChange":"input.event('efj_pitch', -VALUE, FILTERTYPE)", "isCentered":true, "title":"Jahash: stick forward and back (axis)", "desc":"Back lifts the nose, forward lowers it"},
+"efj_pitch"      :{"order": 0.01, "onChange":"input.event('efj_pitch', -(VALUE), FILTERTYPE)", "isCentered":true, "title":"Jahash: stick forward and back (axis)", "desc":"Back lifts the nose, forward lowers it"},
 "efj_roll"       :{"order": 0.02, "onChange":"input.event('efj_roll', VALUE, FILTERTYPE)", "isCentered":true, "title":"Jahash: stick left and right (axis)", "desc":"Bank left or right"},
 "efj_yaw"        :{"order": 0.03, "onChange":"input.event('efj_yaw', VALUE, FILTERTYPE)", "isCentered":true, "title":"Jahash: rudder pedals and nose wheel (axis)", "desc":"Swing the nose left or right, and steer on the ground"},
 "efj_throttle"   :{"order": 0.04, "onChange":"local c = controller.getController('efPlaneFlight') if c then c.setLever(VALUE) end", "title":"Jahash: power lever (joystick throttle)", "desc":"Engine power, from idle to full"},
