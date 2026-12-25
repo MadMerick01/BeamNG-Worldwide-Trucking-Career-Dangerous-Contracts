@@ -13,6 +13,7 @@ import itertools
 import json
 from pathlib import Path
 
+from lifter_gauges import HORIZONS, NEEDLES, TILT_DEG
 from lifter_materials import MATERIALS, textures
 
 BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
@@ -220,7 +221,9 @@ def build():
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
                    'offset', 'multiplier']]
                  + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
-                    for value, mesh, s, axis, degrees in PROPS],
+                    for value, mesh, s, axis, degrees in PROPS]
+                 + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'y': -1},
+                     NONE, -20000, 20000, 0, per] for name, value, per, *_ in NEEDLES + HORIZONS],
         **clicks,
         # The blur discs show only once the rotors are up to speed.
         'glowMap': {BLUR: {'simpleFunction': {'efh_blur': 1}, 'off': HIDDEN, 'on': BLUR}},

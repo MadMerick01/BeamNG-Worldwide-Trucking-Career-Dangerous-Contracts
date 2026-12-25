@@ -116,20 +116,14 @@
   "name": "efp_chrome",
   "mapTo": "efp_chrome",
   "class": "Material",
-  "version": 1.5,
-  "activeLayers": 1,
   "Stages": [
    {
-    "baseColorMap": "/vehicles/ef_packhorse/textures/efp_metal.color.png",
-    "metallicFactor": 1,
-    "baseColorFactor": [
+    "diffuseColor": [
      0.8543,
      0.8543,
      0.865,
      1
-    ],
-    "normalMap": "/vehicles/ef_packhorse/textures/efp_metal.normal.png",
-    "roughnessFactor": 0.12
+    ]
    },
    {},
    {},

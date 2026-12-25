@@ -299,6 +299,7 @@ do
   mt.__sub = function(a, b) return vec3(a.x - b.x, a.y - b.y, a.z - b.z) end
   mt.__mul = function(a, k) return vec3(a.x * k, a.y * k, a.z * k) end
   function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
+  function mt:length() return math.sqrt(self.x ^ 2 + self.y ^ 2 + self.z ^ 2) end
   function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
   for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound' }) do
     package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
@@ -343,6 +344,8 @@ do
   local before = electrics.values.efh_rotor; step()
   T.near((electrics.values.efh_rotor - before) % 360, 24, 0.1, 'the blades turn 24 degrees a frame at 240 rpm')
   T.eq(electrics.values.efh_blur, 1, 'the blur discs show')
+  T.eq(electrics.values.efh_alt, 50, 'the altimeter'); T.eq(electrics.values.efh_heading, 180, 'facing south')
+  T.eq(electrics.values.efh_roll, 0, 'level'); T.eq(electrics.values.efh_aspd, 0, 'and not moving')
   T.eq(made, 4, 'four sounds, made once')
   T.check(heard.rotor[1] > 0.7 and heard.turbine[1] > 0.3, 'the rotors and engines are heard')
   T.near(heard.rotor[2], 1, 0.01, 'at their natural pitch')

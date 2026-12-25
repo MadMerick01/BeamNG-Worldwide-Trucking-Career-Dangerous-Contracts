@@ -141,6 +141,8 @@ class Mesh:
         bmesh.ops.create_cube(bm, size=1)
         for v in bm.verts:
             v.co = Vector((x0 + (x1 - x0) * (v.co.x + 0.5), y0 + (y1 - y0) * (v.co.y + 0.5), z0 + (z1 - z0) * (v.co.z + 0.5)))
+        if min(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0)) < 0.045 and segments == 1:     # too thin for a bevel to show
+            return self.box(x0, x1, y0, y1, z0, z1, mat)
         width = min(width, abs(x1 - x0) * 0.45, abs(y1 - y0) * 0.45, abs(z1 - z0) * 0.45)
         bmesh.ops.bevel(bm, geom=list(bm.edges), offset=width, segments=segments, profile=0.5, affect='EDGES')
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
@@ -199,6 +201,7 @@ class Mesh:
 
     def cylinder(self, centre, radius, depth, axis, mat, segments=24):
         c = Vector(centre)
+        segments = min(segments, 6 if radius < 0.025 else 10 if radius < 0.06 else 16 if radius < 0.12 else 24)
         v = [c + self.AXES[axis] @ Vector((math.cos(a) * radius, math.sin(a) * radius, z)) for z in (-depth / 2, depth / 2)
              for a in (i * 2 * math.pi / segments for i in range(segments))]
         n = segments
@@ -235,6 +238,7 @@ class Mesh:
     def tube(self, path, radius, mat, segments=8):
         """A round bar along a path of points."""
         p = [Vector(q) for q in path]
+        segments = min(segments, 4 if radius < 0.012 else 6 if radius < 0.03 else 10)
         rings, up = [], None
         for i, q in enumerate(p):
             d = ((p[i + 1] - q).normalized() if i + 1 < len(p) else Vector()) + ((q - p[i - 1]).normalized() if i else Vector())
@@ -254,7 +258,7 @@ class Mesh:
         for p in points:
             p = Vector(p)
             ring = [p + (u * math.cos(a) + w * math.sin(a)) * radius for a in (k * math.pi / 2 for k in range(4))]
-            self.raw(ring + [p + d * radius * 0.6], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], mat)
+            self.raw([q + d * radius * 0.4 for q in ring], [(0, 1, 2, 3)], mat)
         return self
 
     def louvre(self, centre, width, height, side, mat='paint'):
@@ -282,11 +286,11 @@ class Mesh:
         return self
 
     FACING = {'left': (math.pi / 2, 0, math.pi / 2), 'right': (math.pi / 2, 0, -math.pi / 2), 'front': (math.pi / 2, 0, 0),
-              'back': (math.pi / 2, 0, math.pi)}
+              'back': (math.pi / 2, 0, math.pi), 'flat': (0, 0, 0)}
 
-    def text(self, words, size, location, facing, mat, thick=0.01):
+    def text(self, words, size, location, facing, mat, thick=0.01, smooth=2):
         curve = bpy.data.curves.new('words', 'FONT')
-        curve.body, curve.size, curve.extrude, curve.offset, curve.resolution_u = words, size, thick, size * 0.008, 2
+        curve.body, curve.size, curve.extrude, curve.offset, curve.resolution_u = words, size, thick, size * 0.008, smooth
         curve.align_x, curve.align_y = 'CENTER', 'CENTER'
         curve.shear, curve.space_character = 0.12, 1.12
         curve.materials.append(MAT[mat])
@@ -302,10 +306,12 @@ class Mesh:
         return self.take(flat)
 
     # --- Out to Blender
-    def to_pivot(self, name, pivot):
-        """An object with its origin at pivot, for a part the game turns about that point."""
+    def to_pivot(self, name, pivot, in_place=True):
+        """An object with its origin at pivot, for a part the game turns about that point. in_place = it is drawn where
+        it goes on the helicopter; otherwise it is drawn round 0, 0, 0."""
         back = Vector(pivot)
-        self.verts = [v - back for v in self.verts]
+        if in_place:
+            self.verts = [v - back for v in self.verts]
         ob = self.to_object(name, back)
         ob.location = back
         return ob

@@ -17,7 +17,7 @@ VIEWS = {
 PAINTED = ('paint', 'tower', 'stripe', 'pod')
 # tile picture: the materials that wear it
 TILES = {
-    'metal': ('metal', 'dark', 'chrome', 'blade'),
+    'metal': ('metal', 'dark', 'blade'),
     'plate': ('floor', 'ramp'),
     'worn': ('cabin', 'cabin2', 'yellow', 'white', 'red'),
     'grain': ('trim', 'panel', 'rubber', 'seal'),
