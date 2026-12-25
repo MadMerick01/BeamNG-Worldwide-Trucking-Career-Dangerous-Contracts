@@ -1,0 +1,43 @@
+"""The materials of MadMerick's EF-2 Packhorse, shared by the Blender model and the game's main.materials.json."""
+
+# key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
+MATERIALS = {
+    'paint': ('efp_paint_orange', (0.80, 0.13, 0.012), 0.42, 0, 1, 0),          # paint zone 1
+    'stripe': ('efp_paint_charcoal', (0.03, 0.032, 0.035), 0.5, 0, 1, 0),       # paint zone 2
+    'tower': ('efp_paint_tower', (0.80, 0.13, 0.012), 0.42, 0, 1, 0),           # paint zone 3
+    'pod': ('efp_paint_pod', (0.05, 0.055, 0.06), 0.5, 0, 1, 0),
+    'glass': ('efp_glass', (0.03, 0.045, 0.05), 0.03, 0, 0.22, 0),
+    'metal': ('efp_metal', (0.35, 0.36, 0.37), 0.35, 0.9, 1, 0),
+    'chrome': ('efp_chrome', (0.7, 0.7, 0.72), 0.12, 1, 1, 0),
+    'dark': ('efp_dark_metal', (0.06, 0.06, 0.065), 0.4, 0.6, 1, 0),
+    'soot': ('efp_soot', (0.012, 0.011, 0.01), 0.9, 0, 1, 0),
+    'rubber': ('efp_tyre', (0.018, 0.018, 0.018), 0.85, 0, 1, 0),
+    'seal': ('efp_seal', (0.012, 0.012, 0.013), 0.7, 0, 1, 0),
+    'white': ('efp_lettering', (0.85, 0.85, 0.85), 0.4, 0, 1, 0),
+    'yellow': ('efp_hazard_yellow', (0.90, 0.52, 0.01), 0.5, 0, 1, 0),
+    'blade': ('efp_blade', (0.028, 0.029, 0.031), 0.55, 0, 1, 0),
+    'ramp': ('efp_ramp_deck', (0.10, 0.105, 0.11), 0.6, 0.3, 1, 0),
+    'blur': ('efp_rotor_blur', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),
+    'lamp': ('efp_lamp', (0.95, 0.93, 0.85), 0.15, 0, 1, 0.6),
+    'amber': ('efp_lamp_amber', (0.9, 0.3, 0.01), 0.2, 0, 1, 0.2),
+    'nav_red': ('efp_nav_red', (0.8, 0.01, 0.01), 0.2, 0, 1, 1.0),
+    'nav_green': ('efp_nav_green', (0.01, 0.6, 0.08), 0.2, 0, 1, 1.0),
+    # Inside.
+    'cabin': ('efp_cabin_grey', (0.42, 0.42, 0.38), 0.6, 0.1, 1, 0),
+    'cabin2': ('efp_cabin_frame', (0.52, 0.52, 0.47), 0.55, 0.2, 1, 0),
+    'floor': ('efp_floor', (0.13, 0.135, 0.14), 0.7, 0.2, 1, 0),
+    'trim': ('efp_cockpit_trim', (0.05, 0.053, 0.057), 0.7, 0, 1, 0),
+    'panel': ('efp_cockpit_panel', (0.085, 0.09, 0.095), 0.6, 0, 1, 0),
+    'fabric': ('efp_seat_fabric', (0.07, 0.072, 0.08), 0.95, 0, 1, 0),
+    'belt': ('efp_seat_belt', (0.10, 0.10, 0.095), 0.9, 0, 1, 0),
+    'face': ('efp_gauge_face', (0.006, 0.006, 0.007), 0.5, 0, 1, 0),
+    'mark': ('efp_gauge_mark', (0.85, 0.85, 0.80), 0.5, 0, 1, 0.5),
+    'orange': ('efp_gauge_needle', (0.95, 0.25, 0.02), 0.5, 0, 1, 0.6),
+    'red': ('efp_red', (0.55, 0.012, 0.01), 0.4, 0, 1, 0),
+    'sky': ('efp_gauge_sky', (0.05, 0.25, 0.65), 0.5, 0, 1, 0.5),
+    'earth': ('efp_gauge_earth', (0.28, 0.12, 0.03), 0.5, 0, 1, 0.4),
+    'screen': ('efp_screen', (0.004, 0.012, 0.008), 0.15, 0, 1, 0.2),
+    'map': ('efp_screen_map', (0.03, 0.13, 0.035), 0.2, 0, 1, 0.8),
+    'glow': ('efp_screen_green', (0.10, 0.9, 0.25), 0.3, 0, 1, 1.5),
+    'light': ('efp_cabin_light', (1.0, 0.86, 0.66), 0.4, 0, 1, 30),
+}

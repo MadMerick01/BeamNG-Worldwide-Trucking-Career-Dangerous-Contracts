@@ -64,9 +64,9 @@
     "collision": false
    },
    [
-    -0.7,
-    -6.2,
-    2.1,
+    -0.75,
+    -5.22,
+    2.22,
     70,
     "s0fr",
     "s0rr",
@@ -117,6 +117,18 @@
    ],
    [
     "efp_hook_c",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
+    "efp_ramp_ram_l",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
+    "efp_ramp_ram_r",
     [
      "efp_frame"
     ]

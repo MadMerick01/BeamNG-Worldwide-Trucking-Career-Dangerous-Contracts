@@ -116,6 +116,13 @@ do
   for _, n in ipairs(NODES) do names[n.id] = true end
   T.check(names.hubf and names.hubr, 'the jbeam has both hub nodes the flight script looks for')
   for _, ref in ipairs(part.refNodes[2]) do T.check(names[ref], 'refNode ' .. ref .. ' exists') end
+  -- Every mesh the jbeam shows is in the model, and every material in the model is in the game's list.
+  local function readAll(name) local f = assert(io.open(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/' .. name)); local s = f:read('*a'); f:close(); return s end
+  local dae, materials = readAll('ef_packhorse.dae'), json.decode(readAll('main.materials.json'))
+  for i = 2, #part.flexbodies do
+    T.check(dae:find('<node id="' .. part.flexbodies[i][1] .. '"', 1, true) ~= nil, part.flexbodies[i][1] .. ' is in the model')
+  end
+  for name in dae:gmatch('<material id="[^"]*" name="([^"]*)"') do T.check(materials[name] ~= nil, 'material ' .. name .. ' is listed') end
   local beamed = 0
   for _, b in ipairs(part.beams) do
     if type(b[1]) == 'string' and b[1] ~= 'id1:' then

@@ -1,0 +1,3 @@
+- **The Packhorse has a proper model now, with a cockpit and a cargo cabin inside.** The cockpit has two pilot seats with harnesses, flying controls for both pilots, a full dash of gauges, a map screen, a radar screen and an overhead switch panel. The cargo cabin has roller tracks in the floor, folding seats, lights and safety gear.
+- The outside has much more detail too: a truck-cab nose with mirrors and wipers, a ribbed body with a side freight door, detailed rotor heads, engine intakes, exhausts, twin wheels and a loading ramp with hydraulic rams.
+- The gauges and screens don't move yet, the rotor blades don't turn yet and the ramp stays shut. It flies the same as before. The download is about 3 MB bigger. Your saves still work.
