@@ -1,8 +1,8 @@
 -- efPlaneFlight: flies MadMerick's EF-3 Jahash (docs/PLANE.md). The game glue only: it reads the pilot's controls and where
 -- the aircraft is, hands them to lua/vehicle/earthFreightPlane (the wing, tail and propeller, the engine, the assists and
 -- the wheels) and pushes every node so the whole aircraft moves and turns as one, the way the Waler is flown. It also moves
--- the surfaces and the hatch, spins the propeller, plays the sounds, burns the fuel and works the brakes and the nose
--- wheel. The engine is off after spawning; the Engine key starts it.
+-- the surfaces and the hatch, feels for what it hits and tears off what has bent too far (damage.lua), spins the propeller,
+-- plays the sounds, burns the fuel and works the brakes and the nose wheel. The engine is off after spawning; the Engine key starts it.
 local M = {}
 M.type = 'auxiliary'
 M.defaultOrder = 60
@@ -24,6 +24,18 @@ local function load(name, folder)
   log('E', 'efPlaneFlight', 'could not load ' .. name .. ': ' .. tostring(mod))
 end
 
+-- What can tear off: what damage.lua calls it to how its nodes' names start. Its joint in the jbeam, a break group, is efj_
+-- and that name.
+local LOOSE = { tip_l = { 'wl2', 'wl3' }, tip_r = { 'wr2', 'wr3' }, wing_l = { 'wl' }, wing_r = { 'wr' }, tail = { 'e' } }
+-- The damage everyone sees and hears: electrics value to its sound and the break group it takes.
+local SHOWN = { efj_lost_prop = { 'blade_break', 'efj_blades' }, efj_lost_glass = { 'glass_break' } }
+for name in pairs(LOOSE) do SHOWN['efj_lost_' .. name] = { 'blade_break', 'efj_' .. name } end
+-- What each adds to the vehicle's own damage number, which the career charges by. Bent metal counts by itself.
+local COST = { hit = 1500, knock = 1500, prop = 8000, engine = 15000, glass = 100, tip_l = 6000, tip_r = 6000, wing_l = 20000, wing_r = 20000, tail = 15000 }
+local SAID = { tip_l = 'the left wing tip has torn off!', tip_r = 'the right wing tip has torn off!', wing_l = 'the left wing has torn off!',
+               wing_r = 'the right wing has torn off!', tail = 'the tail has torn off!' }
+local PROP_RADIUS, WING_FROM, WING_END = 1.35, 2.2, 7.2     -- a wing is felt along from its first nodes to its tip
+local LEAK = 2                   -- litres a second from a torn wing, until its half of the fuel has gone
 local parts                      -- the maths files, by name
 local fly, engine, pilot         -- the air, the engine and the assists, as they stand
 local nodes, cids, rest, weighed = nil, {}, {}, 0
@@ -37,6 +49,7 @@ local reversing = false
 local angle, starter, cranking = 0, 0, false
 local loops, knocks, levels = nil, {}, {}
 local hatchSeen, hatchStill = 0, 1
+local harm, shownNow, feel, leakTo = nil, {}, 0, nil       -- damage.lua's table, the damage last shown, and where a leak ends
 local burnt, burnWait, warned = 0, 0, false
 local sentBrake, sentPark, sentAt
 local clock, askedAt, greeted, airborne = 0, nil, false, false
@@ -62,7 +75,11 @@ local function nodeList(dt)
   if not nodes then
     nodes, cids, rest = {}, {}, {}
     for _, n in pairs(v.data.nodes) do
-      nodes[#nodes + 1] = { cid = n.cid }
+      local off = false          -- what has torn off is left behind
+      for name in pairs(harm and harm.torn or {}) do
+        for _, start in ipairs(LOOSE[name]) do if type(n.name) == 'string' and n.name:sub(1, #start) == start then off = true end end
+      end
+      if not off then nodes[#nodes + 1] = { cid = n.cid } end
       if n.name then cids[n.name], rest[n.name] = n.cid, n.pos or (n.posX and { x = n.posX, y = n.posY, z = n.posZ }) end
     end
   end
@@ -107,13 +124,32 @@ local function knock(name, node)
   if knocks[name] then obj:setVolume(knocks[name], 0.8); obj:playSFX(knocks[name]) end
 end
 
+-- Shows and sounds the damage in the electrics values, on the pilot's own copy and on another player's alike. The cracked
+-- glass follows its value by itself (glowMap in the jbeam).
+local function showDamage()
+  for value, what in pairs(SHOWN) do
+    local now = shown(value) > 0
+    if now and not shownNow[value] then
+      knock(what[1], 'hub')
+      if what[2] and beamstate and beamstate.breakBreakGroup then beamstate.breakBreakGroup(what[2]) end
+    end
+    shownNow[value] = now
+  end
+end
+
+local function clearDamage()
+  harm, shownNow, leakTo = nil, {}, nil
+  for value in pairs(SHOWN) do electrics.values[value] = 0 end
+end
+
 -- What everyone sees and hears, on the pilot's own copy and on another player's alike: it all follows electrics values.
 local function show(dt)
   local sound = parts.sound
   local rpm, ng, share = shown('efj_rpm'), shown('efj_ng'), shown('efj_power')
   angle = sound.turn(angle, rpm, dt)
   electrics.values.efj_prop = angle
-  electrics.values.efj_blur = rpm >= sound.BLUR_RPM and 1 or 0
+  electrics.values.efj_blur = rpm >= sound.BLUR_RPM and shown('efj_lost_prop') == 0 and 1 or 0
+  showDamage()
   local starting = shown('efj_starting') > 0
   local hatch = shown('efj_hatch')
   if starting or ng > 0.01 or hatch ~= hatchSeen then startSounds() end
@@ -144,6 +180,7 @@ end
 
 local function burn(t, litres, dt)
   if not t then return end
+  if leakTo and t.remainingVolume - burnt > leakTo then litres = litres + LEAK * dt end
   burnt, burnWait = burnt + litres, burnWait + dt
   if burnt > 0 and burnWait >= 0.25 and t.setRemainingVolume then
     t:setRemainingVolume(math.max(0, t.remainingVolume - burnt))
@@ -184,11 +221,12 @@ local function fresh()
   nodes, lastF, askedAt, sentBrake, hatchTo = nil, nil, nil, nil, nil
   brakeKey, steer, reversing = 0, 0, false
   surfaces.elevator, surfaces.aileron, surfaces.rudder = 0, 0, 0
+  clearDamage()
 end
 
 local function init()
   parts = {}
-  for _, name in ipairs({ 'flight', 'engine', 'ground', 'assists', 'body', 'sound' }) do
+  for _, name in ipairs({ 'flight', 'engine', 'ground', 'assists', 'body', 'sound', 'damage' }) do
     parts[name] = load(name)
     if not parts[name] then parts = nil; return end
   end
@@ -223,6 +261,72 @@ local function moveHatch(dt)
   if at == hatchTo then hatchTo = nil end
 end
 
+-- Something has just broken.
+local function broke(what)
+  if beamstate and beamstate.addDamage then beamstate.addDamage(COST[what]) end
+  if what == 'engine' then
+    engine.on = false
+    return say('the engine has failed. Lower the nose, keep above 120 km/h and glide down.', 8)
+  elseif what == 'hit' then
+    knock('blade_hit', 'hub')
+    return say('the propeller hit something. It pulls less now: land and get it repaired.', 6)
+  elseif what == 'knock' then
+    knock('blade_hit', 'hub')
+    return say('a wing hit something. It lifts less now: land and get it repaired.', 6)
+  end
+  electrics.values['efj_lost_' .. what] = 1
+  if what == 'prop' then
+    engine.on = false
+    say('the propeller is smashed!', 8)
+  elseif LOOSE[what] then
+    nodes = nil
+    if what:sub(1, 4) == 'wing' then
+      local t = tank()
+      leakTo = t and (leakTo and 0 or t.remainingVolume / 2) or nil
+    end
+    say(SAID[what], 8)
+  end
+end
+
+-- Feels along the wings and the turning propeller for what they meet, then looks at how the aircraft has bent. Only the
+-- ground and fixed things can be felt; other vehicles bend the metal instead.
+local function feelDamage(vel, f, u, s, dt)
+  local D, where = parts.damage, obj:getPosition()
+  local function at(name) return cids[name] and obj:getNodePosition(cids[name]) end
+  local function ray(from, way, long)
+    local ok, far = pcall(function() return obj:castRayStatic(from, way, long) end)
+    return ok and type(far) == 'number' and far < long and far or nil
+  end
+  local n = engine.rpm / parts.engine.RPM
+  if harm.rotors[1] > 0 and n >= 0.15 then
+    feel = (feel + 0.618) % 1    -- somewhere else in the turn each frame, so no gap is missed
+    local reach
+    for blade = 0, 2 do
+      local a = (feel + blade / 3) * 2 * math.pi
+      local far = ray(where + at('hub'), s * math.cos(a) + u * math.sin(a), PROP_RADIUS)
+      if far then reach = math.min(reach or 1, far / PROP_RADIUS) end
+    end
+    local struck = reach and D.strike(harm, reach, n)
+    if struck then broke(struck == 'lost' and 'prop' or 'hit') end
+  end
+  local speed = vel:length()
+  if speed >= D.KNOCK_SLOW then
+    for _, side in ipairs({ 'l', 'r' }) do
+      if not harm.torn['wing_' .. side] then
+        local root, tip = at('w' .. side .. '0ft'), at('w' .. side .. (harm.torn['tip_' .. side] and '1' or '3') .. 'ft')
+        local way = (tip - root):normalized()
+        local long = harm.torn['tip_' .. side] and D.TIP_FROM - WING_FROM or WING_END - WING_FROM
+        local far = ray(where + root, way, long)
+        local what, torn = nil, nil
+        if far then what, torn = D.knock(harm, side, WING_FROM + far, speed) end
+        if what then broke(torn and what or 'knock') end
+      end
+    end
+  end
+  local bent = obj.getDissipatedEnergy and obj:getDissipatedEnergy() or 0
+  for _, what in ipairs(D.look(harm, at, vel, bent, dt)) do broke(what) end
+end
+
 local function updateGFX(dt)
   if not parts or not dt or dt <= 0 or dt > 0.2 then return end
   clock = clock + dt
@@ -248,6 +352,9 @@ local function updateGFX(dt)
   for i, n in ipairs(list) do points[i] = { pos = obj:getNodePosition(n.cid), mass = n.mass } end
   local total, mid, I = maths.massProperties(points)
   if not total or not cids[MIDDLE] or not cids.hub then return end
+  if not harm then harm = parts.damage.new(function(name) return rest[name] end) end
+  feelDamage(vel, f, u, s, dt)
+  if not nodes then lastF = nil; return show(dt) end       -- something tore off: weigh what is left next frame
   local m = vec(mid)
   local from = m - obj:getNodePosition(cids[MIDDLE])
   local weight = { mass = total, aft = rest[MIDDLE].y - from:dot(f), height = rest[MIDDLE].z + from:dot(u) }
@@ -274,6 +381,7 @@ local function updateGFX(dt)
   local rho = parts.body.density(pos.z)
   local fuel = tank()
   local run = parts.engine.step(engine, math.max(lever, back * 0.7), rho / 1.225, not fuel or fuel.remainingVolume - burnt > 0.3, dt)
+  local power = run.power * harm.health.engine
 
   local moving = speed > 3
   local a = { speed = speed, alpha = moving and math.atan2(down, along) or 0, beta = moving and math.atan2(across, math.max(1, along)) or 0,
@@ -287,10 +395,19 @@ local function updateGFX(dt)
   flap = towards(flap, NOTCHES[notch], dt / FLAP_SECONDS)
 
   local c = controls
-  c.power, c.elevator, c.aileron, c.rudder, c.flap = run.power, surfaces.elevator, surfaces.aileron, surfaces.rudder, flap
+  parts.damage.fly(harm, c)
+  c.power, c.elevator, c.aileron, c.rudder, c.flap = power, surfaces.elevator, surfaces.aileron, surfaces.rudder, flap
   c.feather, c.reverse, c.leftGround, c.rightGround = not run.running, reversing, left, right
   local push, spin = parts.body.push(fly, weight, { vel = vel, w = w, f = f, u = u, I = I, rho = rho, agl = height and height + 2.86 }, c, dt, maths.solve3)
   push, spin = vec(push), vec(spin)
+  -- A chipped propeller shakes the whole aircraft from its hub, not the hub alone: that would bend the nose.
+  local sideways, upwards = parts.damage.shake(harm, run.rpm / parts.engine.RPM, parts.engine.RPM * math.pi / 30, dt)
+  if sideways ~= 0 or upwards ~= 0 then
+    local jolt = (s * sideways + u * upwards) * dt
+    local turn = maths.solve3(I, (obj:getNodePosition(cids.hub) - m):cross(jolt))
+    push = push + jolt * (1 / total)
+    if turn then spin = spin + vec(turn) end
+  end
   for i, n in ipairs(list) do
     obj:applyForceVector(n.cid, (push + spin:cross(points[i].pos - m)) * (n.mass / STEP))
   end
@@ -299,7 +416,7 @@ local function updateGFX(dt)
   local e = electrics.values
   e.efj_elevator, e.efj_aileron, e.efj_rudder = round(surfaces.elevator, 0.01), round(surfaces.aileron, 0.01), round(surfaces.rudder, 0.01)
   e.efj_flap, e.efj_steer = round(flap, 0.01), round(steer, 0.01)
-  e.efj_rpm, e.efj_ng, e.efj_power = round(run.rpm, 5), round(run.ng, 0.01), round(run.power / parts.engine.MAX_POWER, 0.01)
+  e.efj_rpm, e.efj_ng, e.efj_power = round(run.rpm, 5), round(run.ng, 0.01), round(power / parts.engine.MAX_POWER, 0.01)
   e.efj_starting = run.starting and 1 or 0
   e.efj_stall = airborne and speed > 15 and a.alpha > parts.sound.WAILS and 1 or 0
   burn(fuel, run.flow * dt / parts.engine.FUEL_KG_PER_LITRE, dt)
@@ -319,6 +436,8 @@ local function toggleEngine()
     engine.on = false
     return say('engine stopping.', 3)
   end
+  if harm and harm.rotors[1] == 0 then return say('the propeller is smashed. Repair it first.', 5) end
+  if harm and harm.health.engine == 0 then return say('the engine is wrecked. Repair it first.', 5) end
   local fuel = tank()
   if fuel and fuel.remainingVolume <= 0.3 then return say('the tank is empty. Refuel first.', 5) end
   engine.on, replay, lever = true, true, 0

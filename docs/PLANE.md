@@ -45,7 +45,7 @@ Load `earthFreightPlane/balance` and `earthFreightPlane/flight` from the vehicle
 - Power is shaft watts. Positive aileron, elevator and rudder command right roll, nose up and right yaw. Inputs span −1 to 1, flap spans 0 to 1. Reverse requires both leftGround and rightGround. Set feather for low drag at zero power. The lost mask indexes left strips 1–10 and right strips 11–20 from root out.
 - The reused result contains body forces x/y/z in N and roll/pitch/yaw moments about CG in N·m. Gravity and contact forces are external. Copy values before the next call.
 - The 20 strips use an effective slope of 5.18 per radian and local induced drag. Effective prop efficiency rises from 0.66 to 0.76. Both parameters were fitted to the reference performance table. Agreement measures regression against those targets, not independent flight validation. Tail area is about 4.15 m² and both fins together about 2.7 m². Wash and downwash are averaged.
-- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. The [test aircraft](#the-test-aircraft) adds free flight, the turbine and the JBeam adapter. Spar loads and damage remain open.
+- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. The [test aircraft](#the-test-aircraft) adds free flight, the turbine and the JBeam adapter. Damage scales each strip's lift, the tail's and the propeller's thrust. Spar loads remain open.
 
 ## The test aircraft
 
@@ -79,7 +79,7 @@ Where it differs from the plan below, and why:
 
 The nodes give 12,200 / 9,400 / 17,400 kg·m² (pitch / roll / yaw) at 2,800 kg with full tanks. Pitch is 12% over the target.
 
-Still to do: damage, live cockpit instruments, textures, wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
+Still to do: live cockpit instruments, textures, wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
 
 ## The aircraft
 
@@ -151,7 +151,7 @@ The flight core never talks to BeamNG. It takes numbers and gives numbers, so th
 | `earthFreightPlane/propeller.lua` | Thrust, slipstream and side effects |
 | `earthFreightPlane/flight.lua` | Adds everything up; the one entry point |
 | `earthFreightPlane/assists.lua` | Easy and Assisted modes, autopilot, stall protection |
-| `earthFreightPlane/damage.lua` | Lost strips, jammed surfaces, leaks |
+| `earthFreightPlane/damage.lua` | Bent and torn wings and tail, the chipped propeller, the engine and the glass |
 | `vehicles/ef_jahash/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
 | `vehicles/ef_jahash/ef_jahash.jbeam` | Written by a script, never by hand |
 | `tools/blender/make_jahash_jbeam.py` | Writes the jbeam and checks its weight and bracing |
@@ -725,6 +725,16 @@ Three lessons from the Waler:
 - **Sense a strike by contact and depth, not by one hard jolt.** A clipped pole should cost performance, not the whole propeller.
 - **Never let one event destroy the aircraft** unless the metal itself failed.
 - **Repair resets everything:** strips, jams, blade length, leaks and gauges.
+
+**Built, 26 Dec** (`earthFreightPlane/damage.lua`, `efPlaneFlight.lua`, the joints in the jbeam):
+
+- The beams bend by themselves. Each frame the controller compares where the wing, tip, tail, nose and window nodes are with where they belong, seen from the cabin floor. Health falls as a part bends, and past a set distance its joint, a break group, is broken and the piece falls away. No single beam can tear a wing off.
+- Each wing can lose its outer part at 4.75 m, between the flap and the aileron, or the whole wing. Flaps, ailerons, elevator and rudders hang on nodes of their own piece, so they leave with it. Torn nodes are no longer pushed.
+- The game's nodes are far apart, so a thin pole could slip between them. A ray along each wing feels for one. Below 13 m/s it does nothing, and one knock never tears anything off.
+- The propeller is felt with three rays a frame and uses the Waler's blade rules. Contact with other vehicles is not felt by the rays, only by bent metal.
+- Without a tip the aircraft holds level with about two thirds of full opposite stick. Without the tail or a wing it can't be flown.
+- A torn wing leaks its half of the fuel at 2 litres a second. In the frame calculation a 3 m/s touchdown with a full load only flattens the bump stops a little and it stands as before. From about 4 m/s the legs stay bent and lower, and at 8 m/s they collapse and the propeller hits the ground.
+- Not built: jammed surfaces, fire and smoke, and overheating.
 
 ### Cockpit
 

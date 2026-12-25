@@ -4,7 +4,7 @@
     blender -b -P tools/blender/export_jahash.py -- ef_jahash.dae [picture_dir [draft] [shot ...]]
 
 It opens 'EF-3 Jahash.blend' (made by build_jahash.py), joins its hundreds of pieces into the meshes that
-make_jahash_jbeam.py hangs on the frame, cuts the flaps, ailerons, elevator and rudders free at their hinges, and leaves
+make_jahash_jbeam.py hangs on the frame, cuts the flaps, ailerons, elevator and rudders free at their hinges and the wings' outer parts at TIP_X, and leaves
 out the demo pallet and the studio. The .blend is not changed. Pictures get plain boxes in place of the game's own.
 """
 import math
@@ -112,16 +112,16 @@ def build():
         kind, middle = base(ob), sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
         side, s = ('l', 1) if middle.x > 0 else ('r', -1)
         if kind == 'High wing':
-            fixed = pile('efj_wing_' + side)
-            fixed.add(ob, [(wing_line, ahead)])
             out = Vector((s, 0, 0))
+            pile('efj_wing_' + side).add(ob, [(wing_line, ahead), (out * L.TIP_X, -out)])
+            pile('efj_tip_' + side).add(ob, [(wing_line, ahead), (out * L.TIP_X, out)])
 
             def strip(name, a, b):
                 pile(name).add(ob, [(wing_line, behind), (out * a, out), (out * b, -out)])
             strip('efj_wing_' + side, 0.0, L.FLAP_X[0] - 0.01)
             strip('efj_flap_' + side, *L.FLAP_X)
             strip('efj_aileron_' + side, *L.AILERON_X)
-            strip('efj_wing_' + side, L.AILERON_X[1] + 0.01, 7.05)
+            strip('efj_tip_' + side, L.AILERON_X[1] + 0.01, 7.05)
         elif kind == 'Tube' and min(ob.dimensions) < OUTLINE:
             continue
         elif kind == 'Horizontal stabiliser':
@@ -134,7 +134,13 @@ def build():
             pile('efj_tail').add(ob, [(tail_line, ahead)])
             pile('efj_rudder_' + side).add(ob, [(tail_line + Vector((0, 0.012, 0)), behind)])
         else:
-            pile('efj_wing_' + side).add(ob)
+            ends = [s * (ob.matrix_world @ Vector(c)).x for c in ob.bound_box]
+            out = Vector((s, 0, 0))
+            if min(ends) < L.TIP_X < max(ends) and ob.type == 'MESH':
+                pile('efj_wing_' + side).add(ob, [(out * L.TIP_X, -out)])
+                pile('efj_tip_' + side).add(ob, [(out * L.TIP_X, out)])
+            else:
+                pile(('efj_tip_' if s * middle.x > L.TIP_X else 'efj_wing_') + side).add(ob)
     # The blades have materials of their own: they fade out when the blur disc comes in.
     for ob in groups['03']:
         kind = base(ob)

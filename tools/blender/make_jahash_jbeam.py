@@ -24,6 +24,7 @@ from jahash_materials import MATERIALS  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_jahash'
 BLUR, UNSEEN = 'efj_prop_blur_on', 'efj_unseen'         # what the game swaps in once the propeller is up to speed
+CRACKED = 'efj_glass_cracked'                           # and once the glass has broken: the Waler's cracks
 
 # Weight with the pilot and nothing else, balance point (y, z) and inertia about it (pitch, roll, yaw; kg m2). Weight and
 # balance are balance.lua's; the inertia is near docs/PLANE.md's target for the full aircraft less its fuel and freight.
@@ -39,12 +40,18 @@ FRAME = {'beamSpring': 4000000, 'beamDamp': 250, 'beamDeform': 90000, 'beamStren
 # The tail's nodes are light, and beams as stiff as the cabin's would shake them apart.
 TAIL_BEAM = {**FRAME, 'beamSpring': 1000000, 'beamDamp': 200, 'beamDeform': 45000}
 WING_BEAM = {**FRAME, 'beamDamp': 1000}
+# Where a wing tip, a whole wing and the tail are joined on. The outer joint gives first. Hit hard enough they bend, and
+# efPlaneFlight.lua breaks the joint once one has bent too far (earthFreightPlane/damage.lua): (group, the joint's beams).
+TIP_DEFORM = 50000
+JOINTS = ('efj_tip_l', 'efj_tip_r', 'efj_wing_l', 'efj_wing_r', 'efj_tail')
 MOUNT_BEAM = {'beamSpring': 300000, 'beamDamp': 60, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 # The wheel legs. As on the Waler, each is a small stiff carrier held by level arms to a ring, low and high, so it can only
 # slide straight up and down; two struts from its low corners to a roof carry the weight, and past its stroke a bump stop takes
 # over. arms = the ring the arms reach to, strut = the ring whose roof carries the struts. Rates are for a whole leg.
 LEG_BEAM = {'beamSpring': 3000000, 'beamDamp': 250, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+# In a crash the legs give way: newtons on one of a leg's two struts, on its two bump stops, and on the arms that hold it.
+STRUT_DEFORM, STOP_DEFORM, ARM_DEFORM = 52000, 45000, 90000
 LEGS = {
     'n': {'at': L.NOSE_WHEEL, 'r': L.NOSE_R, 'arms': 'n2', 'strut': 'n1', 'axle': 0.12, 'stroke': 0.13, 'spring': 90000, 'damp': 7000, 'rebound': 10000},
     'l': {'at': L.MAIN_WHEEL, 'r': L.MAIN_R, 'arms': 'c1', 'strut': 'c2', 'axle': 0.19, 'stroke': 0.2, 'spring': 110000, 'damp': 9000, 'rebound': 13000},
@@ -109,7 +116,19 @@ PROPS = [('efj_prop', 'efj_prop', 'y', -1),                                     
          ('efj_elevator', 'efj_elevator', 'x', L.ELEVATOR_DEG),
          ('efj_rudder', 'efj_rudder_l', 'z', L.RUDDER_DEG), ('efj_rudder', 'efj_rudder_r', 'z', L.RUDDER_DEG),
          ('efj_hatch', 'efj_hatch', 'x', L.HATCH_OPEN_DEG)]
-ON_TAIL = ('efj_elevator', 'efj_rudder_l', 'efj_rudder_r', 'efj_hatch')
+
+
+def hinge_nodes(mesh):
+    """The nodes a turning part goes by (one, one to its left, one above or behind), so that it leaves with its wing or tail."""
+    side = mesh[-1]
+    if mesh.startswith(('efj_flap', 'efj_aileron')):
+        inner, outer = (f'w{side}{i + (0 if "flap" in mesh else 2)}rb' for i in (0, 1))
+        right = outer if side == 'r' else inner
+        return right, (inner if side == 'r' else outer), right[:-1] + 't'
+    if mesh.startswith(('efj_elevator', 'efj_rudder')):
+        return 'erb', 'elb', 'ert'
+    ring = {'efj_prop': 'n1', 'efj_hatch': 't1'}[mesh]
+    return ring + 'fr', ring + 'fl', ring + 'rr'
 
 
 def ring_nodes():
@@ -122,8 +141,16 @@ def ring_nodes():
 
 def wing_nodes(side):
     s = 1 if side == 'l' else -1
-    return [(f'w{side}{i}{spar}{k}', s * x, y, L.wing_z(x) + up) for i, x in enumerate(WING_X) for spar, y in SPARS
+    # The two bottom rear nodes of a piece are level: its flap or aileron takes its axes from them.
+    return [(f'w{side}{i}{spar}{k}', s * x, y, L.wing_z(WING_X[i - i % 2] if spar + k == 'rb' else x) + up) for i, x in enumerate(WING_X) for spar, y in SPARS
             for k, up in (('t', WING_DEEP), ('b', -WING_DEEP))]
+
+
+def piece_of(name):
+    """The part of the aircraft a frame node belongs to, which is also its node group."""
+    if name[0] == 'w':
+        return ('efj_wing_' if name[2] in '01' else 'efj_tip_') + name[1]
+    return 'efj_tail' if name[0] == 'e' else 'efj_frame'
 
 
 def tail_nodes(side):
@@ -181,9 +208,9 @@ def leg_struts(at, weights):
             wound = weights[k] / 2 / up / spring
             rows += [{'beamType': '|BOUNDED', 'beamLongBound': 1, 'beamShortBound': 1, 'beamSpring': round(spring),
                       'beamDamp': round(leg['damp'] / 2 / up ** 2), 'beamDampRebound': round(leg['rebound'] / 2 / up ** 2),
-                      'beamPrecompression': round(1 + wound / long, 5), 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}, [a, b],
+                      'beamPrecompression': round(1 + wound / long, 5), 'beamDeform': STRUT_DEFORM, 'beamStrength': 'FLT_MAX'}, [a, b],
                      {'beamType': '|SUPPORT', 'beamSpring': STOP_SPRING // 2, 'beamDamp': STOP_DAMP // 2,
-                      'beamDampRebound': STOP_DAMP // 2, 'beamPrecompression': round(1 - leg['stroke'] * up / long, 5)}, [a, b]]
+                      'beamDampRebound': STOP_DAMP // 2, 'beamPrecompression': round(1 - leg['stroke'] * up / long, 5), 'beamDeform': STOP_DEFORM}, [a, b]]
     return rows + [{'beamType': '|NORMAL', 'beamPrecompression': 1, 'beamLongBound': 1, 'beamShortBound': 1}]
 
 
@@ -244,7 +271,8 @@ def skin(ring_at):
             n, o = f'w{side}{i}', f'w{side}{i + 1}'
             for k in 'tb':
                 sheet = [(n + 'f' + k, o + 'f' + k, o + 'r' + k), (n + 'f' + k, o + 'r' + k, n + 'r' + k)]
-                tris += sheet if (side == 'l') != (k == 't') else [t[::-1] for t in sheet]
+                sheet = sheet if (side == 'l') != (k == 't') else [t[::-1] for t in sheet]
+                tris += [{'breakGroup': f'efj_tip_{side}'}] + sheet + [{'breakGroup': ''}] if i == 1 else sheet
         e = 'e' + side
         fin = [(e + 'f', e + 't', e + 'r'), (e + 'f', e + 'r', e + 'b')]
         tris += fin if side == 'l' else [t[::-1] for t in fin]
@@ -317,11 +345,17 @@ def build():
         tie(fin, [f't1{k}{e}' for k in 'fr' for e in 'lr'])
     for n in 'frtb':                    # the two fins hold each other upright
         tie(['el' + n], ['er' + n, 'ert' if n != 't' else 'erb'])
-    kinds = [(FRAME, []), (WING_BEAM, []), (TAIL_BEAM, [])]
+    kinds, joints = [(FRAME, []), (WING_BEAM, []), (TAIL_BEAM, [])], {name: [] for name in JOINTS}
     for b in sorted(beams):
+        pieces = {piece_of(n) for n in b}
+        if len(pieces) == 2:            # held by the outermost of the two
+            joints[next(j for j in JOINTS if j in pieces)].append(b)
+            continue
         first = {n[0] for n in b} | {n[:2] for n in b}
         kinds[2 if first & {'t1', 't2', 'e'} else 1 if 'w' in first else 0][1].append(b)
     leg_beams = [b for k in LEGS for b in leg_carrier(k)]
+    arm_beams = [b for b in leg_beams if b[1][0] != 'g']
+    leg_beams = [b for b in leg_beams if b[1][0] == 'g']
     mount_beams = []
     for k in 'lr':
         own = [n[0] for n in small if n[0][1] == k]
@@ -336,9 +370,11 @@ def build():
             out.append([n[0], *(round(q, 3) for q in n[1:]), {'nodeWeight': round(float(kg[n[0]]), 3), **({'engineGroup': 'fuel'} if n[0] in fuel else {})}])
         return out
     nodes = [['id', 'posX', 'posY', 'posZ'],
-             {'collision': True, 'selfCollision': False, 'frictionCoef': 0.6, 'nodeMaterial': '|NM_METAL', 'group': 'efj_frame'}]
-    nodes += rows(frame) + [{'collision': False}]
-    # What moves is not in efj_frame: the body's meshes follow every node of that group, and would stretch.
+             {'collision': True, 'selfCollision': False, 'frictionCoef': 0.6, 'nodeMaterial': '|NM_METAL'}]
+    for piece in ('efj_frame',) + JOINTS:
+        nodes += [{'group': piece}] + rows([n for n in frame if piece_of(n[0]) == piece])
+    nodes += [{'collision': False}]
+    # What moves or can tear off is not in efj_frame: the body's meshes follow every node of that group, and would stretch.
     for k, group in legs.items():
         turning = 5 if k == 'n' else len(group)
         nodes += [{'group': 'efj_axle_' + k}] + rows(group[:turning])
@@ -347,9 +383,7 @@ def build():
         nodes += [{'group': 'efj_mount_' + k}] + rows([n for n in small if n[0][1] == k])
     nodes += [{'collision': True, 'group': ''}]
 
-    def spin(mesh):
-        return ('t1', 'tail') if mesh in ON_TAIL else ('n1', 'nose') if mesh == 'efj_prop' else ('c2', 'cabin')
-    fitted = ['efj_body', 'efj_glass', 'efj_wing_l', 'efj_wing_r', 'efj_tail', 'efj_cockpit', 'efj_cabin', 'efj_prop_blur']
+    fitted = ['efj_body', 'efj_glass', 'efj_cockpit', 'efj_cabin', 'efj_prop_blur']
     camera = [['type', 'x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
               {'nodeWeight': 1.5}, {'beamSpring': 500, 'beamDamp': 60}, {'selfCollision': False}, {'collision': False}]
     steady = {'isInside': True, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
@@ -365,26 +399,31 @@ def build():
             # From the back of the freight bay, over the boxes.
             ['cargo', 0.0, 2.35, 2.05, 80, 'c2fl', 'c2rl', 'c2fr', 'c3rr', 'c3fc', 'c3rl', steady]],
         'controller': [['fileName'], ['efPlaneFlight', {}]],
-        'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efj_frame']] for m in fitted]
+        'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efj_frame']] for m in fitted] + [[m, [m]] for m in JOINTS]
                       + [['efj_fork_n', ['efj_axle_n']]] + [['efj_leg_' + k, ['efj_axle_' + k, 'efj_mount_' + k]] for k in 'lr']
                       + [['efj_rim_' + k, ['wheel_' + n]] for k, n in (('n', 'NW'), ('l', 'ML'), ('r', 'MR'))]
                       + [['efj_tyre_' + k, ['wheel_' + n, 'tire_' + n]] for k, n in (('n', 'NW'), ('l', 'ML'), ('r', 'MR'))],
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max', 'offset', 'multiplier']]
-                 + [[value, mesh, spin(mesh)[0] + 'fr', spin(mesh)[0] + 'fl', spin(mesh)[0] + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
+                 + [[value, mesh, *hinge_nodes(mesh), NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
+                    + ([{'breakGroup': 'efj_blades'}] if mesh == 'efj_prop' else [])     # taken away when it is smashed
                     for value, mesh, axis, degrees in PROPS],
         # Up to speed, the blades give way to a blur. 'off' is each mesh's own material: the game puts that back itself.
         'glowMap': {MATERIALS[key][0]: {'simpleFunction': {'efj_blur': 1}, 'off': MATERIALS[key][0], 'on': on}
-                    for key, on in (('blur', BLUR), ('blade', UNSEEN), ('blade_tip', UNSEEN))},
+                    for key, on in (('blur', BLUR), ('blade', UNSEEN), ('blade_tip', UNSEEN))}
+                   | {MATERIALS['glass'][0]: {'simpleFunction': {'efj_lost_glass': 1}, 'off': MATERIALS['glass'][0], 'on': CRACKED}},
         'nodes': nodes,
         'beams': [['id1:', 'id2:']] + [x for kind, own in kinds for x in [dict(kind)] + [list(b) for b in own]]
+                 + [x for name, own in joints.items() for x in
+                    [{**(TAIL_BEAM if name == 'efj_tail' else WING_BEAM), 'breakGroup': name, **({'beamDeform': TIP_DEFORM} if 'tip' in name else {})}]
+                    + [list(b) for b in own]] + [{'breakGroup': ''}]
                  + [dict(MOUNT_BEAM)] + [list(b) for b in mount_beams]
-                 + [dict(LEG_BEAM)] + [list(b) for b in leg_beams]
+                 + [dict(LEG_BEAM)] + [list(b) for b in leg_beams] + [{'beamDeform': ARM_DEFORM}] + [list(b) for b in arm_beams]
                  + leg_struts(at, weights) + [dict(FRAME)],     # a setting stays on for later beams, so end on the frame's
         'hydros': steering(),
         'pressureWheels': wheels(),
         'energyStorage': [['type', 'name'], ['fuelTank', 'mainTank']],
         'mainTank': {'energyType': 'diesel', 'fuelCapacity': TANK_LITRES, 'startingFuelCapacity': START_LITRES, 'fuel': {'[engineGroup]:': ['fuel']}},
-        'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in skin(at)],
+        'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [t if isinstance(t, dict) else list(t) for t in skin(at)],
     }
     return {'ef_jahash': part}, every, kg, fixed
 
@@ -436,6 +475,8 @@ def materials():
                          'Stages': [{'baseColorFactor': [srgb(c) for c in rgb] + [1], 'metallicFactor': metal, 'roughnessFactor': rough}, {}, {}, {}]}
     blur = MATERIALS['blur']
     flat(BLUR, blur[1], blur[4])
+    out[CRACKED] = {**out[MATERIALS['glass'][0]], 'name': CRACKED, 'mapTo': CRACKED,
+                    'Stages': [{'colorMap': '/vehicles/ef_packhorse/textures/efp_cracked.color.png', 'diffuseColor': [1, 1, 1, 1]}, {}, {}, {}]}
     flat(UNSEEN, (0, 0, 0), 0)
     flat(blur[0], (0, 0, 0), 0)         # the disc is unseen until it is swapped in
     return out

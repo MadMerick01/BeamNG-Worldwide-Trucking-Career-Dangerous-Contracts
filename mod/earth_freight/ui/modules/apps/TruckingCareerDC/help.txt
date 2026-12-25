@@ -251,6 +251,8 @@ To take off, press F once for half flap, hold W to full power and pull back with
 Left and right arrows bank it, and that turns it. Let go of everything and it flies level by itself. N turns this help off and on, and Page Up and Page Down trim the nose when it's off.
 To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up.
 A horn means you are too slow and about to stall. Lower the nose and add power.
+It bends and breaks when it hits something. A knock on a wing means less lift on that side, and more or harder knocks tear off the wing tip or the whole wing. Without a tip you can still fly by holding the stick the other way: land straight away. A torn wing leaks fuel.
+Keep the propeller clear of the ground. A touch chips it, so it shakes and pulls less, and driving on into something smashes it and stops the engine. A hard crash can crack the glass, weaken or stop the engine and make the wheel legs give way. Repairing or resetting mends everything.
 The Freight version has three L cargo boxes strapped down inside. O opens the hatch under the tail, and the cargo camera looks over them.
 A Moza AB6 base flies it as soon as you sit in it. A Thrustmaster A320 stick beside it works the power, forward for more and back for less, and steers the rudder left and right.
 For any other joystick, sit in the Jahash, open Options, Controls, and bind your axes to the first Jahash controls under Vehicle Specific: the stick, the pedals and the power. Use the power lever for a throttle that stays where you put it, or the self-centring power axis for one that springs back. If an axis works backwards, tick Invert on it.

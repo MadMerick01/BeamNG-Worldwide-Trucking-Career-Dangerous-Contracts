@@ -11,6 +11,8 @@ M.PATHS = {
   prop = '/vehicles/ef_jahash/sounds/prop.ogg', stall = '/vehicles/ef_jahash/sounds/stall.ogg',
   turbine = '/vehicles/ef_packhorse/sounds/turbine.ogg', starter = '/vehicles/ef_packhorse/sounds/starter.ogg',
   engine_start = '/vehicles/ef_packhorse/sounds/engine_start.ogg',
+  blade_hit = '/vehicles/ef_packhorse/sounds/blade_hit.ogg', blade_break = '/vehicles/ef_packhorse/sounds/blade_break.ogg',
+  glass_break = '/vehicles/ef_packhorse/sounds/glass_break.ogg',
   hatch_motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg', hatch_latch = '/vehicles/ef_packhorse/sounds/ramp_latch.ogg',
 }
 M.LOOPS = { 'prop', 'turbine', 'starter', 'stall', 'hatch_motor' }

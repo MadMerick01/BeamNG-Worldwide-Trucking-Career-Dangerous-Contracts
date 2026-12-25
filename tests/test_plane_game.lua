@@ -92,11 +92,11 @@ do
   end
   for id, h in pairs(hold) do
     local det = h[1] * (h[2] * h[3] - h[6] ^ 2) - h[4] * (h[4] * h[3] - h[6] * h[5]) + h[5] * (h[4] * h[6] - h[2] * h[5])
-    if groupOf[id] == 'efj_frame' then T.check(det > 0.03, id .. ' is held in every direction (' .. det .. ')') end
+    if groupOf[id]:find('^efj_[ftw]') then T.check(det > 0.03, id .. ' is held in every direction (' .. det .. ')') end
   end
   for i = 2, #part.triangles do
     local t = part.triangles[i]
-    if t[1] then T.check(at[t[1]] and at[t[2]] and at[t[3]], 'triangle ' .. i) else T.check(t.dragCoef == 0 and t.liftCoef == 0, 'the jbeam makes no air forces') end
+    if t[1] then T.check(at[t[1]] and at[t[2]] and at[t[3]], 'triangle ' .. i) elseif not t.breakGroup then T.check(t.dragCoef == 0 and t.liftCoef == 0, 'the jbeam makes no air forces') end
   end
   for _, id in ipairs(part.refNodes[2]) do T.check(at[id], 'refNode ' .. id) end
   for i = 6, #part.camerasInternal do for k = 6, 11 do T.check(at[part.camerasInternal[i][k]], 'camera node') end end
@@ -179,7 +179,7 @@ function log(_, _, m) T.check(false, 'logged: ' .. m) end
 local function start(o)
   o = o or {}
   local list, mass, mid, I = weigh(o.fuel or 200, o.boxes or 0)
-  local g = { mass = mass, said = {}, told = {}, volume = {}, pushes = 0, impulse = 0, time = 0 }
+  local g = { mass = mass, moved = {}, broken = {}, cost = 0, energy = 0, said = {}, told = {}, volume = {}, pushes = 0, impulse = 0, time = 0 }
   local dt = 1 / (o.fps or 60)
   -- Its axes in the world: left, back, up. pos = the centre of mass.
   local X, Y, Z = vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)
@@ -200,6 +200,7 @@ local function start(o)
   for i, n in ipairs(list) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id, pos = { x = n.x, y = n.y, z = n.z } } end
   electrics, playerInfo = { values = {} }, { anyPlayerSeated = o.seated ~= false }
   input = { state = {}, event = function(name, x) g.told[name] = x end }
+  beamstate = { brokenBreakGroups = {}, addDamage = function(d) g.cost = g.cost + d end, breakBreakGroup = function(b) g.broken[#g.broken + 1] = b end }
   gui = { message = function(m) g.said[#g.said + 1] = m end }
   g.tank = { capacity = 460, remainingVolume = (o.fuel or 200) / 0.85, setRemainingVolume = function(t, x) t.remainingVolume = x end }
   energyStorage = { getStorage = function(name) return name == 'mainTank' and g.tank or nil end }
@@ -213,9 +214,14 @@ local function start(o)
     getNodePosition = function(_, cid)
       local n = rows[cid + 1]
       local leg = n.id and n.id:match('^g(%a)_')
-      return spot({ x = n.x, y = n.y, z = n.z + (leg and legs[leg].x or 0) }) - spot(ref)
+      local by = n.id and g.moved[n.id] or { x = 0, y = 0, z = 0 }
+      return spot({ x = n.x + by.x, y = n.y + by.y, z = n.z + by.z + (leg and legs[leg].x or 0) }) - spot(ref)
     end,
-    castRayStatic = function(_, from, _, max) return math.min(max, math.max(0, from.z)) end,
+    getDissipatedEnergy = function() return g.energy end,
+    castRayStatic = function(_, from, way, max)
+      if g.wall then local d = g.wall(from, way); if d then return math.min(max, d) end end
+      return way.z < -1e-6 and math.min(max, math.max(0, from.z) / -way.z) or max
+    end,
     setVolume = function() end, playSFX = function() end,
     createSFXSource2 = function(_, path, _, _, node)
       T.check(io.open(mod .. path:sub(2), 'rb'), path .. ' is there'); T.check(node, path .. ' has a place')
@@ -232,6 +238,7 @@ local function start(o)
   local c = dofile(mod .. BASE .. 'lua/controller/efPlaneFlight.lua')
   c.init()
   g.c, g.pos, g.vel = c, pos, vel
+  function g.jolt(by, energy) vel, g.energy = vel + by, g.energy + energy end
   local function turned(M) return X * (M:dot(X) / I[1]) + Y * (M:dot(Y) / I[2]) + Z * (M:dot(Z) / I[3]) end
   function g.step(keys)
     for _, name in ipairs({ 'pitch', 'roll', 'yaw', 'lever' }) do electrics.values['efj_' .. name .. '_input'] = keys and keys[name] or 0 end
@@ -405,4 +412,98 @@ do
   T.check(electrics.values.efj_blur == 1 and g.volume.prop > 0.5, 'but its propeller is seen and heard')
   g = start({ seated = false }); T.eq(g.pushes, 0, 'nor one the player never sat in'); T.eq(g.told.parkingbrake, 1, 'parked')
 end
+-- ===== Damage ============================================================================================================
+do
+  -- The joints in the jbeam: each group joins its piece to the rest and nothing else, so breaking it frees the whole piece.
+  local groupBeams, now, pieces = {}, '', { efj_tip_l = true, efj_tip_r = true, efj_wing_l = true, efj_wing_r = true, efj_tail = true }
+  for i = 2, #part.beams do
+    local r = part.beams[i]
+    if r[1] then
+      local a, b = groupOf[r[1]], groupOf[r[2]]
+      if now ~= '' then groupBeams[now] = (groupBeams[now] or 0) + 1; T.check((a == now) ~= (b == now), r[1] .. '-' .. r[2] .. ' joins ' .. now)
+      else T.check(a == b or not (pieces[a] or pieces[b]), r[1] .. '-' .. r[2] .. ' would hold a torn piece on') end
+    elseif r.breakGroup then now = r.breakGroup end
+  end
+  for name in pairs(pieces) do T.check((groupBeams[name] or 0) >= 8, name .. ' is joined on') end
+  T.eq(now, '', 'the legs and mounts are in no group')
+  now = ''
+  for i = 2, #part.triangles do
+    local r = part.triangles[i]
+    if r[1] then
+      local mixed = groupOf[r[1]] ~= groupOf[r[2]] or groupOf[r[2]] ~= groupOf[r[3]]
+      T.check(not mixed or now ~= '', 'triangle ' .. i .. ' goes with the joint it spans')
+    elseif r.breakGroup then now = r.breakGroup end
+  end
+  -- What turns goes by nodes of its own piece, square on: one to the left, one straight above or behind.
+  for i = 2, #part.props do
+    local p = part.props[i]
+    local o, l, u = at[p[3]], at[p[4]], at[p[5]]
+    T.check(l.x > o.x, p[2] .. ': the second node is to the left'); T.near(l.z, o.z, 1e-6, p[2] .. ': and level'); T.near(l.y, o.y, 1e-6, p[2] .. ': and not ahead')
+    T.near(u.x, o.x, 1e-6, p[2] .. ': the third is not to a side')
+    local own = p[2]:find('flap') and 'efj_wing_' .. p[2]:sub(-1) or p[2]:find('aileron') and 'efj_tip_' .. p[2]:sub(-1) or (p[2]:find('rudder') or p[2]:find('elevator')) and 'efj_tail' or 'efj_frame'
+    for k = 3, 5 do T.eq(groupOf[p[k]], own, p[2] .. ' leaves with its piece') end
+    if p[2] == 'efj_prop' then T.eq(p[13] and p[13].breakGroup, 'efj_blades', 'the propeller can be taken away') end
+  end
+end
+
+local D = require('earthFreightPlane/damage')
+local function up(o)             -- level at 200 m and 160 km/h
+  local g = running(o); g.place(200, 160); g.c.setLever(0.45); g.run(1); return g
+end
+local function shift(g, names, x, y, z) for _, n in ipairs(names) do g.moved[n] = { x = x, y = y, z = z } end end
+local function lost(name) return electrics.values['efj_lost_' .. name] end
+do
+  local g = up(); g.run(20)
+  T.eq(g.cost, 0, 'a clean flight costs nothing'); T.eq(#g.broken, 0, 'and nothing comes off')
+  local whole = g.pushes
+
+  -- A pole through the outer left wing: once it lifts less, again and the tip tears off. It still flies.
+  local function pole(out, side) return function(_, way) if math.abs(way.x) > 0.9 and (way.x > 0) == (side == 'l') then return out - 2.2 end end end
+  g.wall = pole(6, 'l'); g.step(); g.wall = nil; g.run(1)
+  T.eq(lost('tip_l'), 0, 'one knock leaves the tip on'); T.check(g.cost > 0 and g.said[#g.said]:find('wing hit something'), 'but it costs, and says so')
+  T.check(math.abs(g.bank) < 15, 'the assists hold it (' .. g.bank .. ')')
+  g.wall = pole(6, 'l'); g.step(); g.wall = nil; g.run(1); g.wall = pole(6, 'l'); g.step(); g.wall = nil; g.step()
+  T.eq(lost('tip_l'), 1, 'more tear it off'); T.eq(table.concat(g.broken, ','), 'efj_tip_l', 'only the tip, once')
+  g.step(); T.eq(g.pushes, whole - 8, 'what fell off is not flown along')
+  g.run(12, function() return { roll = math.max(-1, math.min(1, -g.bank / 15)) } end)
+  T.check(math.abs(g.bank) < 20 and g.height > 100, 'holding the stick over, it still flies without a tip (bank ' .. g.bank .. ', ' .. g.height .. ' m)')
+  local fuel = g.tank.remainingVolume; g.run(5); T.check(fuel - g.tank.remainingVolume < 1, 'and loses no fuel')
+  g.c.reset(); g.step(); T.eq(lost('tip_l'), 0, 'a reset mends it'); g.step(); T.eq(g.pushes, whole, 'all of it')
+
+  -- A wing that is bent right back goes, with its tip, and rolls it over. Its half of the fuel leaks away.
+  g = up(); fuel = g.tank.remainingVolume
+  shift(g, { 'wr1ft', 'wr1rb' }, 0, 0.3, 0); shift(g, { 'wr3ft', 'wr3rb' }, 0, 0.5, 0); g.step(); g.step(); T.eq(lost('wing_r'), 0, 'bent, it stays on')
+  T.eq(#g.said > 0 and g.cost, 0, 'and its bent metal is counted by the game')
+  shift(g, { 'wr1ft', 'wr1rb' }, 0, 0.7, 0); g.step(); T.eq(lost('wing_r'), 1, 'bent further, it tears off')
+  T.eq(table.concat(g.broken, ','), 'efj_wing_r', 'at the root'); g.run(1.5); T.check(g.bank < -60 or g.bank > 60, 'and it rolls over (' .. g.bank .. ')')
+  T.eq(g.pushes, whole - 16, 'without that wing'); T.check(fuel - g.tank.remainingVolume > 2, 'leaking fuel')
+  -- The tail.
+  g = up(); shift(g, { 'elm', 'erm' }, 0, 0.6, 0); g.step(); g.run(2)
+  T.eq(lost('tail'), 1, 'the tail comes off'); T.check(math.abs(g.nose) > 20, 'and nothing holds the nose any more (' .. g.nose .. ')')
+end
+do
+  -- The propeller. A touch chips it and it shakes; driving on into something smashes it.
+  local clean = up(); clean.run(20)
+  local g = up(); local was = 0
+  local function ahead(d) return function(_, way) if math.abs(way.x) < 0.9 and way.z > -0.99 then return d end end end
+  g.wall = ahead(1.25); g.step(); g.wall = nil; g.step()
+  T.eq(lost('prop'), 0, 'a touch leaves it on'); T.check(g.said[#g.said]:find('propeller hit something') and g.cost > 0, 'and says so')
+  g.run(20); T.check(g.speed < clean.speed - 3 and g.height > 100, 'it pulls less but flies on (' .. g.speed .. ' km/h at ' .. g.height .. ' m)')
+  g.wall = ahead(0.4); g.run(1); g.wall = nil
+  T.eq(lost('prop'), 1, 'a hard strike smashes it'); T.eq(electrics.values.efj_blur, 0, 'the blur goes too'); T.eq(table.concat(g.broken, ','), 'efj_blades', 'and the blades, once')
+  g.run(3); T.eq(electrics.values.efj_power, 0, 'the engine stops'); g.c.toggleEngine(); T.check(g.said[#g.said]:find('smashed'), 'and will not start')
+  g.c.reset(); g.step(); g.c.toggleEngine(); T.check(g.said[#g.said]:find('starting'), 'until it is repaired')
+  -- A crash: metal bends and the speed changes at once. Being moved by the game changes only the speed.
+  g = up(); g.jolt(vec3(0, 40, 0), 0); g.step(); g.jolt(vec3(0, -40, 0), 0); g.run(0.5); T.eq(g.cost, 0, 'being moved breaks nothing')
+  g.jolt(vec3(0, 0, -7), 15000); g.step(); T.eq(lost('glass'), 1, 'a 7 m/s crash cracks the glass'); T.eq(electrics.values.efj_power > 0, true, 'the engine runs on')
+  g.run(0.5); g.jolt(vec3(0, 25, 0), 90000); g.run(3); T.check(g.said[#g.said]:find('engine has failed'), 'a very hard one stops the engine'); T.eq(electrics.values.efj_power, 0, 'for good')
+  g.c.toggleEngine(); T.check(g.said[#g.said]:find('wrecked'), 'until it is repaired')
+  -- A crushed nose takes power first.
+  g = up(); g.run(2); was = electrics.values.efj_power; shift(g, D.ENGINE_NODES, 0, 0.3, 0); g.run(2)
+  T.check(electrics.values.efj_power < was * 0.75 and electrics.values.efj_power > 0, 'a crushed nose loses power')
+  -- Another player's copy shows what arrives and breaks nothing by itself.
+  g = start({ remote = true }); electrics.values.efj_lost_wing_l = 1; g.step(); g.step()
+  T.eq(table.concat(g.broken, ','), 'efj_wing_l', 'their lost wing is seen here, once'); T.eq(g.cost, 0, 'their repair is theirs')
+end
+
 T.done('test_plane_game')

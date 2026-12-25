@@ -358,6 +358,28 @@
   "translucentBlendOp": "LerpAlpha",
   "translucentZWrite": false
  },
+ "efj_glass_cracked": {
+  "name": "efj_glass_cracked",
+  "mapTo": "efj_glass_cracked",
+  "class": "Material",
+  "Stages": [
+   {
+    "colorMap": "/vehicles/ef_packhorse/textures/efp_cracked.color.png",
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
  "efj_unseen": {
   "name": "efj_unseen",
   "mapTo": "efj_unseen",
