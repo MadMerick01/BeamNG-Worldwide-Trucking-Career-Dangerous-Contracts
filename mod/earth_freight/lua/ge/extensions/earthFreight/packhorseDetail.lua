@@ -26,11 +26,11 @@ end
 -- The full names of the meshes in a list, from the needles' names.
 local needles = {}
 for _, side in ipairs({ 'r', 'l' }) do
-  for _, name in ipairs({ 'speed', 'rpm', 'alt_long', 'alt_short', 'heading', 'climb', 'power', 'turbine', 'oil_p', 'oil_t', 'hyd', 'volts', 'egt', 'lever', 'horizon' }) do
+  for _, name in ipairs({ 'speed', 'rpm', 'alt_long', 'alt_short', 'heading', 'climb', 'power', 'turbine', 'oil_p', 'oil_t', 'hyd', 'volts', 'egt', 'lever', 'horizon', 'wings' }) do
     needles[#needles + 1] = name .. '_' .. side
   end
 end
-needles[#needles + 1] = 'fuel'
+for _, name in ipairs({ 'fuel', 'clock_long', 'clock_short' }) do needles[#needles + 1] = name end
 function M.meshes(list)
   local out = {}
   for _, name in ipairs(list) do

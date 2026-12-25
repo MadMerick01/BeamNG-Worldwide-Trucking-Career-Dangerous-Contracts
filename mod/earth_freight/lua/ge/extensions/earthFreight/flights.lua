@@ -1,4 +1,4 @@
--- The Heli tab's side of the controller: hiring the Bell 407 to see the world, the signal beacons
+-- The Heli tab's side of the controller: hiring the EF-2 Waler or the EF-3 Jahash to see the world, the signal beacons
 -- picked up from it, and getting the player back in their car. attach(c) adds these methods to a
 -- controller made by core.new; they share its state. Nothing about a hire is saved: Save waits
 -- until the player is back in their car. A beacon found is kept like money, by the next Save.
@@ -25,22 +25,27 @@ M.SIGHTSEEING = { model = 'moonhawk', key = 'earth_freight_sightseeing',
 function M.attach(c)
   -- The race car is a hire too (trialRuns.lua).
   trialRuns.attach(c)
-  -- Online the hire is one shipped with this mod (heli.ONLINE_HIRE: the Waler) instead of the Bell 407.
-  function c:onlineHire() return self.mp ~= nil and heli.ONLINE_HIRE or nil end
-  function c:flyingTruck() return self:onlineHire() == heli.FLYING_TRUCK end
-  -- What the player hires, in words: 'Waler' online, else 'helicopter'.
-  function c:craftName()
+  -- The hire is one shipped with this mod (heli.HIRE: the Waler), or nil for the Bell 407.
+  function c:shippedHire() return heli.HIRE end
+  function c:flyingTruck() return self:shippedHire() == heli.FLYING_TRUCK end
+  -- What the player hires, in words: 'Waler', or 'helicopter' for the Bell 407; 'Jahash' when which is 'plane'.
+  function c:craftName(which)
     if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.craft or 'helicopter' end
-    local online = self:onlineHire()
-    return online and online.name or 'helicopter'
+    if which == 'plane' then return heli.JAHASH.name end
+    local shipped = self:shippedHire()
+    return shipped and shipped.name or 'helicopter'
   end
 
   -- The tab's name on the HUD (app.js, tabLabel), for messages.
-  function c:heliTab() return self:onlineHire() == heli.PACKHORSE and 'Waler tab' or 'Heli tab' end
+  function c:heliTab()
+    if self.hire and self.hire.plane then return 'Hire EF-3 Jahash tab' end
+    return self:shippedHire() == heli.PACKHORSE and 'Hire EF-2 Waler tab' or 'Heli tab'
+  end
 
-  -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. Online, the mod's own.
-  function c:heliConfig()
-    if self:onlineHire() then return self:onlineHire() end
+  -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. The Waler ships with this one.
+  function c:heliConfig(which)
+    if which == 'plane' then return heli.JAHASH end
+    if self:shippedHire() then return self:shippedHire() end
     if self.heliFound == nil and self.garage and self.garage.configs then
       local list = self.garage:configs()
       if #list > 0 then self.heliFound = heli.findHeli(list) or false end
@@ -48,14 +53,14 @@ function M.attach(c)
     return self.heliFound or nil
   end
 
-  -- Why a helicopter cannot be hired now, or nil when it can.
-  function c:hireProblem()
+  -- Why a helicopter (or the Jahash, when which is 'plane') cannot be hired now, or nil when it can.
+  function c:hireProblem(which)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.aircraft then
       return 'Heli flights are unavailable right now.'
     end
-    if not self:heliConfig() then return 'Install the ' .. heli.MOD_NAME .. ' mod to hire a helicopter.' end
+    if not self:heliConfig(which) then return 'Install the ' .. heli.MOD_NAME .. ' mod to hire a helicopter.' end
     if self.hire then return self.hire.trial and self:awayText() or self.hire.sightseeing and 'Return to your job first.' or 'You already have a ' .. self:craftName() .. '.' end
-    local problem = self:leaveCarProblem('hire a ' .. self:craftName())
+    local problem = self:leaveCarProblem('hire a ' .. self:craftName(which))
     if problem then return problem end
     if not self:canAfford(heli.HIRE_FEE) then
       return 'Not enough money. A hire costs ' .. dollars(heli.HIRE_FEE) .. ': you need '
@@ -132,34 +137,37 @@ function M.attach(c)
   end
 
   -- Hire helicopter: the first press asks to confirm. The helicopter takes the car's place where it
-  -- stands; the car, its job and its fuel wait for Back to my car.
-  function c:hireHeli()
-    local problem = self:hireProblem()
+  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead.
+  function c:hireHeli(which)
+    which = which == 'plane' and 'plane' or 'heli'
+    local problem = self:hireProblem(which)
     if problem then
       self.heliArmed, self.heliFeedback = false, problem
       return false
     end
-    if not self.heliArmed then
-      self.heliArmed = true
-      self.heliFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the ' .. self:craftName() .. ' until you go back to your car.'
+    if self.heliArmed ~= which then
+      self.heliArmed = which
+      self.heliFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the ' .. self:craftName(which) .. ' until you go back to your car.'
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'
+        .. (which == 'plane' and ' It takes off from where your car stands: park at the start of about ' .. distanceUnits.metres(heli.RUNWAY_METRES)
+          .. ' of straight, clear road first, facing along it.' or '')
       return false
     end
     self.heliArmed = false
     if self.endMaydayRun then self:endMaydayRun('heli') end
-    local config, owned = self:heliConfig(), self.ownedParts
+    local config, owned = self:heliConfig(which), self.ownedParts
     self.hire = { stage = 'spawning', at = self.clock, model = config.model, name = config.name, carModel = owned.model,
       spot = location.copy(self.lastSample), carDamage = self:carDamageNow(),
       fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0,
-      truck = config == heli.FLYING_TRUCK or nil, packhorse = config == heli.PACKHORSE or nil,
-      craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE) and config.name or nil }
+      truck = config == heli.FLYING_TRUCK or nil, packhorse = config == heli.PACKHORSE or nil, plane = config == heli.JAHASH or nil,
+      craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH) and config.name or nil }
     -- The car's weight and tank reading go with it.
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(config.model, config.config)
     if not ok then
       self.hire, self.ourRespawn = nil, nil
       self:applyWeight(true)
-      self.heliFeedback = 'Could not bring the ' .. self:craftName() .. ' out. You have not been charged.'
+      self.heliFeedback = 'Could not bring the ' .. self:craftName(which) .. ' out. You have not been charged.'
       self.diag:event('heli_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
@@ -291,7 +299,7 @@ function M.attach(c)
   function c:watchHire()
     local h = self.hire
     if not h then
-      self.heliArmed = self.heliArmed and self:hireProblem() == nil
+      if self.heliArmed and self:hireProblem(self.heliArmed) then self.heliArmed = false end
       return
     end
     local sample = self.lastSample
@@ -324,7 +332,13 @@ function M.attach(c)
         if h.packhorse then
           self:showFlash('delivered', 'WALER HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
             .. ' descend, A and D turn, and the arrow keys lean it. Let go and it holds still. Scout the towns and their jobs'
-            .. ' on the Waler tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+            .. ' on the Hire EF-2 Waler tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+          return
+        end
+        if h.plane then
+          self:showFlash('delivered', 'JAHASH HIRED', 'Press I to start the engine: it takes about 12 seconds. Press F for half flap, hold W for'
+            .. ' full power, steer with A and D, and pull back with the down arrow at about 110 km/h. Let go and it flies level.'
+            .. ' Land on a straight, clear road. Press Back to my car on the Hire EF-3 Jahash tab when you are done.')
           return
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
@@ -339,7 +353,7 @@ function M.attach(c)
         self.hire, self.ourRespawn = nil, nil
         self:addMoney(heli.HIRE_FEE)
         self:applyWeight(true)
-        self.heliFeedback = 'The ' .. self:craftName() .. ' did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded.'
+        self.heliFeedback = 'The ' .. (h.craft or 'helicopter') .. ' did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded.'
         self.diag:event('heli_missing', '', 'W')
       end
       return
@@ -440,22 +454,25 @@ function M.attach(c)
     local out = {
       fee = heli.HIRE_FEE, crashFee = heli.CRASH_FEE, installed = config ~= nil, modName = heli.MOD_NAME, modAuthor = heli.MOD_AUTHOR,
       modPage = heli.MOD_PAGE, name = config and config.name or nil, feedback = self.heliFeedback,
-      -- Online the hire is the mod's own: the tab says which, and nothing needs installing.
-      truck = self:flyingTruck() or nil, packhorse = self:onlineHire() == heli.PACKHORSE or nil, craft = self:craftName(),
+      -- The Waler ships with this mod: the tab says which, and nothing needs installing.
+      truck = self:flyingTruck() or nil, packhorse = self:shippedHire() == heli.PACKHORSE or nil, craft = self:craftName(),
       beaconPay = beacons.PAY, beaconMinutes = beacons.FIND_SECONDS / 60, beaconChance = beacons.FIND_CHANCE * 100,
       beaconHeight = beacons.MIN_HEIGHT, beaconKm = beacons.CAR_METRES / 1000,
     }
     local h = self.hire
     if not h or h.sightseeing then
       out.problem = self:hireProblem()
-      out.hireAllowed, out.armed = out.problem == nil, self.heliArmed
+      out.hireAllowed, out.armed = out.problem == nil, self.heliArmed == 'heli'
+      local problem = self:hireProblem('plane')
+      out.plane = { name = heli.JAHASH.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'plane',
+        runwayMetres = heli.RUNWAY_METRES }
       return out
     end
     local away = current and location.distance(current, h.spot)
     local heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading
     local bearing = away and away > 0 and location.bearing(current, h.spot) or nil
     local hired = {
-      stage = h.stage, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
+      stage = h.stage, plane = h.plane, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
       car = { distanceMetres = away, direction = bearing and location.compassPoint(bearing) or nil,
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
         near = away ~= nil and away <= heli.RETURN_METRES, radiusMetres = heli.RETURN_METRES },

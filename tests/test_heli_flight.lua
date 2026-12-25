@@ -11,6 +11,7 @@ local assists = dofile(heli .. 'assists.lua')
 local flight = dofile(heli .. 'flight.lua')
 local turbine = dofile(heli .. 'turbine.lua')
 local ground = dofile(heli .. 'ground.lua')
+local gauges = dofile(heli .. 'gauges.lua')
 local V = flight.vec
 local rad, deg = math.rad, math.deg
 
@@ -246,6 +247,22 @@ do
     for _, mesh in ipairs(detail.meshes(list)) do T.check(shown[mesh], mesh .. ' is a real mesh'); hides[mesh] = true end
   end
   for mesh in pairs(shown) do if mesh:find('^efp_needle_') then T.check(hides[mesh], mesh .. ' goes too') end end
+  -- Every needle and every warning light follows something the dash really works out.
+  local real = { aspd = 1, rpm = 1, alt = 1, vsi = 1, heading = 1, roll = 1, nose = 1, clock = 1, power_kw = 1, lever = 1, fuel = 1 }
+  for name in pairs(gauges.step(gauges.new(), { engines = turbine.new().engines, n = 0 }, 0.1)) do real[name] = 1 end
+  for i = 2, #part.props do
+    local value, mesh = part.props[i][1], part.props[i][2]
+    if mesh:find('^efp_needle_') then T.check(real[value:sub(5)], mesh .. ' shows ' .. value) end
+  end
+  local lights, looks = 0, json.decode(readAll('main.materials.json'))
+  for name, glow in pairs(part.glowMap) do
+    T.check(looks[name] and looks[glow.on], name .. ' is a real material, and so is its lit one')
+    if name:find('^efp_warning_') then
+      lights = lights + 1
+      T.check(real[next(glow.simpleFunction):sub(5)], name .. ' is lit by something'); T.eq(looks[name].Stages[1].diffuseColor[4], 0, 'and unseen when dark')
+    end
+  end
+  T.eq(lights, 11, 'every warning light but SLING, as there is no hook')
   T.check(not hides.efp_body and not hides.efp_cab and not hides.efp_tyre_fl, 'the outside stays')
   -- The cockpit camera is the game's own driver camera, held by real nodes.
   local cam = part.camerasInternal[#part.camerasInternal]
@@ -504,6 +521,39 @@ do
   fly(sim, { forward = -1 }, 1); T.check(pull.y / total > 0.3, 'and back'); flight.update = real
 end
 
+-- ===== The engine gauges and warning lights =========================================================================
+do
+  local e, g = turbine.new(), gauges.new()
+  local out, most
+  local function run(seconds, more)
+    most = { egt = 0, volts = 99 }
+    for _ = 1, seconds * 60 do
+      local r = turbine.step(e, 1, not (more and more.dry), 1 / 60)
+      local now = { on = e.on, n = e.n, engines = e.engines, health = e.health, fuelled = not (more and more.dry), starting = r.starting, fuel = 0.5 }
+      for k, x in pairs(more or {}) do now[k] = x end
+      out = gauges.step(g, now, 1 / 60)
+      most.egt, most.volts = math.max(most.egt, out.egt1), math.min(most.volts, out.volts)
+    end
+  end
+  local function red() return out.w_fire1 + out.w_fire2 + out.w_rpm + out.w_oil + out.w_fuel + out.w_hyd + out.w_ramp + out.w_doors end
+  run(2); T.eq(out.oil_p1, 0, 'parked: no oil pressure'); T.eq(out.egt1, 15, 'cold'); T.eq(red(), 0, 'and no warnings'); T.eq(out.w_batt, 1, 'the battery is up')
+  e.on = true; run(2)
+  T.check(out.w_oil == 1 and out.w_hyd == 1 and out.w_rpm == 1, 'starting: oil, hydraulics and rotor speed are low')
+  T.check(out.volts < 22 and out.w_batt == 0, 'the starter pulls the battery down'); T.eq(out.w_gen1, 0, 'no generator yet')
+  T.check(out.ng1 > out.ng2, 'the left engine goes first')
+  run(28); T.check(most.egt > 550 and most.egt < 750, 'the exhaust is hottest while it lights (' .. most.egt .. ')'); T.eq(red(), 0, 'running: every warning is out')
+  T.check(out.w_gen1 == 1 and out.w_gen2 == 1 and out.volts == 28, 'both generators are up')
+  T.check(out.oil_p1 >= 4 and out.oil_p1 <= 8 and out.hyd == 205 and out.egt1 < 500, 'and the needles are in the green')
+  local idle = out.egt1; e.load = 3.3e6
+  for _ = 1, 300 do run(1 / 60); e.load = 3.3e6 end
+  T.check(out.egt1 > idle + 100 and out.egt1 < 750, 'lifting 18 t makes them hotter, still in the green (' .. out.egt1 .. ')')
+  run(1, { fuel = 0.1, ramp = true }); T.check(out.w_fuel == 1 and out.w_ramp == 1 and out.w_doors == 0, 'low fuel and an open ramp are shown')
+  e.health = { 1, 0 }; e.load = 1e6; run(8)
+  T.check(out.w_fire2 == 1 and out.w_fire1 == 0 and out.w_gen2 == 0 and out.w_gen1 == 1, 'the right engine wrecked: only its lights change')
+  T.check(out.oil_p2 < 2 and out.oil_p1 > 4 and out.w_oil == 1 and out.egt2 < out.egt1, 'and only its needles drop'); T.eq(out.volts, 28, 'one generator is enough')
+  e.health = nil; run(20, { dry = true, airborne = true }); T.check(out.w_rpm == 1 and out.w_gen1 == 0, 'an empty tank: the generators go and the rotor slows')
+end
+
 -- ===== The game glue (efHeliFlight.lua) in a stand-in for the game's vehicle Lua ====================================
 -- It flies the player's own Waler, and never pushes a copy of another player's online.
 do
@@ -516,7 +566,7 @@ do
   function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
   function mt:length() return math.sqrt(self.x ^ 2 + self.y ^ 2 + self.z ^ 2) end
   function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground', 'damage' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground', 'damage', 'gauges' }) do
     package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
   end
   function newTemporalSmoothing() return {} end
@@ -564,6 +614,15 @@ do
   T.near(lift, 0, 1, 'the engines are off to begin with'); T.check(words[1]:find('press I'), 'and it says how to start them')
   c.showStatus()
   T.check(words[#words]:find('1900 L') and words[#words]:find('Engines OFF'), 'systems reads real fuel and engine state')
+  electrics.values.efh_w_ramp = 1
+  c.showStatus()
+  T.check(words[#words]:find('Check ramp'), 'live caution lamp appears on the readout')
+  local count = #words
+  v.mpVehicleType = 'R'
+  c.showStatus()
+  T.eq(#words, count, 'remote cockpit remains silent')
+  v.mpVehicleType = nil
+  electrics.values.efh_w_ramp = 0
   local loops = plays
   c.toggleEngines(); step()
   T.check(heard.starter[1] >= 0.5, 'the starter is loud in the very next frame'); T.eq(played.engine_start, 1, 'with a clunk')
@@ -581,6 +640,9 @@ do
   T.near((electrics.values.efh_rotor - before) % 360, 24, 0.1, 'the blades turn 24 degrees a frame at 240 rpm')
   T.eq(electrics.values.efh_blur_f + electrics.values.efh_blur_r, 2, 'the blur discs show')
   T.eq(electrics.values.efh_alt, 50, 'the altimeter'); T.eq(electrics.values.efh_heading, 180, 'facing south')
+  T.eq(electrics.values.efh_nose, 0, 'nose level'); T.check(electrics.values.efh_clock >= 0 and electrics.values.efh_clock < 12, 'the clock tells the time')
+  T.check(electrics.values.efh_w_gen1 == 1 and electrics.values.efh_w_rpm == 0 and electrics.values.efh_volts == 28, 'the warning lights and gauges follow the engines')
+  electrics.values.efh_door_l = 0.5; step(); T.eq(electrics.values.efh_w_doors, 1, 'an open door is shown'); electrics.values.efh_door_l = 0; step(); T.eq(electrics.values.efh_w_doors, 0, 'and a shut one is not')
   T.eq(electrics.values.efh_roll, 0, 'level'); T.eq(electrics.values.efh_aspd, 0, 'and not moving')
   T.eq(made, 6, 'five loops and the clunk, made once')
   T.check(heard.rotor[1] > 0.7 and heard.turbine[1] > 0.3, 'the rotors and engines are heard')
@@ -604,7 +666,7 @@ do
   T.eq(plays, n + 5, 'but starts them all again'); step(); T.eq(plays, n + 5, 'once')
   c.toggleEngines(); step(); T.eq(plays, n + 11, 'and again when the engines start, with the clunk')
   for _ = 1, 25 * 60 do step() end
-  c.reset(); step(); T.near(electrics.values.efh_rpm, 240, 5, 'a reset in flight leaves them running')
+  c.reset(); step(); T.near(electrics.values.efh_rpm, 240, 5, 'a reset in flight leaves them running'); T.check(electrics.values.efh_oil_t1 > 40, 'and warm')
   -- On the ground: parked, then braked by the key, and stopped by an empty tank.
   height = 0.05; step(); T.eq(told.parkingbrake, 1, 'on the ground it is parked'); T.eq(electrics.values.parkingbrake, 1, 'both ways')
   c.setBrake(1); step(); T.eq(told.brake, 1, 'the brake key brakes'); c.setBrake(0); step(); T.eq(told.brake, 0, 'and lets go')

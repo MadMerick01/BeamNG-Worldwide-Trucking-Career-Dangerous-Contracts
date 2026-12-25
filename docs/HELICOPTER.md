@@ -813,6 +813,8 @@ Instruments are dash props and textures driven by electrics values, like car gau
 | Hook load (kg), line length | Digital, on the Lifter |
 | Caution panel | Lights for each failure in section 13 |
 
+**Built so far:** `earthFreightHeli/gauges.lua` works out exhaust heat, oil pressure and oil heat for each engine, hydraulic pressure, volts and the warning lights from the turbine model, and `efHeliFlight.lua` publishes them as `efh_*` values. Each side of the dash shows its own engine. `tools/blender/lifter_gauges.py` ties needles and lights to those values. A warning light is a clear pane whose material `glowMap` swaps for the dials' picture. The horizon's ball rolls while the small wings in front of it rise and fall with the nose, because one prop follows only one value. The map and systems screens, the radio and the SLING light are still only pictures.
+
 ### HUD in the trucking mod
 
 While flying, the trucking HUD shows a small heli panel instead of the truck’s job strip: speed, height over ground, rotor rpm, torque, fuel, assist mode, hook load, and warnings. It reads the same electrics values as the cockpit, so the two always agree. Section 16 covers where it goes.
@@ -875,11 +877,11 @@ The Waler slots into the Heli tab’s existing hire, beacon and Back to my car f
 
 | Area | Today | With the Waler |
 | --- | --- | --- |
-| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online (online done, `heli.ONLINE_HIRE`); the search and the “install this mod” text go |
+| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online (done, `heli.HIRE`: from the Garage's Shop and beside Relocate); the search and the “install this mod” text go |
 | Hire fee, crash fee, crash damage | Rules in `heli.lua` | Unchanged; crash damage threshold re-tuned for an 18 t airframe after testing |
 | Back to my car | Swap in place or teleport | Unchanged |
 | Heli beacons (`beacons.lua`) | Found while flying above 30 m | Unchanged |
-| Hover Rhino (`earthFreightHover.lua`) | Online hire | No longer on hire (MadMerick, 25 Dec); its code stays, and `heli.ONLINE_HIRE` can bring it back |
+| Hover Rhino (`earthFreightHover.lua`) | Online hire | No longer on hire (MadMerick, 25 Dec); its code stays, and `heli.HIRE` can bring it back |
 | HUD | Truck job strip | Heli panel while flying (section 14) |
 | Help page (`help.txt`) | Heli section names the forum mod | Rewritten for the Waler: controls, assist modes, hooking a load. Prices stay `{name}` values from `rulesView` |
 | Changelog |  | A `changes/` file for each pull request, as the repo’s rules require |
@@ -1012,4 +1014,4 @@ Every number below is a one-line setting at the top of its file, with a comment,
 
 In the driver view, look down at the centre pedestal. Click the paired red engine levers to start or stop both engines. In flight, stopping requires a second press within three seconds. The small switch bank to the left of the levers toggles flight assists. The yellow-backed ramp control stays separate.
 
-Click the right of the two centre screens for a six-second readout of engines, rotor speed, fuel, assists, ground range, vertical speed and brakes. Range uses the vehicle reference point and static terrain within 40 m. It does not measure wheel clearance. The screen artwork and levers themselves remain static. The speed needle shows horizontal ground speed while the climb needle shows vertical speed.
+Click the right of the two centre screens for a six-second readout of engines, rotor speed, fuel, assists, ground range, vertical speed and brakes. Active engine, fuel, oil, rotor, hydraulic, door and ramp cautions appear underneath. Range uses the vehicle reference point and static terrain within 40 m. It does not measure wheel clearance. The screen artwork and levers themselves remain static. The speed needle shows horizontal ground speed while the climb needle shows vertical speed.

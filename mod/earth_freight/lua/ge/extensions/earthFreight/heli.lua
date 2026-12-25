@@ -1,5 +1,5 @@
--- Heli flights: the rules for hiring stefan750's Revamped Bell 407 (a mod the player installs
--- themselves) to see the world and scout it: towns, terrain and the jobs on their boards. A hire
+-- Heli flights: the rules for hiring a helicopter, our own EF-2 Waler (M.HIRE; before it, stefan750's Revamped
+-- Bell 407, a mod the player installs themselves), to see the world and scout it: towns, terrain and the jobs on their boards. A hire
 -- earns nothing and costs HIRE_FEE until the player goes back to their car. While flying, the
 -- player may pick up the signal of a "don't ask questions" job (beacons.lua). Pure maths; no game
 -- globals.
@@ -29,11 +29,16 @@ M.FLYING_TRUCK = { model = 'us_semi', key = 'earth_freight_flying_truck',
 M.START_SECONDS = 2
 -- The EF-2 Waler was first called the Packhorse. Files, ids and the names in this code keep that, so cars people own
 -- and their key bindings still work.
--- Online, the hire is MadMerick's own helicopter, the EF-2 Waler (25 Dec), shipped with this mod. It flies itself
+-- The hire is MadMerick's own helicopter, the EF-2 Waler (25 Dec), shipped with this mod. It flies itself
 -- up from its own controller (vehicles/ef_packhorse/lua/controller/efHeliFlight.lua): the I key starts its engines.
 M.PACKHORSE = { model = 'ef_packhorse', key = 'lifter', config = 'vehicles/ef_packhorse/lifter.pc', name = 'Waler' }
--- What the Heli tab hires online. M.FLYING_TRUCK brings the Hover Rhino back.
-M.ONLINE_HIRE = M.PACKHORSE
+-- What the Shop's Hire EF-2 Waler button and the tab beside Relocate hire, online or not. M.FLYING_TRUCK brings the
+-- Hover Rhino back, and nil the Bell 407.
+M.HIRE = M.PACKHORSE
+-- Hired beside it, by the Hire EF-3 Jahash button: MadMerick's own bush plane, empty, as a hire carries no freight. It
+-- costs the same and follows the same rules, but needs a straight, clear road of about RUNWAY_METRES to take off and land.
+M.JAHASH = { model = 'ef_jahash', key = 'empty', config = 'vehicles/ef_jahash/empty.pc', name = 'Jahash' }
+M.RUNWAY_METRES = 300
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
 

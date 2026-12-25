@@ -708,7 +708,7 @@
     0.054
    ],
    [
-    "efh_ng",
+    "efh_ng2",
     "efp_needle_turbine_r",
     "s0fr",
     "s0fl",
@@ -734,7 +734,7 @@
     270
    ],
    [
-    "efh_rpm",
+    "efh_oil_p2",
     "efp_needle_oil_p_r",
     "s0fr",
     "s0fl",
@@ -757,10 +757,10 @@
     -20000,
     20000,
     0,
-    0.72
+    27
    ],
    [
-    "efh_rpm",
+    "efh_oil_t2",
     "efp_needle_oil_t_r",
     "s0fr",
     "s0fl",
@@ -783,62 +783,10 @@
     -20000,
     20000,
     0,
-    0.6
+    1.8
    ],
    [
-    "efh_rpm",
-    "efp_needle_hyd_r",
-    "s0fr",
-    "s0fl",
-    "s0rr",
-    {
-     "x": 9.09,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": -1,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    -20000,
-    20000,
-    0,
-    0.75
-   ],
-   [
-    "efh_rpm",
-    "efp_needle_volts_r",
-    "s0fr",
-    "s0fl",
-    "s0rr",
-    {
-     "x": 9.09,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": -1,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    -20000,
-    20000,
-    0,
-    0.7
-   ],
-   [
-    "efh_power_kw",
+    "efh_egt2",
     "efp_needle_egt_r",
     "s0fr",
     "s0fl",
@@ -861,7 +809,59 @@
     -20000,
     20000,
     0,
-    0.045
+    0.27
+   ],
+   [
+    "efh_hyd",
+    "efp_needle_hyd_r",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.9
+   ],
+   [
+    "efh_volts",
+    "efp_needle_volts_r",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    6.75
    ],
    [
     "efh_lever",
@@ -1072,7 +1072,7 @@
     0.054
    ],
    [
-    "efh_ng",
+    "efh_ng1",
     "efp_needle_turbine_l",
     "s0fr",
     "s0fl",
@@ -1098,7 +1098,7 @@
     270
    ],
    [
-    "efh_rpm",
+    "efh_oil_p1",
     "efp_needle_oil_p_l",
     "s0fr",
     "s0fl",
@@ -1121,10 +1121,10 @@
     -20000,
     20000,
     0,
-    0.72
+    27
    ],
    [
-    "efh_rpm",
+    "efh_oil_t1",
     "efp_needle_oil_t_l",
     "s0fr",
     "s0fl",
@@ -1147,62 +1147,10 @@
     -20000,
     20000,
     0,
-    0.6
+    1.8
    ],
    [
-    "efh_rpm",
-    "efp_needle_hyd_l",
-    "s0fr",
-    "s0fl",
-    "s0rr",
-    {
-     "x": 9.09,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": -1,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    -20000,
-    20000,
-    0,
-    0.75
-   ],
-   [
-    "efh_rpm",
-    "efp_needle_volts_l",
-    "s0fr",
-    "s0fl",
-    "s0rr",
-    {
-     "x": 9.09,
-     "y": 0,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": -1,
-     "z": 0
-    },
-    {
-     "x": 0,
-     "y": 0,
-     "z": 0
-    },
-    -20000,
-    20000,
-    0,
-    0.7
-   ],
-   [
-    "efh_power_kw",
+    "efh_egt1",
     "efp_needle_egt_l",
     "s0fr",
     "s0fl",
@@ -1225,7 +1173,59 @@
     -20000,
     20000,
     0,
-    0.045
+    0.27
+   ],
+   [
+    "efh_hyd",
+    "efp_needle_hyd_l",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.9
+   ],
+   [
+    "efh_volts",
+    "efp_needle_volts_l",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    6.75
    ],
    [
     "efh_lever",
@@ -1280,6 +1280,58 @@
     270
    ],
    [
+    "efh_clock",
+    "efp_needle_clock_long",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    360
+   ],
+   [
+    "efh_clock",
+    "efp_needle_clock_short",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    30
+   ],
+   [
     "efh_roll",
     "efp_needle_horizon_r",
     "s0fr",
@@ -1330,6 +1382,58 @@
     20000,
     0,
     -1
+   ],
+   [
+    "efh_nose",
+    "efp_needle_wings_r",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    0.8501
+   ],
+   [
+    "efh_nose",
+    "efp_needle_wings_l",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    0.8501
    ]
   ],
   "triggers": [
@@ -1862,6 +1966,83 @@
     },
     "off": "efp_glass_right",
     "on": "efp_glass_cracked"
+   },
+   "efp_warning_0": {
+    "simpleFunction": {
+     "efh_w_fire1": 1
+    },
+    "off": "efp_warning_0",
+    "on": "efp_dials"
+   },
+   "efp_warning_1": {
+    "simpleFunction": {
+     "efh_w_fire2": 1
+    },
+    "off": "efp_warning_1",
+    "on": "efp_dials"
+   },
+   "efp_warning_2": {
+    "simpleFunction": {
+     "efh_w_rpm": 1
+    },
+    "off": "efp_warning_2",
+    "on": "efp_dials"
+   },
+   "efp_warning_3": {
+    "simpleFunction": {
+     "efh_w_oil": 1
+    },
+    "off": "efp_warning_3",
+    "on": "efp_dials"
+   },
+   "efp_warning_4": {
+    "simpleFunction": {
+     "efh_w_fuel": 1
+    },
+    "off": "efp_warning_4",
+    "on": "efp_dials"
+   },
+   "efp_warning_5": {
+    "simpleFunction": {
+     "efh_w_hyd": 1
+    },
+    "off": "efp_warning_5",
+    "on": "efp_dials"
+   },
+   "efp_warning_6": {
+    "simpleFunction": {
+     "efh_w_ramp": 1
+    },
+    "off": "efp_warning_6",
+    "on": "efp_dials"
+   },
+   "efp_warning_7": {
+    "simpleFunction": {
+     "efh_w_doors": 1
+    },
+    "off": "efp_warning_7",
+    "on": "efp_dials"
+   },
+   "efp_warning_9": {
+    "simpleFunction": {
+     "efh_w_gen1": 1
+    },
+    "off": "efp_warning_9",
+    "on": "efp_dials"
+   },
+   "efp_warning_10": {
+    "simpleFunction": {
+     "efh_w_gen2": 1
+    },
+    "off": "efp_warning_10",
+    "on": "efp_dials"
+   },
+   "efp_warning_11": {
+    "simpleFunction": {
+     "efh_w_batt": 1
+    },
+    "off": "efp_warning_11",
+    "on": "efp_dials"
    }
   },
   "nodes": [

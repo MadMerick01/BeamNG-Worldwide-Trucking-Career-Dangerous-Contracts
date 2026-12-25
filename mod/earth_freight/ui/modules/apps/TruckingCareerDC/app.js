@@ -342,14 +342,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
-        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
+        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
         { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
-        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
@@ -359,8 +359,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.mainPages = scope.pages.filter(function (p) { return !p.minor })
       scope.minorPages = scope.pages.filter(function (p) { return p.minor })
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
-      // Online the Heli tab hires the Waler, so its button says so (or Rhino Fly for the Hover Rhino).
-      scope.tabLabel = function (t, d) { return t && t.id === 'heli' && d && d.heli ? (d.heli.packhorse ? 'Waler' : d.heli.truck ? 'Rhino Fly' : t.label) : (t && t.label) }
+      // The Heli tab hires the Waler, so its button says so (or Rhino Fly for the Hover Rhino).
+      scope.tabLabel = function (t, d) { return t && t.id === 'heli' && d && d.heli ? (d.heli.packhorse ? 'Hire EF-2 Waler' : d.heli.truck ? 'Rhino Fly' : t.label) : (t && t.label) }
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
       var seeMayday = function (call) {
@@ -418,7 +418,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.setTab(shown.indexOf(last) >= 0 ? last : shown[0])
       }
       // The help section for each tab, for the desk's ? button.
-      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', home: 'base',
+      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', home: 'base',
         streetview: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
@@ -453,7 +453,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // Truckers asking to join the player's corp, online.
         home: function (d) { return corpAsks(d) > 0 },
         relocate: function (d) { return !!(d.shipping && d.shipping.booking) },
-        heli: function (d) { return !!(d.heli && d.heli.hired && d.beacon) },
+        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && d.beacon) },
+        plane: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane && d.beacon) },
         // A new Mayday Rescue call, until the player has looked at it.
         mayday: function (d) { return !!(d.mayday && d.mayday.open && kept.maydaySeen !== d.mayday.round) }
       }
@@ -833,7 +834,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var autoOpen = [
         ['garage', function (d) { return !!d.carChange }], ['garage', function (d) { return !!d.partsChange }],
         ['garage', function (d) { return !!d.insurance }],
-        ['heli', function (d) { return !!(d.heli && d.heli.hired) }],
+        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane) }],
+        ['plane', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane) }],
         ['mayday', function (d) { return !!(d.mayday && d.mayday.running) }],
         ['town', function (d) { return !!d.town }], ['route', function (d) { return !!d.resume || !!d.startHereAllowed || !!d.stranded }]
       ]
@@ -1740,6 +1742,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.empRaider = function () { if (scope.data.desert && scope.data.desert.emp) core('empHotkey()') }
       // Heli flights: hire asks Lua to confirm, and so does Back to my car.
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
+      scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
       scope.backToCar = function () {
         var hired = scope.data.heli && scope.data.heli.hired
         if (hired && hired.backAllowed) core('backToCar()')

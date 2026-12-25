@@ -1,0 +1,8060 @@
+{
+ "ef_jahash": {
+  "information": {
+   "authors": "MadMerick",
+   "name": "EF-3 Jahash (test aircraft)",
+   "value": 900000
+  },
+  "slotType": "main",
+  "slots": [
+   [
+    "type",
+    "default",
+    "description"
+   ],
+   [
+    "ef_jahash_load",
+    "",
+    "Freight Bay"
+   ]
+  ],
+  "refNodes": [
+   [
+    "ref:",
+    "back:",
+    "left:",
+    "up:"
+   ],
+   [
+    "c1fc",
+    "c2fc",
+    "c1fl",
+    "c1rc"
+   ]
+  ],
+  "cameraExternal": {
+   "distance": 17,
+   "distanceMin": 7,
+   "offset": {
+    "x": 0,
+    "y": 0.6,
+    "z": 1.6
+   },
+   "fov": 65
+  },
+  "camerasInternal": [
+   [
+    "type",
+    "x",
+    "y",
+    "z",
+    "fov",
+    "id1:",
+    "id2:",
+    "id3:",
+    "id4:",
+    "id5:",
+    "id6:"
+   ],
+   {
+    "nodeWeight": 1.5
+   },
+   {
+    "beamSpring": 500,
+    "beamDamp": 60
+   },
+   {
+    "selfCollision": false
+   },
+   {
+    "collision": false
+   },
+   [
+    "driver",
+    0.41,
+    -1.22,
+    2.39,
+    70,
+    "n2fl",
+    "n2rl",
+    "c0fl",
+    "c0rl",
+    "c0rc",
+    "n2rc",
+    {
+     "isInside": true,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX"
+    }
+   ],
+   [
+    "cargo",
+    0.0,
+    2.35,
+    2.05,
+    80,
+    "c2fl",
+    "c2rl",
+    "c2fr",
+    "c3rr",
+    "c3fc",
+    "c3rl",
+    {
+     "isInside": true,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX"
+    }
+   ]
+  ],
+  "controller": [
+   [
+    "fileName"
+   ],
+   [
+    "efPlaneFlight",
+    {}
+   ]
+  ],
+  "flexbodies": [
+   [
+    "mesh",
+    "[group]:",
+    "nonFlexMaterials"
+   ],
+   [
+    "efj_body",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_glass",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_cockpit",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_cabin",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_dash",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_lining",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_prop_blur",
+    [
+     "efj_frame"
+    ]
+   ],
+   [
+    "efj_tip_l",
+    [
+     "efj_tip_l"
+    ]
+   ],
+   [
+    "efj_tip_r",
+    [
+     "efj_tip_r"
+    ]
+   ],
+   [
+    "efj_wing_l",
+    [
+     "efj_wing_l"
+    ]
+   ],
+   [
+    "efj_wing_r",
+    [
+     "efj_wing_r"
+    ]
+   ],
+   [
+    "efj_tail",
+    [
+     "efj_tail"
+    ]
+   ],
+   [
+    "efj_fork_n",
+    [
+     "efj_axle_n"
+    ]
+   ],
+   [
+    "efj_leg_l",
+    [
+     "efj_axle_l",
+     "efj_mount_l"
+    ]
+   ],
+   [
+    "efj_leg_r",
+    [
+     "efj_axle_r",
+     "efj_mount_r"
+    ]
+   ],
+   [
+    "efj_rim_n",
+    [
+     "wheel_NW"
+    ]
+   ],
+   [
+    "efj_rim_l",
+    [
+     "wheel_ML"
+    ]
+   ],
+   [
+    "efj_rim_r",
+    [
+     "wheel_MR"
+    ]
+   ],
+   [
+    "efj_tyre_n",
+    [
+     "wheel_NW",
+     "tire_NW"
+    ]
+   ],
+   [
+    "efj_tyre_l",
+    [
+     "wheel_ML",
+     "tire_ML"
+    ]
+   ],
+   [
+    "efj_tyre_r",
+    [
+     "wheel_MR",
+     "tire_MR"
+    ]
+   ]
+  ],
+  "props": [
+   [
+    "func",
+    "mesh",
+    "idRef:",
+    "idX:",
+    "idY:",
+    "baseRotation",
+    "rotation",
+    "translation",
+    "min",
+    "max",
+    "offset",
+    "multiplier"
+   ],
+   [
+    "efj_prop",
+    "efj_prop",
+    "n1fr",
+    "n1fl",
+    "n1rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -1,
+    {
+     "breakGroup": "efj_blades"
+    }
+   ],
+   [
+    "efj_flap",
+    "efj_flap_l",
+    "wl0rb",
+    "wl1rb",
+    "wl0rt",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -35
+   ],
+   [
+    "efj_flap",
+    "efj_flap_r",
+    "wr1rb",
+    "wr0rb",
+    "wr1rt",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -35
+   ],
+   [
+    "efj_aileron",
+    "efj_aileron_l",
+    "wl2rb",
+    "wl3rb",
+    "wl2rt",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -20
+   ],
+   [
+    "efj_aileron",
+    "efj_aileron_r",
+    "wr3rb",
+    "wr2rb",
+    "wr3rt",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    20
+   ],
+   [
+    "efj_elevator",
+    "efj_elevator",
+    "erb",
+    "elb",
+    "ert",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    25
+   ],
+   [
+    "efj_rudder",
+    "efj_rudder_l",
+    "erb",
+    "elb",
+    "ert",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    25
+   ],
+   [
+    "efj_rudder",
+    "efj_rudder_r",
+    "erb",
+    "elb",
+    "ert",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    25
+   ],
+   [
+    "efj_hatch",
+    "efj_hatch",
+    "t1fr",
+    "t1fl",
+    "t1rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    141.0
+   ],
+   [
+    "efj_aspd",
+    "efj_needle_speed",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.675
+   ],
+   [
+    "efj_alt",
+    "efj_needle_alt_long",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.36
+   ],
+   [
+    "efj_alt",
+    "efj_needle_alt_short",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.036
+   ],
+   [
+    "efj_heading",
+    "efj_needle_heading",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    1
+   ],
+   [
+    "efj_vsi",
+    "efj_needle_climb",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    9
+   ],
+   [
+    "efj_rpm",
+    "efj_needle_rpm",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.108
+   ],
+   [
+    "efj_power",
+    "efj_needle_power",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    225
+   ],
+   [
+    "efj_ng",
+    "efj_needle_turbine",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    225
+   ],
+   [
+    "efj_egt",
+    "efj_needle_egt",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.27
+   ],
+   [
+    "efj_oil_t",
+    "efj_needle_oil_t",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    1.8
+   ],
+   [
+    "efj_oil_p",
+    "efj_needle_oil_p",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    27
+   ],
+   [
+    "efj_fuel",
+    "efj_needle_fuel",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    270
+   ],
+   [
+    "efj_volts",
+    "efj_needle_volts",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    6.75
+   ],
+   [
+    "efj_flap",
+    "efj_needle_flap",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    236.25
+   ],
+   [
+    "efj_aspd",
+    "efj_needle_speed_2",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.675
+   ],
+   [
+    "efj_alt",
+    "efj_needle_alt_2_long",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.36
+   ],
+   [
+    "efj_alt",
+    "efj_needle_alt_2_short",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.036
+   ],
+   [
+    "efj_clock",
+    "efj_needle_clock_long",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    360
+   ],
+   [
+    "efj_clock",
+    "efj_needle_clock_short",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    30
+   ],
+   [
+    "efj_roll",
+    "efj_needle_horizon",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    -1
+   ],
+   [
+    "efj_slip",
+    "efj_needle_slip",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    -1
+   ],
+   [
+    "efj_nose",
+    "efj_needle_wings",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 11.31,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.56
+   ]
+  ],
+  "glowMap": {
+   "efj_prop_still": {
+    "simpleFunction": {
+     "efj_blur": 1
+    },
+    "off": "efj_prop_still",
+    "on": "efj_prop_blur_on"
+   },
+   "efj_blade": {
+    "simpleFunction": {
+     "efj_blur": 1
+    },
+    "off": "efj_blade",
+    "on": "efj_unseen"
+   },
+   "efj_blade_tip": {
+    "simpleFunction": {
+     "efj_blur": 1
+    },
+    "off": "efj_blade_tip",
+    "on": "efj_unseen"
+   },
+   "efj_glass": {
+    "simpleFunction": {
+     "efj_lost_glass": 1
+    },
+    "off": "efj_glass",
+    "on": "efj_glass_cracked"
+   },
+   "efj_warning_0": {
+    "simpleFunction": {
+     "efj_stall": 1
+    },
+    "off": "efj_warning_0",
+    "on": "efj_dials"
+   },
+   "efj_warning_1": {
+    "simpleFunction": {
+     "efj_w_engine": 1
+    },
+    "off": "efj_warning_1",
+    "on": "efj_dials"
+   },
+   "efj_warning_2": {
+    "simpleFunction": {
+     "efj_w_oil": 1
+    },
+    "off": "efj_warning_2",
+    "on": "efj_dials"
+   },
+   "efj_warning_3": {
+    "simpleFunction": {
+     "efj_w_fuel": 1
+    },
+    "off": "efj_warning_3",
+    "on": "efj_dials"
+   },
+   "efj_warning_4": {
+    "simpleFunction": {
+     "efj_w_hatch": 1
+    },
+    "off": "efj_warning_4",
+    "on": "efj_dials"
+   },
+   "efj_warning_5": {
+    "simpleFunction": {
+     "efj_w_brake": 1
+    },
+    "off": "efj_warning_5",
+    "on": "efj_dials"
+   }
+  },
+  "nodes": [
+   [
+    "id",
+    "posX",
+    "posY",
+    "posZ"
+   ],
+   {
+    "collision": true,
+    "selfCollision": false,
+    "frictionCoef": 0.6,
+    "nodeMaterial": "|NM_METAL"
+   },
+   {
+    "group": "efj_frame"
+   },
+   [
+    "n0fl",
+    0.36,
+    -4.45,
+    1.1,
+    {
+     "nodeWeight": 12.518
+    }
+   ],
+   [
+    "n0fc",
+    0.0,
+    -4.45,
+    1.1,
+    {
+     "nodeWeight": 12.516
+    }
+   ],
+   [
+    "n0fr",
+    -0.36,
+    -4.45,
+    1.1,
+    {
+     "nodeWeight": 12.518
+    }
+   ],
+   [
+    "n0rl",
+    0.36,
+    -4.45,
+    1.9,
+    {
+     "nodeWeight": 13.167
+    }
+   ],
+   [
+    "n0rc",
+    0.0,
+    -4.45,
+    1.9,
+    {
+     "nodeWeight": 13.165
+    }
+   ],
+   [
+    "n0rr",
+    -0.36,
+    -4.45,
+    1.9,
+    {
+     "nodeWeight": 13.167
+    }
+   ],
+   [
+    "n1fl",
+    0.5,
+    -3.55,
+    0.9,
+    {
+     "nodeWeight": 13.24
+    }
+   ],
+   [
+    "n1fc",
+    0.0,
+    -3.55,
+    0.9,
+    {
+     "nodeWeight": 13.235
+    }
+   ],
+   [
+    "n1fr",
+    -0.5,
+    -3.55,
+    0.9,
+    {
+     "nodeWeight": 13.24
+    }
+   ],
+   [
+    "n1rl",
+    0.5,
+    -3.55,
+    2.05,
+    {
+     "nodeWeight": 14.281
+    }
+   ],
+   [
+    "n1rc",
+    0.0,
+    -3.55,
+    2.05,
+    {
+     "nodeWeight": 14.276
+    }
+   ],
+   [
+    "n1rr",
+    -0.5,
+    -3.55,
+    2.05,
+    {
+     "nodeWeight": 14.281
+    }
+   ],
+   [
+    "n2fl",
+    0.72,
+    -2.25,
+    0.9,
+    {
+     "nodeWeight": 23.786
+    }
+   ],
+   [
+    "n2fc",
+    0.0,
+    -2.25,
+    0.9,
+    {
+     "nodeWeight": 23.77
+    }
+   ],
+   [
+    "n2fr",
+    -0.72,
+    -2.25,
+    0.9,
+    {
+     "nodeWeight": 23.786
+    }
+   ],
+   [
+    "n2rl",
+    0.72,
+    -2.25,
+    2.1,
+    {
+     "nodeWeight": 25.66
+    }
+   ],
+   [
+    "n2rc",
+    0.0,
+    -2.25,
+    2.1,
+    {
+     "nodeWeight": 25.643
+    }
+   ],
+   [
+    "n2rr",
+    -0.72,
+    -2.25,
+    2.1,
+    {
+     "nodeWeight": 25.66
+    }
+   ],
+   [
+    "c0fl",
+    0.95,
+    -1.0,
+    0.9,
+    {
+     "nodeWeight": 25.077
+    }
+   ],
+   [
+    "c0fc",
+    0.0,
+    -1.0,
+    0.9,
+    {
+     "nodeWeight": 25.048
+    }
+   ],
+   [
+    "c0fr",
+    -0.95,
+    -1.0,
+    0.9,
+    {
+     "nodeWeight": 25.077
+    }
+   ],
+   [
+    "c0rl",
+    0.95,
+    -1.0,
+    2.8,
+    {
+     "nodeWeight": 26.353
+    }
+   ],
+   [
+    "c0rc",
+    0.0,
+    -1.0,
+    2.8,
+    {
+     "nodeWeight": 26.322
+    }
+   ],
+   [
+    "c0rr",
+    -0.95,
+    -1.0,
+    2.8,
+    {
+     "nodeWeight": 26.353
+    }
+   ],
+   [
+    "c1fl",
+    0.95,
+    0.216,
+    0.9,
+    {
+     "nodeWeight": 23.801
+    }
+   ],
+   [
+    "c1fc",
+    0.0,
+    0.216,
+    0.9,
+    {
+     "nodeWeight": 23.774
+    }
+   ],
+   [
+    "c1fr",
+    -0.95,
+    0.216,
+    0.9,
+    {
+     "nodeWeight": 23.801
+    }
+   ],
+   [
+    "c1rl",
+    0.95,
+    0.216,
+    2.8,
+    {
+     "nodeWeight": 26.936,
+     "engineGroup": "fuel"
+    }
+   ],
+   [
+    "c1rc",
+    0.0,
+    0.216,
+    2.8,
+    {
+     "nodeWeight": 26.905
+    }
+   ],
+   [
+    "c1rr",
+    -0.95,
+    0.216,
+    2.8,
+    {
+     "nodeWeight": 26.936,
+     "engineGroup": "fuel"
+    }
+   ],
+   [
+    "c2fl",
+    0.95,
+    1.3,
+    0.9,
+    {
+     "nodeWeight": 23.692
+    }
+   ],
+   [
+    "c2fc",
+    0.0,
+    1.3,
+    0.9,
+    {
+     "nodeWeight": 23.664
+    }
+   ],
+   [
+    "c2fr",
+    -0.95,
+    1.3,
+    0.9,
+    {
+     "nodeWeight": 23.692
+    }
+   ],
+   [
+    "c2rl",
+    0.95,
+    1.3,
+    2.8,
+    {
+     "nodeWeight": 26.812
+    }
+   ],
+   [
+    "c2rc",
+    0.0,
+    1.3,
+    2.8,
+    {
+     "nodeWeight": 26.78
+    }
+   ],
+   [
+    "c2rr",
+    -0.95,
+    1.3,
+    2.8,
+    {
+     "nodeWeight": 26.812
+    }
+   ],
+   [
+    "c3fl",
+    0.95,
+    2.6,
+    0.9,
+    {
+     "nodeWeight": 22.864
+    }
+   ],
+   [
+    "c3fc",
+    0.0,
+    2.6,
+    0.9,
+    {
+     "nodeWeight": 22.837
+    }
+   ],
+   [
+    "c3fr",
+    -0.95,
+    2.6,
+    0.9,
+    {
+     "nodeWeight": 22.864
+    }
+   ],
+   [
+    "c3rl",
+    0.95,
+    2.6,
+    2.65,
+    {
+     "nodeWeight": 26.135
+    }
+   ],
+   [
+    "c3rc",
+    0.0,
+    2.6,
+    2.65,
+    {
+     "nodeWeight": 26.104
+    }
+   ],
+   [
+    "c3rr",
+    -0.95,
+    2.6,
+    2.65,
+    {
+     "nodeWeight": 26.135
+    }
+   ],
+   [
+    "t0fl",
+    0.8,
+    3.9,
+    1.2,
+    {
+     "nodeWeight": 5.942
+    }
+   ],
+   [
+    "t0fc",
+    0.0,
+    3.9,
+    1.2,
+    {
+     "nodeWeight": 5.937
+    }
+   ],
+   [
+    "t0fr",
+    -0.8,
+    3.9,
+    1.2,
+    {
+     "nodeWeight": 5.942
+    }
+   ],
+   [
+    "t0rl",
+    0.8,
+    3.9,
+    2.45,
+    {
+     "nodeWeight": 6.159
+    }
+   ],
+   [
+    "t0rc",
+    0.0,
+    3.9,
+    2.45,
+    {
+     "nodeWeight": 6.154
+    }
+   ],
+   [
+    "t0rr",
+    -0.8,
+    3.9,
+    2.45,
+    {
+     "nodeWeight": 6.159
+    }
+   ],
+   [
+    "t1fl",
+    0.5,
+    5.2,
+    1.95,
+    {
+     "nodeWeight": 3.997
+    }
+   ],
+   [
+    "t1fc",
+    0.0,
+    5.2,
+    1.95,
+    {
+     "nodeWeight": 3.995
+    }
+   ],
+   [
+    "t1fr",
+    -0.5,
+    5.2,
+    1.95,
+    {
+     "nodeWeight": 3.997
+    }
+   ],
+   [
+    "t1rl",
+    0.5,
+    5.2,
+    2.32,
+    {
+     "nodeWeight": 3.991
+    }
+   ],
+   [
+    "t1rc",
+    0.0,
+    5.2,
+    2.32,
+    {
+     "nodeWeight": 3.989
+    }
+   ],
+   [
+    "t1rr",
+    -0.5,
+    5.2,
+    2.32,
+    {
+     "nodeWeight": 3.991
+    }
+   ],
+   [
+    "t2fl",
+    0.17,
+    6.8,
+    2.25,
+    {
+     "nodeWeight": 2.024
+    }
+   ],
+   [
+    "t2fc",
+    0.0,
+    6.8,
+    2.25,
+    {
+     "nodeWeight": 2.024
+    }
+   ],
+   [
+    "t2fr",
+    -0.17,
+    6.8,
+    2.25,
+    {
+     "nodeWeight": 2.024
+    }
+   ],
+   [
+    "t2rl",
+    0.17,
+    6.8,
+    2.52,
+    {
+     "nodeWeight": 2.007
+    }
+   ],
+   [
+    "t2rc",
+    0.0,
+    6.8,
+    2.52,
+    {
+     "nodeWeight": 2.007
+    }
+   ],
+   [
+    "t2rr",
+    -0.17,
+    6.8,
+    2.52,
+    {
+     "nodeWeight": 2.007
+    }
+   ],
+   [
+    "hub",
+    0.0,
+    -4.7,
+    1.605,
+    {
+     "nodeWeight": 33.634
+    }
+   ],
+   {
+    "group": "efj_tip_l"
+   },
+   [
+    "wl2ft",
+    5.3,
+    -0.45,
+    3.051,
+    {
+     "nodeWeight": 6.766
+    }
+   ],
+   [
+    "wl2fb",
+    5.3,
+    -0.45,
+    2.851,
+    {
+     "nodeWeight": 6.889
+    }
+   ],
+   [
+    "wl2rt",
+    5.3,
+    0.85,
+    3.051,
+    {
+     "nodeWeight": 6.824
+    }
+   ],
+   [
+    "wl2rb",
+    5.3,
+    0.85,
+    2.851,
+    {
+     "nodeWeight": 6.948
+    }
+   ],
+   [
+    "wl3ft",
+    7.1,
+    -0.45,
+    3.084,
+    {
+     "nodeWeight": 4.958
+    }
+   ],
+   [
+    "wl3fb",
+    7.1,
+    -0.45,
+    2.884,
+    {
+     "nodeWeight": 5.052
+    }
+   ],
+   [
+    "wl3rt",
+    7.1,
+    0.85,
+    3.084,
+    {
+     "nodeWeight": 5.0
+    }
+   ],
+   [
+    "wl3rb",
+    7.1,
+    0.85,
+    2.851,
+    {
+     "nodeWeight": 5.109
+    }
+   ],
+   {
+    "group": "efj_tip_r"
+   },
+   [
+    "wr2ft",
+    -5.3,
+    -0.45,
+    3.051,
+    {
+     "nodeWeight": 6.766
+    }
+   ],
+   [
+    "wr2fb",
+    -5.3,
+    -0.45,
+    2.851,
+    {
+     "nodeWeight": 6.889
+    }
+   ],
+   [
+    "wr2rt",
+    -5.3,
+    0.85,
+    3.051,
+    {
+     "nodeWeight": 6.824
+    }
+   ],
+   [
+    "wr2rb",
+    -5.3,
+    0.85,
+    2.851,
+    {
+     "nodeWeight": 6.948
+    }
+   ],
+   [
+    "wr3ft",
+    -7.1,
+    -0.45,
+    3.084,
+    {
+     "nodeWeight": 4.958
+    }
+   ],
+   [
+    "wr3fb",
+    -7.1,
+    -0.45,
+    2.884,
+    {
+     "nodeWeight": 5.052
+    }
+   ],
+   [
+    "wr3rt",
+    -7.1,
+    0.85,
+    3.084,
+    {
+     "nodeWeight": 5.0
+    }
+   ],
+   [
+    "wr3rb",
+    -7.1,
+    0.85,
+    2.851,
+    {
+     "nodeWeight": 5.109
+    }
+   ],
+   {
+    "group": "efj_wing_l"
+   },
+   [
+    "wl0ft",
+    2.2,
+    -0.45,
+    2.996,
+    {
+     "nodeWeight": 10.373,
+     "engineGroup": "fuel"
+    }
+   ],
+   [
+    "wl0fb",
+    2.2,
+    -0.45,
+    2.796,
+    {
+     "nodeWeight": 10.55,
+     "engineGroup": "fuel"
+    }
+   ],
+   [
+    "wl0rt",
+    2.2,
+    0.85,
+    2.996,
+    {
+     "nodeWeight": 10.462
+    }
+   ],
+   [
+    "wl0rb",
+    2.2,
+    0.85,
+    2.796,
+    {
+     "nodeWeight": 10.64
+    }
+   ],
+   [
+    "wl1ft",
+    3.75,
+    -0.45,
+    3.023,
+    {
+     "nodeWeight": 8.566
+    }
+   ],
+   [
+    "wl1fb",
+    3.75,
+    -0.45,
+    2.823,
+    {
+     "nodeWeight": 8.717
+    }
+   ],
+   [
+    "wl1rt",
+    3.75,
+    0.85,
+    3.023,
+    {
+     "nodeWeight": 8.639
+    }
+   ],
+   [
+    "wl1rb",
+    3.75,
+    0.85,
+    2.796,
+    {
+     "nodeWeight": 8.81
+    }
+   ],
+   {
+    "group": "efj_wing_r"
+   },
+   [
+    "wr0ft",
+    -2.2,
+    -0.45,
+    2.996,
+    {
+     "nodeWeight": 10.373,
+     "engineGroup": "fuel"
+    }
+   ],
+   [
+    "wr0fb",
+    -2.2,
+    -0.45,
+    2.796,
+    {
+     "nodeWeight": 10.55,
+     "engineGroup": "fuel"
+    }
+   ],
+   [
+    "wr0rt",
+    -2.2,
+    0.85,
+    2.996,
+    {
+     "nodeWeight": 10.462
+    }
+   ],
+   [
+    "wr0rb",
+    -2.2,
+    0.85,
+    2.796,
+    {
+     "nodeWeight": 10.64
+    }
+   ],
+   [
+    "wr1ft",
+    -3.75,
+    -0.45,
+    3.023,
+    {
+     "nodeWeight": 8.566
+    }
+   ],
+   [
+    "wr1fb",
+    -3.75,
+    -0.45,
+    2.823,
+    {
+     "nodeWeight": 8.717
+    }
+   ],
+   [
+    "wr1rt",
+    -3.75,
+    0.85,
+    3.023,
+    {
+     "nodeWeight": 8.639
+    }
+   ],
+   [
+    "wr1rb",
+    -3.75,
+    0.85,
+    2.796,
+    {
+     "nodeWeight": 8.81
+    }
+   ],
+   {
+    "group": "efj_tail"
+   },
+   [
+    "elf",
+    1.92,
+    6.35,
+    2.49,
+    {
+     "nodeWeight": 3.547
+    }
+   ],
+   [
+    "elr",
+    1.92,
+    7.2,
+    2.49,
+    {
+     "nodeWeight": 3.201
+    }
+   ],
+   [
+    "elt",
+    1.92,
+    6.75,
+    3.5,
+    {
+     "nodeWeight": 3.076
+    }
+   ],
+   [
+    "elb",
+    1.92,
+    6.75,
+    2.3,
+    {
+     "nodeWeight": 3.406
+    }
+   ],
+   [
+    "elm",
+    1.0,
+    6.7,
+    2.49,
+    {
+     "nodeWeight": 3.394
+    }
+   ],
+   [
+    "erf",
+    -1.92,
+    6.35,
+    2.49,
+    {
+     "nodeWeight": 3.547
+    }
+   ],
+   [
+    "err",
+    -1.92,
+    7.2,
+    2.49,
+    {
+     "nodeWeight": 3.201
+    }
+   ],
+   [
+    "ert",
+    -1.92,
+    6.75,
+    3.5,
+    {
+     "nodeWeight": 3.076
+    }
+   ],
+   [
+    "erb",
+    -1.92,
+    6.75,
+    2.3,
+    {
+     "nodeWeight": 3.406
+    }
+   ],
+   [
+    "erm",
+    -1.0,
+    6.7,
+    2.49,
+    {
+     "nodeWeight": 3.394
+    }
+   ],
+   {
+    "collision": false
+   },
+   {
+    "group": "efj_axle_n"
+   },
+   [
+    "gn_ao",
+    0.12,
+    -3.61,
+    0.275,
+    {
+     "nodeWeight": 3.506
+    }
+   ],
+   [
+    "gn_ai",
+    -0.12,
+    -3.61,
+    0.275,
+    {
+     "nodeWeight": 3.506
+    }
+   ],
+   [
+    "gn_p",
+    0.0,
+    -3.61,
+    0.275,
+    {
+     "nodeWeight": 3.506
+    }
+   ],
+   [
+    "gn_t",
+    0.0,
+    -3.61,
+    2.1,
+    {
+     "nodeWeight": 4.179
+    }
+   ],
+   [
+    "gn_h",
+    0.0,
+    -3.91,
+    0.275,
+    {
+     "nodeWeight": 3.419
+    }
+   ],
+   {
+    "group": "efj_leg_n"
+   },
+   [
+    "gn_l1",
+    0.16,
+    -3.61,
+    0.9,
+    {
+     "nodeWeight": 3.874
+    }
+   ],
+   [
+    "gn_l2",
+    -0.16,
+    -3.61,
+    0.9,
+    {
+     "nodeWeight": 3.874
+    }
+   ],
+   [
+    "gn_f",
+    0.0,
+    -3.26,
+    0.275,
+    {
+     "nodeWeight": 3.602
+    }
+   ],
+   {
+    "group": "efj_axle_l"
+   },
+   [
+    "gl_ao",
+    1.69,
+    1.25,
+    0.472,
+    {
+     "nodeWeight": 4.288
+    }
+   ],
+   [
+    "gl_ai",
+    1.31,
+    1.25,
+    0.472,
+    {
+     "nodeWeight": 4.281
+    }
+   ],
+   [
+    "gl_p",
+    1.5,
+    1.25,
+    0.472,
+    {
+     "nodeWeight": 4.284
+    }
+   ],
+   [
+    "gl_t",
+    1.5,
+    1.25,
+    2.8,
+    {
+     "nodeWeight": 4.8
+    }
+   ],
+   [
+    "gl_l1",
+    1.66,
+    1.25,
+    0.9,
+    {
+     "nodeWeight": 4.57
+    }
+   ],
+   [
+    "gl_l2",
+    1.34,
+    1.25,
+    0.9,
+    {
+     "nodeWeight": 4.565
+    }
+   ],
+   [
+    "gl_f",
+    1.5,
+    1.6,
+    0.472,
+    {
+     "nodeWeight": 4.259
+    }
+   ],
+   {
+    "group": "efj_axle_r"
+   },
+   [
+    "gr_ao",
+    -1.69,
+    1.25,
+    0.472,
+    {
+     "nodeWeight": 4.288
+    }
+   ],
+   [
+    "gr_ai",
+    -1.31,
+    1.25,
+    0.472,
+    {
+     "nodeWeight": 4.281
+    }
+   ],
+   [
+    "gr_p",
+    -1.5,
+    1.25,
+    0.472,
+    {
+     "nodeWeight": 4.284
+    }
+   ],
+   [
+    "gr_t",
+    -1.5,
+    1.25,
+    2.8,
+    {
+     "nodeWeight": 4.8
+    }
+   ],
+   [
+    "gr_l1",
+    -1.34,
+    1.25,
+    0.9,
+    {
+     "nodeWeight": 4.565
+    }
+   ],
+   [
+    "gr_l2",
+    -1.66,
+    1.25,
+    0.9,
+    {
+     "nodeWeight": 4.57
+    }
+   ],
+   [
+    "gr_f",
+    -1.5,
+    1.6,
+    0.472,
+    {
+     "nodeWeight": 4.259
+    }
+   ],
+   {
+    "group": "efj_mount_l"
+   },
+   [
+    "ml0",
+    0.87,
+    0.92,
+    1.09,
+    {
+     "nodeWeight": 2.806
+    }
+   ],
+   [
+    "ml1",
+    0.81,
+    1.84,
+    0.94,
+    {
+     "nodeWeight": 2.717
+    }
+   ],
+   [
+    "ml2",
+    0.6,
+    1.35,
+    1.0,
+    {
+     "nodeWeight": 2.763
+    }
+   ],
+   [
+    "ml3",
+    0.85,
+    1.3,
+    1.4,
+    {
+     "nodeWeight": 2.874
+    }
+   ],
+   {
+    "group": "efj_mount_r"
+   },
+   [
+    "mr0",
+    -0.87,
+    0.92,
+    1.09,
+    {
+     "nodeWeight": 2.806
+    }
+   ],
+   [
+    "mr1",
+    -0.81,
+    1.84,
+    0.94,
+    {
+     "nodeWeight": 2.717
+    }
+   ],
+   [
+    "mr2",
+    -0.6,
+    1.35,
+    1.0,
+    {
+     "nodeWeight": 2.763
+    }
+   ],
+   [
+    "mr3",
+    -0.85,
+    1.3,
+    1.4,
+    {
+     "nodeWeight": 2.874
+    }
+   ],
+   {
+    "collision": true,
+    "group": ""
+   }
+  ],
+  "beams": [
+   [
+    "id1:",
+    "id2:"
+   ],
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 250,
+    "beamDeform": 90000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "c0fc",
+    "c0fr"
+   ],
+   [
+    "c0fc",
+    "c0rc"
+   ],
+   [
+    "c0fc",
+    "c0rl"
+   ],
+   [
+    "c0fc",
+    "c0rr"
+   ],
+   [
+    "c0fc",
+    "c1fc"
+   ],
+   [
+    "c0fc",
+    "c1fl"
+   ],
+   [
+    "c0fc",
+    "c1fr"
+   ],
+   [
+    "c0fc",
+    "c1rc"
+   ],
+   [
+    "c0fc",
+    "c1rl"
+   ],
+   [
+    "c0fc",
+    "c1rr"
+   ],
+   [
+    "c0fl",
+    "c0fc"
+   ],
+   [
+    "c0fl",
+    "c0fr"
+   ],
+   [
+    "c0fl",
+    "c0rc"
+   ],
+   [
+    "c0fl",
+    "c0rl"
+   ],
+   [
+    "c0fl",
+    "c0rr"
+   ],
+   [
+    "c0fl",
+    "c1fc"
+   ],
+   [
+    "c0fl",
+    "c1fl"
+   ],
+   [
+    "c0fl",
+    "c1fr"
+   ],
+   [
+    "c0fl",
+    "c1rc"
+   ],
+   [
+    "c0fl",
+    "c1rl"
+   ],
+   [
+    "c0fl",
+    "c1rr"
+   ],
+   [
+    "c0fr",
+    "c0rc"
+   ],
+   [
+    "c0fr",
+    "c0rl"
+   ],
+   [
+    "c0fr",
+    "c0rr"
+   ],
+   [
+    "c0fr",
+    "c1fc"
+   ],
+   [
+    "c0fr",
+    "c1fl"
+   ],
+   [
+    "c0fr",
+    "c1fr"
+   ],
+   [
+    "c0fr",
+    "c1rc"
+   ],
+   [
+    "c0fr",
+    "c1rl"
+   ],
+   [
+    "c0fr",
+    "c1rr"
+   ],
+   [
+    "c0rc",
+    "c0rr"
+   ],
+   [
+    "c0rc",
+    "c1fc"
+   ],
+   [
+    "c0rc",
+    "c1fl"
+   ],
+   [
+    "c0rc",
+    "c1fr"
+   ],
+   [
+    "c0rc",
+    "c1rc"
+   ],
+   [
+    "c0rc",
+    "c1rl"
+   ],
+   [
+    "c0rc",
+    "c1rr"
+   ],
+   [
+    "c0rl",
+    "c0rc"
+   ],
+   [
+    "c0rl",
+    "c0rr"
+   ],
+   [
+    "c0rl",
+    "c1fc"
+   ],
+   [
+    "c0rl",
+    "c1fl"
+   ],
+   [
+    "c0rl",
+    "c1fr"
+   ],
+   [
+    "c0rl",
+    "c1rc"
+   ],
+   [
+    "c0rl",
+    "c1rl"
+   ],
+   [
+    "c0rl",
+    "c1rr"
+   ],
+   [
+    "c0rr",
+    "c1fc"
+   ],
+   [
+    "c0rr",
+    "c1fl"
+   ],
+   [
+    "c0rr",
+    "c1fr"
+   ],
+   [
+    "c0rr",
+    "c1rc"
+   ],
+   [
+    "c0rr",
+    "c1rl"
+   ],
+   [
+    "c0rr",
+    "c1rr"
+   ],
+   [
+    "c1fc",
+    "c1fr"
+   ],
+   [
+    "c1fc",
+    "c1rc"
+   ],
+   [
+    "c1fc",
+    "c1rl"
+   ],
+   [
+    "c1fc",
+    "c1rr"
+   ],
+   [
+    "c1fc",
+    "c2fc"
+   ],
+   [
+    "c1fc",
+    "c2fl"
+   ],
+   [
+    "c1fc",
+    "c2fr"
+   ],
+   [
+    "c1fc",
+    "c2rc"
+   ],
+   [
+    "c1fc",
+    "c2rl"
+   ],
+   [
+    "c1fc",
+    "c2rr"
+   ],
+   [
+    "c1fl",
+    "c1fc"
+   ],
+   [
+    "c1fl",
+    "c1fr"
+   ],
+   [
+    "c1fl",
+    "c1rc"
+   ],
+   [
+    "c1fl",
+    "c1rl"
+   ],
+   [
+    "c1fl",
+    "c1rr"
+   ],
+   [
+    "c1fl",
+    "c2fc"
+   ],
+   [
+    "c1fl",
+    "c2fl"
+   ],
+   [
+    "c1fl",
+    "c2fr"
+   ],
+   [
+    "c1fl",
+    "c2rc"
+   ],
+   [
+    "c1fl",
+    "c2rl"
+   ],
+   [
+    "c1fl",
+    "c2rr"
+   ],
+   [
+    "c1fr",
+    "c1rc"
+   ],
+   [
+    "c1fr",
+    "c1rl"
+   ],
+   [
+    "c1fr",
+    "c1rr"
+   ],
+   [
+    "c1fr",
+    "c2fc"
+   ],
+   [
+    "c1fr",
+    "c2fl"
+   ],
+   [
+    "c1fr",
+    "c2fr"
+   ],
+   [
+    "c1fr",
+    "c2rc"
+   ],
+   [
+    "c1fr",
+    "c2rl"
+   ],
+   [
+    "c1fr",
+    "c2rr"
+   ],
+   [
+    "c1rc",
+    "c1rr"
+   ],
+   [
+    "c1rc",
+    "c2fc"
+   ],
+   [
+    "c1rc",
+    "c2fl"
+   ],
+   [
+    "c1rc",
+    "c2fr"
+   ],
+   [
+    "c1rc",
+    "c2rc"
+   ],
+   [
+    "c1rc",
+    "c2rl"
+   ],
+   [
+    "c1rc",
+    "c2rr"
+   ],
+   [
+    "c1rl",
+    "c1rc"
+   ],
+   [
+    "c1rl",
+    "c1rr"
+   ],
+   [
+    "c1rl",
+    "c2fc"
+   ],
+   [
+    "c1rl",
+    "c2fl"
+   ],
+   [
+    "c1rl",
+    "c2fr"
+   ],
+   [
+    "c1rl",
+    "c2rc"
+   ],
+   [
+    "c1rl",
+    "c2rl"
+   ],
+   [
+    "c1rl",
+    "c2rr"
+   ],
+   [
+    "c1rr",
+    "c2fc"
+   ],
+   [
+    "c1rr",
+    "c2fl"
+   ],
+   [
+    "c1rr",
+    "c2fr"
+   ],
+   [
+    "c1rr",
+    "c2rc"
+   ],
+   [
+    "c1rr",
+    "c2rl"
+   ],
+   [
+    "c1rr",
+    "c2rr"
+   ],
+   [
+    "c2fc",
+    "c2fr"
+   ],
+   [
+    "c2fc",
+    "c2rc"
+   ],
+   [
+    "c2fc",
+    "c2rl"
+   ],
+   [
+    "c2fc",
+    "c2rr"
+   ],
+   [
+    "c2fc",
+    "c3fc"
+   ],
+   [
+    "c2fc",
+    "c3fl"
+   ],
+   [
+    "c2fc",
+    "c3fr"
+   ],
+   [
+    "c2fc",
+    "c3rc"
+   ],
+   [
+    "c2fc",
+    "c3rl"
+   ],
+   [
+    "c2fc",
+    "c3rr"
+   ],
+   [
+    "c2fl",
+    "c2fc"
+   ],
+   [
+    "c2fl",
+    "c2fr"
+   ],
+   [
+    "c2fl",
+    "c2rc"
+   ],
+   [
+    "c2fl",
+    "c2rl"
+   ],
+   [
+    "c2fl",
+    "c2rr"
+   ],
+   [
+    "c2fl",
+    "c3fc"
+   ],
+   [
+    "c2fl",
+    "c3fl"
+   ],
+   [
+    "c2fl",
+    "c3fr"
+   ],
+   [
+    "c2fl",
+    "c3rc"
+   ],
+   [
+    "c2fl",
+    "c3rl"
+   ],
+   [
+    "c2fl",
+    "c3rr"
+   ],
+   [
+    "c2fr",
+    "c2rc"
+   ],
+   [
+    "c2fr",
+    "c2rl"
+   ],
+   [
+    "c2fr",
+    "c2rr"
+   ],
+   [
+    "c2fr",
+    "c3fc"
+   ],
+   [
+    "c2fr",
+    "c3fl"
+   ],
+   [
+    "c2fr",
+    "c3fr"
+   ],
+   [
+    "c2fr",
+    "c3rc"
+   ],
+   [
+    "c2fr",
+    "c3rl"
+   ],
+   [
+    "c2fr",
+    "c3rr"
+   ],
+   [
+    "c2rc",
+    "c2rr"
+   ],
+   [
+    "c2rc",
+    "c3fc"
+   ],
+   [
+    "c2rc",
+    "c3fl"
+   ],
+   [
+    "c2rc",
+    "c3fr"
+   ],
+   [
+    "c2rc",
+    "c3rc"
+   ],
+   [
+    "c2rc",
+    "c3rl"
+   ],
+   [
+    "c2rc",
+    "c3rr"
+   ],
+   [
+    "c2rl",
+    "c2rc"
+   ],
+   [
+    "c2rl",
+    "c2rr"
+   ],
+   [
+    "c2rl",
+    "c3fc"
+   ],
+   [
+    "c2rl",
+    "c3fl"
+   ],
+   [
+    "c2rl",
+    "c3fr"
+   ],
+   [
+    "c2rl",
+    "c3rc"
+   ],
+   [
+    "c2rl",
+    "c3rl"
+   ],
+   [
+    "c2rl",
+    "c3rr"
+   ],
+   [
+    "c2rr",
+    "c3fc"
+   ],
+   [
+    "c2rr",
+    "c3fl"
+   ],
+   [
+    "c2rr",
+    "c3fr"
+   ],
+   [
+    "c2rr",
+    "c3rc"
+   ],
+   [
+    "c2rr",
+    "c3rl"
+   ],
+   [
+    "c2rr",
+    "c3rr"
+   ],
+   [
+    "c3fc",
+    "c3fr"
+   ],
+   [
+    "c3fc",
+    "c3rc"
+   ],
+   [
+    "c3fc",
+    "c3rl"
+   ],
+   [
+    "c3fc",
+    "c3rr"
+   ],
+   [
+    "c3fc",
+    "t0fc"
+   ],
+   [
+    "c3fc",
+    "t0fl"
+   ],
+   [
+    "c3fc",
+    "t0fr"
+   ],
+   [
+    "c3fc",
+    "t0rc"
+   ],
+   [
+    "c3fc",
+    "t0rl"
+   ],
+   [
+    "c3fc",
+    "t0rr"
+   ],
+   [
+    "c3fl",
+    "c3fc"
+   ],
+   [
+    "c3fl",
+    "c3fr"
+   ],
+   [
+    "c3fl",
+    "c3rc"
+   ],
+   [
+    "c3fl",
+    "c3rl"
+   ],
+   [
+    "c3fl",
+    "c3rr"
+   ],
+   [
+    "c3fl",
+    "t0fc"
+   ],
+   [
+    "c3fl",
+    "t0fl"
+   ],
+   [
+    "c3fl",
+    "t0fr"
+   ],
+   [
+    "c3fl",
+    "t0rc"
+   ],
+   [
+    "c3fl",
+    "t0rl"
+   ],
+   [
+    "c3fl",
+    "t0rr"
+   ],
+   [
+    "c3fr",
+    "c3rc"
+   ],
+   [
+    "c3fr",
+    "c3rl"
+   ],
+   [
+    "c3fr",
+    "c3rr"
+   ],
+   [
+    "c3fr",
+    "t0fc"
+   ],
+   [
+    "c3fr",
+    "t0fl"
+   ],
+   [
+    "c3fr",
+    "t0fr"
+   ],
+   [
+    "c3fr",
+    "t0rc"
+   ],
+   [
+    "c3fr",
+    "t0rl"
+   ],
+   [
+    "c3fr",
+    "t0rr"
+   ],
+   [
+    "c3rc",
+    "c3rr"
+   ],
+   [
+    "c3rc",
+    "t0fc"
+   ],
+   [
+    "c3rc",
+    "t0fl"
+   ],
+   [
+    "c3rc",
+    "t0fr"
+   ],
+   [
+    "c3rc",
+    "t0rc"
+   ],
+   [
+    "c3rc",
+    "t0rl"
+   ],
+   [
+    "c3rc",
+    "t0rr"
+   ],
+   [
+    "c3rl",
+    "c3rc"
+   ],
+   [
+    "c3rl",
+    "c3rr"
+   ],
+   [
+    "c3rl",
+    "t0fc"
+   ],
+   [
+    "c3rl",
+    "t0fl"
+   ],
+   [
+    "c3rl",
+    "t0fr"
+   ],
+   [
+    "c3rl",
+    "t0rc"
+   ],
+   [
+    "c3rl",
+    "t0rl"
+   ],
+   [
+    "c3rl",
+    "t0rr"
+   ],
+   [
+    "c3rr",
+    "t0fc"
+   ],
+   [
+    "c3rr",
+    "t0fl"
+   ],
+   [
+    "c3rr",
+    "t0fr"
+   ],
+   [
+    "c3rr",
+    "t0rc"
+   ],
+   [
+    "c3rr",
+    "t0rl"
+   ],
+   [
+    "c3rr",
+    "t0rr"
+   ],
+   [
+    "hub",
+    "n0fc"
+   ],
+   [
+    "hub",
+    "n0fl"
+   ],
+   [
+    "hub",
+    "n0fr"
+   ],
+   [
+    "hub",
+    "n0rc"
+   ],
+   [
+    "hub",
+    "n0rl"
+   ],
+   [
+    "hub",
+    "n0rr"
+   ],
+   [
+    "hub",
+    "n1fc"
+   ],
+   [
+    "hub",
+    "n1fl"
+   ],
+   [
+    "hub",
+    "n1fr"
+   ],
+   [
+    "hub",
+    "n1rc"
+   ],
+   [
+    "hub",
+    "n1rl"
+   ],
+   [
+    "hub",
+    "n1rr"
+   ],
+   [
+    "n0fc",
+    "n0fr"
+   ],
+   [
+    "n0fc",
+    "n0rc"
+   ],
+   [
+    "n0fc",
+    "n0rl"
+   ],
+   [
+    "n0fc",
+    "n0rr"
+   ],
+   [
+    "n0fc",
+    "n1fc"
+   ],
+   [
+    "n0fc",
+    "n1fl"
+   ],
+   [
+    "n0fc",
+    "n1fr"
+   ],
+   [
+    "n0fc",
+    "n1rc"
+   ],
+   [
+    "n0fc",
+    "n1rl"
+   ],
+   [
+    "n0fc",
+    "n1rr"
+   ],
+   [
+    "n0fl",
+    "n0fc"
+   ],
+   [
+    "n0fl",
+    "n0fr"
+   ],
+   [
+    "n0fl",
+    "n0rc"
+   ],
+   [
+    "n0fl",
+    "n0rl"
+   ],
+   [
+    "n0fl",
+    "n0rr"
+   ],
+   [
+    "n0fl",
+    "n1fc"
+   ],
+   [
+    "n0fl",
+    "n1fl"
+   ],
+   [
+    "n0fl",
+    "n1fr"
+   ],
+   [
+    "n0fl",
+    "n1rc"
+   ],
+   [
+    "n0fl",
+    "n1rl"
+   ],
+   [
+    "n0fl",
+    "n1rr"
+   ],
+   [
+    "n0fr",
+    "n0rc"
+   ],
+   [
+    "n0fr",
+    "n0rl"
+   ],
+   [
+    "n0fr",
+    "n0rr"
+   ],
+   [
+    "n0fr",
+    "n1fc"
+   ],
+   [
+    "n0fr",
+    "n1fl"
+   ],
+   [
+    "n0fr",
+    "n1fr"
+   ],
+   [
+    "n0fr",
+    "n1rc"
+   ],
+   [
+    "n0fr",
+    "n1rl"
+   ],
+   [
+    "n0fr",
+    "n1rr"
+   ],
+   [
+    "n0rc",
+    "n0rr"
+   ],
+   [
+    "n0rc",
+    "n1fc"
+   ],
+   [
+    "n0rc",
+    "n1fl"
+   ],
+   [
+    "n0rc",
+    "n1fr"
+   ],
+   [
+    "n0rc",
+    "n1rc"
+   ],
+   [
+    "n0rc",
+    "n1rl"
+   ],
+   [
+    "n0rc",
+    "n1rr"
+   ],
+   [
+    "n0rl",
+    "n0rc"
+   ],
+   [
+    "n0rl",
+    "n0rr"
+   ],
+   [
+    "n0rl",
+    "n1fc"
+   ],
+   [
+    "n0rl",
+    "n1fl"
+   ],
+   [
+    "n0rl",
+    "n1fr"
+   ],
+   [
+    "n0rl",
+    "n1rc"
+   ],
+   [
+    "n0rl",
+    "n1rl"
+   ],
+   [
+    "n0rl",
+    "n1rr"
+   ],
+   [
+    "n0rr",
+    "n1fc"
+   ],
+   [
+    "n0rr",
+    "n1fl"
+   ],
+   [
+    "n0rr",
+    "n1fr"
+   ],
+   [
+    "n0rr",
+    "n1rc"
+   ],
+   [
+    "n0rr",
+    "n1rl"
+   ],
+   [
+    "n0rr",
+    "n1rr"
+   ],
+   [
+    "n1fc",
+    "n1fr"
+   ],
+   [
+    "n1fc",
+    "n1rc"
+   ],
+   [
+    "n1fc",
+    "n1rl"
+   ],
+   [
+    "n1fc",
+    "n1rr"
+   ],
+   [
+    "n1fc",
+    "n2fc"
+   ],
+   [
+    "n1fc",
+    "n2fl"
+   ],
+   [
+    "n1fc",
+    "n2fr"
+   ],
+   [
+    "n1fc",
+    "n2rc"
+   ],
+   [
+    "n1fc",
+    "n2rl"
+   ],
+   [
+    "n1fc",
+    "n2rr"
+   ],
+   [
+    "n1fl",
+    "n1fc"
+   ],
+   [
+    "n1fl",
+    "n1fr"
+   ],
+   [
+    "n1fl",
+    "n1rc"
+   ],
+   [
+    "n1fl",
+    "n1rl"
+   ],
+   [
+    "n1fl",
+    "n1rr"
+   ],
+   [
+    "n1fl",
+    "n2fc"
+   ],
+   [
+    "n1fl",
+    "n2fl"
+   ],
+   [
+    "n1fl",
+    "n2fr"
+   ],
+   [
+    "n1fl",
+    "n2rc"
+   ],
+   [
+    "n1fl",
+    "n2rl"
+   ],
+   [
+    "n1fl",
+    "n2rr"
+   ],
+   [
+    "n1fr",
+    "n1rc"
+   ],
+   [
+    "n1fr",
+    "n1rl"
+   ],
+   [
+    "n1fr",
+    "n1rr"
+   ],
+   [
+    "n1fr",
+    "n2fc"
+   ],
+   [
+    "n1fr",
+    "n2fl"
+   ],
+   [
+    "n1fr",
+    "n2fr"
+   ],
+   [
+    "n1fr",
+    "n2rc"
+   ],
+   [
+    "n1fr",
+    "n2rl"
+   ],
+   [
+    "n1fr",
+    "n2rr"
+   ],
+   [
+    "n1rc",
+    "n1rr"
+   ],
+   [
+    "n1rc",
+    "n2fc"
+   ],
+   [
+    "n1rc",
+    "n2fl"
+   ],
+   [
+    "n1rc",
+    "n2fr"
+   ],
+   [
+    "n1rc",
+    "n2rc"
+   ],
+   [
+    "n1rc",
+    "n2rl"
+   ],
+   [
+    "n1rc",
+    "n2rr"
+   ],
+   [
+    "n1rl",
+    "n1rc"
+   ],
+   [
+    "n1rl",
+    "n1rr"
+   ],
+   [
+    "n1rl",
+    "n2fc"
+   ],
+   [
+    "n1rl",
+    "n2fl"
+   ],
+   [
+    "n1rl",
+    "n2fr"
+   ],
+   [
+    "n1rl",
+    "n2rc"
+   ],
+   [
+    "n1rl",
+    "n2rl"
+   ],
+   [
+    "n1rl",
+    "n2rr"
+   ],
+   [
+    "n1rr",
+    "n2fc"
+   ],
+   [
+    "n1rr",
+    "n2fl"
+   ],
+   [
+    "n1rr",
+    "n2fr"
+   ],
+   [
+    "n1rr",
+    "n2rc"
+   ],
+   [
+    "n1rr",
+    "n2rl"
+   ],
+   [
+    "n1rr",
+    "n2rr"
+   ],
+   [
+    "n2fc",
+    "c0fc"
+   ],
+   [
+    "n2fc",
+    "c0fl"
+   ],
+   [
+    "n2fc",
+    "c0fr"
+   ],
+   [
+    "n2fc",
+    "c0rc"
+   ],
+   [
+    "n2fc",
+    "c0rl"
+   ],
+   [
+    "n2fc",
+    "c0rr"
+   ],
+   [
+    "n2fc",
+    "n2fr"
+   ],
+   [
+    "n2fc",
+    "n2rc"
+   ],
+   [
+    "n2fc",
+    "n2rl"
+   ],
+   [
+    "n2fc",
+    "n2rr"
+   ],
+   [
+    "n2fl",
+    "c0fc"
+   ],
+   [
+    "n2fl",
+    "c0fl"
+   ],
+   [
+    "n2fl",
+    "c0fr"
+   ],
+   [
+    "n2fl",
+    "c0rc"
+   ],
+   [
+    "n2fl",
+    "c0rl"
+   ],
+   [
+    "n2fl",
+    "c0rr"
+   ],
+   [
+    "n2fl",
+    "n2fc"
+   ],
+   [
+    "n2fl",
+    "n2fr"
+   ],
+   [
+    "n2fl",
+    "n2rc"
+   ],
+   [
+    "n2fl",
+    "n2rl"
+   ],
+   [
+    "n2fl",
+    "n2rr"
+   ],
+   [
+    "n2fr",
+    "c0fc"
+   ],
+   [
+    "n2fr",
+    "c0fl"
+   ],
+   [
+    "n2fr",
+    "c0fr"
+   ],
+   [
+    "n2fr",
+    "c0rc"
+   ],
+   [
+    "n2fr",
+    "c0rl"
+   ],
+   [
+    "n2fr",
+    "c0rr"
+   ],
+   [
+    "n2fr",
+    "n2rc"
+   ],
+   [
+    "n2fr",
+    "n2rl"
+   ],
+   [
+    "n2fr",
+    "n2rr"
+   ],
+   [
+    "n2rc",
+    "c0fc"
+   ],
+   [
+    "n2rc",
+    "c0fl"
+   ],
+   [
+    "n2rc",
+    "c0fr"
+   ],
+   [
+    "n2rc",
+    "c0rc"
+   ],
+   [
+    "n2rc",
+    "c0rl"
+   ],
+   [
+    "n2rc",
+    "c0rr"
+   ],
+   [
+    "n2rc",
+    "n2rr"
+   ],
+   [
+    "n2rl",
+    "c0fc"
+   ],
+   [
+    "n2rl",
+    "c0fl"
+   ],
+   [
+    "n2rl",
+    "c0fr"
+   ],
+   [
+    "n2rl",
+    "c0rc"
+   ],
+   [
+    "n2rl",
+    "c0rl"
+   ],
+   [
+    "n2rl",
+    "c0rr"
+   ],
+   [
+    "n2rl",
+    "n2rc"
+   ],
+   [
+    "n2rl",
+    "n2rr"
+   ],
+   [
+    "n2rr",
+    "c0fc"
+   ],
+   [
+    "n2rr",
+    "c0fl"
+   ],
+   [
+    "n2rr",
+    "c0fr"
+   ],
+   [
+    "n2rr",
+    "c0rc"
+   ],
+   [
+    "n2rr",
+    "c0rl"
+   ],
+   [
+    "n2rr",
+    "c0rr"
+   ],
+   [
+    "t0fc",
+    "t0fr"
+   ],
+   [
+    "t0fc",
+    "t0rc"
+   ],
+   [
+    "t0fc",
+    "t0rl"
+   ],
+   [
+    "t0fc",
+    "t0rr"
+   ],
+   [
+    "t0fl",
+    "t0fc"
+   ],
+   [
+    "t0fl",
+    "t0fr"
+   ],
+   [
+    "t0fl",
+    "t0rc"
+   ],
+   [
+    "t0fl",
+    "t0rl"
+   ],
+   [
+    "t0fl",
+    "t0rr"
+   ],
+   [
+    "t0fr",
+    "t0rc"
+   ],
+   [
+    "t0fr",
+    "t0rl"
+   ],
+   [
+    "t0fr",
+    "t0rr"
+   ],
+   [
+    "t0rc",
+    "t0rr"
+   ],
+   [
+    "t0rl",
+    "t0rc"
+   ],
+   [
+    "t0rl",
+    "t0rr"
+   ],
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 1000,
+    "beamDeform": 90000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "wl0fb",
+    "wl0rb"
+   ],
+   [
+    "wl0fb",
+    "wl0rt"
+   ],
+   [
+    "wl0fb",
+    "wl1fb"
+   ],
+   [
+    "wl0fb",
+    "wl1ft"
+   ],
+   [
+    "wl0fb",
+    "wl1rb"
+   ],
+   [
+    "wl0fb",
+    "wl1rt"
+   ],
+   [
+    "wl0ft",
+    "wl0fb"
+   ],
+   [
+    "wl0ft",
+    "wl0rb"
+   ],
+   [
+    "wl0ft",
+    "wl0rt"
+   ],
+   [
+    "wl0ft",
+    "wl1fb"
+   ],
+   [
+    "wl0ft",
+    "wl1ft"
+   ],
+   [
+    "wl0ft",
+    "wl1rb"
+   ],
+   [
+    "wl0ft",
+    "wl1rt"
+   ],
+   [
+    "wl0rb",
+    "wl1fb"
+   ],
+   [
+    "wl0rb",
+    "wl1ft"
+   ],
+   [
+    "wl0rb",
+    "wl1rb"
+   ],
+   [
+    "wl0rb",
+    "wl1rt"
+   ],
+   [
+    "wl0rt",
+    "wl0rb"
+   ],
+   [
+    "wl0rt",
+    "wl1fb"
+   ],
+   [
+    "wl0rt",
+    "wl1ft"
+   ],
+   [
+    "wl0rt",
+    "wl1rb"
+   ],
+   [
+    "wl0rt",
+    "wl1rt"
+   ],
+   [
+    "wl1fb",
+    "wl1rb"
+   ],
+   [
+    "wl1fb",
+    "wl1rt"
+   ],
+   [
+    "wl1ft",
+    "wl1fb"
+   ],
+   [
+    "wl1ft",
+    "wl1rb"
+   ],
+   [
+    "wl1ft",
+    "wl1rt"
+   ],
+   [
+    "wl1rt",
+    "wl1rb"
+   ],
+   [
+    "wl2fb",
+    "wl2rb"
+   ],
+   [
+    "wl2fb",
+    "wl2rt"
+   ],
+   [
+    "wl2fb",
+    "wl3fb"
+   ],
+   [
+    "wl2fb",
+    "wl3ft"
+   ],
+   [
+    "wl2fb",
+    "wl3rb"
+   ],
+   [
+    "wl2fb",
+    "wl3rt"
+   ],
+   [
+    "wl2ft",
+    "wl2fb"
+   ],
+   [
+    "wl2ft",
+    "wl2rb"
+   ],
+   [
+    "wl2ft",
+    "wl2rt"
+   ],
+   [
+    "wl2ft",
+    "wl3fb"
+   ],
+   [
+    "wl2ft",
+    "wl3ft"
+   ],
+   [
+    "wl2ft",
+    "wl3rb"
+   ],
+   [
+    "wl2ft",
+    "wl3rt"
+   ],
+   [
+    "wl2rb",
+    "wl3fb"
+   ],
+   [
+    "wl2rb",
+    "wl3ft"
+   ],
+   [
+    "wl2rb",
+    "wl3rb"
+   ],
+   [
+    "wl2rb",
+    "wl3rt"
+   ],
+   [
+    "wl2rt",
+    "wl2rb"
+   ],
+   [
+    "wl2rt",
+    "wl3fb"
+   ],
+   [
+    "wl2rt",
+    "wl3ft"
+   ],
+   [
+    "wl2rt",
+    "wl3rb"
+   ],
+   [
+    "wl2rt",
+    "wl3rt"
+   ],
+   [
+    "wl3fb",
+    "wl3rb"
+   ],
+   [
+    "wl3fb",
+    "wl3rt"
+   ],
+   [
+    "wl3ft",
+    "wl3fb"
+   ],
+   [
+    "wl3ft",
+    "wl3rb"
+   ],
+   [
+    "wl3ft",
+    "wl3rt"
+   ],
+   [
+    "wl3rt",
+    "wl3rb"
+   ],
+   [
+    "wr0fb",
+    "wr0rb"
+   ],
+   [
+    "wr0fb",
+    "wr0rt"
+   ],
+   [
+    "wr0fb",
+    "wr1fb"
+   ],
+   [
+    "wr0fb",
+    "wr1ft"
+   ],
+   [
+    "wr0fb",
+    "wr1rb"
+   ],
+   [
+    "wr0fb",
+    "wr1rt"
+   ],
+   [
+    "wr0ft",
+    "wr0fb"
+   ],
+   [
+    "wr0ft",
+    "wr0rb"
+   ],
+   [
+    "wr0ft",
+    "wr0rt"
+   ],
+   [
+    "wr0ft",
+    "wr1fb"
+   ],
+   [
+    "wr0ft",
+    "wr1ft"
+   ],
+   [
+    "wr0ft",
+    "wr1rb"
+   ],
+   [
+    "wr0ft",
+    "wr1rt"
+   ],
+   [
+    "wr0rb",
+    "wr1fb"
+   ],
+   [
+    "wr0rb",
+    "wr1ft"
+   ],
+   [
+    "wr0rb",
+    "wr1rb"
+   ],
+   [
+    "wr0rb",
+    "wr1rt"
+   ],
+   [
+    "wr0rt",
+    "wr0rb"
+   ],
+   [
+    "wr0rt",
+    "wr1fb"
+   ],
+   [
+    "wr0rt",
+    "wr1ft"
+   ],
+   [
+    "wr0rt",
+    "wr1rb"
+   ],
+   [
+    "wr0rt",
+    "wr1rt"
+   ],
+   [
+    "wr1fb",
+    "wr1rb"
+   ],
+   [
+    "wr1fb",
+    "wr1rt"
+   ],
+   [
+    "wr1ft",
+    "wr1fb"
+   ],
+   [
+    "wr1ft",
+    "wr1rb"
+   ],
+   [
+    "wr1ft",
+    "wr1rt"
+   ],
+   [
+    "wr1rt",
+    "wr1rb"
+   ],
+   [
+    "wr2fb",
+    "wr2rb"
+   ],
+   [
+    "wr2fb",
+    "wr2rt"
+   ],
+   [
+    "wr2fb",
+    "wr3fb"
+   ],
+   [
+    "wr2fb",
+    "wr3ft"
+   ],
+   [
+    "wr2fb",
+    "wr3rb"
+   ],
+   [
+    "wr2fb",
+    "wr3rt"
+   ],
+   [
+    "wr2ft",
+    "wr2fb"
+   ],
+   [
+    "wr2ft",
+    "wr2rb"
+   ],
+   [
+    "wr2ft",
+    "wr2rt"
+   ],
+   [
+    "wr2ft",
+    "wr3fb"
+   ],
+   [
+    "wr2ft",
+    "wr3ft"
+   ],
+   [
+    "wr2ft",
+    "wr3rb"
+   ],
+   [
+    "wr2ft",
+    "wr3rt"
+   ],
+   [
+    "wr2rb",
+    "wr3fb"
+   ],
+   [
+    "wr2rb",
+    "wr3ft"
+   ],
+   [
+    "wr2rb",
+    "wr3rb"
+   ],
+   [
+    "wr2rb",
+    "wr3rt"
+   ],
+   [
+    "wr2rt",
+    "wr2rb"
+   ],
+   [
+    "wr2rt",
+    "wr3fb"
+   ],
+   [
+    "wr2rt",
+    "wr3ft"
+   ],
+   [
+    "wr2rt",
+    "wr3rb"
+   ],
+   [
+    "wr2rt",
+    "wr3rt"
+   ],
+   [
+    "wr3fb",
+    "wr3rb"
+   ],
+   [
+    "wr3fb",
+    "wr3rt"
+   ],
+   [
+    "wr3ft",
+    "wr3fb"
+   ],
+   [
+    "wr3ft",
+    "wr3rb"
+   ],
+   [
+    "wr3ft",
+    "wr3rt"
+   ],
+   [
+    "wr3rt",
+    "wr3rb"
+   ],
+   {
+    "beamSpring": 1000000,
+    "beamDamp": 200,
+    "beamDeform": 45000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "elb",
+    "elm"
+   ],
+   [
+    "elb",
+    "erb"
+   ],
+   [
+    "elb",
+    "ert"
+   ],
+   [
+    "elf",
+    "elb"
+   ],
+   [
+    "elf",
+    "elm"
+   ],
+   [
+    "elf",
+    "elr"
+   ],
+   [
+    "elf",
+    "elt"
+   ],
+   [
+    "elf",
+    "erf"
+   ],
+   [
+    "elf",
+    "ert"
+   ],
+   [
+    "elr",
+    "elb"
+   ],
+   [
+    "elr",
+    "elm"
+   ],
+   [
+    "elr",
+    "elt"
+   ],
+   [
+    "elr",
+    "err"
+   ],
+   [
+    "elr",
+    "ert"
+   ],
+   [
+    "elt",
+    "elb"
+   ],
+   [
+    "elt",
+    "elm"
+   ],
+   [
+    "elt",
+    "erb"
+   ],
+   [
+    "elt",
+    "ert"
+   ],
+   [
+    "erb",
+    "erm"
+   ],
+   [
+    "erf",
+    "erb"
+   ],
+   [
+    "erf",
+    "erm"
+   ],
+   [
+    "erf",
+    "err"
+   ],
+   [
+    "erf",
+    "ert"
+   ],
+   [
+    "err",
+    "erb"
+   ],
+   [
+    "err",
+    "erm"
+   ],
+   [
+    "err",
+    "ert"
+   ],
+   [
+    "ert",
+    "erb"
+   ],
+   [
+    "ert",
+    "erm"
+   ],
+   [
+    "t0fc",
+    "t1fc"
+   ],
+   [
+    "t0fc",
+    "t1fl"
+   ],
+   [
+    "t0fc",
+    "t1fr"
+   ],
+   [
+    "t0fc",
+    "t1rc"
+   ],
+   [
+    "t0fc",
+    "t1rl"
+   ],
+   [
+    "t0fc",
+    "t1rr"
+   ],
+   [
+    "t0fl",
+    "t1fc"
+   ],
+   [
+    "t0fl",
+    "t1fl"
+   ],
+   [
+    "t0fl",
+    "t1fr"
+   ],
+   [
+    "t0fl",
+    "t1rc"
+   ],
+   [
+    "t0fl",
+    "t1rl"
+   ],
+   [
+    "t0fl",
+    "t1rr"
+   ],
+   [
+    "t0fr",
+    "t1fc"
+   ],
+   [
+    "t0fr",
+    "t1fl"
+   ],
+   [
+    "t0fr",
+    "t1fr"
+   ],
+   [
+    "t0fr",
+    "t1rc"
+   ],
+   [
+    "t0fr",
+    "t1rl"
+   ],
+   [
+    "t0fr",
+    "t1rr"
+   ],
+   [
+    "t0rc",
+    "t1fc"
+   ],
+   [
+    "t0rc",
+    "t1fl"
+   ],
+   [
+    "t0rc",
+    "t1fr"
+   ],
+   [
+    "t0rc",
+    "t1rc"
+   ],
+   [
+    "t0rc",
+    "t1rl"
+   ],
+   [
+    "t0rc",
+    "t1rr"
+   ],
+   [
+    "t0rl",
+    "t1fc"
+   ],
+   [
+    "t0rl",
+    "t1fl"
+   ],
+   [
+    "t0rl",
+    "t1fr"
+   ],
+   [
+    "t0rl",
+    "t1rc"
+   ],
+   [
+    "t0rl",
+    "t1rl"
+   ],
+   [
+    "t0rl",
+    "t1rr"
+   ],
+   [
+    "t0rr",
+    "t1fc"
+   ],
+   [
+    "t0rr",
+    "t1fl"
+   ],
+   [
+    "t0rr",
+    "t1fr"
+   ],
+   [
+    "t0rr",
+    "t1rc"
+   ],
+   [
+    "t0rr",
+    "t1rl"
+   ],
+   [
+    "t0rr",
+    "t1rr"
+   ],
+   [
+    "t1fc",
+    "t1fr"
+   ],
+   [
+    "t1fc",
+    "t1rc"
+   ],
+   [
+    "t1fc",
+    "t1rl"
+   ],
+   [
+    "t1fc",
+    "t1rr"
+   ],
+   [
+    "t1fc",
+    "t2fc"
+   ],
+   [
+    "t1fc",
+    "t2fl"
+   ],
+   [
+    "t1fc",
+    "t2fr"
+   ],
+   [
+    "t1fc",
+    "t2rc"
+   ],
+   [
+    "t1fc",
+    "t2rl"
+   ],
+   [
+    "t1fc",
+    "t2rr"
+   ],
+   [
+    "t1fl",
+    "t1fc"
+   ],
+   [
+    "t1fl",
+    "t1fr"
+   ],
+   [
+    "t1fl",
+    "t1rc"
+   ],
+   [
+    "t1fl",
+    "t1rl"
+   ],
+   [
+    "t1fl",
+    "t1rr"
+   ],
+   [
+    "t1fl",
+    "t2fc"
+   ],
+   [
+    "t1fl",
+    "t2fl"
+   ],
+   [
+    "t1fl",
+    "t2fr"
+   ],
+   [
+    "t1fl",
+    "t2rc"
+   ],
+   [
+    "t1fl",
+    "t2rl"
+   ],
+   [
+    "t1fl",
+    "t2rr"
+   ],
+   [
+    "t1fr",
+    "t1rc"
+   ],
+   [
+    "t1fr",
+    "t1rl"
+   ],
+   [
+    "t1fr",
+    "t1rr"
+   ],
+   [
+    "t1fr",
+    "t2fc"
+   ],
+   [
+    "t1fr",
+    "t2fl"
+   ],
+   [
+    "t1fr",
+    "t2fr"
+   ],
+   [
+    "t1fr",
+    "t2rc"
+   ],
+   [
+    "t1fr",
+    "t2rl"
+   ],
+   [
+    "t1fr",
+    "t2rr"
+   ],
+   [
+    "t1rc",
+    "t1rr"
+   ],
+   [
+    "t1rc",
+    "t2fc"
+   ],
+   [
+    "t1rc",
+    "t2fl"
+   ],
+   [
+    "t1rc",
+    "t2fr"
+   ],
+   [
+    "t1rc",
+    "t2rc"
+   ],
+   [
+    "t1rc",
+    "t2rl"
+   ],
+   [
+    "t1rc",
+    "t2rr"
+   ],
+   [
+    "t1rl",
+    "t1rc"
+   ],
+   [
+    "t1rl",
+    "t1rr"
+   ],
+   [
+    "t1rl",
+    "t2fc"
+   ],
+   [
+    "t1rl",
+    "t2fl"
+   ],
+   [
+    "t1rl",
+    "t2fr"
+   ],
+   [
+    "t1rl",
+    "t2rc"
+   ],
+   [
+    "t1rl",
+    "t2rl"
+   ],
+   [
+    "t1rl",
+    "t2rr"
+   ],
+   [
+    "t1rr",
+    "t2fc"
+   ],
+   [
+    "t1rr",
+    "t2fl"
+   ],
+   [
+    "t1rr",
+    "t2fr"
+   ],
+   [
+    "t1rr",
+    "t2rc"
+   ],
+   [
+    "t1rr",
+    "t2rl"
+   ],
+   [
+    "t1rr",
+    "t2rr"
+   ],
+   [
+    "t2fc",
+    "t2fr"
+   ],
+   [
+    "t2fc",
+    "t2rc"
+   ],
+   [
+    "t2fc",
+    "t2rl"
+   ],
+   [
+    "t2fc",
+    "t2rr"
+   ],
+   [
+    "t2fl",
+    "t2fc"
+   ],
+   [
+    "t2fl",
+    "t2fr"
+   ],
+   [
+    "t2fl",
+    "t2rc"
+   ],
+   [
+    "t2fl",
+    "t2rl"
+   ],
+   [
+    "t2fl",
+    "t2rr"
+   ],
+   [
+    "t2fr",
+    "t2rc"
+   ],
+   [
+    "t2fr",
+    "t2rl"
+   ],
+   [
+    "t2fr",
+    "t2rr"
+   ],
+   [
+    "t2rc",
+    "t2rr"
+   ],
+   [
+    "t2rl",
+    "t2rc"
+   ],
+   [
+    "t2rl",
+    "t2rr"
+   ],
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 1000,
+    "beamDeform": 50000,
+    "beamStrength": "FLT_MAX",
+    "breakGroup": "efj_tip_l"
+   },
+   [
+    "wl1fb",
+    "wl2fb"
+   ],
+   [
+    "wl1fb",
+    "wl2ft"
+   ],
+   [
+    "wl1fb",
+    "wl2rb"
+   ],
+   [
+    "wl1fb",
+    "wl2rt"
+   ],
+   [
+    "wl1ft",
+    "wl2fb"
+   ],
+   [
+    "wl1ft",
+    "wl2ft"
+   ],
+   [
+    "wl1ft",
+    "wl2rb"
+   ],
+   [
+    "wl1ft",
+    "wl2rt"
+   ],
+   [
+    "wl1rb",
+    "wl2fb"
+   ],
+   [
+    "wl1rb",
+    "wl2ft"
+   ],
+   [
+    "wl1rb",
+    "wl2rb"
+   ],
+   [
+    "wl1rb",
+    "wl2rt"
+   ],
+   [
+    "wl1rt",
+    "wl2fb"
+   ],
+   [
+    "wl1rt",
+    "wl2ft"
+   ],
+   [
+    "wl1rt",
+    "wl2rb"
+   ],
+   [
+    "wl1rt",
+    "wl2rt"
+   ],
+   [
+    "wl2ft",
+    "c0rl"
+   ],
+   [
+    "wl2ft",
+    "c2rl"
+   ],
+   [
+    "wl2rt",
+    "c0rl"
+   ],
+   [
+    "wl2rt",
+    "c2rl"
+   ],
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 1000,
+    "beamDeform": 50000,
+    "beamStrength": "FLT_MAX",
+    "breakGroup": "efj_tip_r"
+   },
+   [
+    "wr1fb",
+    "wr2fb"
+   ],
+   [
+    "wr1fb",
+    "wr2ft"
+   ],
+   [
+    "wr1fb",
+    "wr2rb"
+   ],
+   [
+    "wr1fb",
+    "wr2rt"
+   ],
+   [
+    "wr1ft",
+    "wr2fb"
+   ],
+   [
+    "wr1ft",
+    "wr2ft"
+   ],
+   [
+    "wr1ft",
+    "wr2rb"
+   ],
+   [
+    "wr1ft",
+    "wr2rt"
+   ],
+   [
+    "wr1rb",
+    "wr2fb"
+   ],
+   [
+    "wr1rb",
+    "wr2ft"
+   ],
+   [
+    "wr1rb",
+    "wr2rb"
+   ],
+   [
+    "wr1rb",
+    "wr2rt"
+   ],
+   [
+    "wr1rt",
+    "wr2fb"
+   ],
+   [
+    "wr1rt",
+    "wr2ft"
+   ],
+   [
+    "wr1rt",
+    "wr2rb"
+   ],
+   [
+    "wr1rt",
+    "wr2rt"
+   ],
+   [
+    "wr2ft",
+    "c0rr"
+   ],
+   [
+    "wr2ft",
+    "c2rr"
+   ],
+   [
+    "wr2rt",
+    "c0rr"
+   ],
+   [
+    "wr2rt",
+    "c2rr"
+   ],
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 1000,
+    "beamDeform": 90000,
+    "beamStrength": "FLT_MAX",
+    "breakGroup": "efj_wing_l"
+   },
+   [
+    "wl0fb",
+    "c0fc"
+   ],
+   [
+    "wl0fb",
+    "c0fl"
+   ],
+   [
+    "wl0fb",
+    "c0rc"
+   ],
+   [
+    "wl0fb",
+    "c0rl"
+   ],
+   [
+    "wl0fb",
+    "c1fc"
+   ],
+   [
+    "wl0fb",
+    "c1fl"
+   ],
+   [
+    "wl0fb",
+    "c1rc"
+   ],
+   [
+    "wl0fb",
+    "c1rl"
+   ],
+   [
+    "wl0fb",
+    "c2fc"
+   ],
+   [
+    "wl0fb",
+    "c2fl"
+   ],
+   [
+    "wl0fb",
+    "c2rc"
+   ],
+   [
+    "wl0fb",
+    "c2rl"
+   ],
+   [
+    "wl0ft",
+    "c0fc"
+   ],
+   [
+    "wl0ft",
+    "c0fl"
+   ],
+   [
+    "wl0ft",
+    "c0rc"
+   ],
+   [
+    "wl0ft",
+    "c0rl"
+   ],
+   [
+    "wl0ft",
+    "c1fc"
+   ],
+   [
+    "wl0ft",
+    "c1fl"
+   ],
+   [
+    "wl0ft",
+    "c1rc"
+   ],
+   [
+    "wl0ft",
+    "c1rl"
+   ],
+   [
+    "wl0ft",
+    "c2fc"
+   ],
+   [
+    "wl0ft",
+    "c2fl"
+   ],
+   [
+    "wl0ft",
+    "c2rc"
+   ],
+   [
+    "wl0ft",
+    "c2rl"
+   ],
+   [
+    "wl0rb",
+    "c0fc"
+   ],
+   [
+    "wl0rb",
+    "c0fl"
+   ],
+   [
+    "wl0rb",
+    "c0rc"
+   ],
+   [
+    "wl0rb",
+    "c0rl"
+   ],
+   [
+    "wl0rb",
+    "c1fc"
+   ],
+   [
+    "wl0rb",
+    "c1fl"
+   ],
+   [
+    "wl0rb",
+    "c1rc"
+   ],
+   [
+    "wl0rb",
+    "c1rl"
+   ],
+   [
+    "wl0rb",
+    "c2fc"
+   ],
+   [
+    "wl0rb",
+    "c2fl"
+   ],
+   [
+    "wl0rb",
+    "c2rc"
+   ],
+   [
+    "wl0rb",
+    "c2rl"
+   ],
+   [
+    "wl0rt",
+    "c0fc"
+   ],
+   [
+    "wl0rt",
+    "c0fl"
+   ],
+   [
+    "wl0rt",
+    "c0rc"
+   ],
+   [
+    "wl0rt",
+    "c0rl"
+   ],
+   [
+    "wl0rt",
+    "c1fc"
+   ],
+   [
+    "wl0rt",
+    "c1fl"
+   ],
+   [
+    "wl0rt",
+    "c1rc"
+   ],
+   [
+    "wl0rt",
+    "c1rl"
+   ],
+   [
+    "wl0rt",
+    "c2fc"
+   ],
+   [
+    "wl0rt",
+    "c2fl"
+   ],
+   [
+    "wl0rt",
+    "c2rc"
+   ],
+   [
+    "wl0rt",
+    "c2rl"
+   ],
+   [
+    "wl1fb",
+    "c0fl"
+   ],
+   [
+    "wl1fb",
+    "c1fl"
+   ],
+   [
+    "wl1fb",
+    "c2fl"
+   ],
+   [
+    "wl1ft",
+    "c0fl"
+   ],
+   [
+    "wl1ft",
+    "c0rl"
+   ],
+   [
+    "wl1ft",
+    "c1fl"
+   ],
+   [
+    "wl1ft",
+    "c2fl"
+   ],
+   [
+    "wl1ft",
+    "c2rl"
+   ],
+   [
+    "wl1rb",
+    "c0fl"
+   ],
+   [
+    "wl1rb",
+    "c1fl"
+   ],
+   [
+    "wl1rb",
+    "c2fl"
+   ],
+   [
+    "wl1rt",
+    "c0fl"
+   ],
+   [
+    "wl1rt",
+    "c0rl"
+   ],
+   [
+    "wl1rt",
+    "c1fl"
+   ],
+   [
+    "wl1rt",
+    "c2fl"
+   ],
+   [
+    "wl1rt",
+    "c2rl"
+   ],
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 1000,
+    "beamDeform": 90000,
+    "beamStrength": "FLT_MAX",
+    "breakGroup": "efj_wing_r"
+   },
+   [
+    "wr0fb",
+    "c0fc"
+   ],
+   [
+    "wr0fb",
+    "c0fr"
+   ],
+   [
+    "wr0fb",
+    "c0rc"
+   ],
+   [
+    "wr0fb",
+    "c0rr"
+   ],
+   [
+    "wr0fb",
+    "c1fc"
+   ],
+   [
+    "wr0fb",
+    "c1fr"
+   ],
+   [
+    "wr0fb",
+    "c1rc"
+   ],
+   [
+    "wr0fb",
+    "c1rr"
+   ],
+   [
+    "wr0fb",
+    "c2fc"
+   ],
+   [
+    "wr0fb",
+    "c2fr"
+   ],
+   [
+    "wr0fb",
+    "c2rc"
+   ],
+   [
+    "wr0fb",
+    "c2rr"
+   ],
+   [
+    "wr0ft",
+    "c0fc"
+   ],
+   [
+    "wr0ft",
+    "c0fr"
+   ],
+   [
+    "wr0ft",
+    "c0rc"
+   ],
+   [
+    "wr0ft",
+    "c0rr"
+   ],
+   [
+    "wr0ft",
+    "c1fc"
+   ],
+   [
+    "wr0ft",
+    "c1fr"
+   ],
+   [
+    "wr0ft",
+    "c1rc"
+   ],
+   [
+    "wr0ft",
+    "c1rr"
+   ],
+   [
+    "wr0ft",
+    "c2fc"
+   ],
+   [
+    "wr0ft",
+    "c2fr"
+   ],
+   [
+    "wr0ft",
+    "c2rc"
+   ],
+   [
+    "wr0ft",
+    "c2rr"
+   ],
+   [
+    "wr0rb",
+    "c0fc"
+   ],
+   [
+    "wr0rb",
+    "c0fr"
+   ],
+   [
+    "wr0rb",
+    "c0rc"
+   ],
+   [
+    "wr0rb",
+    "c0rr"
+   ],
+   [
+    "wr0rb",
+    "c1fc"
+   ],
+   [
+    "wr0rb",
+    "c1fr"
+   ],
+   [
+    "wr0rb",
+    "c1rc"
+   ],
+   [
+    "wr0rb",
+    "c1rr"
+   ],
+   [
+    "wr0rb",
+    "c2fc"
+   ],
+   [
+    "wr0rb",
+    "c2fr"
+   ],
+   [
+    "wr0rb",
+    "c2rc"
+   ],
+   [
+    "wr0rb",
+    "c2rr"
+   ],
+   [
+    "wr0rt",
+    "c0fc"
+   ],
+   [
+    "wr0rt",
+    "c0fr"
+   ],
+   [
+    "wr0rt",
+    "c0rc"
+   ],
+   [
+    "wr0rt",
+    "c0rr"
+   ],
+   [
+    "wr0rt",
+    "c1fc"
+   ],
+   [
+    "wr0rt",
+    "c1fr"
+   ],
+   [
+    "wr0rt",
+    "c1rc"
+   ],
+   [
+    "wr0rt",
+    "c1rr"
+   ],
+   [
+    "wr0rt",
+    "c2fc"
+   ],
+   [
+    "wr0rt",
+    "c2fr"
+   ],
+   [
+    "wr0rt",
+    "c2rc"
+   ],
+   [
+    "wr0rt",
+    "c2rr"
+   ],
+   [
+    "wr1fb",
+    "c0fr"
+   ],
+   [
+    "wr1fb",
+    "c1fr"
+   ],
+   [
+    "wr1fb",
+    "c2fr"
+   ],
+   [
+    "wr1ft",
+    "c0fr"
+   ],
+   [
+    "wr1ft",
+    "c0rr"
+   ],
+   [
+    "wr1ft",
+    "c1fr"
+   ],
+   [
+    "wr1ft",
+    "c2fr"
+   ],
+   [
+    "wr1ft",
+    "c2rr"
+   ],
+   [
+    "wr1rb",
+    "c0fr"
+   ],
+   [
+    "wr1rb",
+    "c1fr"
+   ],
+   [
+    "wr1rb",
+    "c2fr"
+   ],
+   [
+    "wr1rt",
+    "c0fr"
+   ],
+   [
+    "wr1rt",
+    "c0rr"
+   ],
+   [
+    "wr1rt",
+    "c1fr"
+   ],
+   [
+    "wr1rt",
+    "c2fr"
+   ],
+   [
+    "wr1rt",
+    "c2rr"
+   ],
+   {
+    "beamSpring": 1000000,
+    "beamDamp": 200,
+    "beamDeform": 45000,
+    "beamStrength": "FLT_MAX",
+    "breakGroup": "efj_tail"
+   },
+   [
+    "elb",
+    "t1fl"
+   ],
+   [
+    "elb",
+    "t1fr"
+   ],
+   [
+    "elb",
+    "t1rl"
+   ],
+   [
+    "elb",
+    "t1rr"
+   ],
+   [
+    "elb",
+    "t2fc"
+   ],
+   [
+    "elb",
+    "t2fl"
+   ],
+   [
+    "elb",
+    "t2fr"
+   ],
+   [
+    "elb",
+    "t2rc"
+   ],
+   [
+    "elb",
+    "t2rl"
+   ],
+   [
+    "elb",
+    "t2rr"
+   ],
+   [
+    "elf",
+    "t1fl"
+   ],
+   [
+    "elf",
+    "t1fr"
+   ],
+   [
+    "elf",
+    "t1rl"
+   ],
+   [
+    "elf",
+    "t1rr"
+   ],
+   [
+    "elf",
+    "t2fc"
+   ],
+   [
+    "elf",
+    "t2fl"
+   ],
+   [
+    "elf",
+    "t2fr"
+   ],
+   [
+    "elf",
+    "t2rc"
+   ],
+   [
+    "elf",
+    "t2rl"
+   ],
+   [
+    "elf",
+    "t2rr"
+   ],
+   [
+    "elm",
+    "t1fl"
+   ],
+   [
+    "elm",
+    "t1fr"
+   ],
+   [
+    "elm",
+    "t1rl"
+   ],
+   [
+    "elm",
+    "t1rr"
+   ],
+   [
+    "elm",
+    "t2fc"
+   ],
+   [
+    "elm",
+    "t2fl"
+   ],
+   [
+    "elm",
+    "t2fr"
+   ],
+   [
+    "elm",
+    "t2rc"
+   ],
+   [
+    "elm",
+    "t2rl"
+   ],
+   [
+    "elm",
+    "t2rr"
+   ],
+   [
+    "elr",
+    "t1fl"
+   ],
+   [
+    "elr",
+    "t1fr"
+   ],
+   [
+    "elr",
+    "t1rl"
+   ],
+   [
+    "elr",
+    "t1rr"
+   ],
+   [
+    "elr",
+    "t2fc"
+   ],
+   [
+    "elr",
+    "t2fl"
+   ],
+   [
+    "elr",
+    "t2fr"
+   ],
+   [
+    "elr",
+    "t2rc"
+   ],
+   [
+    "elr",
+    "t2rl"
+   ],
+   [
+    "elr",
+    "t2rr"
+   ],
+   [
+    "elt",
+    "t1fl"
+   ],
+   [
+    "elt",
+    "t1fr"
+   ],
+   [
+    "elt",
+    "t1rl"
+   ],
+   [
+    "elt",
+    "t1rr"
+   ],
+   [
+    "elt",
+    "t2fc"
+   ],
+   [
+    "elt",
+    "t2fl"
+   ],
+   [
+    "elt",
+    "t2fr"
+   ],
+   [
+    "elt",
+    "t2rc"
+   ],
+   [
+    "elt",
+    "t2rl"
+   ],
+   [
+    "elt",
+    "t2rr"
+   ],
+   [
+    "erb",
+    "t1fl"
+   ],
+   [
+    "erb",
+    "t1fr"
+   ],
+   [
+    "erb",
+    "t1rl"
+   ],
+   [
+    "erb",
+    "t1rr"
+   ],
+   [
+    "erb",
+    "t2fc"
+   ],
+   [
+    "erb",
+    "t2fl"
+   ],
+   [
+    "erb",
+    "t2fr"
+   ],
+   [
+    "erb",
+    "t2rc"
+   ],
+   [
+    "erb",
+    "t2rl"
+   ],
+   [
+    "erb",
+    "t2rr"
+   ],
+   [
+    "erf",
+    "t1fl"
+   ],
+   [
+    "erf",
+    "t1fr"
+   ],
+   [
+    "erf",
+    "t1rl"
+   ],
+   [
+    "erf",
+    "t1rr"
+   ],
+   [
+    "erf",
+    "t2fc"
+   ],
+   [
+    "erf",
+    "t2fl"
+   ],
+   [
+    "erf",
+    "t2fr"
+   ],
+   [
+    "erf",
+    "t2rc"
+   ],
+   [
+    "erf",
+    "t2rl"
+   ],
+   [
+    "erf",
+    "t2rr"
+   ],
+   [
+    "erm",
+    "t1fl"
+   ],
+   [
+    "erm",
+    "t1fr"
+   ],
+   [
+    "erm",
+    "t1rl"
+   ],
+   [
+    "erm",
+    "t1rr"
+   ],
+   [
+    "erm",
+    "t2fc"
+   ],
+   [
+    "erm",
+    "t2fl"
+   ],
+   [
+    "erm",
+    "t2fr"
+   ],
+   [
+    "erm",
+    "t2rc"
+   ],
+   [
+    "erm",
+    "t2rl"
+   ],
+   [
+    "erm",
+    "t2rr"
+   ],
+   [
+    "err",
+    "t1fl"
+   ],
+   [
+    "err",
+    "t1fr"
+   ],
+   [
+    "err",
+    "t1rl"
+   ],
+   [
+    "err",
+    "t1rr"
+   ],
+   [
+    "err",
+    "t2fc"
+   ],
+   [
+    "err",
+    "t2fl"
+   ],
+   [
+    "err",
+    "t2fr"
+   ],
+   [
+    "err",
+    "t2rc"
+   ],
+   [
+    "err",
+    "t2rl"
+   ],
+   [
+    "err",
+    "t2rr"
+   ],
+   [
+    "ert",
+    "t1fl"
+   ],
+   [
+    "ert",
+    "t1fr"
+   ],
+   [
+    "ert",
+    "t1rl"
+   ],
+   [
+    "ert",
+    "t1rr"
+   ],
+   [
+    "ert",
+    "t2fc"
+   ],
+   [
+    "ert",
+    "t2fl"
+   ],
+   [
+    "ert",
+    "t2fr"
+   ],
+   [
+    "ert",
+    "t2rc"
+   ],
+   [
+    "ert",
+    "t2rl"
+   ],
+   [
+    "ert",
+    "t2rr"
+   ],
+   {
+    "breakGroup": ""
+   },
+   {
+    "beamSpring": 300000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "ml0",
+    "ml1"
+   ],
+   [
+    "ml0",
+    "ml2"
+   ],
+   [
+    "ml0",
+    "ml3"
+   ],
+   [
+    "ml1",
+    "ml2"
+   ],
+   [
+    "ml1",
+    "ml3"
+   ],
+   [
+    "ml2",
+    "ml3"
+   ],
+   [
+    "ml0",
+    "c1fl"
+   ],
+   [
+    "ml0",
+    "c1fc"
+   ],
+   [
+    "ml0",
+    "c1rl"
+   ],
+   [
+    "ml0",
+    "c1rc"
+   ],
+   [
+    "ml0",
+    "c2fl"
+   ],
+   [
+    "ml0",
+    "c2fc"
+   ],
+   [
+    "ml0",
+    "c2rl"
+   ],
+   [
+    "ml0",
+    "c2rc"
+   ],
+   [
+    "ml0",
+    "c3fl"
+   ],
+   [
+    "ml0",
+    "c3fc"
+   ],
+   [
+    "ml0",
+    "c3rl"
+   ],
+   [
+    "ml0",
+    "c3rc"
+   ],
+   [
+    "ml1",
+    "c1fl"
+   ],
+   [
+    "ml1",
+    "c1fc"
+   ],
+   [
+    "ml1",
+    "c1rl"
+   ],
+   [
+    "ml1",
+    "c1rc"
+   ],
+   [
+    "ml1",
+    "c2fl"
+   ],
+   [
+    "ml1",
+    "c2fc"
+   ],
+   [
+    "ml1",
+    "c2rl"
+   ],
+   [
+    "ml1",
+    "c2rc"
+   ],
+   [
+    "ml1",
+    "c3fl"
+   ],
+   [
+    "ml1",
+    "c3fc"
+   ],
+   [
+    "ml1",
+    "c3rl"
+   ],
+   [
+    "ml1",
+    "c3rc"
+   ],
+   [
+    "ml2",
+    "c1fl"
+   ],
+   [
+    "ml2",
+    "c1fc"
+   ],
+   [
+    "ml2",
+    "c1rl"
+   ],
+   [
+    "ml2",
+    "c1rc"
+   ],
+   [
+    "ml2",
+    "c2fl"
+   ],
+   [
+    "ml2",
+    "c2fc"
+   ],
+   [
+    "ml2",
+    "c2rl"
+   ],
+   [
+    "ml2",
+    "c2rc"
+   ],
+   [
+    "ml2",
+    "c3fl"
+   ],
+   [
+    "ml2",
+    "c3fc"
+   ],
+   [
+    "ml2",
+    "c3rl"
+   ],
+   [
+    "ml2",
+    "c3rc"
+   ],
+   [
+    "ml3",
+    "c1fl"
+   ],
+   [
+    "ml3",
+    "c1fc"
+   ],
+   [
+    "ml3",
+    "c1rl"
+   ],
+   [
+    "ml3",
+    "c1rc"
+   ],
+   [
+    "ml3",
+    "c2fl"
+   ],
+   [
+    "ml3",
+    "c2fc"
+   ],
+   [
+    "ml3",
+    "c2rl"
+   ],
+   [
+    "ml3",
+    "c2rc"
+   ],
+   [
+    "ml3",
+    "c3fl"
+   ],
+   [
+    "ml3",
+    "c3fc"
+   ],
+   [
+    "ml3",
+    "c3rl"
+   ],
+   [
+    "ml3",
+    "c3rc"
+   ],
+   [
+    "mr0",
+    "mr1"
+   ],
+   [
+    "mr0",
+    "mr2"
+   ],
+   [
+    "mr0",
+    "mr3"
+   ],
+   [
+    "mr1",
+    "mr2"
+   ],
+   [
+    "mr1",
+    "mr3"
+   ],
+   [
+    "mr2",
+    "mr3"
+   ],
+   [
+    "mr0",
+    "c1fr"
+   ],
+   [
+    "mr0",
+    "c1fc"
+   ],
+   [
+    "mr0",
+    "c1rr"
+   ],
+   [
+    "mr0",
+    "c1rc"
+   ],
+   [
+    "mr0",
+    "c2fr"
+   ],
+   [
+    "mr0",
+    "c2fc"
+   ],
+   [
+    "mr0",
+    "c2rr"
+   ],
+   [
+    "mr0",
+    "c2rc"
+   ],
+   [
+    "mr0",
+    "c3fr"
+   ],
+   [
+    "mr0",
+    "c3fc"
+   ],
+   [
+    "mr0",
+    "c3rr"
+   ],
+   [
+    "mr0",
+    "c3rc"
+   ],
+   [
+    "mr1",
+    "c1fr"
+   ],
+   [
+    "mr1",
+    "c1fc"
+   ],
+   [
+    "mr1",
+    "c1rr"
+   ],
+   [
+    "mr1",
+    "c1rc"
+   ],
+   [
+    "mr1",
+    "c2fr"
+   ],
+   [
+    "mr1",
+    "c2fc"
+   ],
+   [
+    "mr1",
+    "c2rr"
+   ],
+   [
+    "mr1",
+    "c2rc"
+   ],
+   [
+    "mr1",
+    "c3fr"
+   ],
+   [
+    "mr1",
+    "c3fc"
+   ],
+   [
+    "mr1",
+    "c3rr"
+   ],
+   [
+    "mr1",
+    "c3rc"
+   ],
+   [
+    "mr2",
+    "c1fr"
+   ],
+   [
+    "mr2",
+    "c1fc"
+   ],
+   [
+    "mr2",
+    "c1rr"
+   ],
+   [
+    "mr2",
+    "c1rc"
+   ],
+   [
+    "mr2",
+    "c2fr"
+   ],
+   [
+    "mr2",
+    "c2fc"
+   ],
+   [
+    "mr2",
+    "c2rr"
+   ],
+   [
+    "mr2",
+    "c2rc"
+   ],
+   [
+    "mr2",
+    "c3fr"
+   ],
+   [
+    "mr2",
+    "c3fc"
+   ],
+   [
+    "mr2",
+    "c3rr"
+   ],
+   [
+    "mr2",
+    "c3rc"
+   ],
+   [
+    "mr3",
+    "c1fr"
+   ],
+   [
+    "mr3",
+    "c1fc"
+   ],
+   [
+    "mr3",
+    "c1rr"
+   ],
+   [
+    "mr3",
+    "c1rc"
+   ],
+   [
+    "mr3",
+    "c2fr"
+   ],
+   [
+    "mr3",
+    "c2fc"
+   ],
+   [
+    "mr3",
+    "c2rr"
+   ],
+   [
+    "mr3",
+    "c2rc"
+   ],
+   [
+    "mr3",
+    "c3fr"
+   ],
+   [
+    "mr3",
+    "c3fc"
+   ],
+   [
+    "mr3",
+    "c3rr"
+   ],
+   [
+    "mr3",
+    "c3rc"
+   ],
+   {
+    "beamSpring": 3000000,
+    "beamDamp": 250,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gn_p",
+    "gn_l1"
+   ],
+   [
+    "gn_p",
+    "gn_l2"
+   ],
+   [
+    "gn_p",
+    "gn_t"
+   ],
+   [
+    "gn_p",
+    "gn_f"
+   ],
+   [
+    "gn_l1",
+    "gn_l2"
+   ],
+   [
+    "gn_l1",
+    "gn_t"
+   ],
+   [
+    "gn_l1",
+    "gn_f"
+   ],
+   [
+    "gn_l2",
+    "gn_t"
+   ],
+   [
+    "gn_l2",
+    "gn_f"
+   ],
+   [
+    "gn_t",
+    "gn_f"
+   ],
+   [
+    "gn_ao",
+    "gn_ai"
+   ],
+   [
+    "gn_ao",
+    "gn_h"
+   ],
+   [
+    "gn_ao",
+    "gn_p"
+   ],
+   [
+    "gn_ao",
+    "gn_t"
+   ],
+   [
+    "gn_ai",
+    "gn_h"
+   ],
+   [
+    "gn_ai",
+    "gn_p"
+   ],
+   [
+    "gn_ai",
+    "gn_t"
+   ],
+   [
+    "gn_h",
+    "gn_p"
+   ],
+   [
+    "gn_h",
+    "gn_t"
+   ],
+   [
+    "gl_p",
+    "gl_l1"
+   ],
+   [
+    "gl_p",
+    "gl_l2"
+   ],
+   [
+    "gl_p",
+    "gl_t"
+   ],
+   [
+    "gl_p",
+    "gl_f"
+   ],
+   [
+    "gl_p",
+    "gl_ao"
+   ],
+   [
+    "gl_p",
+    "gl_ai"
+   ],
+   [
+    "gl_l1",
+    "gl_l2"
+   ],
+   [
+    "gl_l1",
+    "gl_t"
+   ],
+   [
+    "gl_l1",
+    "gl_f"
+   ],
+   [
+    "gl_l1",
+    "gl_ao"
+   ],
+   [
+    "gl_l1",
+    "gl_ai"
+   ],
+   [
+    "gl_l2",
+    "gl_t"
+   ],
+   [
+    "gl_l2",
+    "gl_f"
+   ],
+   [
+    "gl_l2",
+    "gl_ao"
+   ],
+   [
+    "gl_l2",
+    "gl_ai"
+   ],
+   [
+    "gl_t",
+    "gl_f"
+   ],
+   [
+    "gl_t",
+    "gl_ao"
+   ],
+   [
+    "gl_t",
+    "gl_ai"
+   ],
+   [
+    "gl_f",
+    "gl_ao"
+   ],
+   [
+    "gl_f",
+    "gl_ai"
+   ],
+   [
+    "gl_ao",
+    "gl_ai"
+   ],
+   [
+    "gr_p",
+    "gr_l1"
+   ],
+   [
+    "gr_p",
+    "gr_l2"
+   ],
+   [
+    "gr_p",
+    "gr_t"
+   ],
+   [
+    "gr_p",
+    "gr_f"
+   ],
+   [
+    "gr_p",
+    "gr_ao"
+   ],
+   [
+    "gr_p",
+    "gr_ai"
+   ],
+   [
+    "gr_l1",
+    "gr_l2"
+   ],
+   [
+    "gr_l1",
+    "gr_t"
+   ],
+   [
+    "gr_l1",
+    "gr_f"
+   ],
+   [
+    "gr_l1",
+    "gr_ao"
+   ],
+   [
+    "gr_l1",
+    "gr_ai"
+   ],
+   [
+    "gr_l2",
+    "gr_t"
+   ],
+   [
+    "gr_l2",
+    "gr_f"
+   ],
+   [
+    "gr_l2",
+    "gr_ao"
+   ],
+   [
+    "gr_l2",
+    "gr_ai"
+   ],
+   [
+    "gr_t",
+    "gr_f"
+   ],
+   [
+    "gr_t",
+    "gr_ao"
+   ],
+   [
+    "gr_t",
+    "gr_ai"
+   ],
+   [
+    "gr_f",
+    "gr_ao"
+   ],
+   [
+    "gr_f",
+    "gr_ai"
+   ],
+   [
+    "gr_ao",
+    "gr_ai"
+   ],
+   {
+    "beamDeform": 90000
+   },
+   [
+    "gn_l1",
+    "n2fl"
+   ],
+   [
+    "gn_l1",
+    "n2fc"
+   ],
+   [
+    "gn_l1",
+    "n2fr"
+   ],
+   [
+    "gn_l2",
+    "n2fl"
+   ],
+   [
+    "gn_l2",
+    "n2fc"
+   ],
+   [
+    "gn_l2",
+    "n2fr"
+   ],
+   [
+    "gn_t",
+    "n2rl"
+   ],
+   [
+    "gn_t",
+    "n2rc"
+   ],
+   [
+    "gn_t",
+    "n2rr"
+   ],
+   [
+    "gl_l1",
+    "c1fl"
+   ],
+   [
+    "gl_l1",
+    "c1fc"
+   ],
+   [
+    "gl_l2",
+    "c1fl"
+   ],
+   [
+    "gl_l2",
+    "c1fc"
+   ],
+   [
+    "gl_t",
+    "c1rl"
+   ],
+   [
+    "gl_t",
+    "c1rc"
+   ],
+   [
+    "gr_l1",
+    "c1fr"
+   ],
+   [
+    "gr_l1",
+    "c1fc"
+   ],
+   [
+    "gr_l2",
+    "c1fr"
+   ],
+   [
+    "gr_l2",
+    "c1fc"
+   ],
+   [
+    "gr_t",
+    "c1rr"
+   ],
+   [
+    "gr_t",
+    "c1rc"
+   ],
+   {
+    "beamType": "|BOUNDED",
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "beamSpring": 49056,
+    "beamDamp": 3815,
+    "beamDampRebound": 5451,
+    "beamPrecompression": 1.02983,
+    "beamDeform": 52000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gn_l1",
+    "n1rl"
+   ],
+   {
+    "beamType": "|SUPPORT",
+    "beamSpring": 800000,
+    "beamDamp": 6000,
+    "beamDampRebound": 6000,
+    "beamPrecompression": 0.8963,
+    "beamDeform": 45000
+   },
+   [
+    "gn_l1",
+    "n1rl"
+   ],
+   {
+    "beamType": "|BOUNDED",
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "beamSpring": 49056,
+    "beamDamp": 3815,
+    "beamDampRebound": 5451,
+    "beamPrecompression": 1.02983,
+    "beamDeform": 52000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gn_l2",
+    "n1rr"
+   ],
+   {
+    "beamType": "|SUPPORT",
+    "beamSpring": 800000,
+    "beamDamp": 6000,
+    "beamDampRebound": 6000,
+    "beamPrecompression": 0.8963,
+    "beamDeform": 45000
+   },
+   [
+    "gn_l2",
+    "n1rr"
+   ],
+   {
+    "beamType": "|BOUNDED",
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "beamSpring": 62718,
+    "beamDamp": 5131,
+    "beamDampRebound": 7412,
+    "beamPrecompression": 1.02016,
+    "beamDeform": 52000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gl_l1",
+    "c2rl"
+   ],
+   {
+    "beamType": "|SUPPORT",
+    "beamSpring": 800000,
+    "beamDamp": 6000,
+    "beamDampRebound": 6000,
+    "beamPrecompression": 0.90769,
+    "beamDeform": 45000
+   },
+   [
+    "gl_l1",
+    "c2rl"
+   ],
+   {
+    "beamType": "|BOUNDED",
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "beamSpring": 57355,
+    "beamDamp": 4693,
+    "beamDampRebound": 6778,
+    "beamPrecompression": 1.02205,
+    "beamDeform": 52000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gl_l2",
+    "c2rl"
+   ],
+   {
+    "beamType": "|SUPPORT",
+    "beamSpring": 800000,
+    "beamDamp": 6000,
+    "beamDampRebound": 6000,
+    "beamPrecompression": 0.89906,
+    "beamDeform": 45000
+   },
+   [
+    "gl_l2",
+    "c2rl"
+   ],
+   {
+    "beamType": "|BOUNDED",
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "beamSpring": 57355,
+    "beamDamp": 4693,
+    "beamDampRebound": 6778,
+    "beamPrecompression": 1.02205,
+    "beamDeform": 52000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gr_l1",
+    "c2rr"
+   ],
+   {
+    "beamType": "|SUPPORT",
+    "beamSpring": 800000,
+    "beamDamp": 6000,
+    "beamDampRebound": 6000,
+    "beamPrecompression": 0.89906,
+    "beamDeform": 45000
+   },
+   [
+    "gr_l1",
+    "c2rr"
+   ],
+   {
+    "beamType": "|BOUNDED",
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "beamSpring": 62718,
+    "beamDamp": 5131,
+    "beamDampRebound": 7412,
+    "beamPrecompression": 1.02016,
+    "beamDeform": 52000,
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "gr_l2",
+    "c2rr"
+   ],
+   {
+    "beamType": "|SUPPORT",
+    "beamSpring": 800000,
+    "beamDamp": 6000,
+    "beamDampRebound": 6000,
+    "beamPrecompression": 0.90769,
+    "beamDeform": 45000
+   },
+   [
+    "gr_l2",
+    "c2rr"
+   ],
+   {
+    "beamType": "|NORMAL",
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1
+   },
+   {
+    "beamSpring": 4000000,
+    "beamDamp": 250,
+    "beamDeform": 90000,
+    "beamStrength": "FLT_MAX"
+   }
+  ],
+  "hydros": [
+   [
+    "id1:",
+    "id2:"
+   ],
+   {
+    "beamSpring": 2000000,
+    "beamDamp": 250,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX",
+    "inLimit": 0.805,
+    "outLimit": 1.1627,
+    "inputSource": "efj_steer",
+    "inRate": 4,
+    "outRate": 4
+   },
+   [
+    "gn_ao",
+    "gn_f",
+    {
+     "inputFactor": 1
+    }
+   ]
+  ],
+  "pressureWheels": [
+   [
+    "name",
+    "hubGroup",
+    "group",
+    "node1:",
+    "node2:",
+    "nodeS",
+    "nodeArm:",
+    "wheelDir"
+   ],
+   {
+    "disableMeshBreaking": true,
+    "disableHubMeshBreaking": true,
+    "hasTire": true,
+    "enableTireReinfBeams": false,
+    "enableTireLbeams": true,
+    "enableTireSideReinfBeams": false,
+    "enableTreadReinfBeams": true,
+    "enableTirePeripheryReinfBeams": true,
+    "wheelOffset": 0,
+    "numRays": 12,
+    "hubNodeWeight": 0.4,
+    "hubNodeMaterial": "|NM_METAL",
+    "hubFrictionCoef": 0.5,
+    "wheelSideBeamSpring": 48750.0,
+    "wheelSideBeamDamp": 30.0,
+    "wheelSideBeamSpringExpansion": 259312.5,
+    "wheelSideBeamDampExpansion": 30.0,
+    "wheelSideTransitionZone": 0.08,
+    "wheelSideBeamPrecompression": 0.99,
+    "wheelReinfBeamSpring": 9375.0,
+    "wheelReinfBeamDamp": 71.25,
+    "wheelReinfBeamDampCutoffHz": 500,
+    "wheelReinfBeamPrecompression": 0.99,
+    "nodeWeight": 0.3,
+    "nodeMaterial": "|NM_RUBBER",
+    "triangleCollision": false,
+    "dragCoef": 0,
+    "frictionCoef": 1.0,
+    "slidingFrictionCoef": 1.0,
+    "treadCoef": 0.8,
+    "noLoadCoef": 1.35,
+    "loadSensitivitySlope": 0.0,
+    "fullLoadCoef": 0.6,
+    "softnessCoef": 0.7,
+    "enableBrakeThermals": false,
+    "selfCollision": false,
+    "collision": true,
+    "hubTreadBeamSpring": 440000.0,
+    "hubTreadBeamDamp": 2.4,
+    "hubPeripheryBeamSpring": 440000.0,
+    "hubPeripheryBeamDamp": 2.4,
+    "hubSideBeamSpring": 440000.0,
+    "hubSideBeamDamp": 2.4,
+    "hubBeamDeform": "FLT_MAX",
+    "hubBeamStrength": "FLT_MAX",
+    "wheelTreadBeamSpring": 60000.0,
+    "wheelTreadBeamDamp": 41.25,
+    "wheelTreadBeamDampCutoffHz": 500,
+    "wheelTreadBeamPrecompression": 0.99,
+    "wheelTreadReinfBeamSpring": 97500.0,
+    "wheelTreadReinfBeamDamp": 31.875,
+    "wheelTreadReinfBeamDampCutoffHz": 500,
+    "wheelTreadReinfBeamPrecompression": 0.99,
+    "wheelPeripheryBeamSpring": 37500.0,
+    "wheelPeripheryBeamDamp": 24.375,
+    "wheelPeripheryBeamDampCutoffHz": 500,
+    "wheelPeripheryBeamPrecompression": 0.99,
+    "wheelPeripheryReinfBeamSpring": 56250.0,
+    "wheelPeripheryReinfBeamDamp": 20.625,
+    "wheelPeripheryReinfBeamDampCutoffHz": 500,
+    "wheelPeripheryReinfBeamPrecompression": 0.99,
+    "wheelSideBeamDeform": "FLT_MAX",
+    "wheelSideBeamStrength": "FLT_MAX",
+    "wheelTreadBeamDeform": "FLT_MAX",
+    "wheelTreadBeamStrength": "FLT_MAX",
+    "wheelPeripheryBeamDeform": "FLT_MAX",
+    "wheelPeripheryBeamStrength": "FLT_MAX",
+    "radius": 0.275,
+    "tireWidth": 0.19,
+    "hubRadius": 0.145,
+    "hubWidth": 0.17,
+    "pressurePSI": 45,
+    "brakeTorque": 0,
+    "parkingTorque": 0
+   },
+   [
+    "NW",
+    "wheel_NW",
+    "tire_NW",
+    "gn_ao",
+    "gn_ai",
+    9999,
+    "gn_h",
+    -1
+   ],
+   {
+    "disableMeshBreaking": true,
+    "disableHubMeshBreaking": true,
+    "hasTire": true,
+    "enableTireReinfBeams": false,
+    "enableTireLbeams": true,
+    "enableTireSideReinfBeams": false,
+    "enableTreadReinfBeams": true,
+    "enableTirePeripheryReinfBeams": true,
+    "wheelOffset": 0,
+    "numRays": 14,
+    "hubNodeWeight": 0.6,
+    "hubNodeMaterial": "|NM_METAL",
+    "hubFrictionCoef": 0.5,
+    "wheelSideBeamSpring": 73125.0,
+    "wheelSideBeamDamp": 45.0,
+    "wheelSideBeamSpringExpansion": 388968.75,
+    "wheelSideBeamDampExpansion": 45.0,
+    "wheelSideTransitionZone": 0.08,
+    "wheelSideBeamPrecompression": 0.99,
+    "wheelReinfBeamSpring": 14062.5,
+    "wheelReinfBeamDamp": 106.875,
+    "wheelReinfBeamDampCutoffHz": 500,
+    "wheelReinfBeamPrecompression": 0.99,
+    "nodeWeight": 0.45,
+    "nodeMaterial": "|NM_RUBBER",
+    "triangleCollision": false,
+    "dragCoef": 0,
+    "frictionCoef": 1.0,
+    "slidingFrictionCoef": 1.0,
+    "treadCoef": 0.8,
+    "noLoadCoef": 1.35,
+    "loadSensitivitySlope": 0.0,
+    "fullLoadCoef": 0.6,
+    "softnessCoef": 0.7,
+    "enableBrakeThermals": false,
+    "selfCollision": false,
+    "collision": true,
+    "hubTreadBeamSpring": 660000.0,
+    "hubTreadBeamDamp": 3.6,
+    "hubPeripheryBeamSpring": 660000.0,
+    "hubPeripheryBeamDamp": 3.6,
+    "hubSideBeamSpring": 660000.0,
+    "hubSideBeamDamp": 3.6,
+    "hubBeamDeform": "FLT_MAX",
+    "hubBeamStrength": "FLT_MAX",
+    "wheelTreadBeamSpring": 90000.0,
+    "wheelTreadBeamDamp": 61.875,
+    "wheelTreadBeamDampCutoffHz": 500,
+    "wheelTreadBeamPrecompression": 0.99,
+    "wheelTreadReinfBeamSpring": 146250.0,
+    "wheelTreadReinfBeamDamp": 47.812,
+    "wheelTreadReinfBeamDampCutoffHz": 500,
+    "wheelTreadReinfBeamPrecompression": 0.99,
+    "wheelPeripheryBeamSpring": 56250.0,
+    "wheelPeripheryBeamDamp": 36.562,
+    "wheelPeripheryBeamDampCutoffHz": 500,
+    "wheelPeripheryBeamPrecompression": 0.99,
+    "wheelPeripheryReinfBeamSpring": 84375.0,
+    "wheelPeripheryReinfBeamDamp": 30.938,
+    "wheelPeripheryReinfBeamDampCutoffHz": 500,
+    "wheelPeripheryReinfBeamPrecompression": 0.99,
+    "wheelSideBeamDeform": "FLT_MAX",
+    "wheelSideBeamStrength": "FLT_MAX",
+    "wheelTreadBeamDeform": "FLT_MAX",
+    "wheelTreadBeamStrength": "FLT_MAX",
+    "wheelPeripheryBeamDeform": "FLT_MAX",
+    "wheelPeripheryBeamStrength": "FLT_MAX",
+    "radius": 0.472,
+    "tireWidth": 0.36,
+    "hubRadius": 0.245,
+    "hubWidth": 0.33,
+    "pressurePSI": 32,
+    "brakeTorque": 2900,
+    "parkingTorque": 4500
+   },
+   [
+    "ML",
+    "wheel_ML",
+    "tire_ML",
+    "gl_ao",
+    "gl_ai",
+    9999,
+    "gl_f",
+    -1
+   ],
+   {
+    "disableMeshBreaking": true,
+    "disableHubMeshBreaking": true,
+    "hasTire": true,
+    "enableTireReinfBeams": false,
+    "enableTireLbeams": true,
+    "enableTireSideReinfBeams": false,
+    "enableTreadReinfBeams": true,
+    "enableTirePeripheryReinfBeams": true,
+    "wheelOffset": 0,
+    "numRays": 14,
+    "hubNodeWeight": 0.6,
+    "hubNodeMaterial": "|NM_METAL",
+    "hubFrictionCoef": 0.5,
+    "wheelSideBeamSpring": 73125.0,
+    "wheelSideBeamDamp": 45.0,
+    "wheelSideBeamSpringExpansion": 388968.75,
+    "wheelSideBeamDampExpansion": 45.0,
+    "wheelSideTransitionZone": 0.08,
+    "wheelSideBeamPrecompression": 0.99,
+    "wheelReinfBeamSpring": 14062.5,
+    "wheelReinfBeamDamp": 106.875,
+    "wheelReinfBeamDampCutoffHz": 500,
+    "wheelReinfBeamPrecompression": 0.99,
+    "nodeWeight": 0.45,
+    "nodeMaterial": "|NM_RUBBER",
+    "triangleCollision": false,
+    "dragCoef": 0,
+    "frictionCoef": 1.0,
+    "slidingFrictionCoef": 1.0,
+    "treadCoef": 0.8,
+    "noLoadCoef": 1.35,
+    "loadSensitivitySlope": 0.0,
+    "fullLoadCoef": 0.6,
+    "softnessCoef": 0.7,
+    "enableBrakeThermals": false,
+    "selfCollision": false,
+    "collision": true,
+    "hubTreadBeamSpring": 660000.0,
+    "hubTreadBeamDamp": 3.6,
+    "hubPeripheryBeamSpring": 660000.0,
+    "hubPeripheryBeamDamp": 3.6,
+    "hubSideBeamSpring": 660000.0,
+    "hubSideBeamDamp": 3.6,
+    "hubBeamDeform": "FLT_MAX",
+    "hubBeamStrength": "FLT_MAX",
+    "wheelTreadBeamSpring": 90000.0,
+    "wheelTreadBeamDamp": 61.875,
+    "wheelTreadBeamDampCutoffHz": 500,
+    "wheelTreadBeamPrecompression": 0.99,
+    "wheelTreadReinfBeamSpring": 146250.0,
+    "wheelTreadReinfBeamDamp": 47.812,
+    "wheelTreadReinfBeamDampCutoffHz": 500,
+    "wheelTreadReinfBeamPrecompression": 0.99,
+    "wheelPeripheryBeamSpring": 56250.0,
+    "wheelPeripheryBeamDamp": 36.562,
+    "wheelPeripheryBeamDampCutoffHz": 500,
+    "wheelPeripheryBeamPrecompression": 0.99,
+    "wheelPeripheryReinfBeamSpring": 84375.0,
+    "wheelPeripheryReinfBeamDamp": 30.938,
+    "wheelPeripheryReinfBeamDampCutoffHz": 500,
+    "wheelPeripheryReinfBeamPrecompression": 0.99,
+    "wheelSideBeamDeform": "FLT_MAX",
+    "wheelSideBeamStrength": "FLT_MAX",
+    "wheelTreadBeamDeform": "FLT_MAX",
+    "wheelTreadBeamStrength": "FLT_MAX",
+    "wheelPeripheryBeamDeform": "FLT_MAX",
+    "wheelPeripheryBeamStrength": "FLT_MAX",
+    "radius": 0.472,
+    "tireWidth": 0.36,
+    "hubRadius": 0.245,
+    "hubWidth": 0.33,
+    "pressurePSI": 32,
+    "brakeTorque": 2900,
+    "parkingTorque": 4500
+   },
+   [
+    "MR",
+    "wheel_MR",
+    "tire_MR",
+    "gr_ao",
+    "gr_ai",
+    9999,
+    "gr_f",
+    1
+   ]
+  ],
+  "energyStorage": [
+   [
+    "type",
+    "name"
+   ],
+   [
+    "fuelTank",
+    "mainTank"
+   ]
+  ],
+  "mainTank": {
+   "energyType": "diesel",
+   "fuelCapacity": 460,
+   "startingFuelCapacity": 230,
+   "fuel": {
+    "[engineGroup]:": [
+     "fuel"
+    ]
+   }
+  },
+  "triangles": [
+   [
+    "id1:",
+    "id2:",
+    "id3:"
+   ],
+   {
+    "dragCoef": 0,
+    "liftCoef": 0
+   },
+   [
+    "n0fr",
+    "n1fr",
+    "n1fc"
+   ],
+   [
+    "n0fr",
+    "n1fc",
+    "n0fc"
+   ],
+   [
+    "n0fc",
+    "n1fc",
+    "n1fl"
+   ],
+   [
+    "n0fc",
+    "n1fl",
+    "n0fl"
+   ],
+   [
+    "n0rl",
+    "n1rl",
+    "n1rc"
+   ],
+   [
+    "n0rl",
+    "n1rc",
+    "n0rc"
+   ],
+   [
+    "n0rc",
+    "n1rc",
+    "n1rr"
+   ],
+   [
+    "n0rc",
+    "n1rr",
+    "n0rr"
+   ],
+   [
+    "n0fl",
+    "n1fl",
+    "n1rl"
+   ],
+   [
+    "n0fl",
+    "n1rl",
+    "n0rl"
+   ],
+   [
+    "n0rr",
+    "n1rr",
+    "n1fr"
+   ],
+   [
+    "n0rr",
+    "n1fr",
+    "n0fr"
+   ],
+   [
+    "n1fr",
+    "n2fr",
+    "n2fc"
+   ],
+   [
+    "n1fr",
+    "n2fc",
+    "n1fc"
+   ],
+   [
+    "n1fc",
+    "n2fc",
+    "n2fl"
+   ],
+   [
+    "n1fc",
+    "n2fl",
+    "n1fl"
+   ],
+   [
+    "n1rl",
+    "n2rl",
+    "n2rc"
+   ],
+   [
+    "n1rl",
+    "n2rc",
+    "n1rc"
+   ],
+   [
+    "n1rc",
+    "n2rc",
+    "n2rr"
+   ],
+   [
+    "n1rc",
+    "n2rr",
+    "n1rr"
+   ],
+   [
+    "n1fl",
+    "n2fl",
+    "n2rl"
+   ],
+   [
+    "n1fl",
+    "n2rl",
+    "n1rl"
+   ],
+   [
+    "n1rr",
+    "n2rr",
+    "n2fr"
+   ],
+   [
+    "n1rr",
+    "n2fr",
+    "n1fr"
+   ],
+   [
+    "n2fr",
+    "c0fr",
+    "c0fc"
+   ],
+   [
+    "n2fr",
+    "c0fc",
+    "n2fc"
+   ],
+   [
+    "n2fc",
+    "c0fc",
+    "c0fl"
+   ],
+   [
+    "n2fc",
+    "c0fl",
+    "n2fl"
+   ],
+   [
+    "n2rl",
+    "c0rl",
+    "c0rc"
+   ],
+   [
+    "n2rl",
+    "c0rc",
+    "n2rc"
+   ],
+   [
+    "n2rc",
+    "c0rc",
+    "c0rr"
+   ],
+   [
+    "n2rc",
+    "c0rr",
+    "n2rr"
+   ],
+   [
+    "n2fl",
+    "c0fl",
+    "c0rl"
+   ],
+   [
+    "n2fl",
+    "c0rl",
+    "n2rl"
+   ],
+   [
+    "n2rr",
+    "c0rr",
+    "c0fr"
+   ],
+   [
+    "n2rr",
+    "c0fr",
+    "n2fr"
+   ],
+   [
+    "c0fr",
+    "c1fr",
+    "c1fc"
+   ],
+   [
+    "c0fr",
+    "c1fc",
+    "c0fc"
+   ],
+   [
+    "c0fc",
+    "c1fc",
+    "c1fl"
+   ],
+   [
+    "c0fc",
+    "c1fl",
+    "c0fl"
+   ],
+   [
+    "c0rl",
+    "c1rl",
+    "c1rc"
+   ],
+   [
+    "c0rl",
+    "c1rc",
+    "c0rc"
+   ],
+   [
+    "c0rc",
+    "c1rc",
+    "c1rr"
+   ],
+   [
+    "c0rc",
+    "c1rr",
+    "c0rr"
+   ],
+   [
+    "c0fl",
+    "c1fl",
+    "c1rl"
+   ],
+   [
+    "c0fl",
+    "c1rl",
+    "c0rl"
+   ],
+   [
+    "c0rr",
+    "c1rr",
+    "c1fr"
+   ],
+   [
+    "c0rr",
+    "c1fr",
+    "c0fr"
+   ],
+   [
+    "c1fr",
+    "c2fr",
+    "c2fc"
+   ],
+   [
+    "c1fr",
+    "c2fc",
+    "c1fc"
+   ],
+   [
+    "c1fc",
+    "c2fc",
+    "c2fl"
+   ],
+   [
+    "c1fc",
+    "c2fl",
+    "c1fl"
+   ],
+   [
+    "c1rl",
+    "c2rl",
+    "c2rc"
+   ],
+   [
+    "c1rl",
+    "c2rc",
+    "c1rc"
+   ],
+   [
+    "c1rc",
+    "c2rc",
+    "c2rr"
+   ],
+   [
+    "c1rc",
+    "c2rr",
+    "c1rr"
+   ],
+   [
+    "c1fl",
+    "c2fl",
+    "c2rl"
+   ],
+   [
+    "c1fl",
+    "c2rl",
+    "c1rl"
+   ],
+   [
+    "c1rr",
+    "c2rr",
+    "c2fr"
+   ],
+   [
+    "c1rr",
+    "c2fr",
+    "c1fr"
+   ],
+   [
+    "c2fr",
+    "c3fr",
+    "c3fc"
+   ],
+   [
+    "c2fr",
+    "c3fc",
+    "c2fc"
+   ],
+   [
+    "c2fc",
+    "c3fc",
+    "c3fl"
+   ],
+   [
+    "c2fc",
+    "c3fl",
+    "c2fl"
+   ],
+   [
+    "c2rl",
+    "c3rl",
+    "c3rc"
+   ],
+   [
+    "c2rl",
+    "c3rc",
+    "c2rc"
+   ],
+   [
+    "c2rc",
+    "c3rc",
+    "c3rr"
+   ],
+   [
+    "c2rc",
+    "c3rr",
+    "c2rr"
+   ],
+   [
+    "c2fl",
+    "c3fl",
+    "c3rl"
+   ],
+   [
+    "c2fl",
+    "c3rl",
+    "c2rl"
+   ],
+   [
+    "c2rr",
+    "c3rr",
+    "c3fr"
+   ],
+   [
+    "c2rr",
+    "c3fr",
+    "c2fr"
+   ],
+   [
+    "c3fr",
+    "t0fr",
+    "t0fc"
+   ],
+   [
+    "c3fr",
+    "t0fc",
+    "c3fc"
+   ],
+   [
+    "c3fc",
+    "t0fc",
+    "t0fl"
+   ],
+   [
+    "c3fc",
+    "t0fl",
+    "c3fl"
+   ],
+   [
+    "c3rl",
+    "t0rl",
+    "t0rc"
+   ],
+   [
+    "c3rl",
+    "t0rc",
+    "c3rc"
+   ],
+   [
+    "c3rc",
+    "t0rc",
+    "t0rr"
+   ],
+   [
+    "c3rc",
+    "t0rr",
+    "c3rr"
+   ],
+   [
+    "c3fl",
+    "t0fl",
+    "t0rl"
+   ],
+   [
+    "c3fl",
+    "t0rl",
+    "c3rl"
+   ],
+   [
+    "c3rr",
+    "t0rr",
+    "t0fr"
+   ],
+   [
+    "c3rr",
+    "t0fr",
+    "c3fr"
+   ],
+   [
+    "t0fr",
+    "t1fr",
+    "t1fc"
+   ],
+   [
+    "t0fr",
+    "t1fc",
+    "t0fc"
+   ],
+   [
+    "t0fc",
+    "t1fc",
+    "t1fl"
+   ],
+   [
+    "t0fc",
+    "t1fl",
+    "t0fl"
+   ],
+   [
+    "t0rl",
+    "t1rl",
+    "t1rc"
+   ],
+   [
+    "t0rl",
+    "t1rc",
+    "t0rc"
+   ],
+   [
+    "t0rc",
+    "t1rc",
+    "t1rr"
+   ],
+   [
+    "t0rc",
+    "t1rr",
+    "t0rr"
+   ],
+   [
+    "t0fl",
+    "t1fl",
+    "t1rl"
+   ],
+   [
+    "t0fl",
+    "t1rl",
+    "t0rl"
+   ],
+   [
+    "t0rr",
+    "t1rr",
+    "t1fr"
+   ],
+   [
+    "t0rr",
+    "t1fr",
+    "t0fr"
+   ],
+   [
+    "t1fr",
+    "t2fr",
+    "t2fc"
+   ],
+   [
+    "t1fr",
+    "t2fc",
+    "t1fc"
+   ],
+   [
+    "t1fc",
+    "t2fc",
+    "t2fl"
+   ],
+   [
+    "t1fc",
+    "t2fl",
+    "t1fl"
+   ],
+   [
+    "t1rl",
+    "t2rl",
+    "t2rc"
+   ],
+   [
+    "t1rl",
+    "t2rc",
+    "t1rc"
+   ],
+   [
+    "t1rc",
+    "t2rc",
+    "t2rr"
+   ],
+   [
+    "t1rc",
+    "t2rr",
+    "t1rr"
+   ],
+   [
+    "t1fl",
+    "t2fl",
+    "t2rl"
+   ],
+   [
+    "t1fl",
+    "t2rl",
+    "t1rl"
+   ],
+   [
+    "t1rr",
+    "t2rr",
+    "t2fr"
+   ],
+   [
+    "t1rr",
+    "t2fr",
+    "t1fr"
+   ],
+   [
+    "n0fl",
+    "n0rl",
+    "n0rc"
+   ],
+   [
+    "n0fl",
+    "n0rc",
+    "n0fc"
+   ],
+   [
+    "n0fc",
+    "n0rc",
+    "n0rr"
+   ],
+   [
+    "n0fc",
+    "n0rr",
+    "n0fr"
+   ],
+   [
+    "wl1rt",
+    "wl1ft",
+    "wl0ft"
+   ],
+   [
+    "wl0rt",
+    "wl1rt",
+    "wl0ft"
+   ],
+   [
+    "wl0fb",
+    "wl1fb",
+    "wl1rb"
+   ],
+   [
+    "wl0fb",
+    "wl1rb",
+    "wl0rb"
+   ],
+   {
+    "breakGroup": "efj_tip_l"
+   },
+   [
+    "wl2rt",
+    "wl2ft",
+    "wl1ft"
+   ],
+   [
+    "wl1rt",
+    "wl2rt",
+    "wl1ft"
+   ],
+   {
+    "breakGroup": ""
+   },
+   {
+    "breakGroup": "efj_tip_l"
+   },
+   [
+    "wl1fb",
+    "wl2fb",
+    "wl2rb"
+   ],
+   [
+    "wl1fb",
+    "wl2rb",
+    "wl1rb"
+   ],
+   {
+    "breakGroup": ""
+   },
+   [
+    "wl3rt",
+    "wl3ft",
+    "wl2ft"
+   ],
+   [
+    "wl2rt",
+    "wl3rt",
+    "wl2ft"
+   ],
+   [
+    "wl2fb",
+    "wl3fb",
+    "wl3rb"
+   ],
+   [
+    "wl2fb",
+    "wl3rb",
+    "wl2rb"
+   ],
+   [
+    "elf",
+    "elt",
+    "elr"
+   ],
+   [
+    "elf",
+    "elr",
+    "elb"
+   ],
+   [
+    "elf",
+    "elm",
+    "elr"
+   ],
+   [
+    "wr0ft",
+    "wr1ft",
+    "wr1rt"
+   ],
+   [
+    "wr0ft",
+    "wr1rt",
+    "wr0rt"
+   ],
+   [
+    "wr1rb",
+    "wr1fb",
+    "wr0fb"
+   ],
+   [
+    "wr0rb",
+    "wr1rb",
+    "wr0fb"
+   ],
+   {
+    "breakGroup": "efj_tip_r"
+   },
+   [
+    "wr1ft",
+    "wr2ft",
+    "wr2rt"
+   ],
+   [
+    "wr1ft",
+    "wr2rt",
+    "wr1rt"
+   ],
+   {
+    "breakGroup": ""
+   },
+   {
+    "breakGroup": "efj_tip_r"
+   },
+   [
+    "wr2rb",
+    "wr2fb",
+    "wr1fb"
+   ],
+   [
+    "wr1rb",
+    "wr2rb",
+    "wr1fb"
+   ],
+   {
+    "breakGroup": ""
+   },
+   [
+    "wr2ft",
+    "wr3ft",
+    "wr3rt"
+   ],
+   [
+    "wr2ft",
+    "wr3rt",
+    "wr2rt"
+   ],
+   [
+    "wr3rb",
+    "wr3fb",
+    "wr2fb"
+   ],
+   [
+    "wr2rb",
+    "wr3rb",
+    "wr2fb"
+   ],
+   [
+    "err",
+    "ert",
+    "erf"
+   ],
+   [
+    "erb",
+    "err",
+    "erf"
+   ],
+   [
+    "err",
+    "erm",
+    "erf"
+   ]
+  ]
+ }
+}

@@ -1,0 +1,582 @@
+{
+ "efj_paint_orange": {
+  "name": "efj_paint_orange",
+  "mapTo": "efj_paint_orange",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9063,
+     0.3959,
+     0.1121,
+     1
+    ],
+    "metallicFactor": 0.1,
+    "roughnessFactor": 0.38
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_paint_graphite": {
+  "name": "efj_paint_graphite",
+  "mapTo": "efj_paint_graphite",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1863,
+     0.2238,
+     0.2694,
+     1
+    ],
+    "metallicFactor": 0.1,
+    "roughnessFactor": 0.42
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_gasket": {
+  "name": "efj_gasket",
+  "mapTo": "efj_gasket",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.7
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_rubber": {
+  "name": "efj_rubber",
+  "mapTo": "efj_rubber",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1601,
+     0.168,
+     0.1756,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.85
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_ivory": {
+  "name": "efj_ivory",
+  "mapTo": "efj_ivory",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.4
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_alloy": {
+  "name": "efj_alloy",
+  "mapTo": "efj_alloy",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.722,
+     0.7611,
+     0.7918,
+     1
+    ],
+    "metallicFactor": 0.8,
+    "roughnessFactor": 0.3
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_cabin": {
+  "name": "efj_cabin",
+  "mapTo": "efj_cabin",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.5271,
+     0.5611,
+     0.5749,
+     1
+    ],
+    "metallicFactor": 0.1,
+    "roughnessFactor": 0.6
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_yellow": {
+  "name": "efj_yellow",
+  "mapTo": "efj_yellow",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9547,
+     0.722,
+     0.1517,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.45
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_glass": {
+  "name": "efj_glass",
+  "mapTo": "efj_glass",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1897,
+     0.2348,
+     0.2478,
+     0.22
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_cabin_lamp": {
+  "name": "efj_cabin_lamp",
+  "mapTo": "efj_cabin_lamp",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1.0,
+     0.9212,
+     0.7674,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_display": {
+  "name": "efj_display",
+  "mapTo": "efj_display",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0999,
+     0.5838,
+     0.68,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_nav_red": {
+  "name": "efj_nav_red",
+  "mapTo": "efj_nav_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1.0,
+     0.0999,
+     0.0388,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_nav_green": {
+  "name": "efj_nav_green",
+  "mapTo": "efj_nav_green",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0999,
+     1.0,
+     0.3492,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_blade": {
+  "name": "efj_blade",
+  "mapTo": "efj_blade",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1863,
+     0.1931,
+     0.2029,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.5
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_blade_tip": {
+  "name": "efj_blade_tip",
+  "mapTo": "efj_blade_tip",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9547,
+     0.722,
+     0.1517,
+     1
+    ],
+    "metallicFactor": 0,
+    "roughnessFactor": 0.45
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_prop_still": {
+  "name": "efj_prop_still",
+  "mapTo": "efj_prop_still",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_dials": {
+  "name": "efj_dials",
+  "mapTo": "efj_dials",
+  "class": "Material",
+  "Stages": [
+   {
+    "colorMap": "/vehicles/ef_jahash/textures/efj_dials.color.png",
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_gauge_mark": {
+  "name": "efj_gauge_mark",
+  "mapTo": "efj_gauge_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_gauge_needle": {
+  "name": "efj_gauge_needle",
+  "mapTo": "efj_gauge_needle",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9777,
+     0.5371,
+     0.1517,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_warning_0": {
+  "name": "efj_warning_0",
+  "mapTo": "efj_warning_0",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_1": {
+  "name": "efj_warning_1",
+  "mapTo": "efj_warning_1",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_2": {
+  "name": "efj_warning_2",
+  "mapTo": "efj_warning_2",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_3": {
+  "name": "efj_warning_3",
+  "mapTo": "efj_warning_3",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_4": {
+  "name": "efj_warning_4",
+  "mapTo": "efj_warning_4",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_5": {
+  "name": "efj_warning_5",
+  "mapTo": "efj_warning_5",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_blur_on": {
+  "name": "efj_prop_blur_on",
+  "mapTo": "efj_prop_blur_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2478,
+     0.2478,
+     0.2478,
+     0.18
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_glass_cracked": {
+  "name": "efj_glass_cracked",
+  "mapTo": "efj_glass_cracked",
+  "class": "Material",
+  "Stages": [
+   {
+    "colorMap": "/vehicles/ef_packhorse/textures/efp_cracked.color.png",
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_unseen": {
+  "name": "efj_unseen",
+  "mapTo": "efj_unseen",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ }
+}

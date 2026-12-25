@@ -6,6 +6,54 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 506 · 25 Dec 2026
+
+- **The EF-3 Jahash has a working dashboard.** The pilot now has dials for speed, height, heading and climb, an artificial horizon and a slip ball, and nine small gauges for the propeller, engine, oil, fuel, volts and flaps. The passenger has speed, height and a clock with your own time.
+- Six warning lights show a stall, a wrecked engine, low oil pressure, low fuel, an open hatch and the parking brake.
+- Fixed: a panel over the Jahash's cockpit hid the dashboard, the controls and the floor from the pilot's seat. The seat view has also moved back a little, so you can see the dials and the runway together.
+- You can hear the wind over the Jahash's cabin, louder the faster you fly, and the flap motor when the flaps move.
+- Your saves still work, and there's nothing you need to do.
+- **Fixed: pulling the stick back did nothing in the EF-3 Jahash.** On a joystick or gamepad only pushing forward worked, so the plane took off but couldn't climb. Both ways work now, and you don't need to change your controls.
+
+## Build 505 · 25 Dec 2026
+
+- **The EF-3 Jahash can now be damaged.** Its body and wings bend, and hard hits tear off a wing tip, a whole wing or the tail, which fall away from the plane.
+- It flies the way it's broken. A bent wing lifts less on that side, a lost tip needs the stick held over to stay level, and a torn wing leaks fuel.
+- A knock chips the propeller, which then shakes and pulls less. Driving on into something smashes it. A hard crash can also crack the glass, weaken or stop the engine and make the wheel legs give way.
+- Repairing or resetting the plane mends everything. Your saves still work, and there's nothing you need to do.
+
+## Build 504 · 25 Dec 2026
+
+- **You can hire the EF-3 Jahash, our bush plane.** Press Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the EF-2 Waler, online or on your own.
+- It takes your car's place, so park at the start of about 300 m of straight, clear road first, facing along it. A crash costs $1,000 and ends the hire, and flying high can turn up beacons.
+- Your saves still work. There's nothing you need to do.
+
+## Build 503 · 25 Dec 2026
+
+- **The EF-3 Jahash works with a joystick straight away.** A Moza AB6 base flies it as soon as you sit in it, and a Thrustmaster A320 stick beside it works the power and the rudder.
+- Any other joystick can be bound in Options, Controls, where the Jahash's axes come first. There is a new power axis for a stick that springs back to the middle: push for more power, pull for less, let go to keep it.
+- If you already bound your own axes for the Jahash, check them in Options, Controls, so that no control is on two axes. Your saves still work.
+
+## Build 502 · 25 Dec 2026
+
+- **You can fly the EF-3 Jahash, our own bush plane.** Pick EF-3 Jahash in the game's vehicle selector. It's a first test version, so it isn't for sale or hire in your career yet, and it has no damage.
+- It takes off, turns, stalls and lands like a small cargo plane, with a turbine you start with I, flaps on F and G, wheel brakes and reverse thrust. Flying help is on to begin with: let go of the controls and it flies level. N turns it off.
+- The Freight version has three of the game's own L cargo boxes strapped down inside. Open the hatch under the tail with O, or use the cargo camera, to see them.
+- The help page has a new Jahash section with all the controls and how to take off and land.
+- Your saves still work. There's nothing you need to do.
+
+## Build 501 · 25 Dec 2026
+
+- **You can hire the EF-2 Waler from the Garage's Shop.** Press Hire EF-2 Waler, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the button beside Relocate, which is now called Hire EF-2 Waler too.
+- Both buttons hire the Waler in single player as well as online, in place of the Bell 407. It comes with this mod, so you no longer need the Bell 407 mod for heli flights.
+- Your saves still work. There's nothing you need to do.
+- **The Waler's cockpit dials now show what its engines are really doing.** Exhaust heat (EGT), oil pressure, oil temperature, hydraulics and volts used to copy other gauges. Now they rise and fall with the engines: the exhaust gets hot while an engine lights, the oil warms up slowly, and the volts drop while the starter is turning.
+- Each side of the Waler's dash reads its own engine. If the right engine is wrecked, the right side's needles drop and the left side's stay up.
+- The row of warning lights above the Waler's screens works. You'll see low rotor speed, oil, hydraulics, low fuel, an open ramp or door, a wrecked engine, and green lights for the generators and battery. SLING stays dark, because there's no sling hook yet.
+- The Waler's artificial horizon now shows the nose going up and down as well as leaning, and the clock tells your own time.
+- The Waler's turbine gauge no longer shows red in a normal heavy hover.
+- Your saves and any Waler you own still work. There's nothing you need to do.
+
 ## Build 499 · 25 Dec 2026
 
 - **The Packhorse helicopter is now called the EF-2 Waler**, after the tough Australian stock horse. The new name is on the HUD, the help page, the Aircraft yard, the controls, the dials and the helicopter's side.

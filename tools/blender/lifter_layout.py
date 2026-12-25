@@ -79,7 +79,8 @@ PLACES.update({'map': (4, 1220, 520, 572), 'systems': (532, 1220, 520, 572), 'ba
                'placard': (1060, 1668, 440, 124)})
 WARNINGS = (('FIRE 1', 'red'), ('FIRE 2', 'red'), ('LOW RPM', 'red'), ('OIL', 'red'), ('FUEL LOW', 'amber'), ('HYD', 'amber'),
             ('RAMP', 'amber'), ('DOORS', 'amber'), ('SLING', 'amber'), ('GEN 1', 'green'), ('GEN 2', 'green'), ('BATT', 'green'))
-PLACES.update({f'warn{i}': (4 + i * 168, 1804, 160, 72) for i in range(12)})
+PLACES.update({f'warn{i}': (4 + i * 168, 1804, 160, 72) for i in range(12)})          # dark
+PLACES.update({f'lit{i}': (4 + i * 128, 1990, 124, 56) for i in range(12)})
 WORDS = ('BATT', 'GEN 1', 'GEN 2', 'INV', 'FUEL 1', 'FUEL 2', 'X-FEED', 'PUMP 1', 'PUMP 2', 'IGN 1', 'IGN 2', 'START',
          'BLEED', 'DE-ICE', 'PITOT', 'WIPER', 'HYD 1', 'HYD 2', 'SAS', 'TRIM', 'NAV LT', 'STROBE', 'LAND LT', 'TAXI LT',
          'CABIN', 'DOME', 'PANEL', 'FLOOD', 'VHF 1', 'VHF 2', 'ICS', 'XPDR', 'GPS', 'RADAR', 'HOOK', 'WINCH',

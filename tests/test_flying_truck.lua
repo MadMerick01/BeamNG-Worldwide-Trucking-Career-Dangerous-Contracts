@@ -155,12 +155,14 @@ do
 end
 
 -- ===== The Heli tab online ===========================================================================================
-local function game(online)
-  if online then heli.ONLINE_HIRE = online end
+local SHIPPED = heli.HIRE
+local function game(online, hire)
+  heli.HIRE = hire
   local ac = F.aircraft()
   local c, io, a, g = F.controller({ aircraft = ac })
   g.configParts[heli.FLYING_TRUCK.config] = { body = 'us_semi_body' }
   g.configParts[heli.PACKHORSE.config] = { body = 'ef_packhorse' }
+  g.configParts[heli.JAHASH.config] = { body = 'ef_jahash' }
   local tick = c.tick
   c.tick = function(self, dt)
     a.vehicle = { id = g.vehicleId, model = g.model }
@@ -176,22 +178,22 @@ local function game(online)
   return c, a, g, ac
 end
 
--- Single player: still the Bell 407, which needs its mod.
+-- Without a helicopter of our own on hire: the Bell 407, which needs its mod.
 do
   local c = game(false)
   local v = c:view().heli
-  T.check(not v.truck, 'not the flying truck'); T.eq(v.craft, 'helicopter', 'a helicopter')
+  T.check(not v.truck and not v.packhorse, 'not one of ours'); T.eq(v.craft, 'helicopter', 'a helicopter')
   T.check(not v.installed, 'the Bell 407 needs its mod')
   T.check(not c:rhinoThrust('up', true), 'no thrust sounds without the Rhino')
 end
 
--- Online: MadMerick's Waler, no mod needed, $1,000. It starts itself, so nothing is sent to it.
-do
-  T.eq(heli.ONLINE_HIRE, heli.PACKHORSE, 'online hires the Waler')
+-- MadMerick's Waler, online and in single player: no mod needed, $1,000. It starts itself, so nothing is sent to it.
+T.eq(SHIPPED, heli.PACKHORSE, 'the Waler is what is on hire')
+for _, online in ipairs({ true, false }) do
   for _, file in ipairs({ heli.PACKHORSE.config, 'vehicles/ef_packhorse/ef_packhorse.jbeam', 'vehicles/ef_packhorse/ef_packhorse.dae' }) do
     local f = io.open(dir .. '/../mod/earth_freight/' .. file); T.check(f ~= nil, file .. ' ships'); if f then f:close() end
   end
-  local c, _, g = game(heli.PACKHORSE)
+  local c, _, g = game(online, heli.PACKHORSE)
   local v = c:view().heli
   T.check(v.packhorse and not v.truck, 'the Waler, not the Rhino'); T.eq(v.craft, 'Waler', 'named so')
   T.check(v.installed and v.hireAllowed, 'nothing to install, on offer')
@@ -203,14 +205,50 @@ do
   for _, l in ipairs(g.vehicleLuas) do T.check(l.command ~= heli.START_COMMAND, 'no hover started in it') end
   T.eq(c:view().heli.hired.hum, nil, 'no Rhino hum'); T.check(not c:rhinoThrust('up', true), 'no thrust sounds')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
-  T.check(c:awayText():find('Waler', 1, true) ~= nil, 'career buttons say so')
+  T.check(c:awayText():find('Hire EF-2 Waler tab', 1, true) ~= nil, 'career buttons say so')
   g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
+-- MadMerick's Jahash, beside the Waler: its own button and confirmation, the same price and rules.
+for _, online in ipairs({ true, false }) do
+  local file = io.open(dir .. '/../mod/earth_freight/' .. heli.JAHASH.config); T.check(file ~= nil, 'the Jahash ships'); if file then file:close() end
+  local c, _, g, ac = game(online, heli.PACKHORSE)
+  local p = c:view().heli.plane
+  T.check(p.hireAllowed and not p.armed, 'on offer')
+  T.check(not c:hireHeli('plane'), 'the first press asks')
+  local v = c:view().heli
+  T.check(v.plane.armed and not v.armed, 'only its own button asks to confirm'); T.check(v.feedback:find('Jahash', 1, true) and v.feedback:find('straight, clear road', 1, true), 'and says what it needs')
+  T.check(not c:hireHeli(), 'pressing the other button only asks about the Waler'); v = c:view().heli
+  T.check(v.armed and not v.plane.armed, 'one at a time'); T.eq(c.profile.progression.balance, 5000, 'nothing paid')
+  c:hireHeli('plane'); c:watchHire(); T.check(c:view().heli.plane.armed, 'it waits for the second press')
+  T.check(c:hireHeli('plane'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.eq(g.spawns[#g.spawns].config, heli.JAHASH.config, 'the Jahash spawned')
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c:view().flash.title, 'JAHASH HIRED', 'told so'); v = c:view().heli
+  T.eq(v.craft, 'Jahash', 'named so'); T.check(v.hired.plane, 'the HUD knows which'); T.eq(v.plane, nil, 'no hiring while hired')
+  T.check(c:awayText():find('hired Jahash. Press Back to my car on the Hire EF-3 Jahash tab', 1, true) ~= nil, 'career buttons say so')
+  T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
+  if online then
+    g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+    T.eq(c:view().flash.title, 'JAHASH CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+  else
+    ac.height = function() return 0.9 end
+    c:backToCar(); T.check(c:backToCar(), 'back to the car'); c:vehicleSpawned(); c:tick(0.1)
+    T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
+  end
+end
+-- It never turns up: the money comes back.
+do
+  local c, _, g = game(false, heli.PACKHORSE)
+  c:hireHeli('plane'); c:hireHeli('plane'); g.model = 'pickup'
+  F.advance(c, heli.SPAWN_SECONDS + 1)
+  T.eq(c.hire, nil, 'called off'); T.eq(c.profile.progression.balance, 5000, 'refunded'); T.check(c.heliFeedback:find('The Jahash did not turn up', 1, true) ~= nil, 'and says so')
+end
+
 -- The Hover Rhino, if it is put back on hire: no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
 do
-  local c, a, g = game(heli.FLYING_TRUCK)
+  local c, a, g = game(true, heli.FLYING_TRUCK)
   local v = c:view().heli
   T.check(v.truck, 'the flying truck'); T.eq(v.craft, 'Hover Rhino', 'named so'); T.check(v.installed, 'nothing to install')
   T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 1000, 'for $1,000')
@@ -245,7 +283,7 @@ end
 
 -- The player's own Waler loads and unloads only on the ground; other vehicles are not asked.
 do
-  local c = game(heli.PACKHORSE)
+  local c = game(online, heli.PACKHORSE)
   local height = 40
   c.aircraft = { height = function() return height end, where = function() return nil end }
   T.eq(c:flyingProblem(), nil, 'a pickup is never flying')

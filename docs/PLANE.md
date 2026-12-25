@@ -6,9 +6,9 @@
 
 [Editable Blender model](../tools/blender/EF-3%20Jahash.blend) · [Generator](../tools/blender/build_jahash.py) · [Lua core](../mod/earth_freight/lua/vehicle/earthFreightPlane/flight.lua) · [Regression tests](../tests/test_plane_flight.lua)
 
-The repository model now supersedes the [original design](https://claude.ai/artifact/V8WVZqA5GZCs5SyGf8Ag8M) for shape and stations. Sections below this baseline describe design targets and earlier simulator studies. Only the checks listed here have been reproduced with the current core. There is no spawnable Jahash or yard entry yet.
+The repository model now supersedes the [original design](https://claude.ai/artifact/V8WVZqA5GZCs5SyGf8Ag8M) for shape and stations. Sections below this baseline describe design targets and earlier simulator studies. Only the checks listed here have been reproduced with the current core. A test aircraft can be spawned and flown (see [The test aircraft](#the-test-aircraft)); there is no yard entry yet.
 
-Open the packed file in Blender 4.2. The side view is active. Select the wipers camera for the parked blades. Frame 1 closes the hatch and frame 60 opens it. The sample pallet marks a mass station. Loading through the hatch and XL box fit still need testing.
+Open the packed file in Blender 4.2. The side view is active. Select the wipers camera for the parked blades. Frame 1 closes the hatch and frame 60 opens it. The sample pallet marks a mass station. The sample pallet is not in the game model, which carries three of the game’s own L cargo boxes instead.
 
 ### Weight and balance
 
@@ -45,7 +45,41 @@ Load `earthFreightPlane/balance` and `earthFreightPlane/flight` from the vehicle
 - Power is shaft watts. Positive aileron, elevator and rudder command right roll, nose up and right yaw. Inputs span −1 to 1, flap spans 0 to 1. Reverse requires both leftGround and rightGround. Set feather for low drag at zero power. The lost mask indexes left strips 1–10 and right strips 11–20 from root out.
 - The reused result contains body forces x/y/z in N and roll/pitch/yaw moments about CG in N·m. Gravity and contact forces are external. Copy values before the next call.
 - The 20 strips use an effective slope of 5.18 per radian and local induced drag. Effective prop efficiency rises from 0.66 to 0.76. Both parameters were fitted to the reference performance table. Agreement measures regression against those targets, not independent flight validation. Tail area is about 4.15 m² and both fins together about 2.7 m². Wash and downwash are averaged.
-- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. Free-flight recovery, dynamic stability, spar load distribution, turbine transients and the JBeam adapter remain open. Next build a test airframe and measure these before career integration.
+- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. The [test aircraft](#the-test-aircraft) adds free flight, the turbine and the JBeam adapter. Damage scales each strip's lift, the tail's and the propeller's thrust. Spar loads remain open.
+
+## The test aircraft
+
+Build step 2, and the controls and assists of step 3. It is in the vehicle selector as **EF-3 Jahash**, in two versions: Freight, with three L cargo boxes, and Empty. It can be hired in the career like the Waler (`heli.JAHASH`: the empty version, from the Garage's Shop and beside Relocate), but it is not for sale and carries no jobs.
+
+| File | Job |
+| --- | --- |
+| `tools/blender/export_jahash.py` | Joins the Blender model into 26 meshes, cuts the flaps, ailerons, elevator and rudders free, and takes the pictures |
+| `tools/blender/make_jahash_jbeam.py` | Writes the jbeam, the freight bay, the materials and the configurations |
+| `tools/blender/jahash_layout.py`, `jahash_materials.py` | What those two share |
+| `tools/make_jahash_sounds.py` | Makes the propeller and stall horn; the turbine, starter and hatch motor are the Waler’s |
+| `earthFreightPlane/body.lua` | Turns the flight core’s forces into one push a frame |
+| `earthFreightPlane/engine.lua`, `ground.lua`, `assists.lua`, `sound.lua` | Turbine and propeller speed, wheels, assists, sounds |
+| `vehicles/ef_jahash/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
+| `tests/test_plane_game.lua` | Checks the files and flies the finished controller in a pretend game |
+
+Where it differs from the plan below, and why:
+
+- **One rigid push a frame, not a force on each strip each step.** Every node gets its share by weight, as on the Waler, so the air never bends or shakes the frame. The forces are still worked out every 5 ms inside the frame, so it is steady at 20 frames a second. The wings do not flex in flight. This has to change when wings can break.
+- **The pilot’s 90 kg is in the frame.** With a pilot and nothing else it weighs 1,490 kg.
+- **Freight is three L boxes**, 1,200 kg, in one row on the deck with their middle at +0.216 m. They are the game’s own parts, strapped to the frame. With all three full there is room for 110 kg of fuel (about 130 L) at 2,800 kg.
+- **Stiffer legs.** Nose 90 kN/m with 0.13 m of travel, mains 110 kN/m with 0.20 m, because the propeller has only 0.25 m to spare. Parked at full weight it keeps about 0.19 m. A 3 m/s landing at full weight stays within the stops.
+- **Steering is limited by the turn, not only by speed.** At 40 km/h, 17° of steering tipped it over in the simulator. The nose wheel now never asks for more than 0.28 g.
+- **Assists ask for a climb angle, not a nose angle.** Stick centred holds level flight. Full stick is a 50° bank or a 14° climb. Two modes for now: on and off.
+- **The start takes 12 seconds**, not 25.
+
+| In the pretend game, half flap | 1,690 kg | 2,800 kg |
+| --- | ---: | ---: |
+| Take-off run, assists on, m | 96 | 216 |
+| Hands off at 70% power, km/h | 237 | 200 and rising |
+
+The nodes give 12,200 / 9,400 / 17,400 kg·m² (pitch / roll / yaw) at 2,800 kg with full tanks. Pitch is 12% over the target.
+
+Still to do: moving yokes and levers, paint textures, weather wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
 
 ## The aircraft
 
@@ -117,7 +151,7 @@ The flight core never talks to BeamNG. It takes numbers and gives numbers, so th
 | `earthFreightPlane/propeller.lua` | Thrust, slipstream and side effects |
 | `earthFreightPlane/flight.lua` | Adds everything up; the one entry point |
 | `earthFreightPlane/assists.lua` | Easy and Assisted modes, autopilot, stall protection |
-| `earthFreightPlane/damage.lua` | Lost strips, jammed surfaces, leaks |
+| `earthFreightPlane/damage.lua` | Bent and torn wings and tail, the chipped propeller, the engine and the glass |
 | `vehicles/ef_jahash/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
 | `vehicles/ef_jahash/ef_jahash.jbeam` | Written by a script, never by hand |
 | `tools/blender/make_jahash_jbeam.py` | Writes the jbeam and checks its weight and bracing |
@@ -186,7 +220,7 @@ The centre of gravity sits at 28% of the wing chord with a normal load, and must
 | 49% | Still flies, but a held stall rolls at 111° a second |
 
 - **Fuel** sits in the wing roots, right over the centre of gravity, so burning it barely moves the balance.
-- **Cargo** goes in two bays, one ahead of the centre of gravity and one behind. The loading screen shows a balance bar and warns outside the range.
+- **Cargo** goes in one row of three L boxes, with its middle just behind the centre of gravity. The loading screen shows a balance bar and warns outside the range.
 - **Loads change mid-flight only by fuel.** Weigh the nodes again once a second, and move the strips’ distances to the new centre.
 
 ## Air, axes and the force loop
@@ -408,7 +442,7 @@ With full power and no rudder at all, the simulator swung 21° left and 5 m off 
 
 A single free turbine, built from the Waler’s `turbine.lua`: 500 kW at sea level for five minutes, 375 kW all day.
 
-- **Start:** about 25 s from the starter to idle. Needs fuel and battery.
+- **Start:** about 12 s from the starter to idle. Needs fuel and battery.
 - **Lag:** 2.5 s from idle to full power, 0.6 s for small changes. Pilots carry some power on the approach for this reason.
 - **Thin air:** power falls with density to the power 0.8.
 - **Fuel:** 0.35 kg for each kWh plus 25 kg/h to stay alight. At 375 kW that is 156 kg/h, about 2.5 hours on full tanks.
@@ -516,27 +550,28 @@ Every control is a named action in our own Controls group, listed together and e
 | Aileron | Axis | Left, Right | Left stick |
 | Rudder and nose wheel | Axis | A, D | Right stick |
 | Power | Axis, also up and down keys | W, S | Triggers |
-| Flaps down, up | Button | F, Shift+F | D-pad |
+| Flaps down, up | Button | F, G | D-pad |
 | Elevator trim | Button, also an axis | Page Up, Page Down | None |
 | Rudder and aileron trim | Button | Unbound | None |
 | Wheel brakes | Axis | Space | Button |
 | Left brake, right brake | Axis | Unbound | None |
-| Parking brake | Button | P | None |
-| Engine start and stop | Button | V | Button |
-| Reverse | Button, held | R | Button |
+| Parking brake | By itself, when stopped with the power closed | None | None |
+| Engine start and stop | Button | I | Button |
+| Reverse | Less power, held with the lever closed on the ground | S | Left trigger |
 | Feather | Button | Unbound | None |
-| Assist mode | Button | H | Button |
+| Assists on and off | Button | N | None |
 | Autopilot | Button | J | None |
-| Cargo doors | Button | B | None |
+| Cargo hatch | Button | O | None |
 
-These keys are a proposal. Check each against the game’s own keys and the Waler’s before building.
+The test aircraft has these, except rudder and aileron trim, separate brakes, feather and autopilot. The keys it shares with the Waler are the same.
 
 ### Input shaping
 
 - **Joystick axes** go straight through. The player’s own curve in BeamNG’s Controls is the only one. No smoothing.
 - **Keys** move the stick at a limited rate: full travel in 0.5 s, back to centre in 0.35 s, slower at high speed.
 - **Two inputs on one control.** The last device moved wins. They must never add together, which made the helicopter choppy.
-- **Power lever.** It stays where it is put. Keys nudge it; a joystick axis sets it.
+- **Power lever.** It stays where it is put. Keys and a self-centring axis nudge it; a throttle axis sets it.
+- **Joysticks bound from the start.** `inputmaps/<vendor and product id>.json` binds a known joystick: the Moza AB6 is the stick, and a Thrustmaster A320 stick is the power and rudder. There is no file for joysticks in general, because the game adds it to a known one's and two sticks would then fight over one control.
 
 ### Three modes
 
@@ -691,6 +726,16 @@ Three lessons from the Waler:
 - **Never let one event destroy the aircraft** unless the metal itself failed.
 - **Repair resets everything:** strips, jams, blade length, leaks and gauges.
 
+**Built, 26 Dec** (`earthFreightPlane/damage.lua`, `efPlaneFlight.lua`, the joints in the jbeam):
+
+- The beams bend by themselves. Each frame the controller compares where the wing, tip, tail, nose and window nodes are with where they belong, seen from the cabin floor. Health falls as a part bends, and past a set distance its joint, a break group, is broken and the piece falls away. No single beam can tear a wing off.
+- Each wing can lose its outer part at 4.75 m, between the flap and the aileron, or the whole wing. Flaps, ailerons, elevator and rudders hang on nodes of their own piece, so they leave with it. Torn nodes are no longer pushed.
+- The game's nodes are far apart, so a thin pole could slip between them. A ray along each wing feels for one. Below 13 m/s it does nothing, and one knock never tears anything off.
+- The propeller is felt with three rays a frame and uses the Waler's blade rules. Contact with other vehicles is not felt by the rays, only by bent metal.
+- Without a tip the aircraft holds level with about two thirds of full opposite stick. Without the tail or a wing it can't be flown.
+- A torn wing leaks its half of the fuel at 2 litres a second. In the frame calculation a 3 m/s touchdown with a full load only flattens the bump stops a little and it stands as before. From about 4 m/s the legs stay bent and lower, and at 8 m/s they collapse and the propeller hits the ground.
+- Not built: jammed surfaces, fire and smoke, and overheating.
+
 ### Cockpit
 
 Two seats, a stick each, and big side windows with slim pillars. The gauges are round dials with moving needles:
@@ -700,6 +745,15 @@ Two seats, a stick each, and big side windows with slim pillars. The gauges are 
 - Flap position, trim position, cargo door light, stall light.
 
 Levers, switches, pedals and both sticks move with the controls. The clickable ones are the engine switch, battery, flaps, trim wheel, cargo doors and lights.
+
+**Built, 26 Dec** (`tools/blender/jahash_gauges.py` lists every dial, `jahash_dash.py` builds the dash, `make_jahash_dials.py` draws the faces):
+
+- Six big dials for the pilot, nine engine and system gauges in the middle, and speed, height and a clock for the passenger. Every needle is a prop turned by an electrics value, so other players and the passenger see the same.
+- The slip ball hangs where a weight on a string would: gravity less the aircraft's own acceleration, smoothed over 0.35 s.
+- `earthFreightPlane/gauges.lua` works out exhaust heat, oil and volts with the Waler's maths.
+- Lights: stall, engine, oil, fuel low, hatch, brake.
+- The model's cowling ran back over the pilots' laps as a closed lid. `jahash_dash.py` opens it behind the firewall and lines the sides.
+- Not built: moving yokes, levers and pedals, a battery switch, a trim gauge and clickable switches.
 
 ### Sound
 
@@ -729,18 +783,18 @@ The Jahash is the light, fast freighter: small urgent loads over long distances,
 |  | EF-3 Jahash | EF-2 Waler |
 | --- | --- | --- |
 | Cargo weight | 920 kg with full tanks | 7,500 kg |
-| XL cargo boxes | 2 (256 slots) | 3 (384 slots) |
+| Cargo boxes | 3 L (48 slots, 1,200 kg) | 3 XL (384 slots) |
 | Landing | 400 to 600 m strip | Anywhere flat |
 | Price | **Proposal: $900,000** | $2,400,000 |
 | Licence | Pilot, $50,000 | Pilot, $50,000 |
 | Range | About 500 km with a reserve |  |
 
-Weight fills up before space does: two XL boxes could hold far more than 920 kg. The cargo screen must show both limits. Fewer litres means more freight, at 0.85 kg for each litre left out.
+Three full boxes weigh more than full tanks leave room for. The cargo screen must show both limits. Fewer litres means more freight, at 0.85 kg for each litre left out.
 
 ### Hooking it in
 
 1. Add it to the Aircraft yard list in `carYard.lua` and to the aircraft list in `licence.lua`. Buying, trade-in and the licence check then work as they do for the Waler.
-2. Use the game’s own XL cargo boxes on its own cargo mounts, as the Waler does.
+2. Done in the test aircraft: the game’s own L cargo boxes, each in its own slot.
 3. Add a parts list from day one: doors, seats, long-range tanks, big tyres, wheel fairings, paint.
 4. **Strips.** Give jobs a landing place: real airports and airfields from the map where they exist, otherwise a long straight clear stretch. Load and unload within 150 m of it.
 5. **Pay.** Same rules as trucks. Measure distance by road, so flying saves time instead of losing pay.

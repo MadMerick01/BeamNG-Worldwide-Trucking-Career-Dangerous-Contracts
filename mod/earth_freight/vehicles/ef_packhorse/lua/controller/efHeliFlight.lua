@@ -18,6 +18,7 @@ local function load(name)
 end
 
 local flight, state, nodes, hubs, lastF, lastU, lastS
+local gauges, dash     -- the engine gauges and warning lights (gauges.lua), and how warm they are
 local ours = false
 local weighed = 0   -- seconds since the nodes were last weighed
 local sound, angle = nil, 0
@@ -154,8 +155,15 @@ end
 -- Rounded, because online every value that changes is sent to the other players.
 local function round(x, step) return math.floor(x / step + 0.5) * step end
 
--- The dash's needles: horizontal ground speed (km/h), height above sea level (m), climb (m/s), heading (degrees from north) and lean
--- (degrees, right positive). s points to the helicopter's right.
+-- The dash's clock: the player's own time of day, in hours past noon or midnight. It stays at 12 if the game won't say.
+local function timeOfDay()
+  local ok, t = pcall(function() return os.date('*t') end)
+  return ok and type(t) == 'table' and (t.hour % 12 + t.min / 60) or 0
+end
+
+-- The dash's needles: horizontal ground speed (km/h), height above sea level (m), climb (m/s), heading (degrees from north), lean
+-- (degrees, right positive) and the nose (degrees, up positive, as far as the horizon shows). s points to the
+-- helicopter's right.
 local function showGauges(pos, vel, f, s)
   local e = electrics.values
   e.efh_aspd = math.min(300, round(math.sqrt(vel.x^2 + vel.y^2) * 3.6, 1))
@@ -163,6 +171,25 @@ local function showGauges(pos, vel, f, s)
   e.efh_vsi = math.max(-15, math.min(15, round(vel.z, 0.1)))
   e.efh_heading = round(math.deg(math.atan2(f.x, f.y)), 1) % 360
   e.efh_roll = round(-math.deg(math.asin(math.max(-1, math.min(1, s.z)))), 0.5)
+  e.efh_nose = math.max(-15, math.min(15, round(math.deg(math.asin(math.max(-1, math.min(1, f.z)))), 0.5)))
+  e.efh_clock = timeOfDay()
+end
+
+-- The engine gauges and the warning lights.
+local function showEngines(readings, fuelled, dt)
+  if not gauges then return end
+  local e = electrics.values
+  if not dash then
+    dash = gauges.new()
+    if state.engines.on and state.engines.n > 0.9 then dt = 1e3 end      -- a reset in flight: already warm
+  end
+  local function open(value, group) return torn[group] == true or (tonumber(e[value]) or 0) > 0.01 end
+  local now = gauges.step(dash, {
+    on = state.engines.on, n = state.engines.n, engines = state.engines.engines, health = state.engines.health,
+    fuelled = fuelled, starting = readings.engines.starting, airborne = state.airborne, fuel = tonumber(e.efh_fuel),
+    ramp = open('efh_ramp', 'efp_ramp'), doors = open('efh_door_l', 'efp_door_l') or open('efh_door_r', 'efp_door_r'),
+  }, dt)
+  for name, x in pairs(now) do e['efh_' .. name] = x end
 end
 
 -- Shows and sounds the damage in the electrics values, on the player's own and on another player's copy alike. The
@@ -209,7 +236,7 @@ local function burn(t, litres, dt)
   end
   local share = t.remainingVolume / math.max(1, tonumber(t.capacity) or 3800)
   electrics.values.efh_fuel = math.floor(share * 200 + 0.5) / 200
-  if share > 0.12 then warned = false
+  if share > (gauges and gauges.LOW_FUEL or 0.12) then warned = false
   elseif not warned and litres > 0 then
     warned = true
     say('Waler: fuel is low. Land and refuel soon.', 8)
@@ -241,6 +268,7 @@ local function init()
   electrics.values.efh_rotor, electrics.values.efh_blur_f, electrics.values.efh_blur_r = 0, 0, 0
   clearDamage()
   flight = load('flight')
+  gauges, dash = load('gauges'), nil
   electrics.values.efh_ng, electrics.values.efh_steer, electrics.values.efh_starting = 0, 0, 0
   local parts = {}
   for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage' }) do
@@ -261,6 +289,7 @@ local function reset()
     if on then state.turbine.runUp(state.engines) end
   end
   clearDamage()
+  dash = nil
   nodes, lastF, replay, sentBrake, askedAt, brakeKey = nil, nil, true, nil, nil, 0
 end
 
@@ -388,6 +417,7 @@ local function updateGFX(dt)
   burn(fuel, readings.engines.flow * dt / state.turbine.FUEL_KG_PER_LITRE, dt)
   brakes(readings.wheels.brake, readings.wheels.park, dt)
   showDamage()
+  showEngines(readings, stick.fuelled, dt)
   showRotors(readings.rpm, readings.power / 1000, readings.engines.ng, dt)
   showGauges(pos, vel, f, s)
 end
@@ -433,12 +463,21 @@ local function showStatus()
   if not state or v.mpVehicleType == 'R' then return end
   local e, fuel = electrics.values, tank()
   local height = groundBelow(obj:getPosition())
-  local range = height and string.format('%.1f m below reference', height) or 'Ground out of range'
+  local range = height and height >= 0 and string.format('%.1f m below reference', height) or 'Ground out of range'
   local litres = fuel and string.format('%.0f L', fuel.remainingVolume) or 'Fuel unavailable'
   local engine = not state.engines.on and 'OFF' or (e.efh_starting == 1 and 'STARTING' or 'ON')
+  local alerts = {}
+  for _, lamp in ipairs({
+    {'fire1','Left engine damage'}, {'fire2','Right engine damage'}, {'fuel','Low fuel'},
+    {'oil','Oil pressure'}, {'rpm','Rotor speed'}, {'hyd','Hydraulics'},
+    {'doors','Check doors'}, {'ramp','Check ramp'}
+  }) do
+    if e['efh_w_' .. lamp[1]] == 1 then alerts[#alerts+1] = lamp[2] end
+  end
+  local warnings = #alerts > 0 and ('\n' .. table.concat(alerts, ' | ')) or ''
   say(string.format('Waler | Engines %s | %.0f RPM | %s | Assists %s\n%s | Vertical %+.1f m/s | Brake %s',
     engine, e.efh_rpm or 0, litres, state.pilot.mode == 'assisted' and 'ON' or 'OFF',
-    range, e.efh_vsi or 0, (e.parkingbrake or 0) > 0 and 'PARK' or ((e.brake or 0) > 0 and 'ON' or 'OFF')), 6)
+    range, e.efh_vsi or 0, (e.parkingbrake or 0) > 0 and 'PARK' or ((e.brake or 0) > 0 and 'ON' or 'OFF')) .. warnings, 6)
 end
 
 M.showStatus = showStatus

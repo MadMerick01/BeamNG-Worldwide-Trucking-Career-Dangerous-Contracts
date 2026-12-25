@@ -210,6 +210,7 @@ class PackageTest(unittest.TestCase):
             names = set(archive.namelist())
             self.assertEqual(len([n for n in names if n.startswith(base) and n.endswith('.dae')]), 1)
             used = set(re.findall(r'"/(vehicles/ef_packhorse/textures/[^"]+)"', archive.read(base + 'main.materials.json').decode()))
+            self.assertEqual(len([n for n in names if re.fullmatch(r'vehicles/ef_jahash/ef_jahash_[0-9a-f]{8}\.dae', n)]), 1, 'the plane\'s too')
         self.assertGreater(len(used), 10)
         self.assertEqual(used - names, set(), 'every picture the materials name is in the ZIP')
         self.assertTrue(all(re.search(r'_[0-9a-f]{8}\.(color|normal|data)\.png$', n) for n in used), used)

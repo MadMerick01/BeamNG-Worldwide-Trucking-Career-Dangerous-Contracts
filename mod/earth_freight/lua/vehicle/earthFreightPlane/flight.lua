@@ -18,6 +18,8 @@ local function section(a, incidence, control, stall, slope, zero, attached)
     f*(0.0095+0.01*cl^2) + (1-f)*(0.03+1.75*sin(a)^2), equilibrium
 end
 
+-- Damage, all optional: c.whole[i] = how much of wing strip i's lift is left (1 whole; 1 to 10 from the left root out, 11 to
+-- 20 the right), c.lost[i] = a strip that has torn off, c.tail = the same for the tail (0 torn off), c.blades = the propeller's.
 function M.new()
   local out, attached = {}, {}
   -- Omit dt for independent steady samples. With dt, integrate separation.
@@ -28,6 +30,8 @@ function M.new()
     assert(rho > 0 and (not dt or dt > 0))
     local power = max(0, min(c.power or 0, 500000))
     local thrust, wash = propeller(u, rho, power, c)
+    local blades = c.blades or 1
+    thrust, wash = thrust*blades, wash*blades
     local speed = sqrt(u*u+v*v+w*w)
     local k = 0.5*rho
     local fx = thrust - k*0.95*speed*u
@@ -63,6 +67,8 @@ function M.new()
         local old = attached[i] or target
         attached[i] = target+(old-target)*math.exp(-dt*s/(1.9*(target < old and 3.5 or 7)))
       end
+      local whole = c.whole and c.whole[i] or 1
+      cl,cd = cl*whole, cd+0.08*(1-whole)
       if c.lost and c.lost[i] then cl,cd,f = 0,0,0 end
       mean = mean + cl/20
       cd = cd + 0.06*f*f + ground*cl^2/(math.pi*7.7*0.8)
@@ -83,7 +89,9 @@ function M.new()
     local cl,cd = section(atan2(b,a),-rad(1.5)-downwash,
       -rad(elevator*(elevator>0 and 25 or 20)*0.62),rad(17),3.9,0)
     local scale = k*4.15*sqrt(a*a+b*b)
-    cd = cd+0.11*cl^2
+    local tail = c.tail or 1
+    cl = cl*tail
+    cd = tail > 0 and cd+0.11*cl^2+0.08*(1-tail) or 0
     local dx,dz = scale*(cl*b-cd*a),scale*(-cl*a-cd*b)
     fx,fz,pitch = fx+dx,fz+dz,pitch+z*dx-x*dz
 
@@ -91,7 +99,8 @@ function M.new()
     a,b = u+1.05*wash, v+r*x-p*z
     cl,cd = section(atan2(b,a),0,rad(15*clamp(c.rudder)),rad(20),3.2,0)
     scale = k*2.7*sqrt(a*a+b*b)
-    cd = cd+0.19*cl^2
+    cl = cl*tail
+    cd = tail > 0 and cd+0.19*cl^2+0.08*(1-tail) or 0
     local dy = scale*(-cl*a-cd*b)
     dx = scale*(cl*b-cd*a)
     out.x,out.y,out.z = fx+dx,fy+dy,fz

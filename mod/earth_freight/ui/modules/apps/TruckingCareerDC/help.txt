@@ -121,7 +121,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
-The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies and a Parts counter. Your other cars wait in your Parking bays.
+The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
@@ -215,15 +215,17 @@ Relocate from the driver's seat: teleporting on foot leaves your truck behind, s
 Your car goes with you; cargo can't. Teleporting with a job on board cancels it for {abandonFee}.
 
 # heli | Heli and beacons
-Hire a Bell 407 for {heliFee} to fly anywhere and scout towns and their jobs. The hire lasts until you go back to your car.
+Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout towns and their jobs. Press Hire EF-2 Waler in the Garage's Shop or beside Relocate, then Confirm hire. Stop your car first. The hire lasts until you go back to your car.
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
-The helicopter is a free mod from the BeamNG forum. The Heli tab says which one and where to get it.
-Our own helicopter, the EF-2 Waler, is what you hire online. You can also buy one at the Aircraft yard and fly freight with it, online or on your own.
+Hire EF-3 Jahash hires our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
+Both come with this mod, so there's nothing to install. You can also buy a Waler at the Aircraft yard and fly freight with it, online or on your own.
 
 # flyingtruck | Waler
-Online, the Waler tab hires our own heavy-lift helicopter, the EF-2 Waler, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version.
+The EF-2 Waler is our own heavy-lift helicopter, to hire for {heliFee} or to buy at the Aircraft yard. It's an early test version.
 The dash shows speed in km/h, rotor RPM, height, heading and climb for each pilot, with engine power, lift and turbine gauges beside the screens. Green is normal, amber is a warning and red is too far.
+The turbine, EGT (exhaust heat) and OIL gauges on the left side of the dash read the left engine, and those on the right side read the right engine. HYD is the hydraulics, which the rotors drive, and VOLTS drops while the starter is turning. The clock shows your own time.
+The row of lights above the screens is live. FIRE 1 is a wrecked left engine and FIRE 2 a wrecked right one. LOW RPM, OIL and HYD light up while the engines start and should go out once the rotors are up to speed. FUEL LOW, RAMP and DOORS mean what they say. GEN 1, GEN 2 and BATT are green when power is good.
 The wheels roll, brake and steer, on springs and dampers. Come down gently: a hard landing uses up their travel and hits the stops.
 On the ground with the rotors at full speed, hold the stick (or up arrow) forward to taxi, and turn with the pedals (A and D). Pull back to brake, then to back up. Let go and it stops and parks itself. Space is the wheel brake.
 Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. You can drive a vehicle up the ramp, but nothing ties it down in flight.
@@ -239,6 +241,24 @@ Let go of everything and it levels out and holds its height. To stop, lean back 
 N turns the flying assists off and on.
 The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
+
+# jahash | Jahash
+The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} with Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It isn't for sale yet and can't carry jobs.
+It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire.
+Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
+On the ground, A and D steer and Space brakes. With the power closed, hold S to reverse the propeller, which stops you sooner and backs you up. It parks itself when it stops.
+To take off, press F once for half flap, hold W to full power and pull back with the down arrow at about 110 km/h. Press G to raise the flaps once you are climbing.
+Left and right arrows bank it, and that turns it. Let go of everything and it flies level by itself. N turns this help off and on, and Page Up and Page Down trim the nose when it's off.
+To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up.
+A horn means you are too slow and about to stall. Lower the nose and add power.
+The dash works. The six big dials in front of the pilot are speed in km/h, the horizon, height, the slip ball, heading and climb. The nine small ones are the propeller, power, turbine, EGT (exhaust heat), oil heat, oil pressure, fuel, volts and flaps. Green is normal, amber is a warning and red is too far.
+If the slip ball rolls to one side, press the pedal on that side (A for left, D for right) to bring it back to the middle.
+The warning lights beside them are STALL, ENGINE for a wrecked engine, OIL for low oil pressure, FUEL LOW, HATCH when the rear hatch is open and BRAKE when it is parked.
+It bends and breaks when it hits something. A knock on a wing means less lift on that side, and more or harder knocks tear off the wing tip or the whole wing. Without a tip you can still fly by holding the stick the other way: land straight away. A torn wing leaks fuel.
+Keep the propeller clear of the ground. A touch chips it, so it shakes and pulls less, and driving on into something smashes it and stops the engine. A hard crash can crack the glass, weaken or stop the engine and make the wheel legs give way. Repairing or resetting mends everything.
+The Freight version has three L cargo boxes strapped down inside. O opens the hatch under the tail, and the cargo camera looks over them.
+A Moza AB6 base flies it as soon as you sit in it. A Thrustmaster A320 stick beside it works the power, forward for more and back for less, and steers the rudder left and right.
+For any other joystick, sit in the Jahash, open Options, Controls, and bind your axes to the first Jahash controls under Vehicle Specific: the stick, the pedals and the power. Use the power lever for a throttle that stays where you put it, or the self-centring power axis for one that springs back. If an axis works backwards, tick Invert on it.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.
 // # contracts | Dangerous contracts
