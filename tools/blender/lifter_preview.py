@@ -10,6 +10,7 @@ SHOTS = {
     'lifter-front': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),
     'lifter-rear': ((11.5, 17.5, 3.6), (0, 1.6, 2.75), 38, True, 0),
     'lifter-cockpit': ((0.0, -4.42, 2.33), (0, -6.5, 1.78), 17, False, 1.25),
+    'lifter-pilot': ((-0.75, -5.2, 2.24), (-0.6, -7.5, 1.98), 15, False, 1.0),
     'lifter-cabin': ((0.1, -4.2, 2.1), (0, 5, 1.72), 18, True, 1.5),
     'lifter-nose': ((4.2, -10.4, 2.3), (0.2, -5.6, 2.0), 40, False, 0),
     'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
@@ -69,7 +70,7 @@ def render(out_dir, ramp_open, open_ram, names=()):
         for o in opened:
             o.hide_render = not down
         sun.rotation_euler[2] = math.radians(150 if name in ('lifter-rear', 'lifter-rotor') else 58)
-        fill.hide_render = name != 'lifter-cockpit'
+        fill.hide_render = name not in ('lifter-cockpit', 'lifter-pilot')
         cam.location, cam.data.lens = place, lens
         cam.rotation_euler = (Vector(target) - Vector(place)).to_track_quat('-Z', 'Y').to_euler()
         scene.view_settings.exposure = exposure

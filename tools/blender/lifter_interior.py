@@ -169,8 +169,8 @@ def build_cockpit(m, back_y, nose_y):
         switches(c, -0.12, 0.12, -0.4, -0.12, 2, 3)
         gauge(c, 0, 0.0, 0.075, [(40, 0.7, 'mark')])
         m.add(c, stand((s * 1.44, -5.72, 1.425), (0, 0, 1)))
-        m.box(*sorted((s * 1.585, s * 1.62)), -6.3, -4.7, 1.4, 1.74, 'trim')
-        m.bevel_box(*sorted((s * 1.55, s * 1.6)), -5.45, -5.15, 1.5, 1.55, 'metal', 0.012)       # door handle
+        m.box(*sorted((s * 1.585, s * 1.62)), -6.3, -4.7, 1.38, 1.42, 'trim')
+        m.bevel_box(*sorted((s * 1.55, s * 1.6)), -5.45, -5.15, 1.425, 1.45, 'metal', 0.012)       # door handle
         m.box(*sorted((s * 0.45, s * 1.6)), back_y - 0.05, back_y, FLOOR_Z, 2.72, 'cabin')
         m.box(*sorted((s * 0.42, s * 0.47)), back_y - 0.08, back_y + 0.02, FLOOR_Z, 2.75, 'cabin2')
         # A breaker panel on the bulkhead behind each seat, and a loudspeaker-sized air vent up by the visor.
@@ -181,13 +181,13 @@ def build_cockpit(m, back_y, nose_y):
         for i in range(3):
             m.lathe((s * 1.32, -6.2, 2.775 + i * 0.008), [(0, 0.03 + i * 0.022), (0.004, 0.035 + i * 0.022)], 'z', 'metal', 20)
         # Paint shows on the window posts from the inside too, as on the concept picture.
-        a, b = Vector((s * 1.45, nose_y(1.74) + 0.13, 1.74)), Vector((s * 1.38, nose_y(2.8) + 0.13, 2.86))
-        m.tube([a, b], 0.045, 'paint', 8)
+        a, b = Vector((s * 1.475, nose_y(1.66) + 0.17, 1.66)), Vector((s * 1.45, nose_y(2.9) + 0.17, 2.9))
+        m.tube([a, b], 0.028, 'paint', 8)
         m.tube([(s * 0.55, -5.95, 2.98), (s * 0.55, -5.95, 2.9)], 0.01, 'metal', 6)
     m.box(-0.47, 0.47, back_y - 0.05, back_y, 2.7, 3.1, 'cabin')
     m.box(-1.3, 1.3, back_y - 0.045, back_y, 2.7, 3.12, 'cabin')
     m.box(-0.045, 0.045, nose_y(1.7) + 0.09, nose_y(1.7) + 0.14, 1.6, 1.8, 'paint')
-    m.tube([(0, nose_y(1.7) + 0.1, 1.7), (0, nose_y(2.9) + 0.1, 2.9)], 0.042, 'paint', 8)
+    m.tube([(0, nose_y(1.7) + 0.1, 1.7), (0, nose_y(2.9) + 0.1, 2.9)], 0.026, 'paint', 8)
 
     # Dash: a wide curved cowl over the instrument panel.
     face_y, tilt = -6.2, (0, 1, 0.16)
@@ -245,7 +245,7 @@ def build_cockpit(m, back_y, nose_y):
     m.add(p, stand((0, -5.52, 1.236), (0, 0.13, 1)))
 
     # Overhead panel, over and between the pilots' heads.
-    m.prism([(0.62, -6.28, 2.98), (0.62, -5.5, 3.08), (0.62, -5.5, 2.86), (0.62, -6.2, 2.66)], (-1.24, 0, 0), 'trim')
+    m.prism([(0.62, -6.2, 3.08), (0.62, -5.4, 3.14), (0.62, -5.4, 2.97), (0.62, -6.1, 2.77)], (-1.24, 0, 0), 'trim')
     o = Mesh()
     for i in range(4):
         a = -0.58 + i * 0.295
@@ -254,7 +254,7 @@ def build_cockpit(m, back_y, nose_y):
         switches(o, a, a + 0.28, 0.12, 0.32, 4, 2)
     for i in range(4):
         o.prism([(0.02 + i * 0.06, 0.325, 0.002), (0.05 + i * 0.06, 0.325, 0.002), (0.08 + i * 0.06, 0.35, 0.002), (0.05 + i * 0.06, 0.35, 0.002)], (0, 0, 0.004), 'yellow')
-    m.add(o, stand((0, -5.85, 2.756), (0, 0.27, -1)))
+    m.add(o, stand((0, -5.75, 2.864), (0, 0.27, -1)))
     m.lathe((0, -5.0, 3.08), [(0, 0.09), (-0.03, 0.085), (-0.04, 0.0)], 'z', 'light', 20)
     for x in (0.75, -0.75):
         seat(m, x)

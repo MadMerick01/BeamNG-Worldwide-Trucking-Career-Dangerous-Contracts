@@ -59,9 +59,23 @@ def cab_solid(name, inset, mat):
     return loft_object(name, rings, mat, mirror_cap=True)
 
 
-# Window outlines. Front pair by (x, z), side pair by (y, z); the side window's front edge follows the rake.
-WINDSCREEN = [(0.07, 1.74), (1.28, 1.74), (1.2, 2.88), (0.07, 2.88)]
-SIDE_WINDOW = [(-6.32, 1.78), (-5.02, 1.78), (-5.02, 2.72), (-6.0, 2.72)]
+# Window outlines. Front pair by (x, z). The side windows wrap forward round the corner to a slim pillar, by (y, z).
+WINDSCREEN = [(0.05, 1.7), (1.42, 1.7), (1.37, 2.92), (0.05, 2.92)]
+SIDE_Z0, SIDE_Z1, SIDE_BACK, DOOR_Y = 1.45, 2.8, -4.98, -5.98
+
+
+def side_x(y, z):
+    """The cab's half width at y: it narrows round the corner towards the nose."""
+    d = y - nose_y(z)
+    pts = ((0.0, 0.87), (0.14, 0.95), (0.42, 0.985), (CAB_BACK_Y - nose_y(z), 1.0))
+    for (a, ka), (b, kb) in zip(pts, pts[1:]):
+        if d <= b:
+            return HALF_W * (ka + (kb - ka) * max(0, d - a) / (b - a))
+    return HALF_W
+
+
+def side_front(z):
+    return nose_y(z) + 0.2
 
 
 def build_cab():
@@ -69,7 +83,8 @@ def build_cab():
     cutters = [cab_solid('cab_inner', SKIN, 'cabin')]
     for s in (1, -1):
         cutters.append(Mesh().prism([(s * x, -7.6, z) for x, z in WINDSCREEN], (0, 1.75, 0), 'seal').to_object('cut_ws'))
-        cutters.append(Mesh().prism([(s * 1.35, y, z) for y, z in SIDE_WINDOW], (s * 0.8, 0, 0), 'seal').to_object('cut_side'))
+        cutters.append(Mesh().prism([(s * 1.3, y, z) for y, z in
+                       ((side_front(SIDE_Z0), SIDE_Z0), (SIDE_BACK, SIDE_Z0), (SIDE_BACK, SIDE_Z1), (side_front(SIDE_Z1), SIDE_Z1), (side_front(WAIST_Z), WAIST_Z))], (s * 0.8, 0, 0), 'seal').to_object('cut_side'))
     shell = cut(shell, cutters)
     m = Mesh()
     m.take(shell)
@@ -80,11 +95,18 @@ def build_cab():
         # Windscreen halves with rubber seals, wipers; side windows with a sliding split.
         pane = [face(s * x, z, -0.03) for x, z in WINDSCREEN]
         m.sheet(pane, 'glass')
-        m.frame([face(s * x, z, 0.0) for x, z in WINDSCREEN], 0.045, 0.03, 'seal')
-        side = [Vector((s * (1.695 if y > -5.5 else 1.665), y, z)) for y, z in SIDE_WINDOW]
-        m.sheet([p - Vector((s * 0.03, 0, 0)) for p in side], 'glass')
-        m.frame(side, 0.045, 0.03, 'seal')
-        m.box(s * 1.65, s * 1.69, -5.56, -5.53, 1.8, 2.7, 'seal')
+        m.frame([face(s * x, z, 0.0) for x, z in WINDSCREEN], 0.03, 0.03, 'seal')
+        def wall(y, z, out=0.0):
+            return Vector((s * (side_x(y, z) + out), y, z))
+        rows = [SIDE_Z0, WAIST_Z, SIDE_Z1]
+        for za, zb in zip(rows, rows[1:]):               # curved glass, in upright strips
+            cols = [[side_front(z) + (SIDE_BACK - side_front(z)) * t for t in (0, 0.05, 0.13, 0.5, 1)] for z in (za, zb)]
+            for k in range(4):
+                m.sheet([wall(cols[0][k], za, -0.03), wall(cols[0][k + 1], za, -0.03), wall(cols[1][k + 1], zb, -0.03), wall(cols[1][k], zb, -0.03)], 'glass')
+        edge = [(side_front(SIDE_Z0) + 0.14, SIDE_Z0), (SIDE_BACK, SIDE_Z0), (SIDE_BACK, SIDE_Z1), (side_front(SIDE_Z1) + 0.14, SIDE_Z1),
+                (side_front(SIDE_Z1), SIDE_Z1), (side_front(WAIST_Z), WAIST_Z), (side_front(SIDE_Z0), SIDE_Z0), (side_front(SIDE_Z0) + 0.14, SIDE_Z0)]
+        m.tube([wall(y, z) for y, z in edge], 0.022, 'seal', 6)
+        m.tube([wall(DOOR_Y, SIDE_Z0), wall(DOOR_Y, SIDE_Z1)], 0.016, 'seal', 6)
         pivot, tip = face(s * 0.95, 1.7, 0.05), face(s * 0.38, 2.45, 0.05)
         m.tube([pivot, tip], 0.012, 'dark', 6)
         m.tube([face(s * 0.38, 2.05, 0.04), face(s * 0.38, 2.8, 0.04)], 0.016, 'rubber', 6)
@@ -97,23 +119,23 @@ def build_cab():
         m.bevel_box(s * 1.265, s * 1.33, NOSE_Y - 0.05, NOSE_Y, 1.2, 1.38, 'amber', 0.01)
         # Cab door: seam, handle, hinges, step and grab rail.
         x = s * 1.675
-        m.frame([(x, -6.42, 1.02), (x, -4.9, 1.02), (x, -4.9, 2.84), (x, -6.05, 2.84)], 0.014, 0.075, 'seal')
-        m.bevel_box(x, s * 1.74, -5.16, -4.98, 1.52, 1.58, 'metal', 0.01)
-        for z in (1.2, 2.55):
-            m.cylinder((s * 1.7, -6.27 if z < 2 else -6.1, z), 0.025, 0.16, 'z', 'metal', 8)
-        m.tube([(s * 1.7, -4.82, 1.25), (s * 1.78, -4.82, 1.3), (s * 1.78, -4.82, 2.35), (s * 1.7, -4.82, 2.4)], 0.018, 'metal', 8)
+        m.tube([wall(y, z) for y, z in ((DOOR_Y, SIDE_Z0), (DOOR_Y, 1.02), (-4.86, 1.02), (-4.86, 2.8))], 0.009, 'seal', 5)
+        m.bevel_box(x, s * 1.74, -5.12, -4.94, 1.3, 1.36, 'metal', 0.01)
+        for z in (1.12, 1.34):
+            m.cylinder((s * 1.69, DOOR_Y, z), 0.022, 0.12, 'z', 'metal', 8)
+        m.tube([(s * 1.7, -4.74, 1.25), (s * 1.78, -4.74, 1.3), (s * 1.78, -4.74, 2.35), (s * 1.7, -4.74, 2.4)], 0.018, 'metal', 8)
         m.bevel_box(s * 1.6, s * 1.86, -5.9, -5.35, 0.72, 0.76, 'dark', 0.01)
         for y in (-5.85, -5.4):
             m.tube([(s * 1.62, y, 0.95), (s * 1.82, y, 0.76)], 0.016, 'dark', 6)
         # Mirrors on arms, the cab-over's giveaway.
-        m.tube([(s * 1.6, -6.4, 2.75), (s * 1.95, -6.62, 2.7), (s * 1.95, -6.62, 2.2), (s * 1.62, -6.5, 1.85)], 0.016, 'dark', 8)
-        m.bevel_box(s * 1.86, s * 2.04, -6.66, -6.59, 2.25, 2.62, 'stripe', 0.02)
-        m.box(s * 1.88, s * 2.02, -6.588, -6.584, 2.28, 2.59, 'chrome')
+        m.tube([(s * 1.62, -6.5, 1.36), (s * 1.95, -6.62, 1.42), (s * 1.95, -6.62, 2.0)], 0.016, 'dark', 8)
+        m.bevel_box(s * 1.86, s * 2.04, -6.66, -6.59, 1.6, 2.0, 'stripe', 0.02)
+        m.box(s * 1.88, s * 2.02, -6.588, -6.584, 1.63, 1.97, 'chrome')
         # Pitot probe.
         m.tube([(s * 1.15, NOSE_Y + 0.1, 0.95), (s * 1.15, NOSE_Y - 0.22, 0.93), (s * 1.15, NOSE_Y - 0.5, 0.93)], 0.016, 'metal', 8)
     # Centre post, visor, bumper with a slotted grille, landing lights under the chin and the badge.
-    m.prism([face(-0.06, 1.7, 0.012), face(0.06, 1.7, 0.012), face(0.06, 2.92, 0.012), face(-0.06, 2.92, 0.012)], (0, 0.05, 0), 'paint')
-    v = [face(1.3, 2.95, 0.02), face(-1.3, 2.95, 0.02), face(-1.3, 2.93, 0.3), face(1.3, 2.93, 0.3)]
+    m.prism([face(-0.045, 1.67, 0.012), face(0.045, 1.67, 0.012), face(0.045, 2.95, 0.012), face(-0.045, 2.95, 0.012)], (0, 0.05, 0), 'paint')
+    v = [face(1.36, 2.98, 0.02), face(-1.36, 2.98, 0.02), face(-1.36, 2.97, 0.22), face(1.36, 2.97, 0.22)]
     m.prism(v, (0, 0, 0.035), 'stripe')
     m.bevel_box(-1.42, 1.42, NOSE_Y - 0.07, NOSE_Y + 0.35, 0.68, 1.03, 'stripe', 0.05)
     for i in range(4):
