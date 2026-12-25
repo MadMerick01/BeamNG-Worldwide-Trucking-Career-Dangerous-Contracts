@@ -62,6 +62,10 @@ Build step 2, and the controls and assists of step 3. It is in the vehicle selec
 | `vehicles/ef_jahash/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
 | `tests/test_plane_game.lua` | Checks the files and flies the finished controller in a pretend game |
 
+**Parked structure check.** After regenerating the JBeam, run `python3 tools/blender/check_jahash.py` with NumPy. The intact, unsupported frame should have exactly six free motions. Any more indicate an unrestrained joint. With vertical axle supports, the check estimates deck settlement and tip deflection under gravity and spring preload. It uses the fuel nodes and places the combined cargo weight at the centre of the three boxes.
+
+For the build 506 frame, predicted deck settlement ranges from 1 mm dry to 45 mm with 390 kg of fuel and 920 kg of cargo. Each tip drops about 12–14 mm relative to the deck. The 50 mm tip, 2 mm asymmetry and 150 mm deck limits are regression thresholds. The calculation omits tyre flex, bump stops, contact, damage and dynamic loads. Verify parking and taxi in BeamNG.
+
 Where it differs from the plan below, and why:
 
 - **One rigid push a frame, not a force on each strip each step.** Every node gets its share by weight, as on the Waler, so the air never bends or shakes the frame. The forces are still worked out every 5 ms inside the frame, so it is steady at 20 frames a second. The wings do not flex in flight. This has to change when wings can break.
