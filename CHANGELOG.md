@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 488 · 25 Dec 2026
+
+- **Online, you now hire our own helicopter: the EF-2 Packhorse takes the Hover Rhino's place.** The Rhino Fly tab is now called Packhorse, and it costs the same to hire. It comes with this mod, so there is nothing to install.
+- This is an early test version: a plain orange box model with two big rotors. The rotor blades don't turn yet and there's no engine sound. So far it has only been flown in a simulator outside the game, so please report anything odd.
+- The rotors start by themselves and take about 15 seconds to spin up. Then W and S climb and descend, A and D turn the nose, and the arrow keys lean it. A gamepad works too: left stick to climb and turn, right stick to lean. Let go of everything and it levels out and holds its height. N turns the assists off, and I stops or starts the rotors.
+- In single player the Heli tab still hires the Bell 407. The Packhorse is in the vehicle selector under Earth Freight if you want to try it.
+- The Hover Rhino is not on hire for now, so its Thrust up and Thrust down keys do nothing. Your saves still work.
+
 ## Build 486 · 25 Dec 2026
 
 - No changes in the game. The docs folder now has the design document for our own heavy-lift helicopter, the EF-2 Packhorse, which will one day replace the hired helicopter on the Heli tab.
