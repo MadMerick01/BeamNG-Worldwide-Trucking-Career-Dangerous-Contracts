@@ -1,1 +1,0 @@
-- **The Packhorse's doors, ramp and cargo floor are solid now.** An open door bumps into things, and you can drive another vehicle up the ramp into the cargo cabin. Nothing ties it down yet, so fly gently with something inside. Your saves still work.

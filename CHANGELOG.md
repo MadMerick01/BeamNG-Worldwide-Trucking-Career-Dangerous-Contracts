@@ -6,6 +6,16 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 491 · 25 Dec 2026
+
+- **The Packhorse's gauges move now.** Both pilots have speed in km/h, rotor RPM, height, heading, climb and an artificial horizon that leans with you, and the small dials by the screens show engine power and the lift lever. The other small dials, the map and the radar picture are still for show.
+- The helicopter's model is about a quarter lighter, so it should be easier on your computer when several players fly one.
+- It flies the same as before, and your saves still work.
+- **The Packhorse's doors, ramp and cargo floor are solid now.** An open door bumps into things, and you can drive another vehicle up the ramp into the cargo cabin. Nothing ties it down yet, so fly gently with something inside. Your saves still work.
+- **The Packhorse has real paintwork now.** The plain colours are gone: the orange paint has road dirt along the belly and behind the wheels, rain streaks, chips and soot by the exhausts, and there are stencils and an Earth Freight badge on the outside.
+- Inside, the seats are cloth, the floors and the ramp are anti-slip plate, and the cabin walls, metal and rubber look worn.
+- The download is about 6 MB bigger. It flies the same as before, and your saves still work.
+
 ## Build 490 · 25 Dec 2026
 
 - **The Packhorse's cockpit doors and rear ramp now open and close.** Click a door's yellow handle, inside or out. For the ramp, click the latch in the middle of the back, the yellow box on the left side by the ramp, the loadmaster's panel in the cargo cabin, or the red switch at the back of the console between the pilots. If you can't see where to click, hold **Alt**.

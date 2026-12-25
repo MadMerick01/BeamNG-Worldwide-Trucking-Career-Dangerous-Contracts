@@ -1,3 +1,0 @@
-- **The Packhorse has real paintwork now.** The plain colours are gone: the orange paint has road dirt along the belly and behind the wheels, rain streaks, chips and soot by the exhausts, and there are stencils and an Earth Freight badge on the outside.
-- Inside, the seats are cloth, the floors and the ramp are anti-slip plate, and the cabin walls, metal and rubber look worn.
-- The download is about 6 MB bigger. It flies the same as before, and your saves still work.

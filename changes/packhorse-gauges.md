@@ -1,3 +1,0 @@
-- **The Packhorse's gauges move now.** Both pilots have speed in km/h, rotor RPM, height, heading, climb and an artificial horizon that leans with you, and the small dials by the screens show engine power and the lift lever. The other small dials, the map and the radar picture are still for show.
-- The helicopter's model is about a quarter lighter, so it should be easier on your computer when several players fly one.
-- It flies the same as before, and your saves still work.
