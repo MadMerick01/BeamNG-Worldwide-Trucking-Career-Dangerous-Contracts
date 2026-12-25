@@ -1,4 +1,4 @@
-# Design document: EF-3 Swagman bush plane
+# Design document: EF-3 Jahash bush plane
 
 25 December 2026 · MadMerick
 
@@ -6,9 +6,9 @@ The living copy of this document is the Claude Doc [here](https://claude.ai/arti
 
 ## The aircraft
 
-The EF-3 Swagman is a single-turbine bush freighter that lifts about 900 kg out of a 500 m strip and cruises at 240 km/h. It fills the gap between a van and the EF-2 Packhorse: faster than either, cheaper to run than the helicopter, but it needs somewhere to land.
+The EF-3 Jahash is a single-turbine bush freighter that lifts about 900 kg out of a 500 m strip and cruises at 240 km/h. It fills the gap between a van and the EF-2 Packhorse: faster than either, cheaper to run than the helicopter, but it needs somewhere to land.
 
-It is our own design. The shape is a high, strut-braced wing on a square freight cabin, a nose wheel, and a tail boom swept up over two clamshell doors, so cargo loads from behind. It shares the Packhorse’s orange and charcoal paint. “Swagman” is a working name.
+It is our own design. The shape is a high, strut-braced wing on a square freight cabin, a nose wheel, and a tail boom swept up over two clamshell doors, so cargo loads from behind. It shares the Packhorse’s orange and charcoal paint. Jahash is Lebanese Arabic for donkey: a small, stubborn load carrier to go with the Packhorse.
 
 | Item | Value |
 | --- | --- |
@@ -75,9 +75,9 @@ The flight core never talks to BeamNG. It takes numbers and gives numbers, so th
 | `earthFreightPlane/flight.lua` | Adds everything up; the one entry point |
 | `earthFreightPlane/assists.lua` | Easy and Assisted modes, autopilot, stall protection |
 | `earthFreightPlane/damage.lua` | Lost strips, jammed surfaces, leaks |
-| `vehicles/ef_swagman/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
-| `vehicles/ef_swagman/ef_swagman.jbeam` | Written by a script, never by hand |
-| `tools/blender/make_swagman_jbeam.py` | Writes the jbeam and checks its weight and bracing |
+| `vehicles/ef_jahash/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
+| `vehicles/ef_jahash/ef_jahash.jbeam` | Written by a script, never by hand |
+| `tools/blender/make_jahash_jbeam.py` | Writes the jbeam and checks its weight and bracing |
 | `tests/test_plane_flight.lua` | Flies the core and the finished controller |
 
 The turbine and sound files start from the Packhorse’s, so a fix to one should be checked against the other.
@@ -679,11 +679,11 @@ Our own recordings, made by script like the Packhorse’s.
 
 ## In the trucking career
 
-The Swagman is the light, fast freighter: small urgent loads over long distances, where a strip exists at both ends.
+The Jahash is the light, fast freighter: small urgent loads over long distances, where a strip exists at both ends.
 
 ### Where it sits
 
-|  | EF-3 Swagman | EF-2 Packhorse |
+|  | EF-3 Jahash | EF-2 Packhorse |
 | --- | --- | --- |
 | Cargo weight | 920 kg with full tanks | 7,500 kg |
 | XL cargo boxes | 2 (256 slots) | 3 (384 slots) |
@@ -701,7 +701,7 @@ Weight fills up before space does: two XL boxes could hold far more than 920 kg.
 3. Add a parts list from day one: doors, seats, long-range tanks, big tyres, wheel fairings, paint.
 4. **Strips.** Give jobs a landing place: real airports and airfields from the map where they exist, otherwise a long straight clear stretch. Load and unload within 150 m of it.
 5. **Pay.** Same rules as trucks. Measure distance by road, so flying saves time instead of losing pay.
-6. Add a “Flying the Swagman” section to the help page.
+6. Add a “Flying the Jahash” section to the help page.
 
 ### Multiplayer
 
@@ -842,7 +842,7 @@ Each step is its own pull request. The plane stays out of the Aircraft yard unti
 
 ### Choices for you
 
-- **Name:** “Swagman” is only a working name.
+- **Name:** settled as EF-3 Jahash.
 - **Price:** $900,000 is a proposal.
 - **Real spins:** the plan leaves them out of the first version.
 

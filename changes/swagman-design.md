@@ -1,1 +1,0 @@
-- No change in the game from this one: the design document for a future bush plane, the EF-3 Swagman, is now in the `docs` folder.
