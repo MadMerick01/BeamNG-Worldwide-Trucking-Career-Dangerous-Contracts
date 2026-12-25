@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 492 · 25 Dec 2026
+
+- **Normal repairs are back alongside insurance.** Insurance still fixes crash damage for free and takes its share of the job's pay. Any other damage, like small knocks or a part that breaks, is a normal repair you pay for on the Garage tab: press Repair, then Get repair quote, then Repair.
+- **Repair now works even when no damage shows**, so a broken part such as the clutch can be fixed. With nothing else to mend, it costs the $100 call-out fee.
+- Resetting your truck with damage that isn't from a crash charges that repair. If you can't cover it, it's added to your insurance debt. Damage from a crash is still fixed for free by a reset once you've stopped.
+- After a tow, damage that isn't from a crash stays owed on the Garage tab until you repair it. Your save still works, and the repair you owe is now kept when you save.
+
 ## Build 491 · 25 Dec 2026
 
 - **The Packhorse's gauges move now.** Both pilots have speed in km/h, rotor RPM, height, heading, climb and an artificial horizon that leans with you, and the small dials by the screens show engine power and the lift lever. The other small dials, the map and the radar picture are still for show.
