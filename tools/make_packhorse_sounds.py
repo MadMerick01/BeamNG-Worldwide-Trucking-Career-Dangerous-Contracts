@@ -3,7 +3,7 @@
 
     python tools/make_packhorse_sounds.py [out_dir]
 
-Needs numpy and ffmpeg. The rotors, turbines and ramp motor are loops that join up with themselves: everything in it repeats a whole number of
+Needs numpy and ffmpeg. The rotors, turbines, starter and ramp motor are loops that join up with themselves: everything in it repeats a whole number of
 times, and the noise is made in the frequency domain, so it wraps round too. The game changes their pitch and loudness
 (lua/vehicle/earthFreightHeli/sound.lua), so REF_RPM here must match the ones there.
 """
@@ -90,6 +90,17 @@ def turbine(seconds):
     return whine + gears + 0.38 * noise(n, 500, 5000, -0.35) + 0.25 * noise(n, 60, 300, -0.3)
 
 
+def starter(seconds):
+    """The electric starter motor turning an engine over: a gritty whine through its gears, with the igniters snapping."""
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    motor = sum(a * np.sin(2 * np.pi * round(f * seconds) / seconds * t + 0.5 * np.sin(2 * np.pi * 3 / seconds * t) + f)
+                for f, a in ((172, 0.5), (344, 0.35), (860, 0.4), (1720, 0.28), (1732, 0.2), (2580, 0.14)))
+    rush = 0.45 * noise(n, 250, 3200, -0.35)
+    snap = 1.4 * noise(n, 2500, 9000) * beats(n, round(7 * seconds), 0.0008, 0.004, 0, 0.35)
+    return motor * (1 + 0.15 * np.sin(2 * np.pi * round(24 * seconds) / seconds * t)) + rush + snap
+
+
 def hit(n, at, freqs, decay, level, dull=2500):
     """Something solid shutting: a burst of noise and the ringing of the metal, starting at 'at' seconds."""
     since = np.arange(n) / RATE - at
@@ -154,6 +165,14 @@ def ramp_motor(seconds):
     return 0.5 * hum + 0.35 * noise(n, 400, 3500, -0.4) + 0.5 * noise(n, 900, 4000) * beats(n, round(9 * seconds), 0.002, 0.006, 0, 0.3)
 
 
+def engine_start():
+    """The starter's heavy switch closing and its gears taking hold."""
+    n = int(RATE * 0.9)
+    t = np.arange(n) / RATE
+    grab = np.sin(2 * np.pi * (90 * t + 190 * t ** 2)) * np.exp(-((t - 0.3) / 0.16) ** 2) * 0.35
+    return hit(n, 0.005, (130, 290, 640, 1500), 0.05, 1.0, 4000) + hit(n, 0.11, (85, 210, 480), 0.08, 0.7, 2500) + grab
+
+
 def save(name, x, out, loop=True):
     if not loop:                        # runs out to silence
         x = x * np.minimum(1, np.arange(len(x))[::-1] / (0.08 * RATE))
@@ -180,3 +199,5 @@ if __name__ == '__main__':
     save('blade_hit.ogg', blade_hit(), target, loop=False)
     save('blade_break.ogg', blade_break(), target, loop=False)
     save('glass_break.ogg', glass_break(), target, loop=False)
+    save('starter.ogg', starter(3), target)
+    save('engine_start.ogg', engine_start(), target, loop=False)

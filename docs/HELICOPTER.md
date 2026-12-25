@@ -773,7 +773,7 @@ The Packhorse should sound like a heavy twin-rotor: a deep, double “wokka” b
 
 ### Sound layers
 
-The full set. The first four loops are in, played straight from `efHeliFlight.lua` by `earthFreightHeli/sound.lua`; the rest are to come:
+The full set. The first four loops and the starter are in, played straight from `efHeliFlight.lua` by `earthFreightHeli/sound.lua`; the rest are to come:
 
 | Layer | Driven by | Notes |
 | --- | --- | --- |
@@ -781,7 +781,7 @@ The full set. The first four loops are in, played straight from `efHeliFlight.lu
 | Blade slap | Thrust change rate and descent rate | Loud in flares, tight turns and vortex ring state |
 | Turbine whine, x2 | Each engine’s Ng | At the rear tower exhausts |
 | Turbine roar | Engine power | Low rumble under load |
-| Starter and light-off | Start sequence | One-shot sounds |
+| Starter | Start sequence | In: a clunk and a whine from the frame the Engines key is pressed, fading once both engines run |
 | Gearbox whine | Rotor rpm, inside the cabin only | Louder with gearbox damage |
 | Wind | Airspeed | Cabin rattle above 200 km/h |
 | Warnings | Warning states | Low rotor rpm horn, engine fail tone, hook chime |

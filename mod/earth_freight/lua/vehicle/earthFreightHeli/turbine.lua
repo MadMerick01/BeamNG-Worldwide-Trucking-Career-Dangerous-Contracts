@@ -41,9 +41,17 @@ end
 function M.available(ng, thin) return M.MAX_POWER * thin * clamp((ng - 0.6) / 0.4, 0, 1) ^ 1.5 end
 function M.speedFor(power, thin) return 0.6 + 0.4 * clamp(power / (M.MAX_POWER * thin), 0, 1) ^ (1 / 1.5) end
 
+-- Whether a starter is turning an engine that has yet to light.
+function M.starting(s, fuelled)
+  for i, e in ipairs(s.engines) do
+    if s.on and fuelled and not e.lit and (s.health and s.health[i] or 1) > 0 then return true end
+  end
+  return false
+end
+
 -- One step. s.health (each engine's, 0 to 1, or nil for sound ones): a damaged engine gives less, and one at 0 never
 -- lights again. air = density as a share of sea level's; fuelled = whether there is fuel. Moves s.n and returns
--- { power (W from both), flow (kg/s), ng (the average), lit (how many run) }.
+-- { power (W from both), flow (kg/s), ng (the average), lit (how many run), starting }.
 function M.step(s, air, fuelled, dt)
   s.since = s.on and s.since + dt or 0
   local thin = math.max(0.1, air) ^ 0.8
@@ -75,7 +83,7 @@ function M.step(s, air, fuelled, dt)
   local energy = 0.5 * KE * s.n * s.n + (power * M.LOSS - s.load) * dt
   s.n = clamp(math.sqrt(math.max(0, 2 * energy / KE)), 0, M.MOST)
   if lit == 0 and s.n < M.BRAKE_BELOW then s.n = math.max(0, s.n - M.BRAKE * dt) end
-  return { power = power, ng = ng, lit = lit, flow = (power / 1000 * M.FUEL_PER_KWH + lit * M.FUEL_IDLE) / 3600 }
+  return { power = power, ng = ng, lit = lit, starting = M.starting(s, fuelled), flow = (power / 1000 * M.FUEL_PER_KWH + lit * M.FUEL_IDLE) / 3600 }
 end
 
 return M

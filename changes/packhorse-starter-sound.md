@@ -1,0 +1,2 @@
+- **The Packhorse's engines are heard the moment you press ignition.** The starter clunks and whines straight away and winds up as the engines do, so you know they are starting. Before, it stayed almost silent for several seconds. Other players hear it too.
+- The rotors still take about 20 seconds to reach full speed. Your save still works.

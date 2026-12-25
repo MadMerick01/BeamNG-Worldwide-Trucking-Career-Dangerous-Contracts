@@ -21,6 +21,7 @@ local flight, state, nodes, hubs, lastF, lastU, lastS
 local ours = false
 local weighed = 0   -- seconds since the nodes were last weighed
 local sound, angle = nil, 0
+local starter, cranking = 0, false     -- how loud the starter is, 0 to 1, and whether it was turning last frame
 local throttle   -- a joystick throttle's place, 0 to 1, once it has moved
 local replay = false   -- start the loops again on the next frame
 local brakeKey = 0      -- the wheel brake key or axis, 0 to 1
@@ -31,7 +32,7 @@ local clock, greeted, warned = 0, false, false
 local loops   -- the playing sounds: name to sound id
 local cids, torn = {}, {}     -- node name to its number, and the doors and ramp that have come off
 local shown = {}        -- the damage last shown and heard
-local knocks = {}       -- the sounds of things breaking: name to sound id
+local knocks = {}       -- the sounds played once: name to sound id
 
 -- The doors and the ramp come off when they hit something: break group to how their nodes' names start.
 local LOOSE = { efp_door_l = 'dlp', efp_door_r = 'drp', efp_ramp = 'rmp' }
@@ -85,16 +86,16 @@ local function groundBelow(pos)
   return d
 end
 
--- Starts the four loops, silent, on the front hub (the turbines on the rear one, where the engines are). Once only: a
--- reset keeps them.
+-- Starts the loops, silent, on the front hub (the turbines and their starter on the rear one, where the engines are).
+-- Once only: a reset keeps them.
 local function startSounds()
   if loops or not sound then return end
   loops = {}
   nodeList()
-  for _, name in ipairs({ 'rotor', 'rotor_slow', 'slap', 'turbine' }) do
+  for _, name in ipairs({ 'rotor', 'rotor_slow', 'slap', 'turbine', 'starter' }) do
     local ok, err = pcall(function()
       local id = obj:createSFXSource2('/vehicles/ef_packhorse/sounds/' .. name .. '.ogg', 'AudioDefaultLoop3D', '',
-                                      name == 'turbine' and hubs.rear or hubs.front, 0)
+                                      (name == 'turbine' or name == 'starter') and hubs.rear or hubs.front, 0)
       obj:setVolumePitchCT(id, 0, 1, 0, 0)
       obj:playSFX(id)
       loops[name] = id
@@ -113,6 +114,20 @@ local function restartSounds()
   end
 end
 
+-- A sound played once (something breaking, or the starter catching), made the first time it is needed and kept. It
+-- comes from the front hub, or the rear one where the engines are.
+local function knock(name, rear)
+  if knocks[name] == nil then
+    nodeList()
+    local ok, id = pcall(function()
+      return obj:createSFXSource2('/vehicles/ef_packhorse/sounds/' .. name .. '.ogg', 'AudioDefault3D', '', rear and hubs.rear or hubs.front, 0)
+    end)
+    if not ok then log('W', 'efHeliFlight', 'no ' .. name .. ' sound: ' .. tostring(id)) end
+    knocks[name] = ok and id or false
+  end
+  if knocks[name] then obj:setVolume(knocks[name], 1); obj:playSFX(knocks[name]) end
+end
+
 -- What everyone sees and hears: the blades' angle, the blur discs and the sounds.
 -- turbines = how fast the engines turn, 0 to 1.
 local function showRotors(rpm, kw, turbines, dt)
@@ -126,8 +141,12 @@ local function showRotors(rpm, kw, turbines, dt)
     blades = blades + (whole and 0.5 or 0)
   end
   if replay then restartSounds() end
-  if rpm > 0 or turbines > 0.01 then startSounds() end
-  for name, level in pairs(loops and sound.levels(rpm, kw, turbines, blades) or {}) do
+  -- The starter is heard in the very frame the engines are switched on, long before the turbines or the blades are.
+  local starting = (tonumber(electrics.values.efh_starting) or 0) > 0
+  if ours or starting or rpm > 0 or turbines > 0.01 then startSounds() end
+  if starting and not cranking then knock('engine_start', true) end
+  starter, cranking = sound.fadeStarter(starter, starting, dt), starting
+  for name, level in pairs(loops and sound.levels(rpm, kw, turbines, blades, starter) or {}) do
     if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end
   end
 end
@@ -144,19 +163,6 @@ local function showGauges(pos, vel, f, s)
   e.efh_vsi = math.max(-15, math.min(15, round(vel.z, 0.1)))
   e.efh_heading = round(math.deg(math.atan2(f.x, f.y)), 1) % 360
   e.efh_roll = round(-math.deg(math.asin(math.max(-1, math.min(1, s.z)))), 0.5)
-end
-
--- A sound of something breaking, made the first time it is needed and kept.
-local function knock(name)
-  if knocks[name] == nil then
-    nodeList()
-    local ok, id = pcall(function()
-      return obj:createSFXSource2('/vehicles/ef_packhorse/sounds/' .. name .. '.ogg', 'AudioDefault3D', '', hubs.front, 0)
-    end)
-    if not ok then log('W', 'efHeliFlight', 'no ' .. name .. ' sound: ' .. tostring(id)) end
-    knocks[name] = ok and id or false
-  end
-  if knocks[name] then obj:setVolume(knocks[name], 1); obj:playSFX(knocks[name]) end
 end
 
 -- Shows and sounds the damage in the electrics values, on the player's own and on another player's copy alike. The
@@ -235,7 +241,7 @@ local function init()
   electrics.values.efh_rotor, electrics.values.efh_blur_f, electrics.values.efh_blur_r = 0, 0, 0
   clearDamage()
   flight = load('flight')
-  electrics.values.efh_ng, electrics.values.efh_steer = 0, 0
+  electrics.values.efh_ng, electrics.values.efh_steer, electrics.values.efh_starting = 0, 0, 0
   local parts = {}
   for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage' }) do
     parts[name] = load(name)
@@ -377,6 +383,7 @@ local function updateGFX(dt)
   electrics.values.efh_power_kw = readings.power / 1000
   electrics.values.efh_assists = state.pilot.mode == 'assisted' and 1 or 0
   electrics.values.efh_ng = round(readings.engines.ng, 0.01)
+  electrics.values.efh_starting = readings.engines.starting and 1 or 0
   electrics.values.efh_steer = round(readings.steer, 0.01)
   burn(fuel, readings.engines.flow * dt / state.turbine.FUEL_KG_PER_LITRE, dt)
   brakes(readings.wheels.brake, readings.wheels.park, dt)
