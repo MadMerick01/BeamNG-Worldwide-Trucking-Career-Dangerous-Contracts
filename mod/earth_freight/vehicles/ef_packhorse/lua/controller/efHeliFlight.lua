@@ -2,7 +2,7 @@
 -- pilot's controls and where the helicopter is, hands them to lua/vehicle/earthFreightHeli/flight.lua (which runs the
 -- two rotors, the mixer and the assists) and pushes every node so the whole helicopter moves and turns as one, the
 -- way the Hover Rhino is flown. It also turns the rotor blades, plays the sounds, burns the fuel and works the wheel brakes
--- and the front wheels' steering. The engines are off after spawning; the Engines key starts them.
+-- and the front wheels' steering, and it feels for what the blades hit and how the body has bent (damage.lua). The engines are off after spawning; the Engines key starts them.
 local M = {}
 M.type = 'auxiliary'
 M.defaultOrder = 60
@@ -29,6 +29,22 @@ local sentBrake, sentPark, sentAt   -- what the wheels were last told, and secon
 local askedAt           -- when stopping the engines in the air was last asked for
 local clock, greeted, warned = 0, false, false
 local loops   -- the playing sounds: name to sound id
+local cids, torn = {}, {}     -- node name to its number, and the doors and ramp that have come off
+local shown = {}        -- the damage last shown and heard
+local knocks = {}       -- the sounds of things breaking: name to sound id
+
+-- The doors and the ramp come off when they hit something: break group to how their nodes' names start.
+local LOOSE = { efp_door_l = 'dlp', efp_door_r = 'drp', efp_ramp = 'rmp' }
+-- The damage everyone sees: electrics value to the sound of it happening and, for the rotors, the blades it takes.
+local SHOWN = {
+  efh_lost_f = { sound = 'blade_break', group = 'efp_blades_f' }, efh_lost_r = { sound = 'blade_break', group = 'efp_blades_r' },
+  efh_glass_cab = { sound = 'glass_break' }, efh_glass_l = { sound = 'glass_break' }, efh_glass_r = { sound = 'glass_break' },
+}
+-- What each kind of damage adds to the vehicle's own damage number, which the career charges repairs by. Bent metal
+-- counts by itself.
+local COST = { hit = 1500, rotor = 10000, engine = 5000, glass = 100 }
+local feel = 0          -- where in the arc a blade sweeps in a frame it is felt along, 0 to 1
+local REAR_PHASE = 60   -- degrees the rear rotor's blades stand round from the front one's
 
 local function vec(t) return vec3(t.x, t.y, t.z) end
 
@@ -44,10 +60,19 @@ local function nodeList(dt)
     weighed = 0
     for _, n in ipairs(nodes) do n.mass = obj:getNodeMass(n.cid) end
   end
+  for group in pairs(LOOSE) do
+    -- A part that has come off is no longer flown along.
+    if not torn[group] and beamstate and beamstate.brokenBreakGroups and beamstate.brokenBreakGroups[group] then torn[group], nodes = true, nil end
+  end
   if nodes then return nodes end
-  nodes, hubs, weighed = {}, {}, 0
+  nodes, hubs, weighed, cids = {}, {}, 0, {}
   for _, n in pairs(v.data.nodes) do
-    nodes[#nodes + 1] = { cid = n.cid, mass = obj:getNodeMass(n.cid) }
+    local off = false
+    for group, start in pairs(LOOSE) do
+      if torn[group] and type(n.name) == 'string' and n.name:sub(1, #start) == start then off = true end
+    end
+    if not off then nodes[#nodes + 1] = { cid = n.cid, mass = obj:getNodeMass(n.cid) } end
+    if n.name then cids[n.name] = n.cid end
     if n.name == 'hubf' then hubs.front = n.cid elseif n.name == 'hubr' then hubs.rear = n.cid end
   end
   return nodes
@@ -94,10 +119,15 @@ local function showRotors(rpm, kw, turbines, dt)
   if not sound then return end
   angle = sound.turn(angle, rpm, dt)
   electrics.values.efh_rotor = angle
-  electrics.values.efh_blur = rpm >= sound.BLUR_RPM and 1 or 0
+  local blades = 0
+  for _, r in ipairs({ 'f', 'r' }) do
+    local whole = (tonumber(electrics.values['efh_lost_' .. r]) or 0) == 0
+    electrics.values['efh_blur_' .. r] = whole and rpm >= sound.BLUR_RPM and 1 or 0
+    blades = blades + (whole and 0.5 or 0)
+  end
   if replay then restartSounds() end
   if rpm > 0 or turbines > 0.01 then startSounds() end
-  for name, level in pairs(loops and sound.levels(rpm, kw, turbines) or {}) do
+  for name, level in pairs(loops and sound.levels(rpm, kw, turbines, blades) or {}) do
     if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end
   end
 end
@@ -114,6 +144,37 @@ local function showGauges(pos, vel, f, s)
   e.efh_vsi = math.max(-15, math.min(15, round(vel.z, 0.1)))
   e.efh_heading = round(math.deg(math.atan2(f.x, f.y)), 1) % 360
   e.efh_roll = round(-math.deg(math.asin(math.max(-1, math.min(1, s.z)))), 0.5)
+end
+
+-- A sound of something breaking, made the first time it is needed and kept.
+local function knock(name)
+  if knocks[name] == nil then
+    nodeList()
+    local ok, id = pcall(function()
+      return obj:createSFXSource2('/vehicles/ef_packhorse/sounds/' .. name .. '.ogg', 'AudioDefault3D', '', hubs.front, 0)
+    end)
+    if not ok then log('W', 'efHeliFlight', 'no ' .. name .. ' sound: ' .. tostring(id)) end
+    knocks[name] = ok and id or false
+  end
+  if knocks[name] then obj:setVolume(knocks[name], 1); obj:playSFX(knocks[name]) end
+end
+
+-- Shows and sounds the damage in the electrics values, on the player's own and on another player's copy alike. The
+-- cracked glass follows those values by itself (glowMap in the jbeam).
+local function showDamage()
+  for value, what in pairs(SHOWN) do
+    local now = (tonumber(electrics.values[value]) or 0) > 0
+    if now and not shown[value] then
+      knock(what.sound)
+      if what.group and beamstate and beamstate.breakBreakGroup then beamstate.breakBreakGroup(what.group) end
+    end
+    shown[value] = now
+  end
+end
+
+local function clearDamage()
+  torn, shown = {}, {}
+  for value in pairs(SHOWN) do electrics.values[value] = 0 end
 end
 
 -- Another player's Packhorse: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
@@ -164,18 +225,19 @@ local function brakes(brake, park, dt)
 end
 
 local function newState(from)
-  local s = flight.new(from.rotor, from.mixer, from.assists, from.turbine, from.ground)
+  local s = flight.new(from.rotor, from.mixer, from.assists, from.turbine, from.ground, from.damage)
   s.modules = from
   return s
 end
 
 local function init()
   sound = load('sound')
-  electrics.values.efh_rotor, electrics.values.efh_blur = 0, 0
+  electrics.values.efh_rotor, electrics.values.efh_blur_f, electrics.values.efh_blur_r = 0, 0, 0
+  clearDamage()
   flight = load('flight')
   electrics.values.efh_ng, electrics.values.efh_steer = 0, 0
   local parts = {}
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage' }) do
     parts[name] = load(name)
     if not parts[name] then flight = nil end
   end
@@ -192,7 +254,54 @@ local function reset()
     state = newState(state.modules)
     if on then state.turbine.runUp(state.engines) end
   end
+  clearDamage()
   nodes, lastF, replay, sentBrake, askedAt, brakeKey = nil, nil, true, nil, nil, 0
+end
+
+-- Something of the helicopter's has just broken.
+local function broke(what, which)
+  if beamstate and beamstate.addDamage then beamstate.addDamage(COST[what]) end
+  local side = which == 1 and 'front' or 'rear'
+  if what == 'hit' then
+    knock('blade_hit')
+    say('Packhorse: the ' .. side .. ' rotor hit something. It lifts less now: land and get it repaired.', 6)
+  elseif what == 'rotor' then
+    electrics.values[which == 1 and 'efh_lost_f' or 'efh_lost_r'] = 1
+    local r = state.damage.rotors
+    if r[1] == 0 and r[2] == 0 then state.engines.on = false end        -- nothing left to turn
+    say('Packhorse: the ' .. side .. ' rotor has lost its blades!', 8)
+  elseif what == 'engine' then
+    local e = state.damage.engines
+    say(e[1] == 0 and e[2] == 0 and 'Packhorse: both engines have failed. Keep some forward speed and glide down.'
+      or 'Packhorse: the ' .. (which == 1 and 'left' or 'right') .. ' engine has failed. The other one carries on: land soon.', 8)
+  elseif what == 'glass' then
+    electrics.values['efh_glass_' .. which] = 1
+  end
+end
+
+-- Feels along each turning blade for the ground, trees and buildings, then looks at how the body has bent.
+local function feelDamage(pos, vel, f, u, s, dt)
+  local harm, d, n = state.modules.damage, state.damage, state.engines.n
+  if n >= harm.TURNING then
+    -- A blade sweeps an arc each frame, so it is felt along somewhere else in that arc each time and no gap is missed.
+    feel = (feel + 0.618) % 1
+    local back = feel * state.rotor.OMEGA * n * dt
+    for i, hub in ipairs({ hubs.front, hubs.rear }) do
+      local from, reach = pos + obj:getNodePosition(hub), 1
+      for blade = 0, d.rotors[i] > 0 and 2 or -1 do
+        local a = math.rad((i == 1 and angle or REAR_PHASE - angle) + blade * 120) - back
+        local long = state.rotor.RADIUS
+        local ok, far = pcall(function() return obj:castRayStatic(from, s * -math.cos(a) + f * -math.sin(a), long) end)
+        if ok and type(far) == 'number' then reach = math.min(reach, far / long) end
+      end
+      local struck = reach < 1 and harm.strike(d, i, reach, n)
+      if struck then broke(struck == 'lost' and 'rotor' or 'hit', i) end
+    end
+  end
+  local bent = obj.getDissipatedEnergy and obj:getDissipatedEnergy() or 0
+  for _, news in ipairs(harm.look(d, function(name) return cids[name] and obj:getNodePosition(cids[name]) end, vel, bent, dt)) do
+    broke(news.what, news.which)
+  end
 end
 
 local function value(name) return tonumber(electrics.values[name .. '_input']) or 0 end
@@ -211,7 +320,8 @@ local function updateGFX(dt)
   clock = clock + dt
   if not isOurs() then
     if v.mpVehicleType ~= 'R' then brakes(0, true, dt) end      -- parked until someone sits in it
-    return showTheirs(dt)
+    showTheirs(dt)
+    return showDamage()
   end
   if not greeted then
     greeted = true
@@ -235,6 +345,12 @@ local function updateGFX(dt)
   end
   local total, mid, I = flight.massProperties(points)
   if not total or not hubs.front or not hubs.rear then return end
+  if not state.damage then
+    local rest = {}
+    for _, n in pairs(v.data.nodes) do if n.name then rest[n.name] = n.pos or (n.posX and { x = n.posX, y = n.posY, z = n.posZ }) end end
+    state.damage = state.modules.damage.new(function(name) return rest[name] end)
+  end
+  feelDamage(pos, vel, f, u, s, dt)
   local front, rear = obj:getNodePosition(hubs.front), obj:getNodePosition(hubs.rear)
   local below = groundBelow(pos)
   local body = {
@@ -264,6 +380,7 @@ local function updateGFX(dt)
   electrics.values.efh_steer = round(readings.steer, 0.01)
   burn(fuel, readings.engines.flow * dt / state.turbine.FUEL_KG_PER_LITRE, dt)
   brakes(readings.wheels.brake, readings.wheels.park, dt)
+  showDamage()
   showRotors(readings.rpm, readings.power / 1000, readings.engines.ng, dt)
   showGauges(pos, vel, f, s)
 end
@@ -294,6 +411,9 @@ local function toggleEngines()
     e.on = false
     return say('Packhorse engines stopping', 3)
   end
+  local d = state.damage
+  if d and d.rotors[1] == 0 and d.rotors[2] == 0 then return say('Packhorse: both rotors are gone. Repair it first.', 5) end
+  if d and d.engines[1] == 0 and d.engines[2] == 0 then return say('Packhorse: both engines are wrecked. Repair it first.', 5) end
   local fuel = tank()
   if fuel and fuel.remainingVolume <= 0.5 then return say('Packhorse: the tank is empty. Refuel first.', 5) end
   e.on, replay = true, true

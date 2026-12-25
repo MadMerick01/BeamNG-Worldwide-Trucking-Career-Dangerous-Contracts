@@ -297,7 +297,7 @@ def cockpit_extras(m, back_y):
     """What a working crew leaves about: sun visors, headsets, papers, padding, handles, wiring and a coffee."""
     for s in (1, -1):
         # Tinted sun visor on two arms under the roof, over the windscreen.
-        m.bevel_box(*sorted((s * 0.5, s * 1.08)), -6.42, -6.405, 2.66, 2.83, 'glass', 0.004)
+        m.bevel_box(*sorted((s * 0.5, s * 1.08)), -6.42, -6.405, 2.66, 2.83, 'visor', 0.004)
         m.frame([(s * 0.5, -6.412, 2.66), (s * 1.08, -6.412, 2.66), (s * 1.08, -6.412, 2.83), (s * 0.5, -6.412, 2.83)], 0.012, 0.02, 'dark')
         for x in (0.6, 0.98):
             m.tube([(s * x, -6.41, 2.83), (s * x, -6.3, 2.92), (s * x, -6.25, 2.97)], 0.007, 'metal', 6)

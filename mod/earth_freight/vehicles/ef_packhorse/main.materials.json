@@ -88,6 +88,69 @@
   "translucentBlendOp": "LerpAlpha",
   "translucentZWrite": false
  },
+ "efp_glass_left": {
+  "name": "efp_glass_left",
+  "mapTo": "efp_glass_left",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1897,
+     0.2348,
+     0.2478,
+     0.22
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_glass_right": {
+  "name": "efp_glass_right",
+  "mapTo": "efp_glass_right",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1897,
+     0.2348,
+     0.2478,
+     0.22
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_visor": {
+  "name": "efp_visor",
+  "mapTo": "efp_visor",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1897,
+     0.2348,
+     0.2478,
+     0.22
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
  "efp_metal": {
   "name": "efp_metal",
   "mapTo": "efp_metal",
@@ -316,17 +379,38 @@
    {}
   ]
  },
- "efp_rotor_blur": {
-  "name": "efp_rotor_blur",
-  "mapTo": "efp_rotor_blur",
+ "efp_blur_front": {
+  "name": "efp_blur_front",
+  "mapTo": "efp_blur_front",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0.2478,
-     0.2478,
-     0.2478,
-     0.18
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_blur_rear": {
+  "name": "efp_blur_rear",
+  "mapTo": "efp_blur_rear",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
     ]
    },
    {},
@@ -810,17 +894,39 @@
    {}
   ]
  },
- "efp_hidden": {
-  "name": "efp_hidden",
-  "mapTo": "efp_hidden",
+ "efp_rotor_blur": {
+  "name": "efp_rotor_blur",
+  "mapTo": "efp_rotor_blur",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0,
-     0,
-     0,
-     0
+     0.2478,
+     0.2478,
+     0.2478,
+     0.18
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_glass_cracked": {
+  "name": "efp_glass_cracked",
+  "mapTo": "efp_glass_cracked",
+  "class": "Material",
+  "Stages": [
+   {
+    "colorMap": "/vehicles/ef_packhorse/textures/efp_cracked.color.png",
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
     ]
    },
    {},

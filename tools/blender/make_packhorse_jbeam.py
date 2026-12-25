@@ -18,7 +18,8 @@ from lifter_gauges import HORIZONS, NEEDLES, TILT_DEG
 from lifter_layout import HOLD, HOLD_Z, XL_BOX, XL_MESH, XL_TURN
 from lifter_materials import MATERIALS, textures
 
-BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
+# What the game swaps in: the spinning rotors' blur, and the glass once it has cracked.
+BLUR, CRACKED = 'efp_rotor_blur', 'efp_glass_cracked'
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_packhorse'
@@ -35,17 +36,24 @@ GEAR = {'fl': (1.3, -4.5), 'fr': (-1.3, -4.5), 'rl': (1.6, 4.6), 'rr': (-1.6, 4.
 # the middle between the two rotors, over the cargo hook, as on a real tandem.
 FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 400, 115
 
-FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
+# A beam pushed or pulled harder than its beamDeform (newtons) stays bent; one past its beamStrength snaps. Nothing here
+# reaches them in flight or in a landing at 3 m/s with a full load.
+FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 80000, 'beamStrength': 'FLT_MAX'}
+# The skin: lighter nodes on the nose and halfway up the sides, held to the frame by weaker beams, so a knock dents the
+# panel it hits before it bends the frame. (name, x, y, z, the frame nodes that hold it)
+SKIN = {'beamSpring': 1500000, 'beamDamp': 1500, 'beamDeform': 20000, 'beamStrength': 'FLT_MAX'}
+SKIN_KG, NOSE_Y, SIDE_Z = 22, -7.3, 1.9
 # The wheel legs. Each is a small stiff carrier (an axle, two low corners, a top and a fork) held by level arms
 # to the next station, low and high, so it can only slide straight up and down. A spring and damper strut from the low
 # corners to the roof carries the weight; past STROKE a bump stop takes over. Rates are for a whole leg.
-LEG_BEAM = {'beamSpring': 4000000, 'beamDamp': 400, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+LEG_BEAM = {'beamSpring': 4000000, 'beamDamp': 400, 'beamDeform': 110000, 'beamStrength': 'FLT_MAX'}
 LEGS = {   # by axle: the station the arms reach to, the station whose roof carries the strut, N/m, N s/m squashing and stretching
     'f': {'arms': 's0', 'strut': 's1', 'spring': 190000, 'damp': 16500, 'rebound': 26000},
     'r': {'arms': 's3', 'strut': 's4', 'spring': 330000, 'damp': 28500, 'rebound': 45500},
 }
 STROKE = 0.16                 # metres a leg squashes from standing empty to its bump stop
 STOP_SPRING, STOP_DAMP = 1200000, 15000
+STOP_DEFORM = 52000           # newtons on each of a leg's two stops before the leg gives way
 CORNER_X, AXLE_X, AXLE_Z = 0.16, 0.2, 0.45   # low corners and axle ends, either side of the leg; axle height
 # The front axles also turn about the leg, on a knuckle: a steering ram from the fork to the outer axle end turns each
 # STEER_DEG either way (keep it as in earthFreightHeli/ground.lua).
@@ -82,9 +90,9 @@ WHEEL = {
 # floor nodes, near the middle between the rotors. Turbines burn diesel happily, and truck stops sell it.
 TANK_LITRES, START_LITRES, TANK_NODES = 3800, 1900, ('s3fl', 's3fr', 's4fl', 's4fr')
 LATCH_BEAM = {'beamSpring': 100000, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
-SOLID = {   # the doors give a little when they hit something; the ramp and floor carry a loaded truck
-    'DOOR_BEAM': {'beamSpring': 400000, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
-    'RAMP_BEAM': {'beamSpring': 2500000, 'beamDamp': 1000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
+SOLID = {   # the doors give a little when they hit something, then tear off; the ramp and floor carry a loaded truck
+    'DOOR_BEAM': {'beamSpring': 400000, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 40000},
+    'RAMP_BEAM': {'beamSpring': 2500000, 'beamDamp': 1000, 'beamDeform': 'FLT_MAX', 'beamStrength': 450000},
     'DECK_BEAM': {'beamSpring': 2500000, 'beamDamp': 1000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'},
 }
 
@@ -95,9 +103,12 @@ MESHES = ['efp_cab', 'efp_cab_fine', 'efp_cockpit', 'efp_body', 'efp_body_fine',
 # one to its left and the one above it give the axes left and up, so turning about z is turning about the mast. The rear rotor turns
 # the other way. The doors and the ramp go from 0 shut to 1 open (efHeliDoors.lua); the angles match build_lifter.py's
 # DOOR_OPEN_DEG and RAMP_OPEN_DEG.
-PROPS = [('efh_rotor', 'efp_rotor_f_blades', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_blades', 's5', 'z', -1),
+# The ramp's gears turn the other way, by build_lifter.py's ARM_R + 0.012 over PINION_R for each degree of the ramp.
+RAMP_GEARS_DEG = round(115 * 0.512 / 0.045)
+PROPS = [('efh_rotor', 'efp_rotor_f_head', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_head', 's5', 'z', -1),
+         ('efh_rotor', 'efp_rotor_f_blades', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_blades', 's5', 'z', -1),
          ('efh_door_l', 'efp_door_l', 's0', 'z', -72), ('efh_door_r', 'efp_door_r', 's0', 'z', 72),
-         ('efh_ramp', 'efp_ramp', 's5', 'x', -115)]
+         ('efh_ramp', 'efp_ramp', 's5', 'x', -115), ('efh_ramp', 'efp_ramp_gears', 's5', 'x', RAMP_GEARS_DEG)]
 # What the player can click: (id, words, x, y, z, door). Each has a light node right at the latch, with one to its left
 # and one above it to say which way is which, so the click box needs no offset.
 LATCHES = [('dl_out', 'Left door latch', 1.73, -5.04, 1.33, 'l'), ('dl_in', 'Left door handle', 1.53, -5.16, 1.29, 'l'),
@@ -117,6 +128,10 @@ PANELS = [
     ('rmp', 12, 'RAMP_BEAM', ('s4fl', 's4fr', 's4rl', 's4rr', 's5fl', 's5fr', 's5rl', 's5rr'),
      [[(x, RAMP_Y, RAMP_HINGE_Z + r) for x in (1.42, 0.0, -1.42)] for r in (0.04, 0.72, 1.4, 2.08)]),
 ]
+# One beam of a door or the ramp snapping tears the whole of it off: its beams, its triangles and its mesh.
+TORN = {'dlp': 'efp_door_l', 'drp': 'efp_door_r', 'rmp': 'efp_ramp'}
+# The break group that takes each of these meshes away. efHeliFlight.lua breaks the blades' when a rotor hits something.
+LOSES = {**{mesh: mesh for mesh in TORN.values()}, 'efp_rotor_f_blades': 'efp_blades_f', 'efp_rotor_r_blades': 'efp_blades_r'}
 # The cargo floor, solid so that what drives up the ramp has something to stand on.
 DECK_Z, DECK_KG, DECK_Y = 0.95, 12, (-4.5, -2.0, 1.0, 4.0, 6.95)
 XL_KG, XL_VALUE = 46, 250       # an empty XL box: its weight and its price in the parts menu, the same as a truck's
@@ -141,10 +156,10 @@ def solid_parts(stations):
     beams = {'DOOR_BEAM': [], 'RAMP_BEAM': [], 'DECK_BEAM': []}
     for name, kg, kind, holders, rows in PANELS:
         ids, sheet = grid(name, rows)
-        tris += sheet
+        tris += [{'breakGroup': TORN[name]}] + sheet + [{'breakGroup': ''}]
         flat = [(i, *p, kg) for row, pts in zip(ids, rows) for i, p in zip(row, pts)]
         nodes += flat
-        beams[kind] += [(n[0], h) for n in flat for h in holders]
+        beams[kind] += [{'breakGroup': TORN[name]}] + [(n[0], h) for n in flat for h in holders] + [{'breakGroup': ''}]
     rows = [[(x, y, DECK_Z) for x in (1.48, 0.0, -1.48)] for y in DECK_Y]
     ids, sheet = grid('deck', rows)
     tris += sheet
@@ -239,7 +254,8 @@ def leg_struts(pos, weights):
                       'beamDamp': round(leg['damp'] / 2 / up ** 2), 'beamDampRebound': round(leg['rebound'] / 2 / up ** 2),
                       'beamPrecompression': round(1 + wound / long, 5), 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}, [a, b],
                      {'beamType': '|SUPPORT', 'beamSpring': STOP_SPRING // 2, 'beamDamp': STOP_DAMP // 2,
-                      'beamDampRebound': STOP_DAMP // 2, 'beamPrecompression': round(1 - STROKE * up / long, 5)}, [a, b]]
+                      'beamDampRebound': STOP_DAMP // 2, 'beamPrecompression': round(1 - STROKE * up / long, 5),
+                      'beamDeform': STOP_DEFORM}, [a, b], {'beamDeform': 'FLT_MAX'}]
     return rows + [{'beamType': '|NORMAL', 'beamPrecompression': 1, 'beamLongBound': 1, 'beamShortBound': 1}]
 
 
@@ -283,6 +299,22 @@ def cargo_parts(stations):
     return parts
 
 
+def skin_nodes():
+    """The nose and side panels: nodes, and the frame nodes that hold each."""
+    out = []
+    for name, x, z in (('nll', 1.2, 0.85), ('nlr', -1.2, 0.85), ('nml', 1.3, 1.7), ('nmr', -1.3, 1.7), ('nmc', 0.0, 1.3)):
+        out.append(((name, x, NOSE_Y, z, SKIN_KG), ('s0fl', 's0fr', 's0rl', 's0rr', 's0fc', 's0rc', 's1fc', 's1rc')))
+    for side, s in (('l', 1), ('r', -1)):
+        far = 'r' if side == 'l' else 'l'
+        for i, (y, half, _roof) in enumerate(STATIONS[1:], 1):               # at the stations, then between them
+            near = [f's{i}{k}{e}' for k in 'fr' for e in (side, 'c', far)]
+            out.append(((f'w{i}{side}', s * half, y, SIDE_Z, SKIN_KG), near))
+            if i < len(STATIONS) - 1:
+                holders = [f's{j}{k}{e}' for j in (i, i + 1) for k in 'fr' for e in (side, 'c')]
+                out.append(((f'v{i}{side}', s * half, (y + STATIONS[i + 1][0]) / 2, SIDE_Z, SKIN_KG), holders))
+    return out
+
+
 def station_nodes():
     nodes = []
     for i, (y, half, roof) in enumerate(STATIONS):
@@ -304,7 +336,9 @@ def build():
     gear = [n for group in legs.values() for n in group]
     latch_nodes, latch_beams, clicks = latches(stations)
     solid_nodes, solid_beams, solid_tris = solid_parts(stations)
-    every = stations + pylon + tower + gear + latch_nodes + solid_nodes
+    skin = skin_nodes()
+    panels = [n for n, _held in skin]
+    every = stations + panels + pylon + tower + gear + latch_nodes + solid_nodes
     total = sum(n[4] for n in every)
     dry = EMPTY_KG - WHEEL_KG * len(GEAR)                 # the game adds the wheels' own nodes to these
     scale = dry / total
@@ -333,14 +367,29 @@ def build():
     for k in GEAR:
         leg_beams += leg_carrier(k)
 
+    skin_beams = [(n[0], h) for n, held in skin for h in held]
+    skin_beams += [(a, b) for a, b in itertools.combinations([n[0] for n in panels if n[0][0] == 'n'], 2)]
+
     # Skin: the outside of the box, for collisions with other vehicles (no air drag: the flight script does the air).
     tris = []
     for i in range(len(STATIONS) - 1):
         a, b = f's{i}', f's{i + 1}'
-        for p, q in (('fl', 'rl'), ('rr', 'fr'), ('fr', 'fc'), ('fc', 'fl'), ('rl', 'rc'), ('rc', 'rr')):
+        for p, q in (('fr', 'fc'), ('fc', 'fl'), ('rl', 'rc'), ('rc', 'rr')):
             tris += [(a + p, b + p, b + q), (a + p, b + q, a + q)]
-    # The nose, and the bulkhead behind the pilots. The tail is open: the ramp closes it.
-    for s, flip in (('s0', False), ('s1', False)):
+        for side in 'lr':                      # each side is a fan round its panel node
+            ring = [a + 'f' + side, b + 'f' + side, f'w{i + 1}{side}', b + 'r' + side, a + 'r' + side] + ([f'w{i}{side}'] if i else [])
+            hub = f'v{i}{side}' if i else ring.pop(2)
+            fan = [(hub, p, q) for p, q in zip(ring, ring[1:] + ring[:1])]
+            if not i:
+                fan.pop(1)                     # its panel node stands on that edge
+            tris += fan if side == 'l' else [(t[0], t[2], t[1]) for t in fan]
+    # The nose: round its panel nodes to the first station. The front face, then the sides, the top and under the chin.
+    tris += [('nmc', 'nll', 'nml'), ('nmc', 'nml', 'nmr'), ('nmc', 'nmr', 'nlr'), ('nmc', 'nlr', 'nll'),
+             ('nml', 's0rl', 's0rc'), ('nml', 's0rc', 'nmr'), ('nmr', 's0rc', 's0rr'),
+             ('nll', 's0fl', 's0rl'), ('nll', 's0rl', 'nml'), ('nlr', 's0rr', 's0fr'), ('nlr', 'nmr', 's0rr'),
+             ('nll', 's0fc', 's0fl'), ('nll', 'nlr', 's0fc'), ('nlr', 's0fr', 's0fc')]
+    # The bulkhead behind the pilots. The tail is open: the ramp closes it.
+    for s, flip in (('s1', False),):
         for t in ((s + 'fl', s + 'fc', s + 'rc'), (s + 'fl', s + 'rc', s + 'rl'),
                   (s + 'fc', s + 'fr', s + 'rr'), (s + 'fc', s + 'rr', s + 'rc')):
             tris.append(tuple(reversed(t)) if flip else t)
@@ -353,7 +402,7 @@ def build():
     nodes = [['id', 'posX', 'posY', 'posZ'],
              {'collision': True, 'selfCollision': False, 'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL',
               'group': 'efp_frame'}]
-    for group in (stations, pylon, tower):
+    for group in (stations, panels, pylon, tower):
         for kg in sorted({n[4] for n in group}, reverse=True):
             nodes.append({'nodeWeight': round(kg * scale, 2)})
             nodes += node_rows([n for n in group if n[4] == kg])
@@ -394,24 +443,29 @@ def build():
                        + [['efp_tyre_' + k, ['wheel_' + k.upper(), 'tire_' + k.upper()]] for k in GEAR],
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
                    'offset', 'multiplier']]
-                 + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
+                 + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -max(360, abs(degrees)), max(360, abs(degrees)), 0, degrees]
+                    + ([{'breakGroup': LOSES[mesh]}] if mesh in LOSES else [])
                     for value, mesh, s, axis, degrees in PROPS]
                  + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'y': -1},
                      NONE, -20000, 20000, 0, per] for name, value, per, *_ in NEEDLES + HORIZONS],
         **clicks,
-        # The blur discs show only once the rotors are up to speed.
-        'glowMap': {BLUR: {'simpleFunction': {'efh_blur': 1}, 'off': HIDDEN, 'on': BLUR}},
+        # The blur discs show only once the rotors are up to speed, and broken glass turns white with cracks. 'off' is each
+        # mesh's own material: the game puts that back by itself when the value is 0.
+        'glowMap': {MATERIALS[key][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[key][0], 'on': on}
+                    for key, value, on in (('blur_f', 'efh_blur_f', BLUR), ('blur_r', 'efh_blur_r', BLUR), ('glass', 'efh_glass_cab', CRACKED),
+                                           ('glass_l', 'efh_glass_l', CRACKED), ('glass_r', 'efh_glass_r', CRACKED))},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
+                 + [dict(SKIN)] + [list(b) for b in skin_beams]
                  + [dict(LEG_BEAM)] + [list(b) for b in leg_beams]
                  + [dict(LATCH_BEAM)] + [list(b) for b in latch_beams]
-                 + [x for kind, group in solid_beams.items() for x in [dict(SOLID[kind])] + [list(b) for b in group]]
+                 + [x for kind, group in solid_beams.items() for x in [dict(SOLID[kind])] + [b if isinstance(b, dict) else list(b) for b in group]]
                  + leg_struts(pos, weights),              # last, so their settings reach no other beam
         'hydros': steering(),
         'pressureWheels': wheels(),
         'energyStorage': [['type', 'name'], ['fuelTank', 'mainTank']],
         'mainTank': {'energyType': 'diesel', 'fuelCapacity': TANK_LITRES, 'startingFuelCapacity': START_LITRES, 'fuel': {'[engineGroup]:': ['fuel']}},
-        'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in tris],
+        'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [t if isinstance(t, dict) else list(t) for t in tris],
     }
     # A beam option set inside the list stays set for later beams in the same section; end on the frame's values.
     part['beams'].append(dict(FRAME))
@@ -450,7 +504,12 @@ def materials():
             m['translucentBlendOp'] = 'LerpAlpha'
             m['translucentZWrite'] = False
         out[name] = m
-    out[HIDDEN] = {**out[BLUR], 'name': HIDDEN, 'mapTo': HIDDEN, 'Stages': [{'diffuseColor': [0, 0, 0, 0]}, {}, {}, {}]}
+    # The blur discs' own materials can't be seen; the one swapped in when they spin can.
+    out[BLUR] = {**out[MATERIALS['blur_f'][0]], 'name': BLUR, 'mapTo': BLUR}
+    for key in ('blur_f', 'blur_r'):
+        out[MATERIALS[key][0]]['Stages'] = [{'diffuseColor': [0, 0, 0, 0]}, {}, {}, {}]
+    out[CRACKED] = {**out[MATERIALS['glass'][0]], 'name': CRACKED, 'mapTo': CRACKED,
+                    'Stages': [{'colorMap': TEXTURES + 'efp_cracked.color.png', 'diffuseColor': [1, 1, 1, 1]}, {}, {}, {}]}
     return out
 
 

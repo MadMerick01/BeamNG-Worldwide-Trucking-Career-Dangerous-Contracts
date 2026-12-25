@@ -23,6 +23,7 @@ SHOTS = {
     'lifter-doors': ((9.2, -13.0, 3.0), (0.6, -4.4, 2.0), 45, False, 0),
     'lifter-freight': ((2.3, 12.4, 3.0), (0.0, 3.4, 1.75), 34, True, 0.6),
     'lifter-far': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),       # as the game draws it from far away
+    'lifter-ramp': ((0.35, 5.2, 2.35), (1.35, 7.1, 1.35), 32, True, 1.0),
     'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
 }
 

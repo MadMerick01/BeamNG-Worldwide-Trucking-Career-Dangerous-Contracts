@@ -193,6 +193,29 @@ def tiles():
             'grain': (grain, speck, 0.25), 'cloth': (cloth, weave, 0.9)}
 
 
+def cracked():
+    """Smashed safety glass that still hangs in its frame: clear between white cracks that spread from each knock. It
+    repeats every metre."""
+    n = 1024
+    picture = Image.new('L', (n, n), 0)
+    d = ImageDraw.Draw(picture)
+    for cx, cy, size in ((0.3, 0.35, 0.5), (0.78, 0.7, 0.42), (0.12, 0.85, 0.3)):
+        rays = np.sort(rng.uniform(0, 2 * np.pi, 22))
+        rings = size * np.array([0.03, 0.07, 0.13, 0.22, 0.34, 0.5, 0.72, 1.0])
+        web = [[(cx + r * np.cos(a + rng.normal(0, 0.05)), cy + r * np.sin(a + rng.normal(0, 0.05))) for r in rings * rng.uniform(0.85, 1.15)] for a in rays]
+        lines = [[(cx, cy)] + ray[:rng.integers(4, 9)] for ray in web]
+        lines += [[web[i][k], web[(i + 1) % len(web)][k]] for i in range(len(web)) for k in range(7) if rng.random() < 0.85 - 0.09 * k]
+        for line in lines:
+            for ox in (-1, 0, 1):
+                for oy in (-1, 0, 1):
+                    d.line([((x + ox) * n, (y + oy) * n) for x, y in line], fill=int(rng.uniform(150, 255)), width=int(rng.integers(2, 5)))
+    lines = np.asarray(picture).astype(np.float32) / 255
+    mist = ramp(noise(n, n, 2, 20), -1, 2.5) * 0.25
+    alpha = np.clip(0.18 + mist + lines * 0.75, 0, 0.95)
+    grey = 60 + 180 * np.clip(lines + mist, 0, 1)
+    return np.dstack([grey, grey * 1.01, grey * 1.02, alpha * 255])
+
+
 def save(name, img, out, size=None):
     img = np.clip(img, 0, 255).astype(np.uint8)
     picture = Image.fromarray(img)
@@ -214,3 +237,4 @@ if __name__ == '__main__':
     for tile, (colour, height, strength) in tiles().items():
         save(f'efp_{tile}.color.png', np.repeat((colour * 255)[..., None], 3, 2), target)
         save(f'efp_{tile}.normal.png', normal(height, strength), target)
+    save('efp_cracked.color.png', cracked(), target, 512)

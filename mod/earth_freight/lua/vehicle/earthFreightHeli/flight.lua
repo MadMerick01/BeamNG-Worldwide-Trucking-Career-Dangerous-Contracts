@@ -115,9 +115,9 @@ M.TAXI_TILT, M.TAXI_LIFT = math.rad(10), 0.5
 -- them is spent on slowing down to TOUCH m/s at the ground.
 M.AUTO_SPEED, M.AUTO_LEVER, M.AUTO_GAIN, M.FLARE, M.FLARE_GAIN, M.TOUCH = 1.03, 0.5, 8, 0.8, 0.15, 0.8
 
--- A new flight state from the maths modules (earthFreightHeli/rotor, mixer, assists, turbine and ground), engines off.
-function M.new(rotor, mixer, assists, turbine, ground)
-  return { rotor = rotor, mixer = mixer, assists = assists, turbine = turbine, ground = ground, pilot = assists.new(),
+-- A new flight state from the maths modules (earthFreightHeli/rotor, mixer, assists, turbine, ground and damage), engines off.
+function M.new(rotor, mixer, assists, turbine, ground, harm)
+  return { rotor = rotor, mixer = mixer, assists = assists, turbine = turbine, ground = ground, harm = harm, pilot = assists.new(),
            engines = turbine.new(), steer = 0, thrust = { 0, 0 }, tilt = { { 0, 0 }, { 0, 0 } }, air = {} }
 end
 
@@ -141,11 +141,15 @@ end
 -- input = { forward, right, pedal, collective, throttle, brake, fuelled (false with an empty tank) }. body = { vel, w, f, u (world vectors), mid (centre of mass),
 -- hubs = { front, rear } (positions in the same frame as mid), total (kg), I (inertia about mid), heights =
 -- { front, rear } (each hub above the ground, nil when none found), belly (lowest point above the ground), z (height
--- above sea level) }. Returns the total force F and moment T about the centre of mass (newtons, world axes, gravity
--- not included: the game adds its own) and a table of readings for the gauges.
+-- above sea level) }. s.damage, when there is one, is earthFreightHeli/damage's record: a chipped rotor lifts less and
+-- shakes, a lost one does nothing, and the engines give what they have left. Returns the total force F and moment T
+-- about the centre of mass (newtons, world axes, gravity not included: the game adds its own) and a table of readings
+-- for the gauges.
 function M.update(s, input, body, dt)
   local rotor, mixer, assists = s.rotor, s.mixer, s.assists
   local rho = rotor.density(body.z or 0)
+  local hurt = s.damage
+  s.engines.health = hurt and hurt.engines or nil
   local engines = s.turbine.step(s.engines, rho / rotor.RHO0, input.fuelled ~= false, dt)
   local n = s.engines.n
   local omega = rotor.OMEGA * n
@@ -162,8 +166,8 @@ function M.update(s, input, body, dt)
     leverHold = 0
     for i, key in ipairs({ 'front', 'rear' }) do
       local air = s.air[i] or { vc = 0, side = flat }
-      leverHold = leverHold + 0.5 * mixer.leverOf(rotor.collectiveFor(need, air.vc, air.side,
-        body.heights and body.heights[key], rho, omega))
+      leverHold = leverHold + 0.5 * mixer.leverOf(rotor.collectiveFor(need / math.max(0.5, hurt and hurt.rotors[i] or 1), air.vc,
+        air.side, body.heights and body.heights[key], rho, omega))
     end
   end
   leverHold = math.max(0, math.min(1, leverHold))
@@ -199,12 +203,17 @@ function M.update(s, input, body, dt)
     local n, vc, side, edge = M.hubAir(vel, w, r, f, u, tilt[1], tilt[2])
     s.air[i] = { vc = vc - vel.z * n.z, side = side }
     local out = rotor.step(cmd.theta, vc, side, body.heights and body.heights[key], rho, omega)
-    s.thrust[i] = M.lag(s.thrust[i], out.thrust, M.THRUST_LAG, dt)
-    local force = M.rotorForce(n, edge, s.thrust[i], out.hForce, out.blowback)
+    local whole = hurt and hurt.rotors[i] or 1
+    s.thrust[i] = M.lag(s.thrust[i], out.thrust * whole, whole > 0 and M.THRUST_LAG or 0, dt)
+    local force = M.rotorForce(n, edge, s.thrust[i], out.hForce * whole, out.blowback)
+    if hurt then
+      local ahead, across = s.harm.shake(hurt, i, s.engines.n, omega, dt)
+      force = add(force, add(mul(f, ahead), mul(cross(f, u), across)))
+    end
     F = add(F, force)
     T = add(T, cross(r, force))
     readings[key] = { thrust = s.thrust[i], theta = cmd.theta, vrs = out.vrs, stalled = out.stalled }
-    readings.power = readings.power + out.power
+    readings.power = readings.power + (whole > 0 and out.power or 0)
   end
   s.engines.load = readings.power
   F = add(F, M.drag(vel, f, u, rho))

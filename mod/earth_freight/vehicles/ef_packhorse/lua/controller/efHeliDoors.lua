@@ -7,11 +7,12 @@ M.type = 'auxiliary'
 M.defaultOrder = 61
 
 -- seconds = how long it takes to open; node = the node its sounds come from.
+-- group = the break group that tears it off (ef_packhorse.jbeam).
 -- solid = how the names of its collision nodes start; they swing by degrees about an axis through hinge, like the mesh.
 M.DOORS = {
-  l = { value = 'efh_door_l', seconds = 0.9, node = 'dl_out', solid = 'dlp', axis = 'z', degrees = -72, hinge = { x = 1.69, y = -5.98, z = 1.0 } },
-  r = { value = 'efh_door_r', seconds = 0.9, node = 'dr_out', solid = 'drp', axis = 'z', degrees = 72, hinge = { x = -1.69, y = -5.98, z = 1.0 } },
-  ramp = { value = 'efh_ramp', seconds = 8, node = 'ramp_back', motor = true, solid = 'rmp', axis = 'x', degrees = -115,
+  l = { value = 'efh_door_l', seconds = 0.9, node = 'dl_out', solid = 'dlp', group = 'efp_door_l', axis = 'z', degrees = -72, hinge = { x = 1.69, y = -5.98, z = 1.0 } },
+  r = { value = 'efh_door_r', seconds = 0.9, node = 'dr_out', solid = 'drp', group = 'efp_door_r', axis = 'z', degrees = 72, hinge = { x = -1.69, y = -5.98, z = 1.0 } },
+  ramp = { value = 'efh_ramp', seconds = 8, node = 'ramp_back', motor = true, solid = 'rmp', group = 'efp_ramp', axis = 'x', degrees = -115,
            hinge = { x = 0, y = 7.0, z = 0.95 } },
 }
 M.SOUNDS = '/vehicles/ef_packhorse/sounds/'
@@ -24,6 +25,9 @@ local sounds = {}
 local struts, set = {}, {}  -- each door's beams to the frame, and the place their lengths are set for
 
 local function place(door) return tonumber(electrics.values[door.value]) or 0 end
+
+-- Whether it has been torn off. A reset puts it back.
+local function gone(door) return beamstate and beamstate.brokenBreakGroups and beamstate.brokenBreakGroups[door.group] == true end
 
 local function nodeId(name)
   for _, n in pairs(v.data.nodes) do if n.name == name then return n.cid end end
@@ -127,8 +131,14 @@ local function updateGFX(dt)
       electrics.values[door.value] = at
       if at == to then moving[name] = nil end
     end
-    moveSolid(name, door)
-    hear(name, door, dt)
+    if gone(door) then
+      moving[name] = nil
+      local motor = sounds[door.value .. 'ramp_motor']
+      if motor then obj:setVolumePitchCT(motor, 0, 1, 0, 0) end
+    else
+      moveSolid(name, door)
+      hear(name, door, dt)
+    end
   end
 end
 
@@ -136,6 +146,10 @@ end
 local function toggle(name)
   local door = M.DOORS[name]
   if not door or v.mpVehicleType == 'R' then return end
+  if gone(door) then
+    if gui and gui.message then gui.message('Packhorse: that has been torn off. Repair it to get it back.', 4, 'efHeliDoors') end
+    return
+  end
   local to = moving[name] or (place(door) >= 0.5 and 1 or 0)
   moving[name] = 1 - to
 end
@@ -144,7 +158,7 @@ end
 local function toggleBoth()
   if v.mpVehicleType == 'R' then return end
   local open = false
-  for _, name in ipairs({ 'l', 'r' }) do open = open or (moving[name] or place(M.DOORS[name])) > 0 end
+  for _, name in ipairs({ 'l', 'r' }) do open = open or not gone(M.DOORS[name]) and (moving[name] or place(M.DOORS[name])) > 0 end
   for _, name in ipairs({ 'l', 'r' }) do moving[name] = open and 0 or 1 end
 end
 
