@@ -5,3 +5,4 @@
 - If you put a Packhorse test ZIP in your mods folder, delete it. An old one hides the new cockpit and everything else that has changed since.
 - The Packhorse's rear ramp now has motors. A motor and gearbox on each side wall grips the ramp's curved arm, and the gears turn as the ramp moves. Before, the arms ended in mid-air.
 - **The Packhorse's joystick controls are easy to find now.** They sit together at the top of Vehicle Specific in Options, Controls, with the axes first. The game used to scatter them through the list, so some, such as cyclic forward and back, were far below the rest.
+- **The Packhorse no longer keeps an old look after an update.** The game held on to its first copy of the helicopter's model, so new cockpits, wheels and doors never showed for anyone who had already flown it. You don't need to do anything: the new model loads by itself with this build.

@@ -13,7 +13,7 @@ from zipfile import ZipFile
 
 from lupa.luajit21 import LuaRuntime
 
-from tools.package import build
+from tools.package import build, mark_names
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -197,6 +197,22 @@ class PackageTest(unittest.TestCase):
         second = build(Path(self.temp.name) / 'second.zip')
         self.assertEqual(hashlib.sha256(self.output.read_bytes()).digest(),
                          hashlib.sha256(second.read_bytes()).digest())
+
+    def test_a_changed_model_or_picture_gets_a_new_name(self):
+        # The game keeps its converted copy of a file it has seen, so a changed one must not look like the old one.
+        base = 'vehicles/ef_packhorse/'
+        before = {base + 'a.dae': b'1', base + 'textures/b.color.png': b'1', base + 'c.jbeam': b'1',
+                  base + 'main.materials.json': b'{"colorMap": "/vehicles/ef_packhorse/textures/b.color.png"}'}
+        one, two = mark_names(before), mark_names({**before, base + 'a.dae': b'2'})
+        self.assertEqual(len(set(one) - set(two)), 1, 'only the changed file is renamed')
+        self.assertIn(base + 'c.jbeam', one)
+        with ZipFile(self.output) as archive:
+            names = set(archive.namelist())
+            self.assertEqual(len([n for n in names if n.startswith(base) and n.endswith('.dae')]), 1)
+            used = set(re.findall(r'"/(vehicles/ef_packhorse/textures/[^"]+)"', archive.read(base + 'main.materials.json').decode()))
+        self.assertGreater(len(used), 10)
+        self.assertEqual(used - names, set(), 'every picture the materials name is in the ZIP')
+        self.assertTrue(all(re.search(r'_[0-9a-f]{8}\.(color|normal|data)\.png$', n) for n in used), used)
 
     def test_build_number_is_stamped_into_the_download(self):
         mod = build(Path(self.temp.name) / 'numbered.zip', 160)
