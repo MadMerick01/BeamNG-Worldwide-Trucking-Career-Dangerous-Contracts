@@ -15,6 +15,8 @@ from pathlib import Path
 
 from lifter_materials import MATERIALS
 
+BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
+
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_packhorse'
 
@@ -33,7 +35,12 @@ FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamS
 GEAR_BEAM = {'beamSpring': 600000, 'beamDamp': 15000, 'beamDeform': 400000, 'beamStrength': 'FLT_MAX'}
 
 MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_ramp', 'efp_hook_c', 'efp_ramp_ram_l', 'efp_ramp_ram_r', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl',
-          'efp_gear_rr', 'efp_rotor_f_blades', 'efp_rotor_f_blur', 'efp_rotor_r_blades', 'efp_rotor_r_blur']
+          'efp_gear_rr', 'efp_rotor_f_blur', 'efp_rotor_r_blur']
+# The blades turn about their own origin, the hub, by efh_rotor (degrees, from efHeliFlight.lua): a floor node, the
+# one to its left and the one above it give the axes left and up, so turning about z is turning about the mast. The rear rotor turns
+# the other way.
+PROPS = [('efp_rotor_f_blades', 's1', 1), ('efp_rotor_r_blades', 's5', -1)]
+NONE = {'x': 0, 'y': 0, 'z': 0}
 
 
 def station_nodes():
@@ -116,6 +123,12 @@ def build():
         ],
         'controller': [['fileName'], ['efHeliFlight', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES],
+        'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
+                   'offset', 'multiplier']]
+                 + [['efh_rotor', mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {'x': 0, 'y': 0, 'z': 1}, NONE, -360, 360,
+                     0, way] for mesh, s, way in PROPS],
+        # The blur discs show only once the rotors are up to speed.
+        'glowMap': {BLUR: {'simpleFunction': {'efh_blur': 1}, 'off': HIDDEN, 'on': BLUR}},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
                  + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams],
@@ -142,6 +155,7 @@ def materials():
             m['translucentBlendOp'] = 'LerpAlpha'
             m['translucentZWrite'] = False
         out[name] = m
+    out[HIDDEN] = {**out[BLUR], 'name': HIDDEN, 'mapTo': HIDDEN, 'Stages': [{'diffuseColor': [0, 0, 0, 0]}, {}, {}, {}]}
     return out
 
 

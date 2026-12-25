@@ -158,19 +158,7 @@
     ]
    ],
    [
-    "efp_rotor_f_blades",
-    [
-     "efp_frame"
-    ]
-   ],
-   [
     "efp_rotor_f_blur",
-    [
-     "efp_frame"
-    ]
-   ],
-   [
-    "efp_rotor_r_blades",
     [
      "efp_frame"
     ]
@@ -182,6 +170,83 @@
     ]
    ]
   ],
+  "props": [
+   [
+    "func",
+    "mesh",
+    "idRef:",
+    "idX:",
+    "idY:",
+    "baseRotation",
+    "rotation",
+    "translation",
+    "min",
+    "max",
+    "offset",
+    "multiplier"
+   ],
+   [
+    "efh_rotor",
+    "efp_rotor_f_blades",
+    "s1fr",
+    "s1fl",
+    "s1rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    1
+   ],
+   [
+    "efh_rotor",
+    "efp_rotor_r_blades",
+    "s5fr",
+    "s5fl",
+    "s5rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -1
+   ]
+  ],
+  "glowMap": {
+   "efp_rotor_blur": {
+    "simpleFunction": {
+     "efh_blur": 1
+    },
+    "off": "efp_hidden",
+    "on": "efp_rotor_blur"
+   }
+  },
   "nodes": [
    [
     "id",

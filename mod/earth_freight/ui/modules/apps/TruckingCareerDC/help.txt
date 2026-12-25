@@ -213,7 +213,7 @@ The helicopter is a free mod from the BeamNG forum. The Heli tab says which one 
 Our own helicopter, the EF-2 Packhorse, is what you hire online. In single player, an early test version is in the vehicle selector under Earth Freight, but it isn't on the Heli tab yet.
 
 # flyingtruck | Packhorse | online
-Online, the Packhorse tab hires our own heavy-lift helicopter, the EF-2 Packhorse, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version: the rotor blades, gauges and ramp don't move yet.
+Online, the Packhorse tab hires our own heavy-lift helicopter, the EF-2 Packhorse, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version: the gauges and ramp don't move yet.
 The rotors start by themselves and take about 15 seconds to spin up.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.

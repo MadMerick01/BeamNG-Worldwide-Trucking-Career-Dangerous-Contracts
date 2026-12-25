@@ -338,8 +338,7 @@ AIRFOIL = [(0.5, 0.0), (0.4, 0.045), (0.2, 0.062), (-0.1, 0.05), (-0.5, 0.004), 
 
 def build_rotor(prefix, hub, phase_deg, spin):
     """Mast, swashplate, hub with grips, dampers and pitch links, and three drooping, twisted blades; plus a blur disc."""
-    m = Mesh()
-    at = Matrix.Translation(hub)
+    m = Mesh()                         # drawn round 0, 0, 0: the game turns it about the object's own origin
     h = Mesh()
     h.cylinder((0, 0, -0.28), 0.13, 0.62, 'z', 'metal', 24)
     h.cylinder((0, 0, -0.4), 0.42, 0.06, 'z', 'dark', 32)
@@ -351,7 +350,7 @@ def build_rotor(prefix, hub, phase_deg, spin):
     for i in range(12):
         a = i * math.pi / 6
         h.cylinder((math.cos(a) * 0.19, math.sin(a) * 0.19, 0.155), 0.018, 0.03, 'z', 'metal', 6)
-    m.add(h, at)
+    m.add(h)
     for i in range(BLADES):
         b = Mesh()
         b.bevel_box(0.2, 0.56, -0.13, 0.13, 0.05, 0.085, 'metal', 0.01)
@@ -382,8 +381,9 @@ def build_rotor(prefix, hub, phase_deg, spin):
                                  y * math.sin(tw) + z * math.cos(tw) - 0.0055 * max(0, r - 1) ** 2))
                 rings.append(ring)
             b.loft(rings, mat)
-        m.add(b, at @ Matrix.Rotation(math.radians(phase_deg + i * 360 / BLADES), 4, 'Z'))
+        m.add(b, Matrix.Rotation(math.radians(phase_deg + i * 360 / BLADES), 4, 'Z'))
     blades = m.to_object(f'efp_rotor_{prefix}_blades')
+    blades.location = hub
     d = Mesh()
     d.cylinder(hub + Vector((0, 0, 0.02)), ROTOR_R, 0.01, 'z', 'blur', 64)
     return blades, d.to_object(f'efp_rotor_{prefix}_blur')

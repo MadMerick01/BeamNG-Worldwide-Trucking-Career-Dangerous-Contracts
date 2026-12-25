@@ -679,5 +679,26 @@
    {},
    {}
   ]
+ },
+ "efp_hidden": {
+  "name": "efp_hidden",
+  "mapTo": "efp_hidden",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
  }
 }
