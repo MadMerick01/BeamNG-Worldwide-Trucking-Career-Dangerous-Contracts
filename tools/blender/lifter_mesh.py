@@ -264,6 +264,14 @@ class Mesh:
         return self.take(flat)
 
     # --- Out to Blender
+    def to_pivot(self, name, pivot):
+        """An object with its origin at pivot, for a part the game turns about that point."""
+        back = Vector(pivot)
+        self.verts = [v - back for v in self.verts]
+        ob = self.to_object(name)
+        ob.location = back
+        return ob
+
     def to_object(self, name):
         me = bpy.data.meshes.new(name)
         me.from_pydata(self.verts, [], self.faces)
@@ -306,14 +314,14 @@ def loft_object(name, rings, mat, mirror_cap=False):
     return m.solid([p for r in rings for p in r], faces, mat).to_object(name)
 
 
-def cut(ob, cutters):
-    """Takes the cutters out of ob; the cut faces get the cutters' materials."""
+def cut(ob, cutters, operation='DIFFERENCE'):
+    """Takes the cutters out of ob (or with INTERSECT keeps only what is inside them); the cut faces get the cutters' materials."""
     for c in cutters:
         for mat in c.data.materials:
             if mat.name not in [q.name for q in ob.data.materials]:
                 ob.data.materials.append(mat)
         mod = ob.modifiers.new('cut', 'BOOLEAN')
-        mod.operation, mod.solver, mod.object, mod.material_mode = 'DIFFERENCE', 'EXACT', c, 'TRANSFER'
+        mod.operation, mod.solver, mod.object, mod.material_mode = operation, 'EXACT', c, 'TRANSFER'
         bpy.context.view_layer.update()
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
         ob.modifiers.clear()

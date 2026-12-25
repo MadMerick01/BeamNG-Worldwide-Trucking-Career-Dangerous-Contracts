@@ -33,14 +33,48 @@ FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 40
 
 FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
 GEAR_BEAM = {'beamSpring': 600000, 'beamDamp': 15000, 'beamDeform': 400000, 'beamStrength': 'FLT_MAX'}
+LATCH_BEAM = {'beamSpring': 100000, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
-MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_ramp', 'efp_hook_c', 'efp_ramp_ram_l', 'efp_ramp_ram_r', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl',
-          'efp_gear_rr', 'efp_rotor_f_blur', 'efp_rotor_r_blur']
-# The blades turn about their own origin, the hub, by efh_rotor (degrees, from efHeliFlight.lua): a floor node, the
+MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_hook_c', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl', 'efp_gear_rr',
+          'efp_rotor_f_blur', 'efp_rotor_r_blur']
+# The turning parts: (electrics value, mesh, station whose nodes carry it, axis, degrees at 1). Each turns about its own
+# origin. The blades turn about the hub by efh_rotor (degrees, from efHeliFlight.lua): a floor node, the
 # one to its left and the one above it give the axes left and up, so turning about z is turning about the mast. The rear rotor turns
-# the other way.
-PROPS = [('efp_rotor_f_blades', 's1', 1), ('efp_rotor_r_blades', 's5', -1)]
+# the other way. The doors and the ramp go from 0 shut to 1 open (efHeliDoors.lua); the angles match build_lifter.py's
+# DOOR_OPEN_DEG and RAMP_OPEN_DEG.
+PROPS = [('efh_rotor', 'efp_rotor_f_blades', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_blades', 's5', 'z', -1),
+         ('efh_door_l', 'efp_door_l', 's0', 'z', -72), ('efh_door_r', 'efp_door_r', 's0', 'z', 72),
+         ('efh_ramp', 'efp_ramp', 's5', 'x', -115)]
+# What the player can click: (id, words, x, y, z, door). Each has a light node right at the latch, with one to its left
+# and one above it to say which way is which, so the click box needs no offset.
+LATCHES = [('dl_out', 'Left door latch', 1.73, -5.04, 1.33, 'l'), ('dl_in', 'Left door handle', 1.53, -5.16, 1.29, 'l'),
+           ('dr_out', 'Right door latch', -1.73, -5.04, 1.33, 'r'), ('dr_in', 'Right door handle', -1.53, -5.16, 1.29, 'r'),
+           ('ramp_back', 'Rear ramp latch', 0.0, 7.18, 1.8, 'ramp'), ('ramp_side', 'Rear ramp control', 1.78, 6.62, 1.6, 'ramp'),
+           ('ramp_cabin', 'Rear ramp control', 1.41, 5.65, 1.95, 'ramp'), ('ramp_pilot', 'Rear ramp switch', 0.0, -5.24, 1.26, 'ramp')]
+LATCH_KG, LATCH_ARM = 2, 0.3
 NONE = {'x': 0, 'y': 0, 'z': 0}
+
+
+def latches(stations):
+    """The latches' nodes, the beams that hold them, and the sections that make them clickable."""
+    nodes, beams = [], []
+    triggers = [['id', 'label', 'idRef:', 'idX:', 'idY:', 'type', 'size', 'baseRotation', 'rotation', 'translation',
+                 'baseTranslation']]
+    links = [['triggerId:triggers', 'action', 'targetEventId:events']]
+    events = [['id', 'title', 'desc']]
+    for name, words, x, y, z, door in LATCHES:
+        trio = [(name, x, y, z, LATCH_KG), (name + '_x', x + LATCH_ARM, y, z, LATCH_KG), (name + '_y', x, y, z + LATCH_ARM, LATCH_KG)]
+        nodes += trio
+        beams += itertools.combinations([n[0] for n in trio], 2)
+        near = sorted(stations, key=lambda n: (n[1] - x) ** 2 + (n[2] - y) ** 2 + (n[3] - z) ** 2)[:5]
+        beams += [(n[0], s[0]) for n in trio for s in near]
+        size = 0.12 if name == 'ramp_pilot' else 0.2
+        triggers.append([name, words, name, name + '_x', name + '_y', 'box', {'x': size, 'y': size, 'z': size}, NONE, NONE, NONE, NONE])
+        links.append([name, 'action0', 'toggle_' + door])
+    for door, words in (('l', 'left cockpit door'), ('r', 'right cockpit door'), ('ramp', 'rear ramp')):
+        events.append(['toggle_' + door, 'Open or close the ' + words, 'Opens or closes the ' + words,
+                       {'onDown': f"local c = controller.getController('efHeliDoors') if c then c.toggle('{door}') end"}])
+    return nodes, beams, {'triggers': triggers, 'triggerEventLinks': links, 'events': events}
 
 
 def station_nodes():
@@ -61,7 +95,8 @@ def build():
              ('tbl', 0.7, 7.0, 4.4, TOWER_KG), ('tbr', -0.7, 7.0, 4.4, TOWER_KG),
              ('hubr', *REAR_HUB, HUB_KG)]
     gear = [(f'g{k}', x, y, 0.0, GEAR_KG) for k, (x, y) in GEAR.items()]
-    every = stations + pylon + tower + gear
+    latch_nodes, latch_beams, clicks = latches(stations)
+    every = stations + pylon + tower + gear + latch_nodes
     total = sum(n[4] for n in every)
     scale = EMPTY_KG / total
     pos = {n[0]: (n[1], n[2], n[3]) for n in every}
@@ -108,6 +143,7 @@ def build():
             nodes += node_rows([n for n in group if n[4] == kg])
     nodes += [{'nodeWeight': round(GEAR_KG * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
     nodes += node_rows(gear)
+    nodes += [{'nodeWeight': round(LATCH_KG * scale, 2)}, {'collision': False}] + node_rows(latch_nodes) + [{'collision': True}]
     nodes += [{'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL'}, {'group': ''}]
 
     part = {
@@ -121,17 +157,19 @@ def build():
             {'nodeWeight': 1}, {'beamSpring': 1500, 'beamDamp': 110}, {'selfCollision': False}, {'collision': False},
             [-0.75, -5.22, 2.22, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc'],
         ],
-        'controller': [['fileName'], ['efHeliFlight', {}]],
+        'controller': [['fileName'], ['efHeliFlight', {}], ['efHeliDoors', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES],
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max',
                    'offset', 'multiplier']]
-                 + [['efh_rotor', mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {'x': 0, 'y': 0, 'z': 1}, NONE, -360, 360,
-                     0, way] for mesh, s, way in PROPS],
+                 + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -360, 360, 0, degrees]
+                    for value, mesh, s, axis, degrees in PROPS],
+        **clicks,
         # The blur discs show only once the rotors are up to speed.
         'glowMap': {BLUR: {'simpleFunction': {'efh_blur': 1}, 'off': HIDDEN, 'on': BLUR}},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
-                 + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams],
+                 + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams]
+                 + [dict(LATCH_BEAM)] + [list(b) for b in latch_beams],
         'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in tris],
     }
     # A beam option set inside the list stays set for later beams in the same section; end on the frame's values.

@@ -15,5 +15,7 @@
 "efh_yaw_left"       :{"order":11, "onChange":"input.event('efh_yaw', -VALUE, FILTERTYPE)", "title":"Packhorse: pedal left", "desc":"Turn the nose left"},
 "efh_yaw_right"      :{"order":12, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "title":"Packhorse: pedal right", "desc":"Turn the nose right"},
 "efh_assists"        :{"order":13, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleAssists() end", "title":"Packhorse: assists on and off", "desc":"Turn the flying assists on or off"},
-"efh_rotors"         :{"order":14, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleRotors() end", "title":"Packhorse: rotors on and off", "desc":"Start or stop the rotors"}
+"efh_rotors"         :{"order":14, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleRotors() end", "title":"Packhorse: rotors on and off", "desc":"Start or stop the rotors"},
+"efh_ramp"           :{"order":15, "onDown":"local c = controller.getController('efHeliDoors') if c then c.toggle('ramp') end", "title":"Packhorse: rear ramp", "desc":"Open or close the rear ramp"},
+"efh_doors"          :{"order":16, "onDown":"local c = controller.getController('efHeliDoors') if c then c.toggleBoth() end", "title":"Packhorse: cockpit doors", "desc":"Open or close both cockpit doors"}
 }
