@@ -185,27 +185,27 @@ do
   T.check(not c:rhinoThrust('up', true), 'no thrust sounds without the Rhino')
 end
 
--- Online: MadMerick's Packhorse, no mod needed, $1,000. It starts itself, so nothing is sent to it.
+-- Online: MadMerick's Waler, no mod needed, $1,000. It starts itself, so nothing is sent to it.
 do
-  T.eq(heli.ONLINE_HIRE, heli.PACKHORSE, 'online hires the Packhorse')
+  T.eq(heli.ONLINE_HIRE, heli.PACKHORSE, 'online hires the Waler')
   for _, file in ipairs({ heli.PACKHORSE.config, 'vehicles/ef_packhorse/ef_packhorse.jbeam', 'vehicles/ef_packhorse/ef_packhorse.dae' }) do
     local f = io.open(dir .. '/../mod/earth_freight/' .. file); T.check(f ~= nil, file .. ' ships'); if f then f:close() end
   end
   local c, _, g = game(heli.PACKHORSE)
   local v = c:view().heli
-  T.check(v.packhorse and not v.truck, 'the Packhorse, not the Rhino'); T.eq(v.craft, 'Packhorse', 'named so')
+  T.check(v.packhorse and not v.truck, 'the Waler, not the Rhino'); T.eq(v.craft, 'Waler', 'named so')
   T.check(v.installed and v.hireAllowed, 'nothing to install, on offer')
   c:hireHeli(); T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
-  T.eq(g.spawns[#g.spawns].config, heli.PACKHORSE.config, 'the Packhorse spawned')
+  T.eq(g.spawns[#g.spawns].config, heli.PACKHORSE.config, 'the Waler spawned')
   c:vehicleSpawned(); c:tick(0.1)
-  T.eq(c.hire.stage, 'flying', 'flying'); T.eq(c:view().flash.title, 'PACKHORSE HIRED', 'told so')
+  T.eq(c.hire.stage, 'flying', 'flying'); T.eq(c:view().flash.title, 'WALER HIRED', 'told so')
   F.advance(c, heli.START_SECONDS + 0.5)
   for _, l in ipairs(g.vehicleLuas) do T.check(l.command ~= heli.START_COMMAND, 'no hover started in it') end
   T.eq(c:view().heli.hired.hum, nil, 'no Rhino hum'); T.check(not c:rhinoThrust('up', true), 'no thrust sounds')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
-  T.check(c:awayText():find('Packhorse', 1, true) ~= nil, 'career buttons say so')
+  T.check(c:awayText():find('Waler', 1, true) ~= nil, 'career buttons say so')
   g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
-  T.eq(c:view().flash.title, 'PACKHORSE CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+  T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
 -- The Hover Rhino, if it is put back on hire: no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
@@ -243,7 +243,7 @@ do
   T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
--- The player's own Packhorse loads and unloads only on the ground; other vehicles are not asked.
+-- The player's own Waler loads and unloads only on the ground; other vehicles are not asked.
 do
   local c = game(heli.PACKHORSE)
   local height = 40

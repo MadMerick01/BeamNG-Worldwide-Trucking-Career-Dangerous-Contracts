@@ -1,5 +1,5 @@
 -- earthFreightHeli/mixer: turns the pilot's four controls into each rotor's collective and disc tilt, for MadMerick's
--- tandem-rotor EF-2 Packhorse (docs/HELICOPTER.md, "Tandem control mixing"). A tandem has no tail rotor:
+-- tandem-rotor EF-2 Waler (docs/HELICOPTER.md, "Tandem control mixing"). A tandem has no tail rotor:
 -- pitch moves thrust between the rotors, roll tilts both discs the same way, yaw tilts them opposite ways.
 -- Pure maths: no game calls. Angles out are radians.
 local M = {}

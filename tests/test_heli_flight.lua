@@ -1,4 +1,4 @@
--- MadMerick's EF-2 Packhorse (milestone 1): the rotor model, the mixer, the assists and the flight maths, then a small
+-- MadMerick's EF-2 Waler (milestone 1): the rotor model, the mixer, the assists and the flight maths, then a small
 -- flight simulator that flies the same code the game runs (earthFreightHeli/flight.update) with the real jbeam's node
 -- masses, to check it hovers, holds still, flies forward, climbs, turns and takes off.
 local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
@@ -504,7 +504,7 @@ do
 end
 
 -- ===== The game glue (efHeliFlight.lua) in a stand-in for the game's vehicle Lua ====================================
--- It flies the player's own Packhorse, and never pushes a copy of another player's online.
+-- It flies the player's own Waler, and never pushes a copy of another player's online.
 do
   local mt = {}
   mt.__index = mt

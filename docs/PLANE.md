@@ -6,9 +6,9 @@ The living copy of this document is the Claude Doc [here](https://claude.ai/arti
 
 ## The aircraft
 
-The EF-3 Jahash is a single-turbine bush freighter that lifts about 900 kg out of a 500 m strip and cruises at 240 km/h. It fills the gap between a van and the EF-2 Packhorse: faster than either, cheaper to run than the helicopter, but it needs somewhere to land.
+The EF-3 Jahash is a single-turbine bush freighter that lifts about 900 kg out of a 500 m strip and cruises at 240 km/h. It fills the gap between a van and the EF-2 Waler: faster than either, cheaper to run than the helicopter, but it needs somewhere to land.
 
-It is our own design. The shape is a high, strut-braced wing on a square freight cabin, a nose wheel, and a tail boom swept up over two clamshell doors, so cargo loads from behind. It shares the Packhorse’s orange and charcoal paint. Jahash is Lebanese Arabic for donkey: a small, stubborn load carrier to go with the Packhorse.
+It is our own design. The shape is a high, strut-braced wing on a square freight cabin, a nose wheel, and a tail boom swept up over two clamshell doors, so cargo loads from behind. It shares the Waler’s orange and charcoal paint. Jahash is Lebanese Arabic for donkey: a small, stubborn load carrier to go with the Waler.
 
 | Item | Value |
 | --- | --- |
@@ -52,7 +52,7 @@ BeamNG can put lift and drag on jbeam triangles. That is quick to set up, but it
 
 - **One source of lift.** Every aero triangle has lift and drag set to zero. Triangles are for collisions only.
 - **Push every physics step.** A force pushed once a frame arrives as one hard kick, about 33 times too strong for 1/2000 s. A rigid helicopter hides that; a wing with weight and springs shakes. Work out and apply the forces in the controller’s `update(dt)`, which runs every physics step.
-- **Brace every node in three directions.** A node held only by beams in one plane is free to slide. Our Packhorse’s skin wobbled for exactly this reason, and its test now carries over to this aircraft.
+- **Brace every node in three directions.** A node held only by beams in one plane is free to slide. Our Waler’s skin wobbled for exactly this reason, and its test now carries over to this aircraft.
 - **Real control rates.** Surfaces move at real speeds (60° a second), and their effect falls when they are deflected far or stalled.
 - **Trim is separate from the stick.** Trim shifts the neutral point; it never eats the stick’s travel.
 - **No fake shake.** Turbulence and stall buffet come from the air model, so they stop when the aircraft is parked.
@@ -80,7 +80,7 @@ The flight core never talks to BeamNG. It takes numbers and gives numbers, so th
 | `tools/blender/make_jahash_jbeam.py` | Writes the jbeam and checks its weight and bracing |
 | `tests/test_plane_flight.lua` | Flies the core and the finished controller |
 
-The turbine and sound files start from the Packhorse’s, so a fix to one should be checked against the other.
+The turbine and sound files start from the Waler’s, so a fix to one should be checked against the other.
 
 ## Airframe, weight and balance
 
@@ -129,7 +129,7 @@ Control surfaces are props turned by the flight code. They have no nodes, becaus
 | Yaw | 17,500 kg·m² | Response to the rudder |
 | Roll-yaw product | 700 kg·m² | A small tie between the two |
 
-The jbeam’s node weights must give these within 10%. A test adds them up from the file, as the Packhorse’s does.
+The jbeam’s node weights must give these within 10%. A test adds them up from the file, as the Waler’s does.
 
 ### Balance
 
@@ -363,7 +363,7 @@ With full power and no rudder at all, the simulator swung 21° left and 5 m off 
 
 ### Engine
 
-A single free turbine, built from the Packhorse’s `turbine.lua`: 500 kW at sea level for five minutes, 375 kW all day.
+A single free turbine, built from the Waler’s `turbine.lua`: 500 kW at sea level for five minutes, 375 kW all day.
 
 - **Start:** about 25 s from the starter to idle. Needs fuel and battery.
 - **Lag:** 2.5 s from idle to full power, 0.6 s for small changes. Pilots carry some power on the approach for this reason.
@@ -463,7 +463,7 @@ Use BeamNG’s own ground types for grip and drag. In the simulator, soft grass 
 
 ## Controls, assists and force feedback
 
-Every control is a named action in our own Controls group, listed together and each marked **Axis** or **Button**. The Packhorse taught us that players cannot find them otherwise.
+Every control is a named action in our own Controls group, listed together and each marked **Axis** or **Button**. The Waler taught us that players cannot find them otherwise.
 
 ### Actions
 
@@ -486,7 +486,7 @@ Every control is a named action in our own Controls group, listed together and e
 | Autopilot | Button | J | None |
 | Cargo doors | Button | B | None |
 
-These keys are a proposal. Check each against the game’s own keys and the Packhorse’s before building.
+These keys are a proposal. Check each against the game’s own keys and the Waler’s before building.
 
 ### Input shaping
 
@@ -642,7 +642,7 @@ The rule: a part stops working because its metal broke, not because a health num
 | Fuel tank | Wing root broken | Leaks, and can burn |
 | Gear leg | Beam broke | Folds; the propeller or wing hits the ground |
 
-Three lessons from the Packhorse:
+Three lessons from the Waler:
 
 - **Sense a strike by contact and depth, not by one hard jolt.** A clipped pole should cost performance, not the whole propeller.
 - **Never let one event destroy the aircraft** unless the metal itself failed.
@@ -660,7 +660,7 @@ Levers, switches, pedals and both sticks move with the controls. The clickable o
 
 ### Sound
 
-Our own recordings, made by script like the Packhorse’s.
+Our own recordings, made by script like the Waler’s.
 
 | Sound | Follows |
 | --- | --- |
@@ -683,7 +683,7 @@ The Jahash is the light, fast freighter: small urgent loads over long distances,
 
 ### Where it sits
 
-|  | EF-3 Jahash | EF-2 Packhorse |
+|  | EF-3 Jahash | EF-2 Waler |
 | --- | --- | --- |
 | Cargo weight | 920 kg with full tanks | 7,500 kg |
 | XL cargo boxes | 2 (256 slots) | 3 (384 slots) |
@@ -696,8 +696,8 @@ Weight fills up before space does: two XL boxes could hold far more than 920 kg.
 
 ### Hooking it in
 
-1. Add it to the Aircraft yard list in `carYard.lua` and to the aircraft list in `licence.lua`. Buying, trade-in and the licence check then work as they do for the Packhorse.
-2. Use the game’s own XL cargo boxes on its own cargo mounts, as the Packhorse does.
+1. Add it to the Aircraft yard list in `carYard.lua` and to the aircraft list in `licence.lua`. Buying, trade-in and the licence check then work as they do for the Waler.
+2. Use the game’s own XL cargo boxes on its own cargo mounts, as the Waler does.
 3. Add a parts list from day one: doors, seats, long-range tanks, big tyres, wheel fairings, paint.
 4. **Strips.** Give jobs a landing place: real airports and airfields from the map where they exist, otherwise a long straight clear stretch. Load and unload within 150 m of it.
 5. **Pay.** Same rules as trucks. Measure distance by road, so flying saves time instead of losing pay.

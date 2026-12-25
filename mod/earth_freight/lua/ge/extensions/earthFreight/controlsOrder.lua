@@ -1,6 +1,6 @@
 -- Keeps the Options, Controls list in order. The game sorts each section by its actions' "order", but some of its own,
 -- such as a vehicle's door toggles, have none, and sorting a number against nothing leaves the whole section shuffled:
--- MadMerick's Packhorse had its cyclic axis far below the rest of its controls. This gives those actions a place after
+-- MadMerick's Waler had its cyclic axis far below the rest of its controls. This gives those actions a place after
 -- all the others. Only the list changes, never what a control does.
 local M = {}
 

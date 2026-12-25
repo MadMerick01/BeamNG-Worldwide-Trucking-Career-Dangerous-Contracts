@@ -1,4 +1,4 @@
-"""Pictures of MadMerick's EF-2 Packhorse model, for looking at while it is being built."""
+"""Pictures of MadMerick's EF-2 Waler model, for looking at while it is being built."""
 import math
 import os
 

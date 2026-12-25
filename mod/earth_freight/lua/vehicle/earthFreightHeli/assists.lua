@@ -1,4 +1,4 @@
--- earthFreightHeli/assists: the pilot assists of MadMerick's EF-2 Packhorse (docs/HELICOPTER.md, "Controls, input and
+-- earthFreightHeli/assists: the pilot assists of MadMerick's EF-2 Waler (docs/HELICOPTER.md, "Controls, input and
 -- stability augmentation"). In Assisted mode the stick sets a lean angle, letting go levels it out, the pedal sets a turn
 -- rate and the collective sets a climb rate (centred holds height). Off passes the controls straight to the mixer.
 -- Pure maths: no game calls. Angles in radians, rates in rad/s, speeds in m/s.

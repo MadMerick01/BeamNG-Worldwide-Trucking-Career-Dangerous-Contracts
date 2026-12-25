@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the EF-2 Packhorse's instrument picture for MadMerick's helicopter: dial faces, screens, warning lights and
+"""Draws the EF-2 Waler's instrument picture for MadMerick's helicopter: dial faces, screens, warning lights and
 switch labels, laid out by tools/blender/lifter_layout.py.
 
     python tools/make_packhorse_dials.py [out_dir]
@@ -188,7 +188,7 @@ def systems_page():
     p.text(x + 18, 284, 'HOOK', 14, DIM, 'lm')
     p.box(0, 0, w, 36, (12, 18, 22))
     p.text(12, 18, 'SYSTEMS', 22, GREEN, 'lm')
-    p.text(w - 12, 18, 'EF-2 PACKHORSE', 18, INK, 'rm')
+    p.text(w - 12, 18, 'EF-2 WALER', 18, INK, 'rm')
     p.box(0, h - 34, w, h, (12, 18, 22))
     for i, t in enumerate(('ENG', 'FUEL', 'HYD', 'ELEC', 'SLING')):
         p.text(w * (i + 0.5) / 5, h - 17, t, 17, GREEN if i == 0 else DIM)
@@ -223,7 +223,7 @@ def papers():
     yield p
     p = Pen('placard')
     p.box(0, 0, p.w, p.h, (18, 18, 20), (150, 150, 146), 3, 8)
-    p.text(p.w / 2, 34, 'EF-2 PACKHORSE', 32)
+    p.text(p.w / 2, 34, 'EF-2 WALER', 32)
     p.text(p.w / 2, 70, 'MAX TAKE-OFF 18 000 KG', 23, AMBER)
     p.text(p.w / 2, 101, 'MADMERICK EARTH FREIGHT', 20, DIM)
     yield p

@@ -1,4 +1,4 @@
--- efHeliFlight: flies MadMerick's EF-2 Packhorse (milestone 1, docs/HELICOPTER.md). The game glue only: it reads the
+-- efHeliFlight: flies MadMerick's EF-2 Waler (milestone 1, docs/HELICOPTER.md). The game glue only: it reads the
 -- pilot's controls and where the helicopter is, hands them to lua/vehicle/earthFreightHeli/flight.lua (which runs the
 -- two rotors, the mixer and the assists) and pushes every node so the whole helicopter moves and turns as one, the
 -- way the Hover Rhino is flown. It also turns the rotor blades, plays the sounds, burns the fuel and works the wheel brakes
@@ -183,7 +183,7 @@ local function clearDamage()
   for value in pairs(SHOWN) do electrics.values[value] = 0 end
 end
 
--- Another player's Packhorse: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
+-- Another player's Waler: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
 local function showTheirs(dt)
   local rpm = tonumber(electrics.values.efh_rpm) or (v.mpVehicleType == 'R' and sound and sound.FULL_RPM) or 0
   local turbines = tonumber(electrics.values.efh_ng) or (sound and rpm / sound.FULL_RPM) or 0
@@ -212,7 +212,7 @@ local function burn(t, litres, dt)
   if share > 0.12 then warned = false
   elseif not warned and litres > 0 then
     warned = true
-    say('Packhorse: fuel is low. Land and refuel soon.', 8)
+    say('Waler: fuel is low. Land and refuel soon.', 8)
   end
 end
 
@@ -270,16 +270,16 @@ local function broke(what, which)
   local side = which == 1 and 'front' or 'rear'
   if what == 'hit' then
     knock('blade_hit')
-    say('Packhorse: the ' .. side .. ' rotor hit something. It lifts less now: land and get it repaired.', 6)
+    say('Waler: the ' .. side .. ' rotor hit something. It lifts less now: land and get it repaired.', 6)
   elseif what == 'rotor' then
     electrics.values[which == 1 and 'efh_lost_f' or 'efh_lost_r'] = 1
     local r = state.damage.rotors
     if r[1] == 0 and r[2] == 0 then state.engines.on = false end        -- nothing left to turn
-    say('Packhorse: the ' .. side .. ' rotor has lost its blades!', 8)
+    say('Waler: the ' .. side .. ' rotor has lost its blades!', 8)
   elseif what == 'engine' then
     local e = state.damage.engines
-    say(e[1] == 0 and e[2] == 0 and 'Packhorse: both engines have failed. Keep some forward speed and glide down.'
-      or 'Packhorse: the ' .. (which == 1 and 'left' or 'right') .. ' engine has failed. The other one carries on: land soon.', 8)
+    say(e[1] == 0 and e[2] == 0 and 'Waler: both engines have failed. Keep some forward speed and glide down.'
+      or 'Waler: the ' .. (which == 1 and 'left' or 'right') .. ' engine has failed. The other one carries on: land soon.', 8)
   elseif what == 'glass' then
     electrics.values['efh_glass_' .. which] = 1
   end
@@ -312,7 +312,7 @@ end
 
 local function value(name) return tonumber(electrics.values[name .. '_input']) or 0 end
 
--- Whether this copy is the player's to fly. Online, every player's game also has a copy of everyone else's Packhorse,
+-- Whether this copy is the player's to fly. Online, every player's game also has a copy of everyone else's Waler,
 -- which BeamMP moves by itself: pushing those too would fight it. So it flies only once the player has sat in it, and
 -- never one BeamMP marks as another player's.
 local function isOurs()
@@ -331,7 +331,7 @@ local function updateGFX(dt)
   end
   if not greeted then
     greeted = true
-    if not state.engines.on then say('Packhorse: press I to start the engines. They take about 20 seconds.', 10) end
+    if not state.engines.on then say('Waler: press I to start the engines. They take about 20 seconds.', 10) end
   end
   local pos, vel = obj:getPosition(), obj:getVelocity()
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
@@ -397,7 +397,7 @@ local function toggleAssists()
   if not state then return end
   state.pilot.mode = state.pilot.mode == 'assisted' and 'off' or 'assisted'
   state.assists.reset(state.pilot)
-  say('Packhorse assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3)
+  say('Waler assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3)
 end
 
 -- A joystick's throttle as the collective lever, 0 to 1 (the collective lever axis).
@@ -413,18 +413,18 @@ local function toggleEngines()
   if e.on then
     if state.airborne and not (askedAt and clock - askedAt <= 3) then
       askedAt = clock
-      return say('Packhorse: you are flying. Press again to stop the engines.', 3)
+      return say('Waler: you are flying. Press again to stop the engines.', 3)
     end
     e.on = false
-    return say('Packhorse engines stopping', 3)
+    return say('Waler engines stopping', 3)
   end
   local d = state.damage
-  if d and d.rotors[1] == 0 and d.rotors[2] == 0 then return say('Packhorse: both rotors are gone. Repair it first.', 5) end
-  if d and d.engines[1] == 0 and d.engines[2] == 0 then return say('Packhorse: both engines are wrecked. Repair it first.', 5) end
+  if d and d.rotors[1] == 0 and d.rotors[2] == 0 then return say('Waler: both rotors are gone. Repair it first.', 5) end
+  if d and d.engines[1] == 0 and d.engines[2] == 0 then return say('Waler: both engines are wrecked. Repair it first.', 5) end
   local fuel = tank()
-  if fuel and fuel.remainingVolume <= 0.5 then return say('Packhorse: the tank is empty. Refuel first.', 5) end
+  if fuel and fuel.remainingVolume <= 0.5 then return say('Waler: the tank is empty. Refuel first.', 5) end
   e.on, replay = true, true
-  say('Packhorse engines starting. Wait for the rotors to reach full speed.', 5)
+  say('Waler engines starting. Wait for the rotors to reach full speed.', 5)
 end
 
 M.init = init

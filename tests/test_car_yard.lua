@@ -134,7 +134,7 @@ do
   T.eq(c:buyAircraft(1), false, 'only from its own yard')
   c:openAircraftYard()
   local v = c:carYardView()
-  T.eq(v.aircraftYard, true, 'the Aircraft yard'); T.eq(v.aircraft[1].name, 'EF-2 Packhorse', 'sells the Packhorse')
+  T.eq(v.aircraftYard, true, 'the Aircraft yard'); T.eq(v.aircraft[1].name, 'EF-2 Waler', 'sells the Waler')
   T.eq(v.aircraft[1].allowed, false, 'not without a Pilot licence'); T.eq(v.pilot.canBuy, true, 'which can be bought at once')
   spawned = nil
   T.eq(c:buyAircraft(1), false, 'refused'); T.check(c.carFeedback:find('Pilot licence', 1, true) ~= nil, 'with why'); T.eq(spawned, nil, 'and nothing comes out')
@@ -144,7 +144,7 @@ do
   T.eq(c.secondHand.price, 2400000, 'at its price')
   -- Owned: it takes jobs with a Learner licence and a Pilot licence, and its km add nothing.
   local owned, km = c.ownedParts, c.profile.progression.licence.km
-  c.ownedParts = { id = 5, model = 'ef_packhorse', name = 'Packhorse', parts = {} }
+  c.ownedParts = { id = 5, model = 'ef_packhorse', name = 'Waler', parts = {} }
   T.eq(c:jobLicenceProblem(), nil, 'jobs in it need no truck licence')
   c:licenceDrive(50); T.eq(c.profile.progression.licence.km, km, 'flying earns no truck licence km')
   T.eq((c:licenceView() or {}).rig, nil, 'and the licence card says nothing of its class')
@@ -197,5 +197,13 @@ T.eq(spawned, 'box box.pc', 'correct config selected')
 T.eq(c.cameraCarry, true, 'remembers camera')
 T.eq(c:carYardView(), nil, 'yard closed for bill')
 T.eq(c:reviewYardTrailer(1), false, 'no duplicate preview')
+
+-- The EF-2 Waler was the EF-2 Packhorse: one saved under the old name comes back with the new one.
+do
+  local P = require('earthFreight/persistence')
+  local car = { config = { model = 'ef_packhorse', parts = {} }, name = 'EF-2 Packhorse' }
+  T.eq((P.storedCar(car) or {}).name, 'EF-2 Waler', 'a parked one is renamed')
+  car.name = 'My truck'; T.eq((P.storedCar(car) or {}).name, 'My truck', 'nothing else is')
+end
 
 T.done('car yard')

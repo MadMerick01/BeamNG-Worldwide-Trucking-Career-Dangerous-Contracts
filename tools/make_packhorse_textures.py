@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paints the EF-2 Packhorse's textures from scratch for MadMerick's helicopter: nothing is borrowed.
+"""Paints the EF-2 Waler's textures from scratch for MadMerick's helicopter: nothing is borrowed.
 
     python tools/make_packhorse_textures.py [out_dir]
 
@@ -118,7 +118,7 @@ def decals(img):
     white, black = (232, 230, 222), (28, 28, 30)
     for view, s in (('left', 1), ('right', -1)):
         x = 1.7 * s
-        stencil(d, view, (x, 5.35, 3.0), 'EF-2 PACKHORSE', 0.13, white)
+        stencil(d, view, (x, 5.35, 3.0), 'EF-2 WALER', 0.13, white)
         stencil(d, view, (x, 5.35, 2.89), 'MADMERICK EARTH FREIGHT', 0.06, white)
         stencil(d, view, (x, 6.35, 3.6), 'DANGER', 0.12, white)
         stencil(d, view, (x, 6.35, 3.46), 'HOT EXHAUST', 0.08, white)

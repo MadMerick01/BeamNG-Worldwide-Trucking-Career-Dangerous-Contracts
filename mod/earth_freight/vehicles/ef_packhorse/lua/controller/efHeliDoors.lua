@@ -1,4 +1,4 @@
--- efHeliDoors: the EF-2 Packhorse's two cockpit doors and its rear ramp (MadMerick's helicopter, docs/HELICOPTER.md).
+-- efHeliDoors: the EF-2 Waler's two cockpit doors and its rear ramp (MadMerick's helicopter, docs/HELICOPTER.md).
 -- Clicking a latch or pressing a key calls toggle(). Each door's place is one electrics value, 0 shut to 1 open, which
 -- turns the door's mesh (the props in ef_packhorse.jbeam). The sounds follow that value, not the key press, so they
 -- also play on another player's copy, where BeamMP brings the value in.
@@ -147,7 +147,7 @@ local function toggle(name)
   local door = M.DOORS[name]
   if not door or v.mpVehicleType == 'R' then return end
   if gone(door) then
-    if gui and gui.message then gui.message('Packhorse: that has been torn off. Repair it to get it back.', 4, 'efHeliDoors') end
+    if gui and gui.message then gui.message('Waler: that has been torn off. Repair it to get it back.', 4, 'efHeliDoors') end
     return
   end
   local to = moving[name] or (place(door) >= 0.5 and 1 or 0)

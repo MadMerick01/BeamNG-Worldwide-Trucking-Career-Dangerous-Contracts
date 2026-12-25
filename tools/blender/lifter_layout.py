@@ -1,4 +1,4 @@
-"""Where the EF-2 Packhorse's surfaces sit on its textures (MadMerick's helicopter). Shared by the Blender model, which
+"""Where the EF-2 Waler's surfaces sit on its textures (MadMerick's helicopter). Shared by the Blender model, which
 gives each face its place, and tools/make_packhorse_textures.py, which paints the pictures. Plain Python only.
 
 The outside paint has one picture for the whole helicopter: each face is looked at from the side it faces most, and

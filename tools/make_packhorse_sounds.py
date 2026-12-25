@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the EF-2 Packhorse's sounds from scratch for MadMerick's helicopter: no recordings, so nothing is borrowed.
+"""Makes the EF-2 Waler's sounds from scratch for MadMerick's helicopter: no recordings, so nothing is borrowed.
 
     python tools/make_packhorse_sounds.py [out_dir]
 

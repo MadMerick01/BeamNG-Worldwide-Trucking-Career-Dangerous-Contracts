@@ -1,4 +1,4 @@
--- earthFreightHeli/ground: MadMerick's EF-2 Packhorse on its wheels (docs/HELICOPTER.md, "Ground handling"). From the pilot's
+-- earthFreightHeli/ground: MadMerick's EF-2 Waler on its wheels (docs/HELICOPTER.md, "Ground handling"). From the pilot's
 -- controls it works out the wheel brakes, the parking brake, how far the front wheels steer and how hard the rotors
 -- pull it along the ground. With assists on, the stick taxis it: forward rolls it forward, back stops it and then rolls
 -- it backwards, and letting go stops it and parks it. Pure maths: no game calls.

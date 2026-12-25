@@ -1,4 +1,4 @@
-"""The gauges that move on the EF-2 Packhorse's dash (MadMerick's helicopter): shared by the Blender model, which draws
+"""The gauges that move on the EF-2 Waler's dash (MadMerick's helicopter): shared by the Blender model, which draws
 the needles, and the jbeam script, which turns them. Plain Python only.
 
 Places are on the dash, in the pilot's view: a = right, b = up, in metres from the middle of its lower edge.

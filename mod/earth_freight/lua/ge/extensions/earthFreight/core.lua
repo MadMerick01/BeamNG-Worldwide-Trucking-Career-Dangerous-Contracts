@@ -2184,12 +2184,12 @@ function M.new(deps)
     return places.at(sample)
   end
 
-  -- Why the player's own Packhorse can't load or unload yet: a hover counts as stopped, but it has to be on the ground.
+  -- Why the player's own Waler can't load or unload yet: a hover counts as stopped, but it has to be on the ground.
   -- Nil on the ground, in any other vehicle, and when the height can't be read.
   function c:flyingProblem()
     if self.onFoot or not self.aircraft or not self.ownedParts or self.ownedParts.model ~= heli.PACKHORSE.model then return nil end
     local height = self.aircraft:height()
-    return height and height > heli.LANDED_METRES and 'Land first: the Packhorse has to be on the ground.' or nil
+    return height and height > heli.LANDED_METRES and 'Land first: the Waler has to be on the ground.' or nil
   end
 
   -- Why taking or delivering a job at this place is not possible now, or nil when it is.

@@ -1,4 +1,4 @@
--- earthFreightHeli/rotor: one rotor of MadMerick's EF-2 Packhorse as a disc, by blade-element and momentum theory
+-- earthFreightHeli/rotor: one rotor of MadMerick's EF-2 Waler as a disc, by blade-element and momentum theory
 -- (docs/HELICOPTER.md, "Flight model: rotor physics"). From blade pitch, rotor speed, the air through the disc and the
 -- height above the ground it gives thrust, rotor drag, blowback and power. Translational lift, ground effect, the climb
 -- penalty, vortex ring state and autorotation all come out of the same few equations. Pure maths: no game calls, so

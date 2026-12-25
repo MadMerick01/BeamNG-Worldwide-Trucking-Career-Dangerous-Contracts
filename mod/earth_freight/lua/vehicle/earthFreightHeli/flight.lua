@@ -1,4 +1,4 @@
--- earthFreightHeli/flight: the rigid-body side of MadMerick's EF-2 Packhorse. Turns each rotor's thrust into a force
+-- earthFreightHeli/flight: the rigid-body side of MadMerick's EF-2 Waler. Turns each rotor's thrust into a force
 -- in the world, adds the fuselage's air drag, and works out the turn (angular acceleration) the forces give about the
 -- centre of mass from the node masses. Pure maths on plain {x, y, z} tables: no game calls, so it is tested outside the
 -- game. The game glue (vehicles/ef_packhorse/lua/controller/efHeliFlight.lua) feeds it positions from BeamNG.

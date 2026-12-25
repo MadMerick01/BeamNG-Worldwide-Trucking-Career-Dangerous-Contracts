@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the EF-2 Packhorse's jbeam and materials (milestone 1) for MadMerick's helicopter, by docs/HELICOPTER.md.
+"""Writes the EF-2 Waler's jbeam and materials (milestone 1) for MadMerick's helicopter, by docs/HELICOPTER.md.
 
     python tools/blender/make_packhorse_jbeam.py
 
@@ -423,7 +423,7 @@ def build():
     nodes += [{'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL'}, {'group': ''}]
 
     part = {
-        'information': {'authors': 'MadMerick', 'name': 'EF-2 Packhorse Lifter (test frame)', 'value': 2400000},
+        'information': {'authors': 'MadMerick', 'name': 'EF-2 Waler Lifter (test frame)', 'value': 2400000},
         'slotType': 'main',
         'slots': [['type', 'default', 'description']]
                  + [['ef_packhorse_hold_' + place, '', f'Cargo Hold ({place})'] for place, _y in HOLD],
