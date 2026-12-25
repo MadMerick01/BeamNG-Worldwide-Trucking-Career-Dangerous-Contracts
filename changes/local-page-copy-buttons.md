@@ -1,0 +1,1 @@
+- **Buy MadMerick a coffee now sits at the top of the dash**, in a slim line above your money. Pressing it copies the Ko-fi link for you to paste into your web browser. It has left the ⋯ menu, and it is still at the foot of Dispatch. The mod stays free to play.

@@ -1134,6 +1134,30 @@ test('Street View: the address sits in a box with a Copy button, which only copi
   assert.equal(a.commands.at(-1), 'setClipboard("http://127.0.0.1:47170/")')
 })
 
+test('every local page Copy button copies the browser window address the game really hands out', () => {
+  const a = readyApp()
+  const pages = [
+    ['copyStreetView', { streetView: { on: true, url: 'http://127.0.0.1:47170/window/street-view' } }, 'http://127.0.0.1:47170/window/street-view'],
+    ['copyBaseMap', { baseMap: { on: true, url: 'http://127.0.0.1:47170/window/base-map' } }, 'http://127.0.0.1:47170/window/base-map'],
+    ['copyRadio', { radio: { on: true, url: 'http://127.0.0.1:47170/window/radio' } }, 'http://127.0.0.1:47170/window/radio'],
+    ['copyNavigation', { navigation: { url: 'http://127.0.0.1:47170/window/stickman_gps' } }, 'http://127.0.0.1:47170/window/stickman_gps'],
+    ['copyTrackMaker', { trials: { builder: { mapUrl: 'http://127.0.0.1:47170/window/track-maker' } } }, 'http://127.0.0.1:47170/window/track-maker'],
+  ]
+  for (const [fn, state, url] of pages) {
+    a.state(Object.assign({ state: 'READY' }, state))
+    const before = a.commands.length
+    a.scope[fn]()
+    assert.equal(a.commands.length, before + 1, fn + ' copies')
+    assert.equal(a.commands.at(-1), 'setClipboard("' + url + '")', fn)
+  }
+  // Another tab's address, or one that is not on this computer, is never copied.
+  const before = a.commands.length
+  a.state({ state: 'READY', radio: { on: true, url: 'http://127.0.0.1:47170/window/base-map' } }); a.scope.copyRadio()
+  a.state({ state: 'READY', radio: { on: true, url: 'http://evil.example:47170/window/radio' } }); a.scope.copyRadio()
+  a.state({ state: 'READY', radio: { on: true, url: 'http://127.0.0.1:47170/window/radio");os.exit()--' } }); a.scope.copyRadio()
+  assert.equal(a.commands.length, before)
+})
+
 test('real businesses: the HUD picks one that suits the load, moves it to the road and tells the game', async () => {
   const asked = []
   const shops = [
@@ -1725,7 +1749,7 @@ test('the While you were away card: places read as 1st, 2nd, 3rd, and Got it clo
   assert.equal(a.commands.at(-1), fixed('dismissAway()'))
   assert.ok(html.includes('WHILE YOU WERE AWAY') && html.includes('ng-click="dismissAway()"'), 'the card and its button')
 })
-test('Buy MadMerick a coffee sits in the dash\'s ⋯ menu and at the foot of Dispatch, and copies the Ko-fi link without opening anything', () => {
+test('Buy MadMerick a coffee sits at the top of the dash and at the foot of Dispatch, and copies the Ko-fi link without opening anything', () => {
   const a = app()
   const count = a.commands.length
   a.scope.copySupport()
@@ -1736,8 +1760,11 @@ test('Buy MadMerick a coffee sits in the dash\'s ⋯ menu and at the foot of Dis
   assert.ok(rail.indexOf('openIntro()') < rail.indexOf('ng-click="copySupport()"'), 'at the foot of the desk\'s side, under the profile')
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   const menu = dash.slice(dash.indexOf('class="ef-dmenu"'))
-  assert.ok(menu.includes('ng-click="copySupport()"') && menu.includes('ng-click="save()"') && menu.includes('ng-click="help()"'), 'in the dash\'s ⋯ menu, with Save and Help')
-  assert.ok(!dash.includes('A TRUCKING CAREER'), 'the dash has no title bar: the money comes first')
+  assert.ok(!menu.includes('copySupport()') && menu.includes('ng-click="save()"') && menu.includes('ng-click="help()"'), 'no longer in the dash\'s ⋯ menu')
+  const strip = dash.indexOf('class="ef-dsupport"')
+  assert.ok(strip >= 0 && strip < dash.indexOf('title="Your money"'), 'a strip at the top of the dash, above the money')
+  assert.ok(dash.slice(strip, dash.indexOf('class="ef-dtop"')).includes('ng-click="copySupport()"'), 'its button copies the link')
+  assert.ok(!dash.includes('A TRUCKING CAREER'), 'the dash has no title bar')
   assert.equal(html.split('copySupport()').length, 3, 'on the HUD and the desk, nowhere else')
   for (const part of ['This mod will always be free to play', 'Buy MadMerick a coffee', 'Ko-fi link copied', 'Paste it into your web browser. Thank you!']) assert.ok(html.includes(part), part)
 })

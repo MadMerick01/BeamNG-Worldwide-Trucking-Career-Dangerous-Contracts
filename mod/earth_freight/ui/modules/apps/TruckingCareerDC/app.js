@@ -2408,27 +2408,29 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         var text = scope.coordinates(position)
         if (text) call('setClipboard("' + text + '")')
       }
-      // The Street View address, for when the browser did not open by itself.
+      // The addresses of the mod's own pages, for when the browser did not open by itself. The game hands out the
+      // browser window's address at a tab (http://127.0.0.1:<port>/window/<tab>); the page's own address works too.
+      // Only this computer's pages are copied, so nothing else can reach the game's Lua.
+      var copyLocalPage = function (url, tab, page) {
+        if (typeof url !== 'string') return
+        var m = /^http:\/\/127\.0\.0\.1:\d+(\/[A-Za-z0-9_\/-]*)$/.exec(url)
+        if (m && (m[1] === '/window/' + tab || m[1] === page)) call('setClipboard("' + url + '")')
+      }
       scope.copyStreetView = function () {
-        var url = scope.data && scope.data.streetView && scope.data.streetView.url
-        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/$/.test(url)) call('setClipboard("' + url + '")')
+        copyLocalPage(scope.data && scope.data.streetView && scope.data.streetView.url, 'street-view', '/')
       }
       scope.copyBaseMap = function () {
-        var url = scope.data && scope.data.baseMap && scope.data.baseMap.url
-        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/bases$/.test(url)) call('setClipboard("' + url + '")')
+        copyLocalPage(scope.data && scope.data.baseMap && scope.data.baseMap.url, 'base-map', '/bases')
       }
       scope.copyNavigation = function () {
-        var url = scope.data && scope.data.navigation && scope.data.navigation.url
-        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/window\/stickman_gps$/.test(url)) call('setClipboard("' + url + '")')
+        copyLocalPage(scope.data && scope.data.navigation && scope.data.navigation.url, 'stickman_gps', '/navigation/')
       }
       scope.copyTrackMaker = function () {
         var b = scope.data && scope.data.trials && scope.data.trials.builder
-        var url = b && b.mapUrl
-        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/track-maker$/.test(url)) call('setClipboard("' + url + '")')
+        copyLocalPage(b && b.mapUrl, 'track-maker', '/track-maker')
       }
       scope.copyRadio = function () {
-        var url = scope.data && scope.data.radio && scope.data.radio.url
-        if (typeof url === 'string' && /^http:\/\/127\.0\.0\.1:\d+\/radio$/.test(url)) call('setClipboard("' + url + '")')
+        copyLocalPage(scope.data && scope.data.radio && scope.data.radio.url, 'radio', '/radio')
       }
       // The Copy link button under the HUD's title: copies MadMerick's Ko-fi page for the player to paste
       // into their browser. It doesn't open the browser, so the game stays in front.
