@@ -6,6 +6,18 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 501 · 25 Dec 2026
+
+- **You can hire the EF-2 Waler from the Garage's Shop.** Press Hire EF-2 Waler, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the button beside Relocate, which is now called Hire EF-2 Waler too.
+- Both buttons hire the Waler in single player as well as online, in place of the Bell 407. It comes with this mod, so you no longer need the Bell 407 mod for heli flights.
+- Your saves still work. There's nothing you need to do.
+- **The Waler's cockpit dials now show what its engines are really doing.** Exhaust heat (EGT), oil pressure, oil temperature, hydraulics and volts used to copy other gauges. Now they rise and fall with the engines: the exhaust gets hot while an engine lights, the oil warms up slowly, and the volts drop while the starter is turning.
+- Each side of the Waler's dash reads its own engine. If the right engine is wrecked, the right side's needles drop and the left side's stay up.
+- The row of warning lights above the Waler's screens works. You'll see low rotor speed, oil, hydraulics, low fuel, an open ramp or door, a wrecked engine, and green lights for the generators and battery. SLING stays dark, because there's no sling hook yet.
+- The Waler's artificial horizon now shows the nose going up and down as well as leaning, and the clock tells your own time.
+- The Waler's turbine gauge no longer shows red in a normal heavy hover.
+- Your saves and any Waler you own still work. There's nothing you need to do.
+
 ## Build 499 · 25 Dec 2026
 
 - **The Packhorse helicopter is now called the EF-2 Waler**, after the tough Australian stock horse. The new name is on the HUD, the help page, the Aircraft yard, the controls, the dials and the helicopter's side.
