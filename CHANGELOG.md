@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 509 · 25 Dec 2026
+
+- **The EF-3 Jahash has a far more detailed model, inside and out.** Outside it has cabin windows you can see through, door hinges and handles, steps, cooling slats, fuel caps, aerials, landing lights, a red beacon, brakes, extra wing struts and a tail skid.
+- The Jahash's paint now shows panel lines, rivets, dust, exhaust stains and chips, and its metal, floor and seats have their own textures.
+- The freight bay has padded walls, a cargo net behind the pilots, tie-down rings and straps, ducts and pipes overhead, a fire extinguisher and a first-aid box.
+- The Jahash's cockpit has seat belts, rudder pedals, engine levers, door panels, overhead switches and a compass. These are for show: they don't move yet.
+- It flies and carries the same as before, and your saves still work.
+
 ## Build 507 · 25 Dec 2026
 
 - **The needles on the gauges can now be seen** in the EF-3 Jahash and the EF-2 Waler. They were moving all along, but they faced away from the pilots, so the game never drew them.

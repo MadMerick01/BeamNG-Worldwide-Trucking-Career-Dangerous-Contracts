@@ -1,5 +1,0 @@
-- **The EF-3 Jahash has a far more detailed model, inside and out.** Outside it has cabin windows you can see through, door hinges and handles, steps, cooling slats, fuel caps, aerials, landing lights, a red beacon, brakes, extra wing struts and a tail skid.
-- The Jahash's paint now shows panel lines, rivets, dust, exhaust stains and chips, and its metal, floor and seats have their own textures.
-- The freight bay has padded walls, a cargo net behind the pilots, tie-down rings and straps, ducts and pipes overhead, a fire extinguisher and a first-aid box.
-- The Jahash's cockpit has seat belts, rudder pedals, engine levers, door panels, overhead switches and a compass. These are for show: they don't move yet.
-- It flies and carries the same as before, and your saves still work.
