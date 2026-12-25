@@ -27,6 +27,7 @@ SURFACES = {
     'efj_rudder_l': (1.925, TAIL_HINGE_Y, 2.9), 'efj_rudder_r': (-1.925, TAIL_HINGE_Y, 2.9),
 }
 
+EYE = (0.41, -1.22, 2.39)               # the pilot's, on the left
 NOSE_WHEEL, MAIN_WHEEL = (0.0, -3.61), (1.5, 1.25)
 NOSE_R, MAIN_R = 0.275, 0.472
 MOUNT = (0.87, 0.92, 1.09)              # where a main leg meets the cabin

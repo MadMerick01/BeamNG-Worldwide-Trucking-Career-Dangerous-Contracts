@@ -4,8 +4,9 @@
     blender -b -P tools/blender/export_jahash.py -- ef_jahash.dae [picture_dir [draft] [shot ...]]
 
 It opens 'EF-3 Jahash.blend' (made by build_jahash.py), joins its hundreds of pieces into the meshes that
-make_jahash_jbeam.py hangs on the frame, cuts the flaps, ailerons, elevator and rudders free at their hinges and the wings' outer parts at TIP_X, and leaves
-out the demo pallet and the studio. The .blend is not changed. Pictures get plain boxes in place of the game's own.
+make_jahash_jbeam.py hangs on the frame, cuts the flaps, ailerons, elevator and rudders free at
+their hinges and the wings' outer parts at TIP_X, puts in the dash (jahash_dash.py), and leaves out the demo pallet and
+the studio. The .blend is not changed. Pictures get plain boxes in place of the game's own.
 """
 import math
 import os
@@ -18,10 +19,12 @@ import bmesh
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import jahash_dash as dash  # noqa: E402
 import jahash_layout as L  # noqa: E402
 from jahash_materials import FROM_BLEND, MATERIALS  # noqa: E402
 
 BLEND = Path(__file__).resolve().parent / 'EF-3 Jahash.blend'
+DIALS = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/ef_jahash/textures/efj_dials.color.png'
 OUTLINE = 0.02            # the thin rods that draw the flaps' edges are no thicker than this; real gaps replace them
 
 
@@ -99,12 +102,16 @@ def build():
     groups = {c.name[:2]: [o for o in c.objects if o.type in ('MESH', 'FONT')] for c in scene.collection.children}
     old = list(scene.collection.children)
     make_materials()
+    dash.use_our_materials()
     piles = {}
+    lining = None
 
     def pile(name):
         return piles.setdefault(name, Pile(name))
 
     for ob in groups['01']:
+        if base(ob) == 'Turbo cowling':
+            lining = dash.open_cowling(ob)
         pile('efj_glass' if base(ob) in ('Windshield', 'Side glazing') else 'efj_body').add(ob)
     ahead, behind = Vector((0, -1, 0)), Vector((0, 1, 0))
     wing_line, tail_line = Vector((0, L.WING_HINGE_Y, 0)), Vector((0, L.TAIL_HINGE_Y, 0))
@@ -158,7 +165,8 @@ def build():
         else:
             pile('efj_body' if kind == 'Gear mount' else 'efj_leg_' + k).add(ob)
     for ob in groups['05']:
-        pile('efj_cockpit').add(ob)
+        if base(ob) not in dash.OLD:
+            pile('efj_cockpit').add(ob)
     for ob in groups['06']:
         pile('efj_cabin').add(ob)
     for ob in groups['07']:
@@ -174,7 +182,7 @@ def build():
     origins = {**L.SURFACES, 'efj_prop': L.PROP_HUB, 'efj_hatch': L.HATCH_HINGE}
     objects = [p.to_object(origins.get(name, (0, 0, 0))) for name, p in piles.items()]
     scene.collection.objects.link(blur)
-    objects.append(blur)
+    objects += [blur, dash.finish(lining, 'efj_lining', (0, 0, 0))] + dash.build()
     for c in old:
         for ob in list(c.objects):
             bpy.data.objects.remove(ob)
@@ -204,7 +212,9 @@ SHOTS = {
     'jahash-freight': ((6.6, 2.0, 2.0), (0, 0.25, 1.45), 40, 0.8, False),     # through the cabin wall, for the boxes
     'jahash-cargo': ((0.0, 2.95, 2.12), (0, -0.4, 1.25), 18, 1.6, False),
     'jahash-hatch': ((0.75, 8.6, 1.3), (0, 1.5, 1.5), 42, 1.0, False),
-    'jahash-pilot': ((0.41, -1.36, 2.42), (0.3, -6.0, 2.15), 17, 0.8, False),
+    'jahash-pilot': ((*L.EYE,), (0.37, -2.0, 2.03), 15, 1.2, True),
+    'jahash-dash': ((0.12, -1.02, 2.33), (0.1, -1.95, 1.97), 24, 1.2, True),
+    'jahash-dials': ((0.36, -1.32, 2.09), (0.36, -1.95, 1.98), 32, 1.2, True),
     'jahash-surfaces': ((8.5, 13.5, 6.0), (0, 2.2, 2.2), 36, 0, True),
 }
 
@@ -224,6 +234,17 @@ def render(objects, out_dir, names):
         bevel = ob.modifiers.new('edge', 'BEVEL')
         bevel.width = 0.015
     objects['efj_prop_blur'].hide_render = True
+    # The dials' picture, which the model file leaves to the game's materials file, and the needles in a gentle left turn.
+    m = bpy.data.materials[MATERIALS['dial'][0]]
+    picture = m.node_tree.nodes.new('ShaderNodeTexImage')
+    picture.image = bpy.data.images.load(str(DIALS))
+    p = m.node_tree.nodes['Principled BSDF'].inputs
+    m.node_tree.links.new(picture.outputs['Color'], p['Base Color'])
+    m.node_tree.links.new(picture.outputs['Color'], p['Emission Color'])
+    p['Emission Strength'].default_value = 0.6
+    dash.pose(objects, {'efj_aspd': 215, 'efj_alt': 640, 'efj_heading': 285, 'efj_vsi': 2, 'efj_roll': -12, 'efj_nose': 4, 'efj_slip': 2,
+                        'efj_rpm': 2000, 'efj_power': 0.75, 'efj_ng': 0.9, 'efj_egt': 690, 'efj_oil_t': 82, 'efj_oil_p': 5.8,
+                        'efj_fuel': 0.6, 'efj_volts': 28, 'efj_clock': 10.15})
     bpy.ops.mesh.primitive_plane_add(size=300)
     ground = bpy.data.materials.new('ground')
     ground.use_nodes = True

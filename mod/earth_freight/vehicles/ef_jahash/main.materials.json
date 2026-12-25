@@ -337,6 +337,184 @@
   "translucentBlendOp": "LerpAlpha",
   "translucentZWrite": false
  },
+ "efj_dials": {
+  "name": "efj_dials",
+  "mapTo": "efj_dials",
+  "class": "Material",
+  "Stages": [
+   {
+    "colorMap": "/vehicles/ef_jahash/textures/efj_dials.color.png",
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_gauge_mark": {
+  "name": "efj_gauge_mark",
+  "mapTo": "efj_gauge_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_gauge_needle": {
+  "name": "efj_gauge_needle",
+  "mapTo": "efj_gauge_needle",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9777,
+     0.5371,
+     0.1517,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efj_warning_0": {
+  "name": "efj_warning_0",
+  "mapTo": "efj_warning_0",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_1": {
+  "name": "efj_warning_1",
+  "mapTo": "efj_warning_1",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_2": {
+  "name": "efj_warning_2",
+  "mapTo": "efj_warning_2",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_3": {
+  "name": "efj_warning_3",
+  "mapTo": "efj_warning_3",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_4": {
+  "name": "efj_warning_4",
+  "mapTo": "efj_warning_4",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_warning_5": {
+  "name": "efj_warning_5",
+  "mapTo": "efj_warning_5",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
  "efj_prop_blur_on": {
   "name": "efj_prop_blur_on",
   "mapTo": "efj_prop_blur_on",

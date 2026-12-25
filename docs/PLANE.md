@@ -79,7 +79,7 @@ Where it differs from the plan below, and why:
 
 The nodes give 12,200 / 9,400 / 17,400 kg·m² (pitch / roll / yaw) at 2,800 kg with full tanks. Pitch is 12% over the target.
 
-Still to do: live cockpit instruments, textures, wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
+Still to do: moving yokes and levers, paint textures, weather wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
 
 ## The aircraft
 
@@ -745,6 +745,15 @@ Two seats, a stick each, and big side windows with slim pillars. The gauges are 
 - Flap position, trim position, cargo door light, stall light.
 
 Levers, switches, pedals and both sticks move with the controls. The clickable ones are the engine switch, battery, flaps, trim wheel, cargo doors and lights.
+
+**Built, 26 Dec** (`tools/blender/jahash_gauges.py` lists every dial, `jahash_dash.py` builds the dash, `make_jahash_dials.py` draws the faces):
+
+- Six big dials for the pilot, nine engine and system gauges in the middle, and speed, height and a clock for the passenger. Every needle is a prop turned by an electrics value, so other players and the passenger see the same.
+- The slip ball hangs where a weight on a string would: gravity less the aircraft's own acceleration, smoothed over 0.35 s.
+- `earthFreightPlane/gauges.lua` works out exhaust heat, oil and volts with the Waler's maths.
+- Lights: stall, engine, oil, fuel low, hatch, brake.
+- The model's cowling ran back over the pilots' laps as a closed lid. `jahash_dash.py` opens it behind the firewall and lines the sides.
+- Not built: moving yokes, levers and pedals, a battery switch, a trim gauge and clickable switches.
 
 ### Sound
 
