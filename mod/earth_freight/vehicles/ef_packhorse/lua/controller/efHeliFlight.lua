@@ -17,6 +17,7 @@ local function load(name)
 end
 
 local flight, state, nodes, hubs, lastF, lastU, lastS
+local ours = false
 
 local function vec(t) return vec3(t.x, t.y, t.z) end
 
@@ -58,8 +59,17 @@ end
 
 local function value(name) return tonumber(electrics.values[name .. '_input']) or 0 end
 
+-- Whether this copy is the player's to fly. Online, every player's game also has a copy of everyone else's Packhorse,
+-- which BeamMP moves by itself: pushing those too would fight it. So it flies only once the player has sat in it, and
+-- never one BeamMP marks as another player's.
+local function isOurs()
+  if v.mpVehicleType == 'R' then return false end
+  if not ours then ours = not playerInfo or playerInfo.anyPlayerSeated == true end
+  return ours
+end
+
 local function updateGFX(dt)
-  if not flight or not dt or dt <= 0 or dt > 0.2 then return end
+  if not flight or not dt or dt <= 0 or dt > 0.2 or not isOurs() then return end
   local pos, vel = obj:getPosition(), obj:getVelocity()
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
   local s = f:cross(u)

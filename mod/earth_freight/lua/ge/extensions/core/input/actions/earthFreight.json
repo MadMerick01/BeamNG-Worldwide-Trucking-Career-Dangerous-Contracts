@@ -38,7 +38,7 @@
     "onDown": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustUp(1) end",
     "onUp": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustUp(0) end",
     "title": "Thrust up (Hover Rhino)",
-    "desc": "Online, while you fly the Hover Rhino from the Heli tab: hold to climb."
+    "desc": "For the Hover Rhino, which is not on hire at the moment: hold to climb."
   },
   "earthFreightThrustDown": {
     "cat": "gameplay",
@@ -47,6 +47,6 @@
     "onDown": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustDown(1) end",
     "onUp": "if extensions.earthFreightHover then extensions.earthFreightHover.thrustDown(0) end",
     "title": "Thrust down (Hover Rhino)",
-    "desc": "Online, while you fly the Hover Rhino from the Heli tab: hold to drop faster."
+    "desc": "For the Hover Rhino, which is not on hire at the moment: hold to drop faster."
   }
 }

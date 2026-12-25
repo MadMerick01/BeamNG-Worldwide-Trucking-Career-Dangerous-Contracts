@@ -156,9 +156,11 @@ end
 
 -- ===== The Heli tab online ===========================================================================================
 local function game(online)
+  if online then heli.ONLINE_HIRE = online end
   local ac = F.aircraft()
   local c, io, a, g = F.controller({ aircraft = ac })
   g.configParts[heli.FLYING_TRUCK.config] = { body = 'us_semi_body' }
+  g.configParts[heli.PACKHORSE.config] = { body = 'ef_packhorse' }
   local tick = c.tick
   c.tick = function(self, dt)
     a.vehicle = { id = g.vehicleId, model = g.model }
@@ -183,9 +185,32 @@ do
   T.check(not c:rhinoThrust('up', true), 'no thrust sounds without the Rhino')
 end
 
--- Online: the flying truck, no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
+-- Online: MadMerick's Packhorse, no mod needed, $1,000. It starts itself, so nothing is sent to it.
 do
-  local c, a, g = game(true)
+  T.eq(heli.ONLINE_HIRE, heli.PACKHORSE, 'online hires the Packhorse')
+  for _, file in ipairs({ heli.PACKHORSE.config, 'vehicles/ef_packhorse/ef_packhorse.jbeam', 'vehicles/ef_packhorse/ef_packhorse.dae' }) do
+    local f = io.open(dir .. '/../mod/earth_freight/' .. file); T.check(f ~= nil, file .. ' ships'); if f then f:close() end
+  end
+  local c, _, g = game(heli.PACKHORSE)
+  local v = c:view().heli
+  T.check(v.packhorse and not v.truck, 'the Packhorse, not the Rhino'); T.eq(v.craft, 'Packhorse', 'named so')
+  T.check(v.installed and v.hireAllowed, 'nothing to install, on offer')
+  c:hireHeli(); T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.eq(g.spawns[#g.spawns].config, heli.PACKHORSE.config, 'the Packhorse spawned')
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire.stage, 'flying', 'flying'); T.eq(c:view().flash.title, 'PACKHORSE HIRED', 'told so')
+  F.advance(c, heli.START_SECONDS + 0.5)
+  for _, l in ipairs(g.vehicleLuas) do T.check(l.command ~= heli.START_COMMAND, 'no hover started in it') end
+  T.eq(c:view().heli.hired.hum, nil, 'no Rhino hum'); T.check(not c:rhinoThrust('up', true), 'no thrust sounds')
+  T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
+  T.check(c:awayText():find('Packhorse', 1, true) ~= nil, 'career buttons say so')
+  g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+  T.eq(c:view().flash.title, 'PACKHORSE CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+end
+
+-- The Hover Rhino, if it is put back on hire: no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
+do
+  local c, a, g = game(heli.FLYING_TRUCK)
   local v = c:view().heli
   T.check(v.truck, 'the flying truck'); T.eq(v.craft, 'Hover Rhino', 'named so'); T.check(v.installed, 'nothing to install')
   T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 1000, 'for $1,000')

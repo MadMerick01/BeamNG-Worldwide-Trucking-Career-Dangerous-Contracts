@@ -1565,14 +1565,16 @@ test('Hover Rhino sounds: the hum loops while it flies; each thrust press restar
   a.state({ state: 'READY', arrived: true, heli: { installed: true } })
   assert.ok(hum.paused, 'back in the car: the hum stops')
 })
-test('Rhino Fly: online the Heli button says Rhino Fly, and the hired card shows the Thrust keys', () => {
+test('Packhorse: online the Heli button says Packhorse, and the hired card shows its keys', () => {
   const a = app()
   const heli = a.scope.tabs.find(t => t.id === 'heli')
   assert.equal(a.scope.tabLabel(heli, { heli: { installed: true } }), 'Heli', 'single player: Heli')
-  assert.equal(a.scope.tabLabel(heli, { heli: { truck: true } }), 'Rhino Fly', 'online: Rhino Fly')
+  assert.equal(a.scope.tabLabel(heli, { heli: { packhorse: true } }), 'Packhorse', 'online: Packhorse')
+  assert.equal(a.scope.tabLabel(heli, { heli: { truck: true } }), 'Rhino Fly', 'the Hover Rhino: Rhino Fly')
   assert.equal(a.scope.tabLabel(a.scope.tabs.find(t => t.id === 'relocate'), { heli: { truck: true } }), 'Relocate', 'others as they are')
   const html = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/app.html', import.meta.url), 'utf8')
   assert.match(html, /\{\{tabLabel\(t, data\)\}\}/, 'the page buttons use it')
+  assert.match(html, /'Hire Packhorse'/); assert.match(html, /ef-packhorse-keys[^]{0,300}arrow keys/)
   const keys = html.slice(html.indexOf('ef-rhino-keys'), html.indexOf('ef-rhino-keys') + 700)
   assert.match(keys, /Thrust up \(Hover Rhino\)/); assert.match(keys, /Thrust down \(Hover Rhino\)/); assert.match(keys, /Gameplay/)
 })

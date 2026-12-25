@@ -253,4 +253,54 @@ do
   T.check(math.abs(sim.vel.z) < 1, 'let go and it holds a hover (' .. sim.vel.z .. ' m/s)')
 end
 
+-- ===== The game glue (efHeliFlight.lua) in a stand-in for the game's vehicle Lua ====================================
+-- It flies the player's own Packhorse, and never pushes a copy of another player's online.
+do
+  local mt = {}
+  mt.__index = mt
+  function vec3(x, y, z) return setmetatable({ x = x, y = y, z = z }, mt) end
+  mt.__add = function(a, b) return vec3(a.x + b.x, a.y + b.y, a.z + b.z) end
+  mt.__sub = function(a, b) return vec3(a.x - b.x, a.y - b.y, a.z - b.z) end
+  mt.__mul = function(a, k) return vec3(a.x * k, a.y * k, a.z * k) end
+  function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
+  function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight' }) do
+    package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
+  end
+  function newTemporalSmoothing() return {} end
+  function log(_, _, m) T.check(false, 'logged: ' .. m) end
+  local function start(seated, remote)
+    local lift, pushes = 0, 0
+    v = { data = { nodes = {} }, mpVehicleType = remote and 'R' or nil }
+    for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id } end
+    input, electrics, playerInfo = { state = {} }, { values = {} }, { anyPlayerSeated = seated }
+    obj = {
+      getPosition = function() return vec3(0, 0, 50) end, getVelocity = function() return vec3(0, 0, 0) end,
+      getDirectionVector = function() return vec3(0, -1, 0) end, getDirectionVectorUp = function() return vec3(0, 0, 1) end,
+      getNodeMass = function(_, cid) return NODES[cid + 1].mass end,
+      getNodePosition = function(_, cid) local l = NODES[cid + 1].local_; return vec3(l.x, l.y, l.z) end,
+      castRayStatic = function(_, _, _, max) return max end,
+      applyForceVector = function(_, _, f) lift, pushes = lift + f.z, pushes + 1 end,
+    }
+    local c = dofile(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/lua/controller/efHeliFlight.lua')
+    c.init()
+    return c, function() lift, pushes = 0, 0; c.updateGFX(1 / 60); return lift, pushes end
+  end
+  local c, step = start(true)
+  T.check(input.state.efh_collective and input.state.efh_yaw, 'its controls are registered')
+  local lift, pushes
+  for _ = 1, 18 * 60 do lift, pushes = step() end
+  T.eq(pushes, #NODES, 'every node is pushed')
+  T.near(lift / 2000 * 60 / (9500 * G), 1, 0.1, 'held still at full rpm, the push over a frame matches the weight')
+  T.near(electrics.values.efh_rpm, 240, 0.5, 'at 240 rpm')
+  c.toggleRotors(); for _ = 1, 16 * 60 do lift = step() end
+  T.near(lift, 0, 1, 'rotors off: no lift')
+  c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
+  c.reset(); step(); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
+  c, step = start(true, true); T.eq(select(2, step()), 0, 'another player\'s copy is never pushed')
+  c, step = start(false); T.eq(select(2, step()), 0, 'nor one the player never sat in')
+  playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
+  T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
+end
+
 T.done('test_heli_flight')

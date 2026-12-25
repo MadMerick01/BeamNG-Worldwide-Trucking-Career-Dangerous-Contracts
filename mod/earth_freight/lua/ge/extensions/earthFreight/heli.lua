@@ -21,12 +21,17 @@ M.TOWNS = 5
 M.RETURN_METRES, M.LANDED_METRES, M.SETTLE_SECONDS, M.TELEPORT_SECONDS = 150, 3, 2, 30
 -- How long the helicopter, or the car coming back, has to turn up before the swap is called off.
 M.SPAWN_SECONDS = 10
--- Online, the hire is MadMerick's flying truck instead (18 Dec): his Dad Rhino, a cream and black T-Series semi with
+-- The Hover Rhino, MadMerick's flying truck (18 Dec), was the online hire before the Packhorse: his Dad Rhino, a cream and black T-Series semi with
 -- no wheels, shipped with this mod, so nothing needs installing. It flies with lua/vehicle/extensions/earthFreightHover.lua,
 -- started in the truck once it turns up and again every START_SECONDS, in case a reset of the truck dropped it.
 M.FLYING_TRUCK = { model = 'us_semi', key = 'earth_freight_flying_truck',
   config = 'vehicles/us_semi/earth_freight_flying_truck.pc', name = 'Hover Rhino' }
 M.START_SECONDS = 2
+-- Online, the hire is MadMerick's own helicopter, the EF-2 Packhorse (25 Dec), shipped with this mod. It flies itself
+-- up from its own controller (vehicles/ef_packhorse/lua/controller/efHeliFlight.lua): nothing to start.
+M.PACKHORSE = { model = 'ef_packhorse', key = 'lifter', config = 'vehicles/ef_packhorse/lifter.pc', name = 'Packhorse' }
+-- What the Heli tab hires online. M.FLYING_TRUCK brings the Hover Rhino back.
+M.ONLINE_HIRE = M.PACKHORSE
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
 
