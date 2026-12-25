@@ -7,6 +7,9 @@ import math
 PROP_HUB = (0.0, -4.70, 1.605)
 WING_HINGE_Y, TAIL_HINGE_Y = 0.92, 7.0
 FLAP_X, AILERON_X = (1.02, 4.73), (4.77, 6.98)
+TIP_X = 4.75                            # where a wing's outer part can tear off, between the flap and the aileron
+
+
 def wing_z(x):
     """The height of the wing's middle at x."""
     return 2.856 + abs(x) * 0.018

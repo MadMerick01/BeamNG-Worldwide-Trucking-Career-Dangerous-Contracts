@@ -1,0 +1,4 @@
+- **The EF-3 Jahash can now be damaged.** Its body and wings bend, and hard hits tear off a wing tip, a whole wing or the tail, which fall away from the plane.
+- It flies the way it's broken. A bent wing lifts less on that side, a lost tip needs the stick held over to stay level, and a torn wing leaks fuel.
+- A knock chips the propeller, which then shakes and pulls less. Driving on into something smashes it. A hard crash can also crack the glass, weaken or stop the engine and make the wheel legs give way.
+- Repairing or resetting the plane mends everything. Your saves still work, and there's nothing you need to do.
