@@ -1,0 +1,3 @@
+- **You can hire the EF-3 Jahash, our bush plane.** Press Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the EF-2 Waler, online or on your own.
+- It takes your car's place, so park at the start of about 300 m of straight, clear road first, facing along it. A crash costs $1,000 and ends the hire, and flying high can turn up beacons.
+- Your saves still work. There's nothing you need to do.

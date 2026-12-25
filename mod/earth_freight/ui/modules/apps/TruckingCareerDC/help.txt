@@ -121,7 +121,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
-The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter. Your other cars wait in your Parking bays.
+The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
@@ -218,7 +218,8 @@ Your car goes with you; cargo can't. Teleporting with a job on board cancels it 
 Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout towns and their jobs. Press Hire EF-2 Waler in the Garage's Shop or beside Relocate, then Confirm hire. Stop your car first. The hire lasts until you go back to your car.
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
-The Waler comes with this mod, so there's nothing to install. You can also buy one at the Aircraft yard and fly freight with it, online or on your own.
+Hire EF-3 Jahash hires our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
+Both come with this mod, so there's nothing to install. You can also buy a Waler at the Aircraft yard and fly freight with it, online or on your own.
 
 # flyingtruck | Waler
 The EF-2 Waler is our own heavy-lift helicopter, to hire for {heliFee} or to buy at the Aircraft yard. It's an early test version.
@@ -242,7 +243,8 @@ The cockpit view is a driver camera like a car's. To move your seat forward, bac
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
 # jahash | Jahash
-The EF-3 Jahash is our own bush plane. This is a first test version to try outside your career: it isn't for sale, can't be hired and has no damage yet. Pick EF-3 Jahash in the game's vehicle selector.
+The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} with Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It isn't for sale yet and can't carry jobs.
+It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire.
 Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
 On the ground, A and D steer and Space brakes. With the power closed, hold S to reverse the propeller, which stops you sooner and backs you up. It parks itself when it stops.
 To take off, press F once for half flap, hold W to full power and pull back with the down arrow at about 110 km/h. Press G to raise the flaps once you are climbing.

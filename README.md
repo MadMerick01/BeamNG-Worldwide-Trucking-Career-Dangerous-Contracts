@@ -36,7 +36,7 @@ Your money and trucks are kept on the server, apart from your single-player care
 ### Contracts
 
 - **VIP Race Transit.** Get a star driver, team boss or their family between an airport and a racetrack against the clock. Online, everyone races for the same two jobs.
-- **Heli flights.** Hire our own helicopter, the EF-2 Waler, to scout towns from the air, and pick up "Don't ask questions" beacons.
+- **Heli flights.** Hire our own helicopter, the EF-2 Waler, or our bush plane, the EF-3 Jahash, to scout towns from the air, and pick up "Don't ask questions" beacons.
 
 ### Your rig
 

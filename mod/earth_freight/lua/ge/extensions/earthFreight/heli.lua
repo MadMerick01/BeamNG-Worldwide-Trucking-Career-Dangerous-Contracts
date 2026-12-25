@@ -35,6 +35,10 @@ M.PACKHORSE = { model = 'ef_packhorse', key = 'lifter', config = 'vehicles/ef_pa
 -- What the Shop's Hire EF-2 Waler button and the tab beside Relocate hire, online or not. M.FLYING_TRUCK brings the
 -- Hover Rhino back, and nil the Bell 407.
 M.HIRE = M.PACKHORSE
+-- Hired beside it, by the Hire EF-3 Jahash button: MadMerick's own bush plane, empty, as a hire carries no freight. It
+-- costs the same and follows the same rules, but needs a straight, clear road of about RUNWAY_METRES to take off and land.
+M.JAHASH = { model = 'ef_jahash', key = 'empty', config = 'vehicles/ef_jahash/empty.pc', name = 'Jahash' }
+M.RUNWAY_METRES = 300
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
 
