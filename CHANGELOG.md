@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 498 · 25 Dec 2026
+
+- No change in the game from this one: the design document for a future bush plane, the EF-3 Jahash, is now in the `docs` folder.
+- **The Packhorse's engines are heard the moment you press ignition.** The starter clunks and whines straight away and winds up as the engines do, so you know they are starting. Before, it stayed almost silent for several seconds. Other players hear it too.
+- The rotors still take about 20 seconds to reach full speed. Your save still works.
+
 ## Build 497 · 25 Dec 2026
 
 - **The Packhorse's skin no longer wobbles like jelly.** Some of the points that let its sides dent were loose, so the whole body shook. They are now braced, and the frame is stronger.
