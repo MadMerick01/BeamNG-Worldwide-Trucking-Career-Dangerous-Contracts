@@ -1,0 +1,1 @@
+- No changes in the game. The docs folder now has the design document for our own heavy-lift helicopter, the EF-2 Packhorse, which will one day replace the hired helicopter on the Heli tab.
