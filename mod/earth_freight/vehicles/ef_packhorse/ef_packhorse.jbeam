@@ -54,6 +54,7 @@
   },
   "camerasInternal": [
    [
+    "type",
     "x",
     "y",
     "z",
@@ -66,11 +67,11 @@
     "id6:"
    ],
    {
-    "nodeWeight": 1
+    "nodeWeight": 1.5
    },
    {
-    "beamSpring": 1500,
-    "beamDamp": 110
+    "beamSpring": 500,
+    "beamDamp": 60
    },
    {
     "selfCollision": false
@@ -78,7 +79,11 @@
    {
     "collision": false
    },
+   {
+    "rightHandCamera": true
+   },
    [
+    "driver",
     -0.75,
     -5.22,
     2.22,
@@ -88,7 +93,12 @@
     "s0fc",
     "s1fr",
     "s1rr",
-    "s0rc"
+    "s0rc",
+    {
+     "isInside": true,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX"
+    }
    ]
   ],
   "controller": [

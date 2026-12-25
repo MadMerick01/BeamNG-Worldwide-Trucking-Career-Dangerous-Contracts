@@ -221,6 +221,11 @@ do
   end
   for mesh in pairs(shown) do if mesh:find('^efp_needle_') then T.check(hides[mesh], mesh .. ' goes too') end end
   T.check(not hides.efp_body and not hides.efp_cab and not hides.efp_tyre_fl, 'the outside stays')
+  -- The cockpit camera is the game's own driver camera, held by real nodes.
+  local cam = part.camerasInternal[#part.camerasInternal]
+  T.eq(part.camerasInternal[1][1], 'type', 'cameras say their type'); T.eq(cam[1], 'driver', 'the pilot has a driver camera')
+  T.eq(cam[12].isInside, true, 'inside the cockpit')
+  for i = 6, 11 do T.check(at[cam[i]], 'the camera hangs on ' .. tostring(cam[i])) end
   -- The hold: each slot takes its own XL box, which the career counts as one, and the freight version has all three.
   local cargo = require('earthFreight/cargo')
   local boxes, freight = json.decode(readAll('ef_packhorse_cargo.jbeam')), json.decode(readAll('freight.pc'))

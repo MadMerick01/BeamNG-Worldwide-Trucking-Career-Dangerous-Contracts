@@ -233,6 +233,7 @@ W and S climb and descend, A and D turn the nose, and the arrow keys lean it: le
 For a joystick, sit in the Packhorse, open Options, Controls, and bind your axes to the Packhorse's cyclic, pedals and collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
 N turns the flying assists off and on.
+The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.

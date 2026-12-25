@@ -379,9 +379,13 @@ def build():
         'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['s3fc', 's4fc', 's3fl', 's3rc']],
         'cameraExternal': {'distance': 26, 'distanceMin': 12, 'offset': {'x': 0, 'y': 0.5, 'z': 2.5}, 'fov': 65},
         'camerasInternal': [
-            ['x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
-            {'nodeWeight': 1}, {'beamSpring': 1500, 'beamDamp': 110}, {'selfCollision': False}, {'collision': False},
-            [-0.75, -5.22, 2.22, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc'],
+            # The type 'driver' makes it the game's own driver camera, as in a car: it moves with the seat keys, leans with
+            # the helicopter and looks over the shoulder. Without a type it was a fixed one. The pilot sits on the right.
+            ['type', 'x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
+            {'nodeWeight': 1.5}, {'beamSpring': 500, 'beamDamp': 60}, {'selfCollision': False}, {'collision': False},
+            {'rightHandCamera': True},
+            ['driver', -0.75, -5.22, 2.22, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc',
+             {'isInside': True, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}],
         ],
         'controller': [['fileName'], ['efHeliFlight', {}], ['efHeliDoors', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES]
