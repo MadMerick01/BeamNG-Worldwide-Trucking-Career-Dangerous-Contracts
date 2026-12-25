@@ -6,6 +6,18 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 493 · 25 Dec 2026
+
+- **You can buy a Packhorse and fly freight with it.** The new Aircraft yard in the Garage's shop sells our helicopter for $2,400,000. Once you own it, it takes the same jobs as a truck, both online and in single player. Land and stop at the pickup or drop: a hover doesn't count.
+- There's a new Pilot licence. You need it to buy an aircraft and to take jobs in one. It costs $50,000 at the Aircraft yard, with no km to drive first. Flying doesn't add km to your truck licence.
+- The Packhorse has its first parts: three slots in the hold, each for an XL cargo box. Together they carry 384 slots and 7,500 kg. Fit them or take them out in the parts menu.
+- The Packhorse's wheels have springs and dampers, so they squash when you land and drop when you lift off. The wheels, hubs and brakes have more detail too.
+- The Packhorse's cockpit has much more in it. The gauges have numbers, scales and coloured warning bands, more of the needles move, and there are new screens, labelled switches, warning lights, headsets, sun visors and a coffee.
+- Your saves still work, and the vehicles you own are not changed.
+- **The Packhorse has a control made for a joystick's throttle.** In Options, Controls, bind your throttle to "Packhorse: collective lever (joystick throttle)". The middle holds your height, forward climbs and back descends. With the flying assists off (N), the throttle is the lever itself. The stick's axes go on "cyclic forward and back" and "cyclic left and right", and a twist or rudder axis on "pedals".
+- The Packhorse's engine and rotor sounds now start again after you reset it, and whenever you switch the rotors on (I).
+- Everything else flies the same as before, and your saves still work.
+
 ## Build 492 · 25 Dec 2026
 
 - **Normal repairs are back alongside insurance.** Insurance still fixes crash damage for free and takes its share of the job's pay. Any other damage, like small knocks or a part that breaks, is a normal repair you pay for on the Garage tab: press Repair, then Get repair quote, then Repair.

@@ -1,3 +1,0 @@
-- **The Packhorse has a control made for a joystick's throttle.** In Options, Controls, bind your throttle to "Packhorse: collective lever (joystick throttle)". The middle holds your height, forward climbs and back descends. With the flying assists off (N), the throttle is the lever itself. The stick's axes go on "cyclic forward and back" and "cyclic left and right", and a twist or rudder axis on "pedals".
-- The Packhorse's engine and rotor sounds now start again after you reset it, and whenever you switch the rotors on (I).
-- Everything else flies the same as before, and your saves still work.
