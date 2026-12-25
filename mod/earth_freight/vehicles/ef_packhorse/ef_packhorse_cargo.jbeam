@@ -428,7 +428,7 @@
    {
     "beamSpring": 20000000,
     "beamDamp": 1500,
-    "beamDeform": 4000000,
+    "beamDeform": 80000,
     "beamStrength": "FLT_MAX"
    }
   ],
@@ -923,7 +923,7 @@
    {
     "beamSpring": 20000000,
     "beamDamp": 1500,
-    "beamDeform": 4000000,
+    "beamDeform": 80000,
     "beamStrength": "FLT_MAX"
    }
   ],
@@ -1418,7 +1418,7 @@
    {
     "beamSpring": 20000000,
     "beamDamp": 1500,
-    "beamDeform": 4000000,
+    "beamDeform": 80000,
     "beamStrength": "FLT_MAX"
    }
   ],

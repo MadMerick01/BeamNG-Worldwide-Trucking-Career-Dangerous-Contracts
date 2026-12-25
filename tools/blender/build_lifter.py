@@ -119,7 +119,7 @@ def build_cab():
         for za, zb in zip(rows, rows[1:]):               # curved glass, in upright strips
             cols = [[side_front(z) + (DOOR_Y - side_front(z)) * t for t in (0, 0.2, 0.5, 1)] + [SIDE_BACK] for z in (za, zb)]
             for k in range(4):
-                (d if k == 3 else m).sheet([wall(cols[0][k], za, -0.03), wall(cols[0][k + 1], za, -0.03), wall(cols[1][k + 1], zb, -0.03), wall(cols[1][k], zb, -0.03)], 'glass')
+                (d if k == 3 else m).sheet([wall(cols[0][k], za, -0.03), wall(cols[0][k + 1], za, -0.03), wall(cols[1][k + 1], zb, -0.03), wall(cols[1][k], zb, -0.03)], ('glass_l' if s > 0 else 'glass_r') if k == 3 else 'glass')
         d.tube([wall(y, z) for y, z in ((DOOR_Y + 0.02, SIDE_Z0), (SIDE_BACK, SIDE_Z0), (SIDE_BACK, SIDE_Z1), (DOOR_Y + 0.02, SIDE_Z1),
                                         (DOOR_Y + 0.02, SIDE_Z0))], 0.02, 'seal', 6)
         edge = [(side_front(SIDE_Z0) + 0.14, SIDE_Z0), (DOOR_Y, SIDE_Z0), (DOOR_Y, SIDE_Z1), (side_front(SIDE_Z1) + 0.14, SIDE_Z1),
@@ -365,9 +365,13 @@ def build_tower():
 AIRFOIL = [(0.5, 0.0), (0.4, 0.045), (0.2, 0.062), (-0.1, 0.05), (-0.5, 0.004), (-0.5, -0.004), (-0.1, -0.035), (0.2, -0.045), (0.4, -0.032)]
 
 
+STUB_R = 1.8                    # metres of blade left on the hub when a rotor breaks
+
+
 def build_rotor(prefix, hub, phase_deg, spin):
-    """Mast, swashplate, hub with grips, dampers and pitch links, and three drooping, twisted blades; plus a blur disc."""
-    m = Mesh()                         # drawn round 0, 0, 0: the game turns it about the object's own origin
+    """Mast, swashplate, hub with grips, dampers and pitch links, and three drooping, twisted blades; plus a blur disc.
+    The blades past STUB_R are a mesh of their own, which the game takes away when the rotor hits something."""
+    m, outer = Mesh(), Mesh()          # drawn round 0, 0, 0: the game turns them about the object's own origin
     h = Mesh()
     h.cylinder((0, 0, -0.28), 0.13, 0.62, 'z', 'metal', 24)
     h.cylinder((0, 0, -0.4), 0.42, 0.06, 'z', 'dark', 32)
@@ -397,9 +401,11 @@ def build_rotor(prefix, hub, phase_deg, spin):
             for y in (-0.055, 0.055):
                 b.cylinder((x, y, 0), 0.02, 0.19, 'z', 'dark', 8)
         # Blade: cuff, then constant chord with 10 degrees of twist, thinner and cut back at the tip.
-        stations = [(1.05, 0.24, 1.6), (1.35, 0.3, 1.4), (1.8, CHORD, 1.15)] + [(r, CHORD, 1.0) for r in (2.6, 3.6, 4.6, 5.6, 6.6, 7.3)]
+        stub = [(1.05, 0.24, 1.6), (1.35, 0.3, 1.4), (STUB_R, CHORD, 1.15)]
+        stations = stub[-1:] + [(r, CHORD, 1.0) for r in (2.6, 3.6, 4.6, 5.6, 6.6, 7.3)]
         tip = [(7.3, CHORD, 1.0), (7.65, CHORD, 1.0), (7.9, CHORD * 0.86, 0.8), (ROTOR_R, CHORD * 0.6, 0.5)]
-        for part, mat in ((stations, 'blade'), (tip, 'yellow')):
+        away = Mesh()
+        for part, mat, mesh in ((stub, 'blade', b), (stations, 'blade', away), (tip, 'yellow', away)):
             rings = []
             for r, c, thick in part:
                 tw = math.radians(8 - 10 * r / ROTOR_R)
@@ -409,13 +415,15 @@ def build_rotor(prefix, hub, phase_deg, spin):
                     ring.append((r, spin * (y * math.cos(tw) - z * math.sin(tw)),
                                  y * math.sin(tw) + z * math.cos(tw) - 0.0055 * max(0, r - 1) ** 2))
                 rings.append(ring)
-            b.loft(rings, mat)
-        m.add(b, Matrix.Rotation(math.radians(phase_deg + i * 360 / BLADES), 4, 'Z'))
-    blades = m.to_object(f'efp_rotor_{prefix}_blades')
-    blades.location = hub
+            mesh.loft(rings, mat)
+        turn = Matrix.Rotation(math.radians(phase_deg + i * 360 / BLADES), 4, 'Z')
+        m.add(b, turn)
+        outer.add(away, turn)
+    head, blades = m.to_object(f'efp_rotor_{prefix}_head'), outer.to_object(f'efp_rotor_{prefix}_blades')
+    head.location = blades.location = hub
     d = Mesh()
-    d.cylinder(hub + Vector((0, 0, 0.02)), ROTOR_R, 0.01, 'z', 'blur', 64)
-    return blades, d.to_object(f'efp_rotor_{prefix}_blur')
+    d.cylinder(hub + Vector((0, 0, 0.02)), ROTOR_R, 0.01, 'z', 'blur_' + prefix, 64)
+    return head, blades, d.to_object(f'efp_rotor_{prefix}_blur')
 
 
 # --- Ramp, gear, hook ----------------------------------------------------------------------------------------------

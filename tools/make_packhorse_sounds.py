@@ -120,6 +120,32 @@ def ramp_latch():
     return hit(n, 0.02, (52, 97, 160, 310, 470), 0.16, 1.0, 1500) + hit(n, 0.14, (68, 140, 260, 820), 0.1, 0.6, 2500)
 
 
+def blade_hit():
+    """A blade tip slapping something hard, two blades running."""
+    n = int(RATE * 0.9)
+    return hit(n, 0.01, (95, 240, 610, 1300), 0.06, 1.0, 5000) + hit(n, 0.093, (105, 260, 650), 0.05, 0.6, 4000)
+
+
+def blade_break():
+    """A whole rotor coming apart: a heavy bang, then splintering blades and bits raining down."""
+    n = int(RATE * 2.6)
+    x = hit(n, 0.01, (48, 83, 150, 340, 720), 0.25, 1.5, 3000)
+    for i, at in enumerate((0.09, 0.17, 0.26, 0.4)):
+        x += hit(n, at, (70 + 9 * i, 190, 520, 1500), 0.09, 1.0 - 0.17 * i, 5000)
+    for at in np.sort(rng.uniform(0.4, 2.2, 22)):
+        x += hit(n, at, tuple(rng.uniform(300, 3200, 3)), 0.03, 0.3 * (1 - at / 2.6), 7000)
+    return x
+
+
+def glass_break():
+    """A window smashing: the crack, then the pieces."""
+    n = int(RATE * 1.5)
+    x = hit(n, 0.01, (1700, 2900, 4300), 0.03, 1.0, 9000)
+    for at in np.sort(0.02 + rng.exponential(0.22, 45)):
+        x += hit(n, min(at, 1.3), tuple(rng.uniform(2200, 9000, 3)), 0.03, 0.3 * np.exp(-at / 0.5), 12000)
+    return x
+
+
 def ramp_motor(seconds):
     """A hydraulic pump under load: a gritty hum with a slow waver, and the curved racks ticking round."""
     n = int(RATE * seconds)
@@ -151,3 +177,6 @@ if __name__ == '__main__':
     save('door_open.ogg', door_open(), target, loop=False)
     save('door_close.ogg', door_close(), target, loop=False)
     save('ramp_latch.ogg', ramp_latch(), target, loop=False)
+    save('blade_hit.ogg', blade_hit(), target, loop=False)
+    save('blade_break.ogg', blade_break(), target, loop=False)
+    save('glass_break.ogg', glass_break(), target, loop=False)

@@ -18,17 +18,19 @@ local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 -- The rotors' angle (degrees, 0 to 360) after dt seconds at rpm.
 function M.turn(angle, rpm, dt) return (angle + rpm * 6 * dt) % 360 end
 
--- { name = { volume, pitch } } for each loop. rpm = rotor speed, kw = rotor power, engines = how fast they turn, 0 to 1.
-function M.levels(rpm, kw, engines)
+-- { name = { volume, pitch } } for each loop. rpm = rotor speed, kw = rotor power, engines = how fast they turn, 0 to 1,
+-- blades = the share of the rotors that still have theirs (all of them when left out).
+function M.levels(rpm, kw, engines, blades)
   local turning = clamp(rpm / M.FULL_RPM, 0, 1.2)
   local fade = clamp((rpm - M.FADE[1]) / (M.FADE[2] - M.FADE[1]), 0, 1)
   local work = clamp((kw - M.HOVER_KW) / (M.HARD_KW - M.HOVER_KW), 0, 1)
   engines = clamp(engines / M.TURBINE_FULL, 0, 1)
+  local volume = M.VOLUME * (blades or 1)
   local function pitch(name) return clamp(rpm / M.REF_RPM[name], 0.2, 2) end
   return {
-    rotor = { M.VOLUME * fade * (0.45 + 0.35 * turning + 0.2 * work), pitch('rotor') },
-    rotor_slow = { M.VOLUME * (1 - fade) * clamp(rpm / 50, 0, 1) * 0.5, pitch('rotor_slow') },
-    slap = { M.VOLUME * fade * work * 0.7, pitch('rotor') },
+    rotor = { volume * fade * (0.45 + 0.35 * turning + 0.2 * work), pitch('rotor') },
+    rotor_slow = { volume * (1 - fade) * clamp(rpm / 50, 0, 1) * 0.5, pitch('rotor_slow') },
+    slap = { volume * fade * work * 0.7, pitch('rotor') },
     turbine = { M.VOLUME * clamp(engines, 0, 1) ^ 1.5 * 0.4, 0.3 + 0.7 * clamp(engines, 0, 1) },
   }
 end

@@ -7,7 +7,11 @@ MATERIALS = {
     'stripe': ('efp_paint_charcoal', (0.03, 0.032, 0.035), 0.5, 0, 1, 0),       # paint zone 2
     'tower': ('efp_paint_tower', (0.80, 0.13, 0.012), 0.42, 0, 1, 0),           # paint zone 3
     'pod': ('efp_paint_pod', (0.05, 0.055, 0.06), 0.5, 0, 1, 0),
+    # The cab's glass and each door's have their own names, so each can crack by itself.
     'glass': ('efp_glass', (0.03, 0.045, 0.05), 0.03, 0, 0.22, 0),
+    'glass_l': ('efp_glass_left', (0.03, 0.045, 0.05), 0.03, 0, 0.22, 0),
+    'glass_r': ('efp_glass_right', (0.03, 0.045, 0.05), 0.03, 0, 0.22, 0),
+    'visor': ('efp_visor', (0.03, 0.045, 0.05), 0.03, 0, 0.22, 0),
     'metal': ('efp_metal', (0.35, 0.36, 0.37), 0.35, 0.9, 1, 0),
     'chrome': ('efp_chrome', (0.7, 0.7, 0.72), 0.12, 1, 1, 0),
     'dark': ('efp_dark_metal', (0.06, 0.06, 0.065), 0.4, 0.6, 1, 0),
@@ -18,7 +22,8 @@ MATERIALS = {
     'yellow': ('efp_hazard_yellow', (0.90, 0.52, 0.01), 0.5, 0, 1, 0),
     'blade': ('efp_blade', (0.028, 0.029, 0.031), 0.55, 0, 1, 0),
     'ramp': ('efp_ramp_deck', (0.10, 0.105, 0.11), 0.6, 0.3, 1, 0),
-    'blur': ('efp_rotor_blur', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),
+    'blur_f': ('efp_blur_front', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),          # unseen in the game until the rotor is up to speed
+    'blur_r': ('efp_blur_rear', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),
     'lamp': ('efp_lamp', (0.95, 0.93, 0.85), 0.15, 0, 1, 0.6),
     'amber': ('efp_lamp_amber', (0.9, 0.3, 0.01), 0.2, 0, 1, 0.2),
     'nav_red': ('efp_nav_red', (0.8, 0.01, 0.01), 0.2, 0, 1, 1.0),

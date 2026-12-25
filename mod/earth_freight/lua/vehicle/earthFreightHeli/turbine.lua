@@ -41,14 +41,16 @@ end
 function M.available(ng, thin) return M.MAX_POWER * thin * clamp((ng - 0.6) / 0.4, 0, 1) ^ 1.5 end
 function M.speedFor(power, thin) return 0.6 + 0.4 * clamp(power / (M.MAX_POWER * thin), 0, 1) ^ (1 / 1.5) end
 
--- One step. air = density as a share of sea level's; fuelled = whether there is fuel. Moves s.n and returns
+-- One step. s.health (each engine's, 0 to 1, or nil for sound ones): a damaged engine gives less, and one at 0 never
+-- lights again. air = density as a share of sea level's; fuelled = whether there is fuel. Moves s.n and returns
 -- { power (W from both), flow (kg/s), ng (the average), lit (how many run) }.
 function M.step(s, air, fuelled, dt)
   s.since = s.on and s.since + dt or 0
   local thin = math.max(0.1, air) ^ 0.8
   local lit = 0
   for i, e in ipairs(s.engines) do
-    if not s.on or not fuelled then
+    local health = s.health and s.health[i] or 1
+    if not s.on or not fuelled or health <= 0 then
       e.lit, e.ng = false, e.ng * math.exp(-3 * dt / M.RUN_DOWN)
     elseif not e.lit and s.since >= (i - 1) * M.STAGGER then
       e.ng = math.min(M.IDLE, e.ng + M.IDLE * dt / M.START_SECONDS)
@@ -62,11 +64,11 @@ function M.step(s, air, fuelled, dt)
   local rise = lit > 0 and s.want < 1 and 1 / M.RUN_UP or 0
   local demand = lit > 0 and math.max(0, s.load + KE * math.max(s.n, 0.05) * ((s.want - s.n) / M.GOVERNOR + rise)) / M.LOSS or 0
   local power, ng = 0, 0
-  for _, e in ipairs(s.engines) do
+  for i, e in ipairs(s.engines) do
     if e.lit then
       local target = math.max(M.IDLE, M.speedFor(demand / lit, thin))
       e.ng = e.ng + (target - e.ng) * math.min(1, dt / M.LAG)
-      power = power + math.min(demand / lit, M.available(e.ng, thin))
+      power = power + math.min(demand / lit, M.available(e.ng, thin) * (s.health and s.health[i] or 1))
     end
     ng = ng + e.ng / #s.engines
   end

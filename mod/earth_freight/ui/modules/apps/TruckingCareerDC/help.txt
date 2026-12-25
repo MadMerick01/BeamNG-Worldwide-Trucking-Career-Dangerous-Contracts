@@ -146,6 +146,7 @@ The Aircraft yard is in the Garage's shop. It sells the EF-2 Packhorse, our own 
 You need a Pilot licence to buy one and to take jobs in it. It costs {pilotPrice} once, at the Aircraft yard, whatever your truck licence. Flying doesn't add km to your truck licence.
 It comes with three XL cargo boxes, the same ones your trucks use, that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
 Fly to the pickup, land close to it and stop, then load. A hover doesn't count: it has to be on the ground. Deliver in the same way.
+It can be damaged like a truck, and a broken rotor or engine is a costly repair. Repairs, towing, insurance and fuel says who pays. The Packhorse help section says what can break.
 It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Packhorse help section has the controls.
 
 # licence | Licences
@@ -229,6 +230,9 @@ Click a handle to open a cockpit door, or the latch in the middle of the back to
 Press I (X on a gamepad) to start the engines. The rotors reach full speed in about 20 seconds, and it can't lift off before that. Press I again to stop them. In the air you have to press it twice.
 It burns fuel faster the harder it works: a heavy load, climbing and hovering use the most. The fuel gauge is beside the left screen, and a message warns you when fuel is low.
 If the tank runs dry in flight, both engines stop. Keep some forward speed and the rotors keep turning on the way down, but expect a very hard landing.
+It dents, its windows crack, and the doors and ramp tear off if you hit something with them. Touch down too fast and the wheel legs give way.
+Keep the blades clear of the ground, trees and buildings. A touch with the tips leaves a rotor weak and shaking, so land soon. A harder hit breaks the blades off, and it can't fly on one rotor.
+A hard crash can weaken or stop an engine. It still flies on one engine with a light load. If both stop, keep some forward speed and glide down. Repairing or resetting it mends everything.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 For a joystick, sit in the Packhorse, open Options, Controls, and bind your axes to the Packhorse's cyclic, pedals and collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.

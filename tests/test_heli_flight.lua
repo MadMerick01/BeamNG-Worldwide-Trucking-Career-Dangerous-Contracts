@@ -489,17 +489,19 @@ do
   function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
   function mt:length() return math.sqrt(self.x ^ 2 + self.y ^ 2 + self.z ^ 2) end
   function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground', 'damage' }) do
     package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
   end
   function newTemporalSmoothing() return {} end
   function log(_, _, m) T.check(false, 'logged: ' .. m) end
-  local heard, made, plays, heavier, told, words, tank, height
+  local heard, made, plays, heavier, told, words, tank, height, wall, broken, cost, energy, moved, speed
   local function start(seated, remote)
-    heard, made, plays = {}, 0, 0
+    heard, made, plays, wall, broken, cost, energy, moved, speed = {}, 0, 0, nil, {}, 0, 0, {}, vec3(0, 0, 0)
+    beamstate = { brokenBreakGroups = {}, addDamage = function(d) cost = cost + d end,
+                  breakBreakGroup = function(g) beamstate.brokenBreakGroups[g] = true; broken[#broken + 1] = g end }
     local lift, pushes = 0, 0
     v = { data = { nodes = {} }, mpVehicleType = remote and 'R' or nil }
-    for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id } end
+    for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id, pos = n.local_ } end
     told, words, height = {}, {}, nil
     input = { state = {}, event = function(name, x) told[name] = x end }
     electrics, playerInfo = { values = {} }, { anyPlayerSeated = seated }
@@ -507,11 +509,12 @@ do
     tank = { capacity = 3800, remainingVolume = 1900, setRemainingVolume = function(t, x) t.remainingVolume = x end }
     energyStorage = { getStorage = function(name) return name == 'mainTank' and tank or nil end }
     obj = {
-      getPosition = function() return vec3(0, 0, 50) end, getVelocity = function() return vec3(0, 0, 0) end,
+      getPosition = function() return vec3(0, 0, 50) end, getVelocity = function() return speed end, getDissipatedEnergy = function() return energy end,
       getDirectionVector = function() return vec3(0, -1, 0) end, getDirectionVectorUp = function() return vec3(0, 0, 1) end,
       getNodeMass = function(_, cid) return NODES[cid + 1].mass * (heavier or 1) end,
-      getNodePosition = function(_, cid) local l = NODES[cid + 1].local_; return vec3(l.x, l.y, l.z) end,
-      castRayStatic = function(_, _, _, max) return height or max end,
+      getNodePosition = function(_, cid) local l, m = NODES[cid + 1].local_, moved[NODES[cid + 1].id] or 0; return vec3(l.x, l.y, l.z + m) end,
+      castRayStatic = function(_, from, way, max) if way.z == 0 then return wall and wall(from, way, max) or max end return height or max end,
+      setVolume = function() end,
       createSFXSource2 = function(_, path, _, _, node)
         made = made + 1
         local name = path:match('^/vehicles/ef_packhorse/sounds/([%w_]+)%.ogg$')
@@ -538,7 +541,7 @@ do
   print('hover power kW', electrics.values.efh_power_kw)
   local before = electrics.values.efh_rotor; step()
   T.near((electrics.values.efh_rotor - before) % 360, 24, 0.1, 'the blades turn 24 degrees a frame at 240 rpm')
-  T.eq(electrics.values.efh_blur, 1, 'the blur discs show')
+  T.eq(electrics.values.efh_blur_f + electrics.values.efh_blur_r, 2, 'the blur discs show')
   T.eq(electrics.values.efh_alt, 50, 'the altimeter'); T.eq(electrics.values.efh_heading, 180, 'facing south')
   T.eq(electrics.values.efh_roll, 0, 'level'); T.eq(electrics.values.efh_aspd, 0, 'and not moving')
   T.eq(made, 4, 'four sounds, made once')
@@ -556,7 +559,7 @@ do
   c.toggleEngines(); lift = step(); T.check(lift > 0 and words[#words]:find('Press again'), 'in the air one press only asks')
   c.toggleEngines(); for _ = 1, 60 * 60 do lift = step() end
   T.near(lift, 0, 1, 'engines off: no lift')
-  T.eq(electrics.values.efh_blur, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
+  T.eq(electrics.values.efh_blur_f + electrics.values.efh_blur_r, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
   before = electrics.values.efh_rotor; step(); T.eq(electrics.values.efh_rotor, before, 'the blades stand still')
   c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
   c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds')
@@ -580,6 +583,46 @@ do
   T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(told.parkingbrake, 1, 'parked'); T.eq(made, 0, 'and it is silent')
   playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
   T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
+
+  -- Damage. A tip touching a cliff ahead chips the front rotor; flying on into it takes the blades.
+  local function flying()
+    c, step = start(true); c.toggleEngines()
+    for _ = 1, 25 * 60 do step() end
+  end
+  local function cliff(metres)       -- a wall this far ahead of the front hub (forward is -y)
+    return function(from, way, max)
+      if way.y >= -1e-6 then return max end
+      return math.min(max, math.max(0, from.y - -4.3 + metres) / -way.y)
+    end
+  end
+  flying(); T.eq(cost, 0, 'nothing breaks in a clean flight'); T.eq(#broken, 0, 'and the blades stay on')
+  local whole = step()
+  wall = cliff(7.9); for _ = 1, 10 do step() end; wall = nil
+  T.eq(electrics.values.efh_lost_f, 0, 'a touch leaves the rotor on'); T.check(cost > 0, 'but it costs')
+  T.check(words[#words]:find('front rotor hit something'), 'and says so')
+  wall = cliff(4); for _ = 1, 30 do step() end; wall = nil
+  T.eq(electrics.values.efh_lost_f, 1, 'a hard strike takes the blades'); T.eq(electrics.values.efh_lost_r, 0, 'only the front ones')
+  T.eq(table.concat(broken, ','), 'efp_blades_f', 'the mesh goes, once'); T.eq(electrics.values.efh_blur_f, 0, 'with its blur'); T.eq(electrics.values.efh_blur_r, 1, 'the rear one spins on')
+  T.check(step() < whole * 0.85, 'and it no longer holds itself up')
+  beamstate.brokenBreakGroups = {}; c.reset(); step(); T.eq(electrics.values.efh_lost_f, 0, 'a reset repairs it')
+  for _ = 1, 60 do lift = step() end; T.near(lift / 2000 * 60 / (9500 * G), 1, 0.1, 'and it flies again')
+  -- A crash: metal bends and the speed changes at once. Being moved by the game changes only the speed.
+  flying(); speed = vec3(0, 40, 0); step(); T.eq(cost, 0, 'being moved breaks nothing'); speed = vec3(0, 0, 0); for _ = 1, 30 do step() end
+  T.eq(cost, 0, 'nor does stopping')
+  speed = vec3(0, 0, -6); energy = 5000; step()
+  T.eq(electrics.values.efh_glass_cab + electrics.values.efh_glass_l + electrics.values.efh_glass_r, 3, 'a 6 m/s crash smashes the glass')
+  T.eq(electrics.values.efh_lost_f, 0, 'the rotors stay on')
+  for _ = 1, 30 do step() end
+  speed = vec3(0, 0, -30); energy = 90000; for _ = 1, 30 do step() end
+  T.check(words[#words]:find('both engines have failed'), 'a very hard one stops both engines')
+  T.check(electrics.values.efh_ng < 0.8, 'they run down'); c.toggleEngines(); c.toggleEngines(); c.toggleEngines(); T.check(words[#words]:find('wrecked'), 'and will not start again')
+  -- A torn-off ramp is left behind: it is not flown along.
+  flying(); beamstate.brokenBreakGroups.efp_ramp = true
+  T.eq(select(2, step()), #NODES - 12, 'a torn-off ramp is not pushed'); beamstate.brokenBreakGroups = {}; c.reset(); T.eq(select(2, step()), #NODES, 'a reset brings it back')
+  -- Another player's copy shows and sounds what arrives.
+  c, step = start(true, true); step(); local quiet = plays
+  electrics.values.efh_lost_r = 1; step(); T.eq(table.concat(broken, ','), 'efp_blades_r', 'their broken rotor is seen here'); T.eq(plays, quiet + 1, 'and heard')
+  electrics.values.efh_glass_l = 1; step(); step(); T.eq(plays, quiet + 2, 'their glass too, once'); T.eq(cost, 0, 'their repair is theirs')
 end
 
 -- ===== A joystick's throttle as the collective lever ================================================================
@@ -676,11 +719,64 @@ do
   T.eq(e.efh_ramp, 0, 'a reset shuts it')
   for cid, l in pairs(lengths) do T.near(l, far(at0[part.beams[cid][1]], at0[part.beams[cid][2]]), 1e-6, 'and its beams go back') end
   T.eq(#made, count, 'without new sounds')
+  -- Torn off: it no longer opens, and its beams are left alone.
+  beamstate = { brokenBreakGroups = { efp_door_l = true } }; lengths, played = {}, {}
+  c.toggle('l'); run(2); T.eq(e.efh_door_l, 0, 'a torn-off door does not open'); T.eq(heard(), '', 'nor sound')
+  c.toggleBoth(); run(2); T.eq(e.efh_door_r, 1, 'the other one does'); c.toggleBoth(); run(2); T.eq(e.efh_door_r, 0, 'and shuts')
+  for cid in pairs(lengths) do T.check(part.beams[cid][1]:sub(1, 3) ~= 'dlp', 'its beams are left alone') end
+  beamstate = nil; heard()
   -- Another player's: it follows what arrives, and cannot be opened from here.
   c, run = start(true); e = electrics.values
   c.toggle('ramp'); c.toggleBoth(); run(1); T.eq(e.efh_ramp + e.efh_door_l, 0, 'another player\'s doors stay theirs')
   e.efh_door_l = 0.5; run(0.1); e.efh_door_l = 1; run(1)
   T.eq(e.efh_door_l, 1, 'what arrives is left alone'); T.eq(heard(), 'door_open', 'and heard')
+end
+
+-- ===== What breaks (damage.lua) ======================================================================================
+do
+  local H = dofile(heli .. 'damage.lua')
+  local at = {}
+  for _, n in ipairs(NODES) do if n.id then at[n.id] = { x = n.local_.x, y = n.local_.y, z = n.local_.z } end end
+  local function where(name) return at[name] end
+  local function new() return H.new(where) end
+  local still = { x = 0, y = 0, z = 0 }
+  local d = new()
+  for part_, list in pairs(H.PARTS) do T.eq(#d.pairs[part_], #list, 'every node of ' .. part_ .. ' is in the jbeam') end
+  T.eq(#H.look(d, where, still, 0, 1 / 60), 0, 'whole, nothing happens')
+  -- Blades.
+  T.eq(H.strike(d, 1, 0.95, 0.05), nil, 'hardly turning, a touch does nothing')
+  T.eq(H.strike(d, 1, 0.98, 1), 'hit', 'the tip only chips'); T.eq(H.strike(d, 1, 0.98, 1), nil, 'the same knock counts once')
+  T.check(d.rotors[1] > 0.6 and d.rotors[1] < 0.9, 'it lifts less (' .. d.rotors[1] .. ')'); T.eq(d.rotors[2], 1, 'the other is whole')
+  T.eq(H.strike(d, 2, 0.6, 1), 'lost', 'deep in, the blades go'); T.eq(d.rotors[2], 0, 'all of them'); T.eq(H.strike(d, 2, 0.6, 1), nil, 'only once')
+  local most = 0
+  for _ = 1, 60 do local a, b = H.shake(d, 1, 1, 25, 1 / 60); most = math.max(most, math.abs(a), math.abs(b)) end
+  T.check(most > 1000, 'a chipped rotor shakes'); T.eq(H.shake(d, 2, 1, 25, 1 / 60), 0, 'a lost one has nothing to shake with')
+  -- Bending: a crushed left engine weakens, then stops; the other runs on. A hub pushed over throws its blades.
+  local function bend(names, by, dd)
+    local function now(name)
+      local p = at[name]
+      for _, n in ipairs(names) do if n == name then return { x = p.x + by, y = p.y, z = p.z - by } end end
+      return p
+    end
+    local out = {}
+    for _, n in ipairs(H.look(dd, now, still, 0, 1 / 60)) do out[#out + 1] = n.what .. n.which end
+    table.sort(out); return table.concat(out, ',')
+  end
+  d = new(); T.eq(bend({ 'tfl', 'tbl' }, 0.02, d), '', 'a little give is nothing'); T.eq(d.engines[1], 1, 'the engine is sound')
+  T.eq(bend({ 'tfl', 'tbl' }, 0.2, d), '', 'bent more'); T.check(d.engines[1] < 1 and d.engines[1] > H.FAIL, 'it weakens'); T.eq(d.engines[2], 1, 'only that one')
+  T.eq(bend({ 'tfl', 'tbl' }, 0.6, d), 'engine1', 'crushed, it stops')
+  d = new(); T.eq(bend({ 'hubf' }, 0.8, d), 'rotor1', 'a bent mast loses its rotor')
+  d = new(); T.eq(bend({ 'dlp21' }, 0.15, d), 'glassl', 'a bent door cracks its own glass')
+  -- One engine at half strength still flies; one dead leaves the rotors turning on the other.
+  for _, health in ipairs({ 0.5, 0 }) do
+    local sim = newSim(60); turbine.runUp(sim.state.engines); sim.state.harm, sim.state.damage = H, new(); sim.state.damage.engines[1] = health
+    local r = fly(sim, {}, 15); T.near(r.rpm, 240, 6, 'left engine at ' .. health .. ': the rotors keep their speed'); T.eq(r.engines.lit, health > 0 and 2 or 1, 'engines running')
+    T.near(sim.vel.z, 0, 0.5, 'and it hovers')
+  end
+  -- A chipped rotor still hovers; a lost one tips it over.
+  local sim = newSim(60); turbine.runUp(sim.state.engines); sim.state.harm, sim.state.damage = H, new(); sim.state.damage.rotors[1] = 0.75
+  fly(sim, {}, 15); T.near(sim.vel.z, 0, 1, 'a chipped rotor is flown on'); T.check(sim.f.z > -0.35, 'nearly level (' .. sim.f.z .. ')')
+  sim.state.damage.rotors[1] = 0; fly(sim, {}, 1.5); T.check(sim.f.z < -0.3, 'without its front rotor the nose drops (' .. sim.f.z .. ')')
 end
 
 -- ===== The sounds =================================================================================================

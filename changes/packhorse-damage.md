@@ -1,0 +1,5 @@
+- **The Packhorse can now be damaged.** Its nose, sides and frame bend when you hit something, its windows crack, and its doors and rear ramp tear off. Land much too fast and the wheel legs give way.
+- **Watch the Packhorse's blades.** Touch the ground, a tree or a building with the tips and that rotor lifts less and shakes. Hit something harder and the blades break off, and it can't stay up on one rotor. The blades don't notice other vehicles yet.
+- A hard crash can weaken or stop the Packhorse's engines. It can fly on with one engine and a light load. Messages tell you what has broken, and there are new sounds for blades and glass breaking.
+- Repairing or resetting the Packhorse mends everything. Broken blades and engines make the repair cost more. Your saves still work.
+- If you put a Packhorse test ZIP in your mods folder, delete it. An old one hides the new cockpit and everything else that has changed since.
