@@ -199,7 +199,8 @@ def build():
             nodes += node_rows([n for n in group if n[4] == kg])
     nodes += [{'nodeWeight': round(GEAR_KG * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
     nodes += node_rows(gear)
-    nodes += [{'nodeWeight': round(LATCH_KG * scale, 2)}, {'collision': False}] + node_rows(latch_nodes) + [{'collision': True}]
+    # Not in efp_frame: the body's meshes follow every node of that group, so a swinging door or ramp would stretch them.
+    nodes += [{'group': 'efp_solid'}, {'nodeWeight': round(LATCH_KG * scale, 2)}, {'collision': False}] + node_rows(latch_nodes) + [{'collision': True}]
     for kg in sorted({n[4] for n in solid_nodes}):
         nodes.append({'nodeWeight': round(kg * scale, 2)})
         nodes += node_rows([n for n in solid_nodes if n[4] == kg])

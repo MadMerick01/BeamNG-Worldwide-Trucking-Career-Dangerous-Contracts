@@ -122,6 +122,20 @@ do
   for i = 2, #part.flexbodies do
     T.check(dae:find('<node id="' .. part.flexbodies[i][1] .. '"', 1, true) ~= nil, part.flexbodies[i][1] .. ' is in the model')
   end
+  -- The body's meshes follow every node of their group, so nothing that swings may be in it, or opening it stretches them.
+  local group, groupOf = '', {}
+  for _, n in ipairs(part.nodes) do
+    if n.group then group = n.group elseif type(n[2]) == 'number' then groupOf[n[1]] = group end
+  end
+  local held = {}
+  for i = 2, #part.flexbodies do for _, g in ipairs(part.flexbodies[i][2]) do held[g] = true end end
+  local swinging = 0
+  for id, g in pairs(groupOf) do
+    if id:find('^dlp') or id:find('^drp') or id:find('^rmp') then
+      swinging = swinging + 1; T.check(not held[g], id .. ' does not pull on the body')
+    end
+  end
+  T.eq(swinging, 24, 'every swinging node checked'); T.check(held[groupOf.s3fc], 'and the body hangs on the frame')
   local fixed = {}
   for i = 2, #part.flexbodies do fixed[part.flexbodies[i][1]] = true end
   for i = 2, #part.props do
