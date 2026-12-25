@@ -38,10 +38,10 @@ FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 40
 
 # A beam pushed or pulled harder than its beamDeform (newtons) stays bent; one past its beamStrength snaps. Nothing here
 # reaches them in flight or in a landing at 3 m/s with a full load.
-FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 80000, 'beamStrength': 'FLT_MAX'}
+FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 140000, 'beamStrength': 'FLT_MAX'}
 # The skin: lighter nodes on the nose and halfway up the sides, held to the frame by weaker beams, so a knock dents the
 # panel it hits before it bends the frame. (name, x, y, z, the frame nodes that hold it)
-SKIN = {'beamSpring': 1500000, 'beamDamp': 1500, 'beamDeform': 20000, 'beamStrength': 'FLT_MAX'}
+SKIN = {'beamSpring': 3000000, 'beamDamp': 3000, 'beamDeform': 20000, 'beamStrength': 'FLT_MAX'}
 SKIN_KG, NOSE_Y, SIDE_Z = 22, -7.3, 1.9
 # The wheel legs. Each is a small stiff carrier (an axle, two low corners, a top and a fork) held by level arms
 # to the next station, low and high, so it can only slide straight up and down. A spring and damper strut from the low
@@ -307,7 +307,9 @@ def skin_nodes():
     for side, s in (('l', 1), ('r', -1)):
         far = 'r' if side == 'l' else 'l'
         for i, (y, half, _roof) in enumerate(STATIONS[1:], 1):               # at the stations, then between them
+            # Its own station holds it in and out and up and down; the next ones along stop it sliding fore and aft.
             near = [f's{i}{k}{e}' for k in 'fr' for e in (side, 'c', far)]
+            near += [f's{j}{k}{side}' for j in (i - 1, i + 1) if j < len(STATIONS) for k in 'fr']
             out.append(((f'w{i}{side}', s * half, y, SIDE_Z, SKIN_KG), near))
             if i < len(STATIONS) - 1:
                 holders = [f's{j}{k}{e}' for j in (i, i + 1) for k in 'fr' for e in (side, 'c')]
