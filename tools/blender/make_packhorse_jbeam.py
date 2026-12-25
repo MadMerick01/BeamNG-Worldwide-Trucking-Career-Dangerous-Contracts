@@ -15,7 +15,7 @@ import math
 from pathlib import Path
 
 from lifter_gauges import HORIZONS, NEEDLES, TILT_DEG
-from lifter_layout import HOLD, HOLD_Z, XL_BOX
+from lifter_layout import HOLD, HOLD_Z, XL_BOX, XL_MESH, XL_TURN
 from lifter_materials import MATERIALS, textures
 
 BLUR, HIDDEN = MATERIALS['blur'][0], 'efp_hidden'
@@ -119,7 +119,9 @@ PANELS = [
 ]
 # The cargo floor, solid so that what drives up the ramp has something to stand on.
 DECK_Z, DECK_KG, DECK_Y = 0.95, 12, (-4.5, -2.0, 1.0, 4.0, 6.95)
-XL_KG, XL_VALUE = 80, 2500      # an empty XL box: its weight and its price in the parts menu
+XL_KG, XL_VALUE = 46, 250       # an empty XL box: its weight and its price in the parts menu, the same as a truck's
+# Softer than the deck: the box's nodes are light, and stiffer beams would come close to shaking them apart.
+XL_BEAM = {'beamSpring': 1500000, 'beamDamp': 600, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 NONE = {'x': 0, 'y': 0, 'z': 0}
 
 
@@ -248,7 +250,7 @@ def hold_part(place):
 def cargo_parts(stations):
     """The parts that go in the hold: an XL cargo box for each of its three places. The names matter: the career
     (earthFreight/cargo.lua) counts a part as an XL box by the cargo, box and XL in its name, and puts a load's weight on
-    the part's own nodes."""
+    the part's own nodes. The box is drawn with the game's own mesh, as on a truck; the straps are ours."""
     parts = {}
     w, long, high = XL_BOX
     for place, y in HOLD:
@@ -268,12 +270,14 @@ def cargo_parts(stations):
         parts[hold_part(place)] = {
             'information': {'authors': 'MadMerick', 'name': f'Cargo Load Box XL ({place})', 'value': XL_VALUE},
             'slotType': 'ef_packhorse_hold_' + place,
-            'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'], ['efp_cargo_xl_' + place, ['efp_xl_' + place]]],
+            'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'], [XL_MESH, ['efp_xl_' + place], [], {'pos': {'x': 0, 'y': y, 'z': HOLD_Z}, 'rot': {'x': 0, 'y': 0, 'z': XL_TURN},
+                                                                   'scale': {'x': 1, 'y': 1, 'z': 1}}],
+                           ['efp_straps_' + place, ['efp_xl_' + place]]],
             'nodes': [['id', 'posX', 'posY', 'posZ'],
                       {'nodeWeight': XL_KG / 8, 'collision': True, 'selfCollision': False, 'frictionCoef': 0.7,
                        'nodeMaterial': '|NM_METAL', 'group': 'efp_xl_' + place}]
                      + [[n[0], *(round(q, 3) for q in n[1:])] for n in nodes] + [{'group': ''}],
-            'beams': [['id1:', 'id2:'], dict(SOLID['DECK_BEAM'])] + [list(b) for b in beams] + [dict(FRAME)],
+            'beams': [['id1:', 'id2:'], dict(XL_BEAM)] + [list(b) for b in beams] + [dict(FRAME)],
             'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + tris,
         }
     return parts

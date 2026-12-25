@@ -144,7 +144,7 @@ For classes above Heavy Rigid, buy a prime mover at the Prime Mover Depot, then 
 # aircraft | Aircraft yard
 The Aircraft yard is in the Garage's shop. It sells the EF-2 Packhorse, our own heavy-lift helicopter, for {packhorsePrice}. You own it like a truck: it takes the same jobs, saves with your game and is repaired in the same way.
 You need a Pilot licence to buy one and to take jobs in it. It costs {pilotPrice} once, at the Aircraft yard, whatever your truck licence. Flying doesn't add km to your truck licence.
-It comes with three XL cargo boxes that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
+It comes with three XL cargo boxes, the same ones your trucks use, that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
 Fly to the pickup, land close to it and stop, then load. A hover doesn't count: it has to be on the ground. Deliver in the same way.
 It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Packhorse help section has the controls.
 

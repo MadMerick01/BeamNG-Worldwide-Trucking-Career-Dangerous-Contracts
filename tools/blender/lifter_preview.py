@@ -6,7 +6,8 @@ import bpy
 from mathutils import Vector
 
 import lifter_gauges as G
-from lifter_mesh import MAT, wear
+from lifter_layout import HOLD, HOLD_Z, XL_BOX
+from lifter_mesh import MAT, Mesh, wear
 
 SHOTS = {
     # name: (camera, target, lens in mm, ramp lowered, exposure)
@@ -20,16 +21,26 @@ SHOTS = {
     'lifter-wheel': ((3.0, -6.6, 0.5), (1.3, -4.5, 0.55), 50, False, 0.6),
     'lifter-gauges': ((-0.75, -5.45, 1.95), (-0.72, -6.3, 1.6), 30, False, 1.0),
     'lifter-doors': ((9.2, -13.0, 3.0), (0.6, -4.4, 2.0), 45, False, 0),
-    'lifter-freight': ((4.6, 14.2, 2.9), (0.1, 4.5, 1.9), 42, True, 0.4),
+    'lifter-freight': ((2.3, 12.4, 3.0), (0.0, 3.4, 1.75), 34, True, 0.6),
     'lifter-far': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),       # as the game draws it from far away
     'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
 }
+
+
+def stand_in(place, y):
+    """A plain box the size of the game's XL cargo box, whose mesh stays in the game: only for these pictures."""
+    m = Mesh()
+    w, long, high = XL_BOX
+    m.bevel_box(-w / 2 + 0.01, w / 2 - 0.01, y - long / 2, y + long / 2, HOLD_Z, HOLD_Z + high - 0.004, 'cabin', 0.03)
+    return m.to_object('efp_straps_box_' + place)
 
 
 def render(out_dir, ramp_degrees, door_degrees, names=()):
     """Renders the named shots, or all of them. 'draft' among the names makes small, quick ones."""
     draft = 'draft' in names
     names = [n for n in names if n != 'draft']
+    for place, y in HOLD:
+        stand_in(place, y)
     for key in MAT:
         wear(key)
     scene = bpy.context.scene
@@ -79,7 +90,7 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
     for name in names or SHOTS:
         place, target, lens, down, exposure = SHOTS[name]
         for o in bpy.data.objects:
-            if o.name.startswith('efp_cargo_xl_'):
+            if o.name.startswith('efp_straps_'):
                 o.hide_render = name != 'lifter-freight'
             elif o.name.startswith('efp_') and not o.name.endswith('_blur'):       # what packhorseDetail.lua hides
                 fine = o.name.endswith('_fine') or o.name.startswith(('efp_cockpit', 'efp_cabin', 'efp_needle_', 'efp_hook_c', 'efp_gear_', 'efp_wheels_'))
