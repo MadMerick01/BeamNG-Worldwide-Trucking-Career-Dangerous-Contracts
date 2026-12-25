@@ -91,7 +91,7 @@ The Packhorse is a tandem-rotor heavy lifter in the class of a Chinook, but smal
 | Blade chord | 0.65 m |
 | Rotor speed | 240 rpm (25.1 rad/s), tip speed 201 m/s |
 | Fuselage length | 14.0 m (27.5 m with rotors turning) |
-| Fuselage width and height | 3.4 m wide, 3.6 m tall body, 5.6 m to the rear hub |
+| Fuselage width and height | 3.4 m wide, 2.7 m tall body (roof 3.3 m above the ground), 5.6 m to the rear hub |
 | Cabin | 9.0 m long, 2.3 m wide, 2.0 m high for pallets and small vehicles. Containers travel externally. |
 | Empty mass | 9,500 kg |
 | Fuel | 3,800 L of jet fuel (about 3,050 kg) |
@@ -866,11 +866,11 @@ The Packhorse slots into the Heli tab’s existing hire, beacon and Back to my c
 
 | Area | Today | With the Packhorse |
 | --- | --- | --- |
-| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online; the search and the “install this mod” text go |
+| Hire (`heli.lua`) | Looks for a third-party helicopter in the player’s installed vehicles; online hires the Hover Rhino | Always hires `ef_packhorse` (lifter.pc), offline and online (online done, `heli.ONLINE_HIRE`); the search and the “install this mod” text go |
 | Hire fee, crash fee, crash damage | Rules in `heli.lua` | Unchanged; crash damage threshold re-tuned for an 18 t airframe after testing |
 | Back to my car | Swap in place or teleport | Unchanged |
 | Heli beacons (`beacons.lua`) | Found while flying above 30 m | Unchanged |
-| Hover Rhino (`earthFreightHover.lua`) | Online hire | Kept as an optional fun vehicle, or retired; MadMerick decides |
+| Hover Rhino (`earthFreightHover.lua`) | Online hire | No longer on hire (MadMerick, 25 Dec); its code stays, and `heli.ONLINE_HIRE` can bring it back |
 | HUD | Truck job strip | Heli panel while flying (section 14) |
 | Help page (`help.txt`) | Heli section names the forum mod | Rewritten for the Packhorse: controls, assist modes, hooking a load. Prices stay `{name}` values from `rulesView` |
 | Changelog |  | A `changes/` file for each pull request, as the repo’s rules require |
@@ -910,23 +910,25 @@ Build in six milestones, each ending with something that flies and a test that p
 5\. Art and sound · Our own model and textures · Cockpit gauges and lights · Rotor and turbine sounds · Gate: no borrowed assets\
 6\. Into the game · Heli tab hire and Lift jobs · Help page and changelog · Online test with BeamMP · Gate: release build ships
 
+**Milestone 1 status.** The flying brick is in `mod/earth_freight/vehicles/ef_packhorse/` as the Lifter (test flight) configuration: a 50-node box truss with the engines in the rear tower, so the centre of mass sits near the middle between the rotors, and the box model from `tools/blender/build_lifter.py` hung on it. `tools/blender/make_packhorse_jbeam.py` writes the jbeam and materials. The rotor model, mixer, assists and flight maths are in `mod/earth_freight/lua/vehicle/earthFreightHeli/`, and `efHeliFlight.lua` in the vehicle folder is the game glue. The rotors spin up by themselves in about 15 seconds and run at fixed rpm; the blades do not turn yet and there is no engine, sound or hook. `tests/test_heli_flight.lua` flies the same code in a small simulator built from the jbeam's node masses: it hovers empty and at 18 t, flies forward, climbs, turns on the spot and takes off.
+
 Milestones 1 to 4 can use a plain box mesh; the real model (5) can be built alongside from milestone 2 onwards, since it only needs the node layout to stay fixed.
 
 ### Tests outside the game
 
 The maths modules are tested in a pretend world, like the Hover Rhino’s tests: a point mass with the helicopter’s mass and inertia, stepped at 2,000 Hz, with no BeamNG.
 
-- [ ] Hover at 18,000 kg needs 11 to 14° collective and 3.3 to 3.7 MW.
+- [x] Hover at 18,000 kg needs 11 to 14° collective and 3.3 to 3.7 MW.
 - [ ] Thrust rises with forward speed at fixed collective (translational lift), peaking between 60 and 120 km/h.
 - [ ] Ground effect gives 25 to 35% more thrust at half a radius, under 3% at two radii.
-- [ ] Vortex ring state triggers only in its band of descent and forward speed.
+- [x] Vortex ring state triggers only in its band of descent and forward speed.
 - [ ] With engines off and collective down, rotor rpm holds 95 to 105% in a 150 km/h glide.
 - [ ] Power required at 260 km/h is under 3 MW; at 300 km/h under 3.5 MW.
 - [ ] The mixer’s outputs are pure: full pedal makes no net thrust change, full cyclic forward no net lift change.
 - [ ] Node pushes from the force spreader add up to exactly the rotor’s force and moment.
 - [ ] Governor holds rotor rpm within 2% on a full collective step at full weight.
 - [ ] Each assist mode levels the pretend helicopter from a 20° bank within 3 seconds, overshooting by under 5°.
-- [ ] Air density at 3,000 m is 0.74 of sea level.
+- [x] Air density at 3,000 m is 0.74 of sea level.
 
 ### Tests in the game
 

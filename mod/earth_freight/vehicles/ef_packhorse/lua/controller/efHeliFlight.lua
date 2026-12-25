@@ -1,0 +1,136 @@
+-- efHeliFlight: flies MadMerick's EF-2 Packhorse (milestone 1, docs/HELICOPTER.md). The game glue only: it reads the
+-- pilot's controls and where the helicopter is, hands them to lua/vehicle/earthFreightHeli/flight.lua (which runs the
+-- two rotors, the mixer and the assists) and pushes every node so the whole helicopter moves and turns as one, the
+-- way the Hover Rhino is flown. The rotors spin up by themselves after spawning and take about 15 seconds.
+local M = {}
+M.type = 'auxiliary'
+M.defaultOrder = 60
+
+local STEP = 1 / 2000   -- one physics step
+
+local function load(name)
+  local ok, mod = pcall(require, 'earthFreightHeli/' .. name)
+  if ok and type(mod) == 'table' then return mod end
+  ok, mod = pcall(dofile, 'lua/vehicle/earthFreightHeli/' .. name .. '.lua')
+  if ok and type(mod) == 'table' then return mod end
+  log('E', 'efHeliFlight', 'could not load earthFreightHeli/' .. name .. ': ' .. tostring(mod))
+end
+
+local flight, state, nodes, hubs, lastF, lastU, lastS
+local ours = false
+
+local function vec(t) return vec3(t.x, t.y, t.z) end
+
+local function addInput(name)
+  input.state[name] = { val = 0, filter = 0, smootherKBD = newTemporalSmoothing(3, 3, 5, 0),
+                        smootherPAD = newTemporalSmoothing(10, 10, nil, 0), minLimit = -1, maxLimit = 1 }
+end
+
+local function nodeList()
+  if nodes then return nodes end
+  nodes, hubs = {}, {}
+  for _, n in pairs(v.data.nodes) do
+    nodes[#nodes + 1] = { cid = n.cid, mass = obj:getNodeMass(n.cid) }
+    if n.name == 'hubf' then hubs.front = n.cid elseif n.name == 'hubr' then hubs.rear = n.cid end
+  end
+  return nodes
+end
+
+-- How far below pos the ground is, or nil with nothing within 40 m.
+local function groundBelow(pos)
+  local ok, d = pcall(function() return obj:castRayStatic(pos, vec3(0, 0, -1), 40) end)
+  if not ok or type(d) ~= 'number' or d >= 40 then return nil end
+  return d
+end
+
+local function init()
+  flight = load('flight')
+  local rotor, mixer, assists = load('rotor'), load('mixer'), load('assists')
+  if not (flight and rotor and mixer and assists) then flight = nil; return end
+  state = flight.new(rotor, mixer, assists)
+  for _, name in ipairs({ 'efh_collective', 'efh_pitch', 'efh_roll', 'efh_yaw' }) do addInput(name) end
+  nodes, lastF = nil, nil
+end
+
+local function reset()
+  if flight then state = flight.new(state.rotor, state.mixer, state.assists) end
+  nodes, lastF = nil, nil
+end
+
+local function value(name) return tonumber(electrics.values[name .. '_input']) or 0 end
+
+-- Whether this copy is the player's to fly. Online, every player's game also has a copy of everyone else's Packhorse,
+-- which BeamMP moves by itself: pushing those too would fight it. So it flies only once the player has sat in it, and
+-- never one BeamMP marks as another player's.
+local function isOurs()
+  if v.mpVehicleType == 'R' then return false end
+  if not ours then ours = not playerInfo or playerInfo.anyPlayerSeated == true end
+  return ours
+end
+
+local function updateGFX(dt)
+  if not flight or not dt or dt <= 0 or dt > 0.2 or not isOurs() then return end
+  local pos, vel = obj:getPosition(), obj:getVelocity()
+  local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
+  local s = f:cross(u)
+  -- How fast it turns, from how its axes moved since the last frame.
+  local w = vec3(0, 0, 0)
+  if lastF then w = (lastF:cross(f) + lastU:cross(u) + lastS:cross(s)) * (0.5 / dt) end
+  lastF, lastU, lastS = f, u, s
+
+  local list = nodeList()
+  local points, at, lowest = {}, {}, math.huge
+  for i, n in ipairs(list) do
+    local p = obj:getNodePosition(n.cid)
+    at[i] = p
+    points[i] = { pos = p, mass = n.mass }
+    if p.z < lowest then lowest = p.z end
+  end
+  local total, mid, I = flight.massProperties(points)
+  if not total or not hubs.front or not hubs.rear then return end
+  local front, rear = obj:getNodePosition(hubs.front), obj:getNodePosition(hubs.rear)
+  local below = groundBelow(pos)
+  local body = {
+    vel = vel, w = w, f = f, u = u, mid = mid, total = total, I = I, z = pos.z,
+    hubs = { front = front, rear = rear },
+    heights = { front = below and below + front.z, rear = below and below + rear.z },
+    belly = below and below + lowest,
+  }
+  local input = { forward = value('efh_pitch'), right = value('efh_roll'), pedal = value('efh_yaw'),
+                  collective = value('efh_collective') }
+  local F, T, readings = flight.update(state, input, body, dt)
+  local push, alpha = flight.rigidPush(F, T, total, I)
+  push, alpha = vec(push) * dt, vec(alpha) * dt
+  local m = vec(mid)
+  for i, n in ipairs(list) do
+    obj:applyForceVector(n.cid, (push + alpha:cross(at[i] - m)) * (n.mass / STEP))
+  end
+
+  electrics.values.efh_rpm = readings.rpm
+  electrics.values.efh_lever = readings.lever
+  electrics.values.efh_power_kw = readings.power / 1000
+  electrics.values.efh_assists = state.pilot.mode == 'assisted' and 1 or 0
+end
+
+-- Assists on and off (the Assists key).
+local function toggleAssists()
+  if not state then return end
+  state.pilot.mode = state.pilot.mode == 'assisted' and 'off' or 'assisted'
+  state.assists.reset(state.pilot)
+  if gui and gui.message then gui.message('Packhorse assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3, 'efHeli') end
+end
+
+-- Rotors on and off (the Rotors key): they spin up or down over about 15 seconds.
+local function toggleRotors()
+  if not state then return end
+  state.running = not state.running
+  if gui and gui.message then gui.message('Packhorse rotors ' .. (state.running and 'starting' or 'stopping'), 3, 'efHeli') end
+end
+
+M.init = init
+M.reset = reset
+M.updateGFX = updateGFX
+M.toggleAssists = toggleAssists
+M.toggleRotors = toggleRotors
+
+return M

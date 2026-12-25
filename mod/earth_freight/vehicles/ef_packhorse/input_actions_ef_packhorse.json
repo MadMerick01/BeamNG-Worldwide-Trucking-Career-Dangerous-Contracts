@@ -1,0 +1,19 @@
+// The EF-2 Packhorse's own controls (MadMerick's helicopter, docs/HELICOPTER.md). Each axis feeds an input state that
+// lua/controller/efHeliFlight.lua reads. With Assists on (the default), the stick sets how far it leans, the pedals
+// how fast it turns and the collective how fast it climbs: let go of everything and it holds still.
+{
+"efh_collective"     :{"order": 1, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: collective", "desc":"Climb and descend (centred holds height with assists on)"},
+"efh_collective_up"  :{"order": 2, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "title":"Packhorse: collective up", "desc":"Climb"},
+"efh_collective_down":{"order": 3, "onChange":"input.event('efh_collective', -VALUE, FILTERTYPE)", "title":"Packhorse: collective down", "desc":"Descend"},
+"efh_pitch"          :{"order": 4, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: cyclic forward and back", "desc":"Lean the nose down to fly forward, up to slow down"},
+"efh_pitch_forward"  :{"order": 5, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "title":"Packhorse: cyclic forward", "desc":"Nose down, fly forward"},
+"efh_pitch_back"     :{"order": 6, "onChange":"input.event('efh_pitch', -VALUE, FILTERTYPE)", "title":"Packhorse: cyclic back", "desc":"Nose up, slow down"},
+"efh_roll"           :{"order": 7, "onChange":"input.event('efh_roll', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: cyclic left and right", "desc":"Lean left or right"},
+"efh_roll_left"      :{"order": 8, "onChange":"input.event('efh_roll', -VALUE, FILTERTYPE)", "title":"Packhorse: cyclic left", "desc":"Lean left"},
+"efh_roll_right"     :{"order": 9, "onChange":"input.event('efh_roll', VALUE, FILTERTYPE)", "title":"Packhorse: cyclic right", "desc":"Lean right"},
+"efh_yaw"            :{"order":10, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: pedals", "desc":"Turn the nose left or right"},
+"efh_yaw_left"       :{"order":11, "onChange":"input.event('efh_yaw', -VALUE, FILTERTYPE)", "title":"Packhorse: pedal left", "desc":"Turn the nose left"},
+"efh_yaw_right"      :{"order":12, "onChange":"input.event('efh_yaw', VALUE, FILTERTYPE)", "title":"Packhorse: pedal right", "desc":"Turn the nose right"},
+"efh_assists"        :{"order":13, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleAssists() end", "title":"Packhorse: assists on and off", "desc":"Turn the flying assists on or off"},
+"efh_rotors"         :{"order":14, "onDown":"local c = controller.getController('efHeliFlight') if c then c.toggleRotors() end", "title":"Packhorse: rotors on and off", "desc":"Start or stop the rotors"}
+}

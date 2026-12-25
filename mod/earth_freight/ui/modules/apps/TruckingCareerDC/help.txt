@@ -210,13 +210,14 @@ Hire a Bell 407 for {heliFee} to fly anywhere and scout towns and their jobs. Th
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 The helicopter is a free mod from the BeamNG forum. The Heli tab says which one and where to get it.
+Our own helicopter, the EF-2 Packhorse, is what you hire online. In single player, an early test version is in the vehicle selector under Earth Freight, but it isn't on the Heli tab yet.
 
-# flyingtruck | Hover Rhino | online
-Online, the Heli tab hires the Hover Rhino, a flying truck, instead of the helicopter, for the same {heliFee}. It comes with this mod: nothing to install.
-It floats just above the ground. Drive it with your usual accelerator, brake, steering and gears.
-Each gear has its own top speed, and top gear is the fastest by far. Its gearbox has 5 gears with a Low and High range: switch to High for the fast gears. On Arcade gears it picks its own gear.
-To turn, it leans into the bend and swings round, so start turning early at speed. Stopped, it turns on the spot.
-Bind Thrust up and Thrust down in Options, Controls (Gameplay). Hold one to climb or drop; let go and it holds that height. Each has its own thrust sound over the hover hum.
+# flyingtruck | Packhorse | online
+Online, the Packhorse tab hires our own heavy-lift helicopter, the EF-2 Packhorse, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version, so it's a plain box model for now.
+The rotors start by themselves and take about 15 seconds to spin up.
+W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
+Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
+N turns the flying assists off and on, and I stops or starts the rotors.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.

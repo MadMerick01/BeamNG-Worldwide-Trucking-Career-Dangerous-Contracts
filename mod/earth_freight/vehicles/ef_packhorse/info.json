@@ -1,0 +1,12 @@
+{
+  "Brand": "Earth Freight",
+  "Name": "EF-2 Packhorse",
+  "Type": "Aircraft",
+  "Derby Class": "Helicopter",
+  "Body Style": "Helicopter",
+  "Years": {
+    "min": 2026,
+    "max": 2026
+  },
+  "default_pc": "lifter"
+}
