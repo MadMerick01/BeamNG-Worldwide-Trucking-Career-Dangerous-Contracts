@@ -219,6 +219,7 @@ The dash shows speed in km/h, rotor RPM, height, heading and climb for each pilo
 Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. You can drive a vehicle up the ramp, but nothing ties it down in flight.
 The rotors start by themselves and take about 15 seconds to spin up.
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
+For a joystick, sit in the Packhorse, open Options, Controls, and bind your axes to the Packhorse's cyclic, pedals and collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
 N turns the flying assists off and on, and I stops or starts the rotors.
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.

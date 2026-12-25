@@ -2,9 +2,10 @@
 // lua/controller/efHeliFlight.lua reads. With Assists on (the default), the stick sets how far it leans, the pedals
 // how fast it turns and the collective how fast it climbs: let go of everything and it holds still.
 {
-"efh_collective"     :{"order": 1, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: collective", "desc":"Climb and descend (centred holds height with assists on)"},
+"efh_collective"     :{"order": 1, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: collective (self-centring axis)", "desc":"Climb and descend (centred holds height with assists on)"},
 "efh_collective_up"  :{"order": 2, "onChange":"input.event('efh_collective', VALUE, FILTERTYPE)", "title":"Packhorse: collective up", "desc":"Climb"},
 "efh_collective_down":{"order": 3, "onChange":"input.event('efh_collective', -VALUE, FILTERTYPE)", "title":"Packhorse: collective down", "desc":"Descend"},
+"efh_throttle"       :{"order": 3, "onChange":"local c = controller.getController('efHeliFlight') if c then c.setThrottle(VALUE) end", "title":"Packhorse: collective lever (joystick throttle)", "desc":"For a throttle that stays where you put it: the middle holds height with assists on; with them off it is the lever itself"},
 "efh_pitch"          :{"order": 4, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "isCentered":true, "title":"Packhorse: cyclic forward and back", "desc":"Lean the nose down to fly forward, up to slow down"},
 "efh_pitch_forward"  :{"order": 5, "onChange":"input.event('efh_pitch', VALUE, FILTERTYPE)", "title":"Packhorse: cyclic forward", "desc":"Nose down, fly forward"},
 "efh_pitch_back"     :{"order": 6, "onChange":"input.event('efh_pitch', -VALUE, FILTERTYPE)", "title":"Packhorse: cyclic back", "desc":"Nose up, slow down"},

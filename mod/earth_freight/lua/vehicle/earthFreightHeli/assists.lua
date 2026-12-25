@@ -23,6 +23,9 @@ M.GROUND_CYCLIC = 0.25
 M.GROUND_LEVER = 0.1
 -- Off mode: how fast the collective keys move the lever, per second at full deflection.
 M.LEVER_RATE = 0.5
+-- A joystick's throttle used as the collective lever: with assists on, this much either side of the middle holds height;
+-- with them off, the lever follows the throttle this fast (per second), so it never jumps.
+M.THROTTLE_HOLD, M.THROTTLE_FOLLOW = 0.08, 2
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
@@ -56,16 +59,31 @@ function M.wantClimb(stick)
   return stick >= 0 and stick * M.CLIMB or stick * M.SINK
 end
 
--- One step. input = { forward, right, pedal, collective } (each -1 to 1, forward = nose down, collective + = up);
+-- What a throttle at place (0 to 1) asks for as a collective stick, -1 to 1: nothing round the middle, full at the ends.
+function M.throttleStick(place)
+  local x = clamp(place, 0, 1) * 2 - 1
+  local past = math.max(0, math.abs(x) - M.THROTTLE_HOLD) / (1 - M.THROTTLE_HOLD)
+  return x < 0 and -past or past
+end
+
+-- One step. input = { forward, right, pedal, collective } (each -1 to 1, forward = nose down, collective + = up; throttle = a joystick
+-- throttle's place, 0 to 1, or nil without one);
 -- state = { pitch, roll, pitchRate, rollRate, yawRate, climb (vertical speed), onGround };
 -- leverHold = the collective lever (0 to 1) the rotor model says would hold the current weight (feed-forward).
 -- Returns cyclicForward, cyclicRight, pedalRight (-1 to 1) and the lever (0 to 1) for the mixer.
 function M.step(s, input, state, leverHold, dt)
   local fwd, right, pedal, coll = input.forward or 0, input.right or 0, input.pedal or 0, input.collective or 0
+  local throttle = input.throttle
   if s.mode == 'off' then
-    s.lever = clamp(s.lever + coll * M.LEVER_RATE * dt, 0, 1)
+    if throttle and coll == 0 then
+      local most = M.THROTTLE_FOLLOW * dt
+      s.lever = clamp(s.lever + clamp(clamp(throttle, 0, 1) - s.lever, -most, most), 0, 1)
+    else
+      s.lever = clamp(s.lever + coll * M.LEVER_RATE * dt, 0, 1)
+    end
     return clamp(fwd, -1, 1), clamp(right, -1, 1), clamp(pedal, -1, 1), s.lever
   end
+  if throttle and coll == 0 then coll = M.throttleStick(throttle) end    -- the keys win while one is held
   if state.onGround then
     M.reset(s)
     local lever = coll > 0 and clamp(leverHold + coll * M.CLIMB_RATE[4], 0, 1) or M.GROUND_LEVER

@@ -19,6 +19,8 @@ end
 local flight, state, nodes, hubs, lastF, lastU, lastS
 local ours = false
 local sound, angle, engines = nil, 0, 0
+local throttle   -- a joystick throttle's place, 0 to 1, once it has moved
+local replay = false   -- start the loops again on the next frame
 local loops   -- the playing sounds: name to sound id
 
 local function vec(t) return vec3(t.x, t.y, t.z) end
@@ -63,6 +65,16 @@ local function startSounds()
   end
 end
 
+-- The game can stop a vehicle's looping sounds when the vehicle is reset, so they are started again after a reset and
+-- whenever the rotors are switched on.
+local function restartSounds()
+  replay = false
+  for _, id in pairs(loops or {}) do
+    obj:setVolumePitchCT(id, 0, 1, 0, 0)
+    obj:playSFX(id)
+  end
+end
+
 -- What everyone sees and hears: the blades' angle, the blur discs and the sounds.
 local function showRotors(rpm, kw, running, dt)
   if not sound then return end
@@ -70,6 +82,7 @@ local function showRotors(rpm, kw, running, dt)
   engines = sound.windUp(engines, running, dt)
   electrics.values.efh_rotor = angle
   electrics.values.efh_blur = rpm >= sound.BLUR_RPM and 1 or 0
+  if replay then restartSounds() end
   if rpm > 0 or engines > 0.01 then startSounds() end
   for name, level in pairs(loops and sound.levels(rpm, kw, engines) or {}) do
     if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end
@@ -109,7 +122,7 @@ end
 
 local function reset()
   if flight then state = flight.new(state.rotor, state.mixer, state.assists) end
-  nodes, lastF = nil, nil
+  nodes, lastF, replay = nil, nil, true
 end
 
 local function value(name) return tonumber(electrics.values[name .. '_input']) or 0 end
@@ -153,7 +166,7 @@ local function updateGFX(dt)
     belly = below and below + lowest,
   }
   local input = { forward = value('efh_pitch'), right = value('efh_roll'), pedal = value('efh_yaw'),
-                  collective = value('efh_collective') }
+                  collective = value('efh_collective'), throttle = throttle }
   local F, T, readings = flight.update(state, input, body, dt)
   local push, alpha = flight.rigidPush(F, T, total, I)
   push, alpha = vec(push) * dt, vec(alpha) * dt
@@ -162,12 +175,12 @@ local function updateGFX(dt)
     obj:applyForceVector(n.cid, (push + alpha:cross(at[i] - m)) * (n.mass / STEP))
   end
 
-  showGauges(pos, vel, f, s)
   electrics.values.efh_rpm = readings.rpm
   electrics.values.efh_lever = readings.lever
   electrics.values.efh_power_kw = readings.power / 1000
   electrics.values.efh_assists = state.pilot.mode == 'assisted' and 1 or 0
   showRotors(readings.rpm, readings.power / 1000, state.running, dt)
+  showGauges(pos, vel, f, s)
 end
 
 -- Assists on and off (the Assists key).
@@ -178,10 +191,14 @@ local function toggleAssists()
   if gui and gui.message then gui.message('Packhorse assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3, 'efHeli') end
 end
 
+-- A joystick's throttle as the collective lever, 0 to 1 (the collective lever axis).
+local function setThrottle(place) throttle = math.max(0, math.min(1, tonumber(place) or 0)) end
+
 -- Rotors on and off (the Rotors key): they spin up or down over about 15 seconds.
 local function toggleRotors()
   if not state then return end
   state.running = not state.running
+  if state.running then replay = true end
   if gui and gui.message then gui.message('Packhorse rotors ' .. (state.running and 'starting' or 'stopping'), 3, 'efHeli') end
 end
 
@@ -190,5 +207,6 @@ M.reset = reset
 M.updateGFX = updateGFX
 M.toggleAssists = toggleAssists
 M.toggleRotors = toggleRotors
+M.setThrottle = setThrottle
 
 return M

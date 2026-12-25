@@ -320,9 +320,9 @@ do
   end
   function newTemporalSmoothing() return {} end
   function log(_, _, m) T.check(false, 'logged: ' .. m) end
-  local heard, made
+  local heard, made, plays
   local function start(seated, remote)
-    heard, made = {}, 0
+    heard, made, plays = {}, 0, 0
     local lift, pushes = 0, 0
     v = { data = { nodes = {} }, mpVehicleType = remote and 'R' or nil }
     for i, n in ipairs(NODES) do v.data.nodes[i - 1] = { cid = i - 1, name = n.id } end
@@ -340,7 +340,7 @@ do
         T.check(f, 'the sound file is there: ' .. path); if f then f:close() end
         T.check(node, 'played from a hub'); return name
       end,
-      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function() end,
+      setVolumePitchCT = function(_, id, volume, pitch) heard[id] = { volume, pitch } end, playSFX = function() plays = plays + 1 end,
       applyForceVector = function(_, _, f) lift, pushes = lift + f.z, pushes + 1 end,
     }
     local c = dofile(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/lua/controller/efHeliFlight.lua')
@@ -368,7 +368,10 @@ do
   T.eq(electrics.values.efh_blur, 0, 'no blur when stopped'); T.near(heard.rotor[1] + heard.slap[1] + heard.rotor_slow[1], 0, 1e-6, 'and no rotor sound')
   before = electrics.values.efh_rotor; step(); T.eq(electrics.values.efh_rotor, before, 'the blades stand still')
   c.toggleAssists(); lift = step(); T.near(lift, 0, 1, 'still none'); T.eq(electrics.values.efh_assists, 0, 'assists off')
-  c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds'); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
+  c.reset(); step(); T.eq(made, 4, 'a reset makes no new sounds')
+  T.eq(plays, 8, 'but starts them all again'); step(); T.eq(plays, 8, 'once')
+  c.toggleRotors(); step(); T.eq(plays, 8, 'not when the rotors stop'); c.toggleRotors(); step(); T.eq(plays, 12, 'and again when they start')
+  c.reset(); step(); T.eq(electrics.values.efh_assists, 1, 'a reset turns them back on')
   c, step = start(true, true); T.eq(select(2, step()), 0, 'another player\'s copy is never pushed')
   T.check(electrics.values.efh_rotor > 0 and made == 4, 'but its blades turn and it is heard')
   electrics.values.efh_rpm = 0; before = electrics.values.efh_rotor; step()
@@ -377,6 +380,25 @@ do
   T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(made, 0, 'and it is silent')
   playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
   T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
+end
+
+-- ===== A joystick's throttle as the collective lever ================================================================
+do
+  T.eq(assists.throttleStick(0.5), 0, 'the middle holds'); T.eq(assists.throttleStick(0.53), 0, 'and so does close to it')
+  T.eq(assists.throttleStick(1), 1, 'full up'); T.eq(assists.throttleStick(0), -1, 'full down')
+  local air = { pitch = 0, roll = 0, pitchRate = 0, rollRate = 0, yawRate = 0, climb = 0, onGround = false }
+  local function lever(input, mode, from, seconds)
+    local s = assists.new(); s.mode, s.lever = mode, from
+    local out
+    for _ = 1, seconds * 60 do local _, _, _, l = assists.step(s, input, air, 0.5, 1 / 60); out = l end
+    return out
+  end
+  T.near(lever({ throttle = 0.5 }, 'assisted', 0.5, 1), 0.5, 1e-6, 'assists on, middle: holds')
+  T.check(lever({ throttle = 1 }, 'assisted', 0.5, 1) > 0.6, 'up: climbs'); T.check(lever({ throttle = 0 }, 'assisted', 0.5, 1) < 0.4, 'down: descends')
+  T.near(lever({ throttle = 0.8 }, 'off', 0.1, 1), 0.8, 1e-6, 'assists off: the lever goes where the throttle is')
+  T.check(lever({ throttle = 1 }, 'off', 0, 0.1) < 0.25, 'without jumping')
+  T.check(lever({ throttle = 0.5, collective = 1 }, 'assisted', 0.5, 1) > 0.6, 'a held key wins')
+  T.near(lever({}, 'off', 0.3, 1), 0.3, 1e-9, 'without a throttle nothing changes')
 end
 
 -- ===== The doors and the ramp =======================================================================================
