@@ -1,7 +1,8 @@
 -- efHeliFlight: flies MadMerick's EF-2 Packhorse (milestone 1, docs/HELICOPTER.md). The game glue only: it reads the
 -- pilot's controls and where the helicopter is, hands them to lua/vehicle/earthFreightHeli/flight.lua (which runs the
 -- two rotors, the mixer and the assists) and pushes every node so the whole helicopter moves and turns as one, the
--- way the Hover Rhino is flown. It also turns the rotor blades and plays the sounds. The rotors spin up by themselves after spawning and take about 15 seconds.
+-- way the Hover Rhino is flown. It also turns the rotor blades, plays the sounds, burns the fuel and works the wheel brakes
+-- and the front wheels' steering. The engines are off after spawning; the Engines key starts them.
 local M = {}
 M.type = 'auxiliary'
 M.defaultOrder = 60
@@ -19,9 +20,14 @@ end
 local flight, state, nodes, hubs, lastF, lastU, lastS
 local ours = false
 local weighed = 0   -- seconds since the nodes were last weighed
-local sound, angle, engines = nil, 0, 0
+local sound, angle = nil, 0
 local throttle   -- a joystick throttle's place, 0 to 1, once it has moved
 local replay = false   -- start the loops again on the next frame
+local brakeKey = 0      -- the wheel brake key or axis, 0 to 1
+local burnt, burnWait = 0, 0     -- litres used but not yet taken from the tank, and seconds since they last were
+local sentBrake, sentPark, sentAt   -- what the wheels were last told, and seconds since
+local askedAt           -- when stopping the engines in the air was last asked for
+local clock, greeted, warned = 0, false, false
 local loops   -- the playing sounds: name to sound id
 
 local function vec(t) return vec3(t.x, t.y, t.z) end
@@ -83,15 +89,15 @@ local function restartSounds()
 end
 
 -- What everyone sees and hears: the blades' angle, the blur discs and the sounds.
-local function showRotors(rpm, kw, running, dt)
+-- turbines = how fast the engines turn, 0 to 1.
+local function showRotors(rpm, kw, turbines, dt)
   if not sound then return end
   angle = sound.turn(angle, rpm, dt)
-  engines = sound.windUp(engines, running, dt)
   electrics.values.efh_rotor = angle
   electrics.values.efh_blur = rpm >= sound.BLUR_RPM and 1 or 0
   if replay then restartSounds() end
-  if rpm > 0 or engines > 0.01 then startSounds() end
-  for name, level in pairs(loops and sound.levels(rpm, kw, engines) or {}) do
+  if rpm > 0 or turbines > 0.01 then startSounds() end
+  for name, level in pairs(loops and sound.levels(rpm, kw, turbines) or {}) do
     if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end
   end
 end
@@ -113,23 +119,80 @@ end
 -- Another player's Packhorse: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
 local function showTheirs(dt)
   local rpm = tonumber(electrics.values.efh_rpm) or (v.mpVehicleType == 'R' and sound and sound.FULL_RPM) or 0
-  showRotors(rpm, tonumber(electrics.values.efh_power_kw) or 0, rpm > 0, dt)
+  local turbines = tonumber(electrics.values.efh_ng) or (sound and rpm / sound.FULL_RPM) or 0
+  showRotors(rpm, tonumber(electrics.values.efh_power_kw) or 0, turbines, dt)
+end
+
+local function say(words, seconds) if gui and gui.message then gui.message(words, seconds, 'efHeli') end end
+
+-- The fuel tank, or nil when the game has none for us: then the engines run without fuel.
+local function tank()
+  if not energyStorage or not energyStorage.getStorage then return nil end
+  local ok, t = pcall(energyStorage.getStorage, 'mainTank')
+  return ok and type(t) == 'table' and type(t.remainingVolume) == 'number' and t or nil
+end
+
+-- Takes the fuel burnt (litres) out of the tank, a few times a second, shows what is left on the gauge and warns when it runs low.
+local function burn(t, litres, dt)
+  if not t then return end
+  burnt, burnWait = burnt + litres, burnWait + dt
+  if burnt > 0 and burnWait >= 0.25 and t.setRemainingVolume then
+    t:setRemainingVolume(math.max(0, t.remainingVolume - burnt))
+    burnt, burnWait = 0, 0
+  end
+  local share = t.remainingVolume / math.max(1, tonumber(t.capacity) or 3800)
+  electrics.values.efh_fuel = math.floor(share * 200 + 0.5) / 200
+  if share > 0.12 then warned = false
+  elseif not warned and litres > 0 then
+    warned = true
+    say('Packhorse: fuel is low. Land and refuel soon.', 8)
+  end
+end
+
+-- Tells the game's wheels to brake (0 to 1) and park. Both through its own inputs, so it treats them like any vehicle's,
+-- and as the values the wheels read. Told again every second, as a reset clears them.
+local function brakes(brake, park, dt)
+  park = park and 1 or 0
+  sentAt = (sentAt or 1) + dt
+  electrics.values.brake, electrics.values.parkingbrake = brake, park
+  if brake == sentBrake and park == sentPark and sentAt < 1 then return end
+  sentBrake, sentPark, sentAt = brake, park, 0
+  if input.event then
+    local direct = FILTER_DIRECT or 2
+    pcall(input.event, 'brake', brake, direct); pcall(input.event, 'parkingbrake', park, direct)
+  end
+end
+
+local function newState(from)
+  local s = flight.new(from.rotor, from.mixer, from.assists, from.turbine, from.ground)
+  s.modules = from
+  return s
 end
 
 local function init()
   sound = load('sound')
   electrics.values.efh_rotor, electrics.values.efh_blur = 0, 0
   flight = load('flight')
-  local rotor, mixer, assists = load('rotor'), load('mixer'), load('assists')
-  if not (flight and rotor and mixer and assists) then flight = nil; return end
-  state = flight.new(rotor, mixer, assists)
+  electrics.values.efh_ng, electrics.values.efh_steer = 0, 0
+  local parts = {}
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground' }) do
+    parts[name] = load(name)
+    if not parts[name] then flight = nil end
+  end
+  if not flight then return end
+  state = newState(parts)
   for _, name in ipairs({ 'efh_collective', 'efh_pitch', 'efh_roll', 'efh_yaw' }) do addInput(name) end
   nodes, lastF = nil, nil
 end
 
 local function reset()
-  if flight then state = flight.new(state.rotor, state.mixer, state.assists) end
-  nodes, lastF, replay = nil, nil, true
+  if flight then
+    -- Running engines keep running through a reset, with the rotors at full speed.
+    local on = state.engines.on
+    state = newState(state.modules)
+    if on then state.turbine.runUp(state.engines) end
+  end
+  nodes, lastF, replay, sentBrake, askedAt, brakeKey = nil, nil, true, nil, nil, 0
 end
 
 local function value(name) return tonumber(electrics.values[name .. '_input']) or 0 end
@@ -145,7 +208,15 @@ end
 
 local function updateGFX(dt)
   if not flight or not dt or dt <= 0 or dt > 0.2 then return end
-  if not isOurs() then return showTheirs(dt) end
+  clock = clock + dt
+  if not isOurs() then
+    if v.mpVehicleType ~= 'R' then brakes(0, true, dt) end      -- parked until someone sits in it
+    return showTheirs(dt)
+  end
+  if not greeted then
+    greeted = true
+    if not state.engines.on then say('Packhorse: press I to start the engines. They take about 20 seconds.', 10) end
+  end
   local pos, vel = obj:getPosition(), obj:getVelocity()
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
   local s = f:cross(u)
@@ -172,9 +243,12 @@ local function updateGFX(dt)
     heights = { front = below and below + front.z, rear = below and below + rear.z },
     belly = below and below + lowest,
   }
-  local input = { forward = value('efh_pitch'), right = value('efh_roll'), pedal = value('efh_yaw'),
-                  collective = value('efh_collective'), throttle = throttle }
-  local F, T, readings = flight.update(state, input, body, dt)
+  local stick = { forward = value('efh_pitch'), right = value('efh_roll'), pedal = value('efh_yaw'),
+                  collective = value('efh_collective'), throttle = throttle, brake = brakeKey }
+  local fuel = tank()
+  stick.fuelled = not fuel or fuel.remainingVolume - burnt > 0.5
+  local F, T, readings = flight.update(state, stick, body, dt)
+  state.airborne = not readings.onGround
   local push, alpha = flight.rigidPush(F, T, total, I)
   push, alpha = vec(push) * dt, vec(alpha) * dt
   local m = vec(mid)
@@ -186,7 +260,11 @@ local function updateGFX(dt)
   electrics.values.efh_lever = readings.lever
   electrics.values.efh_power_kw = readings.power / 1000
   electrics.values.efh_assists = state.pilot.mode == 'assisted' and 1 or 0
-  showRotors(readings.rpm, readings.power / 1000, state.running, dt)
+  electrics.values.efh_ng = round(readings.engines.ng, 0.01)
+  electrics.values.efh_steer = round(readings.steer, 0.01)
+  burn(fuel, readings.engines.flow * dt / state.turbine.FUEL_KG_PER_LITRE, dt)
+  brakes(readings.wheels.brake, readings.wheels.park, dt)
+  showRotors(readings.rpm, readings.power / 1000, readings.engines.ng, dt)
   showGauges(pos, vel, f, s)
 end
 
@@ -195,25 +273,39 @@ local function toggleAssists()
   if not state then return end
   state.pilot.mode = state.pilot.mode == 'assisted' and 'off' or 'assisted'
   state.assists.reset(state.pilot)
-  if gui and gui.message then gui.message('Packhorse assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3, 'efHeli') end
+  say('Packhorse assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3)
 end
 
 -- A joystick's throttle as the collective lever, 0 to 1 (the collective lever axis).
 local function setThrottle(place) throttle = math.max(0, math.min(1, tonumber(place) or 0)) end
 
--- Rotors on and off (the Rotors key): they spin up or down over about 15 seconds.
-local function toggleRotors()
+-- The wheel brakes, 0 to 1 (the Wheel brakes key or axis).
+local function setBrake(place) brakeKey = math.max(0, math.min(1, tonumber(place) or 0)) end
+
+-- Starts or stops the engines (the Engines key). In the air, stopping them takes a second press within three seconds.
+local function toggleEngines()
   if not state then return end
-  state.running = not state.running
-  if state.running then replay = true end
-  if gui and gui.message then gui.message('Packhorse rotors ' .. (state.running and 'starting' or 'stopping'), 3, 'efHeli') end
+  local e = state.engines
+  if e.on then
+    if state.airborne and not (askedAt and clock - askedAt <= 3) then
+      askedAt = clock
+      return say('Packhorse: you are flying. Press again to stop the engines.', 3)
+    end
+    e.on = false
+    return say('Packhorse engines stopping', 3)
+  end
+  local fuel = tank()
+  if fuel and fuel.remainingVolume <= 0.5 then return say('Packhorse: the tank is empty. Refuel first.', 5) end
+  e.on, replay = true, true
+  say('Packhorse engines starting. Wait for the rotors to reach full speed.', 5)
 end
 
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggleAssists = toggleAssists
-M.toggleRotors = toggleRotors
+M.toggleEngines = toggleEngines
+M.setBrake = setBrake
 M.setThrottle = setThrottle
 
 return M

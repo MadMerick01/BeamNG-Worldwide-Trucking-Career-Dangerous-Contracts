@@ -117,13 +117,43 @@
     ]
    ],
    [
+    "efp_cab_fine",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
+    "efp_cockpit",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
     "efp_body",
     [
      "efp_frame"
     ]
    ],
    [
+    "efp_body_fine",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
+    "efp_cabin",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
     "efp_tower",
+    [
+     "efp_frame"
+    ]
+   ],
+   [
+    "efp_tower_fine",
     [
      "efp_frame"
     ]
@@ -173,25 +203,77 @@
    [
     "efp_wheels_fl",
     [
-     "efp_leg_fl"
+     "efp_axle_fl"
     ]
    ],
    [
     "efp_wheels_fr",
     [
-     "efp_leg_fr"
+     "efp_axle_fr"
     ]
    ],
    [
     "efp_wheels_rl",
     [
-     "efp_leg_rl"
+     "efp_axle_rl"
     ]
    ],
    [
     "efp_wheels_rr",
     [
-     "efp_leg_rr"
+     "efp_axle_rr"
+    ]
+   ],
+   [
+    "efp_rim_fl",
+    [
+     "wheel_FL"
+    ]
+   ],
+   [
+    "efp_rim_fr",
+    [
+     "wheel_FR"
+    ]
+   ],
+   [
+    "efp_rim_rl",
+    [
+     "wheel_RL"
+    ]
+   ],
+   [
+    "efp_rim_rr",
+    [
+     "wheel_RR"
+    ]
+   ],
+   [
+    "efp_tyre_fl",
+    [
+     "wheel_FL",
+     "tire_FL"
+    ]
+   ],
+   [
+    "efp_tyre_fr",
+    [
+     "wheel_FR",
+     "tire_FR"
+    ]
+   ],
+   [
+    "efp_tyre_rl",
+    [
+     "wheel_RL",
+     "tire_RL"
+    ]
+   ],
+   [
+    "efp_tyre_rr",
+    [
+     "wheel_RR",
+     "tire_RR"
     ]
    ]
   ],
@@ -523,7 +605,7 @@
     0.054
    ],
    [
-    "efh_power_kw",
+    "efh_ng",
     "efp_needle_turbine_r",
     "s0fr",
     "s0fl",
@@ -546,7 +628,7 @@
     -20000,
     20000,
     0,
-    0.04
+    270
    ],
    [
     "efh_rpm",
@@ -887,7 +969,7 @@
     0.054
    ],
    [
-    "efh_power_kw",
+    "efh_ng",
     "efp_needle_turbine_l",
     "s0fr",
     "s0fl",
@@ -910,7 +992,7 @@
     -20000,
     20000,
     0,
-    0.04
+    270
    ],
    [
     "efh_rpm",
@@ -1045,6 +1127,32 @@
    [
     "efh_lever",
     "efp_needle_lever_l",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 9.09,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    270
+   ],
+   [
+    "efh_fuel",
+    "efp_needle_fuel",
     "s0fr",
     "s0fl",
     "s0rr",
@@ -1502,7 +1610,7 @@
     "group": "efp_frame"
    },
    {
-    "nodeWeight": 201.27
+    "nodeWeight": 194.22
    },
    [
     "s0fl",
@@ -1562,7 +1670,10 @@
     "s3fl",
     1.6,
     1.0,
-    0.65
+    0.65,
+    {
+     "engineGroup": "fuel"
+    }
    ],
    [
     "s3fc",
@@ -1574,13 +1685,19 @@
     "s3fr",
     -1.6,
     1.0,
-    0.65
+    0.65,
+    {
+     "engineGroup": "fuel"
+    }
    ],
    [
     "s4fl",
     1.6,
     4.0,
-    0.65
+    0.65,
+    {
+     "engineGroup": "fuel"
+    }
    ],
    [
     "s4fc",
@@ -1592,7 +1709,10 @@
     "s4fr",
     -1.6,
     4.0,
-    0.65
+    0.65,
+    {
+     "engineGroup": "fuel"
+    }
    ],
    [
     "s5fl",
@@ -1613,7 +1733,7 @@
     0.65
    ],
    {
-    "nodeWeight": 104.66
+    "nodeWeight": 100.99
    },
    [
     "s0rl",
@@ -1724,7 +1844,7 @@
     3.2
    ],
    {
-    "nodeWeight": 322.03
+    "nodeWeight": 310.75
    },
    [
     "hubf",
@@ -1733,7 +1853,7 @@
     4.0
    ],
    {
-    "nodeWeight": 96.61
+    "nodeWeight": 93.23
    },
    [
     "pfl",
@@ -1760,7 +1880,7 @@
     3.6
    ],
    {
-    "nodeWeight": 563.56
+    "nodeWeight": 543.82
    },
    [
     "tfl",
@@ -1787,7 +1907,7 @@
     4.4
    ],
    {
-    "nodeWeight": 322.03
+    "nodeWeight": 310.75
    },
    [
     "hubr",
@@ -1796,32 +1916,46 @@
     5.6
    ],
    {
-    "nodeWeight": 15.43
+    "collision": false
    },
    {
-    "frictionCoef": 1.0,
-    "nodeMaterial": "|NM_RUBBER"
+    "nodeWeight": 11.17
    },
+   {
+    "group": "efp_axle_fl"
+   },
+   [
+    "gfl_ao",
+    1.5,
+    -4.5,
+    0.45
+   ],
+   [
+    "gfl_ai",
+    1.1,
+    -4.5,
+    0.45
+   ],
+   [
+    "gfl_p",
+    1.3,
+    -4.5,
+    0.45
+   ],
+   [
+    "gfl_t",
+    1.3,
+    -4.5,
+    2.9
+   ],
+   [
+    "gfl_h",
+    1.3,
+    -4.8,
+    0.45
+   ],
    {
     "group": "efp_leg_fl"
-   },
-   {
-    "collision": true
-   },
-   [
-    "gfl_c1",
-    1.46,
-    -4.5,
-    0.0
-   ],
-   [
-    "gfl_c2",
-    1.14,
-    -4.5,
-    0.0
-   ],
-   {
-    "collision": false
    },
    [
     "gfl_l1",
@@ -1836,37 +1970,49 @@
     0.65
    ],
    [
-    "gfl_t",
-    1.3,
-    -4.5,
-    2.9
-   ],
-   [
     "gfl_f",
     1.3,
     -4.15,
     0.45
    ],
    {
+    "nodeWeight": 11.17
+   },
+   {
+    "group": "efp_axle_fr"
+   },
+   [
+    "gfr_ao",
+    -1.5,
+    -4.5,
+    0.45
+   ],
+   [
+    "gfr_ai",
+    -1.1,
+    -4.5,
+    0.45
+   ],
+   [
+    "gfr_p",
+    -1.3,
+    -4.5,
+    0.45
+   ],
+   [
+    "gfr_t",
+    -1.3,
+    -4.5,
+    2.9
+   ],
+   [
+    "gfr_h",
+    -1.3,
+    -4.8,
+    0.45
+   ],
+   {
     "group": "efp_leg_fr"
-   },
-   {
-    "collision": true
-   },
-   [
-    "gfr_c1",
-    -1.14,
-    -4.5,
-    0.0
-   ],
-   [
-    "gfr_c2",
-    -1.46,
-    -4.5,
-    0.0
-   ],
-   {
-    "collision": false
    },
    [
     "gfr_l1",
@@ -1881,38 +2027,41 @@
     0.65
    ],
    [
-    "gfr_t",
-    -1.3,
-    -4.5,
-    2.9
-   ],
-   [
     "gfr_f",
     -1.3,
     -4.15,
     0.45
    ],
    {
-    "group": "efp_leg_rl"
+    "nodeWeight": 12.76
    },
    {
-    "collision": true
+    "group": "efp_axle_rl"
    },
    [
-    "grl_c1",
-    1.76,
+    "grl_ao",
+    1.8,
     4.6,
-    0.0
+    0.45
    ],
    [
-    "grl_c2",
-    1.44,
+    "grl_ai",
+    1.4,
     4.6,
-    0.0
+    0.45
    ],
-   {
-    "collision": false
-   },
+   [
+    "grl_p",
+    1.6,
+    4.6,
+    0.45
+   ],
+   [
+    "grl_t",
+    1.6,
+    4.6,
+    3.2
+   ],
    [
     "grl_l1",
     1.76,
@@ -1926,38 +2075,41 @@
     0.65
    ],
    [
-    "grl_t",
-    1.6,
-    4.6,
-    3.2
-   ],
-   [
     "grl_f",
     1.6,
     4.95,
     0.45
    ],
    {
-    "group": "efp_leg_rr"
+    "nodeWeight": 12.76
    },
    {
-    "collision": true
+    "group": "efp_axle_rr"
    },
    [
-    "grr_c1",
-    -1.44,
+    "grr_ao",
+    -1.8,
     4.6,
-    0.0
+    0.45
    ],
    [
-    "grr_c2",
-    -1.76,
+    "grr_ai",
+    -1.4,
     4.6,
-    0.0
+    0.45
    ],
-   {
-    "collision": false
-   },
+   [
+    "grr_p",
+    -1.6,
+    4.6,
+    0.45
+   ],
+   [
+    "grr_t",
+    -1.6,
+    4.6,
+    3.2
+   ],
    [
     "grr_l1",
     -1.44,
@@ -1969,12 +2121,6 @@
     -1.76,
     4.6,
     0.65
-   ],
-   [
-    "grr_t",
-    -1.6,
-    4.6,
-    3.2
    ],
    [
     "grr_f",
@@ -1989,7 +2135,7 @@
     "group": "efp_solid"
    },
    {
-    "nodeWeight": 1.61
+    "nodeWeight": 1.55
    },
    {
     "collision": false
@@ -2142,7 +2288,7 @@
     "collision": true
    },
    {
-    "nodeWeight": 3.22
+    "nodeWeight": 3.11
    },
    [
     "dlp00",
@@ -2217,7 +2363,7 @@
     2.84
    ],
    {
-    "nodeWeight": 9.66
+    "nodeWeight": 9.32
    },
    [
     "rmp00",
@@ -3807,39 +3953,19 @@
     "beamStrength": "FLT_MAX"
    },
    [
-    "gfl_c1",
-    "gfl_c2"
-   ],
-   [
-    "gfl_c1",
+    "gfl_p",
     "gfl_l1"
    ],
    [
-    "gfl_c1",
+    "gfl_p",
     "gfl_l2"
    ],
    [
-    "gfl_c1",
+    "gfl_p",
     "gfl_t"
    ],
    [
-    "gfl_c1",
-    "gfl_f"
-   ],
-   [
-    "gfl_c2",
-    "gfl_l1"
-   ],
-   [
-    "gfl_c2",
-    "gfl_l2"
-   ],
-   [
-    "gfl_c2",
-    "gfl_t"
-   ],
-   [
-    "gfl_c2",
+    "gfl_p",
     "gfl_f"
    ],
    [
@@ -3865,6 +3991,42 @@
    [
     "gfl_t",
     "gfl_f"
+   ],
+   [
+    "gfl_ao",
+    "gfl_ai"
+   ],
+   [
+    "gfl_ao",
+    "gfl_h"
+   ],
+   [
+    "gfl_ao",
+    "gfl_p"
+   ],
+   [
+    "gfl_ao",
+    "gfl_t"
+   ],
+   [
+    "gfl_ai",
+    "gfl_h"
+   ],
+   [
+    "gfl_ai",
+    "gfl_p"
+   ],
+   [
+    "gfl_ai",
+    "gfl_t"
+   ],
+   [
+    "gfl_h",
+    "gfl_p"
+   ],
+   [
+    "gfl_h",
+    "gfl_t"
    ],
    [
     "gfl_l1",
@@ -3891,39 +4053,19 @@
     "s0rc"
    ],
    [
-    "gfr_c1",
-    "gfr_c2"
-   ],
-   [
-    "gfr_c1",
+    "gfr_p",
     "gfr_l1"
    ],
    [
-    "gfr_c1",
+    "gfr_p",
     "gfr_l2"
    ],
    [
-    "gfr_c1",
+    "gfr_p",
     "gfr_t"
    ],
    [
-    "gfr_c1",
-    "gfr_f"
-   ],
-   [
-    "gfr_c2",
-    "gfr_l1"
-   ],
-   [
-    "gfr_c2",
-    "gfr_l2"
-   ],
-   [
-    "gfr_c2",
-    "gfr_t"
-   ],
-   [
-    "gfr_c2",
+    "gfr_p",
     "gfr_f"
    ],
    [
@@ -3949,6 +4091,42 @@
    [
     "gfr_t",
     "gfr_f"
+   ],
+   [
+    "gfr_ao",
+    "gfr_ai"
+   ],
+   [
+    "gfr_ao",
+    "gfr_h"
+   ],
+   [
+    "gfr_ao",
+    "gfr_p"
+   ],
+   [
+    "gfr_ao",
+    "gfr_t"
+   ],
+   [
+    "gfr_ai",
+    "gfr_h"
+   ],
+   [
+    "gfr_ai",
+    "gfr_p"
+   ],
+   [
+    "gfr_ai",
+    "gfr_t"
+   ],
+   [
+    "gfr_h",
+    "gfr_p"
+   ],
+   [
+    "gfr_h",
+    "gfr_t"
    ],
    [
     "gfr_l1",
@@ -3975,40 +4153,28 @@
     "s0rc"
    ],
    [
-    "grl_c1",
-    "grl_c2"
-   ],
-   [
-    "grl_c1",
+    "grl_p",
     "grl_l1"
    ],
    [
-    "grl_c1",
+    "grl_p",
     "grl_l2"
    ],
    [
-    "grl_c1",
+    "grl_p",
     "grl_t"
    ],
    [
-    "grl_c1",
+    "grl_p",
     "grl_f"
    ],
    [
-    "grl_c2",
-    "grl_l1"
+    "grl_p",
+    "grl_ao"
    ],
    [
-    "grl_c2",
-    "grl_l2"
-   ],
-   [
-    "grl_c2",
-    "grl_t"
-   ],
-   [
-    "grl_c2",
-    "grl_f"
+    "grl_p",
+    "grl_ai"
    ],
    [
     "grl_l1",
@@ -4021,6 +4187,14 @@
    [
     "grl_l1",
     "grl_f"
+   ],
+   [
+    "grl_l1",
+    "grl_ao"
+   ],
+   [
+    "grl_l1",
+    "grl_ai"
    ],
    [
     "grl_l2",
@@ -4029,10 +4203,38 @@
    [
     "grl_l2",
     "grl_f"
+   ],
+   [
+    "grl_l2",
+    "grl_ao"
+   ],
+   [
+    "grl_l2",
+    "grl_ai"
    ],
    [
     "grl_t",
     "grl_f"
+   ],
+   [
+    "grl_t",
+    "grl_ao"
+   ],
+   [
+    "grl_t",
+    "grl_ai"
+   ],
+   [
+    "grl_f",
+    "grl_ao"
+   ],
+   [
+    "grl_f",
+    "grl_ai"
+   ],
+   [
+    "grl_ao",
+    "grl_ai"
    ],
    [
     "grl_l1",
@@ -4059,40 +4261,28 @@
     "s3rc"
    ],
    [
-    "grr_c1",
-    "grr_c2"
-   ],
-   [
-    "grr_c1",
+    "grr_p",
     "grr_l1"
    ],
    [
-    "grr_c1",
+    "grr_p",
     "grr_l2"
    ],
    [
-    "grr_c1",
+    "grr_p",
     "grr_t"
    ],
    [
-    "grr_c1",
+    "grr_p",
     "grr_f"
    ],
    [
-    "grr_c2",
-    "grr_l1"
+    "grr_p",
+    "grr_ao"
    ],
    [
-    "grr_c2",
-    "grr_l2"
-   ],
-   [
-    "grr_c2",
-    "grr_t"
-   ],
-   [
-    "grr_c2",
-    "grr_f"
+    "grr_p",
+    "grr_ai"
    ],
    [
     "grr_l1",
@@ -4105,6 +4295,14 @@
    [
     "grr_l1",
     "grr_f"
+   ],
+   [
+    "grr_l1",
+    "grr_ao"
+   ],
+   [
+    "grr_l1",
+    "grr_ai"
    ],
    [
     "grr_l2",
@@ -4113,10 +4311,38 @@
    [
     "grr_l2",
     "grr_f"
+   ],
+   [
+    "grr_l2",
+    "grr_ao"
+   ],
+   [
+    "grr_l2",
+    "grr_ai"
    ],
    [
     "grr_t",
     "grr_f"
+   ],
+   [
+    "grr_t",
+    "grr_ao"
+   ],
+   [
+    "grr_t",
+    "grr_ai"
+   ],
+   [
+    "grr_f",
+    "grr_ao"
+   ],
+   [
+    "grr_f",
+    "grr_ai"
+   ],
+   [
+    "grr_ao",
+    "grr_ai"
    ],
    [
     "grr_l1",
@@ -5898,10 +6124,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 80364,
-    "beamDamp": 7534,
-    "beamDampRebound": 12055,
-    "beamPrecompression": 1.04043,
+    "beamSpring": 95432,
+    "beamDamp": 8288,
+    "beamDampRebound": 13059,
+    "beamPrecompression": 1.03058,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -5924,10 +6150,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 82726,
-    "beamDamp": 7756,
-    "beamDampRebound": 12409,
-    "beamPrecompression": 1.03928,
+    "beamSpring": 98238,
+    "beamDamp": 8531,
+    "beamDampRebound": 13443,
+    "beamPrecompression": 1.02971,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -5950,10 +6176,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 82726,
-    "beamDamp": 7756,
-    "beamDampRebound": 12409,
-    "beamPrecompression": 1.03928,
+    "beamSpring": 98238,
+    "beamDamp": 8531,
+    "beamDampRebound": 13443,
+    "beamPrecompression": 1.02971,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -5976,10 +6202,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 80364,
-    "beamDamp": 7534,
-    "beamDampRebound": 12055,
-    "beamPrecompression": 1.04043,
+    "beamSpring": 95432,
+    "beamDamp": 8288,
+    "beamDampRebound": 13059,
+    "beamPrecompression": 1.03058,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -6002,10 +6228,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 148302,
-    "beamDamp": 13771,
-    "beamDampRebound": 22245,
-    "beamPrecompression": 1.0397,
+    "beamSpring": 174785,
+    "beamDamp": 15095,
+    "beamDampRebound": 24099,
+    "beamPrecompression": 1.03178,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -6028,10 +6254,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 148302,
-    "beamDamp": 13771,
-    "beamDampRebound": 22245,
-    "beamPrecompression": 1.0397,
+    "beamSpring": 174785,
+    "beamDamp": 15095,
+    "beamDampRebound": 24099,
+    "beamPrecompression": 1.03178,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -6054,10 +6280,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 148302,
-    "beamDamp": 13771,
-    "beamDampRebound": 22245,
-    "beamPrecompression": 1.0397,
+    "beamSpring": 174785,
+    "beamDamp": 15095,
+    "beamDampRebound": 24099,
+    "beamPrecompression": 1.03178,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -6080,10 +6306,10 @@
     "beamType": "|BOUNDED",
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "beamSpring": 148302,
-    "beamDamp": 13771,
-    "beamDampRebound": 22245,
-    "beamPrecompression": 1.0397,
+    "beamSpring": 174785,
+    "beamDamp": 15095,
+    "beamDampRebound": 24099,
+    "beamPrecompression": 1.03178,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -6115,6 +6341,185 @@
     "beamStrength": "FLT_MAX"
    }
   ],
+  "hydros": [
+   [
+    "id1:",
+    "id2:"
+   ],
+   {
+    "beamSpring": 3000000,
+    "beamDamp": 600,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX",
+    "inLimit": 0.7112,
+    "outLimit": 1.2224,
+    "inputSource": "efh_steer",
+    "inRate": 4,
+    "outRate": 4
+   },
+   [
+    "gfl_ao",
+    "gfl_f",
+    {
+     "inputFactor": 1
+    }
+   ],
+   [
+    "gfr_ao",
+    "gfr_f",
+    {
+     "inputFactor": -1
+    }
+   ]
+  ],
+  "pressureWheels": [
+   [
+    "name",
+    "hubGroup",
+    "group",
+    "node1:",
+    "node2:",
+    "nodeS",
+    "nodeArm:",
+    "wheelDir"
+   ],
+   {
+    "disableMeshBreaking": true,
+    "disableHubMeshBreaking": true,
+    "hasTire": true,
+    "enableTireReinfBeams": false,
+    "enableTireLbeams": true,
+    "enableTireSideReinfBeams": false,
+    "enableTreadReinfBeams": true,
+    "enableTirePeripheryReinfBeams": true,
+    "radius": 0.45,
+    "tireWidth": 0.54,
+    "hubRadius": 0.26,
+    "hubWidth": 0.5,
+    "wheelOffset": 0,
+    "numRays": 16,
+    "hubTreadBeamSpring": 2001000,
+    "hubTreadBeamDamp": 10,
+    "hubPeripheryBeamSpring": 2001000,
+    "hubPeripheryBeamDamp": 10,
+    "hubSideBeamSpring": 2001000,
+    "hubSideBeamDamp": 10,
+    "hubBeamDeform": "FLT_MAX",
+    "hubBeamStrength": "FLT_MAX",
+    "hubNodeWeight": 1.8,
+    "hubNodeMaterial": "|NM_METAL",
+    "hubFrictionCoef": 0.5,
+    "wheelSideBeamSpring": 130000,
+    "wheelSideBeamDamp": 80,
+    "wheelSideBeamSpringExpansion": 691500,
+    "wheelSideBeamDampExpansion": 80,
+    "wheelSideTransitionZone": 0.08,
+    "wheelSideBeamPrecompression": 0.99,
+    "wheelReinfBeamSpring": 25000,
+    "wheelReinfBeamDamp": 190,
+    "wheelReinfBeamDampCutoffHz": 500,
+    "wheelReinfBeamPrecompression": 0.99,
+    "wheelTreadBeamSpring": 160000,
+    "wheelTreadBeamDamp": 110,
+    "wheelTreadBeamDampCutoffHz": 500,
+    "wheelTreadBeamPrecompression": 0.99,
+    "wheelTreadReinfBeamSpring": 260000,
+    "wheelTreadReinfBeamDamp": 85,
+    "wheelTreadReinfBeamDampCutoffHz": 500,
+    "wheelTreadReinfBeamPrecompression": 0.99,
+    "wheelPeripheryBeamSpring": 100000,
+    "wheelPeripheryBeamDamp": 65,
+    "wheelPeripheryBeamDampCutoffHz": 500,
+    "wheelPeripheryBeamPrecompression": 0.99,
+    "wheelPeripheryReinfBeamSpring": 150000,
+    "wheelPeripheryReinfBeamDamp": 55,
+    "wheelPeripheryReinfBeamDampCutoffHz": 500,
+    "wheelPeripheryReinfBeamPrecompression": 0.99,
+    "nodeWeight": 0.8,
+    "nodeMaterial": "|NM_RUBBER",
+    "triangleCollision": false,
+    "pressurePSI": 100,
+    "dragCoef": 0,
+    "frictionCoef": 1.0,
+    "slidingFrictionCoef": 1.0,
+    "treadCoef": 0.7,
+    "noLoadCoef": 1.35,
+    "loadSensitivitySlope": 5e-05,
+    "fullLoadCoef": 0.6,
+    "softnessCoef": 0.7,
+    "wheelSideBeamDeform": "FLT_MAX",
+    "wheelSideBeamStrength": "FLT_MAX",
+    "wheelTreadBeamDeform": "FLT_MAX",
+    "wheelTreadBeamStrength": "FLT_MAX",
+    "wheelPeripheryBeamDeform": "FLT_MAX",
+    "wheelPeripheryBeamStrength": "FLT_MAX",
+    "brakeTorque": 8000,
+    "parkingTorque": 10000,
+    "enableBrakeThermals": false,
+    "selfCollision": false,
+    "collision": true
+   },
+   [
+    "FL",
+    "wheel_FL",
+    "tire_FL",
+    "gfl_ao",
+    "gfl_ai",
+    9999,
+    "gfl_h",
+    -1
+   ],
+   [
+    "FR",
+    "wheel_FR",
+    "tire_FR",
+    "gfr_ao",
+    "gfr_ai",
+    9999,
+    "gfr_h",
+    1
+   ],
+   [
+    "RL",
+    "wheel_RL",
+    "tire_RL",
+    "grl_ao",
+    "grl_ai",
+    9999,
+    "grl_f",
+    -1
+   ],
+   [
+    "RR",
+    "wheel_RR",
+    "tire_RR",
+    "grr_ao",
+    "grr_ai",
+    9999,
+    "grr_f",
+    1
+   ]
+  ],
+  "energyStorage": [
+   [
+    "type",
+    "name"
+   ],
+   [
+    "fuelTank",
+    "mainTank"
+   ]
+  ],
+  "mainTank": {
+   "energyType": "diesel",
+   "fuelCapacity": 3800,
+   "startingFuelCapacity": 1900,
+   "fuel": {
+    "[engineGroup]:": [
+     "fuel"
+    ]
+   }
+  },
   "triangles": [
    [
     "id1:",

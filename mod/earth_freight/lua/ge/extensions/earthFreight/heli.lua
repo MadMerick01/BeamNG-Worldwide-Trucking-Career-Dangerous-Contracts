@@ -28,7 +28,7 @@ M.FLYING_TRUCK = { model = 'us_semi', key = 'earth_freight_flying_truck',
   config = 'vehicles/us_semi/earth_freight_flying_truck.pc', name = 'Hover Rhino' }
 M.START_SECONDS = 2
 -- Online, the hire is MadMerick's own helicopter, the EF-2 Packhorse (25 Dec), shipped with this mod. It flies itself
--- up from its own controller (vehicles/ef_packhorse/lua/controller/efHeliFlight.lua): nothing to start.
+-- up from its own controller (vehicles/ef_packhorse/lua/controller/efHeliFlight.lua): the I key starts its engines.
 M.PACKHORSE = { model = 'ef_packhorse', key = 'lifter', config = 'vehicles/ef_packhorse/lifter.pc', name = 'Packhorse' }
 -- What the Heli tab hires online. M.FLYING_TRUCK brings the Hover Rhino back.
 M.ONLINE_HIRE = M.PACKHORSE

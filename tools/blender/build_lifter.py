@@ -166,8 +166,9 @@ def build_cab():
         m.cylinder((s * 0.85, NOSE_Y - 0.075, 0.86), 0.1, 0.04, 'y', 'lamp', 20)
         m.tube([(s * 1.2, NOSE_Y - 0.06, 0.78), (s * 1.2, NOSE_Y - 0.13, 0.8), (s * 1.2, NOSE_Y - 0.13, 0.93), (s * 1.2, NOSE_Y - 0.06, 0.95)], 0.014, 'yellow', 6)
     m.text('EF-2', 0.24, (0, NOSE_Y + 0.045, 1.36), 'front', 'white')
-    interior.build_cockpit(m, CAB_BACK_Y, nose_y)
-    return [m.to_object('efp_cab')] + [doors[s].to_pivot(f'efp_door_{k}', (s * DOOR_HINGE.x, DOOR_HINGE.y, DOOR_HINGE.z))
+    cockpit = Mesh()
+    interior.build_cockpit(cockpit, CAB_BACK_Y, nose_y)
+    return [m.split_fine().to_object('efp_cab_fine'), m.to_object('efp_cab'), cockpit.to_object('efp_cockpit')] + [doors[s].to_pivot(f'efp_door_{k}', (s * DOOR_HINGE.x, DOOR_HINGE.y, DOOR_HINGE.z))
                                        for s, k in ((1, 'l'), (-1, 'r'))]
 
 
@@ -287,8 +288,9 @@ def build_body():
     m.cylinder((0.5, 0.2, 0.485), 0.095, 0.02, 'z', 'lamp', 20)
     m.frame([(-0.45, HOOK.y - 0.45, 0.6), (0.45, HOOK.y - 0.45, 0.6), (0.45, HOOK.y + 0.45, 0.6), (-0.45, HOOK.y + 0.45, 0.6)], 0.05, 0.03, 'yellow')
     m.bevel_box(-0.5, 0.5, HOOK.y - 0.06, HOOK.y + 0.06, 0.7, 0.82, 'dark', 0.01)
-    interior.build_cabin(m, y0, y1, body_profile, RAMP_HINGE_Z, HOOK.y)
-    return m.to_object('efp_body')
+    cabin = Mesh()
+    interior.build_cabin(cabin, y0, y1, body_profile, RAMP_HINGE_Z, HOOK.y)
+    return [m.split_fine().to_object('efp_body_fine'), m.to_object('efp_body'), cabin.to_object('efp_cabin')]
 
 
 # --- Rear tower ----------------------------------------------------------------------------------------------------
@@ -356,7 +358,7 @@ def build_tower():
             m.sheet([back(x, q) + Vector((0, 0.004, 0)) for x, q in pts], 'stripe')
     m.cylinder((0, 6.45, 5.2), 0.06, 0.12, 'z', 'nav_red', 16)
     m.cylinder((0, 7.8, 4.85), 0.045, 0.08, 'y', 'lamp', 14)
-    return m.to_object('efp_tower')
+    return [m.split_fine().to_object('efp_tower_fine'), m.to_object('efp_tower')]
 
 
 # --- Rotors --------------------------------------------------------------------------------------------------------
@@ -467,8 +469,9 @@ def build_gear(key, x, y):
     for k in (1, -1):                                       # the drag brace, a pair of rods up into the belly
         m.tube([(x + k * 0.05, y - 0.1, 0.93), (x + k * 0.12, y - 0.62, 1.05)], 0.024, 'metal', 8)
         m.cylinder((x + k * 0.05, y - 0.1, 0.93), 0.035, 0.03, 'x', 'dark', 10)
-    m.bevel_box(x - 0.03, x + 0.03, y + 0.06, y + 0.165, 0.83, 0.88, 'dark', 0.008)        # the eye the guide rod slides through
-    m.pipe((x, y + 0.15, 0.855), 0.032, 0.018, 0.07, 'z', 'dark', 'seal', 10)
+    if key[0] == 'r':                                       # the eye the guide rod slides through; the front wheels steer
+        m.bevel_box(x - 0.03, x + 0.03, y + 0.06, y + 0.165, 0.83, 0.88, 'dark', 0.008)
+        m.pipe((x, y + 0.15, 0.855), 0.032, 0.018, 0.07, 'z', 'dark', 'seal', 10)
     m.tube([(x + s * 0.07, y - 0.05, 1.05), (x + s * 0.1, y - 0.07, 0.92), (x + s * 0.09, y - 0.06, 0.82), (x + s * 0.075, y - 0.03, 0.81)], 0.01, 'rubber', 6)
     m.lathe((x, y - 0.15, 0.93), [(0, 0.0), (0, 0.03), (-0.05, 0.045), (-0.055, 0.045), (-0.05, 0.0)], 'y', 'dark', 12)
     m.cylinder((x, y - 0.203, 0.93), 0.038, 0.006, 'y', 'lamp', 12)
@@ -476,36 +479,41 @@ def build_gear(key, x, y):
 
 
 def build_wheels(key, x, y):
-    """The sliding half: grooved tyres, spoked rims with hub caps, brakes, the fork and the bright piston that runs up
-    into the sleeve. The game moves it with the leg (make_packhorse_jbeam.py)."""
-    m = Mesh()
+    """The sliding half, in three objects: the fork, brakes and bright piston that runs up into the sleeve, which move with
+    the leg, then the rims and the grooved tyres, which roll (make_packhorse_jbeam.py)."""
+    m, rim, rubber = Mesh(), Mesh(), Mesh()
     tyre = [(-0.5, 0.62), (-0.52, 0.72), (-0.5, 0.86), (-0.43, 0.95), (-0.34, 0.99), (-0.32, 1.0), (-0.24, 1.0), (-0.23, 0.965), (-0.19, 0.965), (-0.18, 1.0),
             (-0.04, 1.0), (-0.03, 0.965), (0.03, 0.965), (0.04, 1.0), (0.18, 1.0), (0.19, 0.965), (0.23, 0.965), (0.24, 1.0), (0.32, 1.0), (0.34, 0.99),
             (0.43, 0.95), (0.5, 0.86), (0.52, 0.72), (0.5, 0.62)]
     for off in (-0.16, 0.16):
         c = Vector((x + off, y, WHEEL_R))
         out = 1 if off > 0 else -1
-        m.lathe(c, [(a * WHEEL_W, r * WHEEL_R) for a, r in tyre], 'x', 'rubber', 30)
+        rubber.lathe(c, [(a * WHEEL_W, r * WHEEL_R) for a, r in tyre], 'x', 'rubber', 30)
         for k in (1, -1):                                   # a moulded ring on each wall
-            m.lathe(c + Vector((k * 0.1135, 0, 0)), [(0, 0.345), (k * 0.004, 0.35), (k * 0.004, 0.358), (0, 0.363)], 'x', 'rubber', 30)
-        m.lathe(c, [(-0.1, 0.285), (-0.1, 0.27), (0.085, 0.27), (0.1, 0.29), (0.108, 0.285), (0.1, 0.262), (0.05, 0.245), (0.035, 0.21), (0.055, 0.12), (0.075, 0.11), (0.078, 0.0)], 'x', 'white', 26, flip=out < 0)
-        m.lathe(c + Vector((out * 0.076, 0, 0)), [(0, 0.075), (0.03, 0.07), (0.045, 0.05), (0.048, 0.0)], 'x', 'metal', 16, flip=out < 0)
+            rubber.lathe(c + Vector((k * 0.1135, 0, 0)), [(0, 0.345), (k * 0.004, 0.35), (k * 0.004, 0.358), (0, 0.363)], 'x', 'rubber', 30)
+        rim.lathe(c, [(-0.1, 0.285), (-0.1, 0.27), (0.085, 0.27), (0.1, 0.29), (0.108, 0.285), (0.1, 0.262), (0.05, 0.245), (0.035, 0.21), (0.055, 0.12), (0.075, 0.11), (0.078, 0.0)], 'x', 'white', 26, flip=out < 0)
+        rim.lathe(c + Vector((out * 0.076, 0, 0)), [(0, 0.075), (0.03, 0.07), (0.045, 0.05), (0.048, 0.0)], 'x', 'metal', 16, flip=out < 0)
         for i in range(10):
             an = i * math.pi / 5
             d = Vector((0, math.cos(an), math.sin(an)))
-            m.cylinder(c + d * 0.17 + Vector((out * 0.044, 0, 0)), 0.024, 0.012, 'x', 'seal', 8)               # cooling holes
-            m.cylinder(c + d * 0.095 + Vector((out * 0.08, 0, 0)), 0.011, 0.02, 'x', 'metal', 6)               # wheel nuts
-        m.cylinder(c - Vector((out * 0.085, 0, 0)), 0.2, 0.014, 'x', 'metal', 24)                              # brake disc
+            rim.cylinder(c + d * 0.17 + Vector((out * 0.044, 0, 0)), 0.024, 0.012, 'x', 'seal', 8)               # cooling holes
+            rim.cylinder(c + d * 0.095 + Vector((out * 0.08, 0, 0)), 0.011, 0.02, 'x', 'metal', 6)               # wheel nuts
+        rim.cylinder(c - Vector((out * 0.085, 0, 0)), 0.2, 0.014, 'x', 'metal', 24)                              # brake disc
         m.bevel_box(*sorted((c.x - out * 0.115, c.x - out * 0.06)), y + 0.1, y + 0.21, WHEEL_R - 0.07, WHEEL_R + 0.07, 'red', 0.012)
         m.tube([(c.x - out * 0.09, y + 0.16, WHEEL_R + 0.07), (x + out * 0.03, y + 0.12, 0.6), (x + out * 0.03, y + 0.06, 0.62)], 0.008, 'rubber', 6)
     m.cylinder((x, y, WHEEL_R), 0.055, 0.42, 'x', 'dark', 16)
     m.bevel_box(x - 0.045, x + 0.045, y - 0.075, y + 0.075, WHEEL_R - 0.08, WHEEL_R + 0.1, 'white', 0.02, 2)
     m.lathe((x, y, 0.53), [(0, 0.0), (0, 0.072), (0.03, 0.07), (0.05, 0.052), (0.05, 0.0)], 'z', 'dark', 16)
     m.cylinder((x, y, 0.86), 0.048, 0.6, 'z', 'chrome', 20)
-    m.bevel_box(x - 0.02, x + 0.02, y + 0.05, y + 0.17, 0.475, 0.51, 'dark', 0.006)                            # guide rod, so the wheels cannot twist
-    m.cylinder((x, y + 0.15, 0.79), 0.013, 0.6, 'z', 'metal', 8)
+    if key[0] == 'r':                                       # guide rod, so the rear wheels cannot twist
+        m.bevel_box(x - 0.02, x + 0.02, y + 0.05, y + 0.17, 0.475, 0.51, 'dark', 0.006)
+        m.cylinder((x, y + 0.15, 0.79), 0.013, 0.6, 'z', 'metal', 8)
+    else:                                                   # the steering arms, to a collar round the piston
+        for k in (1, -1):
+            m.tube([(x + k * 0.03, y - 0.05, 0.53), (x + k * 0.085, y - 0.14, 0.62), (x + k * 0.05, y - 0.06, 0.74)], 0.014, 'metal', 8)
+        m.cylinder((x, y, 0.745), 0.066, 0.05, 'z', 'dark', 16)
     m.frame([(x - 0.035, y - 0.077, WHEEL_R - 0.05), (x + 0.035, y - 0.077, WHEEL_R - 0.05), (x + 0.035, y - 0.077, WHEEL_R), (x - 0.035, y - 0.077, WHEEL_R)], 0.012, 0.012, 'yellow')
-    return m.to_object(f'efp_wheels_{key}')
+    return [m.to_object(f'efp_wheels_{key}'), rim.to_object(f'efp_rim_{key}'), rubber.to_object(f'efp_tyre_{key}')]
 
 
 def build_box(place, y):
@@ -556,9 +564,9 @@ def build_hook():
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
-    objects = build_cab() + interior.build_needles() + [build_body(), build_tower(), build_ramp(), build_hook()]
+    objects = build_cab() + interior.build_needles() + build_body() + build_tower() + [build_ramp(), build_hook()]
     objects += [build_box(place, y) for place, y in HOLD]
-    objects += [part(k, x, y) for k, (x, y) in WHEELS.items() for part in (build_gear, build_wheels)]
+    objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()] + [ob for k, (x, y) in WHEELS.items() for ob in build_wheels(k, x, y)]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):
         objects += build_rotor(prefix, hub, phase, spin)
     total = 0

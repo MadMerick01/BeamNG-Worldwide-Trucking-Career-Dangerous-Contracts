@@ -105,15 +105,20 @@ end
 -- fly the same code the game does.
 
 M.G = 9.81
-M.SPOOL_TIME = 15            -- seconds from stopped to flying rpm
 M.GROUND_CLEARANCE = 0.35    -- belly this close to the ground (m) counts as sitting on it
 -- Rotor damping: the discs resist the helicopter turning (flapping), this share of its inertia per second.
 M.ANGULAR_DAMP = 0.6
+-- Taxiing: at full stick the discs tip this far (rad), carrying this share of the weight.
+M.TAXI_TILT, M.TAXI_LIFT = math.rad(10), 0.5
+-- Both engines out, assists on: the lever is set to keep the rotors turning (autorotation) at this share of full speed.
+-- Then, just high enough for the rotors to stop the fall with FLARE of the lift they have to spare, the energy left in
+-- them is spent on slowing down to TOUCH m/s at the ground.
+M.AUTO_SPEED, M.AUTO_LEVER, M.AUTO_GAIN, M.FLARE, M.FLARE_GAIN, M.TOUCH = 1.03, 0.5, 8, 0.8, 0.15, 0.8
 
--- A new flight state from the three maths modules (earthFreightHeli/rotor, mixer and assists).
-function M.new(rotor, mixer, assists)
-  return { rotor = rotor, mixer = mixer, assists = assists, pilot = assists.new(), running = true, spool = 0,
-           thrust = { 0, 0 }, tilt = { { 0, 0 }, { 0, 0 } }, air = {} }
+-- A new flight state from the maths modules (earthFreightHeli/rotor, mixer, assists, turbine and ground), engines off.
+function M.new(rotor, mixer, assists, turbine, ground)
+  return { rotor = rotor, mixer = mixer, assists = assists, turbine = turbine, ground = ground, pilot = assists.new(),
+           engines = turbine.new(), steer = 0, thrust = { 0, 0 }, tilt = { { 0, 0 }, { 0, 0 } }, air = {} }
 end
 
 -- Inertia tensor times a vector.
@@ -121,16 +126,29 @@ local function imul(I, a) return v(I[1] * a.x + I[2] * a.y + I[3] * a.z, I[4] * 
                                    I[7] * a.x + I[8] * a.y + I[9] * a.z) end
 M.imul = imul
 
--- input = { forward, right, pedal, collective } (-1 to 1). body = { vel, w, f, u (world vectors), mid (centre of mass),
+-- The lever (0 to 1) with both engines out: down far enough for the air to keep the rotors turning, then up near the
+-- ground. spare = the most the rotors can lift, beyond the weight, as a share of it.
+function M.autorotate(s, belly, climb, leverHold, n, spare)
+  local slow = M.FLARE * math.max(0.1, spare) * M.G
+  local wanted = -math.sqrt(M.TOUCH ^ 2 + 2 * slow * math.max(0, belly or 1e6))
+  if belly and climb < wanted or s.flaring then
+    s.flaring = true
+    return math.max(0, math.min(1, leverHold + M.FLARE_GAIN * (wanted - climb)))
+  end
+  return math.max(0, math.min(1, M.AUTO_LEVER + M.AUTO_GAIN * (n - M.AUTO_SPEED)))
+end
+
+-- input = { forward, right, pedal, collective, throttle, brake, fuelled (false with an empty tank) }. body = { vel, w, f, u (world vectors), mid (centre of mass),
 -- hubs = { front, rear } (positions in the same frame as mid), total (kg), I (inertia about mid), heights =
 -- { front, rear } (each hub above the ground, nil when none found), belly (lowest point above the ground), z (height
 -- above sea level) }. Returns the total force F and moment T about the centre of mass (newtons, world axes, gravity
 -- not included: the game adds its own) and a table of readings for the gauges.
 function M.update(s, input, body, dt)
   local rotor, mixer, assists = s.rotor, s.mixer, s.assists
-  s.spool = math.max(0, math.min(1, s.spool + (s.running and dt or -dt) / M.SPOOL_TIME))
-  local omega = rotor.OMEGA * s.spool
   local rho = rotor.density(body.z or 0)
+  local engines = s.turbine.step(s.engines, rho / rotor.RHO0, input.fuelled ~= false, dt)
+  local n = s.engines.n
+  local omega = rotor.OMEGA * n
   local f, u, vel, w = body.f, body.u, body.vel, body.w
   local att = M.attitude(f, u, w)
   local onGround = body.belly ~= nil and body.belly < M.GROUND_CLEARANCE
@@ -152,9 +170,26 @@ function M.update(s, input, body, dt)
   local state = { pitch = att.pitch, roll = att.roll, pitchRate = att.pitchRate, rollRate = att.rollRate,
                   yawRate = att.yawRate, climb = vel.z, onGround = onGround }
   local cf, cr, pedal, lever = assists.step(s.pilot, input, state, leverHold, dt)
+  local assisted, ready = s.pilot.mode ~= 'off', n >= s.turbine.READY and engines.lit > 0
+  local wheels = s.ground.controls(input, { onGround = onGround, speed = dot(vel, f), ready = ready, assisted = assisted })
+  s.steer = s.ground.steer(s.steer, wheels.steer, dt)
+  if onGround or engines.lit > 0 then s.flaring = nil end
+  if assisted then
+    if onGround and not ready then
+      lever = math.min(lever, assists.GROUND_LEVER)              -- no lift-off until the rotors are up to speed
+    elseif onGround and wheels.taxi ~= 0 then
+      lever, cf = lever + (leverHold - lever) * M.TAXI_LIFT * math.abs(wheels.taxi), 0
+    elseif not onGround and engines.lit == 0 then
+      local most = 2 * rotor.CT_SIGMA_MAX * rotor.solidity() * rho * rotor.area() * (omega * rotor.RADIUS) ^ 2
+      lever = M.autorotate(s, body.belly, vel.z, leverHold, n, most / (body.total * M.G) - 1)
+    end
+    s.pilot.lever = lever
+  end
   local front, rear = mixer.mix(lever, cf, cr, pedal, dot(vel, f))
+  front.forward, rear.forward = front.forward + wheels.taxi * M.TAXI_TILT, rear.forward + wheels.taxi * M.TAXI_TILT
   local F, T = v(0, 0, 0), v(0, 0, 0)
-  local readings = { lever = lever, spool = s.spool, rpm = omega * 30 / math.pi, onGround = onGround, power = 0 }
+  local readings = { lever = lever, spool = n, rpm = omega * 30 / math.pi, onGround = onGround, power = 0,
+    engines = engines, wheels = wheels, steer = s.steer }
   for i, cmd in ipairs({ front, rear }) do
     local key = i == 1 and 'front' or 'rear'
     local tilt = s.tilt[i]
@@ -171,8 +206,9 @@ function M.update(s, input, body, dt)
     readings[key] = { thrust = s.thrust[i], theta = cmd.theta, vrs = out.vrs, stalled = out.stalled }
     readings.power = readings.power + out.power
   end
+  s.engines.load = readings.power
   F = add(F, M.drag(vel, f, u, rho))
-  T = sub(T, mul(imul(body.I, w), M.ANGULAR_DAMP * s.spool))
+  T = sub(T, mul(imul(body.I, w), M.ANGULAR_DAMP * math.min(1, n)))
   return F, T, readings
 end
 

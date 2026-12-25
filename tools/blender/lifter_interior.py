@@ -227,7 +227,7 @@ def build_cockpit(m, back_y, nose_y):
             for j, face in enumerate(faces):
                 gauge(d, s * a, 0.13 + j * 0.115, 0.045, face)
         for j, face in enumerate(('power', 'lift', 'turbine', 'fuel' if s < 0 else 'clock')):       # engine gauges by the screens
-            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, face, {'fuel': 75, 'clock': 128}.get(face))
+            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, face, {'clock': 128}.get(face))
         n = Mesh()
         if s > 0:                                           # the clock's hour hand
             pointer(n, 0, 0, 310, 0.043, 0.45, 'mark')

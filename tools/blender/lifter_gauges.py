@@ -22,7 +22,7 @@ for _s, _k in ((1, 'r'), (-1, 'l')):
         ('heading_' + _k, 'efh_heading', 1, _a + 0.185, 0.355, 0.07, 0, 0.75, 'mark'),
         ('climb_' + _k, 'efh_vsi', 9, _a + 0.185, 0.19, 0.07, -90, 0.75, 'mark'),                  # 15 m/s either way
         ('power_' + _k, 'efh_power_kw', 0.054, _s * 0.415, 0.1, 0.043, -135, 0.72, 'orange'),      # 0 to 5,000 kW
-        ('turbine_' + _k, 'efh_power_kw', 0.04, _s * 0.415, 0.296, 0.043, -135, 0.72, 'mark'),
+        ('turbine_' + _k, 'efh_ng', 270, _s * 0.415, 0.296, 0.043, -135, 0.72, 'mark'),
         ('oil_p_' + _k, 'efh_rpm', 0.72, _s * 1.1, 0.13, 0.045, -135, 0.72, 'mark'),               # these four read normal at full rotor speed
         ('oil_t_' + _k, 'efh_rpm', 0.6, _s * 1.1, 0.245, 0.045, -135, 0.72, 'mark'),
         ('hyd_' + _k, 'efh_rpm', 0.75, _s * 1.215, 0.13, 0.045, -135, 0.72, 'mark'),
@@ -30,6 +30,7 @@ for _s, _k in ((1, 'r'), (-1, 'l')):
         ('egt_' + _k, 'efh_power_kw', 0.045, _s * 1.1, 0.36, 0.045, -135, 0.72, 'orange'),
         ('lever_' + _k, 'efh_lever', 270, _s * 0.415, 0.198, 0.043, -135, 0.72, 'mark'),           # collective, 0 to 1
     ]
+NEEDLES.append(('fuel', 'efh_fuel', 270, -0.415, 0.394, 0.043, -135, 0.72, 'orange'))                     # empty to full
 # The artificial horizons: (name, value, degrees clockwise for each unit, a, b, radius). The picture rolls against the lean.
 HORIZONS = [('horizon_' + k, 'efh_roll', -1, s * 0.78, 0.36, 0.085) for s, k in ((1, 'r'), (-1, 'l'))]
 
