@@ -76,6 +76,20 @@ local function showRotors(rpm, kw, running, dt)
   end
 end
 
+-- Rounded, because online every value that changes is sent to the other players.
+local function round(x, step) return math.floor(x / step + 0.5) * step end
+
+-- The dash's needles: speed (km/h), height above sea level (m), climb (m/s), heading (degrees from north) and lean
+-- (degrees, right positive). s points to the helicopter's right.
+local function showGauges(pos, vel, f, s)
+  local e = electrics.values
+  e.efh_aspd = math.min(300, round(vel:length() * 3.6, 1))
+  e.efh_alt = round(pos.z, 1)
+  e.efh_vsi = math.max(-15, math.min(15, round(vel.z, 0.1)))
+  e.efh_heading = round(math.deg(math.atan2(f.x, f.y)), 1) % 360
+  e.efh_roll = round(-math.deg(math.asin(math.max(-1, math.min(1, s.z)))), 0.5)
+end
+
 -- Another player's Packhorse: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
 local function showTheirs(dt)
   local rpm = tonumber(electrics.values.efh_rpm) or (v.mpVehicleType == 'R' and sound and sound.FULL_RPM) or 0
@@ -148,6 +162,7 @@ local function updateGFX(dt)
     obj:applyForceVector(n.cid, (push + alpha:cross(at[i] - m)) * (n.mass / STEP))
   end
 
+  showGauges(pos, vel, f, s)
   electrics.values.efh_rpm = readings.rpm
   electrics.values.efh_lever = readings.lever
   electrics.values.efh_power_kw = readings.power / 1000

@@ -5,6 +5,9 @@ import os
 import bpy
 from mathutils import Vector
 
+import lifter_gauges as G
+from lifter_mesh import MAT, wear
+
 SHOTS = {
     # name: (camera, target, lens in mm, ramp lowered, exposure)
     'lifter-front': ((12.5, -17.5, 4.2), (0.3, -0.6, 2.75), 38, False, 0),
@@ -22,6 +25,8 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
     """Renders the named shots, or all of them. 'draft' among the names makes small, quick ones."""
     draft = 'draft' in names
     names = [n for n in names if n != 'draft']
+    for key in MAT:
+        wear(key)
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
     scene.cycles.samples, scene.cycles.use_denoising = 12 if draft else 40, True
@@ -60,6 +65,11 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
     fill.data.energy, fill.data.size, fill.location = 16, 1.2, (0, -4.75, 2.95)
     fill.rotation_euler = (math.radians(-38), 0, 0)
     scene.collection.objects.link(fill)
+    # The needles as they stand in a gentle cruise.
+    shown = {'efh_aspd': 160, 'efh_rpm': 240, 'efh_alt': 420, 'efh_heading': 40, 'efh_vsi': 1.5, 'efh_power_kw': 1900, 'efh_lever': 0.45, 'efh_roll': 6}
+    for name, value, per, *_ in G.NEEDLES + G.HORIZONS:
+        o = bpy.data.objects['efp_needle_' + name]
+        o.rotation_euler = (math.radians(G.TILT_DEG), -math.radians(shown[value] * per), 0)
     ramp, left, right = (bpy.data.objects[n] for n in ('efp_ramp', 'efp_door_l', 'efp_door_r'))
     for name in names or SHOTS:
         place, target, lens, down, exposure = SHOTS[name]

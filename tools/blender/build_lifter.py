@@ -7,7 +7,7 @@ Everything is modelled in BeamNG's axes, in metres: forward is minus Y, left is 
 ground under the middle of the helicopter. Sizes and hub positions come from docs/HELICOPTER.md. Each mesh object is
 named after the jbeam node group (or prop) that carries it, so keep the efp_ names. The outside is in this file; the
 cockpit and cargo cabin are in lifter_interior.py, the drawing helpers in lifter_mesh.py and the pictures in
-lifter_preview.py. No textures yet: every surface is a plain material, unwrapped and ready for painting.
+lifter_preview.py. The textures come from tools/make_packhorse_textures.py, laid out by lifter_layout.py.
 """
 import math
 import os
@@ -464,9 +464,9 @@ def build_gear(key, x, y):
             (0.03, 1.0), (0.05, 0.97), (0.1, 0.97), (0.12, 1.0), (0.3, 1.0), (0.42, 0.95), (0.5, 0.84), (0.5, 0.62)]
     for off in (-0.16, 0.16):
         c = Vector((x + off, y, WHEEL_R))
-        m.lathe(c, [(a * WHEEL_W, r * WHEEL_R) for a, r in tyre], 'x', 'rubber', 40)
+        m.lathe(c, [(a * WHEEL_W, r * WHEEL_R) for a, r in tyre], 'x', 'rubber', 26)
         out = 1 if off > 0 else -1
-        m.lathe(c, [(-0.09, 0.285), (0.095, 0.285), (0.085, 0.25), (0.045, 0.22), (0.05, 0.1), (0.1, 0.085), (0.1, 0.0)], 'x', 'metal', 28, flip=out < 0)
+        m.lathe(c, [(-0.09, 0.285), (0.095, 0.285), (0.085, 0.25), (0.045, 0.22), (0.05, 0.1), (0.1, 0.085), (0.1, 0.0)], 'x', 'metal', 20, flip=out < 0)
         m.cylinder(c - Vector((out * 0.06, 0, 0)), 0.24, 0.03, 'x', 'dark', 24)
         for i in range(8):
             an = i * math.pi / 4
@@ -496,7 +496,7 @@ def build_hook():
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
-    objects = build_cab() + [build_body(), build_tower(), build_ramp(), build_hook()]
+    objects = build_cab() + interior.build_needles() + [build_body(), build_tower(), build_ramp(), build_hook()]
     objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):
         objects += build_rotor(prefix, hub, phase, spin)
