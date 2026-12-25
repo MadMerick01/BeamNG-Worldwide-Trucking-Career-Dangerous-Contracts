@@ -1,3 +1,0 @@
-- **The EF-3 Jahash works with a joystick straight away.** A Moza AB6 base flies it as soon as you sit in it, and a Thrustmaster A320 stick beside it works the power and the rudder.
-- Any other joystick can be bound in Options, Controls, where the Jahash's axes come first. There is a new power axis for a stick that springs back to the middle: push for more power, pull for less, let go to keep it.
-- If you already bound your own axes for the Jahash, check them in Options, Controls, so that no control is on two axes. Your saves still work.

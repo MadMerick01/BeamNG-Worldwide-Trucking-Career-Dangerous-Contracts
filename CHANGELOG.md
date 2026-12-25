@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 503 · 25 Dec 2026
+
+- **The EF-3 Jahash works with a joystick straight away.** A Moza AB6 base flies it as soon as you sit in it, and a Thrustmaster A320 stick beside it works the power and the rudder.
+- Any other joystick can be bound in Options, Controls, where the Jahash's axes come first. There is a new power axis for a stick that springs back to the middle: push for more power, pull for less, let go to keep it.
+- If you already bound your own axes for the Jahash, check them in Options, Controls, so that no control is on two axes. Your saves still work.
+
 ## Build 502 · 25 Dec 2026
 
 - **You can fly the EF-3 Jahash, our own bush plane.** Pick EF-3 Jahash in the game's vehicle selector. It's a first test version, so it isn't for sale or hire in your career yet, and it has no damage.
