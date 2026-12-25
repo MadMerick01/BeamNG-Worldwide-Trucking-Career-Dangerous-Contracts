@@ -54,7 +54,7 @@ W = mat("Ivory", (0.95, 0.91, 0.78))
 S = mat("Satin alloy", (0.48, 0.54, 0.59), 0.72, 0.29)
 A = mat("Cabin", (0.24, 0.275, 0.29), 0.35)
 Y = mat("Safety yellow", (1, 0.54, 0.02))
-G = mat("Smoked glazing", (0.055, 0.145, 0.185), 0.28, 0.12)
+G = mat("Smoked glazing", (0.08, 0.128, 0.15), 0.28, 0.12)
 G.node_tree.nodes["Principled BSDF"].inputs["Transmission Weight"].default_value = 0.54
 L = mat("Warm lamps", (1, 0.83, 0.55), light=5)
 T = mat("Flight display", (0.01, 0.53, 0.74), light=1)
@@ -189,60 +189,57 @@ def label(text, s, x, y, z, width):
 group("01   Fuselage")
 
 
-# A raked opening carries the belly curve up towards the tail spine.
-def rake(width, low, high, radius, offset=0):
-    return [
-        (x, 4.42 + 0.73 * (z - 2.37) + offset, z)
-        for x, _, z in section(0, width, low, high, radius)
-    ]
+# Y, half beam, belly, crown, corner radius. A single skin blends into the tail.
+stations = [
+    (-1.07, 1, 0.82, 2.64, 0.22),
+    (-0.52, 1, 0.81, 2.64, 0.29),
+    (0.7, 1, 0.81, 2.65, 0.335),
+    (1.98, 1, 0.81, 2.656, 0.338),
+    (2.68, 1, 0.818, 2.638, 0.338),
+    (3.16, 0.981, 0.831, 2.601, 0.35),
+    (3.42, 0.952, 0.858, 2.575, 0.353),
+    (3.61, 0.923, 0.924, 2.551, 0.359),
+    (3.76, 0.899, 1.016, 2.53, 0.389),
+    (4.04, 0.865, 1.198, 2.489, 0.355),
+    (4.46, 0.795, 1.471, 2.418, 0.285),
+    (4.80, 0.716, 1.692, 2.376, 0.206),
+    (4.96, 0.665, 1.796, 2.364, 0.155),
+    (5.16, 0.565, 1.902, 2.351, 0.191),
+    (5.46, 0.424, 1.99, 2.349, 0.171),
+    (5.92, 0.283, 2.015, 2.382, 0.142),
+    (6.38, 0.212, 2.063, 2.435, 0.127),
+    (6.77, 0.164, 2.15, 2.498, 0.121),
+    (6.99, 0.138, 2.325, 2.54, 0.10),
+    (7.16, 0.077, 2.464, 2.569, 0.05),
+]
 
 
-lip = rake(0.623, 1.31, 2.37, 0.169)
-mouth = rake(0.543, 1.374, 2.30, 0.116)
-loft(
-    "Freight shell",
-    [
-        section(*st)
-        for st in [
-            (-1.07, 1, 0.82, 2.64, 0.23),
-            (2.32, 1, 0.82, 2.64, 0.23),
-            (2.68, 1, 0.837, 2.64, 0.24),
-            (2.98, 0.966, 0.89, 2.636, 0.258),
-            (3.23, 0.90, 0.982, 2.623, 0.27),
-        ]
-    ]
-    + [
-        [
-            (x * (1 + 0.14 * f), y - 0.33 * f, z + (0.20 if z > 1.84 else -0.21) * f)
-            for x, y, z in lip
-        ]
-        for f in (0.82, 0.36, 0)
-    ],
-    O,
-    False,
-)
-loft(
-    "Lining",
-    [
-        mouth,
-        section(3.18, 0.815, 1.041, 2.48, 0.13),
-        section(2.68, 0.85, 0.97, 2.48, 0.13),
-        section(-1.06, 0.85, 0.97, 2.48, 0.13),
-    ],
-    A,
-    False,
-)
-loft("Rounded hatch surround", [lip, mouth], K, False)
-shell(
-    "Cab sill",
-    [
-        (-2.23, 0.68, 1, 1.85, 0.19),
-        (-1.88, 0.87, 0.88, 1.86, 0.2),
-        (-1.42, 0.98, 0.82, 1.86, 0.22),
-        (-1.07, 1, 0.82, 1.86, 0.22),
-    ],
-    O,
-)
+# Omit the central belly panel between hinge and sill on both skins.
+def skin(inset, material):
+    rings = []
+    for y, w, b, h, r in stations:
+        ring = section(y, w - inset, b + inset, h - inset, r - inset)
+        rings.append([(x, y, z) for x, _, z in ring])
+    faces = []
+    for j, (y, *_) in enumerate(stations[:-1]):
+        for i in range(28):
+            if i == 20 and 3.76 <= y < 4.96:
+                continue
+            m = j * 28 + i
+            n = j * 28 + (i + 1) % 28
+            faces.append((m, n, n + 28, m + 28))
+    faces.append(tuple(range(len(rings) * 28 - 28, len(rings) * 28)))
+    mesh(
+        "Aft monocoque" if not inset else "Lining",
+        sum(rings, []),
+        faces,
+        material,
+        True,
+    )
+
+
+skin(0, O)
+skin(0.036, A)
 shell(
     "Brow",
     [
@@ -252,41 +249,55 @@ shell(
     ],
     K,
 )
-shell(
-    "Turbo cowling",
-    [
-        (-4.64, 0.27, 1.48, 2.07, 0.25),
-        (-4.54, 0.39, 1.27, 2.13, 0.35),
-        (-4.22, 0.485, 1.15, 2.16, 0.39),
-        (-3.52, 0.552, 1.10, 2.175, 0.416),
-        (-2.82, 0.6, 1.06, 2.14, 0.4),
-        (-2.2, 0.686, 1, 2.06, 0.35),
-        (-1.94, 0.83, 0.91, 1.88, 0.28),
-    ],
-    K,
-)
-# Contrasting lower cowl
-cow = bpy.data.objects["Turbo cowling"].data
+
+
+# Carry one uninterrupted paint break from the spinner to the saddle.
+def forward_ring(y, w, low, high, r, seam):
+    result = []
+    for x, _, z in section(y, w, low, high, r):
+        if z <= low + r + 0.00001:
+            z = low + (z - low) * (seam - low) / r
+        result.append((x, y, z))
+    return result
+
+
+nose = [
+    (-4.64, 0.29, 1.226, 1.89, 0.264, 1.41),
+    (-4.54, 0.39, 1.052, 1.93, 0.34, 1.418),
+    (-4.39, 0.45, 0.962, 1.984, 0.374, 1.424),
+    (-4.22, 0.485, 0.924, 2.028, 0.39, 1.44),
+    (-3.84, 0.525, 0.88, 2.087, 0.405, 1.469),
+    (-3.52, 0.552, 0.861, 2.119, 0.416, 1.49),
+    (-3.12, 0.584, 0.841, 2.139, 0.427, 1.516),
+    (-2.82, 0.6, 0.831, 2.14, 0.413, 1.52),
+    (-2.48, 0.674, 0.825, 2.128, 0.373, 1.52),
+    (-2.28, 0.743, 0.82, 2.084, 0.334, 1.52),
+    (-2.083, 0.818, 0.818, 1.919, 0.267, 1.52),
+    (-1.88, 0.879, 0.816, 1.86, 0.193, 1.52),
+    (-1.42, 0.974, 0.816, 1.86, 0.189, 1.52),
+    (-1.07, 1, 0.82, 1.86, 0.19, 1.52),
+]
+cow = loft("Turbo cowling", [forward_ring(*st) for st in nose], K).data
 cow.materials.append(S)
-for p in cow.polygons:
-    if 14 <= p.index % 28 <= 26:
-        p.material_index = 1
+cow.materials.append(O)
+for face in cow.polygons:
+    if 14 <= face.index % 28 <= 26:
+        face.material_index = 1 if face.center.y < -2.48 else 2
 shell(
-    "Chin intake", [(-4.62, 0.203, 1.33, 1.56, 0.1), (-4.44, 0.25, 1.28, 1.54, 0.1)], B
+    "Chin intake",
+    [(-4.62, 0.203, 1.125, 1.355, 0.1), (-4.44, 0.25, 1.075, 1.335, 0.1)],
+    B,
 )
 for i in range(-3, 4):
-    rod((i * 0.045, -4.623, 1.365), (i * 0.045, -4.623, 1.52), 0.005, A)
+    rod((i * 0.045, -4.623, 1.16), (i * 0.045, -4.623, 1.315), 0.005, A)
 for s in [-1, 1]:
 
     # Fasteners follow the removable upper cowling.
-    for y, w, base, top, radius in [
-        (-4.22, 0.485, 1.15, 2.16, 0.39),
-        (-2.82, 0.6, 1.06, 2.14, 0.4),
-    ]:
-        curve = section(y, w + 0.003, base, top + 0.004, radius)
+    for y, w, base, top, radius, seam in (nose[3], nose[7], nose[8]):
+        curve = forward_ring(y, w + 0.003, base, top + 0.004, radius, seam)
         if s == 1:
             line(curve[:14], 0.005, B)
-        for h in (1.54, 1.69):
+        for h in (1.554, 1.69):
             rod(
                 (s * w, y + 0.014, h),
                 (s * (w + 0.009), y + 0.014, h),
@@ -312,23 +323,41 @@ for s in [-1, 1]:
         K,
     )
     block("Pinstripe", (s * 1.004, 0.81, 1.5), (0.006, 3.74, 0.035), W, 0)
-    # Sweep the cheatline to a point along the narrowing rear quarters.
+    # Fit the belt to the curved section even as it runs out at the tail.
     for z0, z1, c in [(1.52, 1.92, K), (1.485, 1.52, W)]:
         rows = []
-        for y, x, k in [
-            (2.68, 1.003, 1),
-            (2.98, 0.969, 0.78),
-            (3.23, 0.904, 0.03),
-        ]:
-            rows.append([(s * x, y, 1.828 + (z - 1.828) * k) for z in [z0, z1]])
+        for (y, w, bot, top, r), k in zip(
+            stations[4:], (1, 1, 0.99, 0.96, 0.92, 0.82, 0.47, 0.13, 0.01)
+        ):
+            row = []
+            for z in (z0, z1):
+                h = 1.928 + (z - 1.928) * k
+                dz = max(bot + r - h, h - top + r, 0)
+                x = w - r + math.sqrt(max(0, r * r - dz * dz))
+                row.append((s * (x + 0.005), y, h))
+            rows.append(row)
         for u, v in zip(rows, rows[1:]):
             panel("Tail stripe", u + v[::-1], c)
-    label("EARTH FREIGHT", s, 1.012, 1.53, 1.73, 2.04)
+    side(
+        [
+            (-1.065, 1.565),
+            (-1.065, 1.76),
+            (-0.5, 2.51),
+            (-0.15, 2.62),
+            (0.44, 2.56),
+            (0.73, 1.87),
+            (-0.54, 1.82),
+        ],
+        1.005,
+        K,
+        "Saddle",
+    )
+    label("EARTH FREIGHT", s, 1.013, 1.845, 1.723, 2.14)
     for y in (0.02, 2.65):
         for lo, hi in [(1.08, 1.475), (1.94, 2.39)]:
             rod((s * 1.002, y, lo), (s * 1.002, y, hi), 0.004, A)
     for i in range(30):
-        for z in [1.11, 2.32]:
+        for z in [1.11, 2.28]:
             rod(
                 (s * 0.999, -0.97 + 0.122 * i, z),
                 (s * 1.007, -0.97 + 0.122 * i, z),
@@ -365,25 +394,10 @@ for s in [-1, 1]:
         0.009,
         K,
     )
-    panel("Sill trim", [b, f, (s, -1.07, 1.652), (s * 0.884, -1.86, 1.59)], K)
+    line([(s * (w + 0.001), y, seam) for y, w, _, _, _, seam in nose[7:]], 0.014, W)
     block("Latch", (s * 0.998, -1.18, 1.65), (0.04, 0.13, 0.033), S)
     rod((s * 0.51, -2.68, 1.45), (s * 0.77, -2.45, 1.34), 0.105, S, "Exhaust", 24)
     rod((s * 0.77, -2.45, 1.34), (s * 0.778, -2.443, 1.337), 0.088, B)
-# Streamlined tail spine
-shell(
-    "Upswept keel",
-    [
-        (1.28, 0.61, 2.36, 2.64, 0.13),
-        (2.5, 0.68, 2.32, 2.76, 0.2),
-        (3.18, 0.6, 2.48, 2.785, 0.15),
-        (3.77, 0.50, 2.396, 2.8, 0.177),
-        (4.42, 0.399, 2.37, 2.786, 0.186),
-        (5.12, 0.287, 2.433, 2.76, 0.15),
-        (6.46, 0.19, 2.55, 2.76, 0.10),
-        (7.25, 0.095, 2.59, 2.72, 0.06),
-    ],
-    O,
-)
 group("02   Flying surfaces")
 
 
@@ -439,9 +453,9 @@ for s in (-1, 1):
                 0.006,
                 K,
             )
-    a = (s * 0.9, -0.56, 1.01)
-    b = (s * 3.75, 0.02, 2.655)
-    o = rod(a, b, 0.076, S, "Lift strut", 16)
+    a = (s * 0.94, -0.107, 1.01)
+    b = (s * 3.75, 0.26, 2.655)
+    o = rod(a, b, 0.105, S, "Lift strut", 16)
     o.scale.y = 1.35
     for p in (a, b):
         block("Strut shoe", p, (0.25, 0.25, 0.15), K, 0.057)
@@ -512,6 +526,13 @@ for s in (-1, 1):
     rod((s * 1.99, 6.205, 3.073), (s * 1.994, 6.205, 3.073), 0.019, K)
     for part in list(col.objects)[tail_start:]:
         part.location.y += 0.6
+        # Lower the stabiliser and retain the fin tips at their original height.
+        if part.type == "MESH":
+            for vertex in part.data.vertices:
+                vertex.co.z += 0.20 * (vertex.co.z + part.location.z - 3.6)
+        else:
+            part.location.z += 0.20 * (part.location.z - 3.6)
+            part.scale.y *= 1.20
 group("03   Propeller")
 hub = V((0, -3.4, 1.85))
 shell(
@@ -565,10 +586,10 @@ for i in range(3):
         [blade(1.23, 0.07, 0.069), blade(1.31, 0.062, 0.078), blade(1.346, 0.04, 0.08)],
         Y,
     )
-pivot("Prop shaft", list(col.objects), hub).location.y -= 1.30
+pivot("Prop shaft", list(col.objects), hub).location += V((0, -1.3, -0.245))
 group("04   Undercarriage")
 for s in (-1, 0, 1):
-    x, y, r, w = (1.5 * s, 0.55, 0.375, 0.152) if s else (0, -3.18, 0.275, 0.096)
+    x, y, r, w = (1.5 * s, 1.25, 0.472, 0.183) if s else (0, -3.61, 0.275, 0.096)
 
     def axle(l, h, rad, c):
         return rod((x + l, y, r), (x + h, y, r), rad, c, "Hub", 32)
@@ -614,17 +635,17 @@ for s in (-1, 0, 1):
             o = block(
                 "Tread",
                 (x + w * 0.32 * k, y + r * 0.989 * cos(a), r + r * 0.989 * sin(a)),
-                (0.84 * w, 0.012, r * 0.091),
+                (0.84 * w, r * 0.081, 0.013),
                 R,
                 0,
             )
             o.rotation_euler = (a - pi / 2, 0, 0.32 * k)
     if s:
         a = V((x - s * 0.19, y, r))
-        b = V((s * 0.87, 0.23, 1.09))
+        b = V((s * 0.87, 0.92, 1.09))
         rod(a, b, 0.072, K)
         rod(a, a.lerp(b, 0.45), 0.053, S)
-        rod(a, (s * 0.81, 1.25, 0.94), 0.046, A)
+        rod(a, (s * 0.81, 1.84, 0.94), 0.046, A)
         for i in range(7):
             rod(
                 a.lerp(b, 0.36 + i * 0.058),
@@ -633,7 +654,7 @@ for s in (-1, 0, 1):
                 O,
                 "Shock collar",
             )
-        block("Gear mount", (s * 0.93, 0.27, 1.08), (0.23, 0.39, 0.24), K, 0.06)
+        block("Gear mount", (s * 0.93, 0.96, 1.08), (0.23, 0.39, 0.24), K, 0.06)
     else:
         for k in [-1, 1]:
             line(
@@ -686,25 +707,28 @@ for s in [-1, 1]:
     for z in (1.26, 2.15):
         rod((s * 0.803, -0.72, z), (s * 0.803, 2.68, z), 0.017, K)
 group("07   Lift-up hatch • frame 60 open")
-loft(
-    "Hatch skin",
-    [rake(0.588, 1.333, 2.346, 0.149, 0.006), rake(0.588, 1.333, 2.346, 0.149, 0.043)],
-    O,
-)
-loft(
-    "Inside trim",
-    [rake(0.516, 1.398, 2.275, 0.109, -0.035), rake(0.516, 1.398, 2.275, 0.109, 0.005)],
-    A,
-)
-for z in (1.54, 1.846, 2.15):
-    block("Rib", (0, 4.42 + 0.73 * (z - 2.37) - 0.055, z), (0.97, 0.04, 0.043), S)
-for s in [-1, 1]:
-    rod((s * 0.257, 4.449, 2.35), (s * 0.441, 4.449, 2.35), 0.022, S, "Pivot")
-    block("Latch", (s * 0.364, 3.794, 1.435), (0.106, 0.035, 0.056), K)
-block("Release", (0, 3.705, 1.474), (0.225, 0.035, 0.034), Y)
-hinge = pivot("Cargo hatch", list(col.objects), (0, 4.449, 2.35))
+# Hatch is flush at rest and rises to horizontal below the boom.
+pivot_point = V((0, 4.96, 1.796))
+pitch = math.atan(0.65)
+length = 1.2 / math.cos(pitch)
+
+
+def hatch_part(name, x, run, z, d, c):
+    pos = pivot_point + Matrix.Rotation(pitch, 3, "X") @ V((x, -run, z))
+    ob = block(name, pos, d, c)
+    ob.rotation_euler.x = pitch
+
+
+hatch_part("Hatch skin", 0, length / 2, 0.018, (1.005, length - 0.014, 0.05), O)
+hatch_part("Seal", 0, length / 2, 0.044, (0.989, length - 0.035, 0.012), B)
+for i in range(4):
+    hatch_part("Stiffener", 0, 0.16 + i * 0.36, 0.069, (0.946, 0.043, 0.04), S)
+for s in (-1, 1):
+    rod((s * 0.29, 4.96, 1.796), (s * 0.48, 4.96, 1.796), 0.019, S, "Hinge")
+    hatch_part("Release", s * 0.368, length - 0.112, -0.018, (0.107, 0.064, 0.022), K)
+hinge = pivot("Cargo hatch", list(col.objects), pivot_point)
 hinge.keyframe_insert(data_path="rotation_euler", frame=1)
-hinge.rotation_euler.x = radians(119)
+hinge.rotation_euler.x = pi - pitch - radians(6)  # Clear the rising belly at the hinge.
 hinge.keyframe_insert(data_path="rotation_euler", frame=60)
 group("08   Payload • optional")
 block("Pallet", (0, 0.216, 1.058), (1.23, 1.23, 0.122), A)
@@ -749,18 +773,18 @@ light((-5, 3, 7), (0, 0, 1), 2150, 4)
 light((2, 8, 6), (0, 1, 1), 1000, 5)
 light((0, 1.86, 2.33), (0, 0.5, 1), 43, 0.65)
 sc.world = bpy.data.worlds.new("Sky")
-sc.world.color = (0.65, 0.73, 0.85)
+sc.world.color = (0.45, 0.56, 0.68)
 sc.render.engine = "CYCLES"
 sc.cycles.samples = 5
 sc.cycles.use_denoising = True
-sc.render.resolution_x = 1400
-sc.render.resolution_y = 780
+sc.render.resolution_x = 1440
+sc.render.resolution_y = 860
 sc.view_settings.look = "AgX - Medium High Contrast"
 cams = {}
 for name, loc, target, lens in [
-    ("profile", (19, -3.2, 2.48), (0, 1.19, 1.73), 46),
-    ("rear", (0.75, 13.5, 1.64), (0, 3, 1.91), 43),
-    ("quarter", (10.4, 13.3, 4.65), (0, 1.92, 1.76), 46),
+    ("profile", (22, -4.6, 1.12), (0, 1.28, 1.89), 55),
+    ("rear", (1.04, 11.7, 0.75), (0, 3.6, 1.48), 43),
+    ("quarter", (10.4, 13.3, 3.64), (0, 1.92, 1.76), 38),
     ("hero", (12, -16, 6), (0, 0.1, 1.55), 38),
 ]:
     cam = obj(name, bpy.data.cameras.new(name), loc)
@@ -768,6 +792,7 @@ for name, loc, target, lens in [
     cam.rotation_euler = (V(target) - V(loc)).to_track_quat("-Z", "Y").to_euler()
     cams[name] = cam
 sc.camera = cams["profile"]
+sc.render.resolution_y = 540
 sc.frame_set(1)
 for area in bpy.context.screen.areas:
     if area.type == "VIEW_3D":
@@ -780,6 +805,7 @@ bpy.ops.file.pack_all()
 bpy.ops.wm.save_as_mainfile(filepath=str(out / "EF-3 Jahash.blend"), compress=True)
 for name in args[1:]:
     sc.frame_set(60 if name == "rear" else 1)
+    sc.render.resolution_y = 540 if name == "profile" else 860
     sc.camera = cams[name]
     sc.render.filepath = str(out / (name + ".png"))
     bpy.ops.render.render(write_still=True)
