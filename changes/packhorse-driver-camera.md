@@ -1,2 +1,0 @@
-- **The Packhorse's cockpit view now moves like a car's driver camera.** You can slide your seat forward, back, up and down, look over your shoulder, and your head leans with the helicopter. To move the seat, turn on seat adjustment in Options, Camera, Driver.
-- The start page music should no longer get stuck on. It now always fades out within a few seconds of the start page closing, whatever closed it.

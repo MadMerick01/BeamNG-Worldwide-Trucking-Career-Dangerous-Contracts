@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 495 · 25 Dec 2026
+
+- **The Packhorse's cockpit view now moves like a car's driver camera.** You can slide your seat forward, back, up and down, look over your shoulder, and your head leans with the helicopter. To move the seat, turn on seat adjustment in Options, Camera, Driver.
+- The start page music should no longer get stuck on. It now always fades out within a few seconds of the start page closing, whatever closed it.
+- **The Packhorse now carries the same XL cargo boxes as your trucks.** The three boxes in its hold are BeamNG's own XL box, in the same size, instead of a bigger one of our own. They still carry the same load as before, and there is now room to walk past them.
+- An XL box for the Packhorse now costs $250 in the parts menu, the same as one for a truck.
+- Your saves still work, and a Packhorse you already own changes to the new boxes by itself.
+
 ## Build 494 · 25 Dec 2026
 
 - **The Packhorse has real engines now.** They're off when you get in: press I (X on a gamepad) to start them. The rotors reach full speed in about 20 seconds, and it can't lift off before that. To stop the engines in the air you have to press I twice, so you can't do it by accident.

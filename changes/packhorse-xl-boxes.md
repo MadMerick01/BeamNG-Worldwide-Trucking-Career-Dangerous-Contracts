@@ -1,3 +1,0 @@
-- **The Packhorse now carries the same XL cargo boxes as your trucks.** The three boxes in its hold are BeamNG's own XL box, in the same size, instead of a bigger one of our own. They still carry the same load as before, and there is now room to walk past them.
-- An XL box for the Packhorse now costs $250 in the parts menu, the same as one for a truck.
-- Your saves still work, and a Packhorse you already own changes to the new boxes by itself.
