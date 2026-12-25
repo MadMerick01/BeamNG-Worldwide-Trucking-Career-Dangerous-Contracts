@@ -14,7 +14,7 @@ import json
 import math
 from pathlib import Path
 
-from lifter_gauges import HORIZONS, NEEDLES, TILT_DEG
+from lifter_gauges import HORIZONS, LAMPS, NEEDLES, TILT_DEG, WINGS
 from lifter_layout import HOLD, HOLD_Z, XL_BOX, XL_MESH, XL_TURN
 from lifter_materials import MATERIALS, textures
 
@@ -449,13 +449,17 @@ def build():
                     + ([{'breakGroup': LOSES[mesh]}] if mesh in LOSES else [])
                     for value, mesh, s, axis, degrees in PROPS]
                  + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'y': -1},
-                     NONE, -20000, 20000, 0, per] for name, value, per, *_ in NEEDLES + HORIZONS],
+                     NONE, -20000, 20000, 0, per] for name, value, per, *_ in NEEDLES + HORIZONS]
+                 + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'x': 1},
+                     NONE, -360, 360, 0, round(per, 4)] for name, value, per, *_ in WINGS],
         **clicks,
-        # The blur discs show only once the rotors are up to speed, and broken glass turns white with cracks. 'off' is each
+        # The blur discs show only once the rotors are up to speed, and broken glass turns white with cracks. A
+        # lit warning light shows its place on the dials' picture. 'off' is each
         # mesh's own material: the game puts that back by itself when the value is 0.
         'glowMap': {MATERIALS[key][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[key][0], 'on': on}
                     for key, value, on in (('blur_f', 'efh_blur_f', BLUR), ('blur_r', 'efh_blur_r', BLUR), ('glass', 'efh_glass_cab', CRACKED),
-                                           ('glass_l', 'efh_glass_l', CRACKED), ('glass_r', 'efh_glass_r', CRACKED))},
+                                           ('glass_l', 'efh_glass_l', CRACKED), ('glass_r', 'efh_glass_r', CRACKED),
+                                           *((f'lamp{i}', value, MATERIALS['dial'][0]) for i, value in enumerate(LAMPS) if value))},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
                  + [dict(SKIN)] + [list(b) for b in skin_beams]
@@ -508,7 +512,7 @@ def materials():
         out[name] = m
     # The blur discs' own materials can't be seen; the one swapped in when they spin can.
     out[BLUR] = {**out[MATERIALS['blur_f'][0]], 'name': BLUR, 'mapTo': BLUR}
-    for key in ('blur_f', 'blur_r'):
+    for key in ('blur_f', 'blur_r', *(f'lamp{i}' for i, value in enumerate(LAMPS) if value)):
         out[MATERIALS[key][0]]['Stages'] = [{'diffuseColor': [0, 0, 0, 0]}, {}, {}, {}]
     out[CRACKED] = {**out[MATERIALS['glass'][0]], 'name': CRACKED, 'mapTo': CRACKED,
                     'Stages': [{'colorMap': TEXTURES + 'efp_cracked.color.png', 'diffuseColor': [1, 1, 1, 1]}, {}, {}, {}]}

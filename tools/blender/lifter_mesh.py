@@ -175,10 +175,10 @@ class Mesh:
         bpy.data.objects.remove(ob)
         return self
 
-    def picture(self, name, a, b, w, h, z):
+    def picture(self, name, a, b, w, h, z, mat='dial'):
         """A flat rectangle at height z showing one of the instrument pictures (lifter_layout.py)."""
         self.uvs[len(self.faces)] = [on_dials(name, u, v) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
-        return self.raw([(a - w / 2, b - h / 2, z), (a + w / 2, b - h / 2, z), (a + w / 2, b + h / 2, z), (a - w / 2, b + h / 2, z)], [(0, 1, 2, 3)], 'dial')
+        return self.raw([(a - w / 2, b - h / 2, z), (a + w / 2, b - h / 2, z), (a + w / 2, b + h / 2, z), (a - w / 2, b + h / 2, z)], [(0, 1, 2, 3)], mat)
 
     def disc(self, name, a, b, r, z, n=32):
         """A round instrument picture."""

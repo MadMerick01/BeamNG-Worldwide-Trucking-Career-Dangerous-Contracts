@@ -1,6 +1,7 @@
 local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
 local F = require('fixtures')
 local heli = require('earthFreight/heli')
+heli.HIRE = nil                -- these are the Bell 407's rules, which the Waler's hire shares; test_flying_truck.lua hires the Waler
 local aircraft = require('earthFreight/aircraft')
 local beacons = require('earthFreight/beacons')
 local jobs = require('earthFreight/jobs')

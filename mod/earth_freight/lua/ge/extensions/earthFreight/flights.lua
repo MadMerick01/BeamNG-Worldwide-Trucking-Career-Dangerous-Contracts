@@ -1,4 +1,4 @@
--- The Heli tab's side of the controller: hiring the Bell 407 to see the world, the signal beacons
+-- The Heli tab's side of the controller: hiring the EF-2 Waler to see the world, the signal beacons
 -- picked up from it, and getting the player back in their car. attach(c) adds these methods to a
 -- controller made by core.new; they share its state. Nothing about a hire is saved: Save waits
 -- until the player is back in their car. A beacon found is kept like money, by the next Save.
@@ -25,22 +25,22 @@ M.SIGHTSEEING = { model = 'moonhawk', key = 'earth_freight_sightseeing',
 function M.attach(c)
   -- The race car is a hire too (trialRuns.lua).
   trialRuns.attach(c)
-  -- Online the hire is one shipped with this mod (heli.ONLINE_HIRE: the Waler) instead of the Bell 407.
-  function c:onlineHire() return self.mp ~= nil and heli.ONLINE_HIRE or nil end
-  function c:flyingTruck() return self:onlineHire() == heli.FLYING_TRUCK end
-  -- What the player hires, in words: 'Waler' online, else 'helicopter'.
+  -- The hire is one shipped with this mod (heli.HIRE: the Waler), or nil for the Bell 407.
+  function c:shippedHire() return heli.HIRE end
+  function c:flyingTruck() return self:shippedHire() == heli.FLYING_TRUCK end
+  -- What the player hires, in words: 'Waler', or 'helicopter' for the Bell 407.
   function c:craftName()
     if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.craft or 'helicopter' end
-    local online = self:onlineHire()
-    return online and online.name or 'helicopter'
+    local shipped = self:shippedHire()
+    return shipped and shipped.name or 'helicopter'
   end
 
   -- The tab's name on the HUD (app.js, tabLabel), for messages.
-  function c:heliTab() return self:onlineHire() == heli.PACKHORSE and 'Waler tab' or 'Heli tab' end
+  function c:heliTab() return self:shippedHire() == heli.PACKHORSE and 'Hire EF-2 Waler tab' or 'Heli tab' end
 
-  -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. Online, the mod's own.
+  -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. The Waler ships with this one.
   function c:heliConfig()
-    if self:onlineHire() then return self:onlineHire() end
+    if self:shippedHire() then return self:shippedHire() end
     if self.heliFound == nil and self.garage and self.garage.configs then
       local list = self.garage:configs()
       if #list > 0 then self.heliFound = heli.findHeli(list) or false end
@@ -324,7 +324,7 @@ function M.attach(c)
         if h.packhorse then
           self:showFlash('delivered', 'WALER HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
             .. ' descend, A and D turn, and the arrow keys lean it. Let go and it holds still. Scout the towns and their jobs'
-            .. ' on the Waler tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+            .. ' on the Hire EF-2 Waler tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
           return
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
@@ -440,8 +440,8 @@ function M.attach(c)
     local out = {
       fee = heli.HIRE_FEE, crashFee = heli.CRASH_FEE, installed = config ~= nil, modName = heli.MOD_NAME, modAuthor = heli.MOD_AUTHOR,
       modPage = heli.MOD_PAGE, name = config and config.name or nil, feedback = self.heliFeedback,
-      -- Online the hire is the mod's own: the tab says which, and nothing needs installing.
-      truck = self:flyingTruck() or nil, packhorse = self:onlineHire() == heli.PACKHORSE or nil, craft = self:craftName(),
+      -- The Waler ships with this mod: the tab says which, and nothing needs installing.
+      truck = self:flyingTruck() or nil, packhorse = self:shippedHire() == heli.PACKHORSE or nil, craft = self:craftName(),
       beaconPay = beacons.PAY, beaconMinutes = beacons.FIND_SECONDS / 60, beaconChance = beacons.FIND_CHANCE * 100,
       beaconHeight = beacons.MIN_HEIGHT, beaconKm = beacons.CAR_METRES / 1000,
     }

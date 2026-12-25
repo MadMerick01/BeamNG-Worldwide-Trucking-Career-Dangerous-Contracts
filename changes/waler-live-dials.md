@@ -1,0 +1,6 @@
+- **The Waler's cockpit dials now show what its engines are really doing.** Exhaust heat (EGT), oil pressure, oil temperature, hydraulics and volts used to copy other gauges. Now they rise and fall with the engines: the exhaust gets hot while an engine lights, the oil warms up slowly, and the volts drop while the starter is turning.
+- Each side of the Waler's dash reads its own engine. If the right engine is wrecked, the right side's needles drop and the left side's stay up.
+- The row of warning lights above the Waler's screens works. You'll see low rotor speed, oil, hydraulics, low fuel, an open ramp or door, a wrecked engine, and green lights for the generators and battery. SLING stays dark, because there's no sling hook yet.
+- The Waler's artificial horizon now shows the nose going up and down as well as leaning, and the clock tells your own time.
+- The Waler's turbine gauge no longer shows red in a normal heavy hover.
+- Your saves and any Waler you own still work. There's nothing you need to do.

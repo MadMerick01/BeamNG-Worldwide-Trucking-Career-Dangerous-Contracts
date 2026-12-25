@@ -1,0 +1,3 @@
+- **You can hire the EF-2 Waler from the Garage's Shop.** Press Hire EF-2 Waler, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the button beside Relocate, which is now called Hire EF-2 Waler too.
+- Both buttons hire the Waler in single player as well as online, in place of the Bell 407. It comes with this mod, so you no longer need the Bell 407 mod for heli flights.
+- Your saves still work. There's nothing you need to do.
