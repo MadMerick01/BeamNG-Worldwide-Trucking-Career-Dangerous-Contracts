@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 489 · 25 Dec 2026
+
+- **The Packhorse has a proper model now, with a cockpit and a cargo cabin inside.** The cockpit has a wide view through big wrap-round windows, two pilot seats with harnesses, flying controls for both pilots, a full dash of gauges, a map screen, a radar screen and an overhead switch panel. The cargo cabin has roller tracks in the floor, folding seats, lights and safety gear.
+- The outside has much more detail too: a truck-cab nose with mirrors and wipers, a ribbed body with a side freight door, detailed rotor heads, engine intakes, exhausts, twin wheels and a loading ramp with hydraulic rams.
+- **The rotor blades now turn, and the Packhorse has its own sounds.** You see both rotors wind up and slow down, with a faint blur at full speed, and hear the engines whine, the double beat of the two rotors, and blade slap when it is working hard.
+- The gauges and screens don't move yet and the ramp stays shut. It flies the same as before. The download is about 4 MB bigger. Your saves still work.
+
 ## Build 488 · 25 Dec 2026
 
 - **Online, you now hire our own helicopter: the EF-2 Packhorse takes the Hover Rhino's place.** The Rhino Fly tab is now called Packhorse, and it costs the same to hire. It comes with this mod, so there is nothing to install.
