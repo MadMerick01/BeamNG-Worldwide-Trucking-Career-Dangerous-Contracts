@@ -122,6 +122,24 @@ do
   for i = 2, #part.flexbodies do
     T.check(dae:find('<node id="' .. part.flexbodies[i][1] .. '"', 1, true) ~= nil, part.flexbodies[i][1] .. ' is in the model')
   end
+  local fixed = {}
+  for i = 2, #part.flexbodies do fixed[part.flexbodies[i][1]] = true end
+  for i = 2, #part.props do
+    local p = part.props[i]
+    T.check(dae:find('<node id="' .. p[2] .. '"', 1, true) ~= nil, p[2] .. ' is in the model')
+    T.check(not fixed[p[2]], p[2] .. ' is not also fixed to the frame')
+    T.check(names[p[3]] and names[p[4]] and names[p[5]], p[2] .. ' hangs on real nodes')
+  end
+  -- Every latch is on real nodes and does something.
+  local events, linked = {}, {}
+  for i = 2, #part.events do events[part.events[i][1]] = part.events[i][4].onDown end
+  for i = 2, #part.triggerEventLinks do linked[part.triggerEventLinks[i][1]] = events[part.triggerEventLinks[i][3]] end
+  T.eq(#part.triggers, 9, 'eight latches')
+  for i = 2, #part.triggers do
+    local t = part.triggers[i]
+    T.check(names[t[3]] and names[t[4]] and names[t[5]], t[1] .. ' is on real nodes')
+    T.check(linked[t[1]] and linked[t[1]]:find("toggle%('%w+'%)"), t[1] .. ' opens something')
+  end
   for name in dae:gmatch('<material id="[^"]*" name="([^"]*)"') do T.check(materials[name] ~= nil, 'material ' .. name .. ' is listed') end
   local beamed = 0
   for _, b in ipairs(part.beams) do
@@ -331,6 +349,52 @@ do
   T.eq(electrics.values.efh_rotor, 0, 'its blades stand still'); T.eq(made, 0, 'and it is silent')
   playerInfo.anyPlayerSeated = true; step(); playerInfo.anyPlayerSeated = false
   T.eq(select(2, step()), #NODES, 'once flown, it stays up when the player looks at another vehicle')
+end
+
+-- ===== The doors and the ramp =======================================================================================
+do
+  local made, played, motor
+  local function start(remote)
+    made, played, motor = {}, {}, 0
+    v = { data = { nodes = { [0] = { cid = 0, name = 'dl_out' }, { cid = 1, name = 'dr_out' }, { cid = 2, name = 'ramp_back' } } },
+          mpVehicleType = remote and 'R' or nil }
+    electrics = { values = {} }
+    obj = {
+      createSFXSource2 = function(_, path, _, _, node)
+        local f = io.open(dir .. '/../mod/earth_freight' .. path, 'rb')
+        T.check(f, 'the sound file is there: ' .. path); if f then f:close() end
+        T.check(node, 'it has a place to come from')
+        made[#made + 1] = path:match('([%w_]+)%.ogg$'); return #made
+      end,
+      setVolume = function() end, playSFX = function(_, id) played[#played + 1] = made[id] end,
+      setVolumePitchCT = function(_, _, volume) motor = volume end,
+    }
+    local c = dofile(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/lua/controller/efHeliDoors.lua')
+    c.init()
+    return c, function(seconds) for _ = 1, math.floor(seconds * 60 + 0.5) do c.updateGFX(1 / 60) end end
+  end
+  local function heard() local s = table.concat(played, ','); played = {}; return s end
+  local c, run = start()
+  local e = electrics.values
+  run(1); T.eq(#made, 0, 'silent while everything is shut'); T.eq(e.efh_ramp, 0, 'shut to begin with')
+  c.toggle('l'); run(2)
+  T.eq(e.efh_door_l, 1, 'the left door opens'); T.eq(e.efh_door_r, 0, 'only the left one'); T.eq(heard(), 'door_open', 'with its sound, once')
+  c.toggle('l'); run(2); T.eq(e.efh_door_l, 0, 'and shuts'); T.eq(heard(), 'door_close', 'with a thunk')
+  c.toggle('r'); run(2); c.toggleBoth(); run(2)
+  T.eq(e.efh_door_l + e.efh_door_r, 0, 'the key shuts both when one is open')
+  c.toggleBoth(); run(2); T.eq(e.efh_door_l + e.efh_door_r, 2, 'and opens both'); heard()
+  c.toggle('ramp'); run(4)
+  T.near(e.efh_ramp, 0.5, 0.02, 'the ramp is halfway after 4 seconds'); T.check(motor > 0, 'the motor runs')
+  c.toggle('ramp'); run(1); T.check(e.efh_ramp < 0.45, 'pressed again halfway, it turns back')
+  c.toggle('ramp'); run(8); T.eq(e.efh_ramp, 1, 'down'); T.eq(motor, 0, 'the motor stops')
+  T.eq(heard(), 'ramp_latch,ramp_motor,ramp_latch', 'locks, motor, then it lands')
+  local count = #made; c.reset(); run(1)
+  T.eq(e.efh_ramp, 0, 'a reset shuts it'); T.eq(#made, count, 'without new sounds')
+  -- Another player's: it follows what arrives, and cannot be opened from here.
+  c, run = start(true); e = electrics.values
+  c.toggle('ramp'); c.toggleBoth(); run(1); T.eq(e.efh_ramp + e.efh_door_l, 0, 'another player\'s doors stay theirs')
+  e.efh_door_l = 0.5; run(0.1); e.efh_door_l = 1; run(1)
+  T.eq(e.efh_door_l, 1, 'what arrives is left alone'); T.eq(heard(), 'door_open', 'and heard')
 end
 
 -- ===== The sounds =================================================================================================

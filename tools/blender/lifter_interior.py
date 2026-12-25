@@ -163,14 +163,10 @@ def build_cockpit(m, back_y, nose_y):
     for i in range(9):
         m.box(-0.38, 0.38, -5.0 - i * 0.05, -4.985 - i * 0.05, FLOOR_Z, FLOOR_Z + 0.006, 'metal')
     for s in (1, -1):
-        m.bevel_box(*sorted((s * 1.3, s * 1.6)), -6.35, -4.75, FLOOR_Z, 1.42, 'trim', 0.03, 2)
+        m.bevel_box(*sorted((s * 1.3, s * 1.6)), -6.35, -6.0, FLOOR_Z, 1.42, 'trim', 0.03, 2)       # short: the door is behind it
         c = Mesh()
-        switches(c, -0.12, 0.12, -0.7, -0.42, 3, 3, ((1, 1),))
-        switches(c, -0.12, 0.12, -0.4, -0.12, 2, 3)
-        gauge(c, 0, 0.0, 0.075, [(40, 0.7, 'mark')])
-        m.add(c, stand((s * 1.44, -5.72, 1.425), (0, 0, 1)))
-        m.box(*sorted((s * 1.585, s * 1.62)), -6.3, -4.7, 1.38, 1.42, 'trim')
-        m.bevel_box(*sorted((s * 1.55, s * 1.6)), -5.45, -5.15, 1.425, 1.45, 'metal', 0.012)       # door handle
+        switches(c, -0.12, 0.12, -0.13, 0.13, 3, 3, ((1, 1),))
+        m.add(c, stand((s * 1.44, -6.18, 1.425), (0, 0, 1)))
         m.box(*sorted((s * 0.45, s * 1.6)), back_y - 0.05, back_y, FLOOR_Z, 2.72, 'cabin')
         m.box(*sorted((s * 0.42, s * 0.47)), back_y - 0.08, back_y + 0.02, FLOOR_Z, 2.75, 'cabin2')
         # A breaker panel on the bulkhead behind each seat, and a loudspeaker-sized air vent up by the visor.
@@ -242,6 +238,11 @@ def build_cockpit(m, back_y, nose_y):
         p.tube([(a, t - 0.02, 0.0), (a, t, 0.1)], 0.007, 'metal', 8)
         p.bevel_box(a - 0.018, a + 0.018, t - 0.018, t + 0.022, 0.09, 0.135, 'chrome' if i < 2 else 'red', 0.008, 2)
     switches(p, -0.18, -0.08, -0.17, 0.05, 2, 4, ((0, 3), (1, 3)))
+    # The ramp switch, at the back of the pedestal: yellow plate, red lever.
+    p.bevel_box(-0.09, 0.09, -0.36, -0.22, 0, 0.012, 'yellow', 0.004)
+    p.bevel_box(-0.07, 0.07, -0.34, -0.24, 0.01, 0.016, 'panel', 0.003)
+    p.tube([(0, -0.29, 0.01), (0, -0.27, 0.06)], 0.008, 'metal', 8)
+    p.bevel_box(-0.03, 0.03, -0.285, -0.25, 0.055, 0.08, 'red', 0.006)
     m.add(p, stand((0, -5.52, 1.236), (0, 0.13, 1)))
 
     # Overhead panel, over and between the pilots' heads.

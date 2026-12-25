@@ -62,6 +62,9 @@ def cab_solid(name, inset, mat):
 # Window outlines. Front pair by (x, z). The side windows wrap forward round the corner to a slim pillar, by (y, z).
 WINDSCREEN = [(0.05, 1.7), (1.42, 1.7), (1.37, 2.92), (0.05, 2.92)]
 SIDE_Z0, SIDE_Z1, SIDE_BACK, DOOR_Y = 1.45, 2.8, -4.98, -5.98
+# The cockpit doors take in the back pane of the side window. They swing out about their front edge, DOOR_HINGE.
+DOOR_BACK, DOOR_Z0, DOOR_Z1 = -4.86, 1.02, 2.86
+DOOR_HINGE, DOOR_OPEN_DEG = Vector((1.69, DOOR_Y, 1.0)), 72
 
 
 def side_x(y, z):
@@ -78,7 +81,13 @@ def side_front(z):
     return nose_y(z) + 0.2
 
 
+def door_block(s, grow, name):
+    y0, y1, z0, z1 = DOOR_Y - grow, DOOR_BACK + grow, DOOR_Z0 - grow, DOOR_Z1 + grow
+    return Mesh().box(*sorted((s * 1.3, s * 2.1)), y0, y1, z0, z1, 'seal').to_object(name)
+
+
 def build_cab():
+    """The cab and its two doors, as three objects."""
     shell = cab_solid('cab_shell', 0, 'paint')
     cutters = [cab_solid('cab_inner', SKIN, 'cabin')]
     for s in (1, -1):
@@ -86,13 +95,20 @@ def build_cab():
         cutters.append(Mesh().prism([(s * 1.3, y, z) for y, z in
                        ((side_front(SIDE_Z0), SIDE_Z0), (SIDE_BACK, SIDE_Z0), (SIDE_BACK, SIDE_Z1), (side_front(SIDE_Z1), SIDE_Z1), (side_front(WAIST_Z), WAIST_Z))], (s * 0.8, 0, 0), 'seal').to_object('cut_side'))
     shell = cut(shell, cutters)
+    doors = {}
+    for s in (1, -1):
+        skin = shell.copy()
+        skin.data = shell.data.copy()
+        bpy.context.collection.objects.link(skin)
+        doors[s] = Mesh().take(cut(skin, [door_block(s, 0, 'door_in')], 'INTERSECT'))
     m = Mesh()
-    m.take(shell)
+    m.take(cut(shell, [door_block(s, 0.008, 'door_out') for s in (1, -1)]))
 
     def face(x, z, out=0.0):                 # a point on the front, 'out' metres in front of it
         return Vector((x, nose_y((z - 0.06 - BELLY_Z) / 0.96 + BELLY_Z) - out, z))
     for s in (1, -1):
-        # Windscreen halves with rubber seals, wipers; side windows with a sliding split.
+        d = doors[s]
+        # Windscreen halves with rubber seals, wipers; side windows in a fixed front pane and one in the door.
         pane = [face(s * x, z, -0.03) for x, z in WINDSCREEN]
         m.sheet(pane, 'glass')
         m.frame([face(s * x, z, 0.0) for x, z in WINDSCREEN], 0.03, 0.03, 'seal')
@@ -100,13 +116,14 @@ def build_cab():
             return Vector((s * (side_x(y, z) + out), y, z))
         rows = [SIDE_Z0, WAIST_Z, SIDE_Z1]
         for za, zb in zip(rows, rows[1:]):               # curved glass, in upright strips
-            cols = [[side_front(z) + (SIDE_BACK - side_front(z)) * t for t in (0, 0.05, 0.13, 0.5, 1)] for z in (za, zb)]
+            cols = [[side_front(z) + (DOOR_Y - side_front(z)) * t for t in (0, 0.2, 0.5, 1)] + [SIDE_BACK] for z in (za, zb)]
             for k in range(4):
-                m.sheet([wall(cols[0][k], za, -0.03), wall(cols[0][k + 1], za, -0.03), wall(cols[1][k + 1], zb, -0.03), wall(cols[1][k], zb, -0.03)], 'glass')
-        edge = [(side_front(SIDE_Z0) + 0.14, SIDE_Z0), (SIDE_BACK, SIDE_Z0), (SIDE_BACK, SIDE_Z1), (side_front(SIDE_Z1) + 0.14, SIDE_Z1),
+                (d if k == 3 else m).sheet([wall(cols[0][k], za, -0.03), wall(cols[0][k + 1], za, -0.03), wall(cols[1][k + 1], zb, -0.03), wall(cols[1][k], zb, -0.03)], 'glass')
+        d.tube([wall(y, z) for y, z in ((DOOR_Y + 0.02, SIDE_Z0), (SIDE_BACK, SIDE_Z0), (SIDE_BACK, SIDE_Z1), (DOOR_Y + 0.02, SIDE_Z1),
+                                        (DOOR_Y + 0.02, SIDE_Z0))], 0.02, 'seal', 6)
+        edge = [(side_front(SIDE_Z0) + 0.14, SIDE_Z0), (DOOR_Y, SIDE_Z0), (DOOR_Y, SIDE_Z1), (side_front(SIDE_Z1) + 0.14, SIDE_Z1),
                 (side_front(SIDE_Z1), SIDE_Z1), (side_front(WAIST_Z), WAIST_Z), (side_front(SIDE_Z0), SIDE_Z0), (side_front(SIDE_Z0) + 0.14, SIDE_Z0)]
         m.tube([wall(y, z) for y, z in edge], 0.022, 'seal', 6)
-        m.tube([wall(DOOR_Y, SIDE_Z0), wall(DOOR_Y, SIDE_Z1)], 0.016, 'seal', 6)
         pivot, tip = face(s * 0.95, 1.7, 0.05), face(s * 0.38, 2.45, 0.05)
         m.tube([pivot, tip], 0.012, 'dark', 6)
         m.tube([face(s * 0.38, 2.05, 0.04), face(s * 0.38, 2.8, 0.04)], 0.016, 'rubber', 6)
@@ -117,12 +134,16 @@ def build_cab():
             m.cylinder((s * x, NOSE_Y - 0.035, 1.29), 0.115, 0.05, 'y', 'metal', 24)
             m.cylinder((s * x, NOSE_Y - 0.05, 1.29), 0.095, 0.05, 'y', 'lamp', 24)
         m.bevel_box(s * 1.265, s * 1.33, NOSE_Y - 0.05, NOSE_Y, 1.2, 1.38, 'amber', 0.01)
-        # Cab door: seam, handle, hinges, step and grab rail.
+        # Cab door: rubber round the doorway, latch handle on its plate, lining and inside handle, hinges.
         x = s * 1.675
-        m.tube([wall(y, z) for y, z in ((DOOR_Y, SIDE_Z0), (DOOR_Y, 1.02), (-4.86, 1.02), (-4.86, 2.8))], 0.009, 'seal', 5)
-        m.bevel_box(x, s * 1.74, -5.12, -4.94, 1.3, 1.36, 'metal', 0.01)
+        m.tube([(wall(y, z, -0.05)) for y, z in ((DOOR_Y, SIDE_Z0), (DOOR_Y, DOOR_Z0), (DOOR_BACK, DOOR_Z0), (DOOR_BACK, DOOR_Z1), (DOOR_Y, DOOR_Z1))], 0.014, 'seal', 5)
+        d.bevel_box(*sorted((x, s * 1.712)), -5.16, -4.92, 1.25, 1.41, 'stripe', 0.01)
+        d.bevel_box(*sorted((s * 1.71, s * 1.75)), -5.13, -4.95, 1.31, 1.355, 'yellow', 0.01)
+        d.bevel_box(*sorted((s * 1.55, s * 1.625)), DOOR_Y + 0.03, DOOR_BACK - 0.03, DOOR_Z0 + 0.03, SIDE_Z0 - 0.03, 'trim', 0.02)
+        d.bevel_box(*sorted((s * 1.51, s * 1.56)), -5.3, -5.02, 1.27, 1.31, 'yellow', 0.01)
+        d.bevel_box(*sorted((s * 1.5, s * 1.56)), -5.75, -5.4, 1.2, 1.24, 'dark', 0.01)
         for z in (1.12, 1.34):
-            m.cylinder((s * 1.69, DOOR_Y, z), 0.022, 0.12, 'z', 'metal', 8)
+            d.cylinder((s * 1.69, DOOR_Y, z), 0.022, 0.12, 'z', 'metal', 8)
         m.tube([(s * 1.7, -4.74, 1.25), (s * 1.78, -4.74, 1.3), (s * 1.78, -4.74, 2.35), (s * 1.7, -4.74, 2.4)], 0.018, 'metal', 8)
         m.bevel_box(s * 1.6, s * 1.86, -5.9, -5.35, 0.72, 0.76, 'dark', 0.01)
         for y in (-5.85, -5.4):
@@ -145,7 +166,8 @@ def build_cab():
         m.tube([(s * 1.2, NOSE_Y - 0.06, 0.78), (s * 1.2, NOSE_Y - 0.13, 0.8), (s * 1.2, NOSE_Y - 0.13, 0.93), (s * 1.2, NOSE_Y - 0.06, 0.95)], 0.014, 'yellow', 6)
     m.text('EF-2', 0.24, (0, NOSE_Y + 0.045, 1.36), 'front', 'white')
     interior.build_cockpit(m, CAB_BACK_Y, nose_y)
-    return m.to_object('efp_cab')
+    return [m.to_object('efp_cab')] + [doors[s].to_pivot(f'efp_door_{k}', (s * DOOR_HINGE.x, DOOR_HINGE.y, DOOR_HINGE.z))
+                                       for s, k in ((1, 'l'), (-1, 'r'))]
 
 
 # --- Cargo body ----------------------------------------------------------------------------------------------------
@@ -198,7 +220,7 @@ def build_body():
         for y in (-4.3, -0.4, 3.0, 6.6):
             m.tube([(s * 1.55, y - 0.06, 0.66), (s * 1.66, y - 0.06, 0.58), (s * 1.66, y + 0.06, 0.58), (s * 1.55, y + 0.06, 0.66)], 0.014, 'yellow', 6)
         # Sponsons: a short one over the front wheels, a big one for fuel and the main wheels.
-        for ya, yb, w in ((-5.0, -3.4, 0.4), (2.7, 6.0, 0.62)):
+        for ya, yb, w in ((-4.83, -3.4, 0.4), (2.7, 6.0, 0.62)):       # the front one clear of the door
             pod = []
             for t, k in ((0, 0.55), (0.03, 0.8), (0.1, 0.96), (0.2, 1), (0.8, 1), (0.9, 0.96), (0.97, 0.8), (1, 0.55)):
                 ring = profile(w / 2 + 0.12, 0, 0.72, 0.24, 0.28, ())
@@ -233,6 +255,10 @@ def build_body():
         for z in (1.15, 1.6, 2.45):
             m.bevel_box(x + 0.04, x + 0.1, yy - 0.05, yy + 0.05, z - 0.035, z + 0.035, 'metal', 0.01)
     m.tube([(x + 0.05, b - 0.22, 1.5), (x + 0.11, b - 0.22, 1.52), (x + 0.11, b - 0.22, 1.76), (x + 0.05, b - 0.22, 1.78)], 0.015, 'yellow', 8)
+    # The ramp's outside control: a handle in a yellow-edged box by the back corner.
+    m.bevel_box(HALF_W, HALF_W + 0.05, 6.5, 6.74, 1.48, 1.72, 'panel', 0.01)
+    m.frame([(HALF_W + 0.05, 6.5, 1.48), (HALF_W + 0.05, 6.74, 1.48), (HALF_W + 0.05, 6.74, 1.72), (HALF_W + 0.05, 6.5, 1.72)], 0.025, 0.012, 'yellow')
+    m.tube([(HALF_W + 0.05, 6.62, 1.55), (HALF_W + 0.1, 6.62, 1.57), (HALF_W + 0.1, 6.62, 1.66)], 0.014, 'red', 8)
     # Rear frame round the ramp opening.
     m.ring(body_profile(0.0), body_profile(0.2), y1 - 0.04, y1 + 0.03, 'stripe')
     # Roof: walkway, hatch, blade and whip antennas, drive shaft cover, beacon.
@@ -390,13 +416,7 @@ def build_rotor(prefix, hub, phase_deg, spin):
 
 
 # --- Ramp, gear, hook ----------------------------------------------------------------------------------------------
-RAM_BODY, RAM_RAMP = Vector((1.4, 6.15, 2.35)), Vector((1.4, TAIL_Y - 0.03, 2.3))
-
-
-def ramp_matrix(degrees):
-    """The ramp turned about its hinge, 0 closed to RAMP_OPEN_DEG lowered."""
-    return (Matrix.Translation((0, TAIL_Y, RAMP_HINGE_Z)) @ Matrix.Rotation(math.radians(-degrees), 4, 'X')
-            @ Matrix.Translation((0, -TAIL_Y, -RAMP_HINGE_Z)))
+ARM_R, ARM_SWEEP = 0.95, 108         # the ramp's two curved arms: radius about the hinge, and degrees they reach round
 
 
 def build_ramp():
@@ -420,21 +440,20 @@ def build_ramp():
         m.cylinder((s * 1.2, TAIL_Y + 0.02, z0), 0.05, 0.4, 'x', 'metal', 12)
         m.bevel_box(s * 1.36, s * 1.44, ya - 0.06, ya + 0.02, 2.22, 2.38, 'dark', 0.01)
     m.prism([(-1.18, ya, z1), (1.18, ya, z1), (1.18, yb, z1 - 0.02), (-1.18, yb, z1 - 0.02)], (0, 0, 0.05), 'metal')
+    for s in (1, -1):                                        # curved, toothed arms: they slide into the side walls
+        for i in range(27):
+            q = [math.radians(90 + (i + k) * ARM_SWEEP / 27) for k in (0, 1)]
+            pts = [(s * 1.4, TAIL_Y + math.cos(a) * r, z0 + math.sin(a) * r) for a, r in
+                   ((q[0], ARM_R - 0.045), (q[1], ARM_R - 0.045), (q[1], ARM_R), (q[0], ARM_R))]
+            m.prism(pts, (s * 0.035, 0, 0), 'metal')
+            a = sum(q) / 2
+            m.box(s * 1.417 - 0.014, s * 1.417 + 0.014, TAIL_Y + math.cos(a) * (ARM_R + 0.01) - 0.014, TAIL_Y + math.cos(a) * (ARM_R + 0.01) + 0.014,
+                  z0 + math.sin(a) * (ARM_R + 0.01) - 0.014, z0 + math.sin(a) * (ARM_R + 0.01) + 0.014, 'dark')
+    # The latch in the middle of the back: a recessed plate and a lift handle.
+    m.bevel_box(-0.17, 0.17, yb, yb + 0.05, 1.68, 1.92, 'dark', 0.012)
+    m.tube([(-0.11, yb + 0.05, 1.8), (-0.11, yb + 0.1, 1.8), (0.11, yb + 0.1, 1.8), (0.11, yb + 0.05, 1.8)], 0.017, 'yellow', 8)
     m.text('KEEP CLEAR', 0.2, (0, yb + 0.004, 1.35), 'back', 'yellow', 0.0)
-    return m.to_object('efp_ramp')
-
-
-def build_ram(side, degrees=0):
-    """One of the ramp's two hydraulic cylinders, for the ramp at this angle."""
-    a = Vector((side * RAM_BODY.x, RAM_BODY.y, RAM_BODY.z))
-    b = ramp_matrix(degrees) @ Vector((side * RAM_RAMP.x, RAM_RAMP.y, RAM_RAMP.z))
-    mid = a + (b - a).normalized() * min(0.6, (b - a).length * 0.8)
-    m = Mesh()
-    m.tube([a, mid], 0.05, 'dark', 14)
-    m.tube([mid, b], 0.028, 'chrome', 12)
-    for p in (a, b):
-        m.cylinder(p, 0.045, 0.1, 'x', 'metal', 12)
-    return m.to_object('efp_ramp_ram_l' if side > 0 else 'efp_ramp_ram_r')
+    return m.to_pivot('efp_ramp', (0, TAIL_Y, z0))
 
 
 def build_gear(key, x, y):
@@ -477,7 +496,7 @@ def build_hook():
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
-    objects = [build_cab(), build_body(), build_tower(), build_ramp(), build_ram(1), build_ram(-1), build_hook()]
+    objects = build_cab() + [build_body(), build_tower(), build_ramp(), build_hook()]
     objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):
         objects += build_rotor(prefix, hub, phase, spin)
@@ -510,4 +529,4 @@ if __name__ == '__main__':
     export_dae(out)
     if len(args) > 1:
         import lifter_preview
-        lifter_preview.render(args[1], ramp_matrix(RAMP_OPEN_DEG), lambda s: build_ram(s, RAMP_OPEN_DEG), args[2:])
+        lifter_preview.render(args[1], RAMP_OPEN_DEG, DOOR_OPEN_DEG, args[2:])

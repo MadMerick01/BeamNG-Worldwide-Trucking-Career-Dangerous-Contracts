@@ -3,7 +3,7 @@ import math
 import os
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 SHOTS = {
     # name: (camera, target, lens in mm, ramp lowered, exposure)
@@ -13,11 +13,12 @@ SHOTS = {
     'lifter-pilot': ((-0.75, -5.2, 2.24), (-0.6, -7.5, 1.98), 15, False, 1.0),
     'lifter-cabin': ((0.1, -4.2, 2.1), (0, 5, 1.72), 18, True, 1.5),
     'lifter-nose': ((4.2, -10.4, 2.3), (0.2, -5.6, 2.0), 40, False, 0),
+    'lifter-doors': ((9.2, -13.0, 3.0), (0.6, -4.4, 2.0), 45, False, 0),
     'lifter-rotor': ((3.4, 11.6, 6.9), (0, 7.0, 5.1), 45, False, 0),
 }
 
 
-def render(out_dir, ramp_open, open_ram, names=()):
+def render(out_dir, ramp_degrees, door_degrees, names=()):
     """Renders the named shots, or all of them. 'draft' among the names makes small, quick ones."""
     draft = 'draft' in names
     names = [n for n in names if n != 'draft']
@@ -59,16 +60,12 @@ def render(out_dir, ramp_open, open_ram, names=()):
     fill.data.energy, fill.data.size, fill.location = 16, 1.2, (0, -4.75, 2.95)
     fill.rotation_euler = (math.radians(-38), 0, 0)
     scene.collection.objects.link(fill)
-    ramp = bpy.data.objects['efp_ramp']
-    closed = [bpy.data.objects['efp_ramp_ram_l'], bpy.data.objects['efp_ramp_ram_r']]
-    opened = [open_ram(1), open_ram(-1)]
+    ramp, left, right = (bpy.data.objects[n] for n in ('efp_ramp', 'efp_door_l', 'efp_door_r'))
     for name in names or SHOTS:
         place, target, lens, down, exposure = SHOTS[name]
-        ramp.matrix_world = ramp_open if down else Matrix.Identity(4)
-        for o in closed:
-            o.hide_render = down
-        for o in opened:
-            o.hide_render = not down
+        ramp.rotation_euler[0] = math.radians(-ramp_degrees if down else 0)
+        swing = math.radians(door_degrees if name == 'lifter-doors' else 0)
+        left.rotation_euler[2], right.rotation_euler[2] = -swing, swing
         sun.rotation_euler[2] = math.radians(150 if name in ('lifter-rear', 'lifter-rotor') else 58)
         fill.hide_render = name not in ('lifter-cockpit', 'lifter-pilot')
         cam.location, cam.data.lens = place, lens

@@ -39,6 +39,14 @@
     {
       "action": "efh_rotors",
       "control": "i"
+    },
+    {
+      "action": "efh_ramp",
+      "control": "o"
+    },
+    {
+      "action": "efh_doors",
+      "control": "k"
     }
   ]
 }

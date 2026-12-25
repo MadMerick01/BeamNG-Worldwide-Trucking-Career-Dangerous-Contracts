@@ -3,7 +3,7 @@
 
     python tools/make_packhorse_sounds.py [out_dir]
 
-Needs numpy and ffmpeg. Every file is a loop that joins up with itself: everything in it repeats a whole number of
+Needs numpy and ffmpeg. The rotors, turbines and ramp motor are loops that join up with themselves: everything in it repeats a whole number of
 times, and the noise is made in the frequency domain, so it wraps round too. The game changes their pitch and loudness
 (lua/vehicle/earthFreightHeli/sound.lua), so REF_RPM here must match the ones there.
 """
@@ -90,8 +90,48 @@ def turbine(seconds):
     return whine + gears + 0.38 * noise(n, 500, 5000, -0.35) + 0.25 * noise(n, 60, 300, -0.3)
 
 
-def save(name, x, out):
-    x = np.tanh(x / np.percentile(np.abs(x), 99.7) * 1.1)
+def hit(n, at, freqs, decay, level, dull=2500):
+    """Something solid shutting: a burst of noise and the ringing of the metal, starting at 'at' seconds."""
+    since = np.arange(n) / RATE - at
+    on = since >= 0
+    since = np.maximum(since, 0)
+    ring = sum(np.sin(2 * np.pi * f * since + i) * np.exp(-since / (decay / (1 + i * 0.4))) / (1 + i * 0.5) for i, f in enumerate(freqs))
+    return on * level * (ring * 0.6 + noise(n, 80, dull) * np.exp(-since / 0.012) * 0.8) * (1 - np.exp(-since / 0.0006))
+
+
+def door_open():
+    """A latch clicking back, then the hinge and the rubber seal letting go."""
+    n = int(RATE * 0.9)
+    t = np.arange(n) / RATE
+    swish = noise(n, 300, 1800, -0.4) * np.exp(-((t - 0.3) / 0.16) ** 2) * 0.16
+    creak = np.sin(2 * np.pi * (310 * t + 60 * t ** 2)) * np.maximum(0, np.sin(2 * np.pi * 38 * t)) ** 6 * np.exp(-((t - 0.45) / 0.15) ** 2) * 0.1
+    return hit(n, 0.02, (1900, 2750, 3900), 0.02, 0.5, 6000) + hit(n, 0.09, (420, 980, 1650), 0.035, 0.6, 3500) + swish + creak
+
+
+def door_close():
+    """A solid truck-door thunk and the latch catching."""
+    n = int(RATE * 0.8)
+    return hit(n, 0.02, (74, 128, 215, 390), 0.09, 1.0, 1200) + hit(n, 0.05, (1500, 2300, 3300), 0.02, 0.35, 6000)
+
+
+def ramp_latch():
+    """The ramp's heavy locks letting go or taking the weight."""
+    n = int(RATE * 1.2)
+    return hit(n, 0.02, (52, 97, 160, 310, 470), 0.16, 1.0, 1500) + hit(n, 0.14, (68, 140, 260, 820), 0.1, 0.6, 2500)
+
+
+def ramp_motor(seconds):
+    """A hydraulic pump under load: a gritty hum with a slow waver, and the curved racks ticking round."""
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    hum = sum(np.sin(2 * np.pi * f * t + 0.8 * np.sin(2 * np.pi * 1.5 * t) + i) / (1 + i * 0.6) for i, f in enumerate((98, 196, 294, 588, 882)))
+    return 0.5 * hum + 0.35 * noise(n, 400, 3500, -0.4) + 0.5 * noise(n, 900, 4000) * beats(n, round(9 * seconds), 0.002, 0.006, 0, 0.3)
+
+
+def save(name, x, out, loop=True):
+    if not loop:                        # runs out to silence
+        x = x * np.minimum(1, np.arange(len(x))[::-1] / (0.08 * RATE))
+    x = np.tanh(x / np.percentile(np.abs(x), 99.7) * (1.1 if loop else 0.8))
     x = x / np.max(np.abs(x)) * 0.89
     data = (x * 32767).astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-c:a',
@@ -107,3 +147,7 @@ if __name__ == '__main__':
     save('rotor_slow.ogg', rotor(SLOW_RPM, 6), target)
     save('slap.ogg', slap(4), target)
     save('turbine.ogg', turbine(4), target)
+    save('ramp_motor.ogg', ramp_motor(4), target)
+    save('door_open.ogg', door_open(), target, loop=False)
+    save('door_close.ogg', door_close(), target, loop=False)
+    save('ramp_latch.ogg', ramp_latch(), target, loop=False)

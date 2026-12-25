@@ -83,6 +83,10 @@
    [
     "efHeliFlight",
     {}
+   ],
+   [
+    "efHeliDoors",
+    {}
    ]
   ],
   "flexbodies": [
@@ -110,25 +114,7 @@
     ]
    ],
    [
-    "efp_ramp",
-    [
-     "efp_frame"
-    ]
-   ],
-   [
     "efp_hook_c",
-    [
-     "efp_frame"
-    ]
-   ],
-   [
-    "efp_ramp_ram_l",
-    [
-     "efp_frame"
-    ]
-   ],
-   [
-    "efp_ramp_ram_r",
     [
      "efp_frame"
     ]
@@ -236,6 +222,441 @@
     360,
     0,
     -1
+   ],
+   [
+    "efh_door_l",
+    "efp_door_l",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -72
+   ],
+   [
+    "efh_door_r",
+    "efp_door_r",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    72
+   ],
+   [
+    "efh_ramp",
+    "efp_ramp",
+    "s5fr",
+    "s5fl",
+    "s5rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -115
+   ]
+  ],
+  "triggers": [
+   [
+    "id",
+    "label",
+    "idRef:",
+    "idX:",
+    "idY:",
+    "type",
+    "size",
+    "baseRotation",
+    "rotation",
+    "translation",
+    "baseTranslation"
+   ],
+   [
+    "dl_out",
+    "Left door latch",
+    "dl_out",
+    "dl_out_x",
+    "dl_out_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "dl_in",
+    "Left door handle",
+    "dl_in",
+    "dl_in_x",
+    "dl_in_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "dr_out",
+    "Right door latch",
+    "dr_out",
+    "dr_out_x",
+    "dr_out_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "dr_in",
+    "Right door handle",
+    "dr_in",
+    "dr_in_x",
+    "dr_in_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "ramp_back",
+    "Rear ramp latch",
+    "ramp_back",
+    "ramp_back_x",
+    "ramp_back_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "ramp_side",
+    "Rear ramp control",
+    "ramp_side",
+    "ramp_side_x",
+    "ramp_side_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "ramp_cabin",
+    "Rear ramp control",
+    "ramp_cabin",
+    "ramp_cabin_x",
+    "ramp_cabin_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "ramp_pilot",
+    "Rear ramp switch",
+    "ramp_pilot",
+    "ramp_pilot_x",
+    "ramp_pilot_y",
+    "box",
+    {
+     "x": 0.12,
+     "y": 0.12,
+     "z": 0.12
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  ],
+  "triggerEventLinks": [
+   [
+    "triggerId:triggers",
+    "action",
+    "targetEventId:events"
+   ],
+   [
+    "dl_out",
+    "action0",
+    "toggle_l"
+   ],
+   [
+    "dl_in",
+    "action0",
+    "toggle_l"
+   ],
+   [
+    "dr_out",
+    "action0",
+    "toggle_r"
+   ],
+   [
+    "dr_in",
+    "action0",
+    "toggle_r"
+   ],
+   [
+    "ramp_back",
+    "action0",
+    "toggle_ramp"
+   ],
+   [
+    "ramp_side",
+    "action0",
+    "toggle_ramp"
+   ],
+   [
+    "ramp_cabin",
+    "action0",
+    "toggle_ramp"
+   ],
+   [
+    "ramp_pilot",
+    "action0",
+    "toggle_ramp"
+   ]
+  ],
+  "events": [
+   [
+    "id",
+    "title",
+    "desc"
+   ],
+   [
+    "toggle_l",
+    "Open or close the left cockpit door",
+    "Opens or closes the left cockpit door",
+    {
+     "onDown": "local c = controller.getController('efHeliDoors') if c then c.toggle('l') end"
+    }
+   ],
+   [
+    "toggle_r",
+    "Open or close the right cockpit door",
+    "Opens or closes the right cockpit door",
+    {
+     "onDown": "local c = controller.getController('efHeliDoors') if c then c.toggle('r') end"
+    }
+   ],
+   [
+    "toggle_ramp",
+    "Open or close the rear ramp",
+    "Opens or closes the rear ramp",
+    {
+     "onDown": "local c = controller.getController('efHeliDoors') if c then c.toggle('ramp') end"
+    }
    ]
   ],
   "glowMap": {
@@ -262,7 +683,7 @@
     "group": "efp_frame"
    },
    {
-    "nodeWeight": 208.7
+    "nodeWeight": 207.82
    },
    [
     "s0fl",
@@ -373,7 +794,7 @@
     0.65
    ],
    {
-    "nodeWeight": 108.52
+    "nodeWeight": 108.07
    },
    [
     "s0rl",
@@ -484,7 +905,7 @@
     3.2
    ],
    {
-    "nodeWeight": 333.92
+    "nodeWeight": 332.52
    },
    [
     "hubf",
@@ -493,7 +914,7 @@
     4.0
    ],
    {
-    "nodeWeight": 100.18
+    "nodeWeight": 99.75
    },
    [
     "pfl",
@@ -520,7 +941,7 @@
     3.6
    ],
    {
-    "nodeWeight": 584.36
+    "nodeWeight": 581.9
    },
    [
     "tfl",
@@ -547,7 +968,7 @@
     4.4
    ],
    {
-    "nodeWeight": 333.92
+    "nodeWeight": 332.52
    },
    [
     "hubr",
@@ -556,7 +977,7 @@
     5.6
    ],
    {
-    "nodeWeight": 96.0
+    "nodeWeight": 95.6
    },
    {
     "frictionCoef": 1.0,
@@ -586,6 +1007,159 @@
     4.6,
     0.0
    ],
+   {
+    "nodeWeight": 1.66
+   },
+   {
+    "collision": false
+   },
+   [
+    "dl_out",
+    1.73,
+    -5.04,
+    1.33
+   ],
+   [
+    "dl_out_x",
+    2.03,
+    -5.04,
+    1.33
+   ],
+   [
+    "dl_out_y",
+    1.73,
+    -5.04,
+    1.63
+   ],
+   [
+    "dl_in",
+    1.53,
+    -5.16,
+    1.29
+   ],
+   [
+    "dl_in_x",
+    1.83,
+    -5.16,
+    1.29
+   ],
+   [
+    "dl_in_y",
+    1.53,
+    -5.16,
+    1.59
+   ],
+   [
+    "dr_out",
+    -1.73,
+    -5.04,
+    1.33
+   ],
+   [
+    "dr_out_x",
+    -1.43,
+    -5.04,
+    1.33
+   ],
+   [
+    "dr_out_y",
+    -1.73,
+    -5.04,
+    1.63
+   ],
+   [
+    "dr_in",
+    -1.53,
+    -5.16,
+    1.29
+   ],
+   [
+    "dr_in_x",
+    -1.23,
+    -5.16,
+    1.29
+   ],
+   [
+    "dr_in_y",
+    -1.53,
+    -5.16,
+    1.59
+   ],
+   [
+    "ramp_back",
+    0.0,
+    7.18,
+    1.8
+   ],
+   [
+    "ramp_back_x",
+    0.3,
+    7.18,
+    1.8
+   ],
+   [
+    "ramp_back_y",
+    0.0,
+    7.18,
+    2.1
+   ],
+   [
+    "ramp_side",
+    1.78,
+    6.62,
+    1.6
+   ],
+   [
+    "ramp_side_x",
+    2.08,
+    6.62,
+    1.6
+   ],
+   [
+    "ramp_side_y",
+    1.78,
+    6.62,
+    1.9
+   ],
+   [
+    "ramp_cabin",
+    1.41,
+    5.65,
+    1.95
+   ],
+   [
+    "ramp_cabin_x",
+    1.71,
+    5.65,
+    1.95
+   ],
+   [
+    "ramp_cabin_y",
+    1.41,
+    5.65,
+    2.25
+   ],
+   [
+    "ramp_pilot",
+    0.0,
+    -5.24,
+    1.26
+   ],
+   [
+    "ramp_pilot_x",
+    0.3,
+    -5.24,
+    1.26
+   ],
+   [
+    "ramp_pilot_y",
+    0.0,
+    -5.24,
+    1.56
+   ],
+   {
+    "collision": true
+   },
    {
     "frictionCoef": 0.7,
     "nodeMaterial": "|NM_METAL"
@@ -2074,6 +2648,588 @@
    [
     "grr",
     "s5fc"
+   ],
+   {
+    "beamSpring": 100000,
+    "beamDamp": 50,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "dl_out",
+    "dl_out_x"
+   ],
+   [
+    "dl_out",
+    "dl_out_y"
+   ],
+   [
+    "dl_out_x",
+    "dl_out_y"
+   ],
+   [
+    "dl_out",
+    "s1fl"
+   ],
+   [
+    "dl_out",
+    "s0fl"
+   ],
+   [
+    "dl_out",
+    "s1fc"
+   ],
+   [
+    "dl_out",
+    "s1rl"
+   ],
+   [
+    "dl_out",
+    "s0rl"
+   ],
+   [
+    "dl_out_x",
+    "s1fl"
+   ],
+   [
+    "dl_out_x",
+    "s0fl"
+   ],
+   [
+    "dl_out_x",
+    "s1fc"
+   ],
+   [
+    "dl_out_x",
+    "s1rl"
+   ],
+   [
+    "dl_out_x",
+    "s0rl"
+   ],
+   [
+    "dl_out_y",
+    "s1fl"
+   ],
+   [
+    "dl_out_y",
+    "s0fl"
+   ],
+   [
+    "dl_out_y",
+    "s1fc"
+   ],
+   [
+    "dl_out_y",
+    "s1rl"
+   ],
+   [
+    "dl_out_y",
+    "s0rl"
+   ],
+   [
+    "dl_in",
+    "dl_in_x"
+   ],
+   [
+    "dl_in",
+    "dl_in_y"
+   ],
+   [
+    "dl_in_x",
+    "dl_in_y"
+   ],
+   [
+    "dl_in",
+    "s1fl"
+   ],
+   [
+    "dl_in",
+    "s0fl"
+   ],
+   [
+    "dl_in",
+    "s1fc"
+   ],
+   [
+    "dl_in",
+    "s1rl"
+   ],
+   [
+    "dl_in",
+    "s0rl"
+   ],
+   [
+    "dl_in_x",
+    "s1fl"
+   ],
+   [
+    "dl_in_x",
+    "s0fl"
+   ],
+   [
+    "dl_in_x",
+    "s1fc"
+   ],
+   [
+    "dl_in_x",
+    "s1rl"
+   ],
+   [
+    "dl_in_x",
+    "s0rl"
+   ],
+   [
+    "dl_in_y",
+    "s1fl"
+   ],
+   [
+    "dl_in_y",
+    "s0fl"
+   ],
+   [
+    "dl_in_y",
+    "s1fc"
+   ],
+   [
+    "dl_in_y",
+    "s1rl"
+   ],
+   [
+    "dl_in_y",
+    "s0rl"
+   ],
+   [
+    "dr_out",
+    "dr_out_x"
+   ],
+   [
+    "dr_out",
+    "dr_out_y"
+   ],
+   [
+    "dr_out_x",
+    "dr_out_y"
+   ],
+   [
+    "dr_out",
+    "s1fr"
+   ],
+   [
+    "dr_out",
+    "s0fr"
+   ],
+   [
+    "dr_out",
+    "s1fc"
+   ],
+   [
+    "dr_out",
+    "s1rr"
+   ],
+   [
+    "dr_out",
+    "s0rr"
+   ],
+   [
+    "dr_out_x",
+    "s1fr"
+   ],
+   [
+    "dr_out_x",
+    "s0fr"
+   ],
+   [
+    "dr_out_x",
+    "s1fc"
+   ],
+   [
+    "dr_out_x",
+    "s1rr"
+   ],
+   [
+    "dr_out_x",
+    "s0rr"
+   ],
+   [
+    "dr_out_y",
+    "s1fr"
+   ],
+   [
+    "dr_out_y",
+    "s0fr"
+   ],
+   [
+    "dr_out_y",
+    "s1fc"
+   ],
+   [
+    "dr_out_y",
+    "s1rr"
+   ],
+   [
+    "dr_out_y",
+    "s0rr"
+   ],
+   [
+    "dr_in",
+    "dr_in_x"
+   ],
+   [
+    "dr_in",
+    "dr_in_y"
+   ],
+   [
+    "dr_in_x",
+    "dr_in_y"
+   ],
+   [
+    "dr_in",
+    "s1fr"
+   ],
+   [
+    "dr_in",
+    "s0fr"
+   ],
+   [
+    "dr_in",
+    "s1fc"
+   ],
+   [
+    "dr_in",
+    "s1rr"
+   ],
+   [
+    "dr_in",
+    "s0rr"
+   ],
+   [
+    "dr_in_x",
+    "s1fr"
+   ],
+   [
+    "dr_in_x",
+    "s0fr"
+   ],
+   [
+    "dr_in_x",
+    "s1fc"
+   ],
+   [
+    "dr_in_x",
+    "s1rr"
+   ],
+   [
+    "dr_in_x",
+    "s0rr"
+   ],
+   [
+    "dr_in_y",
+    "s1fr"
+   ],
+   [
+    "dr_in_y",
+    "s0fr"
+   ],
+   [
+    "dr_in_y",
+    "s1fc"
+   ],
+   [
+    "dr_in_y",
+    "s1rr"
+   ],
+   [
+    "dr_in_y",
+    "s0rr"
+   ],
+   [
+    "ramp_back",
+    "ramp_back_x"
+   ],
+   [
+    "ramp_back",
+    "ramp_back_y"
+   ],
+   [
+    "ramp_back_x",
+    "ramp_back_y"
+   ],
+   [
+    "ramp_back",
+    "s5fc"
+   ],
+   [
+    "ramp_back",
+    "s5rc"
+   ],
+   [
+    "ramp_back",
+    "s5fl"
+   ],
+   [
+    "ramp_back",
+    "s5fr"
+   ],
+   [
+    "ramp_back",
+    "s5rl"
+   ],
+   [
+    "ramp_back_x",
+    "s5fc"
+   ],
+   [
+    "ramp_back_x",
+    "s5rc"
+   ],
+   [
+    "ramp_back_x",
+    "s5fl"
+   ],
+   [
+    "ramp_back_x",
+    "s5fr"
+   ],
+   [
+    "ramp_back_x",
+    "s5rl"
+   ],
+   [
+    "ramp_back_y",
+    "s5fc"
+   ],
+   [
+    "ramp_back_y",
+    "s5rc"
+   ],
+   [
+    "ramp_back_y",
+    "s5fl"
+   ],
+   [
+    "ramp_back_y",
+    "s5fr"
+   ],
+   [
+    "ramp_back_y",
+    "s5rl"
+   ],
+   [
+    "ramp_side",
+    "ramp_side_x"
+   ],
+   [
+    "ramp_side",
+    "ramp_side_y"
+   ],
+   [
+    "ramp_side_x",
+    "ramp_side_y"
+   ],
+   [
+    "ramp_side",
+    "s5fl"
+   ],
+   [
+    "ramp_side",
+    "s5rl"
+   ],
+   [
+    "ramp_side",
+    "s5fc"
+   ],
+   [
+    "ramp_side",
+    "s5rc"
+   ],
+   [
+    "ramp_side",
+    "s4fl"
+   ],
+   [
+    "ramp_side_x",
+    "s5fl"
+   ],
+   [
+    "ramp_side_x",
+    "s5rl"
+   ],
+   [
+    "ramp_side_x",
+    "s5fc"
+   ],
+   [
+    "ramp_side_x",
+    "s5rc"
+   ],
+   [
+    "ramp_side_x",
+    "s4fl"
+   ],
+   [
+    "ramp_side_y",
+    "s5fl"
+   ],
+   [
+    "ramp_side_y",
+    "s5rl"
+   ],
+   [
+    "ramp_side_y",
+    "s5fc"
+   ],
+   [
+    "ramp_side_y",
+    "s5rc"
+   ],
+   [
+    "ramp_side_y",
+    "s4fl"
+   ],
+   [
+    "ramp_cabin",
+    "ramp_cabin_x"
+   ],
+   [
+    "ramp_cabin",
+    "ramp_cabin_y"
+   ],
+   [
+    "ramp_cabin_x",
+    "ramp_cabin_y"
+   ],
+   [
+    "ramp_cabin",
+    "s5rl"
+   ],
+   [
+    "ramp_cabin",
+    "s5fl"
+   ],
+   [
+    "ramp_cabin",
+    "s4rl"
+   ],
+   [
+    "ramp_cabin",
+    "s4fl"
+   ],
+   [
+    "ramp_cabin",
+    "s5rc"
+   ],
+   [
+    "ramp_cabin_x",
+    "s5rl"
+   ],
+   [
+    "ramp_cabin_x",
+    "s5fl"
+   ],
+   [
+    "ramp_cabin_x",
+    "s4rl"
+   ],
+   [
+    "ramp_cabin_x",
+    "s4fl"
+   ],
+   [
+    "ramp_cabin_x",
+    "s5rc"
+   ],
+   [
+    "ramp_cabin_y",
+    "s5rl"
+   ],
+   [
+    "ramp_cabin_y",
+    "s5fl"
+   ],
+   [
+    "ramp_cabin_y",
+    "s4rl"
+   ],
+   [
+    "ramp_cabin_y",
+    "s4fl"
+   ],
+   [
+    "ramp_cabin_y",
+    "s5rc"
+   ],
+   [
+    "ramp_pilot",
+    "ramp_pilot_x"
+   ],
+   [
+    "ramp_pilot",
+    "ramp_pilot_y"
+   ],
+   [
+    "ramp_pilot_x",
+    "ramp_pilot_y"
+   ],
+   [
+    "ramp_pilot",
+    "s1fc"
+   ],
+   [
+    "ramp_pilot",
+    "s0fc"
+   ],
+   [
+    "ramp_pilot",
+    "s1fl"
+   ],
+   [
+    "ramp_pilot",
+    "s1fr"
+   ],
+   [
+    "ramp_pilot",
+    "s1rc"
+   ],
+   [
+    "ramp_pilot_x",
+    "s1fc"
+   ],
+   [
+    "ramp_pilot_x",
+    "s0fc"
+   ],
+   [
+    "ramp_pilot_x",
+    "s1fl"
+   ],
+   [
+    "ramp_pilot_x",
+    "s1fr"
+   ],
+   [
+    "ramp_pilot_x",
+    "s1rc"
+   ],
+   [
+    "ramp_pilot_y",
+    "s1fc"
+   ],
+   [
+    "ramp_pilot_y",
+    "s0fc"
+   ],
+   [
+    "ramp_pilot_y",
+    "s1fl"
+   ],
+   [
+    "ramp_pilot_y",
+    "s1fr"
+   ],
+   [
+    "ramp_pilot_y",
+    "s1rc"
    ],
    {
     "beamSpring": 20000000,

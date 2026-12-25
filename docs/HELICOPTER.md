@@ -78,7 +78,7 @@ The Packhorse is a tandem-rotor heavy lifter in the class of a Chinook, but smal
 - **Square-section fuselage** with ribbed sides and roof rails, not the oval body with long side fairings.
 - **Single short sponson per side** holding fuel and the main wheels, not full-length side pods.
 - **Front rotor on a short mast over the cab; rear rotor on a tall, swept-back tower** with a large exhaust pair at its base, both engines inside the rear tower.
-- **Working rear ramp** with hydraulic cylinders, a fixed side freight door and one centre cargo hook.
+- **Working rear ramp** on two curved toothed arms, opening cockpit doors, a fixed side freight door and one centre cargo hook.
 - **Livery**: Earth Freight safety orange and charcoal by default, three colourable paint zones like our trucks.
 
 ### Main dimensions and weights
@@ -847,8 +847,8 @@ Use normal maps for rivets and seams, textures for labels and recessed grilles, 
 | `efp_tower` | `efp_tower` | Rear tower nodes |
 | `efp_rotor_f_blades`, `efp_rotor_f_blur` | prop on `rfh` | Turned by the rotor angle electric |
 | `efp_rotor_r_blades`, `efp_rotor_r_blur` | prop on `rrh` | Same, opposite direction, 60° out of phase |
-| `efp_ramp` | `efp_ramp` | Hinged rear ramp |
-| `efp_ramp_ram_l`, `efp_ramp_ram_r` | body to ramp | The ramp's hydraulic rams |
+| `efp_ramp` | prop at the floor's rear edge | Rear ramp with its curved arms, turned by `efh_ramp` |
+| `efp_door_l`, `efp_door_r` | prop at the door hinge | Cockpit doors, turned by `efh_door_l` and `efh_door_r` |
 | `efp_gear_fl` and so on | each wheel’s group | Struts |
 | `efp_hook_c`, `efp_line_c` | hook nodes | Line nodes |
 
@@ -910,7 +910,7 @@ Build in six milestones, each ending with something that flies and a test that p
 5\. Art and sound · Our own model and textures · Cockpit gauges and lights · Rotor and turbine sounds · Gate: no borrowed assets\
 6\. Into the game · Heli tab hire and Lift jobs · Help page and changelog · Online test with BeamMP · Gate: release build ships
 
-**Milestone 1 status.** The flying brick is in `mod/earth_freight/vehicles/ef_packhorse/` as the Lifter (test flight) configuration: a 50-node box truss with the engines in the rear tower, so the centre of mass sits near the middle between the rotors, and the model from `tools/blender/build_lifter.py` hung on it. That model now has a cockpit and cargo cabin (`lifter_interior.py`) and about 120,000 triangles, over the budget in "3D model and art pipeline": it still needs textures, distance versions and trimming. `tools/blender/make_packhorse_jbeam.py` writes the jbeam and materials. The rotor model, mixer, assists and flight maths are in `mod/earth_freight/lua/vehicle/earthFreightHeli/`, and `efHeliFlight.lua` in the vehicle folder is the game glue. The rotors spin up by themselves in about 15 seconds and run at fixed rpm; there is no engine model or hook yet. The blades are `props` turned by `efh_rotor` (degrees), and the blur discs switch on with `efh_blur`. Four loops made by `tools/make_packhorse_sounds.py` (rotor, slow rotor, blade slap, turbines) follow rotor speed and power by `earthFreightHeli/sound.lua`. `tests/test_heli_flight.lua` flies the same code in a small simulator built from the jbeam's node masses: it hovers empty and at 18 t, flies forward, climbs, turns on the spot and takes off.
+**Milestone 1 status.** The flying brick is in `mod/earth_freight/vehicles/ef_packhorse/` as the Lifter (test flight) configuration: a box truss (50 frame nodes, plus 24 light ones that place the latches) with the engines in the rear tower, so the centre of mass sits near the middle between the rotors, and the model from `tools/blender/build_lifter.py` hung on it. That model now has a cockpit and cargo cabin (`lifter_interior.py`) and about 120,000 triangles, over the budget in "3D model and art pipeline": it still needs textures, distance versions and trimming. `tools/blender/make_packhorse_jbeam.py` writes the jbeam and materials. The rotor model, mixer, assists and flight maths are in `mod/earth_freight/lua/vehicle/earthFreightHeli/`, and `efHeliFlight.lua` in the vehicle folder is the game glue. The rotors spin up by themselves in about 15 seconds and run at fixed rpm; there is no engine model or hook yet. The blades are `props` turned by `efh_rotor` (degrees), and the blur discs switch on with `efh_blur`. Four loops made by `tools/make_packhorse_sounds.py` (rotor, slow rotor, blade slap, turbines) follow rotor speed and power by `earthFreightHeli/sound.lua`. `efHeliDoors.lua` opens the cockpit doors and the ramp, from the click boxes in the jbeam's `triggers` or from keys, and plays their sounds; they are props without collision, so nothing can drive up the ramp yet. `tests/test_heli_flight.lua` flies the same code in a small simulator built from the jbeam's node masses: it hovers empty and at 18 t, flies forward, climbs, turns on the spot and takes off.
 
 Milestones 1 to 4 can use a plain box mesh; the real model (5) can be built alongside from milestone 2 onwards, since it only needs the node layout to stay fixed.
 
