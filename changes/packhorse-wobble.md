@@ -1,0 +1,3 @@
+- **The Packhorse's skin no longer wobbles like jelly.** Some of the points that let its sides dent were loose, so the whole body shook. They are now braced, and the frame is stronger.
+- The Packhorse no longer loses a rotor from a knock or two. A knock leaves that rotor weaker and shaking, but it still flies so you can land. Only flying on into something, or a crash that bends the mast, breaks the blades off.
+- Your save still works. If your Packhorse is already damaged, repair or reset it once after updating.

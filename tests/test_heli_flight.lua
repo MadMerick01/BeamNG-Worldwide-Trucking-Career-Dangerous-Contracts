@@ -128,6 +128,32 @@ do
   T.check(mid.y > -4.3 + 4 and mid.y < 7.2 - 4, 'centre of mass between the rotors (' .. mid.y .. ')')
   local names = {}
   for _, n in ipairs(NODES) do if n.id then names[n.id] = true end end
+  -- Every body node must be held along, across and up: one held only by beams in a single plane is loose, and the skin
+  -- it carries wobbles like jelly. The determinant of the summed beam directions is 0 for a loose one.
+  do
+    local at, hold, on, frame = {}, {}, nil, {}
+    for i = 2, #part.nodes do
+      local r = part.nodes[i]
+      if r[1] then at[r[1]] = r; if on == 'efp_frame' then frame[r[1]] = true end elseif r.group then on = r.group end
+    end
+    for i = 2, #part.beams do
+      local r = part.beams[i]
+      local a, b = at[r[1]], at[r[2]]
+      if a and b then
+        local x, y, z = b[2] - a[2], b[3] - a[3], b[4] - a[4]
+        local l = math.sqrt(x * x + y * y + z * z); x, y, z = x / l, y / l, z / l
+        for _, n in ipairs({ r[1], r[2] }) do
+          local h = hold[n] or { 0, 0, 0, 0, 0, 0 }; hold[n] = h
+          h[1], h[2], h[3], h[4], h[5], h[6] = h[1] + x * x, h[2] + y * y, h[3] + z * z, h[4] + x * y, h[5] + x * z, h[6] + y * z
+        end
+      end
+    end
+    for n in pairs(frame) do
+      local h = hold[n]
+      local det = h[1] * (h[2] * h[3] - h[6] ^ 2) - h[4] * (h[4] * h[3] - h[6] * h[5]) + h[5] * (h[4] * h[6] - h[2] * h[5])
+      T.check(det > 0.05, n .. ' is held in every direction (' .. det .. ')')
+    end
+  end
   T.check(names.hubf and names.hubr, 'the jbeam has both hub nodes the flight script looks for')
   for _, ref in ipairs(part.refNodes[2]) do T.check(names[ref], 'refNode ' .. ref .. ' exists') end
   -- Every mesh the jbeam shows is in the model, and every material in the model is in the game's list.
@@ -600,7 +626,7 @@ do
   wall = cliff(7.9); for _ = 1, 10 do step() end; wall = nil
   T.eq(electrics.values.efh_lost_f, 0, 'a touch leaves the rotor on'); T.check(cost > 0, 'but it costs')
   T.check(words[#words]:find('front rotor hit something'), 'and says so')
-  wall = cliff(4); for _ = 1, 30 do step() end; wall = nil
+  wall = cliff(4); for _ = 1, 90 do step() end; wall = nil
   T.eq(electrics.values.efh_lost_f, 1, 'a hard strike takes the blades'); T.eq(electrics.values.efh_lost_r, 0, 'only the front ones')
   T.eq(table.concat(broken, ','), 'efp_blades_f', 'the mesh goes, once'); T.eq(electrics.values.efh_blur_f, 0, 'with its blur'); T.eq(electrics.values.efh_blur_r, 1, 'the rear one spins on')
   T.check(step() < whole * 0.85, 'and it no longer holds itself up')
@@ -609,7 +635,7 @@ do
   -- A crash: metal bends and the speed changes at once. Being moved by the game changes only the speed.
   flying(); speed = vec3(0, 40, 0); step(); T.eq(cost, 0, 'being moved breaks nothing'); speed = vec3(0, 0, 0); for _ = 1, 30 do step() end
   T.eq(cost, 0, 'nor does stopping')
-  speed = vec3(0, 0, -6); energy = 5000; step()
+  speed = vec3(0, 0, -6); energy = 15000; step()
   T.eq(electrics.values.efh_glass_cab + electrics.values.efh_glass_l + electrics.values.efh_glass_r, 3, 'a 6 m/s crash smashes the glass')
   T.eq(electrics.values.efh_lost_f, 0, 'the rotors stay on')
   for _ = 1, 30 do step() end
@@ -747,7 +773,12 @@ do
   T.eq(H.strike(d, 1, 0.95, 0.05), nil, 'hardly turning, a touch does nothing')
   T.eq(H.strike(d, 1, 0.98, 1), 'hit', 'the tip only chips'); T.eq(H.strike(d, 1, 0.98, 1), nil, 'the same knock counts once')
   T.check(d.rotors[1] > 0.6 and d.rotors[1] < 0.9, 'it lifts less (' .. d.rotors[1] .. ')'); T.eq(d.rotors[2], 1, 'the other is whole')
-  T.eq(H.strike(d, 2, 0.6, 1), 'lost', 'deep in, the blades go'); T.eq(d.rotors[2], 0, 'all of them'); T.eq(H.strike(d, 2, 0.6, 1), nil, 'only once')
+  for _ = 1, 40 do d.since[1] = 1e3; H.strike(d, 1, 0.98, 1) end
+  T.eq(d.rotors[1], H.CHIPPED, 'however many touches, it stays on')
+  T.eq(H.strike(d, 2, 0.6, 1), 'hit', 'one knock deep in only chips'); T.eq(d.rotors[2], H.CHIPPED, 'as far as a knock can')
+  d.since[2], d.sinceDeep[2] = 5, 5; T.eq(H.strike(d, 2, 0.6, 1), 'hit', 'and so does another later')
+  d.since[2], d.sinceDeep[2] = 0.3, 0.3; T.eq(H.strike(d, 2, 0.6, 1), 'hit', 'two in a row'); d.since[2], d.sinceDeep[2] = 0.3, 0.3
+  T.eq(H.strike(d, 2, 0.6, 1), 'lost', 'three in a row, the blades go'); T.eq(d.rotors[2], 0, 'all of them'); T.eq(H.strike(d, 2, 0.6, 1), nil, 'only once')
   local most = 0
   for _ = 1, 60 do local a, b = H.shake(d, 1, 1, 25, 1 / 60); most = math.max(most, math.abs(a), math.abs(b)) end
   T.check(most > 1000, 'a chipped rotor shakes'); T.eq(H.shake(d, 2, 1, 25, 1 / 60), 0, 'a lost one has nothing to shake with')
@@ -774,7 +805,7 @@ do
     T.near(sim.vel.z, 0, 0.5, 'and it hovers')
   end
   -- A chipped rotor still hovers; a lost one tips it over.
-  local sim = newSim(60); turbine.runUp(sim.state.engines); sim.state.harm, sim.state.damage = H, new(); sim.state.damage.rotors[1] = 0.75
+  local sim = newSim(60); turbine.runUp(sim.state.engines); sim.state.harm, sim.state.damage = H, new(); sim.state.damage.rotors[1] = H.CHIPPED
   fly(sim, {}, 15); T.near(sim.vel.z, 0, 1, 'a chipped rotor is flown on'); T.check(sim.f.z > -0.35, 'nearly level (' .. sim.f.z .. ')')
   sim.state.damage.rotors[1] = 0; fly(sim, {}, 1.5); T.check(sim.f.z < -0.3, 'without its front rotor the nose drops (' .. sim.f.z .. ')')
 end

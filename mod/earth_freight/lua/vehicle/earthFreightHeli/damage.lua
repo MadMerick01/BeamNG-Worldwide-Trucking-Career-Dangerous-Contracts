@@ -7,16 +7,18 @@ local M = {}
 -- One-line settings. Starting values; tune them after crashing.
 -- Rotors. A blade that meets something loses health by how far in from the tip it struck, STRIKE_LEAST at the tip up to
 -- STRIKE_MOST more at the hub, times how fast it turns. The same knock isn't counted again for STRIKE_AGAIN seconds.
-M.STRIKE_LEAST, M.STRIKE_MOST, M.STRIKE_AGAIN = 0.2, 3, 0.2
+-- Knocks never take a rotor below CHIPPED, which still flies. Only flying on into something throws the blades: DEEP_KNOCKS
+-- knocks nearer the hub than DEEP (a share of the blade), each within DEEP_SECONDS of the one before.
+M.STRIKE_LEAST, M.STRIKE_MOST, M.STRIKE_AGAIN = 0.1, 1, 0.2
+M.CHIPPED, M.DEEP, M.DEEP_KNOCKS, M.DEEP_SECONDS = 0.6, 0.7, 3, 0.5
 M.TURNING = 0.15          -- below this share of full speed the blades only touch
-M.LOST = 0.25             -- a rotor with less health than this has thrown its blades
 M.HUB_BENT = 0.45         -- metres its hub can move against the body before the blades go
 -- Engines: a bent tower takes health from ENGINE_BENT metres, all of it at ENGINE_CRUSHED. Below FAIL one stops for good.
 M.ENGINE_BENT, M.ENGINE_CRUSHED, M.FAIL = 0.05, 0.45, 0.35
 M.GLASS_BENT = 0.06       -- metres a window frame bends before its glass cracks
 -- A crash the body felt: this much energy bent into the metal (joules) with this change of speed (m/s) in SHOCK_SECONDS.
 -- Both, because being moved by the game changes the speed but bends nothing.
-M.SHOCK_ENERGY, M.SHOCK_SECONDS = 2000, 0.25
+M.SHOCK_ENERGY, M.SHOCK_SECONDS = 10000, 0.25
 M.SHOCK_GLASS, M.SHOCK_ENGINE, M.SHOCK_ENGINE_HEALTH = 5, 7, 0.07     -- the last is health lost for each m/s over
 M.SHAKE = 9000            -- newtons a badly chipped rotor shakes its hub with at full speed
 
@@ -37,7 +39,7 @@ local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
 -- Everything whole. rest(name) = where a node stands in the undamaged helicopter, or nil.
 function M.new(rest)
-  local d = { rotors = { 1, 1 }, engines = { 1, 1 }, glass = {}, since = { 1e3, 1e3 }, phase = 0, pairs = {}, shocks = {} }
+  local d = { rotors = { 1, 1 }, engines = { 1, 1 }, glass = {}, since = { 1e3, 1e3 }, deep = { 0, 0 }, sinceDeep = { 1e3, 1e3 }, phase = 0, pairs = {}, shocks = {} }
   for part, list in pairs(M.PARTS) do
     d.pairs[part] = {}
     for _, p in ipairs(list) do
@@ -52,9 +54,13 @@ end
 -- speed. Returns 'hit', 'lost' or nil when it was too slow or the same knock.
 function M.strike(d, i, reach, n)
   if d.rotors[i] <= 0 or n < M.TURNING or d.since[i] < M.STRIKE_AGAIN then return nil end
+  if reach < M.DEEP then
+    d.deep[i] = (d.sinceDeep[i] <= M.DEEP_SECONDS and d.deep[i] or 0) + 1
+    d.sinceDeep[i] = 0
+  end
   d.since[i] = 0
   local left = d.rotors[i] - (M.STRIKE_LEAST + M.STRIKE_MOST * clamp(1 - reach, 0, 1)) * math.min(1, n)
-  d.rotors[i] = left < M.LOST and 0 or left
+  d.rotors[i] = d.deep[i] >= M.DEEP_KNOCKS and 0 or math.max(M.CHIPPED, left)
   return d.rotors[i] == 0 and 'lost' or 'hit'
 end
 
@@ -86,7 +92,7 @@ end
 -- 'glass', which }.
 function M.look(d, now, vel, energy, dt)
   local news = {}
-  for i = 1, 2 do d.since[i] = d.since[i] + dt end
+  for i = 1, 2 do d.since[i], d.sinceDeep[i] = d.since[i] + dt, d.sinceDeep[i] + dt end
   local jolt = M.shock(d, vel, energy, dt)
   local fresh = math.max(0, jolt - (d.jolt or 0))      -- one crash is felt over many frames: only count it growing
   if jolt > 0 then d.jolt = math.max(jolt, d.jolt or 0) else d.jolt = nil end

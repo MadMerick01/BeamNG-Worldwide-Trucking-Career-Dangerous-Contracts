@@ -725,8 +725,8 @@ Damage comes from two places: BeamNG’s real beam breaks in the airframe, and L
 | --- | --- | --- | --- |
 | One engine out | Over-temperature, fuel starvation on one side, a hit to the rear tower | Rotor rpm droops, “Engine 1 fail”; the other engine goes to emergency power | Yes: fly forward, land rolling if heavy |
 | Both engines out | Empty tank, both damaged | Rotor rpm falls fast, warning horn | Yes, with an autorotation |
-| Blade strike, light | Tip touches a branch or pole at under 30% thrust | Bang, heavy vibration, that rotor loses 20 to 40% thrust | Usually: land at once |
-| Blade strike, hard | Disc hits a building, the ground or a vehicle | That rotor is gone: no thrust, debris | No |
+| Blade strike, light | A blade touches something briefly | Bang, heavy vibration, that rotor loses 20 to 40% thrust | Usually: land at once |
+| Blade strike, hard | Disc is flown on into a building or the ground | That rotor is gone: no thrust, debris | No |
 | Sync shaft broken | Airframe badly bent between the rotors (shaft breakgroup beams) | Both rotors stop being driven together; the model treats both as lost | No |
 | Gearbox damage | Long over-torque, a hard crash | Rising whine, power limited to 60%, chip warning | Yes: land soon |
 | Hydraulics (controls) | Cab or roof damage | Controls go heavy and slow: inputs lag 0.5 s, assists off | Yes, carefully |
@@ -738,10 +738,10 @@ Damage in Lua is read from named breakgroups and deformation of key beams each s
 
 ### What is built
 
-- **Body**: the frame beams bend past 80 kN and never snap. Lighter skin nodes on the nose and halfway up the sides are held by weaker beams (20 kN), so a knock dents the panel first. In a small crash simulator, nothing bends in a landing at 3 m/s with a full load; the legs' bump stops start to give at about 6 m/s empty, and driving into a wall at 6 m/s pushes the nose in by half a metre.
+- **Body**: the frame beams bend past 140 kN and never snap. Lighter skin nodes on the nose and halfway up the sides are held by weaker beams (20 kN), so a knock dents the panel first. Each skin node is braced to the stations on both sides of it as well as its own: a node held only by beams in one plane is loose, and the skin wobbles like jelly. A test checks that every body node is held in all three directions.
 - **Doors and ramp**: break groups `efp_door_l`, `efp_door_r` and `efp_ramp` take the beams, collision triangles and mesh together. The flight script then leaves their nodes out.
 - **Glass**: the windscreen with the front side panes, and each door's window, crack by themselves. The electrics values `efh_glass_cab`, `efh_glass_l` and `efh_glass_r` swap in the cracked material through the `glowMap`.
-- **Rotors and engines**: `earthFreightHeli/damage.lua` holds the health of both rotors and both engines. `efHeliFlight.lua` casts a ray along each turning blade every frame, so blades feel the ground and fixed objects, but not other vehicles. Engines lose health when the rear tower bends or the crash is very hard.
+- **Rotors and engines**: `earthFreightHeli/damage.lua` holds the health of both rotors and both engines. `efHeliFlight.lua` casts a ray along each turning blade every frame, so blades feel the ground and fixed objects, but not other vehicles. Knocks chip a rotor down to 60% and no further, which still flies; only three knocks in a row deep in the disc (flying on into something) or a bent mast throws the blades. Engines lose health when the rear tower bends or the crash is very hard.
 - **Repair**: a reset mends everything. Blade strikes, engines and glass add to the vehicle's damage number, which the career charges by. BeamMP passes the electrics values on, so other players should see lost blades and cracked glass.
 - **Not built yet**: the sync shaft, gearbox, hydraulics, fuel leaks and engine over-temperature.
 
