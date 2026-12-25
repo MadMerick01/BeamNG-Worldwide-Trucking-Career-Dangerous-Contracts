@@ -178,13 +178,20 @@ def latches(stations):
                  'baseTranslation']]
     links = [['triggerId:triggers', 'action', 'targetEventId:events']]
     events = [['id', 'title', 'desc']]
-    for name, words, x, y, z, door in LATCHES:
+    # Red pedestal levers, left toggle bank and starboard systems display.
+    panel = [('engines', 'Start or stop engines', -0.095, -5.47, 1.34, 'toggleEngines'),
+             ('assists', 'Toggle flight assists', 0.13, -5.53, 1.27, 'toggleAssists'),
+             ('systems', 'Read flight status', -0.165, -6.23, 1.565, 'showStatus')]
+    for name, words, x, y, z, method in panel:
+        events.append(['toggle_' + method, words, words,
+                       {'onDown': f"local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.{method}() end"}])
+    for name, words, x, y, z, door in LATCHES + panel:
         trio = [(name, x, y, z, LATCH_KG), (name + '_x', x + LATCH_ARM, y, z, LATCH_KG), (name + '_y', x, y, z + LATCH_ARM, LATCH_KG)]
         nodes += trio
         beams += itertools.combinations([n[0] for n in trio], 2)
         near = sorted(stations, key=lambda n: (n[1] - x) ** 2 + (n[2] - y) ** 2 + (n[3] - z) ** 2)[:5]
         beams += [(n[0], s[0]) for n in trio for s in near]
-        size = 0.12 if name == 'ramp_pilot' else 0.2
+        size = 0.12 if name in ('ramp_pilot', 'engines', 'assists') else 0.2
         triggers.append([name, words, name, name + '_x', name + '_y', 'box', {'x': size, 'y': size, 'z': size}, NONE, NONE, NONE, NONE])
         links.append([name, 'action0', 'toggle_' + door])
     for door, words in (('l', 'left cockpit door'), ('r', 'right cockpit door'), ('ramp', 'rear ramp')):

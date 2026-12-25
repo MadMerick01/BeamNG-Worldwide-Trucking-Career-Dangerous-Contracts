@@ -1007,3 +1007,9 @@ Every number below is a one-line setting at the top of its file, with a comment,
 - J. Gordon Leishman, *Principles of Helicopter Aerodynamics*: momentum and blade element theory, ground effect, tandem overlap.
 - Gareth Padfield, *Helicopter Flight Dynamics*: stability, control and simulation models.
 - BeamNG documentation on jbeam, vehicle Lua controllers and couplers: the game’s own reference for sections 4, 5 and 12.
+
+### Waler cockpit interaction
+
+In the driver view, look down at the centre pedestal. Click the paired red engine levers to start or stop both engines. In flight, stopping requires a second press within three seconds. The small switch bank to the left of the levers toggles flight assists. The yellow-backed ramp control stays separate.
+
+Click the right of the two centre screens for a six-second readout of engines, rotor speed, fuel, assists, ground range, vertical speed and brakes. Range uses the vehicle reference point and static terrain within 40 m. It does not measure wheel clearance. The screen artwork and levers themselves remain static. The speed needle shows horizontal ground speed while the climb needle shows vertical speed.
