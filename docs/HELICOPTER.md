@@ -813,6 +813,8 @@ Instruments are dash props and textures driven by electrics values, like car gau
 | Hook load (kg), line length | Digital, on the Lifter |
 | Caution panel | Lights for each failure in section 13 |
 
+**Built so far:** `earthFreightHeli/gauges.lua` works out exhaust heat, oil pressure and oil heat for each engine, hydraulic pressure, volts and the warning lights from the turbine model, and `efHeliFlight.lua` publishes them as `efh_*` values. Each side of the dash shows its own engine. `tools/blender/lifter_gauges.py` ties needles and lights to those values. A warning light is a clear pane whose material `glowMap` swaps for the dials' picture. The horizon's ball rolls while the small wings in front of it rise and fall with the nose, because one prop follows only one value. The map and systems screens, the radio and the SLING light are still only pictures.
+
 ### HUD in the trucking mod
 
 While flying, the trucking HUD shows a small heli panel instead of the truck’s job strip: speed, height over ground, rotor rpm, torque, fuel, assist mode, hook load, and warnings. It reads the same electrics values as the cockpit, so the two always agree. Section 16 covers where it goes.

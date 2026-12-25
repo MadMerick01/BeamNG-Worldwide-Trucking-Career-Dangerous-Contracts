@@ -1,4 +1,5 @@
 """The materials of MadMerick's EF-2 Waler, shared by the Blender model and the game's main.materials.json."""
+from lifter_gauges import LAMPS
 from lifter_layout import PAINTED, TILE_OF
 
 # key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
@@ -47,6 +48,8 @@ MATERIALS = {
     'screen': ('efp_screen', (0.004, 0.012, 0.008), 0.15, 0, 1, 0.2),
     'map': ('efp_screen_map', (0.03, 0.13, 0.035), 0.2, 0, 1, 0.8),
     'glow': ('efp_screen_green', (0.10, 0.9, 0.25), 0.3, 0, 1, 1.5),
+    # Each warning light's lit picture, unseen until the game swaps in the dials' own material.
+    **{f'lamp{i}': (f'efp_warning_{i}', (0, 0, 0), 0.6, 0, 0, 0) for i, value in enumerate(LAMPS) if value},
     'light': ('efp_cabin_light', (1.0, 0.86, 0.66), 0.4, 0, 1, 30),
 }
 

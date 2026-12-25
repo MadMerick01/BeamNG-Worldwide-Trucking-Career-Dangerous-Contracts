@@ -57,12 +57,8 @@ def gauge(m, a, b, r, face, needle=None, knob=False):
 
 
 def horizon(m, a, b, r):
-    """An attitude indicator's case, the fixed wings and the roll pointer; the ball that rolls is a needle."""
+    """An attitude indicator's case and the roll pointer; the ball that rolls and the wings that rise are needles."""
     case(m, a, b, r, True)
-    for s in (1, -1):
-        m.box(*sorted((a + s * r * 0.2, a + s * r * 0.55)), b - r * 0.03, b + r * 0.03, 0.011, 0.014, 'orange')
-        m.box(*sorted((a + s * r * 0.2, a + s * r * 0.26)), b - r * 0.12, b + r * 0.03, 0.011, 0.014, 'orange')
-    m.box(a - r * 0.03, a + r * 0.03, b - r * 0.03, b + r * 0.03, 0.011, 0.014, 'orange')
     m.raw([(a - r * 0.07, b + r * 0.6, 0.012), (a + r * 0.07, b + r * 0.6, 0.012), (a, b + r * 0.73, 0.012)], [(0, 1, 2)], 'orange')
 
 
@@ -78,6 +74,13 @@ def build_needles():
     for name, _value, _per, a, b, r in G.HORIZONS:
         flat = Mesh().disc('ball', 0, 0, r * 0.9, 0.0065)
         out.append(Mesh().add(flat, upright).to_pivot('efp_needle_' + name, G.on_dash(a, b, 0), False))
+    for name, _value, _per, a, b, r in G.WINGS:
+        flat, c = Mesh(), G.WINGS_BACK
+        for s in (1, -1):
+            flat.box(*sorted((s * r * 0.2, s * r * 0.55)), -r * 0.03, r * 0.03, c, c + 0.003, 'orange')
+            flat.box(*sorted((s * r * 0.2, s * r * 0.26)), -r * 0.12, r * 0.03, c, c + 0.003, 'orange')
+        flat.box(-r * 0.03, r * 0.03, -r * 0.03, r * 0.03, c, c + 0.003, 'orange')
+        out.append(Mesh().add(flat, upright).to_pivot('efp_needle_' + name, G.on_dash(a, b, 0.0125 - c), False))
     return out
 
 
@@ -227,16 +230,14 @@ def build_cockpit(m, back_y, nose_y):
             for j, face in enumerate(faces):
                 gauge(d, s * a, 0.13 + j * 0.115, 0.045, face)
         for j, face in enumerate(('power', 'lift', 'turbine', 'fuel' if s < 0 else 'clock')):       # engine gauges by the screens
-            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, face, {'clock': 128}.get(face))
-        n = Mesh()
-        if s > 0:                                           # the clock's hour hand
-            pointer(n, 0, 0, 310, 0.043, 0.45, 'mark')
-            d.add(n, Matrix.Translation((s * 0.415, 0.394, 0.0125)))
+            gauge(d, s * 0.415, 0.1 + j * 0.098, 0.043, face)
         screen(d, s * 0.165, 0.25, 0.3, 0.33, 'map' if s < 0 else 'systems')
     d.bevel_box(-0.36, 0.36, 0.445, 0.515, 0, 0.02, 'panel', 0.006)       # caution lights
     for i in range(12):
         d.bevel_box(-0.339 + i * 0.0565, -0.2855 + i * 0.0565, 0.4655, 0.4945, 0.018, 0.0235, 'dark', 0.003)
         d.picture(f'warn{i}', -0.31225 + i * 0.0565, 0.48, 0.05, 0.0225, 0.024)
+        if G.LAMPS[i]:
+            d.picture(f'lit{i}', -0.31225 + i * 0.0565, 0.48, 0.05, 0.0225, 0.0245, f'lamp{i}')
     d.picture('placard', 0, 0.045, 0.2, 0.056, 0.001)
     switches(d, -0.56, -0.42, 0.012, 0.045, 5, 1)
     switches(d, 0.42, 0.56, 0.012, 0.045, 5, 1)

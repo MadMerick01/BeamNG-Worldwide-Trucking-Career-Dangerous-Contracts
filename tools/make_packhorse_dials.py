@@ -102,7 +102,7 @@ def dials():
     yield dial('hyd', 'HYD', 'BAR', 300, 100, 20, bands=((0, 120, 'red'), (170, 240, 'green'), (270, 300, 'red')))
     yield dial('volts', 'VOLTS', 'DC', 40, 10, 2, bands=((0, 18, 'amber'), (22, 30, 'green'), (32, 40, 'red')))
     yield dial('fuel', 'FUEL', '', 4, 1, 0.25, bands=((0, 0.5, 'red'),), numbers=lambda v: ('E', '¼', '½', '¾', 'F')[round(v)])
-    yield dial('turbine', 'TURB', '%', 100, 20, 5, bands=((0, 90, 'green'), (90, 100, 'red')))
+    yield dial('turbine', 'TURB', '%', 100, 20, 5, bands=((0, 95, 'green'), (95, 98, 'amber'), (98, 100, 'red')))
     yield dial('clock', 'EF-2', '', 12, 3, 0.2, 0, 360, turn=True, numbers=lambda v: f'{v or 12:g}')
 
 
@@ -231,12 +231,12 @@ def papers():
 
 def labels():
     for i, (words, colour) in enumerate(L.WARNINGS):
-        p = Pen(f'warn{i}')
-        lit = colour == 'green'                             # the green ones are lit; warnings stay dark
         rgb = COLOURS[colour]
-        p.box(0, 0, p.w, p.h, tuple(round(c * (0.75 if lit else 0.13)) for c in rgb))
-        p.text(p.w / 2, p.h / 2, words, 29 if len(words) < 7 else 25, (8, 20, 10) if lit else tuple(round(c * 0.62) for c in rgb))
-        yield p
+        for name, lit in ((f'warn{i}', False), (f'lit{i}', True)):
+            p = Pen(name)
+            p.box(0, 0, p.w, p.h, rgb if lit else tuple(round(c * 0.13) for c in rgb))
+            p.text(p.w / 2, p.h / 2, words, (29 if len(words) < 7 else 25) * p.w / 160, (14, 14, 12) if lit else tuple(round(c * 0.5) for c in rgb))
+            yield p
     for i, words in enumerate(L.WORDS):
         p = Pen(f'word{i}')
         p.box(0, 0, p.w, p.h, (24, 25, 27))

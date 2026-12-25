@@ -224,6 +224,8 @@ Our own helicopter, the EF-2 Waler, is what you hire online. You can also buy on
 # flyingtruck | Waler
 Online, the Waler tab hires our own heavy-lift helicopter, the EF-2 Waler, for the same {heliFee}. It comes with this mod: nothing to install. It's an early test version.
 The dash shows speed in km/h, rotor RPM, height, heading and climb for each pilot, with engine power, lift and turbine gauges beside the screens. Green is normal, amber is a warning and red is too far.
+The turbine, EGT (exhaust heat) and OIL gauges on the left side of the dash read the left engine, and those on the right side read the right engine. HYD is the hydraulics, which the rotors drive, and VOLTS drops while the starter is turning. The clock shows your own time.
+The row of lights above the screens is live. FIRE 1 is a wrecked left engine and FIRE 2 a wrecked right one. LOW RPM, OIL and HYD light up while the engines start and should go out once the rotors are up to speed. FUEL LOW, RAMP and DOORS mean what they say. GEN 1, GEN 2 and BATT are green when power is good.
 The wheels roll, brake and steer, on springs and dampers. Come down gently: a hard landing uses up their travel and hits the stops.
 On the ground with the rotors at full speed, hold the stick (or up arrow) forward to taxi, and turn with the pedals (A and D). Pull back to brake, then to back up. Let go and it stops and parks itself. Space is the wheel brake.
 Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. You can drive a vehicle up the ramp, but nothing ties it down in flight.
