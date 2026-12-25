@@ -1134,6 +1134,30 @@ test('Street View: the address sits in a box with a Copy button, which only copi
   assert.equal(a.commands.at(-1), 'setClipboard("http://127.0.0.1:47170/")')
 })
 
+test('every local page Copy button copies the browser window address the game really hands out', () => {
+  const a = readyApp()
+  const pages = [
+    ['copyStreetView', { streetView: { on: true, url: 'http://127.0.0.1:47170/window/street-view' } }, 'http://127.0.0.1:47170/window/street-view'],
+    ['copyBaseMap', { baseMap: { on: true, url: 'http://127.0.0.1:47170/window/base-map' } }, 'http://127.0.0.1:47170/window/base-map'],
+    ['copyRadio', { radio: { on: true, url: 'http://127.0.0.1:47170/window/radio' } }, 'http://127.0.0.1:47170/window/radio'],
+    ['copyNavigation', { navigation: { url: 'http://127.0.0.1:47170/window/stickman_gps' } }, 'http://127.0.0.1:47170/window/stickman_gps'],
+    ['copyTrackMaker', { trials: { builder: { mapUrl: 'http://127.0.0.1:47170/window/track-maker' } } }, 'http://127.0.0.1:47170/window/track-maker'],
+  ]
+  for (const [fn, state, url] of pages) {
+    a.state(Object.assign({ state: 'READY' }, state))
+    const before = a.commands.length
+    a.scope[fn]()
+    assert.equal(a.commands.length, before + 1, fn + ' copies')
+    assert.equal(a.commands.at(-1), 'setClipboard("' + url + '")', fn)
+  }
+  // Another tab's address, or one that is not on this computer, is never copied.
+  const before = a.commands.length
+  a.state({ state: 'READY', radio: { on: true, url: 'http://127.0.0.1:47170/window/base-map' } }); a.scope.copyRadio()
+  a.state({ state: 'READY', radio: { on: true, url: 'http://evil.example:47170/window/radio' } }); a.scope.copyRadio()
+  a.state({ state: 'READY', radio: { on: true, url: 'http://127.0.0.1:47170/window/radio");os.exit()--' } }); a.scope.copyRadio()
+  assert.equal(a.commands.length, before)
+})
+
 test('real businesses: the HUD picks one that suits the load, moves it to the road and tells the game', async () => {
   const asked = []
   const shops = [
