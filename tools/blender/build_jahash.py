@@ -1,4 +1,4 @@
-"""EF-3 Jahash concept 02. blender -b -P tools/blender/build_jahash.py -- OUTPUT_DIR [profile rear hero]
+"""EF-3 Jahash long-body study. blender -b -P tools/blender/build_jahash.py -- OUTPUT_DIR [profile rear quarter hero]
 Uses a new scene. Metres, nose toward -Y. Frame 1 closed, 60 loading.
 """
 
@@ -187,30 +187,52 @@ def label(text, s, x, y, z, width):
 
 
 group("01   Fuselage")
-# Two skins and a threshold ring leave the cargo door aperture clear.
-shell(
+
+
+# A raked opening carries the belly curve up towards the tail spine.
+def rake(width, low, high, radius, offset=0):
+    return [
+        (x, 4.42 + 0.73 * (z - 2.37) + offset, z)
+        for x, _, z in section(0, width, low, high, radius)
+    ]
+
+
+lip = rake(0.623, 1.31, 2.37, 0.169)
+mouth = rake(0.543, 1.374, 2.30, 0.116)
+loft(
     "Freight shell",
     [
-        (-1.07, 1, 0.82, 2.64, 0.23),
-        (2.68, 1, 0.82, 2.64, 0.23),
-        (3.02, 0.97, 0.85, 2.63, 0.22),
-        (3.18, 0.92, 0.90, 2.59, 0.19),
+        section(*st)
+        for st in [
+            (-1.07, 1, 0.82, 2.64, 0.23),
+            (2.32, 1, 0.82, 2.64, 0.23),
+            (2.68, 1, 0.837, 2.64, 0.24),
+            (2.98, 0.966, 0.89, 2.636, 0.258),
+            (3.23, 0.90, 0.982, 2.623, 0.27),
+        ]
+    ]
+    + [
+        [
+            (x * (1 + 0.14 * f), y - 0.33 * f, z + (0.20 if z > 1.84 else -0.21) * f)
+            for x, y, z in lip
+        ]
+        for f in (0.82, 0.36, 0)
     ],
     O,
     False,
 )
-shell(
+loft(
     "Lining",
-    [(3.18, 0.85, 0.97, 2.48, 0.13), (-1.06, 0.85, 0.97, 2.48, 0.13)],
+    [
+        mouth,
+        section(3.18, 0.815, 1.041, 2.48, 0.13),
+        section(2.68, 0.85, 0.97, 2.48, 0.13),
+        section(-1.06, 0.85, 0.97, 2.48, 0.13),
+    ],
     A,
     False,
 )
-shell(
-    "Door jamb",
-    [(3.18, 0.92, 0.9, 2.59, 0.19), (3.18, 0.85, 0.97, 2.48, 0.13)],
-    K,
-    False,
-)
+loft("Rounded hatch surround", [lip, mouth], K, False)
 shell(
     "Cab sill",
     [
@@ -233,10 +255,11 @@ shell(
 shell(
     "Turbo cowling",
     [
-        (-3.34, 0.27, 1.48, 2.07, 0.25),
-        (-3.24, 0.39, 1.27, 2.13, 0.35),
-        (-3, 0.485, 1.15, 2.16, 0.39),
-        (-2.52, 0.6, 1.06, 2.14, 0.4),
+        (-4.64, 0.27, 1.48, 2.07, 0.25),
+        (-4.54, 0.39, 1.27, 2.13, 0.35),
+        (-4.22, 0.485, 1.15, 2.16, 0.39),
+        (-3.52, 0.552, 1.10, 2.175, 0.416),
+        (-2.82, 0.6, 1.06, 2.14, 0.4),
         (-2.2, 0.686, 1, 2.06, 0.35),
         (-1.94, 0.83, 0.91, 1.88, 0.28),
     ],
@@ -249,11 +272,29 @@ for p in cow.polygons:
     if 14 <= p.index % 28 <= 26:
         p.material_index = 1
 shell(
-    "Chin intake", [(-3.32, 0.203, 1.33, 1.56, 0.1), (-3.14, 0.25, 1.28, 1.54, 0.1)], B
+    "Chin intake", [(-4.62, 0.203, 1.33, 1.56, 0.1), (-4.44, 0.25, 1.28, 1.54, 0.1)], B
 )
 for i in range(-3, 4):
-    rod((i * 0.045, -3.323, 1.365), (i * 0.045, -3.323, 1.52), 0.005, A)
+    rod((i * 0.045, -4.623, 1.365), (i * 0.045, -4.623, 1.52), 0.005, A)
 for s in [-1, 1]:
+
+    # Fasteners follow the removable upper cowling.
+    for y, w, base, top, radius in [
+        (-4.22, 0.485, 1.15, 2.16, 0.39),
+        (-2.82, 0.6, 1.06, 2.14, 0.4),
+    ]:
+        curve = section(y, w + 0.003, base, top + 0.004, radius)
+        if s == 1:
+            line(curve[:14], 0.005, B)
+        for h in (1.54, 1.69):
+            rod(
+                (s * w, y + 0.014, h),
+                (s * (w + 0.009), y + 0.014, h),
+                0.012,
+                S,
+                "Cowl fastener",
+                8,
+            )
 
     def side(yz, x, c, name="Marking"):
         return panel(name, [(s * x, y, z) for y, z in yz], c)
@@ -271,6 +312,17 @@ for s in [-1, 1]:
         K,
     )
     block("Pinstripe", (s * 1.004, 0.81, 1.5), (0.006, 3.74, 0.035), W, 0)
+    # Sweep the cheatline to a point along the narrowing rear quarters.
+    for z0, z1, c in [(1.52, 1.92, K), (1.485, 1.52, W)]:
+        rows = []
+        for y, x, k in [
+            (2.68, 1.003, 1),
+            (2.98, 0.969, 0.78),
+            (3.23, 0.904, 0.03),
+        ]:
+            rows.append([(s * x, y, 1.828 + (z - 1.828) * k) for z in [z0, z1]])
+        for u, v in zip(rows, rows[1:]):
+            panel("Tail stripe", u + v[::-1], c)
     label("EARTH FREIGHT", s, 1.012, 1.53, 1.73, 2.04)
     for y in (0.02, 2.65):
         for lo, hi in [(1.08, 1.475), (1.94, 2.39)]:
@@ -323,10 +375,12 @@ shell(
     [
         (1.28, 0.61, 2.36, 2.64, 0.13),
         (2.5, 0.68, 2.32, 2.76, 0.2),
-        (3.18, 0.53, 2.49, 2.82, 0.15),
-        (3.75, 0.36, 2.53, 2.8, 0.13),
-        (5.86, 0.19, 2.55, 2.76, 0.10),
-        (6.65, 0.095, 2.59, 2.72, 0.06),
+        (3.18, 0.6, 2.48, 2.785, 0.15),
+        (3.77, 0.50, 2.396, 2.8, 0.177),
+        (4.42, 0.399, 2.37, 2.786, 0.186),
+        (5.12, 0.287, 2.433, 2.76, 0.15),
+        (6.46, 0.19, 2.55, 2.76, 0.10),
+        (7.25, 0.095, 2.59, 2.72, 0.06),
     ],
     O,
 )
@@ -391,6 +445,7 @@ for s in (-1, 1):
     o.scale.y = 1.35
     for p in (a, b):
         block("Strut shoe", p, (0.25, 0.25, 0.15), K, 0.057)
+    tail_start = len(col.objects)
     foil(
         "Horizontal stabiliser",
         s,
@@ -455,6 +510,8 @@ for s in (-1, 1):
         "Jahash",
     )
     rod((s * 1.99, 6.205, 3.073), (s * 1.994, 6.205, 3.073), 0.019, K)
+    for part in list(col.objects)[tail_start:]:
+        part.location.y += 0.6
 group("03   Propeller")
 hub = V((0, -3.4, 1.85))
 shell(
@@ -508,10 +565,10 @@ for i in range(3):
         [blade(1.23, 0.07, 0.069), blade(1.31, 0.062, 0.078), blade(1.346, 0.04, 0.08)],
         Y,
     )
-pivot("Prop shaft", list(col.objects), hub)
+pivot("Prop shaft", list(col.objects), hub).location.y -= 1.30
 group("04   Undercarriage")
 for s in (-1, 0, 1):
-    x, y, r, w = (1.5 * s, 0.55, 0.375, 0.152) if s else (0, -2.5, 0.275, 0.096)
+    x, y, r, w = (1.5 * s, 0.55, 0.375, 0.152) if s else (0, -3.18, 0.275, 0.096)
 
     def axle(l, h, rad, c):
         return rod((x + l, y, r), (x + h, y, r), rad, c, "Hub", 32)
@@ -606,13 +663,13 @@ for s in (-1, 1):
         K,
     )
 group("06   Freight bay")
-block("Deck", (0, 1.17, 0.948), (1.7, 4, 0.055), K)
+block("Deck", (0, 0.925, 0.948), (1.7, 3.5, 0.055), K)
 for s in [-1, 1]:
     for x in (0.4, 0.735):
-        block("Load track", (s * x, 1.166, 0.983), (0.048, 4, 0.012), Y, 0.002)
-        for i in range(26):
+        block("Load track", (s * x, 0.925, 0.983), (0.048, 3.5, 0.012), Y, 0.002)
+        for i in range(23):
             block("Slot", (s * x, -0.74 + i * 0.15, 0.991), (0.022, 0.05, 0.004), K, 0)
-    for i in range(8):
+    for i in range(7):
         y = -0.64 + i * 0.514
         line(
             [
@@ -627,35 +684,28 @@ for s in [-1, 1]:
     for y in (0.1, 1.44, 2.63):
         block("Dome light", (s * 0.54, y, 2.423), (0.076, 0.452, 0.027), L)
     for z in (1.26, 2.15):
-        rod((s * 0.803, -0.72, z), (s * 0.803, 3.16, z), 0.017, K)
-group("07   Rear doors • frame 60 open")
+        rod((s * 0.803, -0.72, z), (s * 0.803, 2.68, z), 0.017, K)
+group("07   Lift-up hatch • frame 60 open")
+loft(
+    "Hatch skin",
+    [rake(0.588, 1.333, 2.346, 0.149, 0.006), rake(0.588, 1.333, 2.346, 0.149, 0.043)],
+    O,
+)
+loft(
+    "Inside trim",
+    [rake(0.516, 1.398, 2.275, 0.109, -0.035), rake(0.516, 1.398, 2.275, 0.109, 0.005)],
+    A,
+)
+for z in (1.54, 1.846, 2.15):
+    block("Rib", (0, 4.42 + 0.73 * (z - 2.37) - 0.055, z), (0.97, 0.04, 0.043), S)
 for s in [-1, 1]:
-    parts = []
-
-    def door(name, x, y, z, dim, c, b=0.008):
-        parts.append(block(name, (s * x, y, z), dim, c, b))
-
-    door("Door skin", 0.447, 3.21, 1.744, (0.886, 0.084, 1.622), O, 0.041)
-    door("Seal", 0.448, 3.16, 1.74, (0.812, 0.026, 1.50), B, 0.012)
-    door("Liner", 0.448, 3.142, 1.74, (0.78, 0.023, 1.466), A)
-    door("Belt", 0.449, 3.256, 1.72, (0.874, 0.011, 0.4), K)
-    for i in range(5):
-        door("Reinforcement", 0.444, 3.112, 1.13 + i * 0.298, (0.769, 0.055, 0.045), S)
-    for z in (1.25, 2.195):
-        parts.append(
-            rod((s * 0.9, 3.24, z - 0.08), (s * 0.9, 3.24, z + 0.08), 0.03, S, "Hinge")
-        )
-        door("Hinge strap", 0.8, 3.266, z, (0.2, 0.024, 0.09), K)
-    for y in (3.272, 3.092):
-        door("Release", 0.122, y, 1.61, (0.05, 0.052, 0.238), Y)
-    hinge = pivot(
-        "Port clamshell" if s > 0 else "Starboard clamshell",
-        parts,
-        (s * 0.90, 3.24, 1.74),
-    )
-    hinge.keyframe_insert(data_path="rotation_euler", frame=1)
-    hinge.rotation_euler.z = -s * radians(118)
-    hinge.keyframe_insert(data_path="rotation_euler", frame=60)
+    rod((s * 0.257, 4.449, 2.35), (s * 0.441, 4.449, 2.35), 0.022, S, "Pivot")
+    block("Latch", (s * 0.364, 3.794, 1.435), (0.106, 0.035, 0.056), K)
+block("Release", (0, 3.705, 1.474), (0.225, 0.035, 0.034), Y)
+hinge = pivot("Cargo hatch", list(col.objects), (0, 4.449, 2.35))
+hinge.keyframe_insert(data_path="rotation_euler", frame=1)
+hinge.rotation_euler.x = radians(119)
+hinge.keyframe_insert(data_path="rotation_euler", frame=60)
 group("08   Payload • optional")
 block("Pallet", (0, 0.216, 1.058), (1.23, 1.23, 0.122), A)
 block(
@@ -678,7 +728,7 @@ for s in [-1, 1]:
         )
     block("Ratchet", (s * 0.39, 0.216, 2.01), (0.058, 1.22, 0.023), Y)
     block("Ratchet", (s * 0.39, 0.822, 1.55), (0.058, 0.019, 0.945), Y)
-pivot("Forward pallet", list(col.objects), (0, 0.216, 0.98))
+pivot("Forward pallet", list(col.objects), (0, 0.216, 0.98)).scale = (0.76, 0.76, 0.79)
 group("09   Studio")
 block(
     "Apron", (0, 0, -0.05), (200, 200, 0.1), mat("Concrete", (0.238, 0.273, 0.317)), 0
@@ -708,9 +758,10 @@ sc.render.resolution_y = 780
 sc.view_settings.look = "AgX - Medium High Contrast"
 cams = {}
 for name, loc, target, lens in [
-    ("profile", (17, -4.8, 2.65), (0, 1.17, 1.73), 48),
-    ("rear", (1.35, 12.9, 1.73), (0, 3, 1.96), 46),
-    ("hero", (12, -16, 6), (0, 0.48, 1.55), 44),
+    ("profile", (19, -3.2, 2.48), (0, 1.19, 1.73), 46),
+    ("rear", (0.75, 13.5, 1.64), (0, 3, 1.91), 43),
+    ("quarter", (10.4, 13.3, 4.65), (0, 1.92, 1.76), 46),
+    ("hero", (12, -16, 6), (0, 0.1, 1.55), 38),
 ]:
     cam = obj(name, bpy.data.cameras.new(name), loc)
     cam.data.lens = lens
