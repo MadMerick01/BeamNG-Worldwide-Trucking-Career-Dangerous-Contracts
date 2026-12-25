@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 499 · 25 Dec 2026
+
+- **The Packhorse helicopter is now called the EF-2 Waler**, after the tough Australian stock horse. The new name is on the HUD, the help page, the Aircraft yard, the controls, the dials and the helicopter's side.
+- It is the same helicopter. If you own one it takes the new name by itself, and your save and key bindings still work.
+- In Options, Controls, its controls now start with "Waler" instead of "Packhorse", so search for that.
+
 ## Build 498 · 25 Dec 2026
 
 - No change in the game from this one: the design document for a future bush plane, the EF-3 Jahash, is now in the `docs` folder.

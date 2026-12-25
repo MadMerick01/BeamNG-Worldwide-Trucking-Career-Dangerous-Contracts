@@ -1,3 +1,0 @@
-- **The Packhorse helicopter is now called the EF-2 Waler**, after the tough Australian stock horse. The new name is on the HUD, the help page, the Aircraft yard, the controls, the dials and the helicopter's side.
-- It is the same helicopter. If you own one it takes the new name by itself, and your save and key bindings still work.
-- In Options, Controls, its controls now start with "Waler" instead of "Packhorse", so search for that.
