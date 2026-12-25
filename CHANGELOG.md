@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 505 · 25 Dec 2026
+
+- **The EF-3 Jahash can now be damaged.** Its body and wings bend, and hard hits tear off a wing tip, a whole wing or the tail, which fall away from the plane.
+- It flies the way it's broken. A bent wing lifts less on that side, a lost tip needs the stick held over to stay level, and a torn wing leaks fuel.
+- A knock chips the propeller, which then shakes and pulls less. Driving on into something smashes it. A hard crash can also crack the glass, weaken or stop the engine and make the wheel legs give way.
+- Repairing or resetting the plane mends everything. Your saves still work, and there's nothing you need to do.
+
 ## Build 504 · 25 Dec 2026
 
 - **You can hire the EF-3 Jahash, our bush plane.** Press Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It costs $1,000 and lasts until you go back to your car, the same as the EF-2 Waler, online or on your own.
