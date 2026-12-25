@@ -1,4 +1,0 @@
-- **The Packhorse's cockpit doors and rear ramp now open and close.** Click a door's yellow handle, inside or out. For the ramp, click the latch in the middle of the back, the yellow box on the left side by the ramp, the loadmaster's panel in the cargo cabin, or the red switch at the back of the console between the pilots. If you can't see where to click, hold **Alt**.
-- There are keys for them too: **O** for the rear ramp and **K** for both cockpit doors. You can change them in Options, Controls.
-- The doors click open and thunk shut, and the ramp has a hydraulic motor and heavy locks. The side freight door stays shut.
-- The ramp and doors are for looks for now: nothing drives up the ramp yet. It flies the same as before, and your saves still work.

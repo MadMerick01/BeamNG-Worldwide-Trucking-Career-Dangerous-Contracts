@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 490 · 25 Dec 2026
+
+- **The Packhorse's cockpit doors and rear ramp now open and close.** Click a door's yellow handle, inside or out. For the ramp, click the latch in the middle of the back, the yellow box on the left side by the ramp, the loadmaster's panel in the cargo cabin, or the red switch at the back of the console between the pilots. If you can't see where to click, hold **Alt**.
+- There are keys for them too: **O** for the rear ramp and **K** for both cockpit doors. You can change them in Options, Controls.
+- The doors click open and thunk shut, and the ramp has a hydraulic motor and heavy locks. The side freight door stays shut.
+- The ramp and doors are for looks for now: nothing drives up the ramp yet. It flies the same as before, and your saves still work.
+
 ## Build 489 · 25 Dec 2026
 
 - **The Packhorse has a proper model now, with a cockpit and a cargo cabin inside.** The cockpit has a wide view through big wrap-round windows, two pilot seats with harnesses, flying controls for both pilots, a full dash of gauges, a map screen, a radar screen and an overhead switch panel. The cargo cabin has roller tracks in the floor, folding seats, lights and safety gear.
