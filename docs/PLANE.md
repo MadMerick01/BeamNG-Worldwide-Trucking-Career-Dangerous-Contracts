@@ -2,18 +2,61 @@
 
 25 December 2026 · MadMerick
 
-The living copy of this document is the Claude Doc [here](https://claude.ai/artifact/V8WVZqA5GZCs5SyGf8Ag8M). This file is a snapshot of it.
+## Concept 05 engineering baseline
+
+[Editable Blender model](../tools/blender/EF-3%20Jahash.blend) · [Generator](../tools/blender/build_jahash.py) · [Lua core](../mod/earth_freight/lua/vehicle/earthFreightPlane/flight.lua) · [Regression tests](../tests/test_plane_flight.lua)
+
+The repository model now supersedes the [original design](https://claude.ai/artifact/V8WVZqA5GZCs5SyGf8Ag8M) for shape and stations. Sections below this baseline describe design targets and earlier simulator studies. Only the checks listed here have been reproduced with the current core. There is no spawnable Jahash or yard entry yet.
+
+Open the packed file in Blender 4.2. The side view is active. Select the wipers camera for the parked blades. Frame 1 closes the hatch and frame 60 opens it. The sample pallet marks a mass station. Loading through the hatch and XL box fit still need testing.
+
+### Weight and balance
+
+Stations are Blender Y in metres, positive aft, with Z measured from the ground. The wing leading edge is at −0.535 m. The nose and main axles are at −3.61 and +1.25 m. The 4.86 m wheelbase replaces the early 3.05 m layout. Each wheel figure is a static reaction expressed in kg equivalent.
+
+| Load | Mass kg | CG as % chord | Nose | Each main |
+| --- | ---: | ---: | ---: | ---: |
+| Empty, no pilot | 1400 | 31.31 | 343 | 529 |
+| Pilot and full fuel | 1880 | 27.31 | 490 | 695 |
+| Plus 460 kg | 2340 | 29.71 | 588 | 876 |
+| Plus 920 kg instead | 2800 | 31.33 | 686 | 1057 |
+| 920 kg with 10 kg fuel | 2420 | 31.82 | 588 | 916 |
+
+[Mass budget](../mod/earth_freight/lua/vehicle/earthFreightPlane/balance.lua) uses estimated component centroids, symmetric freight at +0.216 m and wing fuel at 0 m. The 23–38% chord limits are provisional. At full fuel, moving 920 kg to +1.4 m puts the CG outside them. Keep the combined freight centroid near the wing. Validate lateral balance, inertia, gear loads and stability from actual nodes before approving payloads.
+
+### Reproduce the flight estimates
+
+From the repository root with the pinned Lupa dependency installed, run
+`python3 tests/run.py --child tests/test_plane_flight.lua`.
+
+| Sea level | 1900 kg | 2300 kg | 2800 kg |
+| --- | ---: | ---: | ---: |
+| Clean / half / full flap stall, km/h | 98 / 89 / 85 | 108 / 98 / 94 | 119 / 108 / 103 |
+| Level at 375 / 500 kW, km/h | 246 / 272 | 243 / 270 | 238 / 267 |
+| Excess power climb estimate, m/s | 11.6 | 8.9 | 6.7 |
+
+The tests solve longitudinal pitch trim, sweep for peak lift with a feathered prop, and solve level-flight force balance. Loaded feathered glide is about 9.2 to 1. Half-flap acceleration to 1.15 times the reference stall speed takes about 230 m at full weight. The ground estimate uses flat pavement, a 0.025 rolling coefficient (0.08 grass), static main load fraction for braking and a provisional 4.5 kN brake cap. It checks nose-up moment at rotation. It does not simulate the transition to flight, gear dynamics or obstacle clearance.
+
+### Core interface and assumptions
+
+Load `earthFreightPlane/balance` and `earthFreightPlane/flight` from the vehicle Lua path. Call `balance.load(fuelKg, cargoKg, cargoY, pilotKg)` and check `withinLimits`. Create one step function per aircraft with `flight.new()`. Call `step(load, air, controls, dt)`. Supply seconds for dynamic separation or omit dt for independent steady samples.
+
+- Air-relative velocity u/v/w is forward/right/down in m/s. Rates p/q/r are right-handed rad/s. Density rho defaults to 1.225 kg/m³. Optional agl is wing height in metres.
+- Power is shaft watts. Positive aileron, elevator and rudder command right roll, nose up and right yaw. Inputs span −1 to 1, flap spans 0 to 1. Reverse requires both leftGround and rightGround. Set feather for low drag at zero power. The lost mask indexes left strips 1–10 and right strips 11–20 from root out.
+- The reused result contains body forces x/y/z in N and roll/pitch/yaw moments about CG in N·m. Gravity and contact forces are external. Copy values before the next call.
+- The 20 strips use an effective slope of 5.18 per radian and local induced drag. Effective prop efficiency rises from 0.66 to 0.76. Both parameters were fitted to the reference performance table. Agreement measures regression against those targets, not independent flight validation. Tail area is about 4.15 m² and both fins together about 2.7 m². Wash and downwash are averaged.
+- Checks include mirrored unpowered flight, control signs, loss of one wing, reattachment at prescribed angles, passive translational drag and 10,000 randomized inputs. Free-flight recovery, dynamic stability, spar load distribution, turbine transients and the JBeam adapter remain open. Next build a test airframe and measure these before career integration.
 
 ## The aircraft
 
 The EF-3 Jahash is a single-turbine bush freighter that lifts about 900 kg out of a 500 m strip and cruises at 240 km/h. It fills the gap between a van and the EF-2 Waler: faster than either, cheaper to run than the helicopter, but it needs somewhere to land.
 
-It is our own design. The shape is a high, strut-braced wing on a square freight cabin, a nose wheel, and a tail boom swept up over two clamshell doors, so cargo loads from behind. It shares the Waler’s orange and charcoal paint. Jahash is Lebanese Arabic for donkey: a small, stubborn load carrier to go with the Waler.
+It is our own design. The shape is a high, strut-braced wing on a rounded freight cabin with a raised cockpit, a nose wheel, and a tail boom swept up over a compact lift-up belly hatch. It shares the Waler’s orange and charcoal paint. Jahash is Lebanese Arabic for donkey: a small, stubborn load carrier to go with the Waler.
 
 | Item | Value |
 | --- | --- |
 | Wing span, chord, area | 14.6 m, 1.9 m, 27.7 m² |
-| Length, height | 10.6 m, 3.6 m |
+| Length, height | 12.5 m, 3.6 m |
 | Empty weight | 1,400 kg |
 | Maximum take-off weight | 2,800 kg |
 | Pilot, full fuel, cargo at maximum weight | 90 kg, 390 kg (about 460 L), 920 kg |
@@ -96,7 +139,7 @@ The airframe is a stiff truss of about 140 nodes that carries the loads, with li
 | Tailplane and fin | Front and rear spar, 3 stations each | Braced to the last boom ring |
 | Engine and propeller | 8 for the engine, 1 hub | Four-point mount that can break |
 | Gear | See the landing gear section |  |
-| Clamshell doors, cabin doors | 6 each | Own break groups, so they tear off alone |
+| Belly hatch, cabin doors | 6 each | Own break groups, so they tear off alone |
 | Skin | About 30 light nodes | Weak beams to at least two rings |
 
 Control surfaces are props turned by the flight code. They have no nodes, because light hinged nodes are what flutter first.
@@ -116,7 +159,7 @@ Control surfaces are props turned by the flight code. They have no nodes, becaus
 | Cockpit, systems, wiring | 155 |
 | Tailplane and fin | 75 |
 | Propeller and hub | 65 |
-| Clamshell doors | 40 |
+| Belly hatch | 40 |
 | Paint, seats, trim | 40 |
 | **Total** | **1,400** |
 
@@ -430,9 +473,9 @@ Positions are from the centre of gravity, with the gear hanging free.
 
 |  | Nose wheel | Each main wheel |
 | --- | --- | --- |
-| Forward or back | 2.50 m ahead | 0.55 m behind |
+| Forward or back | 3.61 m ahead of origin | 1.25 m behind origin |
 | Left or right | Centre | 1.50 m |
-| Down to the ground | 1.55 m | 1.55 m |
+| Down to the ground | Measure loaded | Measure loaded |
 | Share of the weight | 18% | 41% |
 | Spring | 32 kN/m | 75 kN/m |
 | Damper | 3.0 kN·s/m | 6.5 kN·s/m |
@@ -446,7 +489,7 @@ Positions are from the centre of gravity, with the gear hanging free.
 
 ### Clearances to check in the model
 
-- **Propeller.** The hub sits 1.70 m up when parked, 0.30 m above the centre of gravity. That leaves **0.35 m** under the blades. With the nose leg fully squashed it is about 0.10 m, so the nose stop matters.
+- **Propeller.** The parked hub is 1.605 m above ground. The swept radius of about 1.35 m leaves approximately 0.255 m. Check nose compression and pitch together because the propeller sits 1.09 m ahead of the nose axle.
 - **Tail.** The boom must clear the ground at 14° nose-up, because a full-flap landing needs about 10°.
 - **Tipping.** The aircraft tips over a front corner at 0.79 g sideways. Soft tyres on dirt slide first; watch for it on tarmac.
 
@@ -723,14 +766,14 @@ These are the starting values, each a one-line setting at the start of its file.
 
 ### Shape and position
 
-Positions are from the centre of gravity at normal load.
+Concept 05 stations use Blender coordinates. Subtract each aft station from the loaded CG station for its forward arm.
 
-| Part | Forward (m) | Up (m) |
+| Part | Aft (m) | Height (m) |
 | --- | --- | --- |
-| Wing lift line (quarter chord) | 0.06 | 1.10 |
-| Tailplane lift line | -6.20 | 0.70 |
-| Fin lift line, middle | -6.00 | 1.70 |
-| Propeller hub | 3.40 | 0.30 |
+| Wing quarter chord | -0.06 | 2.856 at root |
+| Tailplane lift line | 6.54 | 2.49 |
+| Fin lift line, middle | 6.64 | 2.90 |
+| Propeller hub | -4.70 | 1.605 |
 
 ### Wing strips, each side
 

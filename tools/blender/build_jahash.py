@@ -1,4 +1,4 @@
-"""EF-3 Jahash long-body study. blender -b -P tools/blender/build_jahash.py -- OUTPUT_DIR [profile rear quarter hero]
+"""EF-3 Jahash long-body study. blender -b -P tools/blender/build_jahash.py -- OUTPUT_DIR [profile rear quarter hero cabin wipers]
 Uses a new scene. Metres, nose toward -Y. Frame 1 closed, 60 loading.
 """
 
@@ -394,14 +394,27 @@ for s in [-1, 1]:
     for i in range(3):
         panel("Side glazing", [sill[i], sill[i + 1], lintel[i + 1], lintel[i]], G)
     line([b, c] + lintel[1:] + list(reversed(sill)), 0.028, K)
-    line(
-        [
-            (s * 0.16, -2.261, 2.234),
-            (s * 0.525, -2.148, 2.322),
-            (s * 0.66, -1.931, 2.484),
-        ],
-        0.01,
-        B,
+
+    # Park the blades either side of the centre post with a slight outward lean.
+    def on_glass(x, t, clearance):
+        return (
+            s * x,
+            lower[0][1] + t * (header[0] - lower[0][1]) - clearance,
+            lower[0][2] + t * (header[2] - lower[0][2]),
+        )
+
+    wiper_base = on_glass(0.094, 0.035, 0.048)
+    joint = on_glass(0.205, 0.44, 0.048)
+    rod(on_glass(0.094, 0.035, 0), wiper_base, 0.027, K, "Wiper pivot")
+    rod(wiper_base, on_glass(0.128, 0.29, 0.048), 0.011, B, "Wiper arm")
+    rod(on_glass(0.128, 0.29, 0.048), joint, 0.011, B, "Wiper arm")
+    rod(joint, on_glass(0.205, 0.44, 0.018), 0.021, K, "Wiper clip")
+    rod(
+        on_glass(0.14, 0.15, 0.018),
+        on_glass(0.27, 0.73, 0.018),
+        0.014,
+        K,
+        "Wiper blade",
     )
     line(
         [
@@ -814,6 +827,7 @@ for name, loc, target, lens in [
     ("profile", (22, -4.6, 1.12), (0, 1.28, 1.89), 55),
     ("rear", (1.04, 11.7, 0.75), (0, 3.6, 1.48), 43),
     ("quarter", (10.4, 13.3, 3.64), (0, 1.92, 1.76), 38),
+    ("wipers", (0, -9, 3.58), (0, -2, 2.38), 88),
     ("cabin", (6.4, -4.6, 2.65), (0, -1.93, 2.05), 55),
     ("hero", (12, -16, 6), (0, 0.1, 1.55), 38),
 ]:
