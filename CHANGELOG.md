@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 485 · 25 Dec 2026
+
+- **Buy MadMerick a coffee now sits at the top of the dash**, in a slim line above your money. Pressing it copies the Ko-fi link for you to paste into your web browser. It has left the ⋯ menu, and it is still at the foot of Dispatch. The mod stays free to play.
+
 ## Build 484 · 24 Dec 2026
 
 - **Roadside part offers are no longer called off with "The locals couldn't find anywhere to leave your parts".** Steep ground is now fine for a drop. When there's no road beside the spot to leave the parts near, or only water, they wait where the offer first marked them instead.
