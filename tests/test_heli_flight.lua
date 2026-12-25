@@ -1,0 +1,256 @@
+-- MadMerick's EF-2 Packhorse (milestone 1): the rotor model, the mixer, the assists and the flight maths, then a small
+-- flight simulator that flies the same code the game runs (earthFreightHeli/flight.update) with the real jbeam's node
+-- masses, to check it hovers, holds still, flies forward, climbs, turns and takes off.
+local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
+local json = require('json')
+local dir = (arg[0]:match('^(.*)[/\\]') or '.')
+local heli = dir .. '/../mod/earth_freight/lua/vehicle/earthFreightHeli/'
+local rotor = dofile(heli .. 'rotor.lua')
+local mixer = dofile(heli .. 'mixer.lua')
+local assists = dofile(heli .. 'assists.lua')
+local flight = dofile(heli .. 'flight.lua')
+local V = flight.vec
+local rad, deg = math.rad, math.deg
+
+local G = 9.81
+local HOVER_N = 18000 * G / 2          -- each rotor's share at the 18 t maximum take-off mass
+
+-- ===== The rotor ==================================================================================================
+do
+  local theta = rotor.collectiveFor(HOVER_N, 0, 0, nil, rotor.RHO0)
+  T.near(deg(theta), 12.6, 0.3, 'about 12.6 degrees of collective holds 18 t in a hover')
+  local out = rotor.step(theta, 0, 0, nil, rotor.RHO0)
+  T.near(out.thrust, HOVER_N, HOVER_N * 0.01, 'and the rotor gives that thrust back')
+  T.near(out.power / 1e6, 1.66, 0.1, 'for about 1.66 MW a rotor')
+  T.check(not out.vrs and not out.stalled, 'a hover is neither vortex ring nor stalled')
+  -- Ground effect: more thrust for the same collective low down, none two radii up.
+  local low = rotor.step(theta, 0, 0, 4, rotor.RHO0).thrust
+  T.check(low > out.thrust * 1.1, 'ground effect at 4 m (' .. low / out.thrust .. ')')
+  T.near(rotor.step(theta, 0, 0, 20, rotor.RHO0).thrust, out.thrust, 1, 'no ground effect at 20 m')
+  -- Translational lift: flying along, the same collective lifts more.
+  T.check(rotor.step(theta, 0, 15, nil, rotor.RHO0).thrust > out.thrust * 1.1, 'translational lift at 15 m/s')
+  -- Climbing costs thrust; sinking into its own wake is vortex ring state.
+  T.check(rotor.step(theta, 5, 0, nil, rotor.RHO0).thrust < out.thrust, 'climbing at 5 m/s lifts less')
+  T.check(rotor.step(theta, -8, 0, nil, rotor.RHO0).vrs, 'sinking at 8 m/s is vortex ring state')
+  T.check(not rotor.step(theta, -8, 20, nil, rotor.RHO0).vrs, 'but not when flying along')
+  -- Thin air lifts less; a stopped rotor lifts nothing.
+  T.check(rotor.density(3000) < rotor.RHO0 * 0.75, 'air at 3000 m is thinner')
+  T.eq(rotor.step(theta, 0, 0, nil, rotor.RHO0, 0).thrust, 0, 'a stopped rotor lifts nothing')
+end
+
+-- ===== The mixer ==================================================================================================
+do
+  T.near(deg(mixer.pitchOf(0)), mixer.PITCH_MIN, 1e-9, 'lever down is the least pitch')
+  T.near(deg(mixer.pitchOf(1)), mixer.PITCH_MAX, 1e-9, 'lever up is the most')
+  T.near(mixer.leverOf(mixer.pitchOf(0.37)), 0.37, 1e-9, 'leverOf undoes pitchOf')
+  local f, r = mixer.mix(0.5, 1, 0, 0, 0)
+  T.check(r.theta > f.theta, 'cyclic forward moves thrust to the rear rotor (nose down)')
+  f, r = mixer.mix(0.5, 0, 1, 0, 0)
+  T.check(f.right > 0 and r.right > 0, 'cyclic right tilts both discs right')
+  f, r = mixer.mix(0.5, 0, 0, 1, 0)
+  T.check(f.right > 0 and r.right < 0, 'pedal right swings the front right and the rear left')
+  f, r = mixer.mix(0.5, 0, 0, 0, 40)
+  T.check(r.theta > f.theta and f.forward > 0, 'in cruise the rear gets more collective and both discs tip forward')
+end
+
+-- ===== The assists ================================================================================================
+do
+  local s = assists.new()
+  local level = { pitch = 0, roll = 0, pitchRate = 0, rollRate = 0, yawRate = 0, climb = 0, onGround = false }
+  local cf, cr, pedal, lever = assists.step(s, {}, level, 0.6, 0.02)
+  T.near(cf, 0, 1e-9, 'level and still: no cyclic'); T.near(cr, 0, 1e-9, 'no roll')
+  T.near(pedal, 0, 1e-9, 'no pedal'); T.near(lever, 0.6, 1e-9, 'and the collective that holds the weight')
+  cf = assists.step(s, {}, { pitch = rad(10), roll = 0, pitchRate = 0, rollRate = 0, yawRate = 0, climb = 0 }, 0.6, 0.02)
+  T.check(cf > 0, 'nose up with the stick centred: cyclic forward levels it')
+  local _, _, _, up = assists.step(assists.new(), { collective = 1 }, level, 0.6, 0.02)
+  T.check(up > 0.6, 'collective up asks for more lever to climb')
+  T.eq(assists.wantClimb(1), assists.CLIMB, 'full collective is the full climb rate')
+  T.eq(assists.wantClimb(-1), -assists.SINK, 'full down is the full sink rate')
+  local ground = { pitch = 0, roll = 0, pitchRate = 0, rollRate = 0, yawRate = 0, climb = 0, onGround = true }
+  local gf, _, _, gl = assists.step(assists.new(), { forward = 1 }, ground, 0.6, 0.02)
+  T.eq(gf, assists.GROUND_CYCLIC, 'on the ground the cyclic is limited'); T.eq(gl, assists.GROUND_LEVER, 'and the lever stays down')
+  local off = assists.new(); off.mode = 'off'
+  local of, orr, op = assists.step(off, { forward = 0.4, right = -0.3, pedal = 0.2 }, level, 0.6, 0.02)
+  T.check(of == 0.4 and orr == -0.3 and op == 0.2, 'assists off: the controls go straight through')
+end
+
+-- ===== Flight maths ===============================================================================================
+do
+  local f, u = V.v(0, -1, 0), V.v(0, 0, 1)          -- nose along minus Y, as BeamNG
+  local a = flight.attitude(f, u, V.v(0, 0, 0))
+  T.near(a.pitch, 0, 1e-9, 'level'); T.near(a.roll, 0, 1e-9, 'wings level')
+  local nose = V.unit(V.v(0, -1, 0.2))
+  T.check(flight.attitude(nose, V.unit(V.cross(V.cross(nose, u), nose)), V.v(0, 0, 0)).pitch > 0, 'nose up is positive pitch')
+  T.check(flight.attitude(f, u, V.v(0, 0, -1)).yawRate > 0, 'turning clockwise seen from above is yaw right')
+  -- The disc: tilt forward pushes forward, the thrust tips back from the oncoming air.
+  local n = flight.hubAir(V.v(0, 0, 0), V.v(0, 0, 0), V.v(0, 0, 0), f, u, rad(5), 0)
+  T.check(n.y < 0, 'a disc tilted forward pushes forward')
+  local _, vc, side = flight.hubAir(V.v(0, -10, 2), V.v(0, 0, 0), V.v(0, 0, 0), f, u, 0, 0)
+  T.near(vc, 2, 1e-9, 'climbing at 2 m/s'); T.near(side, 10, 1e-9, 'at 10 m/s along')
+  T.check(flight.drag(V.v(0, -50, 0), f, u, 1.225).y > 0, 'the air slows it')
+end
+
+-- ===== The jbeam's masses =========================================================================================
+local function readJbeam()
+  local file = assert(io.open(dir .. '/../mod/earth_freight/vehicles/ef_packhorse/ef_packhorse.jbeam'))
+  local data = json.decode(file:read('*a')); file:close()
+  local part = data.ef_packhorse
+  local nodes, weight = {}, 0
+  for _, row in ipairs(part.nodes) do
+    if row.nodeWeight then weight = row.nodeWeight end
+    if type(row[1]) == 'string' and row[1] ~= 'id' then
+      nodes[#nodes + 1] = { id = row[1], local_ = V.v(row[2], row[3], row[4]), mass = weight }
+    end
+  end
+  return part, nodes
+end
+local part, NODES = readJbeam()
+do
+  local points = {}
+  for i, n in ipairs(NODES) do points[i] = { pos = n.local_, mass = n.mass } end
+  local total, mid = flight.massProperties(points)
+  T.near(total, 9500, 1, 'the empty helicopter weighs 9.5 t')
+  T.near(mid.x, 0, 0.01, 'centred side to side')
+  T.check(mid.y > -4.3 + 4 and mid.y < 7.2 - 4, 'centre of mass between the rotors (' .. mid.y .. ')')
+  local names = {}
+  for _, n in ipairs(NODES) do names[n.id] = true end
+  T.check(names.hubf and names.hubr, 'the jbeam has both hub nodes the flight script looks for')
+  for _, ref in ipairs(part.refNodes[2]) do T.check(names[ref], 'refNode ' .. ref .. ' exists') end
+  local beamed = 0
+  for _, b in ipairs(part.beams) do
+    if type(b[1]) == 'string' and b[1] ~= 'id1:' then
+      T.check(names[b[1]] and names[b[2]], 'beam ' .. b[1] .. '-' .. b[2] .. ' joins real nodes'); beamed = beamed + 1
+    end
+  end
+  T.check(beamed > 100, 'the frame is braced')
+end
+
+-- ===== A small flight simulator ===================================================================================
+-- A rigid body made of the jbeam's nodes, pushed by flight.update and the game's gravity, with flat ground at z = 0.
+local function newSim(height, scale)
+  local points, total, com = {}, 0, V.v(0, 0, 0)
+  for _, n in ipairs(NODES) do total = total + n.mass * (scale or 1); com = V.add(com, V.mul(n.local_, n.mass * (scale or 1))) end
+  com = V.mul(com, 1 / total)
+  local lowest = math.huge
+  for _, n in ipairs(NODES) do lowest = math.min(lowest, n.local_.z) end
+  local sim = { P = V.v(0, 0, com.z - lowest + height), vel = V.v(0, 0, 0), w = V.v(0, 0, 0), f = V.v(0, -1, 0),
+                u = V.v(0, 0, 1), com = com, scale = scale or 1, restZ = com.z - lowest, t = 0 }
+  sim.state = flight.new(rotor, mixer, assists)
+  return sim
+end
+
+-- A node's offset from the centre of mass, in the world.
+local function offset(sim, l)
+  local d = V.sub(l, sim.com)
+  local r = V.cross(sim.f, sim.u)
+  return V.add(V.add(V.mul(sim.f, -d.y), V.mul(sim.u, d.z)), V.mul(r, -d.x))
+end
+
+local function frame(sim, input, dt)
+  local points, at, belly = {}, {}, math.huge
+  for i, n in ipairs(NODES) do
+    at[i] = offset(sim, n.local_)
+    points[i] = { pos = at[i], mass = n.mass * sim.scale }
+    belly = math.min(belly, sim.P.z + at[i].z)
+    if n.id == 'hubf' then sim.hubf = at[i] elseif n.id == 'hubr' then sim.hubr = at[i] end
+  end
+  local total, mid, I = flight.massProperties(points)
+  local body = { vel = sim.vel, w = sim.w, f = sim.f, u = sim.u, mid = mid, total = total, I = I, z = sim.P.z,
+                 hubs = { front = sim.hubf, rear = sim.hubr },
+                 heights = { front = sim.P.z + sim.hubf.z, rear = sim.P.z + sim.hubr.z }, belly = belly }
+  local F, Tq, readings = flight.update(sim.state, input, body, dt)
+  local acc = V.add(V.mul(F, 1 / total), V.v(0, 0, -G))
+  local alpha = flight.solve3(I, V.sub(Tq, V.cross(sim.w, flight.imul(I, sim.w)))) or V.v(0, 0, 0)
+  sim.vel = V.add(sim.vel, V.mul(acc, dt))
+  sim.w = V.add(sim.w, V.mul(alpha, dt))
+  sim.P = V.add(sim.P, V.mul(sim.vel, dt))
+  sim.f = V.unit(V.add(sim.f, V.mul(V.cross(sim.w, sim.f), dt)))
+  sim.u = V.add(sim.u, V.mul(V.cross(sim.w, sim.u), dt))
+  sim.u = V.unit(V.sub(sim.u, V.mul(sim.f, V.dot(sim.f, sim.u))))
+  -- The ground: it sits on its wheels, level, and does not slide.
+  if sim.P.z < sim.restZ then
+    sim.P.z, sim.vel = sim.restZ, V.v(0, 0, math.max(0, sim.vel.z))
+    sim.w, sim.f, sim.u = V.v(0, 0, 0), V.unit(V.v(sim.f.x, sim.f.y, 0)), V.v(0, 0, 1)
+  end
+  sim.t = sim.t + dt
+  return readings
+end
+
+local function fly(sim, input, seconds)
+  local dt, readings = 1 / 60, nil
+  for _ = 1, math.floor(seconds * 60 + 0.5) do readings = frame(sim, input, dt) end
+  return readings
+end
+
+local function attitude(sim) return flight.attitude(sim.f, sim.u, sim.w) end
+
+-- Hovering hands off, high up, rotors at speed: it stays put and level.
+do
+  local sim = newSim(60)
+  sim.state.spool = 1
+  local z0 = sim.P.z
+  local r = fly(sim, {}, 20)
+  local a = attitude(sim)
+  T.check(math.abs(sim.P.z - z0) < 1.5, 'hands off it holds its height (' .. sim.P.z - z0 .. ' m)')
+  T.check(math.abs(deg(a.pitch)) < 3 and math.abs(deg(a.roll)) < 3, 'and stays level (' .. deg(a.pitch) .. ', ' .. deg(a.roll) .. ')')
+  T.check(V.len(V.v(sim.vel.x, sim.vel.y, 0)) < 1, 'and does not drift (' .. V.len(sim.vel) .. ' m/s)')
+  T.check(r.lever > 0.2 and r.lever < 0.9, 'with the collective part way up (' .. r.lever .. ')')
+  T.check(r.power / 1e6 < 4.6, 'within the two engines (' .. r.power / 1e6 .. ' MW)')
+
+  -- Stick forward: it leans forward and flies along, keeping its height near enough.
+  fly(sim, { forward = 1 }, 15)
+  local forwardSpeed = V.dot(sim.vel, V.unit(V.v(sim.f.x, sim.f.y, 0)))
+  T.check(forwardSpeed > 15, 'full forward stick flies it forward (' .. forwardSpeed .. ' m/s)')
+  T.check(deg(attitude(sim).pitch) < -10, 'nose down (' .. deg(attitude(sim).pitch) .. ')')
+  T.check(math.abs(sim.P.z - z0) < 15, 'without falling out of the sky (' .. sim.P.z - z0 .. ' m)')
+  -- Let go: it levels off and slows.
+  fly(sim, { forward = -0.5 }, 10)
+  fly(sim, {}, 15)
+  T.check(math.abs(deg(attitude(sim).pitch)) < 5, 'let go and it levels (' .. deg(attitude(sim).pitch) .. ')')
+end
+
+-- Collective up climbs, down sinks, at about the rates the assists ask for.
+do
+  local sim = newSim(60); sim.state.spool = 1
+  fly(sim, {}, 3)
+  fly(sim, { collective = 1 }, 8)
+  T.check(sim.vel.z > assists.CLIMB * 0.6, 'full collective climbs (' .. sim.vel.z .. ' m/s)')
+  fly(sim, { collective = -0.5 }, 8)
+  T.check(sim.vel.z < -1.5, 'half down sinks (' .. sim.vel.z .. ' m/s)')
+end
+
+-- Pedal right turns the nose right on the spot, holding height.
+do
+  local sim = newSim(60); sim.state.spool = 1
+  local z0 = sim.P.z
+  fly(sim, { pedal = 1 }, 6)
+  local rate = deg(attitude(sim).yawRate)
+  T.check(rate > 12, 'full right pedal turns right (' .. rate .. ' deg/s)')
+  T.check(math.abs(sim.P.z - z0) < 3, 'holding height (' .. sim.P.z - z0 .. ' m)')
+  fly(sim, {}, 6)
+  T.check(math.abs(deg(attitude(sim).yawRate)) < 3, 'let go and it stops turning')
+end
+
+-- Fully loaded to 18 t it still hovers.
+do
+  local sim = newSim(60, 18000 / 9500); sim.state.spool = 1
+  local z0 = sim.P.z
+  local r = fly(sim, {}, 15)
+  T.check(math.abs(sim.P.z - z0) < 2, 'at 18 t it holds its height (' .. sim.P.z - z0 .. ' m)')
+  T.check(r.lever < 1, 'with collective to spare (' .. r.lever .. ')')
+end
+
+-- Taking off: it sits while the rotors spin up, then lifts when the collective goes up.
+do
+  local sim = newSim(0)
+  local z0 = sim.P.z
+  local r = fly(sim, {}, 16)
+  T.near(r.spool, 1, 1e-9, 'the rotors spin up in about 15 seconds')
+  T.check(sim.P.z - z0 < 0.05, 'and it sits on the ground until asked')
+  fly(sim, { collective = 1 }, 6)
+  T.check(sim.P.z - z0 > 10, 'collective up lifts it off (' .. sim.P.z - z0 .. ' m)')
+  fly(sim, {}, 10)
+  T.check(math.abs(sim.vel.z) < 1, 'let go and it holds a hover (' .. sim.vel.z .. ' m/s)')
+end
+
+T.done('test_heli_flight')

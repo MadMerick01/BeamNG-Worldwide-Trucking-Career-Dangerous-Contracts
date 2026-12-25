@@ -1,0 +1,44 @@
+{
+  "bindings": [
+    {
+      "action": "efh_collective_up",
+      "control": "w"
+    },
+    {
+      "action": "efh_collective_down",
+      "control": "s"
+    },
+    {
+      "action": "efh_yaw_left",
+      "control": "a"
+    },
+    {
+      "action": "efh_yaw_right",
+      "control": "d"
+    },
+    {
+      "action": "efh_pitch_forward",
+      "control": "up"
+    },
+    {
+      "action": "efh_pitch_back",
+      "control": "down"
+    },
+    {
+      "action": "efh_roll_left",
+      "control": "left"
+    },
+    {
+      "action": "efh_roll_right",
+      "control": "right"
+    },
+    {
+      "action": "efh_assists",
+      "control": "n"
+    },
+    {
+      "action": "efh_rotors",
+      "control": "i"
+    }
+  ]
+}

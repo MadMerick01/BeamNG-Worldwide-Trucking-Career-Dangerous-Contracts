@@ -210,6 +210,7 @@ Hire a Bell 407 for {heliFee} to fly anywhere and scout towns and their jobs. Th
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 The helicopter is a free mod from the BeamNG forum. The Heli tab says which one and where to get it.
+Our own heavy-lift helicopter, the EF-2 Packhorse, is on its way. An early test version is in the vehicle selector under Earth Freight to try flying: W and S climb and descend, A and D turn, the arrow keys lean it, N turns the assists off and I starts or stops the rotors. It isn't in the career yet.
 
 # flyingtruck | Hover Rhino | online
 Online, the Heli tab hires the Hover Rhino, a flying truck, instead of the helicopter, for the same {heliFee}. It comes with this mod: nothing to install.

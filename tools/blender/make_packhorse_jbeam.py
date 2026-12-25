@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Writes the EF-2 Packhorse's jbeam and materials (milestone 1) for MadMerick's helicopter, by docs/HELICOPTER.md.
+
+    python tools/blender/make_packhorse_jbeam.py
+
+The frame is a box truss: six stations along the body, each with three floor and three roof nodes, a pylon under
+the front rotor, a tower under the rear one and four sprung gear pads. Every beam is stiff: the body does not bend
+in milestone 1. The rotors are not jbeam at all: efHeliFlight.lua works out their forces and pushes the nodes. The
+meshes come from tools/blender/build_lifter.py and all hang on the frame. Axes as in BeamNG: forward is minus Y, left
+is plus X, up is plus Z, in metres.
+"""
+import itertools
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_packhorse'
+
+EMPTY_KG = 9500
+# Stations along the body (y) and their half width and roof height; the cab at the nose is narrower and lower.
+STATIONS = [(-6.6, 1.4, 2.9), (-4.6, 1.6, 3.2), (-2.0, 1.6, 3.2), (1.0, 1.6, 3.2), (4.0, 1.6, 3.2), (6.8, 1.6, 3.2)]
+FLOOR_Z = 0.65
+FRONT_HUB, REAR_HUB = (0.0, -4.3, 4.0), (0.0, 7.2, 5.6)
+GEAR = {'fl': (1.3, -4.5), 'fr': (-1.3, -4.5), 'rl': (1.6, 4.6), 'rr': (-1.6, 4.6)}
+# Mass shares (kg a node, scaled to EMPTY_KG): floor, roof, each pylon corner, each tower corner (the two engines and
+# the main gearbox sit in the tower), each hub (rotor head), each gear pad. The engines aft put the centre of mass near
+# the middle between the two rotors, over the cargo hook, as on a real tandem.
+FLOOR_KG, ROOF_KG, CORNER_KG, TOWER_KG, HUB_KG, GEAR_KG = 250, 130, 120, 700, 400, 115
+
+FRAME = {'beamSpring': 20000000, 'beamDamp': 1500, 'beamDeform': 4000000, 'beamStrength': 'FLT_MAX'}
+GEAR_BEAM = {'beamSpring': 600000, 'beamDamp': 15000, 'beamDeform': 400000, 'beamStrength': 'FLT_MAX'}
+
+MESHES = ['efp_cab', 'efp_body', 'efp_tower', 'efp_ramp', 'efp_hook_c', 'efp_gear_fl', 'efp_gear_fr', 'efp_gear_rl',
+          'efp_gear_rr', 'efp_rotor_f_blades', 'efp_rotor_f_blur', 'efp_rotor_r_blades', 'efp_rotor_r_blur']
+# Linear colours from build_lifter.py: (name, rgb, alpha).
+MATERIALS = [
+    ('efp_paint_orange', (0.85, 0.22, 0.02), 1), ('efp_paint_charcoal', (0.035, 0.037, 0.04), 1),
+    ('efp_paint_tower', (0.85, 0.22, 0.02), 1), ('efp_paint_pod', (0.05, 0.055, 0.06), 1),
+    ('efp_glass', (0.02, 0.03, 0.04), 0.85), ('efp_metal', (0.35, 0.36, 0.37), 1),
+    ('efp_dark_metal', (0.06, 0.06, 0.065), 1), ('efp_tyre', (0.015, 0.015, 0.015), 1),
+    ('efp_lettering', (0.9, 0.9, 0.9), 1), ('efp_hazard_yellow', (0.95, 0.65, 0.02), 1),
+    ('efp_rotor_blur', (0.05, 0.05, 0.05), 0.18),
+]
+
+
+def station_nodes():
+    nodes = []
+    for i, (y, half, roof) in enumerate(STATIONS):
+        for side, x in (('l', half), ('c', 0.0), ('r', -half)):
+            nodes.append((f's{i}f{side}', x, y, FLOOR_Z, FLOOR_KG))
+            nodes.append((f's{i}r{side}', x, y, roof, ROOF_KG))
+    return nodes
+
+
+def build():
+    stations = station_nodes()
+    pylon = [('pfl', 0.5, -4.8, 3.6, CORNER_KG), ('pfr', -0.5, -4.8, 3.6, CORNER_KG),
+             ('pbl', 0.5, -3.8, 3.6, CORNER_KG), ('pbr', -0.5, -3.8, 3.6, CORNER_KG),
+             ('hubf', *FRONT_HUB, HUB_KG)]
+    tower = [('tfl', 0.7, 5.6, 4.4, TOWER_KG), ('tfr', -0.7, 5.6, 4.4, TOWER_KG),
+             ('tbl', 0.7, 7.0, 4.4, TOWER_KG), ('tbr', -0.7, 7.0, 4.4, TOWER_KG),
+             ('hubr', *REAR_HUB, HUB_KG)]
+    gear = [(f'g{k}', x, y, 0.0, GEAR_KG) for k, (x, y) in GEAR.items()]
+    every = stations + pylon + tower + gear
+    total = sum(n[4] for n in every)
+    scale = EMPTY_KG / total
+    pos = {n[0]: (n[1], n[2], n[3]) for n in every}
+
+    beams = []
+    # Each station braced across, and every node joined to every node of the next station.
+    for i in range(len(STATIONS)):
+        here = [n[0] for n in stations if n[0].startswith(f's{i}')]
+        beams += list(itertools.combinations(here, 2))
+        if i + 1 < len(STATIONS):
+            nxt = [n[0] for n in stations if n[0].startswith(f's{i + 1}')]
+            beams += [(a, b) for a in here for b in nxt]
+    # The pylon and tower: braced among themselves and down to the roof nodes of the stations round them.
+    for group, roofs in ((pylon, ('s1', 's2')), (tower, ('s4', 's5'))):
+        ids = [n[0] for n in group]
+        beams += list(itertools.combinations(ids, 2))
+        roof = [n[0] for n in stations if n[0][:2] in roofs and n[0][2] == 'r']
+        beams += [(a, b) for a in ids for b in roof]
+    gear_beams = []
+    for k, (x, y) in GEAR.items():
+        near = sorted((n for n in stations if n[0][2] == 'f'), key=lambda n: (n[1] - x) ** 2 + (n[2] - y) ** 2)[:4]
+        gear_beams += [(f'g{k}', n[0]) for n in near]
+
+    # Skin: the outside of the box, for collisions with other vehicles (no air drag: the flight script does the air).
+    tris = []
+    for i in range(len(STATIONS) - 1):
+        a, b = f's{i}', f's{i + 1}'
+        for p, q in (('fl', 'rl'), ('rr', 'fr'), ('fr', 'fc'), ('fc', 'fl'), ('rl', 'rc'), ('rc', 'rr')):
+            tris += [(a + p, b + p, b + q), (a + p, b + q, a + q)]
+    for s, flip in (('s0', False), (f's{len(STATIONS) - 1}', True)):
+        for t in ((s + 'fl', s + 'fc', s + 'rc'), (s + 'fl', s + 'rc', s + 'rl'),
+                  (s + 'fc', s + 'fr', s + 'rr'), (s + 'fc', s + 'rr', s + 'rc')):
+            tris.append(tuple(reversed(t)) if flip else t)
+
+    def node_rows(group):
+        return [[n[0], round(n[1], 3), round(n[2], 3), round(n[3], 3)] for n in group]
+
+    nodes = [['id', 'posX', 'posY', 'posZ'],
+             {'collision': True, 'selfCollision': False, 'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL',
+              'group': 'efp_frame'}]
+    for group in (stations, pylon, tower):
+        for kg in sorted({n[4] for n in group}, reverse=True):
+            nodes.append({'nodeWeight': round(kg * scale, 2)})
+            nodes += node_rows([n for n in group if n[4] == kg])
+    nodes += [{'nodeWeight': round(GEAR_KG * scale, 2)}, {'frictionCoef': 1.0, 'nodeMaterial': '|NM_RUBBER'}]
+    nodes += node_rows(gear)
+    nodes += [{'frictionCoef': 0.7, 'nodeMaterial': '|NM_METAL'}, {'group': ''}]
+
+    part = {
+        'information': {'authors': 'MadMerick', 'name': 'EF-2 Packhorse Lifter (test frame)', 'value': 2400000},
+        'slotType': 'main',
+        'slots': [['type', 'default', 'description']],
+        'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['s3fc', 's4fc', 's3fl', 's3rc']],
+        'cameraExternal': {'distance': 26, 'distanceMin': 12, 'offset': {'x': 0, 'y': 0.5, 'z': 2.5}, 'fov': 65},
+        'camerasInternal': [
+            ['x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
+            {'nodeWeight': 1}, {'beamSpring': 1500, 'beamDamp': 110}, {'selfCollision': False}, {'collision': False},
+            [-0.7, -6.2, 2.1, 70, 's0fr', 's0rr', 's0fc', 's1fr', 's1rr', 's0rc'],
+        ],
+        'controller': [['fileName'], ['efHeliFlight', {}]],
+        'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials']] + [[m, ['efp_frame']] for m in MESHES],
+        'nodes': nodes,
+        'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
+                 + [dict(GEAR_BEAM)] + [list(b) for b in gear_beams],
+        'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}] + [list(t) for t in tris],
+    }
+    # A beam option set inside the list stays set for later beams in the same section; end on the frame's values.
+    part['beams'].append(dict(FRAME))
+    return {'ef_packhorse': part}, pos, every, scale
+
+
+def srgb(c):
+    return round(1.055 * c ** (1 / 2.4) - 0.055 if c > 0.0031308 else 12.92 * c, 4)
+
+
+def materials():
+    out = {}
+    for name, rgb, alpha in MATERIALS:
+        m = {'name': name, 'mapTo': name, 'class': 'Material',
+             'Stages': [{'diffuseColor': [srgb(c) for c in rgb] + [alpha]}, {}, {}, {}]}
+        if alpha < 1:
+            m['translucent'] = True
+            m['translucentBlendOp'] = 'LerpAlpha'
+            m['translucentZWrite'] = False
+        out[name] = m
+    return out
+
+
+def main():
+    jbeam, pos, every, scale = build()
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'ef_packhorse.jbeam').write_text(json.dumps(jbeam, indent=1) + '\n')
+    (OUT / 'main.materials.json').write_text(json.dumps(materials(), indent=1) + '\n')
+    total = sum(n[4] * scale for n in every)
+    mid = [sum(n[k] * n[4] * scale for n in every) / total for k in (1, 2, 3)]
+    print(f'{len(every)} nodes, {total:.0f} kg, centre of mass x {mid[0]:.2f} y {mid[1]:.2f} z {mid[2]:.2f}')
+
+
+if __name__ == '__main__':
+    main()

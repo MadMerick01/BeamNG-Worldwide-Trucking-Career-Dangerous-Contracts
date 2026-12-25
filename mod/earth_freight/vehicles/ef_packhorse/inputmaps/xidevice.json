@@ -1,0 +1,25 @@
+{
+  "bindings": [
+    {
+      "action": "efh_collective",
+      "control": "thumbly"
+    },
+    {
+      "action": "efh_yaw",
+      "control": "thumblx"
+    },
+    {
+      "action": "efh_pitch",
+      "control": "thumbry"
+    },
+    {
+      "action": "efh_roll",
+      "control": "thumbrx"
+    }
+  ],
+  "devicetype": "xinput",
+  "guid": "xinput0",
+  "name": "XBox Controller 1",
+  "version": 1,
+  "vidpid": "XIDevice"
+}

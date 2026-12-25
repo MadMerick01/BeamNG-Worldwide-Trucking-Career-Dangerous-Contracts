@@ -1,0 +1,206 @@
+{
+ "efp_paint_orange": {
+  "name": "efp_paint_orange",
+  "mapTo": "efp_paint_orange",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.5064,
+     0.1517,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_paint_charcoal": {
+  "name": "efp_paint_charcoal",
+  "mapTo": "efp_paint_charcoal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.206,
+     0.2121,
+     0.2209,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_paint_tower": {
+  "name": "efp_paint_tower",
+  "mapTo": "efp_paint_tower",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.5064,
+     0.1517,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_paint_pod": {
+  "name": "efp_paint_pod",
+  "mapTo": "efp_paint_pod",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2478,
+     0.2601,
+     0.2717,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_glass": {
+  "name": "efp_glass",
+  "mapTo": "efp_glass",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1517,
+     0.1897,
+     0.2209,
+     0.85
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_metal": {
+  "name": "efp_metal",
+  "mapTo": "efp_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.6262,
+     0.6343,
+     0.6422,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_dark_metal": {
+  "name": "efp_dark_metal",
+  "mapTo": "efp_dark_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_tyre": {
+  "name": "efp_tyre",
+  "mapTo": "efp_tyre",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1284,
+     0.1284,
+     0.1284,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_lettering": {
+  "name": "efp_lettering",
+  "mapTo": "efp_lettering",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9547,
+     0.9547,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_hazard_yellow": {
+  "name": "efp_hazard_yellow",
+  "mapTo": "efp_hazard_yellow",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9777,
+     0.8267,
+     0.1517,
+     1
+    ]
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efp_rotor_blur": {
+  "name": "efp_rotor_blur",
+  "mapTo": "efp_rotor_blur",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2478,
+     0.2478,
+     0.2478,
+     0.18
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ }
+}
