@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 494 · 25 Dec 2026
+
+- **The Packhorse has real engines now.** They're off when you get in: press I (X on a gamepad) to start them. The rotors reach full speed in about 20 seconds, and it can't lift off before that. To stop the engines in the air you have to press I twice, so you can't do it by accident.
+- The Packhorse burns fuel, more with a heavy load. Its tank holds 3,800 litres of diesel and starts half full. Fill up at the same pumps and with the same Refuel button as your trucks. The cockpit has a working fuel gauge, and a message warns you when fuel is low. If the tank runs dry in the air, both engines stop.
+- The Packhorse's wheels roll, brake and steer. On the ground, hold the stick or up arrow forward to taxi, turn with A and D, and pull back to brake. Let go and it stops and parks itself. Space is the wheel brake.
+- The Packhorse is lighter to draw from far away. Its cockpit, hold and small details are hidden when you're too far off to see them, on your own and on other players' helicopters.
+- Your saves still work. A Packhorse you already own keeps its parts.
+
 ## Build 493 · 25 Dec 2026
 
 - **You can buy a Packhorse and fly freight with it.** The new Aircraft yard in the Garage's shop sells our helicopter for $2,400,000. Once you own it, it takes the same jobs as a truck, both online and in single player. Land and stop at the pickup or drop: a hover doesn't count.
