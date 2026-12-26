@@ -6,6 +6,17 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 512 · 26 Dec 2026
+
+- **The EF-2 Waler and EF-3 Jahash now have pictures in the vehicle selector.** Their tiles used to say "Missing preview".
+- The Jahash's own pictures now show how it looks today, and its Freight version shows the open hatch with a cargo box inside.
+- Your saves still work.
+- **You can hear the EF-3 Jahash land.** The tyres chirp as they touch, the wheels thump louder the harder you come down, the legs groan after a heavy landing, and the wheels rumble as you roll. Other players' planes sound the same online.
+- The dash shows the flight mode in small print the whole time you fly the EF-2 Waler or the Jahash: Assisted, Realistic or Simulation. Beside it are the keys that change it, N and Shift+N.
+- A gentle landing in the Jahash no longer ends your hire as a crash. Only one hard hit counts now, or losing a wing or the tail. Small knocks used to add up over the whole flight, and the propeller tips brushing bumpy ground kept adding more. The same goes for the EF-2 Waler.
+- If the Jahash's engine fails in the air, you keep the hire and can glide down.
+- Your saves still work.
+
 ## Build 510 · 26 Dec 2026
 
 - The Jahash and Waler still start in Assisted. Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls. Press N from either manual mode to return to Assisted.

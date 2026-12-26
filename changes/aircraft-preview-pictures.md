@@ -1,3 +1,0 @@
-- **The EF-2 Waler and EF-3 Jahash now have pictures in the vehicle selector.** Their tiles used to say "Missing preview".
-- The Jahash's own pictures now show how it looks today, and its Freight version shows the open hatch with a cargo box inside.
-- Your saves still work.
