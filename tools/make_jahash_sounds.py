@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Makes the EF-3 Jahash's propeller, stall horn, wind and flap motor from scratch for MadMerick's bush plane: no recordings.
+"""Makes the EF-3 Jahash's propeller, stall horn, wind, flap motor and wheels from scratch for MadMerick's bush plane: no recordings.
 
     python tools/make_jahash_sounds.py [out_dir]
 
-Needs numpy and ffmpeg. All are loops that join up with themselves. Its turbine, starter and hatch motor are the
+Needs numpy and ffmpeg. The propeller, horn, wind, motor and rolling wheels are loops that join up with themselves. Its turbine, starter and hatch motor are the
 Waler's (make_packhorse_sounds.py). PROP_RPM must match lua/vehicle/earthFreightPlane/sound.lua.
 """
 import sys
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from make_packhorse_sounds import RATE, beats, noise, save
+from make_packhorse_sounds import RATE, beats, hit, noise, save
 
 OUT = Path(__file__).resolve().parents[1] / 'mod' / 'earth_freight' / 'vehicles' / 'ef_jahash' / 'sounds'
 PROP_RPM, BLADES = 2000, 3
@@ -54,6 +54,48 @@ def flap_motor(seconds):
     return whine + 0.35 * noise(n, 600, 4500) * (0.5 + beats(n, round(12 * seconds), 0.006, 0.02, 0, 0.2))
 
 
+def wheels(seconds):
+    """Fat tyres rolling: a low rumble with the tread's hum and small stones, and the legs rattling now and then."""
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    uneven = 1 + sum(a * np.sin(2 * np.pi * k / seconds * t + p) for k, a, p in ((2, 0.15, 0.3), (5, 0.12, 2.0), (13, 0.1, 4.1)))
+    tread = sum(a * np.sin(2 * np.pi * f * t) for f, a in ((88, 0.35), (176, 0.2), (264, 0.08)))
+    stones = noise(n, 900, 5000) * beats(n, 23, 0.001, 0.006, 0, 0.9)
+    return (noise(n, 28, 320, -0.7) + tread) * uneven + 0.35 * stones + 0.12 * noise(n, 400, 2400, -0.4)
+
+
+def tyre_chirp():
+    """A standing tyre spun up by the runway in a moment: a squeal that falls as it catches up, and a puff of scrubbed rubber."""
+    n = int(RATE * 0.55)
+    t = np.arange(n) / RATE
+    fall = 2 * np.pi * np.cumsum(820 + 520 * np.exp(-t / 0.09)) / RATE
+    body = np.exp(-(np.maximum(t - 0.05, 0) / 0.11) ** 1.3) * (1 - np.exp(-t / 0.006))
+    squeal = sum(a * np.sin(k * fall + 0.8 * np.sin(2 * np.pi * 47 * t)) for k, a in ((1, 1), (2, 0.55), (3, 0.3)))
+    return (squeal * 0.6 + noise(n, 500, 4200, -0.3) * 0.7) * body
+
+
+def gear_thump():
+    """The weight coming on to the legs: a deep thud through the cabin, then the shock absorber's breath and loose things."""
+    n = int(RATE * 0.9)
+    t = np.arange(n) / RATE
+    thud = np.sin(2 * np.pi * (46 * t + 34 * 0.05 * (1 - np.exp(-t / 0.05)))) * np.exp(-t / 0.13) * (1 - np.exp(-t / 0.003)) * 1.6
+    oil = noise(n, 700, 3000, -0.4) * np.exp(-((t - 0.16) / 0.09) ** 2) * 0.12
+    return thud + hit(n, 0.0, (95, 143, 212), 0.09, 0.7, 900) + oil + hit(n, 0.11, (610, 930, 1480), 0.05, 0.13) + hit(n, 0.19, (720, 1130), 0.04, 0.08)
+
+
+def gear_creak():
+    """Metal taking a heavy landing: two groans as the legs bend and come back, over a bang at the stops."""
+    n = int(RATE * 1.3)
+    t = np.arange(n) / RATE
+
+    def groan(at, long, low, high):
+        x = np.clip((t - at) / long, 0, 1)
+        turn = 2 * np.pi * np.cumsum(low + (high - low) * np.sin(np.pi * x)) / RATE
+        stick = np.maximum(0, np.sin(turn / 5)) ** 3          # it slips in small jerks
+        return sum(np.sin(k * turn) / k for k in (1, 2, 3, 5)) * stick * np.sin(np.pi * x) ** 1.5
+    return hit(n, 0.02, (180, 265, 410, 690), 0.16, 0.9, 1600) + groan(0.08, 0.45, 190, 330) * 0.8 + groan(0.55, 0.6, 260, 170) * 0.5
+
+
 if __name__ == '__main__':
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     target.mkdir(parents=True, exist_ok=True)
@@ -61,3 +103,7 @@ if __name__ == '__main__':
     save('stall.ogg', stall(1), target)
     save('wind.ogg', wind(5), target)
     save('flap_motor.ogg', flap_motor(2), target)
+    save('wheels.ogg', wheels(4), target)
+    save('tyre_chirp.ogg', tyre_chirp(), target, loop=False)
+    save('gear_thump.ogg', gear_thump(), target, loop=False)
+    save('gear_creak.ogg', gear_creak(), target, loop=False)

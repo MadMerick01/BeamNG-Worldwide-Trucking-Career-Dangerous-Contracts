@@ -743,6 +743,7 @@ Three lessons from the Waler:
 - The propeller is felt with three rays a frame and uses the Waler's blade rules. Contact with other vehicles is not felt by the rays, only by bent metal.
 - Without a tip the aircraft holds level with about two thirds of full opposite stick. Without the tail or a wing it can't be flown.
 - A torn wing leaks its half of the fuel at 2 litres a second. In the frame calculation a 3 m/s touchdown with a full load only flattens the bump stops a little and it stands as before. From about 4 m/s the legs stay bent and lower, and at 8 m/s they collapse and the propeller hits the ground.
+- **What ends a hire.** The career calls it a crash at 15,000 new damage within 2 s (`heli.crashed`), so knocks over a flight don't add up to one. A lost wing or tail is enough by itself; a dead engine or propeller is not. On its wheels, the ground touching only the last tenth of a blade does nothing.
 - Not built: jammed surfaces, fire and smoke, and overheating.
 
 ### Cockpit

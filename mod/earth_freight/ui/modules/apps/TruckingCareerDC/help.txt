@@ -216,7 +216,7 @@ Your car goes with you; cargo can't. Teleporting with a job on board cancels it 
 
 # heli | Heli and beacons
 Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout towns and their jobs. Press Hire EF-2 Waler in the Garage's Shop or beside Relocate, then Confirm hire. Stop your car first. The hire lasts until you go back to your car.
-Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire.
+Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire. Only one hard hit counts as a crash. Small knocks and firm landings don't.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 Hire EF-3 Jahash hires our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
 Both come with this mod, so there's nothing to install. You can also buy a Waler at the Aircraft yard and fly freight with it, online or on your own.
@@ -238,6 +238,7 @@ A hard crash can weaken or stop an engine. It still flies on one engine with a l
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 For a joystick, sit in the Waler, open Options, Controls, and bind your axes to the first few Waler controls under Vehicle Specific: the two cyclic axes, the pedals and the collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
+The dash always shows the Waler's flight mode in small print, with the keys that change it.
 The Waler starts in Assisted. Press Shift+N for Realistic. It steadies rotation, but you control the collective and must catch a descent yourself. Press Shift+N again for Assisted.
 From Assisted, N selects Simulation with direct controls and rotor loads on the hubs. Press N from either manual mode to return to Assisted. Both manual modes feel full wind and gusts when wind data is available.
 The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.
@@ -245,13 +246,14 @@ Everything else works like the helicopter: beacons, Back to my car, and a crash 
 
 # jahash | Jahash
 The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} with Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It isn't for sale yet and can't carry jobs.
-It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire.
+It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire. Only one hard hit, or losing a wing or the tail, counts as a crash. Bumps and firm landings don't.
 Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
 On the ground, A and D steer and Space brakes. With the power closed, hold S to reverse the propeller, which stops you sooner and backs you up. It parks itself when it stops.
 To take off, press F once for half flap, hold W to full power and pull back with the down arrow at about 110 km/h. Press G to raise the flaps once you are climbing.
 Left and right arrows bank it, and that turns it. Let go of everything and it flies level by itself. This is Assisted, the default.
+The dash always shows the Jahash's flight mode in small print, with the keys that change it.
 Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls and wing loads on the spars. Both manual modes use full wind and gusts when available. You can stall. Use Page Up and Page Down to trim. Press N from either manual mode to return to Assisted.
-To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up.
+To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up. Listen as the wheels touch: the harder you land, the louder the thump, and a groan from the legs means that was too hard.
 A horn means you are too slow and about to stall. Lower the nose and add power.
 The dash works. The six big dials in front of the pilot are speed in km/h, the horizon, height, the slip ball, heading and climb. The nine small ones are the propeller, power, turbine, EGT (exhaust heat), oil heat, oil pressure, fuel, volts and flaps. Green is normal, amber is a warning and red is too far.
 If the slip ball rolls to one side, press the pedal on that side (A for left, D for right) to bring it back to the middle.

@@ -219,6 +219,17 @@ end
 
 local function say(words, seconds) if gui and gui.message then gui.message(words, seconds, 'efHeli') end end
 
+-- Tells the career's dash which flight mode is on (EarthFreightFlightMode in app.js): at once when it changes, and twice a
+-- second for a dash that has only just opened.
+local toldMode, toldWait = nil, 0
+local function tellMode(mode, dt)
+  if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
+  toldWait = toldWait + dt
+  if mode == toldMode and toldWait < 0.5 then return end
+  toldMode, toldWait = mode, 0
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Waler', mode = mode })
+end
+
 -- The fuel tank, or nil when the game has none for us: then the engines run without fuel.
 local function tank()
   if not energyStorage or not energyStorage.getStorage then return nil end
@@ -330,8 +341,10 @@ local function feelDamage(pos, vel, f, u, s, dt)
         local ok, far = pcall(function() return obj:castRayStatic(from, s * -math.cos(a) + f * -math.sin(a), long) end)
         if ok and type(far) == 'number' then reach = math.min(reach, far / long) end
       end
+      local left = d.rotors[i]
       local struck = reach < 1 and harm.strike(d, i, reach, n)
-      if struck then broke(struck == 'lost' and 'rotor' or 'hit', i) end
+      -- Touching again with blades that are as chipped as they get does no more harm.
+      if struck and d.rotors[i] < left then broke(struck == 'lost' and 'rotor' or 'hit', i) end
     end
   end
   local bent = obj.getDissipatedEnergy and obj:getDissipatedEnergy() or 0
@@ -432,6 +445,7 @@ local function updateGFX(dt)
   showEngines(readings, stick.fuelled, dt)
   showRotors(readings.rpm, readings.power / 1000, readings.engines.ng, dt)
   showGauges(pos, vel, f, s)
+  tellMode(state.pilot.mode == 'off' and 'simulation' or state.pilot.mode, dt)
 end
 
 -- Assists on and off (the Assists key).
