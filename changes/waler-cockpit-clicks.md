@@ -1,3 +1,0 @@
-- **You can now click the controls in the EF-2 Waler's cockpit.** The red levers between the seats start and stop the engines, and the switches just left of them turn Assisted on or off. In the air, stopping the engines still takes two clicks.
-- Click the right centre screen in the Waler to read out its engines, rotor speed, fuel, flight mode, height above the ground and climb, with anything that needs checking, such as an open door.
-- The Waler's speed dial now shows speed over the ground only. Going straight up or down no longer moves it. Your saves still work.
