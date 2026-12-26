@@ -31,6 +31,12 @@ for name, glow in pairs(part.glowMap) do
   T.check(model:find(name .. '-material', 1, true), name .. ' is on the model')
   for _, state in ipairs({ 'on', 'off', 'on_intense' }) do T.check(not glow[state] or skins[glow[state]], name .. ' ' .. state) end
 end
+for i = 2, #part.props do
+  local p = part.props[i]
+  local a, x, y = at[p[3]], at[p[4]], at[p[5]]
+  T.check(x.x > a.x + 1 and math.abs(x.y - a.y) + math.abs(x.z - a.z) < 1e-6, p[2] .. ' goes by a node to its left')
+  T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' stands up')
+end
 for i = 2, #part.props do T.check(part.props[i][2] == 'POINTLIGHT' or model:find('name="' .. part.props[i][2] .. '"', 1, true), part.props[i][2] .. ' is in the model') end
 local actions = readJson(BASE .. 'input_actions_ef_rocket.json')
 for _, name in ipairs({ 'keyboard', 'xidevice', '0405044f', '1002346e' }) do
