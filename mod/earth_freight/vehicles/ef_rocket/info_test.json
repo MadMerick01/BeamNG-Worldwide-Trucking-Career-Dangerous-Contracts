@@ -1,0 +1,7 @@
+{
+  "Configuration": "Test rocket",
+  "Config Type": "Factory",
+  "Population": 0,
+  "Description": "MadMerick's test rocket. It climbs to 250 km, falls back belly first and lands on its engines.",
+  "Value": 9000000
+}

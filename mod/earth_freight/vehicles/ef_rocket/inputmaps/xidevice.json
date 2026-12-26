@@ -1,0 +1,37 @@
+{
+  "bindings": [
+    {
+      "action": "efr_pitch",
+      "control": "thumbly"
+    },
+    {
+      "action": "efr_roll",
+      "control": "thumblx"
+    },
+    {
+      "action": "efr_yaw",
+      "control": "thumbrx"
+    },
+    {
+      "action": "efr_up",
+      "control": "triggerr"
+    },
+    {
+      "action": "efr_down",
+      "control": "triggerl"
+    },
+    {
+      "action": "efr_engines",
+      "control": "btn_x"
+    },
+    {
+      "action": "efr_assists",
+      "control": "btn_y"
+    }
+  ],
+  "devicetype": "xinput",
+  "guid": "xinput0",
+  "name": "XBox Controller 1",
+  "version": 1,
+  "vidpid": "XIDevice"
+}

@@ -1,0 +1,12 @@
+{
+  "Brand": "Earth Freight",
+  "Name": "EF-4",
+  "Type": "Aircraft",
+  "Derby Class": "Rocket",
+  "Body Style": "Rocket",
+  "Years": {
+    "min": 2026,
+    "max": 2026
+  },
+  "default_pc": "test"
+}

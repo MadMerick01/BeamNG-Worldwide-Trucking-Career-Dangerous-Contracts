@@ -1,0 +1,680 @@
+{
+ "efr_orange": {
+  "name": "efr_orange",
+  "mapTo": "efr_orange",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8613,
+     0.3956,
+     0.1482,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.36,
+    "baseColorMap": "/vehicles/ef_rocket/textures/efr_paint.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_cream": {
+  "name": "efr_cream",
+  "mapTo": "efr_cream",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8932,
+     0.8721,
+     0.8164,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.42,
+    "baseColorMap": "/vehicles/ef_rocket/textures/efr_paint.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_charcoal": {
+  "name": "efr_charcoal",
+  "mapTo": "efr_charcoal",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1764,
+     0.1969,
+     0.2262,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.45,
+    "baseColorMap": "/vehicles/ef_rocket/textures/efr_paint.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_tiles": {
+  "name": "efr_tiles",
+  "mapTo": "efr_tiles",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1689,
+     0.1689,
+     0.18,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.65,
+    "baseColorMap": "/vehicles/ef_rocket/textures/efr_tiles.color.png",
+    "normalMap": "/vehicles/ef_rocket/textures/efr_tiles.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_steel": {
+  "name": "efr_steel",
+  "mapTo": "efr_steel",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.762,
+     0.762,
+     0.7683,
+     1
+    ],
+    "metallicFactor": 1.0,
+    "roughnessFactor": 0.3
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_soot": {
+  "name": "efr_soot",
+  "mapTo": "efr_soot",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.2784,
+     0.2676,
+     0.2562,
+     1
+    ],
+    "metallicFactor": 0.9,
+    "roughnessFactor": 0.45
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_pad": {
+  "name": "efr_pad",
+  "mapTo": "efr_pad",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1689,
+     0.1689,
+     0.1689,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_line": {
+  "name": "efr_line",
+  "mapTo": "efr_line",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1482,
+     0.1389,
+     0.1339,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.7
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_white": {
+  "name": "efr_white",
+  "mapTo": "efr_white",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9288,
+     0.9238,
+     0.9035,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.45
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_yellow": {
+  "name": "efr_yellow",
+  "mapTo": "efr_yellow",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9288,
+     0.7297,
+     0.1689,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.45
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_glass": {
+  "name": "efr_glass",
+  "mapTo": "efr_glass",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1233,
+     0.1526,
+     0.1835,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.05
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_window": {
+  "name": "efr_window",
+  "mapTo": "efr_window",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2562,
+     0.2986,
+     0.3173,
+     0.16
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_lining": {
+  "name": "efr_lining",
+  "mapTo": "efr_lining",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.6124,
+     0.6041,
+     0.5785,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.7,
+    "baseColorMap": "/vehicles/ef_rocket/textures/efr_paint.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_seat": {
+  "name": "efr_seat",
+  "mapTo": "efr_seat",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.3347,
+     0.2784,
+     0.2315,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_red": {
+  "name": "efr_red",
+  "mapTo": "efr_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1.0,
+     0.2562,
+     0.2031,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_green": {
+  "name": "efr_green",
+  "mapTo": "efr_green",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2562,
+     1.0,
+     0.4812,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_screen": {
+  "name": "efr_screen",
+  "mapTo": "efr_screen",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2562,
+     0.6205,
+     0.5785,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_flame_1": {
+  "name": "efr_flame_1",
+  "mapTo": "efr_flame_1",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_1_on": {
+  "name": "efr_flame_1_on",
+  "mapTo": "efr_flame_1_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_2": {
+  "name": "efr_flame_2",
+  "mapTo": "efr_flame_2",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_2_on": {
+  "name": "efr_flame_2_on",
+  "mapTo": "efr_flame_2_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_3": {
+  "name": "efr_flame_3",
+  "mapTo": "efr_flame_3",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_3_on": {
+  "name": "efr_flame_3_on",
+  "mapTo": "efr_flame_3_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_4": {
+  "name": "efr_flame_4",
+  "mapTo": "efr_flame_4",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_4_on": {
+  "name": "efr_flame_4_on",
+  "mapTo": "efr_flame_4_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_5": {
+  "name": "efr_flame_5",
+  "mapTo": "efr_flame_5",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_flame_5_on": {
+  "name": "efr_flame_5_on",
+  "mapTo": "efr_flame_5_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_plasma": {
+  "name": "efr_plasma",
+  "mapTo": "efr_plasma",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efr_plasma_on": {
+  "name": "efr_plasma_on",
+  "mapTo": "efr_plasma_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     0.6
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_plasma.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_plasma_hot": {
+  "name": "efr_plasma_hot",
+  "mapTo": "efr_plasma_hot",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1,
+     1,
+     1,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_plasma.color.png"
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "AddAlpha",
+  "translucentZWrite": false
+ },
+ "efr_unseen": {
+  "name": "efr_unseen",
+  "mapTo": "efr_unseen",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ }
+}

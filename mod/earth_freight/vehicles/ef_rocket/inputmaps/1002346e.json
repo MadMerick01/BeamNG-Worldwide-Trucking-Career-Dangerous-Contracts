@@ -1,0 +1,18 @@
+{
+  "bindings": [
+    {
+      "action": "efr_pitch",
+      "control": "yaxis",
+      "isInverted": true
+    },
+    {
+      "action": "efr_roll",
+      "control": "xaxis"
+    }
+  ],
+  "devicetype": "joystick",
+  "guid": "{1002346E-0000-0000-0000-504944564944}",
+  "name": "MOZA AB6 FFB Base",
+  "version": 1,
+  "vidpid": "1002346E"
+}

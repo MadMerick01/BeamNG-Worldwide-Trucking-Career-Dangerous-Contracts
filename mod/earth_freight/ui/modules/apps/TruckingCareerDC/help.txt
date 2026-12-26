@@ -264,6 +264,16 @@ The Freight version has three L cargo boxes strapped down inside. O opens the ha
 A Moza AB6 base flies it as soon as you sit in it. A Thrustmaster A320 stick beside it works the power, forward for more and back for less, and steers the rudder left and right.
 For any other joystick, sit in the Jahash, open Options, Controls, and bind your axes to the first Jahash controls under Vehicle Specific: the stick, the pedals and the power. Use the power lever for a throttle that stays where you put it, or the self-centring power axis for one that springs back. If an axis works backwards, tick Invert on it.
 
+# rocket | Rocket
+The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for hire or for sale. Pick it in the game's own vehicle selector, on open ground away from buildings, and it stands there on its four legs.
+Press I to light the engines and hold W to climb. It starts gently and is soon at full power. Let go below 2 km and it stops and holds still.
+Keep holding W to go to space. The engines cut out by themselves in time to stop at about 250 km. The whole trip takes several minutes, and the screen shows your height, speed and fuel.
+Let go high up and it coasts, then comes home by itself: belly first through the air, glowing, then upright on its engines until it waits 40 m above the ground. Hold S to set it down.
+The arrow keys lean it to move about, and A and D turn it. Let go and it stops drifting.
+Press N to fly by hand. W and S then move the throttle, the arrows turn it and nothing lands it but you. Press N again and Assisted takes over.
+Its fuel lasts about seven minutes at full power. It fills up again when it stands with its engines off, or when you reset it.
+On a gamepad the triggers climb and descend, X is the engines and Y is Assisted. For a joystick, bind the first Rocket controls in Options, Controls, Vehicle Specific.
+
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.
 // # contracts | Dangerous contracts
 // Some job boards offer a dangerous contract on a famous road, such as Death Road in Bolivia. It pays several times a normal job.
