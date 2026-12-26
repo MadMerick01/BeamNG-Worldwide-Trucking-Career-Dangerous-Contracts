@@ -611,11 +611,14 @@ do
   local lift, pushes = step()
   T.eq(heard.starter[1] + heard.turbine[1], 0, 'silent until the engines are switched on')
   T.near(lift, 0, 1, 'the engines are off to begin with'); T.check(words[1]:find('press I'), 'and it says how to start them')
+  local mode
+  guihooks = { trigger = function(name, told) if name == 'EarthFreightFlightMode' and told.craft == 'Waler' then mode = told.mode end end }
   c.toggleRealistic()
   step()
-  T.eq(electrics.values.efh_assists,0,'manual collective with rate damping')
+  T.eq(electrics.values.efh_assists,0,'manual collective with rate damping'); T.eq(mode, 'realistic', 'and the dash is told')
   c.toggleRealistic()
-  step()
+  step(); T.eq(mode, 'assisted', 'as it is of Assisted')
+  c.toggleAssists(); step(); T.eq(mode, 'simulation', 'and of Simulation'); c.toggleAssists(); step()
   T.eq(electrics.values.efh_assists,1,'return to Assisted')
   local loops = plays
   c.toggleEngines(); step()

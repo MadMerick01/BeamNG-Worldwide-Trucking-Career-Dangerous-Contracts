@@ -1,0 +1,3 @@
+- **You can hear the EF-3 Jahash land.** The tyres chirp as they touch, the wheels thump louder the harder you come down, the legs groan after a heavy landing, and the wheels rumble as you roll. Other players' planes sound the same online.
+- The dash shows the flight mode in small print the whole time you fly the EF-2 Waler or the Jahash: Assisted, Realistic or Simulation. Beside it are the keys that change it, N and Shift+N.
+- Your saves still work.

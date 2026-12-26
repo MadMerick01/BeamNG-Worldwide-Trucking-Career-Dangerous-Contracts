@@ -50,6 +50,8 @@ local hatchTo
 local reversing = false
 local angle, starter, cranking = 0, 0, false
 local loops, knocks, levels = nil, {}, {}
+local WHEELS = { 'l', 'r', 'n' }
+local touch, landed, aloft = {}, {}, {}     -- how the wheels came down (ground.lua), and what was last heard of it and for how long they flew
 local hatchSeen, hatchStill, flapSeen, flapStill = 0, 1, 0, 1
 local dash, slip = nil, 0         -- how warm the engine's gauges are, and where the slip ball hangs (degrees)
 local harm, shownNow, feel, leakTo = nil, {}, 0, nil       -- damage.lua's table, the damage last shown, and where a leak ends
@@ -101,9 +103,9 @@ local function groundBelow(pos)
   return d
 end
 
--- Whether a main wheel carries weight: how far its leg hangs below the cabin roof, against how it stands when parked.
+-- Whether a wheel carries weight: how far its leg hangs below the cabin roof, against how it stands when parked.
 local function onWheel(side, u)
-  local foot, roof = 'g' .. side .. '_p', 'c2r' .. side
+  local foot, roof = 'g' .. side .. '_p', side == 'n' and 'c0rc' or 'c2r' .. side
   local hang = (obj:getNodePosition(cids[roof]) - obj:getNodePosition(cids[foot])):dot(u)
   return hang - (rest[roof].z - rest[foot].z) < OUT
 end
@@ -126,9 +128,9 @@ local function startSounds()
   end
 end
 
-local function knock(name, node)
+local function knock(name, node, volume)
   if knocks[name] == nil then knocks[name] = source(name, 'AudioDefault3D', node) or false end
-  if knocks[name] then obj:setVolume(knocks[name], 0.8); obj:playSFX(knocks[name]) end
+  if knocks[name] then obj:setVolume(knocks[name], volume or 0.8); obj:playSFX(knocks[name]) end
 end
 
 -- Shows and sounds the damage in the electrics values, on the pilot's own copy and on another player's alike. The cracked
@@ -168,6 +170,18 @@ local function show(dt)
     hatchStill = 0
   else hatchStill = hatchStill + dt end
   hatchSeen = hatch
+  -- A wheel coming down. The first look only notes how it stands: nothing is heard on spawning.
+  for _, wheel in ipairs(WHEELS) do
+    local down = shown('efj_down_' .. wheel)
+    if landed[wheel] == 0 and down > 0 then
+      local chirp, thump, creak = sound.landing(down, shown('efj_rolling'), aloft[wheel] or 0)
+      if wheel == 'n' then thump, creak = thump * 0.6, 0 end
+      if chirp > 0 then knock('tyre_chirp', MIDDLE, chirp) end
+      knock('gear_thump', MIDDLE, thump)
+      if creak > 0 then knock('gear_creak', MIDDLE, creak) end
+    end
+    landed[wheel], aloft[wheel] = down, down == 0 and (aloft[wheel] or 0) + dt or 0
+  end
   flapSeen, flapStill = flaps, flaps ~= flapSeen and 0 or flapStill + dt
   if not loops then return end
   if replay then
@@ -176,6 +190,7 @@ local function show(dt)
   end
   -- Online the hatch and the flaps move in steps, so their motors run on a moment between them.
   sound.levels(levels, rpm, share, ng, starter, shown('efj_stall') > 0, hatchStill < 0.25 and hatch > 0 and hatch < 1)
+  sound.rolling(levels, shown('efj_rolling'))
   sound.air(levels, speed, math.abs(shown('efj_slip')), flapStill < 0.25)
   for name, level in pairs(levels) do if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end end
 end
@@ -232,6 +247,7 @@ local function fresh()
   fly, pilot = parts.flight.new(), parts.assists.new()
   nodes, lastF, askedAt, sentBrake, hatchTo = nil, nil, nil, nil, nil
   brakeKey, steer, reversing = 0, 0, false
+  touch, landed, aloft = {}, {}, {}
   surfaces.elevator, surfaces.aileron, surfaces.rudder = 0, 0, 0
   dash, slip, lastVel = nil, 0, nil
   clearDamage()
@@ -375,6 +391,17 @@ local function showDash(pos, vel, was, a, fuel, park, dt)
   for name, x in pairs(now) do e['efj_' .. name] = x end
 end
 
+-- Tells the career's dash which flight mode is on (EarthFreightFlightMode in app.js): at once when it changes, and twice a
+-- second for a dash that has only just opened.
+local toldMode, toldWait = nil, 0
+local function tellMode(mode, dt)
+  if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
+  toldWait = toldWait + dt
+  if mode == toldMode and toldWait < 0.5 then return end
+  toldMode, toldWait = mode, 0
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Jahash', mode = mode })
+end
+
 local sparLoads = {}
 local function updateGFX(dt)
   if not parts or not dt or dt <= 0 or dt > 0.2 then return end
@@ -411,6 +438,9 @@ local function updateGFX(dt)
   local left, right = onWheel('l', u), onWheel('r', u)
   local onGround = left or right
   airborne = not onGround
+  local down = parts.ground.touch(touch, { l = left, r = right, n = onWheel('n', u) }, -vel.z, dt)
+  for wheel, hard in pairs(down) do electrics.values['efj_down_' .. wheel] = round(hard, 0.05) end
+  electrics.values.efj_rolling = (onGround or down.n > 0) and round(vel:length() * 3.6, 2) or 0
   local below = groundBelow(pos)
   local height = below and math.max(0, below + (m.z - weight.height * u.z))      -- of the wheels
   local airVel = vel - vec(wind(dt, pilot.on))
@@ -487,6 +517,7 @@ local function updateGFX(dt)
   brakes(brake, park, dt)
   showDash(pos, vel, lastVel, a, fuel, park, dt)
   lastVel = vel
+  tellMode(pilot.on and 'assisted' or pilot.realistic and 'realistic' or 'simulation', dt)
   show(dt)
 end
 

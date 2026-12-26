@@ -2663,6 +2663,24 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (disposed || !data) return
         playThrust(data.which, data.held === true)
       })
+      // Flying the Waler or the Jahash: the flight mode and the keys that change it, on the dash the whole time. The aircraft
+      // tells it twice a second. It goes when you change vehicle; a last word from the one you left is not listened to.
+      var FLIGHT = {
+        assisted: ['Assisted', 'N for Simulation, Shift+N for Realistic'],
+        realistic: ['Realistic', 'N for Assisted'],
+        simulation: ['Simulation', 'N for Assisted, Shift+N for Realistic']
+      }
+      var leftAt = -Infinity
+      scope.flightMode = { craft: '', name: '', keys: '' }
+      scope.$on('EarthFreightFlightMode', function (event, told) {
+        var is = told && FLIGHT[told.mode], shown = scope.flightMode
+        if (!is || Date.now() - leftAt < 400 || shown.name === is[0] && shown.craft === told.craft) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1] })
+      })
+      scope.$on('VehicleFocusChanged', function () {
+        leftAt = Date.now()
+        scope.$evalAsync(function () { scope.flightMode.name = '' })
+      })
       scope.$on('EarthFreightManualSave', function (event, status) {
         if (status && status.state === 'saved') cabCue('saved')
         if (status && (status.state === 'failed' || status.state === 'blocked')) cabCue('declined')

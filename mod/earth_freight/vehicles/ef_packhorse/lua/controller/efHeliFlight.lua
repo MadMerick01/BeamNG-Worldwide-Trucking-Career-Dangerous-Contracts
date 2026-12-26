@@ -219,6 +219,17 @@ end
 
 local function say(words, seconds) if gui and gui.message then gui.message(words, seconds, 'efHeli') end end
 
+-- Tells the career's dash which flight mode is on (EarthFreightFlightMode in app.js): at once when it changes, and twice a
+-- second for a dash that has only just opened.
+local toldMode, toldWait = nil, 0
+local function tellMode(mode, dt)
+  if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
+  toldWait = toldWait + dt
+  if mode == toldMode and toldWait < 0.5 then return end
+  toldMode, toldWait = mode, 0
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Waler', mode = mode })
+end
+
 -- The fuel tank, or nil when the game has none for us: then the engines run without fuel.
 local function tank()
   if not energyStorage or not energyStorage.getStorage then return nil end
@@ -432,6 +443,7 @@ local function updateGFX(dt)
   showEngines(readings, stick.fuelled, dt)
   showRotors(readings.rpm, readings.power / 1000, readings.engines.ng, dt)
   showGauges(pos, vel, f, s)
+  tellMode(state.pilot.mode == 'off' and 'simulation' or state.pilot.mode, dt)
 end
 
 -- Assists on and off (the Assists key).

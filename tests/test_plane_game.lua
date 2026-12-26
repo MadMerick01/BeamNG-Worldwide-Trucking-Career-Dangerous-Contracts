@@ -195,7 +195,7 @@ function log(_, _, m) T.check(false, 'logged: ' .. m) end
 local function start(o)
   o = o or {}
   local list, mass, mid, I = weigh(o.fuel or 200, o.boxes or 0)
-  local g = { mass = mass, moved = {}, broken = {}, cost = 0, energy = 0, said = {}, told = {}, volume = {}, pushes = 0, impulse = 0, time = 0 }
+  local g = { mass = mass, moved = {}, broken = {}, played = {}, loud = {}, modes = {}, cost = 0, energy = 0, said = {}, told = {}, volume = {}, pushes = 0, impulse = 0, time = 0 }
   local dt = 1 / (o.fps or 60)
   -- Its axes in the world: left, back, up. pos = the centre of mass.
   local X, Y, Z = vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)
@@ -217,6 +217,7 @@ local function start(o)
   electrics, playerInfo = { values = {} }, { anyPlayerSeated = o.seated ~= false }
   input = { state = {}, event = function(name, x) g.told[name] = x end }
   beamstate = { brokenBreakGroups = {}, addDamage = function(d) g.cost = g.cost + d end, breakBreakGroup = function(b) g.broken[#g.broken + 1] = b end }
+  guihooks = { trigger = function(name, x) T.eq(name, 'EarthFreightFlightMode', 'only the flight mode is told'); g.modes[#g.modes + 1] = x end }
   gui = { message = function(m) g.said[#g.said + 1] = m end }
   g.tank = { capacity = 460, remainingVolume = (o.fuel or 200) / 0.85, setRemainingVolume = function(t, x) t.remainingVolume = x end }
   energyStorage = { getStorage = function(name) return name == 'mainTank' and g.tank or nil end }
@@ -238,7 +239,7 @@ local function start(o)
       if g.wall then local d = g.wall(from, way); if d then return math.min(max, d) end end
       return way.z < -1e-6 and math.min(max, math.max(0, from.z) / -way.z) or max
     end,
-    setVolume = function() end, playSFX = function() end,
+    setVolume = function(_, id, x) g.loud[id] = x end, playSFX = function(_, id) g.played[id] = (g.played[id] or 0) + 1 end,
     createSFXSource2 = function(_, path, _, _, node)
       T.check(io.open(mod .. path:sub(2), 'rb'), path .. ' is there'); T.check(node, path .. ' has a place')
       local name = path:match('([%w_]+)%.ogg$'); T.check(not sources[name], name .. ' is made once'); sources[name] = true; return name
@@ -390,7 +391,9 @@ end
 -- Land it: full flap, a slope down at the runway, the nose raised near the ground, then the brakes and reverse.
 for _, boxes in ipairs({ 0, 1200 }) do
   local g = flying({ fuel = 110, boxes = boxes }, 80, 150, 0.35)
-  g.c.moveFlaps(1); g.c.moveFlaps(1)
+  g.c.moveFlaps(1); g.c.moveFlaps(1); g.run(0.5)
+  T.eq(electrics.values.efj_down_l + electrics.values.efj_down_r + electrics.values.efj_down_n, 0, 'flying, no wheel is down')
+  T.eq(electrics.values.efj_rolling, 0, 'nor rolling'); g.played = {}
   local slow = boxes > 0 and 135 or 115
   local hard, down = 0, nil
   for _ = 1, 90 * 60 do
@@ -402,9 +405,37 @@ for _, boxes in ipairs({ 0, 1200 }) do
     if g.height < 0.03 then hard, down = -sink, g.pos; break end
   end
   g.show('touchdown'); T.check(down, 'it lands'); T.check(hard < 2.5, 'at ' .. hard .. ' m/s'); T.check(math.abs(g.bank) < 4, 'wings level')
+  g.run(0.1); T.check((g.played.tyre_chirp or 0) >= 1 and g.played.gear_thump >= 1, 'the wheels are heard touching down'); T.check(g.loud.gear_thump < 1, 'not as loud as can be')
+  T.eq(g.played.gear_creak, nil, 'and a good landing makes nothing groan'); T.check(g.volume.wheels > 0.3, 'then they rumble')
   g.c.setLever(0); g.c.setBrake(1); g.run(2); g.c.setBrake(0); g.run(12, function() return { lever = g.speed > 15 and -1 or 0 } end); g.c.setBrake(1); g.run(5)
   local roll = (g.pos - down):length(); g.show('stopped')
   T.check(g.speed < 1 and roll < 450, boxes .. ' kg: stopped in ' .. math.floor(roll) .. ' m'); T.check(g.height > -0.12 and math.abs(g.nose) < 3, 'on its wheels')
+  T.check(g.played.gear_thump <= 6, 'with a skip or two at most (' .. g.played.gear_thump .. ')'); T.eq(g.volume.wheels, 0, 'silent when stopped')
+end
+
+-- How hard it comes down is heard, and nothing is on spawning.
+do
+  local g = start(); g.run(2); T.eq(g.played.gear_thump, nil, 'standing there from the start is no landing')
+  g = flying({ fuel = 200 }, 30, 130, 0); g.run(1); g.place(1.6, 120); g.played = {}
+  g.run(0.35); g.jolt(vec3(0, 0, -2.5), 0); g.run(1.5)
+  T.check((g.played.gear_thump or 0) >= 1 and (g.played.gear_creak or 0) >= 1, 'a heavy landing makes the legs groan'); T.check(electrics.values.efj_down_l > 0.45, 'and is marked as hard (' .. electrics.values.efj_down_l .. ')')
+  g.c.reset(); g.played = {}; g.place(0, 0); g.run(1); T.eq(g.played.gear_thump, nil, 'a reset is no landing')
+  -- Another player's plane tells the same through its electrics values.
+  local r = start({ remote = true }); electrics.values.efj_aspd = 120; electrics.values.efj_down_l = 0; r.run(1)
+  electrics.values.efj_rolling, electrics.values.efj_down_l = 110, 0.5; r.run(0.1)
+  T.eq(r.played.tyre_chirp, 1, "another player's landing is heard"); T.check(r.volume.wheels > 0.3, 'and its wheels'); T.eq(#r.modes, 0, 'but its flight mode is not told')
+end
+
+-- The dash is told the flight mode at once, and again and again.
+do
+  local g = start()
+  T.eq(g.modes[#g.modes].mode, 'assisted', 'it starts in Assisted'); T.eq(g.modes[#g.modes].craft, 'Jahash', 'and says which aircraft')
+  local n = #g.modes; g.run(2); T.near(#g.modes - n, 4, 1, 'twice a second')
+  g.c.toggleRealistic(); g.step(); T.eq(g.modes[#g.modes].mode, 'realistic', 'Realistic is told at once')
+  g.c.toggleAssists(); g.step(); T.eq(g.modes[#g.modes].mode, 'assisted', 'N goes back to Assisted')
+  g.c.toggleAssists(); g.step(); T.eq(g.modes[#g.modes].mode, 'simulation', 'and on to Simulation')
+  g.c.toggleRealistic(); g.step(); T.eq(g.modes[#g.modes].mode, 'realistic', 'Shift+N goes from there to Realistic')
+  playerInfo.anyPlayerSeated = false; n = #g.modes; g.run(1); T.eq(#g.modes, n, 'with nobody in it, it says nothing')
 end
 
 -- The rest of the glue.
