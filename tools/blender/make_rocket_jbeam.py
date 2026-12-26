@@ -133,8 +133,8 @@ def jbeam(nodes, beams, triangles):
         'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max', 'offset', 'multiplier'],
                   *([value, 'efr_needle_' + name, 'a3', 'r3_2', 'tip', {**still, 'x': round(G.TILT_DEG, 3)}, {**still, 'y': -1}, still, -20000, 20000, 0, per]
                     for name, value, per, *_ in G.NEEDLES),
-                  # The legs slide up and down along the rocket.
-                  *([f'efr_leg_{j}', f'efr_leg_{j}', 'a0', 'r0_2', 'a1', still, still, {**still, 'z': 1}, -1, 3, 0, 1] for j in range(1, 5)),
+                  # The legs slide up and down along the rocket. With these nodes the game slides +y down and +z back, unlike its turning.
+                  *([f'efr_leg_{j}', f'efr_leg_{j}', 'a0', 'r0_2', 'a1', still, still, {**still, 'y': -1}, -1, 3, 0, 1] for j in range(1, 5)),
                   # The flames: the controller hides all but one and keeps it turning about the rocket's length.
                   *(['efr_flicker', f'efr_flame_{i + 1}', 'a0', 'r0_2', 'a1', still, {**still, 'z': 1}, still, -400, 400, 0, 1] for i in range(len(FLAMES))),
                   # Their light on the ground and the rocket.
