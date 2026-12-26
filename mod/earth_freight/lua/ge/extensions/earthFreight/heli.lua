@@ -12,8 +12,9 @@ M.MOD_PAGE = 'https://www.beamng.com/threads/revamped-bell-407-with-weapons.9819
 M.HIRE_FEE = 1000
 -- A crash ends the hire, and costs this (or all the player's money, if less).
 M.CRASH_FEE = 1000
--- From this much damage the helicopter has crashed: half of what BeamNG calls major, as for cars.
-M.CRASH_DAMAGE = 15000
+-- This much new damage within CRASH_SECONDS is a crash: half of what BeamNG calls major. Knocks, scrapes and hard
+-- landings that add up over a flight are not.
+M.CRASH_DAMAGE, M.CRASH_SECONDS = 15000, 2
 -- The towns listed on the Heli tab, nearest first.
 M.TOWNS = 5
 -- Back to my car swaps in place within RETURN_METRES of the car, landed; farther, Earth teleports
@@ -39,8 +40,22 @@ M.HIRE = M.PACKHORSE
 -- costs the same and follows the same rules, but needs a straight, clear road of about RUNWAY_METRES to take off and land.
 M.JAHASH = { model = 'ef_jahash', key = 'empty', config = 'vehicles/ef_jahash/empty.pc', name = 'Jahash' }
 M.RUNWAY_METRES = 300
+-- And the EF-4 test rocket, by the Hire EF-4 Rocket button: the same price and rules. It stands on its tail, so the point
+-- the game goes by is STANDS metres up, and it wants CLEAR_METRES of open ground all round.
+M.ROCKET = { model = 'ef_rocket', key = 'test', config = 'vehicles/ef_rocket/test.pc', name = 'Rocket' }
+M.STANDS, M.CLEAR_METRES = 9, 30
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
+
+-- Whether this damage reading makes it a crash. readings = the ones kept so far, oldest first, always with the one before
+-- this. now = the career's clock. Also returns how much was new.
+function M.crashed(readings, now, damage)
+  local least = damage
+  for _, r in ipairs(readings) do least = math.min(least, r.damage) end
+  while readings[1] and now - readings[1].at > M.CRASH_SECONDS do table.remove(readings, 1) end
+  readings[#readings + 1] = { at = now, damage = damage }
+  return damage - least >= M.CRASH_DAMAGE, damage - least
+end
 
 local function lower(s) return type(s) == 'string' and s:lower() or '' end
 -- Configs fitted with guns are left for when nothing else is installed.

@@ -1,0 +1,418 @@
+-- efRocketFlight: flies MadMerick's EF-4 test rocket (docs/ROCKET.md). The game glue only: it reads the pilot's controls and
+-- where the rocket is, hands them to lua/vehicle/earthFreightRocket/flight.lua and pushes every node alike, the way the
+-- Waler and the Jahash are flown. It also shows the flame and the re-entry glow, plays the sounds, tells the pilot how high
+-- and how fast it is, and writes to the log how the frame holds together on the way up. Its engines are off after spawning.
+local M = {}
+M.type = 'auxiliary'
+M.defaultOrder = 60
+
+local STEP = 1 / 2000            -- one physics step
+local PRESSED = 0.02             -- metres a leg is pushed in by when it carries weight
+local FEET = 4
+local THIN, SPACE = 12, 40        -- km up where the flame starts to spread, and where it is as wide as in space
+-- The legs are out of sight above LEGS_AWAY metres. Only their looks go: it always lands on the legs as they were built.
+local LEGS_AWAY = 60
+local REACH, FEEL_BELOW = 6000, 15000      -- metres the ground is felt for, and from how high above where it last stood
+local REST = 0.08                -- a stick this near its middle is let go
+local MARKS = { 100, 1000, 5000, 10000, 20000, 50000, 100000, 150000, 200000, 250000, 300000, 350000 }     -- heights noted in the log
+local SOUNDS = {
+  rumble = '/vehicles/ef_rocket/sounds/rumble.ogg', wind = '/vehicles/ef_jahash/sounds/wind.ogg',
+  thump = '/vehicles/ef_jahash/sounds/gear_thump.ogg', alarm = '/vehicles/ef_rocket/sounds/alarm.ogg',
+}
+
+local flight, s
+local nodes, cids, rest, weighed = nil, {}, {}, 0
+local lastF, lastU, lastS
+local ours, greeted, replay = false, false, false
+local clock, askedAt, hudAt, warned = 0, nil, 0, false
+local startZ, onGround, still, lastHeight = nil, false, 0, 0
+local leverAxis
+local loops, thump, standing = nil, nil, 1
+local watch, alarm, savedAt = {}, nil, nil       -- the rescue: its look ahead, its sound, and when it last took over
+local SAVED_SECONDS = 8
+local glowNow, flicker = 0, 0
+local burning, flameList, legList = 0, nil, nil  -- the flame shown now, and the props that are switched
+local earthView = true            -- whether the cockpit camera shows the Earth while its windows face space
+local heat, gNow = 15, 1          -- the belly's heat (degrees C) and the G-force, as the dials show them
+
+local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
+local function round(x, step) return math.floor(x / step + 0.5) * step end      -- online, every value that changes is sent
+local function say(words, seconds) if gui and gui.message then gui.message('Rocket: ' .. words, seconds, 'efRocket') end end
+local function shown(name) return tonumber(electrics.values[name]) or 0 end
+
+local function addInput(name)
+  input.state[name] = { val = 0, filter = 0, smootherKBD = newTemporalSmoothing(2.9, 2, 5, 0),
+                        smootherPAD = newTemporalSmoothing(10, 10, nil, 0), minLimit = -1, maxLimit = 1 }
+end
+
+local function value(name)
+  local x = clamp(tonumber(electrics.values[name .. '_input']) or 0, -1, 1)
+  return math.abs(x) < REST and 0 or x
+end
+
+local function nodeList(dt)
+  weighed = weighed + (dt or 0)
+  if nodes and weighed < 1 then return nodes end
+  weighed = 0
+  if not nodes then
+    nodes = {}
+    for _, n in pairs(v.data.nodes) do
+      nodes[#nodes + 1] = { cid = n.cid }
+      if n.name then cids[n.name], rest[n.name] = n.cid, n.pos or (n.posX and { x = n.posX, y = n.posY, z = n.posZ }) end
+    end
+  end
+  for _, n in ipairs(nodes) do n.mass = obj:getNodeMass(n.cid) end
+  return nodes
+end
+
+-- How far below pos the ground is, or nil with nothing in reach.
+local function groundBelow(pos)
+  local ok, d = pcall(function() return obj:castRayStatic(pos, vec3(0, 0, -1), REACH) end)
+  return ok and type(d) == 'number' and d < REACH and d or nil
+end
+
+-- How many legs carry weight.
+local function legsDown(u)
+  local base, down = obj:getNodePosition(cids.a0), 0
+  for leg = 1, FEET do
+    if (base - obj:getNodePosition(cids['s' .. leg])):dot(u) < rest.a0.z - rest['s' .. leg].z - PRESSED then down = down + 1 end
+  end
+  return down
+end
+
+-- Puts the legs away or gets them out, and has each show how far the ground pushes it up.
+local function showLegs(height, u)
+  electrics.values.efr_legs_away = height > LEGS_AWAY and 1 or 0
+  local base = obj:getNodePosition(cids.a0)
+  for leg = 1, FEET do
+    local pushed = rest.a0.z - rest['s' .. leg].z - (base - obj:getNodePosition(cids['s' .. leg])):dot(u)
+    electrics.values['efr_leg_' .. leg] = round(clamp(pushed, -0.2, 0.6), 0.01)
+  end
+end
+
+-- Sounds and sights: on the pilot's own copy and on another player's alike, from the electrics values.
+local function source(name, kind, node)
+  local ok, id = pcall(function() return obj:createSFXSource2(SOUNDS[name], kind, '', cids[node], 0) end)
+  if ok then return id end
+  log('W', 'efRocketFlight', 'no ' .. name .. ' sound: ' .. tostring(id))
+end
+
+local function startSounds()
+  if loops then return end
+  nodeList()
+  loops = {}
+  for name, node in pairs({ rumble = 'a0', wind = 'a3' }) do
+    local id = source(name, 'AudioDefaultLoop3D', node)
+    if id then obj:setVolumePitchCT(id, 0, 1, 0, 0); obj:playSFX(id); loops[name] = id end
+  end
+end
+
+-- Which flame to show (FLAMES in tools/blender/rocket_materials.py): five lengths low down, two that spread where the air
+-- is thin and two pale ones in space.
+local function flameFor(power, km)
+  if km < THIN then return clamp(math.ceil(power * 5), 1, 5) end
+  return (km < SPACE and 6 or 8) + (power > 0.6 and 1 or 0)
+end
+
+-- The flames' and the legs' own entries among the vehicle's props. The game draws those that are not hidden.
+local function switchedProps()
+  if not flameList then
+    flameList, legList = {}, {}
+    for _, prop in pairs(v.data.props or {}) do
+      local n = type(prop) == 'table' and type(prop.mesh) == 'string' and prop.mesh:match('^efr_flame_(%d)$')
+      if n then flameList[#flameList + 1] = prop; prop.flame = tonumber(n) end
+      if type(prop) == 'table' and type(prop.mesh) == 'string' and prop.mesh:find('^efr_leg_') then legList[#legList + 1] = prop end
+    end
+  end
+  return flameList, legList
+end
+
+local function show(dt)
+  local e, power = electrics.values, shown('efr_power')
+  -- Its flame, never quite still: thirty times a second it turns a little and its length trembles.
+  flicker = flicker + dt
+  if flicker >= 1 / 30 then
+    flicker = 0
+    e.efr_flicker = math.random(0, 5) * 60 + math.random(-6, 6)
+    burning = flameFor(power - (math.random() < 0.3 and 0.12 or 0), shown('efr_km'))
+  end
+  if power <= 0 then burning = 0 end
+  local flames, legs = switchedProps()
+  for _, prop in pairs(flames) do prop.hidden = prop.flame ~= burning end
+  for _, prop in pairs(legs) do prop.hidden = shown('efr_legs_away') > 0.5 end
+  if power > 0 or shown('efr_air') > 1 then startSounds() end
+  if replay and loops then
+    replay = false
+    for _, id in pairs(loops) do obj:playSFX(id) end
+  end
+  if loops then
+    if loops.rumble then obj:setVolumePitchCT(loops.rumble, power > 0 and 0.35 + 0.65 * power or 0, 0.8 + 0.3 * power, 0, 0) end
+    if loops.wind then obj:setVolumePitchCT(loops.wind, clamp(shown('efr_air') / 12, 0, 1) * 0.8, 0.7 + clamp(shown('efr_air') / 60, 0, 1) * 0.6, 0, 0) end
+  end
+  local down = shown('efr_down')
+  if standing == 0 and down > 0 then
+    if thump == nil then nodeList(); thump = source('thump', 'AudioDefault3D', 'a0') or false end
+    if thump then obj:setVolume(thump, clamp(down, 0.3, 1)); obj:playSFX(thump) end
+  end
+  standing = down
+end
+
+-- Near the ground, fire and rolling smoke blown out from under it. Higher, a trail of smoke left hanging in the air until
+-- the air is too thin to hold any. The numbers are the game's own kinds of particle.
+local BLAST_BELOW, TRAIL_BELOW = 70, 30000
+local puff = 0
+local function smoke(height, z, power, dt)
+  if power <= 0.02 or z > TRAIL_BELOW or not obj.addParticleByNodesRelative then return end
+  puff = puff + dt * (20 + 40 * power)
+  if puff < 1 then return end
+  puff = 0
+  pcall(function()
+    local from = cids['r0_' .. math.random(0, 7)]
+    if height < BLAST_BELOW then
+      local near = 1 - height / BLAST_BELOW
+      for leg = 1, FEET do
+        obj:addParticleByNodesRelative(cids['s' .. leg], cids.a0, -(8 + 26 * power) * near, math.random() < 0.5 and 52 or 43, 0, 1)
+      end
+      obj:addParticleByNodesRelative(from, cids.r1_0, -30 * power, 29, 0, 1)
+    end
+    obj:addParticleByNodes(from, cids.a1, -20, 81, 0.01, 1)
+  end)
+end
+
+-- How far the frame is out of shape (m): the length of the hull against how it was built.
+local function strain()
+  local worst = 0
+  for _, pair in ipairs({ { 'a0', 'tip' }, { 'r0_0', 'r3_4' }, { 'r0_2', 'r3_6' } }) do
+    local a, b = rest[pair[1]], rest[pair[2]]
+    local built = math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2 + (a.z - b.z) ^ 2)
+    worst = math.max(worst, math.abs((obj:getNodePosition(cids[pair[1]]) - obj:getNodePosition(cids[pair[2]])):length() - built))
+  end
+  return worst
+end
+
+local function note(pos, height, speed, now, dt)
+  for _, mark in ipairs(MARKS) do
+    if (lastHeight < mark) ~= (height < mark) then
+      log('I', 'efRocketFlight', string.format('%s %d m: z %.0f, %.0f m/s, %.0f%% fuel, out of shape by %.4f m, %.0f frames a second',
+        height > lastHeight and 'up past' or 'down past', mark, pos.z, speed, now.fuel * 100, strain(), 1 / dt))
+    end
+  end
+  lastHeight = height
+end
+
+local function far(m) return m < 1000 and string.format('%.0f m', m) or m < 100000 and string.format('%.1f km', m / 1000) or string.format('%.0f km', m / 1000) end
+local function way(climb) return math.abs(climb) < 1 and 'holding' or string.format('%s %.0f km/h', climb > 0 and 'climbing' or 'falling', math.abs(climb) * 3.6) end
+
+-- The landing guide in words, for flying by hand: what to do, how it stands, and how fast it may fall.
+local function guide(height, climb, u)
+  if s.mode == 'assisted' or onGround then return nil end
+  local g = flight.guide(height, climb, u.z)
+  if not g then return nil end
+  local todo = g.state == 'now' and 'BRAKE NOW' or g.state == 'soon' and string.format('Brake in %.0f s', math.ceil(g.seconds)) or 'Safe speed'
+  if g.lying and (g.state ~= 'good' or height < 3000) then todo = g.state == 'now' and 'STAND IT UP AND BRAKE' or 'Stand it up' end
+  return { state = g.lying and g.state == 'good' and height < 3000 and 'soon' or g.state, todo = todo, most = string.format('up to %.0f km/h is safe here', g.safe * 3.6) }
+end
+
+-- Assisted takes over from the pilot when nothing else can stop it in time.
+local function rescue(body, dt)
+  if s.mode == 'assisted' or not flight.mustSave(watch, s, body, dt) then return end
+  s.mode, s.on, leverAxis, savedAt = 'assisted', true, nil, clock
+  if alarm == nil then alarm = source('alarm', 'AudioDefault3D', 'a3') or false end
+  if alarm then obj:setVolume(alarm, 1); obj:playSFX(alarm) end
+  say('TOO FAST TO LAND. Assisted has taken over to save you. Press N to fly by hand again.', SAVED_SECONDS)
+  log('I', 'efRocketFlight', string.format('Assisted took over %.0f m up, falling at %.0f m/s', body.height, -body.vel.z))
+end
+
+local function hud(height, now, u, dt)
+  hudAt = hudAt + dt
+  if hudAt < 0.25 or not gui or not gui.message or playerInfo and playerInfo.anyPlayerSeated == false then return end
+  hudAt = 0
+  local help = guide(height, now.climb, u)
+  gui.message(string.format('%s up, %s. Engines %.0f%%. Fuel %.0f%%.%s%s', far(math.max(0, height)), way(now.climb), now.power * 100, now.fuel * 100,
+    now.belly and ' Belly first, braking on the air.' or now.returning and now.climb < 0 and ' Coming home by itself.' or '',
+    help and ' ' .. help.todo .. '.' or ''), 1.5, 'efRocketHud')
+end
+
+-- Tells the career's dash which flight mode is on, and how high it is (EarthFreightFlightMode in app.js).
+local toldMode, toldWait = nil, 0
+local function tellMode(height, climb, u, dt)
+  if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
+  toldWait = toldWait + dt
+  local mode = s.mode == 'assisted' and 'steady' or 'hands'
+  if mode == toldMode and toldWait < 0.2 then return end
+  toldMode, toldWait = mode, 0
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Rocket', mode = mode, height = far(math.max(0, height)), way = way(climb),
+    guide = guide(height, climb, u), saved = savedAt and clock - savedAt < SAVED_SECONDS and s.mode == 'assisted' or nil })
+end
+
+-- The dash's needles and lights (tools/blender/rocket_gauges.py lists them). push = the engines' and the air's, N for each kg.
+local function showDash(pos, height, f, u, push, now, dt)
+  local e = electrics.values
+  e.efr_km = clamp(round(math.max(0, pos.z) / 1000, pos.z < 20000 and 0.1 or 0.5), 0, 400)
+  e.efr_low = clamp(round(height, 1), 0, 1000)
+  e.efr_kmh = math.min(10000, round(now.speed * 3.6, 10))
+  e.efr_vsi = clamp(round(now.climb, 0.2), -50, 50)
+  e.efr_lean = round(math.deg(math.acos(clamp(u.z, -1, 1))), 1)
+  -- Which way its front points, while it is upright enough to have one: lying on its belly, where its nose points.
+  local to = math.abs(f.z) < 0.7 and f or u
+  e.efr_heading = round(math.deg(math.atan2(to.x, to.y)), 1) % 360
+  e.efr_fuel = round(now.fuel, 0.005)
+  -- The belly sheds its heat as light, so its heat goes by the fourth root of the wind's power.
+  local hot = math.max(15, (0.01 * now.flux / 5.67e-8) ^ 0.25 - 273)
+  heat = heat + (hot - heat) * math.min(1, dt / (hot > heat and 1.5 or 8))
+  e.efr_heat = clamp(round(heat, 5), 0, 2000)
+  gNow = gNow + ((onGround and 1 or push / 9.81) - gNow) * math.min(1, dt * 5)
+  e.efr_g = clamp(round(gNow, 0.1), 0, 16)
+  e.efr_w_engines = s.on and s.fuel > 0 and 1 or 0
+  e.efr_w_space = pos.z >= 100000 and 1 or 0
+  e.efr_w_belly = now.belly and 1 or 0
+  e.efr_w_heat = e.efr_glow > 0 and 1 or 0
+  e.efr_w_fuel = now.fuel < 0.12 and 1 or 0
+  e.efr_w_assist = s.mode == 'assisted' and 1 or 0
+  e.efr_w_hand = s.mode ~= 'assisted' and 1 or 0
+end
+
+local function fresh()
+  nodes, cids, rest = nil, {}, {}
+  lastF, askedAt, startZ, leverAxis = nil, nil, nil, nil
+  onGround, still, lastHeight, glowNow, warned = false, 0, 0, 0, false
+  watch, savedAt = {}, nil
+  heat, gNow = 15, 1
+  for leg = 1, FEET do electrics.values['efr_leg_' .. leg] = 0 end
+  for _, name in ipairs({ 'power', 'glow', 'air', 'down', 'flicker', 'legs_away' }) do electrics.values['efr_' .. name] = 0 end
+  electrics.values.efr_down, standing = 1, 1
+end
+
+local function init()
+  local ok, mod = pcall(require, 'earthFreightRocket/flight')
+  if not ok or type(mod) ~= 'table' then log('E', 'efRocketFlight', 'could not load the flight maths: ' .. tostring(mod)); return end
+  flight, s = mod, mod.new()
+  for _, name in ipairs({ 'efr_climb', 'efr_pitch', 'efr_roll', 'efr_yaw' }) do addInput(name) end
+  fresh()
+end
+
+-- A reset stands it up again with a full tank, its engines as they were.
+local function reset()
+  if not flight then return end
+  local on, mode = s.on, s.mode
+  s = flight.new()
+  s.on, s.mode, replay = on, mode, true
+  fresh()
+end
+
+-- Online, every player's game also has a copy of everyone else's, which BeamMP moves by itself.
+local function isOurs()
+  if v.mpVehicleType == 'R' then return false end
+  if not ours then ours = not playerInfo or playerInfo.anyPlayerSeated == true end
+  return ours
+end
+
+local function vec(t) return vec3(t.x, t.y, t.z) end
+
+local function updateGFX(dt)
+  if not flight or not dt or dt <= 0 or dt > 0.2 then return end
+  clock = clock + dt
+  if not isOurs() then return show(dt) end
+  if not greeted then
+    greeted = true
+    say('press I to light the engines, then hold W to climb.', 12)
+  end
+  local pos, vel = obj:getPosition(), obj:getVelocity()
+  local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
+  local side = f:cross(u)
+  local w = vec3(0, 0, 0)        -- how fast it turns, from how its axes moved since the last frame
+  if lastF then w = (lastF:cross(f) + lastU:cross(u) + lastS:cross(side)) * (0.5 / dt) end
+  lastF, lastU, lastS = f, u, side
+
+  local list, points = nodeList(dt), {}
+  for i, n in ipairs(list) do points[i] = { pos = obj:getNodePosition(n.cid), mass = n.mass } end
+  local total, mid, I = flight.massProperties(points)
+  if not total or not cids.a0 or not cids.tip then return end
+
+  -- The base's height above the ground: felt when near it, and measured from where it last stood when not.
+  local base = pos + obj:getNodePosition(cids.a0)
+  local feet = rest.a0.z * u.z
+  local below = (not startZ or base.z - startZ < FEEL_BELOW) and groundBelow(base)
+  startZ = startZ or base.z - (below or feet)
+  local height = (below or base.z - startZ) - feet
+
+  local legs = legsDown(u)
+  local was = onGround
+  onGround = legs >= 2 and vel:length() < 8
+  -- Resting on something one-sided: with the pilot holding it down and nothing moving, it has landed.
+  local up = value('efr_climb')
+  still = up < 0 and legs >= 1 and vel:length() < 0.3 and still + dt or 0
+  if still > 0.5 then onGround = true end
+  if onGround then startZ = base.z - (below or feet) end
+  if onGround ~= was then electrics.values.efr_down = onGround and round(clamp(-vel.z / 3, 0.1, 1), 0.05) or 0 end
+
+  local body = { vel = vel, w = w, f = f, u = u, total = total, I = I, z = pos.z, height = height, onGround = onGround }
+  rescue(body, dt)
+  local F, T, now = flight.update(s, { up = up, forward = value('efr_pitch'), right = value('efr_roll'), yaw = value('efr_yaw'), lever = leverAxis }, body, dt)
+  local push, alpha = flight.rigidPush(F, T, total, I)
+  push, alpha = vec(push) * dt, vec(alpha) * dt
+  local m = vec(mid)
+  for i, n in ipairs(list) do
+    obj:applyForceVector(n.cid, (push + alpha:cross(points[i].pos - m)) * (n.mass / STEP))
+  end
+
+  glowNow = glowNow + (now.glow - glowNow) * math.min(1, dt * 2)
+  local e = electrics.values
+  e.efr_power = s.on and s.fuel > 0 and round(math.max(now.power, 0.01), 0.01) or round(now.power, 0.01)
+  e.efr_glow = glowNow > 1.5 and 2 or glowNow > 0.4 and 1 or 0
+  e.efr_air = round(now.air, 1)
+  if now.fuel < 0.12 and not warned and not onGround then warned = true; say('fuel is low. Let go of W and let it bring you down.', 8) end
+  if now.fuel > 0.2 then warned = false end
+  showDash(pos, height, f, u, math.sqrt(F.x * F.x + F.y * F.y + F.z * F.z) / total, now, dt)
+  showLegs(height, u)
+  smoke(height, pos.z, now.power, dt)
+  hud(height, now, u, dt)
+  note(pos, height, now.speed, now, dt)
+  tellMode(height, now.climb, u, dt)
+  show(dt)
+end
+
+-- The keys and buttons ---------------------------------------------------------------------------------------------------
+-- Lights or stops the engines. In the air, stopping them takes a second press within three seconds.
+local function toggleEngines()
+  if not flight or v.mpVehicleType == 'R' then return end
+  if s.on then
+    if not onGround and not (askedAt and clock - askedAt <= 3) then
+      askedAt = clock
+      return say('you are flying. Press again to stop the engines.', 3)
+    end
+    s.on = false
+    return say('engines off. It refuels while it stands.', 4)
+  end
+  if s.fuel <= 0.01 then return say('the tank is empty.', 4) end
+  s.on, replay = true, true
+  say('engines lit. Hold W to climb, for as long as you dare. Let go and it comes home by itself. Hold S to set it down.', 10)
+end
+
+local function toggleMode()
+  if not flight or v.mpVehicleType == 'R' then return end
+  s.mode = s.mode == 'assisted' and 'simulation' or 'assisted'
+  leverAxis = nil
+  say(s.mode == 'assisted' and 'Assisted. Let go and it holds still, or comes home and stops above the ground.'
+    or 'by hand. W and S move the throttle and the stick turns it. Below 2 km, W and S set how fast you come down.', 6)
+end
+
+-- The Earth view in the cockpit (rocketCamera.lua), on or off.
+local function toggleEarthView()
+  if not flight or v.mpVehicleType == 'R' then return end
+  earthView = not earthView
+  if obj.queueGameEngineLua then
+    obj:queueGameEngineLua(string.format('if earthFreight_core and earthFreight_core.rocketEarthView then earthFreight_core.rocketEarthView(%s) end', tostring(earthView)))
+  end
+  say(earthView and 'the cockpit shows the Earth while it falls belly first.' or 'the cockpit keeps to its windows.', 4)
+end
+
+M.init = init
+M.reset = reset
+M.updateGFX = updateGFX
+M.toggleEngines = toggleEngines
+M.toggleMode = toggleMode
+M.toggleEarthView = toggleEarthView
+M.setLever = function(place) leverAxis = clamp(tonumber(place) or 0, 0, 1) end      -- a joystick's throttle, when flying by hand
+
+return M

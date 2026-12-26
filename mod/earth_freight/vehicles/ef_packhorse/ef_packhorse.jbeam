@@ -1716,7 +1716,7 @@
    ],
    [
     "engines",
-    "Start or stop engines",
+    "Start or stop the engines",
     "engines",
     "engines_x",
     "engines_y",
@@ -1749,7 +1749,7 @@
    ],
    [
     "assists",
-    "Toggle flight assists",
+    "Assisted flight on or off",
     "assists",
     "assists_x",
     "assists_y",
@@ -1782,7 +1782,7 @@
    ],
    [
     "systems",
-    "Read flight status",
+    "Read out the flight status",
     "systems",
     "systems_x",
     "systems_y",
@@ -1884,24 +1884,24 @@
    ],
    [
     "toggle_toggleEngines",
-    "Start or stop engines",
-    "Start or stop engines",
+    "Start or stop the engines",
+    "Start or stop the engines",
     {
      "onDown": "local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.toggleEngines() end"
     }
    ],
    [
     "toggle_toggleAssists",
-    "Toggle flight assists",
-    "Toggle flight assists",
+    "Assisted flight on or off",
+    "Assisted flight on or off",
     {
      "onDown": "local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.toggleAssists() end"
     }
    ],
    [
     "toggle_showStatus",
-    "Read flight status",
-    "Read flight status",
+    "Read out the flight status",
+    "Read out the flight status",
     {
      "onDown": "local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.showStatus() end"
     }
@@ -2896,20 +2896,20 @@
    [
     "assists",
     0.13,
-    -5.53,
-    1.27
+    -5.46,
+    1.25
    ],
    [
     "assists_x",
     0.43,
-    -5.53,
-    1.27
+    -5.46,
+    1.25
    ],
    [
     "assists_y",
     0.13,
-    -5.53,
-    1.57
+    -5.46,
+    1.55
    ],
    [
     "systems",
@@ -6535,15 +6535,15 @@
    ],
    [
     "assists",
-    "s0fl"
-   ],
-   [
-    "assists",
     "s1fl"
    ],
    [
     "assists",
-    "s0rc"
+    "s0fl"
+   ],
+   [
+    "assists",
+    "s0fr"
    ],
    [
     "assists_x",
@@ -6555,15 +6555,15 @@
    ],
    [
     "assists_x",
-    "s0fl"
-   ],
-   [
-    "assists_x",
     "s1fl"
    ],
    [
     "assists_x",
-    "s0rc"
+    "s0fl"
+   ],
+   [
+    "assists_x",
+    "s0fr"
    ],
    [
     "assists_y",
@@ -6575,15 +6575,15 @@
    ],
    [
     "assists_y",
-    "s0fl"
-   ],
-   [
-    "assists_y",
     "s1fl"
    ],
    [
     "assists_y",
-    "s0rc"
+    "s0fl"
+   ],
+   [
+    "assists_y",
+    "s0fr"
    ],
    [
     "systems",

@@ -1,0 +1,18 @@
+{
+  "bindings": [
+    {
+      "action": "efr_climb",
+      "control": "yaxis",
+      "isInverted": true
+    },
+    {
+      "action": "efr_yaw",
+      "control": "xaxis"
+    }
+  ],
+  "devicetype": "joystick",
+  "guid": "{0405044F-0000-0000-0000-504944564944}",
+  "name": "T.A320 Pilot",
+  "version": 1,
+  "vidpid": "0405044F"
+}

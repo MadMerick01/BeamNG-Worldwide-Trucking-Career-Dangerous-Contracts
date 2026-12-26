@@ -484,6 +484,8 @@ Real tandem helicopters cannot be flown safely without stability augmentation in
 
 The player flies with named helicopter controls, and the assists sit between those controls and the mixer. By default (**Assisted** mode) the stick sets a lean angle, letting go levels the helicopter and holds its height, and a keyboard player can fly the whole game without touching a joystick.
 
+See [shared flight modes](FLIGHT_MODES.md) for the current manual modes, wind and rotor hub loads.
+
 ### Named controls
 
 One `input_actions_ef_packhorse.json` file defines these, so they show up under the vehicle’s own section in BeamNG’s Controls menu:
@@ -815,6 +817,10 @@ Instruments are dash props and textures driven by electrics values, like car gau
 
 **Built so far:** `earthFreightHeli/gauges.lua` works out exhaust heat, oil pressure and oil heat for each engine, hydraulic pressure, volts and the warning lights from the turbine model, and `efHeliFlight.lua` publishes them as `efh_*` values. Each side of the dash shows its own engine. `tools/blender/lifter_gauges.py` ties needles and lights to those values. A warning light is a clear pane whose material `glowMap` swaps for the dials' picture. The horizon's ball rolls while the small wings in front of it rise and fall with the nose, because one prop follows only one value. The map and systems screens, the radio and the SLING light are still only pictures.
 
+### Clicking in the cockpit
+
+The pilot can click the red engine levers and the switches left of them on the pedestal (Assisted on or off), and the right centre screen, which reads out engines, rotor speed, fuel, flight mode, height, climb and any lit cautions for eight seconds. Height there is from the lowest part of the frame to fixed ground within 40 m. The levers and screens themselves do not move or change. `PANEL` in `make_packhorse_jbeam.py` says where they are.
+
 ### HUD in the trucking mod
 
 While flying, the trucking HUD shows a small heli panel instead of the truck’s job strip: speed, height over ground, rotor rpm, torque, fuel, assist mode, hook load, and warnings. It reads the same electrics values as the cockpit, so the two always agree. Section 16 covers where it goes.
@@ -1009,9 +1015,3 @@ Every number below is a one-line setting at the top of its file, with a comment,
 - J. Gordon Leishman, *Principles of Helicopter Aerodynamics*: momentum and blade element theory, ground effect, tandem overlap.
 - Gareth Padfield, *Helicopter Flight Dynamics*: stability, control and simulation models.
 - BeamNG documentation on jbeam, vehicle Lua controllers and couplers: the game’s own reference for sections 4, 5 and 12.
-
-### Waler cockpit interaction
-
-In the driver view, look down at the centre pedestal. Click the paired red engine levers to start or stop both engines. In flight, stopping requires a second press within three seconds. The small switch bank to the left of the levers toggles flight assists. The yellow-backed ramp control stays separate.
-
-Click the right of the two centre screens for a six-second readout of engines, rotor speed, fuel, assists, ground range, vertical speed and brakes. Active engine, fuel, oil, rotor, hydraulic, door and ramp cautions appear underneath. Range uses the vehicle reference point and static terrain within 40 m. It does not measure wheel clearance. The screen artwork and levers themselves remain static. The speed needle shows horizontal ground speed while the climb needle shows vertical speed.

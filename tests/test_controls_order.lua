@@ -26,5 +26,5 @@ for name, a in pairs(actions) do
   seen[a.order], count = name, count + 1
 end
 for i, name in ipairs({ 'efh_pitch', 'efh_roll', 'efh_yaw', 'efh_collective', 'efh_throttle' }) do T.eq(seen[i / 100], name, name .. ' is an axis near the top') end
-T.eq(count, 18, 'all of them')
+T.eq(count, 19, 'all Waler controls including Realistic mode')
 T.done('test_controls_order')

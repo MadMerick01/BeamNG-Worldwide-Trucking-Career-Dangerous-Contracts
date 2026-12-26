@@ -29,6 +29,7 @@ local brakeKey = 0      -- the wheel brake key or axis, 0 to 1
 local burnt, burnWait = 0, 0     -- litres used but not yet taken from the tank, and seconds since they last were
 local sentBrake, sentPark, sentAt   -- what the wheels were last told, and seconds since
 local askedAt           -- when stopping the engines in the air was last asked for
+local clearance         -- metres from its lowest part down to the ground, nil when that is too far to feel
 local clock, greeted, warned = 0, false, false
 local loops   -- the playing sounds: name to sound id
 local cids, torn = {}, {}     -- node name to its number, and the doors and ramp that have come off
@@ -161,9 +162,9 @@ local function timeOfDay()
   return ok and type(t) == 'table' and (t.hour % 12 + t.min / 60) or 0
 end
 
--- The dash's needles: horizontal ground speed (km/h), height above sea level (m), climb (m/s), heading (degrees from north), lean
--- (degrees, right positive) and the nose (degrees, up positive, as far as the horizon shows). s points to the
--- helicopter's right.
+-- The dash's needles: speed over the ground (km/h), height above sea level (m), climb (m/s), heading (degrees from
+-- north), lean (degrees, right positive) and the nose (degrees, up positive, as far as the horizon shows). s points to
+-- the helicopter's right.
 local function showGauges(pos, vel, f, s)
   local e = electrics.values
   e.efh_aspd = math.min(300, round(math.sqrt(vel.x^2 + vel.y^2) * 3.6, 1))
@@ -219,6 +220,17 @@ end
 
 local function say(words, seconds) if gui and gui.message then gui.message(words, seconds, 'efHeli') end end
 
+-- Tells the career's dash which flight mode is on (EarthFreightFlightMode in app.js): at once when it changes, and twice a
+-- second for a dash that has only just opened.
+local toldMode, toldWait = nil, 0
+local function tellMode(mode, dt)
+  if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
+  toldWait = toldWait + dt
+  if mode == toldMode and toldWait < 0.5 then return end
+  toldMode, toldWait = mode, 0
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Waler', mode = mode })
+end
+
 -- The fuel tank, or nil when the game has none for us: then the engines run without fuel.
 local function tank()
   if not energyStorage or not energyStorage.getStorage then return nil end
@@ -260,6 +272,7 @@ end
 local function newState(from)
   local s = flight.new(from.rotor, from.mixer, from.assists, from.turbine, from.ground, from.damage)
   s.modules = from
+  M.windSample, s.wind = from.air.new('efHeliFlight')
   return s
 end
 
@@ -271,7 +284,7 @@ local function init()
   gauges, dash = load('gauges'), nil
   electrics.values.efh_ng, electrics.values.efh_steer, electrics.values.efh_starting = 0, 0, 0
   local parts = {}
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'turbine', 'ground', 'damage', 'air' }) do
     parts[name] = load(name)
     if not parts[name] then flight = nil end
   end
@@ -329,8 +342,10 @@ local function feelDamage(pos, vel, f, u, s, dt)
         local ok, far = pcall(function() return obj:castRayStatic(from, s * -math.cos(a) + f * -math.sin(a), long) end)
         if ok and type(far) == 'number' then reach = math.min(reach, far / long) end
       end
+      local left = d.rotors[i]
       local struck = reach < 1 and harm.strike(d, i, reach, n)
-      if struck then broke(struck == 'lost' and 'rotor' or 'hit', i) end
+      -- Touching again with blades that are as chipped as they get does no more harm.
+      if struck and d.rotors[i] < left then broke(struck == 'lost' and 'rotor' or 'hit', i) end
     end
   end
   local bent = obj.getDissipatedEnergy and obj:getDissipatedEnergy() or 0
@@ -388,8 +403,9 @@ local function updateGFX(dt)
   feelDamage(pos, vel, f, u, s, dt)
   local front, rear = obj:getNodePosition(hubs.front), obj:getNodePosition(hubs.rear)
   local below = groundBelow(pos)
+  clearance = below and below + lowest
   local body = {
-    vel = vel, w = w, f = f, u = u, mid = mid, total = total, I = I, z = pos.z,
+    vel = vel, wind = state.wind(dt, state.pilot.mode == 'assisted'), w = w, f = f, u = u, mid = mid, total = total, I = I, z = pos.z,
     hubs = { front = front, rear = rear },
     heights = { front = below and below + front.z, rear = below and below + rear.z },
     belly = below and below + lowest,
@@ -402,9 +418,20 @@ local function updateGFX(dt)
   state.airborne = not readings.onGround
   local push, alpha = flight.rigidPush(F, T, total, I)
   push, alpha = vec(push) * dt, vec(alpha) * dt
+  if state.pilot.mode == 'off' then
+    for i, n in ipairs(list) do
+      if n.cid == hubs.front then points[i].source = 'front'
+      elseif n.cid == hubs.rear then points[i].source = 'rear' end
+    end
+    local dv, dw = flight.localLoads(points, mid, total, I,
+      {front=readings.front.force, rear=readings.rear.force}, dt)
+    push, alpha = push - vec(dv), alpha - vec(dw)
+  end
   local m = vec(mid)
   for i, n in ipairs(list) do
-    obj:applyForceVector(n.cid, (push + alpha:cross(at[i] - m)) * (n.mass / STEP))
+    local impulse = (push + alpha:cross(at[i] - m)) * n.mass
+    if points[i].kick then impulse = impulse + vec(points[i].kick) end
+    obj:applyForceVector(n.cid, impulse * (1/STEP))
   end
 
   electrics.values.efh_rpm = readings.rpm
@@ -420,14 +447,23 @@ local function updateGFX(dt)
   showEngines(readings, stick.fuelled, dt)
   showRotors(readings.rpm, readings.power / 1000, readings.engines.ng, dt)
   showGauges(pos, vel, f, s)
+  tellMode(state.pilot.mode == 'off' and 'simulation' or state.pilot.mode, dt)
 end
 
 -- Assists on and off (the Assists key).
 local function toggleAssists()
-  if not state then return end
+  if not state or v.mpVehicleType == 'R' then return end
   state.pilot.mode = state.pilot.mode == 'assisted' and 'off' or 'assisted'
   state.assists.reset(state.pilot)
-  say('Waler assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off'), 3)
+  say('Waler assists ' .. (state.pilot.mode == 'assisted' and 'on' or 'off. Simulation. Manual collective and full wind.'), 3)
+end
+
+local function toggleRealistic()
+  if not state or v.mpVehicleType == 'R' then return end
+  if state.pilot.mode == 'realistic' then return toggleAssists() end
+  state.pilot.mode = 'realistic'
+  state.assists.reset(state.pilot)
+  say('Waler Realistic. Rate damping, manual collective and full wind.', 4)
 end
 
 -- A joystick's throttle as the collective lever, 0 to 1 (the collective lever axis).
@@ -438,7 +474,7 @@ local function setBrake(place) brakeKey = math.max(0, math.min(1, tonumber(place
 
 -- Starts or stops the engines (the Engines key). In the air, stopping them takes a second press within three seconds.
 local function toggleEngines()
-  if not state then return end
+  if not state or v.mpVehicleType == 'R' then return end
   local e = state.engines
   if e.on then
     if state.airborne and not (askedAt and clock - askedAt <= 3) then
@@ -458,34 +494,43 @@ local function toggleEngines()
   say('Waler engines starting. Wait for the rotors to reach full speed.', 5)
 end
 
--- Read back the live instruments on demand without a permanent HUD overlay.
+-- The dash's caution lights that showStatus puts into words. The last three are always lit with the rotors stopped.
+local CAUTIONS = {
+  { 'fire1', 'left engine wrecked' }, { 'fire2', 'right engine wrecked' }, { 'fuel', 'fuel is low' }, { 'doors', 'a door is open' },
+  { 'ramp', 'the ramp is down' }, { 'oil', 'oil pressure', true }, { 'rpm', 'rotor speed', true }, { 'hyd', 'hydraulics', true },
+}
+local MODE_NAMES = { assisted = 'Assisted', realistic = 'Realistic', off = 'Simulation' }
+
+-- Reads the helicopter's state out in a short message (a click on the right centre screen).
 local function showStatus()
   if not state or v.mpVehicleType == 'R' then return end
   local e, fuel = electrics.values, tank()
-  local height = groundBelow(obj:getPosition())
-  local range = height and height >= 0 and string.format('%.1f m below reference', height) or 'Ground out of range'
-  local litres = fuel and string.format('%.0f L', fuel.remainingVolume) or 'Fuel unavailable'
-  local engine = not state.engines.on and 'OFF' or (e.efh_starting == 1 and 'STARTING' or 'ON')
-  local alerts = {}
-  for _, lamp in ipairs({
-    {'fire1','Left engine damage'}, {'fire2','Right engine damage'}, {'fuel','Low fuel'},
-    {'oil','Oil pressure'}, {'rpm','Rotor speed'}, {'hyd','Hydraulics'},
-    {'doors','Check doors'}, {'ramp','Check ramp'}
-  }) do
-    if e['efh_w_' .. lamp[1]] == 1 then alerts[#alerts+1] = lamp[2] end
+  local engines = not state.engines.on and 'off' or e.efh_starting == 1 and 'starting' or 'on'
+  local words = { string.format('Waler: engines %s, rotors %.0f RPM.', engines, e.efh_rpm or 0) }
+  if fuel then words[#words + 1] = string.format('Fuel %.0f L.', fuel.remainingVolume) end
+  words[#words + 1] = MODE_NAMES[state.pilot.mode] .. ' flight.'
+  if not state.airborne then
+    words[#words + 1] = 'On the ground, ' .. ((e.parkingbrake or 0) > 0 and 'parked.' or 'brakes off.')
+  else
+    words[#words + 1] = clearance and string.format('%.0f m above the ground,', math.max(0, clearance)) or 'More than 40 m up,'
+    local climb = e.efh_vsi or 0
+    words[#words + 1] = math.abs(climb) < 0.3 and 'level.' or string.format('%s at %.1f m/s.', climb > 0 and 'climbing' or 'coming down', math.abs(climb))
   end
-  local warnings = #alerts > 0 and ('\n' .. table.concat(alerts, ' | ')) or ''
-  say(string.format('Waler | Engines %s | %.0f RPM | %s | Assists %s\n%s | Vertical %+.1f m/s | Brake %s',
-    engine, e.efh_rpm or 0, litres, state.pilot.mode == 'assisted' and 'ON' or 'OFF',
-    range, e.efh_vsi or 0, (e.parkingbrake or 0) > 0 and 'PARK' or ((e.brake or 0) > 0 and 'ON' or 'OFF')) .. warnings, 6)
+  local running, wrong = state.engines.on or state.airborne, {}
+  for _, c in ipairs(CAUTIONS) do
+    if e['efh_w_' .. c[1]] == 1 and (running or not c[3]) then wrong[#wrong + 1] = c[2] end
+  end
+  if #wrong > 0 then words[#words + 1] = 'Check: ' .. table.concat(wrong, ', ') .. '.' end
+  say(table.concat(words, ' '), 8)
 end
 
-M.showStatus = showStatus
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
+M.toggleRealistic = toggleRealistic
 M.toggleAssists = toggleAssists
 M.toggleEngines = toggleEngines
+M.showStatus = showStatus
 M.setBrake = setBrake
 M.setThrottle = setThrottle
 

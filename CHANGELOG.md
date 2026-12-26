@@ -6,6 +6,77 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 517 · 26 Dec 2026
+
+- **The rocket's legs now disappear above 60 m** and are back in place below that, ready to land. They no longer float beside it in flight. Your saves still work.
+
+## Build 516 · 26 Dec 2026
+
+- **Landing the rocket by hand is much easier.** A guide under your height on the HUD shows how fast you may fall. It turns yellow and counts down to braking, then red when you must brake now.
+- Flying by hand, upright and falling below 2 km, W and S now set how fast you come down instead of the engine power. Let go and it holds that speed and stops drifting. The last 40 m are slowed for you.
+- If you are about to crash while flying by hand, an alarm sounds and Assisted takes over to save you. The HUD says so, and N gives you the controls back. It can't save you with an empty tank.
+- With a joystick throttle, the middle of the lever holds the rocket still during a landing and pulling it back comes down. After landing, pull it right back before you take off again. Your saves still work.
+- The rocket's legs now slide straight up into the ends of its fins in flight. They were sliding sideways and floating beside the rocket.
+
+## Build 515 · 26 Dec 2026
+
+- **The rocket stands on its legs again.** They were lying on the ground beside its fins. Your saves still work.
+
+## Build 514 · 26 Dec 2026
+
+- **You can hire the EF-4 rocket.** Press Hire EF-4 Rocket in the Garage's Shop or beside Relocate, for $1,000, the same as the Waler and the Jahash. Park on flat, open ground first, as it stands up where your car is. Your car waits until you press Back to my car.
+- The rocket's cockpit has working dials for both seats: height, height above the ground, speed, climb, lean and heading, with fuel, engine power, belly heat and G-force between them.
+- Lights on its dash show when the engines are lit, when you are in space, when it is falling belly first, when the belly is hot and when fuel is low.
+- The flight mode is clearer in the Waler, the Jahash and the rocket: a larger, coloured label on the HUD, with the key that changes it. The rocket also shows ASSISTED or BY HAND on its cockpit dash.
+- Flying the rocket by hand, the engines now also cut in time to stop short of 390 km.
+- The rocket now climbs to 390 km, as high as it can go before the Earth starts to look wrong. It used to stop at 250 km.
+- The outside camera no longer spins and shakes round the rocket as it climbs and falls. It stays behind it, and you can still turn and zoom it.
+- The rocket no longer turns back into your own car in the middle of a flight. When you took it from the game's vehicle selector, the career thought you had driven off without paying. It now waits until you have landed. A rocket from the Hire button stays yours until you press Back to my car.
+- The rocket can't be damaged any more, so a hard landing costs you nothing.
+- Its legs fold away as it climbs and come out again before it lands.
+- Your height is shown in large numbers on the HUD while you fly the rocket, with how fast you are climbing or falling.
+- When the rocket falls belly first its windows face space, so the cockpit camera now moves outside to show you the Earth below, and goes back in when the rocket stands up. Press B to turn this off or on.
+- The engines' flames are longer, brighter and flicker. They spread out in thin air and turn into a wide, pale plume in space. They light up the ground, blow smoke across it at take-off and landing, and leave a trail of smoke on the way up.
+- The help page covers all of this. Your saves still work.
+
+## Build 513 · 26 Dec 2026
+
+- **A test rocket you can fly to space.** The EF-4 is in the game's vehicle selector under Earth Freight. Press I to light the engines and hold W: it climbs to about 250 km. Let go and it falls back belly first, glowing, turns upright and stops 40 m above the ground by itself. Hold S to land. It is an early version for fun, so it can't be hired, bought or used for jobs yet.
+- The rocket has its own controls for keyboard, gamepad and joystick, a flame that grows with the power, engine noise, and your height, speed and fuel on the screen. Press N to fly it by hand.
+- The help page has a new Rocket section. Your saves still work, and nothing else has changed.
+
+## Build 512 · 26 Dec 2026
+
+- **The EF-2 Waler and EF-3 Jahash now have pictures in the vehicle selector.** Their tiles used to say "Missing preview".
+- The Jahash's own pictures now show how it looks today, and its Freight version shows the open hatch with a cargo box inside.
+- Your saves still work.
+- **You can hear the EF-3 Jahash land.** The tyres chirp as they touch, the wheels thump louder the harder you come down, the legs groan after a heavy landing, and the wheels rumble as you roll. Other players' planes sound the same online.
+- The dash shows the flight mode in small print the whole time you fly the EF-2 Waler or the Jahash: Assisted, Realistic or Simulation. Beside it are the keys that change it, N and Shift+N.
+- A gentle landing in the Jahash no longer ends your hire as a crash. Only one hard hit counts now, or losing a wing or the tail. Small knocks used to add up over the whole flight, and the propeller tips brushing bumpy ground kept adding more. The same goes for the EF-2 Waler.
+- If the Jahash's engine fails in the air, you keep the hire and can glide down.
+- Your saves still work.
+
+## Build 510 · 26 Dec 2026
+
+- The Jahash and Waler still start in Assisted. Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls. Press N from either manual mode to return to Assisted.
+- Both aircraft respond to environmental wind when BeamNG provides a wind vector. Assisted uses half wind. Manual modes add small gusts and use full wind.
+- Simulation puts part of the wing or rotor load directly onto the frame. The Jahash shifts lift aft as it stalls and the Waler models wake passing between its rotors.
+
+## Build 509 · 25 Dec 2026
+
+- **The EF-3 Jahash has a far more detailed model, inside and out.** Outside it has cabin windows you can see through, door hinges and handles, steps, cooling slats, fuel caps, aerials, landing lights, a red beacon, brakes, extra wing struts and a tail skid.
+- The Jahash's paint now shows panel lines, rivets, dust, exhaust stains and chips, and its metal, floor and seats have their own textures.
+- The freight bay has padded walls, a cargo net behind the pilots, tie-down rings and straps, ducts and pipes overhead, a fire extinguisher and a first-aid box.
+- The Jahash's cockpit has seat belts, rudder pedals, engine levers, door panels, overhead switches and a compass. These are for show: they don't move yet.
+- It flies and carries the same as before, and your saves still work.
+
+## Build 507 · 25 Dec 2026
+
+- **The needles on the gauges can now be seen** in the EF-3 Jahash and the EF-2 Waler. They were moving all along, but they faced away from the pilots, so the game never drew them.
+- The Jahash's cabin has solid walls when you look in through the hatch. Before, you could see straight out through the sides.
+- The dark stripes on both sides of the Jahash and its windows now show from every side.
+- Your saves still work.
+
 ## Build 506 · 25 Dec 2026
 
 - **The EF-3 Jahash has a working dashboard.** The pilot now has dials for speed, height, heading and climb, an artificial horizon and a slip ball, and nine small gauges for the propeller, engine, oil, fuel, volts and flaps. The passenger has speed, height and a clock with your own time.

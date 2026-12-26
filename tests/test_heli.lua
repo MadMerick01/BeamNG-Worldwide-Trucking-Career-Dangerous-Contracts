@@ -314,8 +314,20 @@ do
   local d, da, dg = game()
   hire(d, dg)
   d.profile.progression.balance = 300
-  dg.damage = heli.CRASH_DAMAGE + 10; d:tick(0.1)
+  d:tick(0.1); dg.damage = heli.CRASH_DAMAGE + 10; d:tick(0.1)
   T.eq(d.profile.progression.balance, 0, 'all the money')
+end
+
+-- Small knocks that add up over a flight are not a crash. One hard hit after them is, also after a slow frame.
+do
+  local c, a, g = game()
+  hire(c, g)
+  for _ = 1, 40 do g.damage = g.damage + 1500; c:tick(0.5) end
+  T.eq(c.hire.crashed, nil, 'knocks add up to 60,000 and the hire goes on')
+  g.damage = 0; c:tick(0.5); T.eq(c.hire.crashed, nil, 'so does a repair')
+  g.damage = heli.CRASH_DAMAGE - 10; c:tick(0.5); T.eq(c.hire.crashed, nil, 'a firm landing is not a crash')
+  F.advance(c, heli.CRASH_SECONDS + 1)
+  g.damage = g.damage + heli.CRASH_DAMAGE + 10; c:tick(5); T.eq(c.hire.crashed, true, 'a hard hit is')
 end
 
 -- A reload while flying: the hire is not saved.

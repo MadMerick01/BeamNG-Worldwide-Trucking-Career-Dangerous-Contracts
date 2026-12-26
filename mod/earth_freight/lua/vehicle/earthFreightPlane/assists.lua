@@ -34,6 +34,12 @@ end
 function M.step(s, pitch, roll, yaw, a, dt)
   s.air = clamp(s.air + (a.onGround and -dt or dt) / M.BLEND, 0, 1)
   if not s.on then
+    if s.realistic and not a.onGround then
+      -- Rate feedback only. No angle-of-attack limiter or auto-trim.
+      pitch = pitch - 0.35*a.q
+      roll = roll - 0.22*a.p
+      yaw = yaw - 0.30*a.r
+    end
     s.elevator = clamp(pitch + s.trim, -1, 1)
     return s.elevator, clamp(roll, -1, 1), clamp(yaw, -1, 1)
   end

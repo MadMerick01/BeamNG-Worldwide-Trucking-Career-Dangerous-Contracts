@@ -206,7 +206,7 @@ for _, online in ipairs({ true, false }) do
   T.eq(c:view().heli.hired.hum, nil, 'no Rhino hum'); T.check(not c:rhinoThrust('up', true), 'no thrust sounds')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   T.check(c:awayText():find('Hire EF-2 Waler tab', 1, true) ~= nil, 'career buttons say so')
-  g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+  c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
@@ -230,7 +230,7 @@ for _, online in ipairs({ true, false }) do
   T.check(c:awayText():find('hired Jahash. Press Back to my car on the Hire EF-3 Jahash tab', 1, true) ~= nil, 'career buttons say so')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   if online then
-    g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+    c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
     T.eq(c:view().flash.title, 'JAHASH CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
   else
     ac.height = function() return 0.9 end
@@ -244,6 +244,29 @@ do
   c:hireHeli('plane'); c:hireHeli('plane'); g.model = 'pickup'
   F.advance(c, heli.SPAWN_SECONDS + 1)
   T.eq(c.hire, nil, 'called off'); T.eq(c.profile.progression.balance, 5000, 'refunded'); T.check(c.heliFeedback:find('The Jahash did not turn up', 1, true) ~= nil, 'and says so')
+end
+
+-- The EF-4 rocket, beside them: its own button, the same price and rules. It stands nine metres up the way the game measures.
+do
+  local file = io.open(dir .. '/../mod/earth_freight/' .. heli.ROCKET.config); T.check(file ~= nil, 'the rocket ships'); if file then file:close() end
+  local c, _, g, ac = game(true, heli.PACKHORSE)
+  g.configParts[heli.ROCKET.config] = { body = 'ef_rocket' }
+  T.check(c:view().heli.rocket.hireAllowed, 'on offer'); T.check(not c:hireHeli('rocket'), 'the first press asks')
+  local v = c:view().heli
+  T.check(v.rocket.armed and not v.plane.armed and not v.armed, 'only its own button'); T.check(v.feedback:find('open ground', 1, true), 'and says what it needs')
+  T.check(c:hireHeli('rocket'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid'); T.eq(g.spawns[#g.spawns].config, heli.ROCKET.config, 'the rocket spawned')
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c:view().flash.title, 'ROCKET HIRED', 'told so'); v = c:view().heli
+  T.eq(v.craft, 'Rocket', 'named so'); T.check(v.hired.rocket and not v.hired.plane, 'the HUD knows which')
+  T.check(c:awayText():find('hired Rocket. Press Back to my car on the Hire EF-4 Rocket tab', 1, true) ~= nil, 'career buttons say so')
+  ac.height = function() return nil end
+  c:tick(1); local up = c.hire.airborne; c:tick(1); T.check(c.hire.airborne > up, 'far too high to feel the ground still counts as flying')
+  g.damage = 90000; c:tick(1); T.check(c.hire and not c.hire.crashed, 'no crash in a rocket'); g.damage = 0
+  ac.height = function() return 40 end; T.near(c:view().heli.hired.height, 31, 1e-9, 'its feet are lower')
+  c:backToCar(); T.check(not c:backToCar() and c.heliFeedback:find('Land first', 1, true), 'not from the air')
+  ac.height = function() return 9.1 end
+  c.backArmed = false; c:backToCar(); T.check(c:backToCar(), 'standing on its legs is landed'); c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
 end
 
 -- The Hover Rhino, if it is put back on hire: no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
@@ -277,7 +300,7 @@ do
   T.check(c:rhinoThrust('down', false), 'Thrust down let go'); T.eq(sent[#sent].data.held, false, 'let go')
   T.check(not c:rhinoThrust('sideways', true), 'nothing else'); T.eq(#sent, 2, 'nothing sent for it')
   -- A crash: the same insurance as the helicopter's.
-  g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+  c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 

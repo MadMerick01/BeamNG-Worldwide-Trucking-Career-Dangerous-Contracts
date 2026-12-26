@@ -53,7 +53,9 @@ Build step 2, and the controls and assists of step 3. It is in the vehicle selec
 
 | File | Job |
 | --- | --- |
-| `tools/blender/export_jahash.py` | Joins the Blender model into 26 meshes, cuts the flaps, ailerons, elevator and rudders free, and takes the pictures |
+| `tools/blender/jahash_details.py` | The cabin windows and the small fittings outside, in the freight bay and at the seats |
+| `tools/blender/jahash_skin.py`, `tools/make_jahash_textures.py` | Where the paint picture lies on the aircraft, and the paint picture itself: panel lines, rivets, dust and soot |
+| `tools/blender/export_jahash.py` | Joins the Blender model into about 50 meshes, cuts the flaps, ailerons, elevator and rudders free, and takes the pictures |
 | `tools/blender/make_jahash_jbeam.py` | Writes the jbeam, the freight bay, the materials and the configurations |
 | `tools/blender/jahash_layout.py`, `jahash_materials.py` | What those two share |
 | `tools/make_jahash_sounds.py` | Makes the propeller and stall horn; the turbine, starter and hatch motor are the Waler’s |
@@ -61,6 +63,10 @@ Build step 2, and the controls and assists of step 3. It is in the vehicle selec
 | `earthFreightPlane/engine.lua`, `ground.lua`, `assists.lua`, `sound.lua` | Turbine and propeller speed, wheels, assists, sounds |
 | `vehicles/ef_jahash/lua/controller/efPlaneFlight.lua` | The only file that calls the game |
 | `tests/test_plane_game.lua` | Checks the files and flies the finished controller in a pretend game |
+
+**Parked structure check.** After regenerating the JBeam, run `python3 tools/blender/check_jahash.py` with NumPy. The intact, unsupported frame should have exactly six free motions. Any more indicate an unrestrained joint. With vertical axle supports, the check estimates deck settlement and tip deflection under gravity and spring preload. It uses the fuel nodes and places the combined cargo weight at the centre of the three boxes.
+
+For the build 506 frame, predicted deck settlement ranges from 1 mm dry to 45 mm with 390 kg of fuel and 920 kg of cargo. Each tip drops about 12–14 mm relative to the deck. The 50 mm tip, 2 mm asymmetry and 150 mm deck limits are regression thresholds. The calculation omits tyre flex, bump stops, contact, damage and dynamic loads. Verify parking and taxi in BeamNG.
 
 Where it differs from the plan below, and why:
 
@@ -79,7 +85,7 @@ Where it differs from the plan below, and why:
 
 The nodes give 12,200 / 9,400 / 17,400 kg·m² (pitch / roll / yaw) at 2,800 kg with full tanks. Pitch is 12% over the target.
 
-Still to do: moving yokes and levers, paint textures, weather wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
+Still to do: moving yokes and levers, weather wind, Easy mode, autopilot, and everything in the career. It has not been flown in BeamNG yet, so its feel, tyres and springs need the [checklist](#first-flight-checklist-in-the-game).
 
 ## The aircraft
 
@@ -559,7 +565,8 @@ Every control is a named action in our own Controls group, listed together and e
 | Engine start and stop | Button | I | Button |
 | Reverse | Less power, held with the lever closed on the ground | S | Left trigger |
 | Feather | Button | Unbound | None |
-| Assists on and off | Button | N | None |
+| Assisted / Simulation | Button | N | None |
+| Realistic | Button | Shift+N | None |
 | Autopilot | Button | J | None |
 | Cargo hatch | Button | O | None |
 
@@ -577,9 +584,11 @@ The test aircraft has these, except rudder and aileron trim, separate brakes, fe
 
 | Mode | Stick means | Extra help | For |
 | --- | --- | --- | --- |
-| Easy | Bank up to 45°, climb or descend | Holds height hands off, automatic rudder, can’t stall, trims itself | Keyboard, first flights |
-| Assisted (default) | Bank up to 60°, nose angle | Automatic rudder, stall protection, trims itself | Gamepad |
-| Off | Surface positions | None | Joystick |
+| Assisted (default) | Bank up to 50°, flight path angle | Self-levelling, rudder coordination, stall protection, auto trim | Keyboard |
+| Realistic | Surface positions | Angular rate damping, manual trim | Gamepad |
+| Simulation | Surface positions | Manual trim, partial local spar loads | Joystick |
+
+See [shared flight modes](FLIGHT_MODES.md) for bindings, wind sampling, structural load limits and validation.
 
 ### Assist loops
 
@@ -734,6 +743,7 @@ Three lessons from the Waler:
 - The propeller is felt with three rays a frame and uses the Waler's blade rules. Contact with other vehicles is not felt by the rays, only by bent metal.
 - Without a tip the aircraft holds level with about two thirds of full opposite stick. Without the tail or a wing it can't be flown.
 - A torn wing leaks its half of the fuel at 2 litres a second. In the frame calculation a 3 m/s touchdown with a full load only flattens the bump stops a little and it stands as before. From about 4 m/s the legs stay bent and lower, and at 8 m/s they collapse and the propeller hits the ground.
+- **What ends a hire.** The career calls it a crash at 15,000 new damage within 2 s (`heli.crashed`), so knocks over a flight don't add up to one. A lost wing or tail is enough by itself; a dead engine or propeller is not. On its wheels, the ground touching only the last tenth of a blade does nothing.
 - Not built: jammed surfaces, fire and smoke, and overheating.
 
 ### Cockpit
@@ -753,6 +763,7 @@ Levers, switches, pedals and both sticks move with the controls. The clickable o
 - `earthFreightPlane/gauges.lua` works out exhaust heat, oil and volts with the Waler's maths.
 - Lights: stall, engine, oil, fuel low, hatch, brake.
 - The model's cowling ran back over the pilots' laps as a closed lid. `jahash_dash.py` opens it behind the firewall and lines the sides.
+- The gauge needles, the cabin lining and some stripes faced the wrong way, and the game does not draw a face from behind. Blender's pictures hide this, so `tests/test_model_faces.py` checks it.
 - Not built: moving yokes, levers and pedals, a battery switch, a trim gauge and clickable switches.
 
 ### Sound

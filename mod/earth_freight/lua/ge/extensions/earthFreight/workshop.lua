@@ -1462,7 +1462,8 @@ function M.attach(c)
         local moved = location.distance(pending.position, self.lastSample)
         local revert = self.pendingCar and self.revertCar or self.revertParts
         -- A failed revert is retried after another stretch of driving, not every frame.
-        if moved and moved > M.UNPAID_PARTS_DRIVE_LIMIT and not revert(self, true) then
+        -- A rocket is not taken away in the air: its test flight ends when it has landed.
+        if moved and moved > M.UNPAID_PARTS_DRIVE_LIMIT and not (self.unhiredRocketUp and self:unhiredRocketUp()) and not revert(self, true) then
           pending.position = location.copy(self.lastSample)
         end
       end

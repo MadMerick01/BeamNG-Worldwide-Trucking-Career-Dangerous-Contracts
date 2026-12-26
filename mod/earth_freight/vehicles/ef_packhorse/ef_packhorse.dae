@@ -5,8 +5,8 @@
       <author>Blender User</author>
       <authoring_tool>Blender 4.2.0 commit date:2024-07-16, commit time:07:50, hash:bf738fd35afe</authoring_tool>
     </contributor>
-    <created>2026-12-25T13:54:10</created>
-    <modified>2026-12-25T13:54:10</modified>
+    <created>2026-12-25T16:41:16</created>
+    <modified>2026-12-25T16:41:16</modified>
     <unit name="meter" meter="1"/>
     <up_axis>Z_UP</up_axis>
   </asset>
@@ -3328,7 +3328,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_clock_short-mesh-normals">
-          <float_array id="efp_needle_clock_short-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_clock_short-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_clock_short-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3338,7 +3338,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_clock_short-mesh-map-0">
-          <float_array id="efp_needle_clock_short-mesh-map-0-array" count="30">1.7826 1.701 1.7829 1.6915 1.7874 1.701 1.7829 1.6915 1.7872 1.6915 1.7874 1.701 1.7874 1.701 1.7863 1.7156 1.7837 1.7156 1.7863 1.7156 1.785 1.7216 1.7837 1.7156 1.7837 1.7156 1.7826 1.701 1.7874 1.701</float_array>
+          <float_array id="efp_needle_clock_short-mesh-map-0-array" count="30">2.6126 1.701 2.6128 1.6915 2.6174 1.701 2.6128 1.6915 2.6172 1.6915 2.6174 1.701 2.6174 1.701 2.6163 1.7156 2.6137 1.7156 2.6163 1.7156 2.615 1.7216 2.6137 1.7156 2.6137 1.7156 2.6126 1.701 2.6174 1.701</float_array>
           <technique_common>
             <accessor source="#efp_needle_clock_short-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3353,7 +3353,7 @@
           <input semantic="VERTEX" source="#efp_needle_clock_short-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_clock_short-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_clock_short-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3370,7 +3370,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_clock_long-mesh-normals">
-          <float_array id="efp_needle_clock_long-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_clock_long-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_clock_long-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3380,7 +3380,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_clock_long-mesh-map-0">
-          <float_array id="efp_needle_clock_long-mesh-map-0-array" count="30">1.7826 1.7009 1.7829 1.6914 1.7874 1.7009 1.7829 1.6914 1.7872 1.6914 1.7874 1.7009 1.7874 1.7009 1.7863 1.7271 1.7837 1.7271 1.7863 1.7271 1.785 1.7331 1.7837 1.7271 1.7837 1.7271 1.7826 1.7009 1.7874 1.7009</float_array>
+          <float_array id="efp_needle_clock_long-mesh-map-0-array" count="30">2.6126 1.7009 2.6128 1.6914 2.6174 1.7009 2.6128 1.6914 2.6172 1.6914 2.6174 1.7009 2.6174 1.7009 2.6163 1.7271 2.6137 1.7271 2.6163 1.7271 2.615 1.7331 2.6137 1.7271 2.6137 1.7271 2.6126 1.7009 2.6174 1.7009</float_array>
           <technique_common>
             <accessor source="#efp_needle_clock_long-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3395,7 +3395,7 @@
           <input semantic="VERTEX" source="#efp_needle_clock_long-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_clock_long-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_clock_long-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3412,7 +3412,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_fuel-mesh-normals">
-          <float_array id="efp_needle_fuel-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_fuel-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_fuel-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3422,7 +3422,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_fuel-mesh-map-0">
-          <float_array id="efp_needle_fuel-mesh-map-0-array" count="30">2.6167 1.7025 2.6098 1.7091 2.6133 1.6992 2.6098 1.7091 2.6068 1.706 2.6133 1.6992 2.6133 1.6992 2.6317 1.6823 2.6167 1.7025 2.6317 1.6823 2.6369 1.679 2.6335 1.6841 2.6167 1.7025 2.6317 1.6823 2.6335 1.6841</float_array>
+          <float_array id="efp_needle_fuel-mesh-map-0-array" count="30">1.7867 1.6992 1.7932 1.706 1.7833 1.7025 1.7932 1.706 1.7902 1.7091 1.7833 1.7025 1.7833 1.7025 1.7665 1.6841 1.7867 1.6992 1.7665 1.6841 1.7631 1.679 1.7683 1.6823 1.7867 1.6992 1.7665 1.6841 1.7683 1.6823</float_array>
           <technique_common>
             <accessor source="#efp_needle_fuel-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3437,7 +3437,7 @@
           <input semantic="VERTEX" source="#efp_needle_fuel-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_fuel-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_fuel-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3454,7 +3454,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_lever_l-mesh-normals">
-          <float_array id="efp_needle_lever_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_lever_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_lever_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3464,7 +3464,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_lever_l-mesh-map-0">
-          <float_array id="efp_needle_lever_l-mesh-map-0-array" count="30">2.6167 1.509 2.6098 1.5155 2.6133 1.5057 2.6098 1.5155 2.6068 1.5125 2.6133 1.5057 2.6133 1.5057 2.6317 1.4888 2.6167 1.509 2.6317 1.4888 2.6369 1.4854 2.6335 1.4906 2.6167 1.509 2.6317 1.4888 2.6335 1.4906</float_array>
+          <float_array id="efp_needle_lever_l-mesh-map-0-array" count="30">1.7867 1.5057 1.7932 1.5125 1.7833 1.509 1.7932 1.5125 1.7902 1.5155 1.7833 1.509 1.7833 1.509 1.7665 1.4906 1.7867 1.5057 1.7665 1.4906 1.7631 1.4854 1.7683 1.4888 1.7867 1.5057 1.7665 1.4906 1.7683 1.4888</float_array>
           <technique_common>
             <accessor source="#efp_needle_lever_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3479,7 +3479,7 @@
           <input semantic="VERTEX" source="#efp_needle_lever_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_lever_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_lever_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3496,7 +3496,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_volts_l-mesh-normals">
-          <float_array id="efp_needle_volts_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_volts_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_volts_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3506,7 +3506,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_volts_l-mesh-map-0">
-          <float_array id="efp_needle_volts_l-mesh-map-0-array" count="30">3.4167 1.5555 3.4096 1.5623 3.4133 1.552 3.4096 1.5623 3.4064 1.5591 3.4133 1.552 3.4133 1.552 3.4325 1.5343 3.4344 1.5362 3.4325 1.5343 3.4379 1.5308 3.4344 1.5362 3.4344 1.5362 3.4167 1.5555 3.4133 1.552</float_array>
+          <float_array id="efp_needle_volts_l-mesh-map-0-array" count="30">0.9868 1.552 0.9936 1.5591 0.9832 1.5555 0.9936 1.5591 0.9904 1.5623 0.9832 1.5555 0.9832 1.5555 0.9656 1.5362 0.9675 1.5343 0.9656 1.5362 0.9621 1.5308 0.9675 1.5343 0.9675 1.5343 0.9868 1.552 0.9832 1.5555</float_array>
           <technique_common>
             <accessor source="#efp_needle_volts_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3521,7 +3521,7 @@
           <input semantic="VERTEX" source="#efp_needle_volts_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_volts_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_volts_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3538,7 +3538,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_hyd_l-mesh-normals">
-          <float_array id="efp_needle_hyd_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_hyd_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_hyd_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3548,7 +3548,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_hyd_l-mesh-map-0">
-          <float_array id="efp_needle_hyd_l-mesh-map-0-array" count="30">3.4167 1.4419 3.4096 1.4488 3.4133 1.4384 3.4096 1.4488 3.4064 1.4456 3.4133 1.4384 3.4133 1.4384 3.4325 1.4208 3.4344 1.4227 3.4325 1.4208 3.4379 1.4173 3.4344 1.4227 3.4344 1.4227 3.4167 1.4419 3.4133 1.4384</float_array>
+          <float_array id="efp_needle_hyd_l-mesh-map-0-array" count="30">0.9868 1.4384 0.9936 1.4456 0.9832 1.4419 0.9936 1.4456 0.9904 1.4488 0.9832 1.4419 0.9832 1.4419 0.9656 1.4227 0.9675 1.4208 0.9656 1.4227 0.9621 1.4173 0.9675 1.4208 0.9675 1.4208 0.9868 1.4384 0.9832 1.4419</float_array>
           <technique_common>
             <accessor source="#efp_needle_hyd_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3563,7 +3563,7 @@
           <input semantic="VERTEX" source="#efp_needle_hyd_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_hyd_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_hyd_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3580,7 +3580,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_egt_l-mesh-normals">
-          <float_array id="efp_needle_egt_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_egt_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_egt_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3590,7 +3590,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_egt_l-mesh-map-0">
-          <float_array id="efp_needle_egt_l-mesh-map-0-array" count="30">3.3018 1.669 3.2946 1.6759 3.2982 1.6655 3.2946 1.6759 3.2914 1.6727 3.2982 1.6655 3.2982 1.6655 3.3175 1.6479 3.3194 1.6498 3.3175 1.6479 3.3229 1.6444 3.3194 1.6498 3.3194 1.6498 3.3018 1.669 3.2982 1.6655</float_array>
+          <float_array id="efp_needle_egt_l-mesh-map-0-array" count="30">1.1018 1.6655 1.1086 1.6727 1.0982 1.669 1.1086 1.6727 1.1054 1.6759 1.0982 1.669 1.0982 1.669 1.0806 1.6498 1.0825 1.6479 1.0806 1.6498 1.0771 1.6444 1.0825 1.6479 1.0825 1.6479 1.1018 1.6655 1.0982 1.669</float_array>
           <technique_common>
             <accessor source="#efp_needle_egt_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3605,7 +3605,7 @@
           <input semantic="VERTEX" source="#efp_needle_egt_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_egt_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_egt_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3622,7 +3622,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_t_l-mesh-normals">
-          <float_array id="efp_needle_oil_t_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_oil_t_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_t_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3632,7 +3632,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_t_l-mesh-map-0">
-          <float_array id="efp_needle_oil_t_l-mesh-map-0-array" count="30">3.3018 1.5555 3.2946 1.5623 3.2982 1.552 3.2946 1.5623 3.2914 1.5591 3.2982 1.552 3.2982 1.552 3.3175 1.5343 3.3194 1.5362 3.3175 1.5343 3.3229 1.5308 3.3194 1.5362 3.3194 1.5362 3.3018 1.5555 3.2982 1.552</float_array>
+          <float_array id="efp_needle_oil_t_l-mesh-map-0-array" count="30">1.1018 1.552 1.1086 1.5591 1.0982 1.5555 1.1086 1.5591 1.1054 1.5623 1.0982 1.5555 1.0982 1.5555 1.0806 1.5362 1.0825 1.5343 1.0806 1.5362 1.0771 1.5308 1.0825 1.5343 1.0825 1.5343 1.1018 1.552 1.0982 1.5555</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_t_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3647,7 +3647,7 @@
           <input semantic="VERTEX" source="#efp_needle_oil_t_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_oil_t_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_oil_t_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3664,7 +3664,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_p_l-mesh-normals">
-          <float_array id="efp_needle_oil_p_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_oil_p_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_p_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3674,7 +3674,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_p_l-mesh-map-0">
-          <float_array id="efp_needle_oil_p_l-mesh-map-0-array" count="30">3.3018 1.4419 3.2946 1.4488 3.2982 1.4384 3.2946 1.4488 3.2914 1.4456 3.2982 1.4384 3.2982 1.4384 3.3175 1.4208 3.3194 1.4227 3.3175 1.4208 3.3229 1.4173 3.3194 1.4227 3.3194 1.4227 3.3018 1.4419 3.2982 1.4384</float_array>
+          <float_array id="efp_needle_oil_p_l-mesh-map-0-array" count="30">1.1018 1.4384 1.1086 1.4456 1.0982 1.4419 1.1086 1.4456 1.1054 1.4488 1.0982 1.4419 1.0982 1.4419 1.0806 1.4227 1.0825 1.4208 1.0806 1.4227 1.0771 1.4173 1.0825 1.4208 1.0825 1.4208 1.1018 1.4384 1.0982 1.4419</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_p_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3689,7 +3689,7 @@
           <input semantic="VERTEX" source="#efp_needle_oil_p_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_oil_p_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_oil_p_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3706,7 +3706,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_turbine_l-mesh-normals">
-          <float_array id="efp_needle_turbine_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_turbine_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_turbine_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3716,7 +3716,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_turbine_l-mesh-map-0">
-          <float_array id="efp_needle_turbine_l-mesh-map-0-array" count="30">2.6167 1.6058 2.6098 1.6123 2.6133 1.6024 2.6098 1.6123 2.6068 1.6093 2.6133 1.6024 2.6133 1.6024 2.6317 1.5856 2.6167 1.6058 2.6317 1.5856 2.6369 1.5822 2.6335 1.5874 2.6167 1.6058 2.6317 1.5856 2.6335 1.5874</float_array>
+          <float_array id="efp_needle_turbine_l-mesh-map-0-array" count="30">1.7867 1.6024 1.7932 1.6093 1.7833 1.6058 1.7932 1.6093 1.7902 1.6123 1.7833 1.6058 1.7833 1.6058 1.7665 1.5874 1.7867 1.6024 1.7665 1.5874 1.7631 1.5822 1.7683 1.5856 1.7867 1.6024 1.7665 1.5874 1.7683 1.5856</float_array>
           <technique_common>
             <accessor source="#efp_needle_turbine_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3731,7 +3731,7 @@
           <input semantic="VERTEX" source="#efp_needle_turbine_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_turbine_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_turbine_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3748,7 +3748,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_power_l-mesh-normals">
-          <float_array id="efp_needle_power_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_power_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_power_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3758,7 +3758,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_power_l-mesh-map-0">
-          <float_array id="efp_needle_power_l-mesh-map-0-array" count="30">2.6167 1.4122 2.6098 1.4188 2.6133 1.4089 2.6098 1.4188 2.6068 1.4157 2.6133 1.4089 2.6133 1.4089 2.6317 1.392 2.6167 1.4122 2.6317 1.392 2.6369 1.3887 2.6335 1.3938 2.6167 1.4122 2.6317 1.392 2.6335 1.3938</float_array>
+          <float_array id="efp_needle_power_l-mesh-map-0-array" count="30">1.7867 1.4089 1.7932 1.4157 1.7833 1.4122 1.7932 1.4157 1.7902 1.4188 1.7833 1.4122 1.7833 1.4122 1.7665 1.3938 1.7867 1.4089 1.7665 1.3938 1.7631 1.3887 1.7683 1.392 1.7867 1.4089 1.7665 1.3938 1.7683 1.392</float_array>
           <technique_common>
             <accessor source="#efp_needle_power_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3773,7 +3773,7 @@
           <input semantic="VERTEX" source="#efp_needle_power_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_power_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_power_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3790,7 +3790,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_climb_l-mesh-normals">
-          <float_array id="efp_needle_climb_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_climb_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_climb_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3800,7 +3800,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_climb_l-mesh-map-0">
-          <float_array id="efp_needle_climb_l-mesh-map-0-array" count="30">2.795 1.5033 2.7796 1.5029 2.795 1.4956 2.7796 1.5029 2.7796 1.4959 2.795 1.4956 2.795 1.4956 2.8377 1.4973 2.8377 1.5015 2.8377 1.4973 2.8475 1.4994 2.8377 1.5015 2.8377 1.5015 2.795 1.5033 2.795 1.4956</float_array>
+          <float_array id="efp_needle_climb_l-mesh-map-0-array" count="30">1.605 1.4956 1.6204 1.4959 1.605 1.5033 1.6204 1.4959 1.6204 1.5029 1.605 1.5033 1.605 1.5033 1.5623 1.5015 1.5623 1.4973 1.5623 1.5015 1.5525 1.4994 1.5623 1.4973 1.5623 1.4973 1.605 1.4956 1.605 1.5033</float_array>
           <technique_common>
             <accessor source="#efp_needle_climb_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3815,7 +3815,7 @@
           <input semantic="VERTEX" source="#efp_needle_climb_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_climb_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_climb_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3832,7 +3832,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_heading_l-mesh-normals">
-          <float_array id="efp_needle_heading_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_heading_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_heading_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3842,7 +3842,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_heading_l-mesh-map-0">
-          <float_array id="efp_needle_heading_l-mesh-map-0-array" count="30">2.7912 1.6624 2.7915 1.647 2.7988 1.6624 2.7915 1.647 2.7985 1.647 2.7988 1.6624 2.7988 1.6624 2.7971 1.7051 2.7929 1.7051 2.7971 1.7051 2.795 1.7149 2.7929 1.7051 2.7929 1.7051 2.7912 1.6624 2.7988 1.6624</float_array>
+          <float_array id="efp_needle_heading_l-mesh-map-0-array" count="30">1.6012 1.6624 1.6015 1.647 1.6088 1.6624 1.6015 1.647 1.6085 1.647 1.6088 1.6624 1.6088 1.6624 1.6071 1.7051 1.6029 1.7051 1.6071 1.7051 1.605 1.7149 1.6029 1.7051 1.6029 1.7051 1.6012 1.6624 1.6088 1.6624</float_array>
           <technique_common>
             <accessor source="#efp_needle_heading_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3857,7 +3857,7 @@
           <input semantic="VERTEX" source="#efp_needle_heading_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_heading_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_heading_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3874,7 +3874,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_short_l-mesh-normals">
-          <float_array id="efp_needle_alt_short_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_alt_short_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_short_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3884,7 +3884,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_short_l-mesh-map-0">
-          <float_array id="efp_needle_alt_short_l-mesh-map-0-array" count="30">2.9755 1.4749 2.9759 1.4568 2.9845 1.4749 2.9759 1.4568 2.9841 1.4568 2.9845 1.4749 2.9845 1.4749 2.9825 1.5044 2.9775 1.5044 2.9825 1.5044 2.98 1.5159 2.9775 1.5044 2.9775 1.5044 2.9755 1.4749 2.9845 1.4749</float_array>
+          <float_array id="efp_needle_alt_short_l-mesh-map-0-array" count="30">1.4155 1.4749 1.4159 1.4568 1.4245 1.4749 1.4159 1.4568 1.4241 1.4568 1.4245 1.4749 1.4245 1.4749 1.4225 1.5044 1.4175 1.5044 1.4225 1.5044 1.42 1.5159 1.4175 1.5044 1.4175 1.5044 1.4155 1.4749 1.4245 1.4749</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_short_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3899,7 +3899,7 @@
           <input semantic="VERTEX" source="#efp_needle_alt_short_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_alt_short_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_alt_short_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3916,7 +3916,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_long_l-mesh-normals">
-          <float_array id="efp_needle_alt_long_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_alt_long_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_long_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3926,7 +3926,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_long_l-mesh-map-0">
-          <float_array id="efp_needle_alt_long_l-mesh-map-0-array" count="30">2.9755 1.4747 2.9759 1.4567 2.9845 1.4747 2.9759 1.4567 2.9841 1.4567 2.9845 1.4747 2.9845 1.4747 2.9825 1.5272 2.9775 1.5272 2.9825 1.5272 2.98 1.5387 2.9775 1.5272 2.9775 1.5272 2.9755 1.4747 2.9845 1.4747</float_array>
+          <float_array id="efp_needle_alt_long_l-mesh-map-0-array" count="30">1.4155 1.4747 1.4159 1.4567 1.4245 1.4747 1.4159 1.4567 1.4241 1.4567 1.4245 1.4747 1.4245 1.4747 1.4225 1.5272 1.4175 1.5272 1.4225 1.5272 1.42 1.5387 1.4175 1.5272 1.4175 1.5272 1.4155 1.4747 1.4245 1.4747</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_long_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3941,7 +3941,7 @@
           <input semantic="VERTEX" source="#efp_needle_alt_long_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_alt_long_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_alt_long_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -3958,7 +3958,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_rpm_l-mesh-normals">
-          <float_array id="efp_needle_rpm_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_rpm_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_rpm_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -3968,7 +3968,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_rpm_l-mesh-map-0">
-          <float_array id="efp_needle_rpm_l-mesh-map-0-array" count="30">3.1677 1.5022 3.1566 1.5128 3.1623 1.4967 3.1566 1.5128 3.1516 1.5078 3.1623 1.4967 3.1623 1.4967 3.1937 1.4678 3.1677 1.5022 3.1937 1.4678 3.2021 1.4623 3.1967 1.4707 3.1677 1.5022 3.1937 1.4678 3.1967 1.4707</float_array>
+          <float_array id="efp_needle_rpm_l-mesh-map-0-array" count="30">1.2377 1.4967 1.2484 1.5078 1.2323 1.5022 1.2484 1.5078 1.2434 1.5128 1.2323 1.5022 1.2323 1.5022 1.2033 1.4707 1.2377 1.4967 1.2033 1.4707 1.1979 1.4623 1.2063 1.4678 1.2377 1.4967 1.2033 1.4707 1.2063 1.4678</float_array>
           <technique_common>
             <accessor source="#efp_needle_rpm_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -3983,7 +3983,7 @@
           <input semantic="VERTEX" source="#efp_needle_rpm_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_rpm_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_rpm_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4000,7 +4000,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_speed_l-mesh-normals">
-          <float_array id="efp_needle_speed_l-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_speed_l-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_speed_l-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4010,7 +4010,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_speed_l-mesh-map-0">
-          <float_array id="efp_needle_speed_l-mesh-map-0-array" count="30">3.1677 1.6651 3.1566 1.6757 3.1623 1.6596 3.1566 1.6757 3.1516 1.6708 3.1623 1.6596 3.1623 1.6596 3.1937 1.6307 3.1677 1.6651 3.1937 1.6307 3.2021 1.6252 3.1967 1.6337 3.1677 1.6651 3.1937 1.6307 3.1967 1.6337</float_array>
+          <float_array id="efp_needle_speed_l-mesh-map-0-array" count="30">1.2377 1.6596 1.2484 1.6708 1.2323 1.6651 1.2484 1.6708 1.2434 1.6757 1.2323 1.6651 1.2323 1.6651 1.2033 1.6337 1.2377 1.6596 1.2033 1.6337 1.1979 1.6252 1.2063 1.6307 1.2377 1.6596 1.2033 1.6337 1.2063 1.6307</float_array>
           <technique_common>
             <accessor source="#efp_needle_speed_l-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4025,7 +4025,7 @@
           <input semantic="VERTEX" source="#efp_needle_speed_l-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_speed_l-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_speed_l-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4042,7 +4042,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_lever_r-mesh-normals">
-          <float_array id="efp_needle_lever_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_lever_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_lever_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4052,7 +4052,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_lever_r-mesh-map-0">
-          <float_array id="efp_needle_lever_r-mesh-map-0-array" count="30">1.7867 1.509 1.7798 1.5155 1.7833 1.5057 1.7798 1.5155 1.7768 1.5125 1.7833 1.5057 1.7833 1.5057 1.8017 1.4888 1.7867 1.509 1.8017 1.4888 1.8069 1.4854 1.8035 1.4906 1.7867 1.509 1.8017 1.4888 1.8035 1.4906</float_array>
+          <float_array id="efp_needle_lever_r-mesh-map-0-array" count="30">2.6167 1.5057 2.6232 1.5125 2.6133 1.509 2.6232 1.5125 2.6202 1.5155 2.6133 1.509 2.6133 1.509 2.5965 1.4906 2.6167 1.5057 2.5965 1.4906 2.5931 1.4854 2.5983 1.4888 2.6167 1.5057 2.5965 1.4906 2.5983 1.4888</float_array>
           <technique_common>
             <accessor source="#efp_needle_lever_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4067,7 +4067,7 @@
           <input semantic="VERTEX" source="#efp_needle_lever_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_lever_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_lever_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4084,7 +4084,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_volts_r-mesh-normals">
-          <float_array id="efp_needle_volts_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_volts_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_volts_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4094,7 +4094,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_volts_r-mesh-map-0">
-          <float_array id="efp_needle_volts_r-mesh-map-0-array" count="30">0.9868 1.5555 0.9796 1.5623 0.9832 1.552 0.9796 1.5623 0.9764 1.5591 0.9832 1.552 0.9832 1.552 1.0025 1.5343 1.0044 1.5362 1.0025 1.5343 1.0079 1.5308 1.0044 1.5362 1.0044 1.5362 0.9868 1.5555 0.9832 1.552</float_array>
+          <float_array id="efp_needle_volts_r-mesh-map-0-array" count="30">3.4167 1.552 3.4236 1.5591 3.4133 1.5555 3.4236 1.5591 3.4204 1.5623 3.4133 1.5555 3.4133 1.5555 3.3956 1.5362 3.3975 1.5343 3.3956 1.5362 3.3921 1.5308 3.3975 1.5343 3.3975 1.5343 3.4167 1.552 3.4133 1.5555</float_array>
           <technique_common>
             <accessor source="#efp_needle_volts_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4109,7 +4109,7 @@
           <input semantic="VERTEX" source="#efp_needle_volts_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_volts_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_volts_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4126,7 +4126,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_hyd_r-mesh-normals">
-          <float_array id="efp_needle_hyd_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_hyd_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_hyd_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4136,7 +4136,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_hyd_r-mesh-map-0">
-          <float_array id="efp_needle_hyd_r-mesh-map-0-array" count="30">0.9868 1.4419 0.9796 1.4488 0.9832 1.4384 0.9796 1.4488 0.9764 1.4456 0.9832 1.4384 0.9832 1.4384 1.0025 1.4208 1.0044 1.4227 1.0025 1.4208 1.0079 1.4173 1.0044 1.4227 1.0044 1.4227 0.9868 1.4419 0.9832 1.4384</float_array>
+          <float_array id="efp_needle_hyd_r-mesh-map-0-array" count="30">3.4167 1.4384 3.4236 1.4456 3.4133 1.4419 3.4236 1.4456 3.4204 1.4488 3.4133 1.4419 3.4133 1.4419 3.3956 1.4227 3.3975 1.4208 3.3956 1.4227 3.3921 1.4173 3.3975 1.4208 3.3975 1.4208 3.4167 1.4384 3.4133 1.4419</float_array>
           <technique_common>
             <accessor source="#efp_needle_hyd_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4151,7 +4151,7 @@
           <input semantic="VERTEX" source="#efp_needle_hyd_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_hyd_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_hyd_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4168,7 +4168,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_egt_r-mesh-normals">
-          <float_array id="efp_needle_egt_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_egt_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_egt_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4178,7 +4178,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_egt_r-mesh-map-0">
-          <float_array id="efp_needle_egt_r-mesh-map-0-array" count="30">1.1018 1.669 1.0946 1.6759 1.0982 1.6655 1.0946 1.6759 1.0914 1.6727 1.0982 1.6655 1.0982 1.6655 1.1175 1.6479 1.1194 1.6498 1.1175 1.6479 1.1229 1.6444 1.1194 1.6498 1.1194 1.6498 1.1018 1.669 1.0982 1.6655</float_array>
+          <float_array id="efp_needle_egt_r-mesh-map-0-array" count="30">3.3018 1.6655 3.3086 1.6727 3.2982 1.669 3.3086 1.6727 3.3054 1.6759 3.2982 1.669 3.2982 1.669 3.2806 1.6498 3.2825 1.6479 3.2806 1.6498 3.2771 1.6444 3.2825 1.6479 3.2825 1.6479 3.3018 1.6655 3.2982 1.669</float_array>
           <technique_common>
             <accessor source="#efp_needle_egt_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4193,7 +4193,7 @@
           <input semantic="VERTEX" source="#efp_needle_egt_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_egt_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_egt_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4210,7 +4210,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_t_r-mesh-normals">
-          <float_array id="efp_needle_oil_t_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_oil_t_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_t_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4220,7 +4220,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_t_r-mesh-map-0">
-          <float_array id="efp_needle_oil_t_r-mesh-map-0-array" count="30">1.1018 1.5555 1.0946 1.5623 1.0982 1.552 1.0946 1.5623 1.0914 1.5591 1.0982 1.552 1.0982 1.552 1.1175 1.5343 1.1194 1.5362 1.1175 1.5343 1.1229 1.5308 1.1194 1.5362 1.1194 1.5362 1.1018 1.5555 1.0982 1.552</float_array>
+          <float_array id="efp_needle_oil_t_r-mesh-map-0-array" count="30">3.3018 1.552 3.3086 1.5591 3.2982 1.5555 3.3086 1.5591 3.3054 1.5623 3.2982 1.5555 3.2982 1.5555 3.2806 1.5362 3.2825 1.5343 3.2806 1.5362 3.2771 1.5308 3.2825 1.5343 3.2825 1.5343 3.3018 1.552 3.2982 1.5555</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_t_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4235,7 +4235,7 @@
           <input semantic="VERTEX" source="#efp_needle_oil_t_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_oil_t_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_oil_t_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4252,7 +4252,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_p_r-mesh-normals">
-          <float_array id="efp_needle_oil_p_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_oil_p_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_p_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4262,7 +4262,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_oil_p_r-mesh-map-0">
-          <float_array id="efp_needle_oil_p_r-mesh-map-0-array" count="30">1.1018 1.4419 1.0946 1.4488 1.0982 1.4384 1.0946 1.4488 1.0914 1.4456 1.0982 1.4384 1.0982 1.4384 1.1175 1.4208 1.1194 1.4227 1.1175 1.4208 1.1229 1.4173 1.1194 1.4227 1.1194 1.4227 1.1018 1.4419 1.0982 1.4384</float_array>
+          <float_array id="efp_needle_oil_p_r-mesh-map-0-array" count="30">3.3018 1.4384 3.3086 1.4456 3.2982 1.4419 3.3086 1.4456 3.3054 1.4488 3.2982 1.4419 3.2982 1.4419 3.2806 1.4227 3.2825 1.4208 3.2806 1.4227 3.2771 1.4173 3.2825 1.4208 3.2825 1.4208 3.3018 1.4384 3.2982 1.4419</float_array>
           <technique_common>
             <accessor source="#efp_needle_oil_p_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4277,7 +4277,7 @@
           <input semantic="VERTEX" source="#efp_needle_oil_p_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_oil_p_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_oil_p_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4294,7 +4294,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_turbine_r-mesh-normals">
-          <float_array id="efp_needle_turbine_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_turbine_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_turbine_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4304,7 +4304,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_turbine_r-mesh-map-0">
-          <float_array id="efp_needle_turbine_r-mesh-map-0-array" count="30">1.7867 1.6058 1.7798 1.6123 1.7833 1.6024 1.7798 1.6123 1.7768 1.6093 1.7833 1.6024 1.7833 1.6024 1.8017 1.5856 1.7867 1.6058 1.8017 1.5856 1.8069 1.5822 1.8035 1.5874 1.7867 1.6058 1.8017 1.5856 1.8035 1.5874</float_array>
+          <float_array id="efp_needle_turbine_r-mesh-map-0-array" count="30">2.6167 1.6024 2.6232 1.6093 2.6133 1.6058 2.6232 1.6093 2.6202 1.6123 2.6133 1.6058 2.6133 1.6058 2.5965 1.5874 2.6167 1.6024 2.5965 1.5874 2.5931 1.5822 2.5983 1.5856 2.6167 1.6024 2.5965 1.5874 2.5983 1.5856</float_array>
           <technique_common>
             <accessor source="#efp_needle_turbine_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4319,7 +4319,7 @@
           <input semantic="VERTEX" source="#efp_needle_turbine_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_turbine_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_turbine_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4336,7 +4336,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_power_r-mesh-normals">
-          <float_array id="efp_needle_power_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_power_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_power_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4346,7 +4346,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_power_r-mesh-map-0">
-          <float_array id="efp_needle_power_r-mesh-map-0-array" count="30">1.7867 1.4122 1.7798 1.4188 1.7833 1.4089 1.7798 1.4188 1.7768 1.4157 1.7833 1.4089 1.7833 1.4089 1.8017 1.392 1.7867 1.4122 1.8017 1.392 1.8069 1.3887 1.8035 1.3938 1.7867 1.4122 1.8017 1.392 1.8035 1.3938</float_array>
+          <float_array id="efp_needle_power_r-mesh-map-0-array" count="30">2.6167 1.4089 2.6232 1.4157 2.6133 1.4122 2.6232 1.4157 2.6202 1.4188 2.6133 1.4122 2.6133 1.4122 2.5965 1.3938 2.6167 1.4089 2.5965 1.3938 2.5931 1.3887 2.5983 1.392 2.6167 1.4089 2.5965 1.3938 2.5983 1.392</float_array>
           <technique_common>
             <accessor source="#efp_needle_power_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4361,7 +4361,7 @@
           <input semantic="VERTEX" source="#efp_needle_power_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_power_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_power_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4378,7 +4378,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_climb_r-mesh-normals">
-          <float_array id="efp_needle_climb_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_climb_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_climb_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4388,7 +4388,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_climb_r-mesh-map-0">
-          <float_array id="efp_needle_climb_r-mesh-map-0-array" count="30">1.235 1.5033 1.2196 1.5029 1.235 1.4956 1.2196 1.5029 1.2196 1.4959 1.235 1.4956 1.235 1.4956 1.2777 1.4973 1.2777 1.5015 1.2777 1.4973 1.2875 1.4994 1.2777 1.5015 1.2777 1.5015 1.235 1.5033 1.235 1.4956</float_array>
+          <float_array id="efp_needle_climb_r-mesh-map-0-array" count="30">3.165 1.4956 3.1804 1.4959 3.165 1.5033 3.1804 1.4959 3.1804 1.5029 3.165 1.5033 3.165 1.5033 3.1223 1.5015 3.1223 1.4973 3.1223 1.5015 3.1125 1.4994 3.1223 1.4973 3.1223 1.4973 3.165 1.4956 3.165 1.5033</float_array>
           <technique_common>
             <accessor source="#efp_needle_climb_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4403,7 +4403,7 @@
           <input semantic="VERTEX" source="#efp_needle_climb_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_climb_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_climb_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4420,7 +4420,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_heading_r-mesh-normals">
-          <float_array id="efp_needle_heading_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_heading_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_heading_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4430,7 +4430,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_heading_r-mesh-map-0">
-          <float_array id="efp_needle_heading_r-mesh-map-0-array" count="30">1.2311 1.6624 1.2315 1.647 1.2389 1.6624 1.2315 1.647 1.2385 1.647 1.2389 1.6624 1.2389 1.6624 1.2371 1.7051 1.2329 1.7051 1.2371 1.7051 1.235 1.7149 1.2329 1.7051 1.2329 1.7051 1.2311 1.6624 1.2389 1.6624</float_array>
+          <float_array id="efp_needle_heading_r-mesh-map-0-array" count="30">3.1612 1.6624 3.1615 1.647 3.1688 1.6624 3.1615 1.647 3.1685 1.647 3.1688 1.6624 3.1688 1.6624 3.1671 1.7051 3.1629 1.7051 3.1671 1.7051 3.165 1.7149 3.1629 1.7051 3.1629 1.7051 3.1612 1.6624 3.1688 1.6624</float_array>
           <technique_common>
             <accessor source="#efp_needle_heading_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4445,7 +4445,7 @@
           <input semantic="VERTEX" source="#efp_needle_heading_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_heading_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_heading_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4462,7 +4462,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_short_r-mesh-normals">
-          <float_array id="efp_needle_alt_short_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_alt_short_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_short_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4472,7 +4472,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_short_r-mesh-map-0">
-          <float_array id="efp_needle_alt_short_r-mesh-map-0-array" count="30">1.4155 1.4749 1.4159 1.4568 1.4245 1.4749 1.4159 1.4568 1.4241 1.4568 1.4245 1.4749 1.4245 1.4749 1.4225 1.5044 1.4175 1.5044 1.4225 1.5044 1.42 1.5159 1.4175 1.5044 1.4175 1.5044 1.4155 1.4749 1.4245 1.4749</float_array>
+          <float_array id="efp_needle_alt_short_r-mesh-map-0-array" count="30">2.9755 1.4749 2.9759 1.4568 2.9845 1.4749 2.9759 1.4568 2.9841 1.4568 2.9845 1.4749 2.9845 1.4749 2.9825 1.5044 2.9775 1.5044 2.9825 1.5044 2.98 1.5159 2.9775 1.5044 2.9775 1.5044 2.9755 1.4749 2.9845 1.4749</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_short_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4487,7 +4487,7 @@
           <input semantic="VERTEX" source="#efp_needle_alt_short_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_alt_short_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_alt_short_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4504,7 +4504,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_long_r-mesh-normals">
-          <float_array id="efp_needle_alt_long_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_alt_long_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_long_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4514,7 +4514,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_alt_long_r-mesh-map-0">
-          <float_array id="efp_needle_alt_long_r-mesh-map-0-array" count="30">1.4155 1.4747 1.4159 1.4567 1.4245 1.4747 1.4159 1.4567 1.4241 1.4567 1.4245 1.4747 1.4245 1.4747 1.4225 1.5272 1.4175 1.5272 1.4225 1.5272 1.42 1.5387 1.4175 1.5272 1.4175 1.5272 1.4155 1.4747 1.4245 1.4747</float_array>
+          <float_array id="efp_needle_alt_long_r-mesh-map-0-array" count="30">2.9755 1.4747 2.9759 1.4567 2.9845 1.4747 2.9759 1.4567 2.9841 1.4567 2.9845 1.4747 2.9845 1.4747 2.9825 1.5272 2.9775 1.5272 2.9825 1.5272 2.98 1.5387 2.9775 1.5272 2.9775 1.5272 2.9755 1.4747 2.9845 1.4747</float_array>
           <technique_common>
             <accessor source="#efp_needle_alt_long_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4529,7 +4529,7 @@
           <input semantic="VERTEX" source="#efp_needle_alt_long_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_alt_long_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_alt_long_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 2 0 8 4 0 9 3 0 10 2 0 11 2 0 12 1 0 13 5 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 4 0 8 2 0 9 3 0 10 4 0 11 4 0 12 5 0 13 1 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4546,7 +4546,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_rpm_r-mesh-normals">
-          <float_array id="efp_needle_rpm_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_rpm_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_rpm_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4556,7 +4556,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_rpm_r-mesh-map-0">
-          <float_array id="efp_needle_rpm_r-mesh-map-0-array" count="30">1.6077 1.5022 1.5966 1.5128 1.6023 1.4967 1.5966 1.5128 1.5916 1.5078 1.6023 1.4967 1.6023 1.4967 1.6337 1.4678 1.6077 1.5022 1.6337 1.4678 1.6421 1.4623 1.6367 1.4707 1.6077 1.5022 1.6337 1.4678 1.6367 1.4707</float_array>
+          <float_array id="efp_needle_rpm_r-mesh-map-0-array" count="30">2.7977 1.4967 2.8084 1.5078 2.7923 1.5022 2.8084 1.5078 2.8034 1.5128 2.7923 1.5022 2.7923 1.5022 2.7633 1.4707 2.7977 1.4967 2.7633 1.4707 2.7579 1.4623 2.7663 1.4678 2.7977 1.4967 2.7633 1.4707 2.7663 1.4678</float_array>
           <technique_common>
             <accessor source="#efp_needle_rpm_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4571,7 +4571,7 @@
           <input semantic="VERTEX" source="#efp_needle_rpm_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_rpm_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_rpm_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>
@@ -4588,7 +4588,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_speed_r-mesh-normals">
-          <float_array id="efp_needle_speed_r-mesh-normals-array" count="3">0 -1 0</float_array>
+          <float_array id="efp_needle_speed_r-mesh-normals-array" count="3">0 1 0</float_array>
           <technique_common>
             <accessor source="#efp_needle_speed_r-mesh-normals-array" count="1" stride="3">
               <param name="X" type="float"/>
@@ -4598,7 +4598,7 @@
           </technique_common>
         </source>
         <source id="efp_needle_speed_r-mesh-map-0">
-          <float_array id="efp_needle_speed_r-mesh-map-0-array" count="30">1.6077 1.6651 1.5966 1.6757 1.6023 1.6596 1.5966 1.6757 1.5916 1.6708 1.6023 1.6596 1.6023 1.6596 1.6337 1.6307 1.6077 1.6651 1.6337 1.6307 1.6421 1.6252 1.6367 1.6337 1.6077 1.6651 1.6337 1.6307 1.6367 1.6337</float_array>
+          <float_array id="efp_needle_speed_r-mesh-map-0-array" count="30">2.7977 1.6596 2.8084 1.6708 2.7923 1.6651 2.8084 1.6708 2.8034 1.6757 2.7923 1.6651 2.7923 1.6651 2.7633 1.6337 2.7977 1.6596 2.7633 1.6337 2.7579 1.6252 2.7663 1.6307 2.7977 1.6596 2.7633 1.6337 2.7663 1.6307</float_array>
           <technique_common>
             <accessor source="#efp_needle_speed_r-mesh-map-0-array" count="15" stride="2">
               <param name="S" type="float"/>
@@ -4613,7 +4613,7 @@
           <input semantic="VERTEX" source="#efp_needle_speed_r-mesh-vertices" offset="0"/>
           <input semantic="NORMAL" source="#efp_needle_speed_r-mesh-normals" offset="1"/>
           <input semantic="TEXCOORD" source="#efp_needle_speed_r-mesh-map-0" offset="2" set="0"/>
-          <p>1 0 0 0 0 1 5 0 2 0 0 3 6 0 4 5 0 5 5 0 6 4 0 7 1 0 8 4 0 9 3 0 10 2 0 11 1 0 12 4 0 13 2 0 14</p>
+          <p>5 0 0 6 0 1 1 0 2 6 0 3 0 0 4 1 0 5 1 0 6 2 0 7 5 0 8 2 0 9 3 0 10 4 0 11 5 0 12 2 0 13 4 0 14</p>
         </triangles>
       </mesh>
     </geometry>

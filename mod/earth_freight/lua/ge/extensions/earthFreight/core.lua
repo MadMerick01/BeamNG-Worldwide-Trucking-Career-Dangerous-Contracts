@@ -4715,7 +4715,7 @@ function M.new(deps)
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
-      heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES,
+      heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
@@ -5606,7 +5606,7 @@ function M.payTow() return cabAction('receipt', function() return ensure():payTo
 function M.payInsurance() return cabAction('receipt', function() return ensure():payInsurance() end) end
 function M.getOut() return safely(function() return ensure():getOut() end) end
 function M.refuel() return safely(function() return ensure():refuel() end) end
--- which = 'plane' for the Jahash, or nothing for the helicopter.
+-- which = 'plane' for the Jahash, 'rocket' for the rocket, or nothing for the helicopter.
 function M.hireHeli(which) return safely(function() return ensure():hireHeli(which) end) end
 -- Called from inside the Hover Rhino when Thrust up or Thrust down is pressed or let go (earthFreightHover.lua).
 function M.rhinoThrust(which, held) return safely(function() return ensure():rhinoThrust(which, held) end) end
@@ -5699,11 +5699,18 @@ function M.builderDropKey()
   end)
 end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
-local packhorseDetail
+local packhorseDetail, rocketCamera
+-- The rocket's key for its Earth view in the cockpit (efRocketFlight.lua).
+function M.rocketEarthView(on)
+  rocketCamera = rocketCamera or require('earthFreight/rocketCamera').new()
+  rocketCamera.earthView = on ~= false
+end
 function M.onUpdate(dtReal, dtSim)
   return safely(function()
     packhorseDetail = packhorseDetail or require('earthFreight/packhorseDetail').new()
     packhorseDetail:update(dtReal)
+    rocketCamera = rocketCamera or require('earthFreight/rocketCamera').new()
+    rocketCamera:update()
     if core_input_actions then require('earthFreight/controlsOrder').install(core_input_actions) end
     if active and active.trial then active:trialUpdate(dtReal, dtSim)
     elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end

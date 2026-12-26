@@ -20,16 +20,29 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import jahash_dash as dash  # noqa: E402
+import jahash_details as details  # noqa: E402
 import jahash_layout as L  # noqa: E402
+import jahash_skin as skin  # noqa: E402
 from jahash_materials import FROM_BLEND, MATERIALS  # noqa: E402
 
 BLEND = Path(__file__).resolve().parent / 'EF-3 Jahash.blend'
 DIALS = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/ef_jahash/textures/efj_dials.color.png'
+SHARP = math.radians(35)     # details keep an edge where their faces meet at more than this
 OUTLINE = 0.02            # the thin rods that draw the flaps' edges are no thicker than this; real gaps replace them
+
+
+# The game does not draw a face from behind, and Blender's own pictures hide that. These flat pieces must face away from
+# the aircraft's middle, the lining must face into the cabin, and glass is seen from both sides.
+FLAT = ('Marking', 'Saddle', 'Tail stripe', 'Fin badge', 'Jahash')
+GLASS = ('Windshield', 'Side glazing')
+INNER = {'graphite': 'inner'}            # dark parts away from the outside paint wear plain worn metal
 
 
 def base(ob):
     return re.sub(r'\.\d+$', '', ob.name)
+
+
+SHAPES = {}                 # each piece's finished mesh, with its bevels: made once, because asking the scene each time is slow
 
 
 class Pile:
@@ -44,15 +57,14 @@ class Pile:
 
     def add(self, ob, cut=(), swap=None):
         """Adds a piece in world space. cut = planes (point, normal): only what is on each normal's side is kept."""
-        ev = ob.evaluated_get(bpy.context.evaluated_depsgraph_get())
-        me = ev.to_mesh()
+        me = SHAPES[ob.name].copy()
         me.transform(ob.matrix_world)
         if ob.matrix_world.determinant() < 0:
             me.flip_normals()
         names = [m.name for m in me.materials] or ['Graphite']
         bm = bmesh.new()
         bm.from_mesh(me)
-        ev.to_mesh_clear()
+        bpy.data.meshes.remove(me)
         for point, normal in cut:
             geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
             got = bmesh.ops.bisect_plane(bm, geom=geom, plane_co=point, plane_no=normal, clear_inner=True)
@@ -61,6 +73,16 @@ class Pile:
                 made = bmesh.ops.holes_fill(bm, edges=edges, sides=0)['faces']
                 for f in made:
                     f.smooth = False
+        if base(ob) == 'Lining':
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        elif base(ob) in FLAT:
+            bm.normal_update()
+            bmesh.ops.reverse_faces(bm, faces=[f for f in bm.faces if f.normal.x * f.calc_center_median().x < 0])
+        elif base(ob) in GLASS:
+            both = bmesh.ops.duplicate(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:])['geom']
+            bmesh.ops.reverse_faces(bm, faces=[f for f in both if isinstance(f, bmesh.types.BMFace)])
+        if base(ob) in ('Lining', 'Aft monocoque', 'Saddle'):
+            details.cut_windows(bm)
         where = [self.slot((swap or {}).get(FROM_BLEND[n], FROM_BLEND[n])) for n in names]
         for f in bm.faces:
             f.material_index = where[min(f.material_index, len(where) - 1)]
@@ -70,12 +92,29 @@ class Pile:
         self.bm.from_mesh(out)
         bpy.data.meshes.remove(out)
 
+    def take(self, m):
+        """Adds a Mesh of details, whose materials are ours or the Waler helpers' names for them."""
+        vs = [self.bm.verts.new(v) for v in m.verts]
+        for f, key in zip(m.faces, m.mats):
+            face = self.bm.faces.new([vs[i] for i in f])
+            face.material_index = self.slot(key if key in MATERIALS else dash.SAME[key])
+            face.smooth = True
+            face.normal_update()
+        for e in {e for v in vs for e in v.link_edges}:
+            e.smooth = e.calc_face_angle(4) < SHARP
+
     def to_object(self, origin=(0, 0, 0)):
         me = bpy.data.meshes.new(self.name)
         self.bm.to_mesh(me)
         self.bm.free()
         for key in self.mats:
             me.materials.append(bpy.data.materials[MATERIALS[key][0]])
+        while me.uv_layers:             # lettering brings its own
+            me.uv_layers.remove(me.uv_layers[0])
+        layer, kind = me.uv_layers.new(name='UVMap').data, skin.kind_of(self.name)
+        for p in me.polygons:
+            for i in p.loop_indices:
+                layer[i].uv = skin.uv(self.mats[p.material_index], kind, me.vertices[me.loops[i].vertex_index].co, p.normal)
         me.transform(Matrix.Translation(-Vector(origin)))
         ob = bpy.data.objects.new(self.name, me)
         ob.location = origin
@@ -101,18 +140,27 @@ def build():
     bpy.context.view_layer.update()
     groups = {c.name[:2]: [o for o in c.objects if o.type in ('MESH', 'FONT')] for c in scene.collection.children}
     old = list(scene.collection.children)
+    graph = bpy.context.evaluated_depsgraph_get()
+    SHAPES.update({o.name: bpy.data.meshes.new_from_object(o.evaluated_get(graph), depsgraph=graph) for g in groups.values() for o in g})
     make_materials()
     dash.use_our_materials()
     piles = {}
-    lining = None
+    lining, rings = None, {}
 
     def pile(name):
         return piles.setdefault(name, Pile(name))
 
     for ob in groups['01']:
+        middle = sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
+        if base(ob) in ('Flush rivet', 'Tube') and details.in_window(middle):
+            continue                    # a rivet or a seam where a window goes
+        if base(ob) in ('Aft monocoque', 'Lining', 'Turbo cowling'):
+            v = [q.co.copy() for q in ob.data.vertices]
+            rings[base(ob)] = [v[i:i + 28] for i in range(0, len(v), 28)]
         if base(ob) == 'Turbo cowling':
             lining = dash.open_cowling(ob)
-        pile('efj_glass' if base(ob) in ('Windshield', 'Side glazing') else 'efj_body').add(ob)
+            SHAPES[ob.name] = ob.data
+        pile('efj_glass' if base(ob) in GLASS else 'efj_body').add(ob, swap={'alloy': 'strut'} if base(ob) == 'Turbo cowling' else None)
     ahead, behind = Vector((0, -1, 0)), Vector((0, 1, 0))
     wing_line, tail_line = Vector((0, L.WING_HINGE_Y, 0)), Vector((0, L.TAIL_HINGE_Y, 0))
     for ob in groups['02']:
@@ -141,36 +189,51 @@ def build():
             pile('efj_tail').add(ob, [(tail_line, ahead)])
             pile('efj_rudder_' + side).add(ob, [(tail_line + Vector((0, 0.012, 0)), behind)])
         else:
+            swap = {'alloy': 'strut'}
             ends = [s * (ob.matrix_world @ Vector(c)).x for c in ob.bound_box]
             out = Vector((s, 0, 0))
             if min(ends) < L.TIP_X < max(ends) and ob.type == 'MESH':
-                pile('efj_wing_' + side).add(ob, [(out * L.TIP_X, -out)])
-                pile('efj_tip_' + side).add(ob, [(out * L.TIP_X, out)])
+                pile('efj_wing_' + side).add(ob, [(out * L.TIP_X, -out)], swap)
+                pile('efj_tip_' + side).add(ob, [(out * L.TIP_X, out)], swap)
             else:
-                pile(('efj_tip_' if s * middle.x > L.TIP_X else 'efj_wing_') + side).add(ob)
+                pile(('efj_tip_' if s * middle.x > L.TIP_X else 'efj_wing_') + side).add(ob, swap=swap)
     # The blades have materials of their own: they fade out when the blur disc comes in.
     for ob in groups['03']:
         kind = base(ob)
-        pile('efj_prop').add(ob, swap={'graphite': 'blade', 'yellow': 'blade_tip'} if kind in ('Blade', 'Yellow tip') else None)
+        pile('efj_prop').add(ob, swap={'graphite': 'blade', 'yellow': 'blade_tip'} if kind in ('Blade', 'Yellow tip') else INNER)
     for ob in groups['04']:
         kind, middle = base(ob), sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
         k = 'n' if middle.y < -1 else 'l' if middle.x > 0 else 'r'
         if kind in ('Low pressure tyre', 'Tread'):
-            pile('efj_tyre_' + k).add(ob)
+            pile('efj_tyre_' + k).add(ob, swap=INNER)
         elif kind in ('Hub', 'Stud'):
-            pile('efj_rim_' + k).add(ob)
+            pile('efj_rim_' + k).add(ob, swap=INNER)
         elif k == 'n':                 # the fork and its tube slide and turn with the wheel; the sleeve stays put
             fork = kind == 'Trim' or 0.11 < min(ob.dimensions) < 0.13
-            pile('efj_fork_n' if fork else 'efj_body').add(ob)
+            pile('efj_fork_n' if fork else 'efj_body').add(ob, swap=INNER)
         else:
-            pile('efj_body' if kind == 'Gear mount' else 'efj_leg_' + k).add(ob)
+            pile('efj_body' if kind == 'Gear mount' else 'efj_leg_' + k).add(ob, swap=INNER)
     for ob in groups['05']:
         if base(ob) not in dash.OLD:
-            pile('efj_cockpit').add(ob)
+            pile('efj_cockpit').add(ob, swap={**INNER, 'rubber': 'seat', **({'cabin': 'deck'} if base(ob) == 'Footwell' else {})})
     for ob in groups['06']:
-        pile('efj_cabin').add(ob)
+        middle = sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
+        if base(ob) == 'Tube' and middle.z > 2 and ob.dimensions.z > 3:
+            continue                    # the upper rail ran across the windows
+        pile('efj_cabin').add(ob, swap={'graphite': 'deck'} if base(ob) == 'Deck' else INNER)
     for ob in groups['07']:
-        pile('efj_hatch').add(ob)
+        pile('efj_hatch').add(ob, swap=INNER)
+    pile('efj_glass').take(details.panes())
+    pile('efj_body').take(details.body())
+    pile('efj_body').take(details.rim(rings['Aft monocoque'], rings['Lining'], rings['Turbo cowling'][-1]))
+    for k, s in (('l', 1), ('r', -1)):
+        pile('efj_wing_' + k).take(details.wing(s))
+        pile('efj_tip_' + k).take(details.tip(s))
+        pile('efj_leg_' + k).take(details.leg(s))
+    pile('efj_tail').take(details.tail())
+    pile('efj_cabin').take(details.cabin())
+    pile('efj_cockpit').take(details.cockpit())
+    pile('efj_hatch').take(details.hatch())
 
     disc = bpy.data.meshes.new('disc')
     n, r = 48, 1.35
@@ -215,8 +278,42 @@ SHOTS = {
     'jahash-pilot': ((*L.EYE,), (0.37, -2.0, 2.03), 15, 1.2, True),
     'jahash-dash': ((0.12, -1.02, 2.33), (0.1, -1.95, 1.97), 24, 1.2, True),
     'jahash-dials': ((0.36, -1.32, 2.09), (0.36, -1.95, 1.98), 32, 1.2, True),
+    'jahash-side': ((9.5, 0.6, 2.2), (0, 0.6, 1.9), 40, 0, False),
+    'jahash-tail': ((5.2, 10.6, 3.6), (0, 4.4, 1.9), 38, 0, False),
+    'jahash-top': ((6.5, -7.5, 7.5), (1.2, 0.2, 2.4), 36, 0, False),
+    'jahash-nose': ((3.4, -5.2, 1.9), (0.3, -2.0, 1.55), 32, 0, False),
+    'jahash-belly': ((4.2, -3.2, 0.5), (0.4, 0.9, 1.5), 28, 0.6, False),
+    'jahash-seats': ((0.0, -1.68, 2.42), (0.0, -1.0, 1.85), 13, 1.4, False),
     'jahash-surfaces': ((8.5, 13.5, 6.0), (0, 2.2, 2.2), 36, 0, True),
 }
+
+
+def wear():
+    """Puts the materials' pictures on them for a render, as the game's own materials file does in the game."""
+    for key, (name, rgb, *_) in MATERIALS.items():
+        names = skin.textures(key)
+        if not names:
+            continue
+        nodes, links = bpy.data.materials[name].node_tree.nodes, bpy.data.materials[name].node_tree.links
+        p = nodes['Principled BSDF']
+
+        def picture(path, data):
+            n = nodes.new('ShaderNodeTexImage')
+            n.image = bpy.data.images.load(str(DIALS.parents[3]) + path, check_existing=True)
+            if data:
+                n.image.colorspace_settings.name = 'Non-Color'
+            return n.outputs['Color']
+        mix = nodes.new('ShaderNodeMix')
+        mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1
+        mix.inputs[7].default_value = (*rgb, 1)
+        links.new(picture(names[0], False), mix.inputs[6])
+        links.new(mix.outputs[2], p.inputs['Base Color'])
+        n = nodes.new('ShaderNodeNormalMap')
+        links.new(picture(names[1], True), n.inputs['Color'])
+        links.new(n.outputs['Normal'], p.inputs['Normal'])
+        if names[2]:
+            links.new(picture(names[2], True), p.inputs['Roughness'])
 
 
 def render(objects, out_dir, names):
@@ -234,6 +331,7 @@ def render(objects, out_dir, names):
         bevel = ob.modifiers.new('edge', 'BEVEL')
         bevel.width = 0.015
     objects['efj_prop_blur'].hide_render = True
+    wear()
     # The dials' picture, which the model file leaves to the game's materials file, and the needles in a gentle left turn.
     m = bpy.data.materials[MATERIALS['dial'][0]]
     picture = m.node_tree.nodes.new('ShaderNodeTexImage')

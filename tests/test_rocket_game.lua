@@ -1,0 +1,231 @@
+-- MadMerick's EF-4 test rocket in a pretend game: the real jbeam's weights, the real controller and flight maths, on four
+-- sprung legs over flat ground. It lights its engines, hovers, leans, lands, goes to space and comes home. Its files agree.
+local dir = (arg[0]:match('^(.*)[/\\]') or '.')
+local T = dofile(dir .. '/testlib.lua')
+local json = require('json')
+local mod = dir .. '/../mod/earth_freight/'
+local BASE = mod .. 'vehicles/ef_rocket/'
+package.path = mod .. 'lua/vehicle/?.lua;' .. package.path
+
+local function read(path) local f = assert(io.open(path, 'rb')); local s = f:read('*a'); f:close(); return s end
+local function readJson(path) return json.decode((('\n' .. read(path)):gsub('\n//[^\n]*', ''))) end
+local part = readJson(BASE .. 'ef_rocket.jbeam').ef_rocket
+
+-- ===== The files ====================================================================================================
+local NODES, at, mass = {}, {}, 0
+for i = 2, #part.nodes do
+  local r = part.nodes[i]
+  if r[1] then
+    local n = { cid = #NODES, name = r[1], x = r[2], y = r[3], z = r[4], mass = r[5].nodeWeight, posX = r[2], posY = r[3], posZ = r[4] }
+    NODES[#NODES + 1], at[r[1]], mass = n, n, mass + n.mass
+  end
+end
+T.check(mass > 28000 and mass < 32000, 'about thirty tonnes')
+for _, list in ipairs({ part.beams, part.triangles, part.refNodes }) do
+  for i = 2, #list do for _, name in ipairs(list[i]) do T.check(at[name], tostring(name) .. ' is a node') end end
+end
+local model, skins = read(BASE .. 'ef_rocket.dae'), readJson(BASE .. 'main.materials.json')
+for i = 2, #part.flexbodies do T.check(model:find('name="' .. part.flexbodies[i][1] .. '"', 1, true), part.flexbodies[i][1] .. ' is in the model') end
+for name in model:gmatch('<material id="([%w_]+)%-material"') do T.check(skins[name], name .. ' has a material') end
+for name, glow in pairs(part.glowMap) do
+  T.check(model:find(name .. '-material', 1, true), name .. ' is on the model')
+  for _, state in ipairs({ 'on', 'off', 'on_intense' }) do T.check(not glow[state] or skins[glow[state]], name .. ' ' .. state) end
+end
+for i = 2, #part.props do
+  local p = part.props[i]
+  local a, x, y = at[p[3]], at[p[4]], at[p[5]]
+  T.check(x.x > a.x + 1 and math.abs(x.y - a.y) + math.abs(x.z - a.z) < 1e-6, p[2] .. ' goes by a node to its left')
+  T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' stands up')
+end
+for i = 2, #part.props do T.check(part.props[i][2] == 'POINTLIGHT' or model:find('name="' .. part.props[i][2] .. '"', 1, true), part.props[i][2] .. ' is in the model') end
+local actions = readJson(BASE .. 'input_actions_ef_rocket.json')
+for _, name in ipairs({ 'keyboard', 'xidevice', '0405044f', '1002346e' }) do
+  local used = {}
+  for _, b in ipairs(readJson(BASE .. 'inputmaps/' .. name .. '.json').bindings) do
+    T.check(actions[b.action], b.action .. ' is an action'); T.check(not used[b.control], b.control .. ' is used once'); used[b.control] = true
+  end
+end
+
+local PROPS = {}
+-- The game slides a prop down along +y and back along +z, so only y = -1 takes a leg straight up into its pod.
+for i = 2, #part.props do
+  local p = part.props[i]
+  if p[2]:find('^efr_leg') then T.check(p[8].x == 0 and p[8].y == -1 and p[8].z == 0, p[2] .. ' slides straight up') end
+end
+for i = 2, #part.props do PROPS[i - 2] = { mesh = part.props[i][2], func = part.props[i][1] } end
+
+-- ===== The pretend game =============================================================================================
+local mt = {}; mt.__index = mt
+function vec3(x, y, z) return setmetatable({ x = x, y = y, z = z }, mt) end
+mt.__add = function(a, b) return vec3(a.x + b.x, a.y + b.y, a.z + b.z) end
+mt.__sub = function(a, b) return vec3(a.x - b.x, a.y - b.y, a.z - b.z) end
+mt.__mul = function(a, k) return vec3(a.x * k, a.y * k, a.z * k) end
+function mt:cross(b) return vec3(self.y * b.z - self.z * b.y, self.z * b.x - self.x * b.z, self.x * b.y - self.y * b.x) end
+function mt:dot(b) return self.x * b.x + self.y * b.y + self.z * b.z end
+function mt:length() return math.sqrt(self:dot(self)) end
+function mt:normalized() return self * (1 / math.max(1e-12, self:length())) end
+
+local mid = vec3(0, 0, 0)
+for _, n in ipairs(NODES) do mid = mid + vec3(n.x, n.y, n.z) * (n.mass / mass) end
+local round, long = 0, 0                  -- inertia about its sides and about its length
+for _, n in ipairs(NODES) do round = round + n.mass * ((n.x ^ 2 + n.y ^ 2) / 2 + (n.z - mid.z) ^ 2); long = long + n.mass * (n.x ^ 2 + n.y ^ 2) end
+local flight = require('earthFreightRocket/flight')
+
+local function game(remote)
+  local g = { said = {}, sounds = {}, loops = {}, logged = {}, modes = {}, pushes = 0, hardest = 0, spin = 0, top = 0 }
+  local X, Y, Z = vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)
+  local pos, vel, w = vec3(0, 0, mid.z), vec3(0, 0, 0), vec3(0, 0, 0)
+  local legs, dv, turn = { 0, 0, 0, 0 }, vec3(0, 0, 0), vec3(0, 0, 0)
+  local function arm(n) local x, y, z = n.x - mid.x, n.y - mid.y, n.z - mid.z; return X * x + Y * y + Z * z end
+  local ref, place = at.a1, function(n)
+    local leg = n.name:match('^[sf](%d)')
+    return arm(n) + Z * (leg and legs[tonumber(leg)] or 0)
+  end
+  electrics = { values = {} }
+  input = { state = {} }
+  for _, p in pairs(PROPS) do p.hidden = false end
+  v = { data = { nodes = NODES, props = PROPS }, mpVehicleType = remote and 'R' or nil }
+  playerInfo = { anyPlayerSeated = true }
+  newTemporalSmoothing = function() return {} end
+  log = function(_, _, words) g.logged[#g.logged + 1] = words end
+  gui = { message = function(words, _, kind) g.said[kind] = words end }
+  guihooks = { trigger = function(_, told) g.modes[told.mode] = told.craft; g.told = told end }
+  obj = {
+    getPosition = function() return pos + arm(ref) end, getVelocity = function() return vel end,
+    getDirectionVector = function() return Y * -1 end, getDirectionVectorUp = function() return Z end,
+    getNodePosition = function(_, cid) return place(NODES[cid + 1]) - arm(ref) end, getNodeMass = function(_, cid) return NODES[cid + 1].mass end,
+    castRayStatic = function(_, from, way, max) T.check(way.z == -1, 'down'); return from.z > 0 and from.z < max and from.z or max end,
+    createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path); g.sounds[#g.sounds + 1] = path; return path end,
+    setVolumePitchCT = function(_, id, volume, pitch) g.loops[id] = { volume, pitch } end, setVolume = function() end, playSFX = function() end,
+    addParticleByNodesRelative = function(_, a, b) T.check(a and b, 'two nodes'); g.smoke = true end,
+    addParticleByNodes = function(_, a, b) T.check(a and b, 'two nodes'); g.trail = pos.z end,
+    applyForceVector = function(_, cid, f)
+      local n = NODES[cid + 1]
+      g.pushes, dv, turn = g.pushes + 1, dv + f * (1 / 2000 / mass), turn + arm(n):cross(f * (1 / 2000))
+    end,
+  }
+  local c = dofile(BASE .. 'lua/controller/efRocketFlight.lua')
+  c.init()
+  function g.key(name, x) electrics.values['efr_' .. name .. '_input'] = x end
+  function g.run(seconds, dt, stop)
+    dt = dt or 1 / 50
+    for _ = 1, math.floor(seconds / dt) do
+      dv, turn = vec3(0, 0, 0), vec3(0, 0, 0)
+      c.updateGFX(dt)
+      vel = vel + dv
+      local along = turn:dot(Z)
+      w = w + Z * (along / long) + (turn - Z * along) * (1 / round)
+      for _ = 1, 40 do
+        local h, F, M = dt / 40, vec3(0, 0, -flight.gravity(pos.z) * mass), vec3(0, 0, 0)
+        for j = 1, 4 do
+          local foot = arm(at['f' .. j .. '0']); foot = vec3(foot.x, foot.y, foot.z)
+          local deep, v_ = -(pos.z + foot.z), vel + w:cross(foot)
+          legs[j] = math.max(0, deep)
+          if deep > 0 then
+            local N = math.max(0, 1.1e6 * deep - 9e4 * v_.z)
+            local f = vec3(-v_.x, -v_.y, 0) * math.min(4e4, N / math.max(0.05, math.sqrt(v_.x ^ 2 + v_.y ^ 2))) + vec3(0, 0, N)
+            F, M = F + f, M + foot:cross(f)
+          end
+        end
+        if g.lastLegs == 0 and legs[1] + legs[2] + legs[3] + legs[4] > 0 then g.hit = -vel.z end
+        g.lastLegs = legs[1] + legs[2] + legs[3] + legs[4]
+        vel = vel + F * (h / mass)
+        along = M:dot(Z)
+        w = w + Z * (along / long * h) + (M - Z * along) * (h / round)
+        pos = pos + vel * h
+        Y = (Y + w:cross(Y) * h):normalized(); Z = (Z + w:cross(Z) * h); Z = (Z - Y * Z:dot(Y)):normalized(); X = Y:cross(Z)
+      end
+      g.pos, g.vel, g.up, g.front, g.w = pos, vel, Z, Y * -1, w
+      g.top = math.max(g.top, pos.z)
+      if g.watch then g.watch() end
+      T.check(pos.z == pos.z and w:length() < 3, 'it stays sane')
+      if stop and stop() then return true end
+    end
+  end
+  g.c, g.height = c, function() return pos.z - mid.z end
+  return g
+end
+-- Which flame is drawn, 0 for none. There is never more than one.
+-- How many legs can be seen.
+local function legsSeen()
+  local n = 0
+  for _, p in pairs(PROPS) do if p.mesh:find('^efr_leg') and not p.hidden then n = n + 1 end end
+  return n
+end
+local function lit()
+  local on = 0
+  for _, p in pairs(PROPS) do if p.mesh:find('^efr_flame') and not p.hidden then T.check(on == 0, 'one flame at a time'); on = tonumber(p.mesh:match('%d')) end end
+  return on
+end
+local e = function(name) return electrics.values['efr_' .. name] end
+
+-- The dash, watched the whole time: every dial and light must move, and stay on its scale.
+local seen, scale = {}, {}
+for i = 2, #part.props do if part.props[i][2]:find('needle') then scale[part.props[i][1]] = part.props[i][12] end end
+for i = 0, 6 do scale[next(part.glowMap['efr_lamp' .. i].simpleFunction)] = 1 end
+local function dash()
+  for name, per in pairs(scale) do
+    local x = electrics.values[name]
+    if x then
+      T.check(x == x and (x * per) >= -136 and (x * per) <= 361, name .. ' is on its dial: ' .. x)
+      local s = seen[name] or { x, x }; seen[name] = s; s[1], s[2] = math.min(s[1], x), math.max(s[2], x)
+    end
+  end
+end
+
+-- ===== Flying it ====================================================================================================
+local g = game(); g.watch = dash
+g.key('climb', 1); g.run(4)
+T.check(math.abs(g.height()) < 0.1 and g.up.z > 0.9999 and e('power') == 0 and e('down') > 0, 'it stands with its engines off')
+g.key('climb', 0); g.c.toggleEngines(); g.run(2)
+T.check(math.abs(e('leg_1')) < 0.2 and legsSeen() == 4, 'its legs are out'); T.check(math.abs(g.height()) < 0.1 and e('power') == 0.01 and lit() == 1, 'it idles on its legs')
+T.eq(g.modes.steady, 'Rocket', 'the dash knows'); T.check(g.said.efRocketHud:find('Fuel 100%%'), 'and the pilot: ' .. g.said.efRocketHud)
+g.key('climb', 1); g.run(6); g.key('climb', 0)
+T.check(e('down') == 0 and g.smoke and #g.sounds >= 2, 'it leaves the ground with smoke and noise')
+g.run(25); local z = g.height(); g.run(10)
+T.check(z > 15 and z < 200 and math.abs(g.height() - z) < 0.5 and g.vel:length() < 0.2, 'it hovers: ' .. z)
+g.key('pitch', 1); g.run(6); T.check(g.vel.y < -8 and math.abs(g.vel.x) < 1 and g.up.y < -0.2, 'the stick forward goes forward')
+g.key('pitch', 0); g.key('roll', 1); g.run(6); T.check(g.vel.x < -4, 'right'); g.key('roll', 0); g.run(35)
+T.check(g.vel:length() < 0.5, 'and it stops')
+g.key('climb', -1); T.check(g.run(120, nil, function() return e('down') > 0 end), 'it lands'); g.run(3)
+T.check(g.hit < 1.8 and math.abs(g.height()) < 0.1 and g.up.z > 0.999, 'softly: ' .. g.hit)
+g.key('climb', 0); g.run(3); T.check(math.abs(g.height()) < 0.1 and g.vel:length() < 0.02, 'and stays there')
+g.c.toggleEngines(); g.run(25); T.check(e('power') == 0 and lit() == 0 and g.said.efRocketHud:find('Fuel 100%%'), 'full again')
+
+-- To space, at a slow machine's 25 frames a second, and home without a touch.
+g.c.toggleEngines(); g.key('climb', 1)
+local flamesSeen = {}
+g.run(300, 1 / 25, function() flamesSeen[lit()] = true; if g.height() > 61 then T.eq(legsSeen(), 0, 'its legs are out of sight') elseif g.height() < 58 then T.eq(legsSeen(), 4, 'its legs still show') end return g.height() > 100000 end)
+local hot, belly, burnt = 0, false, {}
+T.check(lit() == 7 or lit() == 9, 'a wide flame up high'); T.check(g.trail > 20000 and g.trail < 31000, 'its smoke stops in thin air')
+T.check(flamesSeen[5] and flamesSeen[7] and flamesSeen[9], 'and it spread on the way')
+g.key('climb', 0)
+g.run(1500, 1 / 25, function() hot = math.max(hot, e('glow')); burnt[lit()] = true; belly = belly or math.abs(g.up.z) < 0.1; return g.top > 2e5 and math.abs(g.height() - flight.HOVER) < 1 and g.vel:length() < 0.5 end)
+print(('top %.0f km, then %.1f m up and %.0f m from where it left'):format(g.top / 1000, g.height(), math.sqrt(g.pos.x ^ 2 + g.pos.y ^ 2)))
+T.check(g.top > 3.7e5 and g.top < 3.92e5 and belly and hot == 2, 'space, and back through the air belly first and glowing')
+T.check(math.abs(g.height() - flight.HOVER) < 2 and g.up.z > 0.99, 'waiting above the ground'); T.near(e('leg_3'), 0, 0.02, 'its legs straight'); T.eq(legsSeen(), 4, 'and back in sight'); T.eq(g.told.height, '40 m', 'the HUD shows how high'); T.eq(g.told.way, 'holding', 'and which way'); T.check((burnt[4] or burnt[5]), 'lit to land')
+g.key('climb', -1); g.run(60, nil, function() return e('down') > 0 end); g.key('climb', 0); g.run(4)
+T.check(g.hit < 1.8 and math.abs(g.height()) < 0.1 and g.up.z > 0.999, 'and down')
+local marks = 0
+for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1; T.check(words:find('out of shape by 0.0', 1, true), words) end end
+T.check(seen.efr_km[2] > 250 and seen.efr_kmh[2] > 6000 and seen.efr_heat[2] > 1000 and seen.efr_g[2] > 5, 'the dials saw space and the fall')
+T.check(marks >= 24, 'every height is in the log, up and down: ' .. marks)
+
+-- By hand, engines cut in the air, a reset, and someone else's copy.
+g.c.toggleMode(); g.run(1); T.eq(g.modes.hands, 'Rocket', 'by hand')
+T.eq(e('w_hand'), 1, 'its light'); g.c.setLever(0.5); g.run(4); T.check(g.height() > 20 and math.abs(e('power') - 0.5) < 0.02, 'the throttle axis')
+g.key('yaw', 1); g.run(2); g.key('yaw', 0)
+-- Falling by hand with the engines cut: the guide says so, then Assisted takes over with an alarm and stops it.
+g.run(12); g.c.toggleEngines(); g.run(0.5); g.c.toggleEngines()
+local told = {}
+T.check(g.run(120, nil, function() if g.told.guide then told[g.told.guide.state] = g.told.guide.todo end return e('w_assist') == 1 end), 'Assisted takes over'); print('taken over at', g.height(), g.vel.z)
+T.check(told.good and told.soon and told.now and told.now:find('BRAKE'), 'after the guide has counted down')
+T.check(g.said.efRocket:find('TOO FAST TO LAND', 1, true) and g.sounds[#g.sounds]:find('alarm'), 'with words and an alarm'); g.run(0.5)
+T.check(g.told.saved and g.told.mode == 'steady' and not g.told.guide, 'the HUD says so'); g.run(40)
+T.check(g.vel:length() < 1 and g.height() > 5 and not g.told.saved, 'and it waits, safe: ' .. g.height())
+g.c.toggleMode(); g.c.setLever(0.6); g.run(4)
+g.c.toggleEngines(); g.run(0.5); T.check(e('power') > 0.4, 'one press asks'); g.c.toggleEngines(); g.run(3); T.eq(e('power'), 0, 'two presses stop them')
+g.c.reset(); g.run(0.1); T.check(e('power') == 0 and e('down') ~= nil, 'reset')
+g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
+for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
+T.done('test_rocket_game')
