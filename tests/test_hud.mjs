@@ -3089,6 +3089,8 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   a.state({ state: 'READY' })
   assert.equal(a.scope.flightMode.name, '', 'nothing in a car')
   const tell = (craft, mode) => a.handlers.EarthFreightFlightMode({}, { craft, mode })
+  tell('Rocket', 'steady')
+  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: 'N to fly by hand' }))
   tell('Jahash', 'assisted')
   assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Jahash', name: 'Assisted', keys: 'N for Simulation, Shift+N for Realistic' }))
   tell('Jahash', 'simulation')

@@ -1,0 +1,3 @@
+- **A test rocket you can fly to space.** The EF-4 is in the game's vehicle selector under Earth Freight. Press I to light the engines and hold W: it climbs to about 250 km. Let go and it falls back belly first, glowing, turns upright and stops 40 m above the ground by itself. Hold S to land. It is an early version for fun, so it can't be hired, bought or used for jobs yet.
+- The rocket has its own controls for keyboard, gamepad and joystick, a flame that grows with the power, engine noise, and your height, speed and fuel on the screen. Press N to fly it by hand.
+- The help page has a new Rocket section. Your saves still work, and nothing else has changed.

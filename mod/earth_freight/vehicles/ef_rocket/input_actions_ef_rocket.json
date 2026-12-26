@@ -1,0 +1,19 @@
+// The EF-4 test rocket's own controls (MadMerick's rocket, docs/ROCKET.md), read by lua/controller/efRocketFlight.lua. The
+// joystick axes come first in Options, Controls. An axis turned round needs brackets: -(VALUE), as --0.5 is a comment.
+{
+"efr_pitch"        :{"order": 0.01, "onChange":"input.event('efr_pitch', VALUE, FILTERTYPE)", "isCentered":true, "title":"Rocket: stick forward and back (axis)", "desc":"Lean it forward or back"},
+"efr_roll"         :{"order": 0.02, "onChange":"input.event('efr_roll', VALUE, FILTERTYPE)", "isCentered":true, "title":"Rocket: stick left and right (axis)", "desc":"Lean it left or right"},
+"efr_yaw"          :{"order": 0.03, "onChange":"input.event('efr_yaw', VALUE, FILTERTYPE)", "isCentered":true, "title":"Rocket: pedals (axis)", "desc":"Turn it about its own length"},
+"efr_climb"        :{"order": 0.04, "onChange":"input.event('efr_climb', VALUE, FILTERTYPE)", "isCentered":true, "title":"Rocket: climb and descend (self-centring axis)", "desc":"Push to climb, pull to come down, let go to hold still or coast"},
+"efr_throttle"     :{"order": 0.05, "onChange":"local c = controller.getController('efRocketFlight') if c then c.setLever(VALUE) end", "title":"Rocket: throttle by hand (joystick throttle)", "desc":"Engine power when flying by hand, from off to full"},
+"efr_engines"      :{"order": 0.06, "onDown":"local c = controller.getController('efRocketFlight') if c then c.toggleEngines() end", "title":"Rocket: engines on and off", "desc":"Light or stop the engines. In the air, press twice to stop them"},
+"efr_assists"      :{"order": 0.07, "onDown":"local c = controller.getController('efRocketFlight') if c then c.toggleMode() end", "title":"Rocket: Assisted or by hand", "desc":"Assisted hovers and lands by itself. By hand, you have the throttle and the steering"},
+"efr_up"           :{"order": 0.08, "onChange":"input.event('efr_climb', VALUE, FILTERTYPE)", "title":"Rocket: climb", "desc":"Hold to climb. Let go to hold still, or to coast from high up"},
+"efr_down"         :{"order": 0.09, "onChange":"input.event('efr_climb', -VALUE, FILTERTYPE)", "title":"Rocket: descend", "desc":"Hold to come down and land"},
+"efr_pitch_forward":{"order": 0.10, "onChange":"input.event('efr_pitch', VALUE, FILTERTYPE)", "title":"Rocket: lean forward", "desc":"Move forward"},
+"efr_pitch_back"   :{"order": 0.11, "onChange":"input.event('efr_pitch', -VALUE, FILTERTYPE)", "title":"Rocket: lean back", "desc":"Move back"},
+"efr_roll_left"    :{"order": 0.12, "onChange":"input.event('efr_roll', -VALUE, FILTERTYPE)", "title":"Rocket: lean left", "desc":"Move left"},
+"efr_roll_right"   :{"order": 0.13, "onChange":"input.event('efr_roll', VALUE, FILTERTYPE)", "title":"Rocket: lean right", "desc":"Move right"},
+"efr_yaw_left"     :{"order": 0.14, "onChange":"input.event('efr_yaw', -VALUE, FILTERTYPE)", "title":"Rocket: turn left", "desc":"Turn about its own length"},
+"efr_yaw_right"    :{"order": 0.15, "onChange":"input.event('efr_yaw', VALUE, FILTERTYPE)", "title":"Rocket: turn right", "desc":"Turn about its own length"}
+}

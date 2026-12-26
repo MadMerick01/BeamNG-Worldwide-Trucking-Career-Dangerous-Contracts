@@ -1,0 +1,417 @@
+#!/usr/bin/env python3
+"""Builds MadMerick's EF-4 test rocket and the model the game loads, from numbers alone, and takes pictures of it.
+
+    blender -b -P tools/blender/build_rocket.py -- ef_rocket.dae [picture.jpg ...]
+
+A picture's name picks its view: default and test are the selector's tiles, screen looks out from the pilot's seat.
+Z up, metres, the front is -Y and the belly, with the heat tiles, +Y. Its frame is make_rocket_jbeam.py, which must
+be told of any new mesh.
+"""
+import math
+import re
+import sys
+from math import cos, pi, sin
+from pathlib import Path
+
+import bpy  # before bmesh, which comes with it
+import bmesh
+from mathutils import Vector
+
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+FOLDER = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/ef_rocket'
+# name: colour (linear), roughness, metal, its picture. The game's own materials file is made from this table too.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rocket_materials import MATERIALS, FLAMES  # noqa: E402
+
+Z0, Z1, TOP, SEG = 3.4, 17.5, 27.0, 96
+CABIN, ROOF = 20.95, 24.6               # the cabin's floor and ceiling
+PANES = ((-54, -29), (-26, -1.5), (1.5, 26), (29, 54))
+SILL, HEAD = 21.55, 23.1
+rad = math.radians
+bpy.ops.wm.read_factory_settings(use_empty=True)
+S = bpy.context.scene
+PILES = {}
+
+
+def R(z):
+    """The hull's radius: a flared skirt, a straight tank and a round nose."""
+    if z < Z0 + 2.2:
+        return 2.62 + .38 * (1 - (z - Z0) / 2.2) ** 1.6
+    if z < Z1:
+        return 2.62
+    return max(0, 2.62 * (1 - ((z - Z1) / (TOP - Z1)) ** 2.15) ** .92)
+
+
+def at(a, z, off=0):
+    """A point on the hull at angle a (degrees, 0 = front, + = its left) and height z."""
+    r = R(z) + off
+    return (r * sin(rad(a)), -r * cos(rad(a)), z)
+
+
+def add(pile, verts, faces, mats, idx=None, smooth=True, uvs=None, thick=0, bevel=0):
+    """Adds a piece to one of the game's meshes. Its pictures are laid round the hull or flat on it, in metres."""
+    mats = mats if isinstance(mats, list) else [mats]
+    me = bpy.data.meshes.new('piece')
+    me.from_pydata(verts, [], faces)
+    me.update()
+    ob = bpy.data.objects.new('piece', me)
+    S.collection.objects.link(ob)
+    if thick:
+        s = ob.modifiers.new('s', 'SOLIDIFY')
+        s.thickness, s.offset = thick, 1
+    if bevel:
+        b = ob.modifiers.new('b', 'BEVEL')
+        b.width, b.segments, b.angle_limit = bevel, 2, rad(50)
+    if idx:
+        me.polygons.foreach_set('material_index', idx)
+    for _ in mats:
+        me.materials.append(None)
+    out = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob)
+    bm, slots = PILES.setdefault(pile, (bmesh.new(), []))
+    layer = bm.loops.layers.uv.get('UVMap') or bm.loops.layers.uv.new('UVMap')
+    vs = [bm.verts.new(v.co) for v in out.vertices]
+    for p in out.polygons:
+        try:
+            f = bm.faces.new([vs[i] for i in p.vertices])
+        except ValueError:
+            continue
+        key = mats[min(p.material_index, len(mats) - 1)]
+        if key not in slots:
+            slots.append(key)
+        f.material_index, f.smooth = slots.index(key), smooth
+        c, n = p.center, p.normal
+        wrapped = abs(n.z) < .9 and c.xy.length > .8 and abs(c.xy.length - R(c.z)) < .3 and c.z > Z0
+        mid = math.atan2(c.x, -c.y)
+        size = MATERIALS[key]['size'] if key in MATERIALS else (4, 4)
+        for loop, vi in zip(f.loops, p.vertices):
+            v = out.vertices[vi].co
+            if uvs:
+                u, w = uvs[vi]
+            elif wrapped:
+                a = math.atan2(v.x, -v.y)
+                a += 2 * pi * round((mid - a) / (2 * pi))
+                u, w = a * 2.62 / size[0], v.z / size[1]
+            else:
+                x, y = ((v.y, v.z) if abs(n.x) > abs(n.y) else (v.x, v.z)) if abs(n.z) < .7 else (v.x, v.y)
+                u, w = x / size[0], y / size[1]
+            loop[layer].uv = (u, w)
+    if smooth:
+        bm.normal_update()
+        for e in {e for v in vs for e in v.link_edges}:
+            e.smooth = e.calc_face_angle(4) < rad(35)
+    bpy.data.meshes.remove(out)
+
+
+def patch(pile, a0, a1, z0, z1, m, off=.02, thick=0, na=None, nz=None, slant=0, inside=False):
+    """A piece of plate that follows the hull. slant leans its sides in toward the top; inside faces it into the cabin."""
+    na, nz, mid, v = na or max(1, int(abs(a1 - a0) / 4)), nz or max(1, int((z1 - z0) / .6)), (a0 + a1) / 2, []
+    for i in range(nz + 1):
+        for j in range(na + 1):
+            v.append(at(mid + (a0 + (a1 - a0) * j / na - mid) * (1 - slant * i / nz), z0 + (z1 - z0) * i / nz, off))
+    f = [(i * (na + 1) + j, i * (na + 1) + j + 1, (i + 1) * (na + 1) + j + 1, (i + 1) * (na + 1) + j) for i in range(nz) for j in range(na)]
+    add(pile, v, [tuple(reversed(q)) for q in f] if inside else f, m, thick=thick)
+
+
+def frame(a0, a1, z0, z1, w, m, off=.025):
+    wa = math.degrees(w / R((z0 + z1) / 2))
+    for q in ((a0, a1, z0, z0 + w), (a0, a1, z1 - w, z1), (a0, a0 + wa, z0 + w, z1 - w), (a1 - wa, a1, z0 + w, z1 - w)):
+        patch('efr_body', *q, m, off)
+
+
+def tube(pile, p, q, r, m, r2=None, n=20, bevel=True):
+    p, q, r2 = Vector(p), Vector(q), r if r2 is None else r2
+    d = (q - p).normalized()
+    u = d.orthogonal().normalized()
+    w = d.cross(u)
+    v = [tuple(c + (u * cos(t) + w * sin(t)) * k) for c, k in ((p, r), (q, r2)) for t in [i * 2 * pi / n for i in range(n)]]
+    add(pile, v, [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)] + [tuple(reversed(range(n))), tuple(range(n, 2 * n))], m,
+        bevel=min(r, r2) * .18 if bevel else 0)
+
+
+def box(pile, lo, hi, m, bevel=.01):
+    v = [(x, y, z) for z in (lo[2], hi[2]) for y in (lo[1], hi[1]) for x in (lo[0], hi[0])]
+    add(pile, v, [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)], m, smooth=False, bevel=bevel)
+
+
+def hull():
+    rows = sorted({round(Z0 + i * .72, 4) for i in range(19)} | {5.6, 15.0, 15.42} | {round(Z1 + (TOP - .004 - Z1) * (1 - (1 - i / 24) ** 1.35), 4) for i in range(25)})
+    v = [at(j * 360 / SEG, z) for z in rows for j in range(SEG)]
+    f, idx = [], []
+    for i in range(len(rows) - 1):
+        z = (rows[i] + rows[i + 1]) / 2
+        for j in range(SEG):
+            k, a = (j + 1) % SEG, (j + .5) * 360 / SEG
+            a = a - 360 if a > 180 else a
+            f.append((i * SEG + j, i * SEG + k, (i + 1) * SEG + k, (i + 1) * SEG + j))
+            edge = max(92 - max(0, z - 19) * 4.2, 38) if z < 26.2 else 0     # the tiles wrap over the nose
+            edge += 2.5 if int(z / .72) % 2 else 0
+            idx.append(3 if abs(a) > edge else 2 if z < 5.6 or 21.0 < z < 23.65 else 1 if 15.0 < z < 15.42 else 0)
+    add('efr_body', v, f, ['orange', 'cream', 'charcoal', 'tiles'], idx)
+    add('efr_body', [(0, 0, Z0 + .25)] + [at(j * 5, Z0) for j in range(72)], [(0, 1 + (j + 1) % 72, 1 + j) for j in range(72)], 'soot')
+
+
+def port(a, z, r):
+    n, v = 24, []
+    ring = lambda q, off: [at(a + math.degrees(q * cos(i * 2 * pi / n) / R(z)), z + q * sin(i * 2 * pi / n), off) for i in range(n)]
+    add('efr_body', ring(r, .045) + [at(a, z, .05)], [(i, (i + 1) % n, n) for i in range(n)], 'glass')
+    for q, off in ((r, .03), (r, .09), (r * 1.25, .09), (r * 1.28, 0)):
+        v += ring(q, off)
+    add('efr_body', v, [(k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i) for k in range(3) for i in range(n)], 'steel')
+
+
+def text(s, a, z, size, m, up=False, off=.03):
+    """Lettering, wrapped round the hull or running up it."""
+    cu = bpy.data.curves.new(s, 'FONT')
+    cu.body, cu.size, cu.align_x, cu.align_y, cu.offset, cu.resolution_u = s, size, 'CENTER', 'CENTER', size * .018, 4
+    o = bpy.data.objects.new(s, cu)
+    S.collection.objects.link(o)
+    bpy.context.view_layer.update()
+    bm = bmesh.new()
+    bm.from_mesh(bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())))
+    bpy.data.objects.remove(o)
+    for _ in range(3):
+        long = [e for e in bm.edges if e.calc_length() > .3]
+        if long:
+            bmesh.ops.subdivide_edges(bm, edges=long, cuts=1)
+            bmesh.ops.triangulate(bm, faces=bm.faces)
+    v = []
+    bm.verts.ensure_lookup_table()
+    for p in bm.verts:
+        x, y = (-p.co.y, p.co.x) if up else (p.co.x, p.co.y)
+        v.append(at(a + math.degrees(x / R(z + y)), z + y, off))
+    add('efr_body', v, [tuple(q.index for q in f.verts) for f in bm.faces], m)
+    bm.free()
+
+
+def slab(outline, thick, m, a, edge):
+    """A tapered blade standing out at angle a. outline = (out from the hull's middle, height) round its edge."""
+    n, v, f, idx = len(outline), [], [], []
+    cx, cz = sum(p[0] for p in outline) / n, sum(p[1] for p in outline) / n
+    e, s = Vector((sin(rad(a)), -cos(rad(a)), 0)), Vector((cos(rad(a)), sin(rad(a)), 0))
+    for side in (-1, 1):
+        for q in (1, .86):
+            for x, z in outline:
+                v.append(tuple(e * (cx + (x - cx) * q) + s * side * (.03 if q == 1 else thick / 2) + Vector((0, 0, cz + (z - cz) * q))))
+    for i in range(n):
+        j = (i + 1) % n
+        f += [(i, j, n + j, n + i), (2 * n + j, 2 * n + i, 3 * n + i, 3 * n + j), (j, i, 2 * n + i, 2 * n + j)]
+        idx += [1, 1, 1]
+    f += [tuple(n + i for i in range(n)), tuple(3 * n + i for i in reversed(range(n)))]
+    # The outline runs clockwise seen from one side: turn every face outwards from the blade's middle.
+    mid = e * cx + Vector((0, 0, cz))
+    out = []
+    for q in f:
+        c, nm = sum((Vector(v[i]) for i in q), Vector()) / len(q), Vector()
+        for i in range(len(q)):
+            nm += (Vector(v[q[i]]) - c).cross(Vector(v[q[(i + 1) % len(q)]]) - c)
+        out.append(q if nm.dot(c - mid) > 0 else tuple(reversed(q)))
+    add('efr_body', v, out, [m, edge], idx + [0, 0], smooth=False)
+
+
+def outside():
+    hull()
+    for a0, a1 in PANES[1:3]:
+        patch('efr_body', a0 + 3, a1 - 3, 23.32, 23.5, 'yellow', slant=.1)
+    for a in (-66, -44, -22, 22, 44, 66):
+        port(a, 19.7, .27)
+    patch('efr_body', -24, 24, 15.75, 18.6, 'cream', .015)                      # the freight door
+    frame(-25, 25, 15.65, 18.7, .07, 'line')
+    frame(-23, 23, 15.85, 18.5, .035, 'line')
+    for i in range(14):
+        patch('efr_body', -24 + i * 3.43, -24 + (i + .5) * 3.43, 15.76, 15.9, 'line' if i % 2 else 'yellow', .03)
+    for a in (-20, 20):
+        patch('efr_body', a - 1.2, a + 1.2, 18.35, 18.62, 'steel', .05, .06)
+    box('efr_body', (-.09, -3.6, 18.95), (.09, -2.55, 19.15), 'yellow')         # its hoist
+    for z in (5.6, 8.2, 12.2, 14.9, 15.5, 19.0, 20.9):
+        patch('efr_body', -91, 91, z, z + .022, 'line', .006, na=45)
+    for a in (-76, -46, 46, 76):
+        for z0, z1 in ((5.7, 8.2), (8.3, 12.1), (12.3, 14.8)):
+            patch('efr_body', a, a + .45, z0, z1, 'line', .006, na=1)
+    for a in (-83, 83):
+        patch('efr_body', a - 3, a + 3, 5.7, 18.8, 'charcoal', .02, .1, na=3, nz=16)
+    for a, z in ((-62, 24.6), (62, 24.6), (-85, 6.6), (85, 6.6)):               # the small steering jets
+        patch('efr_body', a - 5, a + 5, z - .3, z + .3, 'steel', .02, .05)
+        for da, dz in ((-2.5, .13), (2.5, .13), (-2.5, -.13), (2.5, -.13)):
+            patch('efr_body', a + da - 1.2, a + da + 1.2, z + dz - .07, z + dz + .07, 'line', .08)
+    text('EARTH FREIGHT', 0, 10.5, 1.12, 'white', up=True)
+    for a in (-64, 64):
+        text('EF-4', a, 13.4, .8, 'white')
+    text('KEEP CLEAR', 0, 5.05, .3, 'yellow')
+    fin = [(2.3, 11.2), (3.1, 9.9), (5.1, 6.0), (5.45, 4.6), (5.45, 2.75), (4.95, 2.75), (3.7, 4.0), (2.5, 4.2)]
+    for i, a in enumerate((45, 135, -45, -135)):
+        back = abs(a) > 90
+        slab(fin, .34, 'tiles' if back else 'orange', a, 'tiles' if back else 'charcoal')
+        if not back:
+            slab([(3.62, 8.9), (4.5, 7.2), (4.5, 4.05), (3.62, 4.4)], .36, 'cream', a, 'cream')
+        e, s = Vector((sin(rad(a)), -cos(rad(a)), 0)), Vector((cos(rad(a)), sin(rad(a)), 0))
+        top, up = e * 5.25, lambda z: Vector((0, 0, z))
+        tube('efr_body', top + up(5.6), top + up(2.3), .3, 'charcoal')
+        tube('efr_body', top + up(6.9), top + up(5.6), .04, 'charcoal', .3)
+        tube('efr_body', top + up(6.2) + e * .12, top + up(6.35) + e * .3, .06, 'red' if a > 0 else 'green', n=10)
+        leg = f'efr_leg_{i + 1}'
+        tube(leg, top + up(3.4), top + up(.26), .15, 'steel')
+        tube(leg, top + up(.0), top + up(.28), .62, 'pad', .45)
+    for a in (90, -90):
+        slab([(1.9, 24.0), (2.5, 23.3), (3.6, 21.6), (3.7, 20.7), (3.2, 20.6), (2.3, 20.9)], .2, 'charcoal', a, 'tiles')
+    for x, y, k in ENGINES:
+        prof, n = [(.18, 3.75), (.17, 3.55), (.12, 3.4), (.2, 3.2), (.34, 2.9), (.45, 2.55), (.52, 2.15)], 28
+        v = [(x + r * k * cos(t), y + r * k * sin(t), 3.75 - (3.75 - z) * k) for r, z in prof for t in [i * 2 * pi / n for i in range(n)]]
+        out = [(j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n) for j in range(len(prof) - 1) for i in range(n)]
+        add('efr_body', v, [tuple(reversed(q)) for q in out], 'soot')           # seen from both sides
+        add('efr_body', v, out, 'soot')
+        for z, r in ((2.35, .5), (2.7, .415), (3.0, .3)):
+            c = Vector((x, y, 3.75 - (3.75 - z) * k))
+            tube('efr_body', c - Vector((0, 0, .025)), c + Vector((0, 0, .025)), r * k + .03, 'steel', n=28, bevel=False)
+
+
+ENGINES = [(0, 0, 1.25)] + [(1.62 * cos(rad(60 * i + 30)), 1.62 * sin(rad(60 * i + 30)), 1.05) for i in range(6)]
+
+
+def inside():
+    """The cabin: a lining with the windscreen cut out of it, a floor, two seats and a dash. The hull hides nothing from here,
+    as the game does not draw a face from behind."""
+    edges = [-180, *(a for p in PANES for a in p), 180]
+    for z0, z1 in ((CABIN, SILL), (HEAD, ROOF)):
+        patch('efr_cabin', -180, 180, z0, z1, 'lining', -.09, na=72, nz=4, inside=True)
+    for i in range(0, len(edges), 2):
+        patch('efr_cabin', edges[i], edges[i + 1], SILL, HEAD, 'lining' if i in (0, 8) else 'charcoal', -.09, nz=3, inside=True)
+    for z, face, m in ((CABIN, 1, 'charcoal'), (ROOF, -1, 'lining')):
+        ring = [at(j * 5, z, -.08) for j in range(72)]
+        add('efr_cabin', [(0, 0, z)] + ring, [(0, 1 + j, 1 + (j + 1) % 72)[::face] for j in range(72)], m)
+    for x in (-.62, .62):
+        box('efr_cabin', (x - .27, -.75, 21.3), (x + .27, -.2, 21.45), 'seat', .04)
+        box('efr_cabin', (x - .27, -.25, 21.35), (x + .27, -.08, 22.25), 'seat', .04)
+        box('efr_cabin', (x - .18, -.62, CABIN), (x + .18, -.3, 21.3), 'steel')
+        tube('efr_cabin', (x + .36, -.55, 21.3), (x + .36, -.6, 21.72), .025, 'charcoal', n=10)
+    box('efr_cabin', (-1.15, -1.72, 21.3), (1.15, -1.38, 21.62), 'charcoal', .03)
+    for x in (-.8, -.42, .1, .48):
+        add('efr_cabin', [(x, -1.374, 21.36), (x + .32, -1.374, 21.36), (x + .32, -1.374, 21.57), (x, -1.374, 21.57)], [(0, 3, 2, 1)][::1], 'screen', smooth=False)
+    for a0, a1 in PANES:
+        patch('efr_glass', a0, a1, SILL, HEAD, 'window', .035, na=8, nz=4)
+
+
+def flames():
+    """Five lengths of flame, one shown at a time, each a thin bright core in a wide soft sheath."""
+    for k, length in enumerate(FLAMES):
+        for x, y, sc in ENGINES:
+            for r, long, wide, u0 in ((.4 * sc, length * .6, 1.1, .5), (.5 * sc, length, 1.75, 0)):
+                n, rows, v, uv = 14, 12, [], []
+                for i in range(rows + 1):
+                    t = i / rows
+                    rr = r * (1 + (wide - 1) * min(1, t * 3)) * max(0, 1 - t ** 2.2) ** .7 * (1 + .1 * sin(t * 24) * (1 - t)) + .004
+                    for j in range(n + 1):
+                        a = j * 2 * pi / n
+                        v.append((x + rr * cos(a), y + rr * sin(a), 2.3 - t * long))
+                        uv.append((u0 + .02 + .46 * j / n, 1 - .02 - .96 * t))
+                add(f'efr_flame_{k + 1}', v, [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(rows) for j in range(n)],
+                    f'flame_{k + 1}', uvs=uv)
+
+
+def glow():
+    """The air burning on the belly as it falls: a shell just off the hull, brightest where it meets the wind."""
+    n, rows, v, uv = 32, 30, [], []
+    for i in range(rows + 1):
+        z = Z0 + (TOP - .3 - Z0) * i / rows
+        for j in range(n + 1):
+            a = 70 + 220 * j / n
+            x, y, _ = at(a, z, .22)
+            v.append((x, y + .1, z))
+            uv.append((.98 * max(0, -cos(rad(a))) + .01, i / rows))
+    f = [(i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j) for i in range(rows) for j in range(n)]
+    add('efr_glow', v, f, 'plasma', uvs=uv)
+
+
+def finish():
+    for name, m in MATERIALS.items():
+        b = bpy.data.materials.new('efr_' + name)
+        b.use_nodes = True
+        nodes, links = b.node_tree.nodes, b.node_tree.links
+        p = nodes['Principled BSDF'].inputs
+        p['Base Color'].default_value, p['Roughness'].default_value, p['Metallic'].default_value = (*m['rgb'], 1), m['rough'], m['metal']
+        p['Alpha'].default_value = m.get('alpha', 1)
+        if m.get('glow'):
+            p['Emission Color'].default_value, p['Emission Strength'].default_value = (*m['rgb'], 1), 2
+        if m.get('map') and not m.get('air'):
+            t, mix = nodes.new('ShaderNodeTexImage'), nodes.new('ShaderNodeMix')
+            t.image = bpy.data.images.load(str(FOLDER / 'textures' / (m['map'] + '.color.png')), check_existing=True)
+            mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
+            mix.inputs['Factor'].default_value, mix.inputs[6].default_value = 1, (*m['rgb'], 1)
+            links.new(t.outputs[0], mix.inputs[7])
+            links.new(mix.outputs[2], p['Base Color'])
+        if m.get('air'):
+            t = nodes.new('ShaderNodeTexImage')
+            t.image = bpy.data.images.load(str(FOLDER / 'textures' / (m['map'] + '.color.png')), check_existing=True)
+            p['Base Color'].default_value, p['Emission Strength'].default_value = (0, 0, 0, 1), 4
+            links.new(t.outputs[0], p['Emission Color'])
+            links.new(t.outputs[1], p['Alpha'])
+        # Seen from behind there is nothing, as in the game.
+        see, back, none = nodes.new('ShaderNodeMixShader'), nodes.new('ShaderNodeNewGeometry'), nodes.new('ShaderNodeBsdfTransparent')
+        links.new(back.outputs['Backfacing'], see.inputs[0])
+        links.new(nodes['Principled BSDF'].outputs[0], see.inputs[1])
+        links.new(none.outputs[0], see.inputs[2])
+        links.new(see.outputs[0], nodes['Material Output'].inputs[0])
+    for name, (bm, slots) in PILES.items():
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        for key in slots:
+            me.materials.append(bpy.data.materials['efr_' + key])
+        ob = bpy.data.objects.new(name, me)
+        S.collection.objects.link(ob)
+        print(name, len(me.polygons), 'faces')
+
+
+def export(path):
+    bpy.ops.object.select_all(action='SELECT')
+    bpy.ops.wm.collada_export(filepath=path, apply_modifiers=True, triangulate=True, use_object_instantiation=False,
+                              export_global_forward_selection='Y', export_global_up_selection='Z')
+    text = re.sub(r'(<float_array[^>]*>)([^<]*)', lambda a: a[1] + ' '.join(f'{round(float(n), 4):g}' for n in a[2].split()), Path(path).read_text(encoding='utf-8'))
+    Path(path).write_text(text, encoding='utf-8')
+
+
+# name: (camera, target, lens, flying). Any other name is the first.
+VIEWS = {'default': ((21, -38, 6), (0, 0, 13), 34), 'back': ((-20, 32, 14), (0, 0, 13), 33), 'pilot': ((-.62, -.5, 22.3), (-.45, -3, 22.15), 16),
+         'flying': ((24, -40, 4), (0, 0, 6), 26), 'falling': ((26, 34, 16), (0, 0, 14), 34), 'base': ((7, -9, .8), (0, 0, 4), 30)}
+
+
+def picture(path):
+    from_, to, lens = VIEWS.get(Path(path).stem, VIEWS['default'])
+    seen = {'flying': f'efr_flame_{len(FLAMES)}', 'falling': 'efr_glow'}.get(Path(path).stem)
+    for o in S.objects:
+        if o.name.startswith(('efr_flame', 'efr_glow')):
+            o.hide_render = o.name != seen
+        elif o.name == 'ground':
+            o.location.z = -14 if seen else 0
+    if 'ground' not in bpy.data.objects:
+        me = bpy.data.meshes.new('ground')
+        me.from_pydata([(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [], [(0, 1, 2, 3)])
+        g = bpy.data.materials.new('ground')
+        g.use_nodes = True
+        g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.2, .16, .12, 1)
+        me.materials.append(g)
+        S.collection.objects.link(bpy.data.objects.new('ground', me))
+        w = S.world = bpy.data.worlds.new('w')
+        w.use_nodes = True
+        sky = w.node_tree.nodes.new('ShaderNodeTexSky')
+        sky.sun_elevation, sky.sun_rotation = rad(28), rad(155)
+        w.node_tree.links.new(sky.outputs[0], w.node_tree.nodes['Background'].inputs[0])
+        w.node_tree.nodes['Background'].inputs[1].default_value = .05
+    c = bpy.data.cameras.new('c')
+    c.lens, c.clip_start = lens, .02
+    o = S.camera = bpy.data.objects.new('c', c)
+    S.collection.objects.link(o)
+    o.location, o.rotation_euler = from_, (Vector(to) - Vector(from_)).to_track_quat('-Z', 'Y').to_euler()
+    S.render.engine, S.cycles.device, S.cycles.samples, S.cycles.use_denoising = 'CYCLES', 'CPU', 24, True
+    S.render.resolution_x, S.render.resolution_y, S.view_settings.view_transform = 500, 281, 'AgX'
+    S.render.image_settings.file_format, S.render.filepath = 'JPEG', str(path)
+    bpy.ops.render.render(write_still=True)
+
+
+outside()
+inside()
+flames()
+glow()
+finish()
+export(ARGS[0])
+for name in ARGS[1:]:
+    picture(name)

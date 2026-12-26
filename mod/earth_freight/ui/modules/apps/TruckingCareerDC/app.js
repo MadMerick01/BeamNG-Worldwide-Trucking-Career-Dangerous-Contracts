@@ -2668,7 +2668,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var FLIGHT = {
         assisted: ['Assisted', 'N for Simulation, Shift+N for Realistic'],
         realistic: ['Realistic', 'N for Assisted'],
-        simulation: ['Simulation', 'N for Assisted, Shift+N for Realistic']
+        simulation: ['Simulation', 'N for Assisted, Shift+N for Realistic'],
+        // The rocket has two.
+        steady: ['Assisted', 'N to fly by hand'],
+        hands: ['By hand', 'N for Assisted']
       }
       var leftAt = -Infinity
       scope.flightMode = { craft: '', name: '', keys: '' }
