@@ -130,6 +130,8 @@
     .ef-lic-bar { flex: 1; height: 6px; border-radius: 3px; background: #2a3744; overflow: hidden }
     .ef-lic-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c9a227, #f2c94c) }
     .ef-height { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: #c9d6d2 } .ef-height b { font-size: 34px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums }
+    .ef-guide { margin: 2px 0 6px; padding: 3px 8px; border-radius: 4px; font-size: 13px; color: #0a0f15; background: #6fcf97 } .ef-guide b { font-size: 18px; margin-right: 6px }
+    .ef-guide-soon { background: #f2c94c } .ef-guide-now { color: #fff; background: #c0392b }
     .ef-flight { margin-bottom: 4px; font-size: 14px; color: #fff }
     .ef-flight b { display: inline-block; margin: 0 4px; padding: 1px 8px; border-radius: 4px; font-size: 16px; text-transform: uppercase; color: #0a0f15; background: #6fcf97 } .ef-flight b.ef-own { background: #f2c94c }
     .ef-dtop { display: flex; align-items: center; gap: 4px 10px }
@@ -371,6 +373,8 @@
       <button type="button" ng-click="copySupport()" class="ef-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : '☕ Buy MadMerick a coffee'}}</button>
     </div>
     <div ng-if="flightMode.name && flightMode.height" class="ef-height"><span>HEIGHT</span> <b>{{flightMode.height}}</b> <span>{{flightMode.way}}</span></div>
+    <div ng-if="flightMode.name && flightMode.guide" class="ef-guide" ng-class="'ef-guide-' + flightMode.guide.state"><b>{{flightMode.guide.todo}}</b> <span>{{flightMode.guide.most}}</span></div>
+    <div ng-if="flightMode.name && flightMode.saved" class="ef-guide ef-guide-now" role="alert"><b>ASSISTED TOOK OVER</b> <span>You were too fast to land. Press N to fly by hand again.</span></div>
     <div ng-if="flightMode.name" class="ef-flight" role="status">Flight mode <b ng-class="{'ef-own': flightMode.name !== 'Assisted'}">{{flightMode.name}}</b> <span>{{flightMode.keys}}</span></div>
     <div class="ef-dtop">
       <span ng-if="data.balance != null" title="Your money" style="flex:none;font-size:22px;font-weight:900;">${{data.balance | number:0}}</span>

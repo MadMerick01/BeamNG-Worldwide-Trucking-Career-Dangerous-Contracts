@@ -25,6 +25,17 @@ M.TILT, M.TILT_SPACE = math.rad(20), math.rad(80)
 M.DRIFT, M.DRIFT_TILT = 0.05, math.rad(14)               -- lean (rad) against each m/s of drift, and the most of it
 M.TURN, M.TURN_GAIN, M.TURN_HOLD, M.YAW = 0.35, 1.4, 3, 0.6      -- the fastest it swings (rad/s), and how firmly
 M.MANUAL_TURN, M.LEVER = 0.45, 0.5
+-- Landing by hand. Coming down upright below EASY_BELOW, up and down set how fast it falls instead of the throttle, the stick
+-- leans it a little and it stops drifting by itself. In the last SOFT_BELOW metres it slows by itself to SOFT_LAND.
+M.EASY_BELOW, M.EASY_UPRIGHT, M.EASY_LEAN = 2000, 0.85, math.rad(12)
+M.EASY_MORE, M.EASY_LESS, M.EASY_CLIMB = 25, 8, 15        -- how quickly up and down change the speed (m/s each second); climbing this fast it is the throttle again
+M.SOFT_BELOW, M.SOFT_LAND, M.SOFT_BRAKE = 40, 1.5, 4
+-- The landing guide: how fast it may fall and still stop with GUIDE_BRAKE (m/s2), about half of what the engines can do. Shown
+-- below GUIDE_BELOW, counting down from GUIDE_SOON seconds.
+M.GUIDE_BRAKE, M.GUIDE_BELOW, M.GUIDE_SOON = 15, 12000, 8
+-- The rescue: every moment it works out what would happen if Assisted took over LOOK seconds from now. If even that would hit the
+-- ground faster than HARD (m/s), Assisted has to take over at once.
+M.LOOK, M.HARD, M.WATCH_BELOW, M.WATCH_STEPS = 0.5, 4, 60000, 60
 M.GLOW_FLUX = { 2.5e5, 2.5e6 }   -- half the air's density times speed cubed (W/m2) at which the belly glows, and glows bright
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
@@ -39,7 +50,7 @@ function M.air(z) return M.RHO * math.exp(-math.max(-500, z) / M.AIR_SCALE) end
 
 -- Its engines off on the ground. mode: 'assisted' or 'simulation'.
 function M.new()
-  return { on = false, power = 0, fuel = 1, mode = 'assisted', lever = 0, belly = false, returning = false, heading = nil, ground = nil, most = 0 }
+  return { on = false, power = 0, fuel = 1, mode = 'assisted', lever = 0, belly = false, returning = false, heading = nil, ground = nil, most = 0, easy = false, landing = false, aim = 0 }
 end
 
 -- The most it may fall at, height metres above the ground, and still stop at HOVER.
@@ -90,6 +101,67 @@ local function wanted(s, up, height, climb, g)
   return nil
 end
 
+-- How fast it may safely fall this high, by the guide.
+function M.guideSpeed(height) return 2 + math.sqrt(2 * M.GUIDE_BRAKE * math.max(0, height - 10)) end
+
+-- What the landing guide shows, or nil when there is nothing to say. state: 'good', 'soon' (seconds left) or 'now'.
+function M.guide(height, climb, upright)
+  if height > M.GUIDE_BELOW or climb > -1 then return nil end
+  local fall, safe = -climb, M.guideSpeed(height)
+  local out = { fall = fall, safe = safe, state = 'good' }
+  if fall > safe then out.state = 'now'
+  else
+    -- The seconds until it is too low for this speed. Lying down, it first has to stand up.
+    local needs = 10 + math.max(0, fall - 2) ^ 2 / (2 * M.GUIDE_BRAKE)
+    local left = (height - needs) / fall - math.acos(clamp(upright, -1, 1)) / M.TURN
+    if fall > 8 and left < M.GUIDE_SOON then out.state, out.seconds = left <= 0 and 'now' or 'soon', math.max(0, left) end
+  end
+  out.lying = upright < M.EASY_UPRIGHT
+  return out
+end
+
+local ONES = { 1, 0, 0, 0, 1, 0, 0, 0, 1 }
+-- Whether Assisted has to take over now to save it. It flies the rescue ahead of time with the same maths, WATCH_STEPS steps
+-- a frame, so call it every frame. w = {} at first, kept by the caller.
+function M.mustSave(w, s, body, dt)
+  if body.onGround or body.vel.z > -M.HARD or body.height > M.WATCH_BELOW or s.fuel <= 0 then w.run = nil; return false end
+  local r = w.run
+  if not r then
+    -- First on as it goes now for LOOK seconds and a frame, its engines doing nothing more.
+    -- The last metres of an easy landing slow by themselves, so there it can wait until later.
+    local ahead = (s.easy and body.height < M.SOFT_BELOW and 0.15 or M.LOOK) + dt
+    local vel = add(body.vel, v(0, 0, math.min(0, s.power * M.THRUST / body.total * body.u.z - M.gravity(body.z)) * ahead))
+    local down = vel.z * ahead
+    r = { s = M.new(), vel = vel, w = body.w, f = body.f, u = body.u, z = body.z + down, height = body.height + down, total = body.total, I = ONES }
+    r.s.on, r.s.fuel, r.s.power = true, s.fuel, s.power
+    w.run = r
+  end
+  local step = 0.1
+  for _ = 1, M.WATCH_STEPS do
+    if r.height <= 0.5 then w.run = nil; return r.vel.z < -M.HARD end
+    if r.vel.z > -M.HARD then w.run = nil; return false end
+    local F, T = M.update(r.s, { up = 0, forward = 0, right = 0, yaw = 0 }, r, step)
+    r.vel = add(r.vel, mul(add(mul(F, 1 / r.total), v(0, 0, -M.gravity(r.z))), step))
+    r.w = add(r.w, mul(T, step))            -- its weight being all ones, the turn it asks for is how it speeds up
+    r.u = unit(add(r.u, mul(cross(r.w, r.u), step))); r.f = add(r.f, mul(cross(r.w, r.f), step)); r.f = unit(sub(r.f, mul(r.u, dot(r.f, r.u))))
+    r.z, r.height = r.z + r.vel.z * step, r.height + r.vel.z * step
+  end
+  return false
+end
+
+-- Leaning by the stick, and against its drift when the stick is let go. Returns the top and front it wants.
+local function leaning(ahead, stick, tilt, steady, vel)
+  local lean = add(mul(ahead, stick.forward * tilt), mul(cross(ahead, v(0, 0, 1)), stick.right * tilt))
+  if math.abs(stick.forward) + math.abs(stick.right) < 0.05 and steady then
+    local drift = mul(v(vel.x, vel.y, 0), -M.DRIFT)
+    local much = len(drift)
+    lean = much > M.DRIFT_TILT and mul(drift, M.DRIFT_TILT / much) or drift
+  end
+  local a = len(lean)
+  local wantU = a > 1e-6 and add(mul(v(0, 0, 1), math.cos(a)), mul(lean, math.sin(a) / a)) or v(0, 0, 1)
+  return unit(sub(ahead, mul(wantU, dot(ahead, wantU)))), wantU
+end
+
 -- One frame. stick: up (-1 to 1), forward, right, yaw (-1 to 1 each), lever (0 to 1 from a throttle axis, or nil).
 -- body: vel, w (turning), f, u (its front and top), total, I, z (height above the sea), height (its feet above the ground),
 -- onGround. Returns the force (N, without gravity) and turn (N m) about its middle, and readings.
@@ -99,12 +171,35 @@ function M.update(s, stick, body, dt)
   local speed, climb = len(vel), vel.z
   local level = v(f.x, f.y, 0)
   if len(level) > 0.5 and not s.belly then level = unit(level); s.heading = s.heading or level end
-  s.heading = s.heading or v(0, -1, 0)
+  -- Taking over while it lies down: the way that needs the least turning.
+  if not s.heading then s.heading = math.abs(u.z) < 0.9 and unit(v(-u.x, -u.y, 0)) or v(0, -1, 0) end
   local assisted = s.mode == 'assisted'
   local wantF, wantU, spin, throttle
   local tooHigh = M.coast(body.z, climb + s.power * M.THRUST / body.total * M.SPOOL) > M.CEILING
 
-  if assisted then
+  -- Coming down by hand near the ground.
+  if assisted or not s.on or body.onGround and stick.up <= 0.05 or body.height > M.EASY_BELOW * 1.1 or climb > M.EASY_CLIMB then s.easy = false
+  elseif not s.easy and not body.onGround and body.height < M.EASY_BELOW and u.z > M.EASY_UPRIGHT and climb < -2 then s.easy, s.aim = true, climb end
+
+  if s.easy then
+    s.belly, s.returning, s.hold = false, false, nil
+    s.heading = unit(add(s.heading, mul(cross(v(0, 0, -1), s.heading), stick.yaw * M.YAW * dt)))
+    local before = s.aim
+    -- A throttle lever: its middle holds still, pulled right back it comes down as fast as the guide says is safe.
+    if stick.lever then
+      local want = stick.lever < 0.5 and -(1 - 2 * stick.lever) * math.min(60, M.guideSpeed(body.height)) or (2 * stick.lever - 1) * 1.5 * M.EASY_CLIMB
+      s.aim = s.aim + clamp(want - s.aim, -M.EASY_LESS * dt, M.EASY_MORE * dt)
+    else
+      -- Finer when it is slow.
+      local quick = clamp(math.abs(s.aim) * 0.8, 3, 25) / 25
+      s.aim = s.aim + stick.up * (stick.up > 0 and M.EASY_MORE or M.EASY_LESS) * quick * dt
+    end
+    if body.height < M.SOFT_BELOW then s.aim = math.max(s.aim, -M.SOFT_LAND - math.sqrt(2 * M.SOFT_BRAKE * math.max(0, body.height - 4))) end
+    wantF, wantU = leaning(s.heading, stick, M.EASY_LEAN, true, vel)
+    local need = body.total * (g + (s.aim - climb) * 2 + clamp((s.aim - before) / dt, -M.EASY_LESS, M.EASY_MORE)) - 0.5 * rho * M.DRAG_LONG * speed * -math.min(0, climb)
+    throttle = clamp(need / (M.THRUST * math.max(0.5, u.z)), 0, 1)
+    s.lever, s.landing = throttle, true
+  elseif assisted then
     s.heading = unit(add(s.heading, mul(cross(v(0, 0, -1), s.heading), stick.yaw * M.YAW * dt)))
     local ahead, right = s.heading, cross(s.heading, v(0, 0, 1))
     local aim = wanted(s, stick.up, body.height, climb, g)
@@ -119,15 +214,7 @@ function M.update(s, stick, body, dt)
       wantF = unit(add(v(0, 0, 1), lean)); wantU = unit(sub(mul(ahead, -1), mul(wantF, dot(mul(ahead, -1), wantF))))
     else
       local tilt = rho < 0.02 and M.TILT_SPACE or M.TILT
-      local lean = add(mul(ahead, stick.forward * tilt), mul(right, stick.right * tilt))
-      if math.abs(stick.forward) + math.abs(stick.right) < 0.05 and body.height < 20000 and (stick.up <= 0.05 or body.height < 500) then
-        local drift = mul(v(vel.x, vel.y, 0), -M.DRIFT)
-        local much = len(drift)
-        lean = much > M.DRIFT_TILT and mul(drift, M.DRIFT_TILT / much) or drift
-      end
-      local a = len(lean)
-      wantU = a > 1e-6 and add(mul(v(0, 0, 1), math.cos(a)), mul(lean, math.sin(a) / a)) or v(0, 0, 1)
-      wantF = unit(sub(ahead, mul(wantU, dot(ahead, wantU))))
+      wantF, wantU = leaning(ahead, stick, tilt, body.height < 20000 and (stick.up <= 0.05 or body.height < 500), vel)
     end
     if aim and not (body.onGround and stick.up <= 0.05) then
       local need = body.total * (g + (aim - climb) * 1.6 - (aim < -20 and climb < -20 and -M.BRAKE or 0)) - 0.5 * rho * M.DRAG_LONG * speed * -math.min(0, climb)
@@ -137,6 +224,9 @@ function M.update(s, stick, body, dt)
   else
     s.belly, s.returning, s.hold, s.heading = false, false, nil, nil
     s.lever = stick.lever or clamp(s.lever + stick.up * M.LEVER * dt, 0, 1)
+    -- Just landed: the engines idle until W is held, or a throttle lever has been right back once.
+    if not body.onGround or stick.up > 0.05 or (stick.lever or 1) < 0.1 then s.landing = false end
+    if s.landing then s.lever = 0 end
     throttle = (tooHigh or body.z > M.CEILING) and u.z > 0 and 0 or s.lever       -- pointing down, they still bring it home
     local right = cross(f, u)
     spin = add(add(mul(right, -stick.forward * M.MANUAL_TURN), mul(f, stick.right * M.MANUAL_TURN)), mul(u, -stick.yaw * M.MANUAL_TURN))
@@ -165,7 +255,7 @@ function M.update(s, stick, body, dt)
   s.most = math.max(s.most, body.z)
   local flux = 0.5 * rho * speed ^ 3
   return F, T, {
-    power = s.power, fuel = s.fuel, lever = s.lever, belly = s.belly, returning = s.returning, air = len(air) / body.total,
+    power = s.power, fuel = s.fuel, lever = s.lever, easy = s.easy, belly = s.belly, returning = s.returning, air = len(air) / body.total,
     glow = flux > M.GLOW_FLUX[2] and 2 or flux > M.GLOW_FLUX[1] and 1 or 0, speed = speed, climb = climb, flux = flux,
   }
 end

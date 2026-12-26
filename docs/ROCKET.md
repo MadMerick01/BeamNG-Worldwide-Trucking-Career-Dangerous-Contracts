@@ -18,6 +18,7 @@ A first flyable version, to learn how the game copes with 390 km of height befor
 
 - About 30 tonnes on 1.2 MN of thrust: four times its weight. Fuel is a share of a tank that lasts seven minutes at full power, and does not change its weight.
 - Air thins by 2.7 every 8.5 km. The drag area is 9 m² end on and 125 m² belly on, so falling belly first brakes it to about 60 m/s near the ground.
+- Landing by hand has a guide on the HUD, and below 2 km W and S set the falling speed. Each frame the rescue flies Assisted's landing ahead of time with the same maths. Assisted takes over when half a second later would be too late.
 - Every node gets the same push for its weight, so the frame feels no strain from the engines or the air, only from its legs. Its beams never bend for good, so it takes no crash damage.
 - Assisted works out the fastest fall it can still stop from, `sqrt(2 * BRAKE * height)`, and lights the engines when it reaches it.
 - The ground is felt with a ray up to 6 km long. Higher than that it goes by the height it took off from.

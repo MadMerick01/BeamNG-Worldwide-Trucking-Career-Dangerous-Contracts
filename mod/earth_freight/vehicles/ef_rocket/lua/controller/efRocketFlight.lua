@@ -18,7 +18,7 @@ local REST = 0.08                -- a stick this near its middle is let go
 local MARKS = { 100, 1000, 5000, 10000, 20000, 50000, 100000, 150000, 200000, 250000, 300000, 350000 }     -- heights noted in the log
 local SOUNDS = {
   rumble = '/vehicles/ef_rocket/sounds/rumble.ogg', wind = '/vehicles/ef_jahash/sounds/wind.ogg',
-  thump = '/vehicles/ef_jahash/sounds/gear_thump.ogg',
+  thump = '/vehicles/ef_jahash/sounds/gear_thump.ogg', alarm = '/vehicles/ef_rocket/sounds/alarm.ogg',
 }
 
 local flight, s
@@ -29,6 +29,8 @@ local clock, askedAt, hudAt, warned = 0, nil, 0, false
 local startZ, onGround, still, lastHeight = nil, false, 0, 0
 local leverAxis
 local loops, thump, standing = nil, nil, 1
+local watch, alarm, savedAt = {}, nil, nil       -- the rescue: its look ahead, its sound, and when it last took over
+local SAVED_SECONDS = 8
 local glowNow, flicker = 0, 0
 local burning, flameList = 0, nil  -- the flame shown now
 local folded, folding = 0, false  -- how far the legs are up (m), and which way they go
@@ -203,23 +205,46 @@ end
 local function far(m) return m < 1000 and string.format('%.0f m', m) or m < 100000 and string.format('%.1f km', m / 1000) or string.format('%.0f km', m / 1000) end
 local function way(climb) return math.abs(climb) < 1 and 'holding' or string.format('%s %.0f km/h', climb > 0 and 'climbing' or 'falling', math.abs(climb) * 3.6) end
 
-local function hud(height, now, dt)
+-- The landing guide in words, for flying by hand: what to do, how it stands, and how fast it may fall.
+local function guide(height, climb, u)
+  if s.mode == 'assisted' or onGround then return nil end
+  local g = flight.guide(height, climb, u.z)
+  if not g then return nil end
+  local todo = g.state == 'now' and 'BRAKE NOW' or g.state == 'soon' and string.format('Brake in %.0f s', math.ceil(g.seconds)) or 'Safe speed'
+  if g.lying and (g.state ~= 'good' or height < 3000) then todo = g.state == 'now' and 'STAND IT UP AND BRAKE' or 'Stand it up' end
+  return { state = g.lying and g.state == 'good' and height < 3000 and 'soon' or g.state, todo = todo, most = string.format('up to %.0f km/h is safe here', g.safe * 3.6) }
+end
+
+-- Assisted takes over from the pilot when nothing else can stop it in time.
+local function rescue(body, dt)
+  if s.mode == 'assisted' or not flight.mustSave(watch, s, body, dt) then return end
+  s.mode, s.on, leverAxis, savedAt = 'assisted', true, nil, clock
+  if alarm == nil then alarm = source('alarm', 'AudioDefault3D', 'a3') or false end
+  if alarm then obj:setVolume(alarm, 1); obj:playSFX(alarm) end
+  say('TOO FAST TO LAND. Assisted has taken over to save you. Press N to fly by hand again.', SAVED_SECONDS)
+  log('I', 'efRocketFlight', string.format('Assisted took over %.0f m up, falling at %.0f m/s', body.height, -body.vel.z))
+end
+
+local function hud(height, now, u, dt)
   hudAt = hudAt + dt
   if hudAt < 0.25 or not gui or not gui.message or playerInfo and playerInfo.anyPlayerSeated == false then return end
   hudAt = 0
-  gui.message(string.format('%s up, %s. Engines %.0f%%. Fuel %.0f%%.%s', far(math.max(0, height)), way(now.climb), now.power * 100, now.fuel * 100,
-    now.belly and ' Belly first, braking on the air.' or now.returning and now.climb < 0 and ' Coming home by itself.' or ''), 1.5, 'efRocketHud')
+  local help = guide(height, now.climb, u)
+  gui.message(string.format('%s up, %s. Engines %.0f%%. Fuel %.0f%%.%s%s', far(math.max(0, height)), way(now.climb), now.power * 100, now.fuel * 100,
+    now.belly and ' Belly first, braking on the air.' or now.returning and now.climb < 0 and ' Coming home by itself.' or '',
+    help and ' ' .. help.todo .. '.' or ''), 1.5, 'efRocketHud')
 end
 
 -- Tells the career's dash which flight mode is on, and how high it is (EarthFreightFlightMode in app.js).
 local toldMode, toldWait = nil, 0
-local function tellMode(height, climb, dt)
+local function tellMode(height, climb, u, dt)
   if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
   toldWait = toldWait + dt
   local mode = s.mode == 'assisted' and 'steady' or 'hands'
   if mode == toldMode and toldWait < 0.2 then return end
   toldMode, toldWait = mode, 0
-  guihooks.trigger('EarthFreightFlightMode', { craft = 'Rocket', mode = mode, height = far(math.max(0, height)), way = way(climb) })
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Rocket', mode = mode, height = far(math.max(0, height)), way = way(climb),
+    guide = guide(height, climb, u), saved = savedAt and clock - savedAt < SAVED_SECONDS and s.mode == 'assisted' or nil })
 end
 
 -- The dash's needles and lights (tools/blender/rocket_gauges.py lists them). push = the engines' and the air's, N for each kg.
@@ -253,6 +278,7 @@ local function fresh()
   nodes, cids, rest = nil, {}, {}
   lastF, askedAt, startZ, leverAxis = nil, nil, nil, nil
   onGround, still, lastHeight, glowNow, warned = false, 0, 0, 0, false
+  watch, savedAt = {}, nil
   heat, gNow, folded, folding = 15, 1, 0, false
   for leg = 1, FEET do electrics.values['efr_leg_' .. leg] = 0 end
   for _, name in ipairs({ 'power', 'glow', 'air', 'down', 'flicker' }) do electrics.values['efr_' .. name] = 0 end
@@ -322,8 +348,9 @@ local function updateGFX(dt)
   if onGround then startZ = base.z - (below or feet) end
   if onGround ~= was then electrics.values.efr_down = onGround and round(clamp(-vel.z / 3, 0.1, 1), 0.05) or 0 end
 
-  local F, T, now = flight.update(s, { up = up, forward = value('efr_pitch'), right = value('efr_roll'), yaw = value('efr_yaw'), lever = leverAxis },
-    { vel = vel, w = w, f = f, u = u, total = total, I = I, z = pos.z, height = height, onGround = onGround }, dt)
+  local body = { vel = vel, w = w, f = f, u = u, total = total, I = I, z = pos.z, height = height, onGround = onGround }
+  rescue(body, dt)
+  local F, T, now = flight.update(s, { up = up, forward = value('efr_pitch'), right = value('efr_roll'), yaw = value('efr_yaw'), lever = leverAxis }, body, dt)
   local push, alpha = flight.rigidPush(F, T, total, I)
   push, alpha = vec(push) * dt, vec(alpha) * dt
   local m = vec(mid)
@@ -341,9 +368,9 @@ local function updateGFX(dt)
   showDash(pos, height, f, u, math.sqrt(F.x * F.x + F.y * F.y + F.z * F.z) / total, now, dt)
   showLegs(height, now.climb, u, dt)
   smoke(height, pos.z, now.power, dt)
-  hud(height, now, dt)
+  hud(height, now, u, dt)
   note(pos, height, now.speed, now, dt)
-  tellMode(height, now.climb, dt)
+  tellMode(height, now.climb, u, dt)
   show(dt)
 end
 
@@ -369,7 +396,7 @@ local function toggleMode()
   s.mode = s.mode == 'assisted' and 'simulation' or 'assisted'
   leverAxis = nil
   say(s.mode == 'assisted' and 'Assisted. Let go and it holds still, or comes home and stops above the ground.'
-    or 'by hand. W and S move the throttle, the stick turns it, and nothing lands it but you.', 6)
+    or 'by hand. W and S move the throttle and the stick turns it. Below 2 km, W and S set how fast you come down.', 6)
 end
 
 -- The Earth view in the cockpit (rocketCamera.lua), on or off.

@@ -2677,14 +2677,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         hands: ['By hand', 'Press N for Assisted']
       }
       var leftAt = -Infinity
-      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '' }
+      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '', guide: null, saved: false }
       scope.$on('EarthFreightFlightMode', function (event, told) {
         var is = told && FLIGHT[told.mode], shown = scope.flightMode
         if (!is || Date.now() - leftAt < 400) return
         // The rocket also tells how high it is and which way it is going.
-        var height = told.height || '', way = told.way || ''
-        if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way) return
-        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way })
+        var height = told.height || '', way = told.way || '', guide = told.guide || null, saved = told.saved === true
+        if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way &&
+          shown.saved === saved && angular.equals(shown.guide, guide)) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved })
       })
       scope.$on('VehicleFocusChanged', function () {
         leftAt = Date.now()

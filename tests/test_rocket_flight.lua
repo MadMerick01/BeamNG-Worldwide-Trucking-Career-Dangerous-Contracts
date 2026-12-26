@@ -116,6 +116,62 @@ r = rocket(); r.s.on, r.s.mode = true, 'simulation'
 fly(r, { lever = 1 }, 900, function(q) return q.t > 60 and q.vel.z < 0 end)
 check(r.top > 380000 and r.top < flight.CEILING * 1.003, ('by hand it stops at %.0f km'):format(r.top / 1000))
 
+-- Landing by hand. From 1,500 m up, falling: let go holds the speed, W slows it, and the last metres are soft by themselves.
+local function falling(up, speed, lean)
+  local q = rocket(); q.s.on, q.s.mode, q.s.power, q.landed = true, 'simulation', 0, false
+  q.pos.z, q.vel, q.u, q.f = GROUND + up, v(0, 0, -speed), v(0, math.sin(lean or 0), math.cos(lean or 0)), v(0, -math.cos(lean or 0), math.sin(lean or 0))
+  return q
+end
+r = falling(1500, 60)
+fly(r, {}, 8); check(r.now.easy and math.abs(r.vel.z + 60) < 3, ('let go, it holds its speed: %.1f'):format(r.vel.z))
+fly(r, { up = 1 }, 2.2); check(r.vel.z > -25 and r.vel.z < -5, ('W slows it: %.1f'):format(r.vel.z))
+local slow = r.vel.z; fly(r, {}, 3); check(math.abs(r.vel.z - slow) < 6 and r.vel.z < -5, ('and it stays slower: %.1f, %.1f'):format(slow, r.vel.z))
+fly(r, { forward = 1 }, 5); check(r.vel.y < -4, 'the stick still moves it'); fly(r, {}, 25); check(math.abs(r.vel.y) < 1, 'and it stops drifting')
+fly(r, {}, 120, function(q) return q.landed end); check(r.landed and r.hit < 2.5 and r.lean > 0.99, ('down softly: %.1f'):format(r.hit))
+fly(r, {}, 5); check(height(r) == 0 and r.now.power < 0.02, 'and it stays down')
+fly(r, { up = 1 }, 3); check(height(r) > 1, 'until W')
+-- With a throttle lever: the middle holds still, and right back comes down.
+r = falling(1500, 50); fly(r, { lever = 0.5 }, 12); check(math.abs(r.vel.z) < 1, 'the lever in the middle holds')
+fly(r, { lever = 0.4 }, 300, function(q) return q.landed end); check(r.landed and r.hit < 2.5, 'below the middle it lands')
+fly(r, { lever = 0.4 }, 5); check(height(r) == 0, 'and does not take off again'); fly(r, { lever = 0 }, 1); fly(r, { lever = 0.6 }, 3); check(height(r) > 1, 'until it has been back')
+
+-- The guide.
+check(flight.guide(500, 5, 1) == nil and flight.guide(20000, -900, 1) == nil, 'nothing to say')
+check(flight.guide(1000, -20, 1).state == 'good', 'slow enough'); check(flight.guide(300, -90, 1).state == 'soon', 'soon'); check(flight.guide(300, -130, 1).state == 'now', 'now')
+check(flight.guide(300, -60, 0).state == 'now' and flight.guide(300, -60, 0).lying, 'lying down it needs longer')
+
+-- The rescue: whatever the pilot does, Assisted takes over in time, and never sooner than it has to.
+local function crashing(q, stick, frames)
+  local w, at = {}, nil
+  local step = DT
+  DT = frames and 1 / frames or DT
+  fly(q, stick or {}, 900, function(p)
+    if p.s.mode ~= 'assisted' and flight.mustSave(w, p.s, { vel = p.vel, w = p.w, f = p.f, u = p.u, total = TOTAL, z = p.pos.z, height = height(p), onGround = p.landed }, DT) then
+      p.s.mode, p.s.on, at = 'assisted', true, { up = height(p), speed = -p.vel.z }
+      stick = nil
+    end
+    return at and p.vel.z > -0.5 and height(p) < 200 or p.landed
+  end)
+  DT = step
+  return at
+end
+for _, case in ipairs({ { 1500, 60, 0 }, { 1900, 230, 0 }, { 1500, 60, 1.57 }, { 3000, 100, 1.57 }, { 3000, 150, 3 }, { 9000, 400, 0 }, { 50000, 1500, 0 }, { 50000, 1900, 3 }, { 300, 40, 0.5 } }) do
+  for _, frames in ipairs({ 25, 60, 150 }) do
+    r = falling(case[1], case[2], case[3]); r.s.easy = false
+    local at = crashing(r, {}, frames)
+    local name = ('%d m, %d m/s, leaning %.1f, %d fps'):format(case[1], case[2], case[3], frames)
+    check(at, name .. ' is seen'); if frames == 60 then print(name, ('taken over %.0f m up at %.0f m/s, lowest %.1f m, hit %.1f'):format(at.up, at.speed, height(r), r.hit)) end
+    check(r.hit < 5, name .. (' is saved: hit at %.1f'):format(r.hit))
+  end
+end
+-- Its engines were off; and a good landing is left alone.
+r = falling(2500, 100); r.s.on = false; check(crashing(r) and r.hit < 5 and r.s.on, 'it lights the engines again')
+for _, speed in ipairs({ 8, 25, 28 }) do
+r = falling(400, speed); local w = {}
+fly(r, {}, 200, function(p) check(not flight.mustSave(w, p.s, { vel = p.vel, w = p.w, f = p.f, u = p.u, total = TOTAL, z = p.pos.z, height = height(p), onGround = p.landed }, DT), ('a good landing is the pilot\'s own, %.0f m up at %.1f'):format(height(p), p.vel.z)); return p.landed end)
+check(r.landed and r.hit < 2.5, 'landed by hand')
+end
+
 -- Upside down in Assisted, it rights itself. An empty tank stops the engines; standing refills it.
 r = rocket(); r.s.on, r.pos.z, r.u = true, 9000, v(0, 0.01, -1)
 fly(r, {}, 200, function(q) return len(q.vel) < 0.5 and q.t > 20 end); check(r.u.z > 0.99 and r.hit == 0, ('rights itself %.2f %.1f h%.0f t%.0f v%.1f ret %s hold %s'):format(r.u.z,r.hit,height(r),r.t,r.vel.z,tostring(r.s.returning),tostring(r.s.hold)))

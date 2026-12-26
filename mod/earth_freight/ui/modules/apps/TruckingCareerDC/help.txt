@@ -274,8 +274,11 @@ Let go high up and it coasts, then comes home by itself: belly first through the
 Its legs fold away by themselves as it climbs and come out again before it lands.
 Falling belly first, its windows face space. So the cockpit camera moves outside to show you the Earth below, and goes back in when the rocket stands up. Press B to turn this off or on.
 The arrow keys lean it to move about, and A and D turn it. Let go and it stops drifting.
-Press N to fly by hand. W and S then move the throttle, the arrows turn it and nothing lands it but you. The engines still cut in time to stop short of 390 km. To come home, turn it belly first so the air slows it, stand it up about 2 km above the ground and brake with the engines. Press N again and Assisted takes over.
+Press N to fly by hand. W and S then move the throttle and the arrows turn it. The engines still cut in time to stop short of 390 km. To come home, turn it belly first so the air slows it, stand it up about 2 km above the ground and brake with the engines. Press N again and Assisted takes over.
 Its fuel lasts about seven minutes at full power. It fills up again when it stands with its engines off, or when you reset it.
+Landing by hand: a guide under your height on the HUD shows how fast you may fall. It is green while you are slow enough, yellow while it counts down to braking, and red when it says BRAKE NOW.
+Upright and falling below 2 km, W and S set how fast you come down, and it holds that speed when you let go. The arrows lean it a little, and it stops drifting by itself. The last 40 m are slowed for you. With a throttle lever, the middle holds still and pulling back comes down; after landing, pull it right back before you take off again.
+If you are about to crash, an alarm sounds and Assisted takes over to save you. Press N when you want to fly by hand again. It can't save you with an empty tank.
 The cockpit dials work. The big six are height up to 400 km, height above the ground up to 1,000 m for landing, speed, climb in metres a second, lean from upright, and heading. The small ones between the seats are fuel, engine power, belly heat and G-force.
 The lights between them are ENGINES when they are lit, SPACE above 100 km, BELLY when it falls belly first, HEAT when the belly glows, and FUEL LOW. Below them ASSISTED or BY HAND shows the flight mode, as the HUD does with the key that changes it.
 On a gamepad the triggers climb and descend, X is the engines and Y is Assisted. For a joystick, bind the first Rocket controls in Options, Controls, Vehicle Specific.
