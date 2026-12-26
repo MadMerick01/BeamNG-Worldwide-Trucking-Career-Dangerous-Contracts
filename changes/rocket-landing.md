@@ -1,5 +1,0 @@
-- **Landing the rocket by hand is much easier.** A guide under your height on the HUD shows how fast you may fall. It turns yellow and counts down to braking, then red when you must brake now.
-- Flying by hand, upright and falling below 2 km, W and S now set how fast you come down instead of the engine power. Let go and it holds that speed and stops drifting. The last 40 m are slowed for you.
-- If you are about to crash while flying by hand, an alarm sounds and Assisted takes over to save you. The HUD says so, and N gives you the controls back. It can't save you with an empty tank.
-- With a joystick throttle, the middle of the lever holds the rocket still during a landing and pulling it back comes down. After landing, pull it right back before you take off again. Your saves still work.
-- The rocket's legs now slide straight up into the ends of its fins in flight. They were sliding sideways and floating beside the rocket.
