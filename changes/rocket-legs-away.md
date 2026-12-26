@@ -1,0 +1,1 @@
+- **The rocket's legs now disappear above 60 m** and are back in place below that, ready to land. They no longer float beside it in flight. Your saves still work.

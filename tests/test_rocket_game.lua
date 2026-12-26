@@ -146,6 +146,12 @@ local function game(remote)
   return g
 end
 -- Which flame is drawn, 0 for none. There is never more than one.
+-- How many legs can be seen.
+local function legsSeen()
+  local n = 0
+  for _, p in pairs(PROPS) do if p.mesh:find('^efr_leg') and not p.hidden then n = n + 1 end end
+  return n
+end
 local function lit()
   local on = 0
   for _, p in pairs(PROPS) do if p.mesh:find('^efr_flame') and not p.hidden then T.check(on == 0, 'one flame at a time'); on = tonumber(p.mesh:match('%d')) end end
@@ -172,7 +178,7 @@ local g = game(); g.watch = dash
 g.key('climb', 1); g.run(4)
 T.check(math.abs(g.height()) < 0.1 and g.up.z > 0.9999 and e('power') == 0 and e('down') > 0, 'it stands with its engines off')
 g.key('climb', 0); g.c.toggleEngines(); g.run(2)
-T.check(math.abs(e('leg_1')) < 0.2, 'its legs are out'); T.check(math.abs(g.height()) < 0.1 and e('power') == 0.01 and lit() == 1, 'it idles on its legs')
+T.check(math.abs(e('leg_1')) < 0.2 and legsSeen() == 4, 'its legs are out'); T.check(math.abs(g.height()) < 0.1 and e('power') == 0.01 and lit() == 1, 'it idles on its legs')
 T.eq(g.modes.steady, 'Rocket', 'the dash knows'); T.check(g.said.efRocketHud:find('Fuel 100%%'), 'and the pilot: ' .. g.said.efRocketHud)
 g.key('climb', 1); g.run(6); g.key('climb', 0)
 T.check(e('down') == 0 and g.smoke and #g.sounds >= 2, 'it leaves the ground with smoke and noise')
@@ -189,7 +195,7 @@ g.c.toggleEngines(); g.run(25); T.check(e('power') == 0 and lit() == 0 and g.sai
 -- To space, at a slow machine's 25 frames a second, and home without a touch.
 g.c.toggleEngines(); g.key('climb', 1)
 local flamesSeen = {}
-g.run(300, 1 / 25, function() flamesSeen[lit()] = true; if g.height() > 500 then T.near(e('leg_1'), 1.95, 0.02, 'its legs are folded') end return g.height() > 100000 end)
+g.run(300, 1 / 25, function() flamesSeen[lit()] = true; if g.height() > 61 then T.eq(legsSeen(), 0, 'its legs are out of sight') elseif g.height() < 58 then T.eq(legsSeen(), 4, 'its legs still show') end return g.height() > 100000 end)
 local hot, belly, burnt = 0, false, {}
 T.check(lit() == 7 or lit() == 9, 'a wide flame up high'); T.check(g.trail > 20000 and g.trail < 31000, 'its smoke stops in thin air')
 T.check(flamesSeen[5] and flamesSeen[7] and flamesSeen[9], 'and it spread on the way')
@@ -197,7 +203,7 @@ g.key('climb', 0)
 g.run(1500, 1 / 25, function() hot = math.max(hot, e('glow')); burnt[lit()] = true; belly = belly or math.abs(g.up.z) < 0.1; return g.top > 2e5 and math.abs(g.height() - flight.HOVER) < 1 and g.vel:length() < 0.5 end)
 print(('top %.0f km, then %.1f m up and %.0f m from where it left'):format(g.top / 1000, g.height(), math.sqrt(g.pos.x ^ 2 + g.pos.y ^ 2)))
 T.check(g.top > 3.7e5 and g.top < 3.92e5 and belly and hot == 2, 'space, and back through the air belly first and glowing')
-T.check(math.abs(g.height() - flight.HOVER) < 2 and g.up.z > 0.99, 'waiting above the ground'); T.near(e('leg_3'), 0, 0.02, 'its legs out again'); T.eq(g.told.height, '40 m', 'the HUD shows how high'); T.eq(g.told.way, 'holding', 'and which way'); T.check((burnt[4] or burnt[5]), 'lit to land')
+T.check(math.abs(g.height() - flight.HOVER) < 2 and g.up.z > 0.99, 'waiting above the ground'); T.near(e('leg_3'), 0, 0.02, 'its legs straight'); T.eq(legsSeen(), 4, 'and back in sight'); T.eq(g.told.height, '40 m', 'the HUD shows how high'); T.eq(g.told.way, 'holding', 'and which way'); T.check((burnt[4] or burnt[5]), 'lit to land')
 g.key('climb', -1); g.run(60, nil, function() return e('down') > 0 end); g.key('climb', 0); g.run(4)
 T.check(g.hit < 1.8 and math.abs(g.height()) < 0.1 and g.up.z > 0.999, 'and down')
 local marks = 0
@@ -220,6 +226,6 @@ T.check(g.vel:length() < 1 and g.height() > 5 and not g.told.saved, 'and it wait
 g.c.toggleMode(); g.c.setLever(0.6); g.run(4)
 g.c.toggleEngines(); g.run(0.5); T.check(e('power') > 0.4, 'one press asks'); g.c.toggleEngines(); g.run(3); T.eq(e('power'), 0, 'two presses stop them')
 g.c.reset(); g.run(0.1); T.check(e('power') == 0 and e('down') ~= nil, 'reset')
-g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns')
+g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
 T.done('test_rocket_game')

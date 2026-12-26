@@ -271,7 +271,7 @@ It takes the place of your car and stands up on its four legs, so first park on 
 Press I to light the engines and hold W to climb. It starts gently and is soon at full power. Let go below 2 km and it stops and holds still.
 Keep holding W to go to space. The engines cut out by themselves in time to stop just short of 390 km, about as high as the Space Station. The whole trip takes about 15 minutes, and your height is shown in large numbers on the HUD, with how fast you climb or fall.
 Let go high up and it coasts, then comes home by itself: belly first through the air, glowing, then upright on its engines until it waits 40 m above the ground. Hold S to set it down.
-Its legs fold away by themselves as it climbs and come out again before it lands.
+Its legs disappear by themselves once it has climbed a little and are back before it lands.
 Falling belly first, its windows face space. So the cockpit camera moves outside to show you the Earth below, and goes back in when the rocket stands up. Press B to turn this off or on.
 The arrow keys lean it to move about, and A and D turn it. Let go and it stops drifting.
 Press N to fly by hand. W and S then move the throttle and the arrows turn it. The engines still cut in time to stop short of 390 km. To come home, turn it belly first so the air slows it, stand it up about 2 km above the ground and brake with the engines. Press N again and Assisted takes over.

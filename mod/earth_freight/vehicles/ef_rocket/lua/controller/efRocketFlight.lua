@@ -10,9 +10,8 @@ local STEP = 1 / 2000            -- one physics step
 local PRESSED = 0.02             -- metres a leg is pushed in by when it carries weight
 local FEET = 4
 local THIN, SPACE = 12, 40        -- km up where the flame starts to spread, and where it is as wide as in space
--- The legs fold when it climbs past FOLD metres, and come out when it falls below OUT, or sooner when it falls fast. They slide
--- FOLDED metres up into the fins' ends, SLIDE a second. Only their looks move: it always lands on the legs as they were built.
-local FOLD, OUT, SOONER, FOLDED, SLIDE = 60, 400, 5, 1.95, 0.8
+-- The legs are out of sight above LEGS_AWAY metres. Only their looks go: it always lands on the legs as they were built.
+local LEGS_AWAY = 60
 local REACH, FEEL_BELOW = 6000, 15000      -- metres the ground is felt for, and from how high above where it last stood
 local REST = 0.08                -- a stick this near its middle is let go
 local MARKS = { 100, 1000, 5000, 10000, 20000, 50000, 100000, 150000, 200000, 250000, 300000, 350000 }     -- heights noted in the log
@@ -32,8 +31,7 @@ local loops, thump, standing = nil, nil, 1
 local watch, alarm, savedAt = {}, nil, nil       -- the rescue: its look ahead, its sound, and when it last took over
 local SAVED_SECONDS = 8
 local glowNow, flicker = 0, 0
-local burning, flameList = 0, nil  -- the flame shown now
-local folded, folding = 0, false  -- how far the legs are up (m), and which way they go
+local burning, flameList, legList = 0, nil, nil  -- the flame shown now, and the props that are switched
 local earthView = true            -- whether the cockpit camera shows the Earth while its windows face space
 local heat, gNow = 15, 1          -- the belly's heat (degrees C) and the G-force, as the dials show them
 
@@ -82,16 +80,13 @@ local function legsDown(u)
   return down
 end
 
--- Slides the legs, and has each show how far the ground pushes it up.
-local function showLegs(height, climb, u, dt)
-  if onGround or height < FOLD / 2 or climb < -1 and height < math.max(OUT, -climb * SOONER) then folding = false
-  elseif climb > 1 and height > FOLD or height > 2 * OUT then folding = true end
-  local to = folding and FOLDED or 0
-  folded = folded + clamp(to - folded, -SLIDE * dt, SLIDE * dt)
+-- Puts the legs away or gets them out, and has each show how far the ground pushes it up.
+local function showLegs(height, u)
+  electrics.values.efr_legs_away = height > LEGS_AWAY and 1 or 0
   local base = obj:getNodePosition(cids.a0)
   for leg = 1, FEET do
     local pushed = rest.a0.z - rest['s' .. leg].z - (base - obj:getNodePosition(cids['s' .. leg])):dot(u)
-    electrics.values['efr_leg_' .. leg] = round(clamp(folded + pushed, -0.2, 2.3), 0.01)
+    electrics.values['efr_leg_' .. leg] = round(clamp(pushed, -0.2, 0.6), 0.01)
   end
 end
 
@@ -119,16 +114,17 @@ local function flameFor(power, km)
   return (km < SPACE and 6 or 8) + (power > 0.6 and 1 or 0)
 end
 
--- The flames' own entries among the vehicle's props. The game draws those that are not hidden.
-local function flameProps()
+-- The flames' and the legs' own entries among the vehicle's props. The game draws those that are not hidden.
+local function switchedProps()
   if not flameList then
-    flameList = {}
+    flameList, legList = {}, {}
     for _, prop in pairs(v.data.props or {}) do
       local n = type(prop) == 'table' and type(prop.mesh) == 'string' and prop.mesh:match('^efr_flame_(%d)$')
       if n then flameList[#flameList + 1] = prop; prop.flame = tonumber(n) end
+      if type(prop) == 'table' and type(prop.mesh) == 'string' and prop.mesh:find('^efr_leg_') then legList[#legList + 1] = prop end
     end
   end
-  return flameList
+  return flameList, legList
 end
 
 local function show(dt)
@@ -141,7 +137,9 @@ local function show(dt)
     burning = flameFor(power - (math.random() < 0.3 and 0.12 or 0), shown('efr_km'))
   end
   if power <= 0 then burning = 0 end
-  for _, prop in pairs(flameProps()) do prop.hidden = prop.flame ~= burning end
+  local flames, legs = switchedProps()
+  for _, prop in pairs(flames) do prop.hidden = prop.flame ~= burning end
+  for _, prop in pairs(legs) do prop.hidden = shown('efr_legs_away') > 0.5 end
   if power > 0 or shown('efr_air') > 1 then startSounds() end
   if replay and loops then
     replay = false
@@ -279,9 +277,9 @@ local function fresh()
   lastF, askedAt, startZ, leverAxis = nil, nil, nil, nil
   onGround, still, lastHeight, glowNow, warned = false, 0, 0, 0, false
   watch, savedAt = {}, nil
-  heat, gNow, folded, folding = 15, 1, 0, false
+  heat, gNow = 15, 1
   for leg = 1, FEET do electrics.values['efr_leg_' .. leg] = 0 end
-  for _, name in ipairs({ 'power', 'glow', 'air', 'down', 'flicker' }) do electrics.values['efr_' .. name] = 0 end
+  for _, name in ipairs({ 'power', 'glow', 'air', 'down', 'flicker', 'legs_away' }) do electrics.values['efr_' .. name] = 0 end
   electrics.values.efr_down, standing = 1, 1
 end
 
@@ -366,7 +364,7 @@ local function updateGFX(dt)
   if now.fuel < 0.12 and not warned and not onGround then warned = true; say('fuel is low. Let go of W and let it bring you down.', 8) end
   if now.fuel > 0.2 then warned = false end
   showDash(pos, height, f, u, math.sqrt(F.x * F.x + F.y * F.y + F.z * F.z) / total, now, dt)
-  showLegs(height, now.climb, u, dt)
+  showLegs(height, u)
   smoke(height, pos.z, now.power, dt)
   hud(height, now, u, dt)
   note(pos, height, now.speed, now, dt)

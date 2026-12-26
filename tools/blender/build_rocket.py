@@ -474,7 +474,7 @@ def picture(path):
         elif o.name == 'ground':
             o.location.z = -60 if seen else 0
         elif o.name.startswith('efr_leg'):
-            o.location.z = 1.95 if seen and seen != 'efr_flame_1' else 0          # folded, as FOLDED in efRocketFlight.lua
+            o.hide_render = bool(seen) and seen != 'efr_flame_1'          # out of sight high up, as LEGS_AWAY in efRocketFlight.lua
     if not S.world:
         w = S.world = bpy.data.worlds.new('w')
         w.use_nodes = True
