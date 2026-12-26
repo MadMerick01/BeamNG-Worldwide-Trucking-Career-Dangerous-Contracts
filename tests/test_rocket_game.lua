@@ -47,6 +47,11 @@ for _, name in ipairs({ 'keyboard', 'xidevice', '0405044f', '1002346e' }) do
 end
 
 local PROPS = {}
+-- The game slides a prop down along +y and back along +z, so only y = -1 takes a leg straight up into its pod.
+for i = 2, #part.props do
+  local p = part.props[i]
+  if p[2]:find('^efr_leg') then T.check(p[8].x == 0 and p[8].y == -1 and p[8].z == 0, p[2] .. ' slides straight up') end
+end
 for i = 2, #part.props do PROPS[i - 2] = { mesh = part.props[i][2], func = part.props[i][1] } end
 
 -- ===== The pretend game =============================================================================================
