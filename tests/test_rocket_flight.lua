@@ -55,7 +55,7 @@ local reached = fly(r, { up = 1 }, 400, function(q) return q.pos.z > 100000 end)
 check(reached and reached < 140, 'the edge of space in about two minutes')
 local fuel = r.now.fuel
 fly(r, {}, 1200, function(q) return q.vel.z < -5 end)
-check(r.top > 180000 and r.top < flight.CEILING * 1.06, 'as high as a low satellite')
+check(r.top > 370000 and r.top < flight.CEILING * 1.003, 'as high as a low satellite')
 local bellied, glowed, quickest = false, 0, 0
 fly(r, {}, 1500, function(q)
   bellied = bellied or q.now.belly and math.abs(q.u.z) < 0.2
@@ -65,11 +65,12 @@ fly(r, {}, 1500, function(q)
 end)
 check(bellied, 'it falls belly first'); check(glowed >= 1, 'and glows')
 fly(r, {}, 30)
+print(('trip %.0f s, '):format(r.t))
 print(('up %.0f s, top %.0f km, fuel left %.0f%% at 100 km, %.0f%% now, fastest %.0f m/s, most push %.1f g, hover at %.1f m, %.0f m away'):format(
   reached, r.top / 1000, fuel * 100, r.now.fuel * 100, quickest, r.g / 9.81, height(r), math.sqrt(r.pos.x ^ 2 + r.pos.y ^ 2)))
 check(math.abs(height(r) - flight.HOVER) < 5 and len(r.vel) < 0.5 and r.u.z > 0.999, 'it stops and waits above the ground')
 check(math.sqrt(r.pos.x ^ 2 + r.pos.y ^ 2) < 300, 'near where it left')
-check(r.g < 160, 'a hard but real braking: every part of the frame is pushed alike, so it does not strain')
+check(r.g < 180, 'a hard but real braking: every part of the frame is pushed alike, so it does not strain')
 check(r.hit == 0, 'without touching it')
 fly(r, { up = -1 }, 60, function(q) return q.landed end)
 check(r.landed and r.hit < 1.6 and r.lean > 0.995, 'and sets down softly: ' .. r.hit)
@@ -80,7 +81,7 @@ fly(r, {}, 3); check(height(r) == 0, 'it stays down')
 r = rocket(); r.s.on = true
 fly(r, { up = 1 }, 500, function(q) return q.vel.z < -20 end)
 print(('held: top %.0f km'):format(r.top / 1000))
-check(r.top > 240000 and r.top < flight.CEILING * 1.06, 'the ceiling')
+check(r.top > 370000 and r.top < flight.CEILING * 1.003, 'the ceiling')
 fly(r, {}, 1500, function(q) return not q.s.returning end); fly(r, {}, 30)
 check(math.abs(height(r) - flight.HOVER) < 5 and r.hit == 0, 'home from the ceiling')
 
@@ -109,6 +110,11 @@ fly(r, { up = 1 }, 1.5); check(r.s.lever > 0.7, 'lever'); fly(r, {}, 4); check(h
 fly(r, { forward = 1 }, 1); check(r.u.y < -0.2, 'nose forward'); fly(r, {}, 2); check(len(r.w) < 0.02, 'stops turning')
 fly(r, { lever = 0.2 }, 3); check(math.abs(r.now.power - 0.2) < 0.01, 'a throttle axis')
 r.s.mode = 'assisted'; fly(r, {}, 300, function(q) return q.t > 60 and len(q.vel) < 0.5 end); check(r.hit == 0 and r.u.z > 0.999, 'Assisted saves it')
+
+-- Full power by hand all the way: the engines still cut in time.
+r = rocket(); r.s.on, r.s.mode = true, 'simulation'
+fly(r, { lever = 1 }, 900, function(q) return q.t > 60 and q.vel.z < 0 end)
+check(r.top > 380000 and r.top < flight.CEILING * 1.003, ('by hand it stops at %.0f km'):format(r.top / 1000))
 
 -- Upside down in Assisted, it rights itself. An empty tank stops the engines; standing refills it.
 r = rocket(); r.s.on, r.pos.z, r.u = true, 9000, v(0, 0.01, -1)

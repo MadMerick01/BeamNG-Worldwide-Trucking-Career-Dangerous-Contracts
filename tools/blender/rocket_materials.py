@@ -3,7 +3,9 @@
 name: rgb (linear), rough, metal, map = its picture in ef_rocket/textures, size = metres one picture covers.
 """
 P = {'map': 'efr_paint', 'size': (4, 4)}
-FLAMES = (3.0, 5.5, 8.0, 11.0, 14.5)            # metres, from idling to full power
+# The flames, one shown at a time: its set and its power. Near the ground five lengths, then two that spread in thin air and
+# two huge pale ones in space (efRocketFlight.lua, flameFor).
+FLAMES = (('low', .1), ('low', .35), ('low', .6), ('low', .8), ('low', 1), ('high', .5), ('high', 1), ('space', .5), ('space', 1))
 
 
 def _m(rgb, rough, metal=0.0, **more):
@@ -17,7 +19,9 @@ MATERIALS = {
     'line': _m((.015, .013, .012), .7), 'white': _m((.85, .84, .8), .45), 'yellow': _m((.85, .5, .02), .45),
     'glass': _m((.01, .016, .024), .05), 'window': _m((.05, .07, .08), .05, alpha=.16),
     'lining': _m((.34, .33, .3), .7, **P), 'seat': _m((.09, .06, .04), .8),
-    'red': _m((1, .05, .03), .4, glow=True), 'green': _m((.05, 1, .2), .4, glow=True), 'screen': _m((.05, .35, .3), .4, glow=True),
-    **{f'flame_{i + 1}': _m((1, 1, 1), 1, map='efr_flame', air=True) for i in range(len(FLAMES))},
+    'red': _m((1, .05, .03), .4, glow=True), 'green': _m((.05, 1, .2), .4, glow=True), 'mark': _m((.95, .93, .85), .5, glow=True),
+    'dials': _m((1, 1, 1), .5, map='efr_dials', lit=1),
+    **{f'lamp{i}': _m((1, 1, 1), .5, map='efr_dials', lit=.12) for i in range(7)},      # dark until glowMap lights one
+    'flame': _m((1, 1, 1), 1, map='efr_flame', burn=True),
     'plasma': _m((1, 1, 1), 1, map='efr_plasma', air=True),
 }

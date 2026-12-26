@@ -219,7 +219,8 @@ Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire. Only one hard hit counts as a crash. Small knocks and firm landings don't.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 Hire EF-3 Jahash hires our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
-Both come with this mod, so there's nothing to install. You can also buy a Waler at the Aircraft yard and fly freight with it, online or on your own.
+Hire EF-4 Rocket hires our rocket, for the same price and with the same rules. It needs flat, open ground.
+All three come with this mod, so there's nothing to install. You can also buy a Waler at the Aircraft yard and fly freight with it, online or on your own.
 
 # flyingtruck | Waler
 The EF-2 Waler is our own heavy-lift helicopter, to hire for {heliFee} or to buy at the Aircraft yard. It's an early test version.
@@ -265,13 +266,18 @@ A Moza AB6 base flies it as soon as you sit in it. A Thrustmaster A320 stick bes
 For any other joystick, sit in the Jahash, open Options, Controls, and bind your axes to the first Jahash controls under Vehicle Specific: the stick, the pedals and the power. Use the power lever for a throttle that stays where you put it, or the self-centring power axis for one that springs back. If an axis works backwards, tick Invert on it.
 
 # rocket | Rocket
-The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for hire or for sale. Pick it in the game's own vehicle selector, on open ground away from buildings, and it stands there on its four legs.
+The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for sale and can't carry jobs. Hire it for {heliFee} with Hire EF-4 Rocket in the Garage's Shop or beside Relocate, then Confirm hire. It is also in the game's own vehicle selector, but then your own car comes back once you land away from where you started.
+It takes the place of your car and stands up on its four legs, so first park on flat, open ground with nothing within about {rocketClearMetres} m. Your car waits there until you press Back to my car. The rocket can't be damaged, so there is no crash to pay for.
 Press I to light the engines and hold W to climb. It starts gently and is soon at full power. Let go below 2 km and it stops and holds still.
-Keep holding W to go to space. The engines cut out by themselves in time to stop at about 250 km. The whole trip takes several minutes, and the screen shows your height, speed and fuel.
+Keep holding W to go to space. The engines cut out by themselves in time to stop just short of 390 km, about as high as the Space Station. The whole trip takes about 15 minutes, and your height is shown in large numbers on the HUD, with how fast you climb or fall.
 Let go high up and it coasts, then comes home by itself: belly first through the air, glowing, then upright on its engines until it waits 40 m above the ground. Hold S to set it down.
+Its legs fold away by themselves as it climbs and come out again before it lands.
+Falling belly first, its windows face space. So the cockpit camera moves outside to show you the Earth below, and goes back in when the rocket stands up. Press B to turn this off or on.
 The arrow keys lean it to move about, and A and D turn it. Let go and it stops drifting.
-Press N to fly by hand. W and S then move the throttle, the arrows turn it and nothing lands it but you. Press N again and Assisted takes over.
+Press N to fly by hand. W and S then move the throttle, the arrows turn it and nothing lands it but you. The engines still cut in time to stop short of 390 km. To come home, turn it belly first so the air slows it, stand it up about 2 km above the ground and brake with the engines. Press N again and Assisted takes over.
 Its fuel lasts about seven minutes at full power. It fills up again when it stands with its engines off, or when you reset it.
+The cockpit dials work. The big six are height up to 400 km, height above the ground up to 1,000 m for landing, speed, climb in metres a second, lean from upright, and heading. The small ones between the seats are fuel, engine power, belly heat and G-force.
+The lights between them are ENGINES when they are lit, SPACE above 100 km, BELLY when it falls belly first, HEAT when the belly glows, and FUEL LOW. Below them ASSISTED or BY HAND shows the flight mode, as the HUD does with the key that changes it.
 On a gamepad the triggers climb and descend, X is the engines and Y is Assisted. For a joystick, bind the first Rocket controls in Options, Controls, Vehicle Specific.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.

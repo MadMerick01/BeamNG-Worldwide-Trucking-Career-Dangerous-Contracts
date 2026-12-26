@@ -350,16 +350,16 @@
    {}
   ]
  },
- "efr_screen": {
-  "name": "efr_screen",
-  "mapTo": "efr_screen",
+ "efr_mark": {
+  "name": "efr_mark",
+  "mapTo": "efr_mark",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0.2562,
-     0.6205,
-     0.5785,
+     0.977,
+     0.9676,
+     0.9288,
      1
     ],
     "emissive": true
@@ -369,30 +369,9 @@
    {}
   ]
  },
- "efr_flame_1": {
-  "name": "efr_flame_1",
-  "mapTo": "efr_flame_1",
-  "class": "Material",
-  "Stages": [
-   {
-    "diffuseColor": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   {},
-   {},
-   {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "LerpAlpha",
-  "translucentZWrite": false
- },
- "efr_flame_1_on": {
-  "name": "efr_flame_1_on",
-  "mapTo": "efr_flame_1_on",
+ "efr_dials": {
+  "name": "efr_dials",
+  "mapTo": "efr_dials",
   "class": "Material",
   "Stages": [
    {
@@ -403,172 +382,156 @@
      1
     ],
     "emissive": true,
-    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
    },
    {},
    {},
    {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "AddAlpha",
-  "translucentZWrite": false
+  ]
  },
- "efr_flame_2": {
-  "name": "efr_flame_2",
-  "mapTo": "efr_flame_2",
+ "efr_lamp0": {
+  "name": "efr_lamp0",
+  "mapTo": "efr_lamp0",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   {},
-   {},
-   {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "LerpAlpha",
-  "translucentZWrite": false
- },
- "efr_flame_2_on": {
-  "name": "efr_flame_2_on",
-  "mapTo": "efr_flame_2_on",
-  "class": "Material",
-  "Stages": [
-   {
-    "diffuseColor": [
-     1,
-     1,
-     1,
+     0.12,
+     0.12,
+     0.12,
      1
     ],
     "emissive": true,
-    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
    },
    {},
    {},
    {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "AddAlpha",
-  "translucentZWrite": false
+  ]
  },
- "efr_flame_3": {
-  "name": "efr_flame_3",
-  "mapTo": "efr_flame_3",
+ "efr_lamp1": {
+  "name": "efr_lamp1",
+  "mapTo": "efr_lamp1",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   {},
-   {},
-   {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "LerpAlpha",
-  "translucentZWrite": false
- },
- "efr_flame_3_on": {
-  "name": "efr_flame_3_on",
-  "mapTo": "efr_flame_3_on",
-  "class": "Material",
-  "Stages": [
-   {
-    "diffuseColor": [
-     1,
-     1,
-     1,
+     0.12,
+     0.12,
+     0.12,
      1
     ],
     "emissive": true,
-    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
    },
    {},
    {},
    {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "AddAlpha",
-  "translucentZWrite": false
+  ]
  },
- "efr_flame_4": {
-  "name": "efr_flame_4",
-  "mapTo": "efr_flame_4",
+ "efr_lamp2": {
+  "name": "efr_lamp2",
+  "mapTo": "efr_lamp2",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0,
-     0,
-     0,
-     0
-    ]
-   },
-   {},
-   {},
-   {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "LerpAlpha",
-  "translucentZWrite": false
- },
- "efr_flame_4_on": {
-  "name": "efr_flame_4_on",
-  "mapTo": "efr_flame_4_on",
-  "class": "Material",
-  "Stages": [
-   {
-    "diffuseColor": [
-     1,
-     1,
-     1,
+     0.12,
+     0.12,
+     0.12,
      1
     ],
     "emissive": true,
-    "colorMap": "/vehicles/ef_rocket/textures/efr_flame.color.png"
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
    },
    {},
    {},
    {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "AddAlpha",
-  "translucentZWrite": false
+  ]
  },
- "efr_flame_5": {
-  "name": "efr_flame_5",
-  "mapTo": "efr_flame_5",
+ "efr_lamp3": {
+  "name": "efr_lamp3",
+  "mapTo": "efr_lamp3",
   "class": "Material",
   "Stages": [
    {
     "diffuseColor": [
-     0,
-     0,
-     0,
-     0
-    ]
+     0.12,
+     0.12,
+     0.12,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
    },
    {},
    {},
    {}
-  ],
-  "translucent": true,
-  "translucentBlendOp": "LerpAlpha",
-  "translucentZWrite": false
+  ]
  },
- "efr_flame_5_on": {
-  "name": "efr_flame_5_on",
-  "mapTo": "efr_flame_5_on",
+ "efr_lamp4": {
+  "name": "efr_lamp4",
+  "mapTo": "efr_lamp4",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.12,
+     0.12,
+     0.12,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_lamp5": {
+  "name": "efr_lamp5",
+  "mapTo": "efr_lamp5",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.12,
+     0.12,
+     0.12,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_lamp6": {
+  "name": "efr_lamp6",
+  "mapTo": "efr_lamp6",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.12,
+     0.12,
+     0.12,
+     1
+    ],
+    "emissive": true,
+    "colorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_flame": {
+  "name": "efr_flame",
+  "mapTo": "efr_flame",
   "class": "Material",
   "Stages": [
    {

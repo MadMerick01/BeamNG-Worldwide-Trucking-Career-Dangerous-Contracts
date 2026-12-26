@@ -8,10 +8,14 @@ M.defaultOrder = 60
 
 local STEP = 1 / 2000            -- one physics step
 local PRESSED = 0.02             -- metres a leg is pushed in by when it carries weight
-local FEET, FLAMES = 4, 5
+local FEET = 4
+local THIN, SPACE = 12, 40        -- km up where the flame starts to spread, and where it is as wide as in space
+-- The legs fold when it climbs past FOLD metres, and come out when it falls below OUT, or sooner when it falls fast. They slide
+-- FOLDED metres up into the fins' ends, SLIDE a second. Only their looks move: it always lands on the legs as they were built.
+local FOLD, OUT, SOONER, FOLDED, SLIDE = 60, 400, 5, 1.95, 0.8
 local REACH, FEEL_BELOW = 6000, 15000      -- metres the ground is felt for, and from how high above where it last stood
 local REST = 0.08                -- a stick this near its middle is let go
-local MARKS = { 100, 1000, 5000, 10000, 20000, 50000, 100000, 150000, 200000, 250000 }     -- heights noted in the log
+local MARKS = { 100, 1000, 5000, 10000, 20000, 50000, 100000, 150000, 200000, 250000, 300000, 350000 }     -- heights noted in the log
 local SOUNDS = {
   rumble = '/vehicles/ef_rocket/sounds/rumble.ogg', wind = '/vehicles/ef_jahash/sounds/wind.ogg',
   thump = '/vehicles/ef_jahash/sounds/gear_thump.ogg',
@@ -26,6 +30,10 @@ local startZ, onGround, still, lastHeight = nil, false, 0, 0
 local leverAxis
 local loops, thump, standing = nil, nil, 1
 local glowNow, flicker = 0, 0
+local burning, flameList = 0, nil  -- the flame shown now
+local folded, folding = 0, false  -- how far the legs are up (m), and which way they go
+local earthView = true            -- whether the cockpit camera shows the Earth while its windows face space
+local heat, gNow = 15, 1          -- the belly's heat (degrees C) and the G-force, as the dials show them
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 local function round(x, step) return math.floor(x / step + 0.5) * step end      -- online, every value that changes is sent
@@ -72,6 +80,19 @@ local function legsDown(u)
   return down
 end
 
+-- Slides the legs, and has each show how far the ground pushes it up.
+local function showLegs(height, climb, u, dt)
+  if onGround or height < FOLD / 2 or climb < -1 and height < math.max(OUT, -climb * SOONER) then folding = false
+  elseif climb > 1 and height > FOLD or height > 2 * OUT then folding = true end
+  local to = folding and FOLDED or 0
+  folded = folded + clamp(to - folded, -SLIDE * dt, SLIDE * dt)
+  local base = obj:getNodePosition(cids.a0)
+  for leg = 1, FEET do
+    local pushed = rest.a0.z - rest['s' .. leg].z - (base - obj:getNodePosition(cids['s' .. leg])):dot(u)
+    electrics.values['efr_leg_' .. leg] = round(clamp(folded + pushed, -0.2, 2.3), 0.01)
+  end
+end
+
 -- Sounds and sights: on the pilot's own copy and on another player's alike, from the electrics values.
 local function source(name, kind, node)
   local ok, id = pcall(function() return obj:createSFXSource2(SOUNDS[name], kind, '', cids[node], 0) end)
@@ -89,13 +110,36 @@ local function startSounds()
   end
 end
 
+-- Which flame to show (FLAMES in tools/blender/rocket_materials.py): five lengths low down, two that spread where the air
+-- is thin and two pale ones in space.
+local function flameFor(power, km)
+  if km < THIN then return clamp(math.ceil(power * 5), 1, 5) end
+  return (km < SPACE and 6 or 8) + (power > 0.6 and 1 or 0)
+end
+
+-- The flames' own entries among the vehicle's props. The game draws those that are not hidden.
+local function flameProps()
+  if not flameList then
+    flameList = {}
+    for _, prop in pairs(v.data.props or {}) do
+      local n = type(prop) == 'table' and type(prop.mesh) == 'string' and prop.mesh:match('^efr_flame_(%d)$')
+      if n then flameList[#flameList + 1] = prop; prop.flame = tonumber(n) end
+    end
+  end
+  return flameList
+end
+
 local function show(dt)
   local e, power = electrics.values, shown('efr_power')
-  -- The flame's length, trembling between two neighbours.
+  -- Its flame, never quite still: thirty times a second it turns a little and its length trembles.
   flicker = flicker + dt
-  local at = power * FLAMES + (flicker % 0.09 < 0.03 and -0.35 or 0)
-  local length = power <= 0 and 0 or clamp(math.ceil(at), 1, FLAMES)
-  for i = 1, FLAMES do e['efr_flame_' .. i] = i == length and 1 or 0 end
+  if flicker >= 1 / 30 then
+    flicker = 0
+    e.efr_flicker = math.random(0, 5) * 60 + math.random(-6, 6)
+    burning = flameFor(power - (math.random() < 0.3 and 0.12 or 0), shown('efr_km'))
+  end
+  if power <= 0 then burning = 0 end
+  for _, prop in pairs(flameProps()) do prop.hidden = prop.flame ~= burning end
   if power > 0 or shown('efr_air') > 1 then startSounds() end
   if replay and loops then
     replay = false
@@ -113,12 +157,26 @@ local function show(dt)
   standing = down
 end
 
--- Smoke and dust, blown out from under it near the ground.
-local function dust(height, power)
-  if power <= 0 or height > 40 or not obj.addParticleByNodesRelative then return end
-  for leg = 1, FEET do
-    pcall(obj.addParticleByNodesRelative, obj, cids['s' .. leg], cids.a0, -12 * power, 43, 0, 1)
-  end
+-- Near the ground, fire and rolling smoke blown out from under it. Higher, a trail of smoke left hanging in the air until
+-- the air is too thin to hold any. The numbers are the game's own kinds of particle.
+local BLAST_BELOW, TRAIL_BELOW = 70, 30000
+local puff = 0
+local function smoke(height, z, power, dt)
+  if power <= 0.02 or z > TRAIL_BELOW or not obj.addParticleByNodesRelative then return end
+  puff = puff + dt * (20 + 40 * power)
+  if puff < 1 then return end
+  puff = 0
+  pcall(function()
+    local from = cids['r0_' .. math.random(0, 7)]
+    if height < BLAST_BELOW then
+      local near = 1 - height / BLAST_BELOW
+      for leg = 1, FEET do
+        obj:addParticleByNodesRelative(cids['s' .. leg], cids.a0, -(8 + 26 * power) * near, math.random() < 0.5 and 52 or 43, 0, 1)
+      end
+      obj:addParticleByNodesRelative(from, cids.r1_0, -30 * power, 29, 0, 1)
+    end
+    obj:addParticleByNodes(from, cids.a1, -20, 81, 0.01, 1)
+  end)
 end
 
 -- How far the frame is out of shape (m): the length of the hull against how it was built.
@@ -142,33 +200,62 @@ local function note(pos, height, speed, now, dt)
   lastHeight = height
 end
 
-local function far(m) return m < 1000 and string.format('%.0f m', m) or m < 10000 and string.format('%.1f km', m / 1000) or string.format('%.0f km', m / 1000) end
+local function far(m) return m < 1000 and string.format('%.0f m', m) or m < 100000 and string.format('%.1f km', m / 1000) or string.format('%.0f km', m / 1000) end
+local function way(climb) return math.abs(climb) < 1 and 'holding' or string.format('%s %.0f km/h', climb > 0 and 'climbing' or 'falling', math.abs(climb) * 3.6) end
 
 local function hud(height, now, dt)
   hudAt = hudAt + dt
   if hudAt < 0.25 or not gui or not gui.message or playerInfo and playerInfo.anyPlayerSeated == false then return end
   hudAt = 0
-  local way = math.abs(now.climb) < 1 and 'holding' or string.format('%s %.0f km/h', now.climb > 0 and 'climbing' or 'falling', math.abs(now.climb) * 3.6)
-  gui.message(string.format('%s up, %s. Engines %.0f%%. Fuel %.0f%%.%s', far(math.max(0, height)), way, now.power * 100, now.fuel * 100,
+  gui.message(string.format('%s up, %s. Engines %.0f%%. Fuel %.0f%%.%s', far(math.max(0, height)), way(now.climb), now.power * 100, now.fuel * 100,
     now.belly and ' Belly first, braking on the air.' or now.returning and now.climb < 0 and ' Coming home by itself.' or ''), 1.5, 'efRocketHud')
 end
 
--- Tells the career's dash which flight mode is on (EarthFreightFlightMode in app.js).
+-- Tells the career's dash which flight mode is on, and how high it is (EarthFreightFlightMode in app.js).
 local toldMode, toldWait = nil, 0
-local function tellMode(dt)
+local function tellMode(height, climb, dt)
   if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
   toldWait = toldWait + dt
   local mode = s.mode == 'assisted' and 'steady' or 'hands'
-  if mode == toldMode and toldWait < 0.5 then return end
+  if mode == toldMode and toldWait < 0.2 then return end
   toldMode, toldWait = mode, 0
-  guihooks.trigger('EarthFreightFlightMode', { craft = 'Rocket', mode = mode })
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Rocket', mode = mode, height = far(math.max(0, height)), way = way(climb) })
+end
+
+-- The dash's needles and lights (tools/blender/rocket_gauges.py lists them). push = the engines' and the air's, N for each kg.
+local function showDash(pos, height, f, u, push, now, dt)
+  local e = electrics.values
+  e.efr_km = clamp(round(math.max(0, pos.z) / 1000, pos.z < 20000 and 0.1 or 0.5), 0, 400)
+  e.efr_low = clamp(round(height, 1), 0, 1000)
+  e.efr_kmh = math.min(10000, round(now.speed * 3.6, 10))
+  e.efr_vsi = clamp(round(now.climb, 0.2), -50, 50)
+  e.efr_lean = round(math.deg(math.acos(clamp(u.z, -1, 1))), 1)
+  -- Which way its front points, while it is upright enough to have one: lying on its belly, where its nose points.
+  local to = math.abs(f.z) < 0.7 and f or u
+  e.efr_heading = round(math.deg(math.atan2(to.x, to.y)), 1) % 360
+  e.efr_fuel = round(now.fuel, 0.005)
+  -- The belly sheds its heat as light, so its heat goes by the fourth root of the wind's power.
+  local hot = math.max(15, (0.01 * now.flux / 5.67e-8) ^ 0.25 - 273)
+  heat = heat + (hot - heat) * math.min(1, dt / (hot > heat and 1.5 or 8))
+  e.efr_heat = clamp(round(heat, 5), 0, 2000)
+  gNow = gNow + ((onGround and 1 or push / 9.81) - gNow) * math.min(1, dt * 5)
+  e.efr_g = clamp(round(gNow, 0.1), 0, 16)
+  e.efr_w_engines = s.on and s.fuel > 0 and 1 or 0
+  e.efr_w_space = pos.z >= 100000 and 1 or 0
+  e.efr_w_belly = now.belly and 1 or 0
+  e.efr_w_heat = e.efr_glow > 0 and 1 or 0
+  e.efr_w_fuel = now.fuel < 0.12 and 1 or 0
+  e.efr_w_assist = s.mode == 'assisted' and 1 or 0
+  e.efr_w_hand = s.mode ~= 'assisted' and 1 or 0
 end
 
 local function fresh()
   nodes, cids, rest = nil, {}, {}
   lastF, askedAt, startZ, leverAxis = nil, nil, nil, nil
   onGround, still, lastHeight, glowNow, warned = false, 0, 0, 0, false
-  for _, name in ipairs({ 'power', 'glow', 'air', 'down', 'flame_1', 'flame_2', 'flame_3', 'flame_4', 'flame_5' }) do electrics.values['efr_' .. name] = 0 end
+  heat, gNow, folded, folding = 15, 1, 0, false
+  for leg = 1, FEET do electrics.values['efr_leg_' .. leg] = 0 end
+  for _, name in ipairs({ 'power', 'glow', 'air', 'down', 'flicker' }) do electrics.values['efr_' .. name] = 0 end
   electrics.values.efr_down, standing = 1, 1
 end
 
@@ -251,10 +338,12 @@ local function updateGFX(dt)
   e.efr_air = round(now.air, 1)
   if now.fuel < 0.12 and not warned and not onGround then warned = true; say('fuel is low. Let go of W and let it bring you down.', 8) end
   if now.fuel > 0.2 then warned = false end
-  dust(height, now.power)
+  showDash(pos, height, f, u, math.sqrt(F.x * F.x + F.y * F.y + F.z * F.z) / total, now, dt)
+  showLegs(height, now.climb, u, dt)
+  smoke(height, pos.z, now.power, dt)
   hud(height, now, dt)
   note(pos, height, now.speed, now, dt)
-  tellMode(dt)
+  tellMode(height, now.climb, dt)
   show(dt)
 end
 
@@ -283,11 +372,22 @@ local function toggleMode()
     or 'by hand. W and S move the throttle, the stick turns it, and nothing lands it but you.', 6)
 end
 
+-- The Earth view in the cockpit (rocketCamera.lua), on or off.
+local function toggleEarthView()
+  if not flight or v.mpVehicleType == 'R' then return end
+  earthView = not earthView
+  if obj.queueGameEngineLua then
+    obj:queueGameEngineLua(string.format('if earthFreight_core and earthFreight_core.rocketEarthView then earthFreight_core.rocketEarthView(%s) end', tostring(earthView)))
+  end
+  say(earthView and 'the cockpit shows the Earth while it falls belly first.' or 'the cockpit keeps to its windows.', 4)
+end
+
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggleEngines = toggleEngines
 M.toggleMode = toggleMode
+M.toggleEarthView = toggleEarthView
 M.setLever = function(place) leverAxis = clamp(tonumber(place) or 0, 0, 1) end      -- a joystick's throttle, when flying by hand
 
 return M

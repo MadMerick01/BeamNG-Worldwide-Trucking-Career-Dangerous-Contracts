@@ -2,7 +2,7 @@
 
 26 December 2026 · MadMerick
 
-A first flyable version, to learn how the game copes with 250 km of height before any more detail goes into it. It is in the vehicle selector only.
+A first flyable version, to learn how the game copes with 390 km of height before any more detail goes into it. It can be hired in the career like the Waler and the Jahash (`heli.lua`, `flights.lua`), or picked in the vehicle selector.
 
 | What | Where |
 | --- | --- |
@@ -10,6 +10,7 @@ A first flyable version, to learn how the game copes with 250 km of height befor
 | Game glue: controls, flame, sounds, screen, log | [efRocketFlight.lua](../mod/earth_freight/vehicles/ef_rocket/lua/controller/efRocketFlight.lua) |
 | Model and pictures | `blender -b -P tools/blender/build_rocket.py -- ef_rocket.dae default.jpg` |
 | Frame and materials | `python tools/blender/make_rocket_jbeam.py` |
+| Dash: places, scales and lights | [rocket_gauges.py](../tools/blender/rocket_gauges.py), drawn by `tools/make_rocket_dials.py` |
 | Pictures and sound | `tools/make_rocket_textures.py`, `tools/make_rocket_sounds.py` |
 | Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua) |
 
@@ -17,7 +18,7 @@ A first flyable version, to learn how the game copes with 250 km of height befor
 
 - About 30 tonnes on 1.2 MN of thrust: four times its weight. Fuel is a share of a tank that lasts seven minutes at full power, and does not change its weight.
 - Air thins by 2.7 every 8.5 km. The drag area is 9 m² end on and 125 m² belly on, so falling belly first brakes it to about 60 m/s near the ground.
-- Every node gets the same push for its weight, so the frame feels no strain from the engines or the air, only from its legs.
+- Every node gets the same push for its weight, so the frame feels no strain from the engines or the air, only from its legs. Its beams never bend for good, so it takes no crash damage.
 - Assisted works out the fastest fall it can still stop from, `sqrt(2 * BRAKE * height)`, and lights the engines when it reaches it.
 - The ground is felt with a ray up to 6 km long. Higher than that it goes by the height it took off from.
 
@@ -27,4 +28,4 @@ A first flyable version, to learn how the game copes with 250 km of height befor
 
 ## Not done yet
 
-Orbit (the world is moved under the vehicle every 15 km sideways, so real orbital speed needs a guided flight), working dials, a door that opens, breaking up, and a place in the career.
+Orbit (the world is moved under the vehicle every 15 km sideways, so real orbital speed needs a guided flight), a door that opens, breaking up, and freight jobs.

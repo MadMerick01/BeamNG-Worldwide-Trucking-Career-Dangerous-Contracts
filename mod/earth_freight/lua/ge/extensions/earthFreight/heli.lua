@@ -40,6 +40,10 @@ M.HIRE = M.PACKHORSE
 -- costs the same and follows the same rules, but needs a straight, clear road of about RUNWAY_METRES to take off and land.
 M.JAHASH = { model = 'ef_jahash', key = 'empty', config = 'vehicles/ef_jahash/empty.pc', name = 'Jahash' }
 M.RUNWAY_METRES = 300
+-- And the EF-4 test rocket, by the Hire EF-4 Rocket button: the same price and rules. It stands on its tail, so the point
+-- the game goes by is STANDS metres up, and it wants CLEAR_METRES of open ground all round.
+M.ROCKET = { model = 'ef_rocket', key = 'test', config = 'vehicles/ef_rocket/test.pc', name = 'Rocket' }
+M.STANDS, M.CLEAR_METRES = 9, 30
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
 

@@ -39,6 +39,10 @@
     {
       "action": "efr_assists",
       "control": "n"
+    },
+    {
+      "action": "efr_earth",
+      "control": "b"
     }
   ]
 }

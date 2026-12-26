@@ -2007,6 +2007,23 @@ do
   T.eq(rg.wears[#rg.wears].km, offer.km, 'and worn again')
 end
 
+-- The EF-4 rocket from the game's vehicle selector: drifting off in the air does not bring the own car back, landing does.
+do
+  local c, _, a, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  local up = 5000
+  c.aircraft = { height = function() return up end }
+  g.vehicleId, g.model, g.fitted = 7, 'ef_rocket', { body = 'ef_rocket' }
+  a.vehicle = { id = 7, model = 'ef_rocket' }
+  c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+  c:tick(0.6); c:tick(0.6); T.check(c.pendingCar and c.pendingCar.position, 'an unpaid car')
+  local before = #g.spawns
+  a.pose.latitude = a.pose.latitude + 0.01; a.pose.speed = 0; c:tick(0.6); c:tick(0.6)
+  T.check(c.pendingCar ~= nil and #g.spawns == before, 'still in the rocket up there')
+  up = nil; c:tick(0.6); T.check(c.pendingCar ~= nil, 'and too high to feel the ground')
+  up = 9; c:tick(0.6); c:tick(0.6); T.check(c.pendingCar == nil and #g.spawns > before, 'landed, the own car is back')
+end
+
 -- Getting your own car back drops the second-hand sale.
 do
   local c, _, _, g = F.controller()

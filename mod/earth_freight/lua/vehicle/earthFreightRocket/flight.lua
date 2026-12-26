@@ -10,7 +10,7 @@ M.THRUST = 1.2e6                 -- newtons, all seven engines: four times its w
 M.SPOOL = 0.35                   -- seconds the engines take to follow the throttle
 M.BURN_SECONDS = 420             -- a full tank lasts this long at full power
 M.REFILL_SECONDS = 20            -- standing with its engines off, a test rocket fills itself
-M.CEILING = 250000               -- metres: the engines cut in Assisted when it would coast higher. The game's sky goes wrong past 600 km
+M.CEILING = 390000               -- metres: the engines cut when it would coast higher. The Earth looks wrong from above this
 M.R, M.G = 6371000, 9.81
 M.RHO, M.AIR_SCALE = 1.225, 8500 -- air at sea level (kg/m3), and the metres over which it thins by 2.7
 M.DRAG_LONG, M.DRAG_SIDE = 9, 125        -- drag area (m2) nose first or tail first, and belly first
@@ -30,6 +30,11 @@ M.GLOW_FLUX = { 2.5e5, 2.5e6 }   -- half the air's density times speed cubed (W/
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
 function M.gravity(z) local k = M.R / (M.R + math.max(0, z)); return M.G * k * k end
+-- How high it coasts from height z with this climb (m/s), gravity easing as it goes.
+function M.coast(z, climb)
+  local from = M.R + math.max(0, z)
+  return 1 / (1 / from - math.max(0, climb) ^ 2 / (2 * M.G * M.R * M.R)) - M.R
+end
 function M.air(z) return M.RHO * math.exp(-math.max(-500, z) / M.AIR_SCALE) end
 
 -- Its engines off on the ground. mode: 'assisted' or 'simulation'.
@@ -97,12 +102,13 @@ function M.update(s, stick, body, dt)
   s.heading = s.heading or v(0, -1, 0)
   local assisted = s.mode == 'assisted'
   local wantF, wantU, spin, throttle
+  local tooHigh = M.coast(body.z, climb + s.power * M.THRUST / body.total * M.SPOOL) > M.CEILING
 
   if assisted then
     s.heading = unit(add(s.heading, mul(cross(v(0, 0, -1), s.heading), stick.yaw * M.YAW * dt)))
     local ahead, right = s.heading, cross(s.heading, v(0, 0, 1))
     local aim = wanted(s, stick.up, body.height, climb, g)
-    if stick.up > 0.05 and body.z + math.max(0, climb) * climb / (2 * g) > M.CEILING then aim = nil end
+    if stick.up > 0.05 and tooHigh then aim = nil end
     -- Belly first while it falls through the air fast and high.
     local brakes = body.height > M.AIR_BRAKES or -climb < math.sqrt(2 * 22 * math.max(1, body.height - 150))
     if s.belly then s.belly = s.returning and body.height > M.UPRIGHT and brakes and climb < 0
@@ -131,7 +137,7 @@ function M.update(s, stick, body, dt)
   else
     s.belly, s.returning, s.hold, s.heading = false, false, nil, nil
     s.lever = stick.lever or clamp(s.lever + stick.up * M.LEVER * dt, 0, 1)
-    throttle = s.lever
+    throttle = (tooHigh or body.z > M.CEILING) and u.z > 0 and 0 or s.lever       -- pointing down, they still bring it home
     local right = cross(f, u)
     spin = add(add(mul(right, -stick.forward * M.MANUAL_TURN), mul(f, stick.right * M.MANUAL_TURN)), mul(u, -stick.yaw * M.MANUAL_TURN))
   end
@@ -160,7 +166,7 @@ function M.update(s, stick, body, dt)
   local flux = 0.5 * rho * speed ^ 3
   return F, T, {
     power = s.power, fuel = s.fuel, lever = s.lever, belly = s.belly, returning = s.returning, air = len(air) / body.total,
-    glow = flux > M.GLOW_FLUX[2] and 2 or flux > M.GLOW_FLUX[1] and 1 or 0, speed = speed, climb = climb,
+    glow = flux > M.GLOW_FLUX[2] and 2 or flux > M.GLOW_FLUX[1] and 1 or 0, speed = speed, climb = climb, flux = flux,
   }
 end
 

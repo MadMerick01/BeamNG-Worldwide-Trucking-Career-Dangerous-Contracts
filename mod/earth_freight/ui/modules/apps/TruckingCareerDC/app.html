@@ -129,7 +129,9 @@
     .ef-lic-badge { flex: none; min-width: 30px; padding: 3px 5px; border-radius: 5px; background: #f2c94c; color: #0a0f15; text-align: center; font: 900 15px/1.1 'Arial Black', Arial, sans-serif; box-shadow: inset 0 0 0 2px #0a0f15, 0 0 0 1px #f2c94c }
     .ef-lic-bar { flex: 1; height: 6px; border-radius: 3px; background: #2a3744; overflow: hidden }
     .ef-lic-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c9a227, #f2c94c) }
-    .ef-flight { margin-bottom: 4px; font-size: 12px; color: #c9d6d2 } .ef-flight b { color: #6fcf97 }
+    .ef-height { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: #c9d6d2 } .ef-height b { font-size: 34px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums }
+    .ef-flight { margin-bottom: 4px; font-size: 14px; color: #fff }
+    .ef-flight b { display: inline-block; margin: 0 4px; padding: 1px 8px; border-radius: 4px; font-size: 16px; text-transform: uppercase; color: #0a0f15; background: #6fcf97 } .ef-flight b.ef-own { background: #f2c94c }
     .ef-dtop { display: flex; align-items: center; gap: 4px 10px }
     .ef-dsupport { display: flex; align-items: center; gap: 8px; margin: -2px 0 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,173,95,.25); font-size: 12px; color: #8fa39d }
     .ef-dash > .ef-lic { margin-top: 3px; cursor: pointer } .ef-dash .ef-lic-badge { min-width: 24px; padding: 1px 4px; font-size: 12px }
@@ -368,7 +370,8 @@
       <span class="ef-line" style="flex:1;min-width:0;" ng-attr-role="{{hud.supportCopied ? 'status' : undefined}}">{{hud.supportCopied ? 'Paste it into your web browser. Thank you!' : 'Free to play, always'}}</span>
       <button type="button" ng-click="copySupport()" class="ef-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : '☕ Buy MadMerick a coffee'}}</button>
     </div>
-    <div ng-if="flightMode.name" class="ef-flight" role="status">{{flightMode.craft}} flight mode: <b>{{flightMode.name}}</b> <span>&middot; {{flightMode.keys}}</span></div>
+    <div ng-if="flightMode.name && flightMode.height" class="ef-height"><span>HEIGHT</span> <b>{{flightMode.height}}</b> <span>{{flightMode.way}}</span></div>
+    <div ng-if="flightMode.name" class="ef-flight" role="status">Flight mode <b ng-class="{'ef-own': flightMode.name !== 'Assisted'}">{{flightMode.name}}</b> <span>{{flightMode.keys}}</span></div>
     <div class="ef-dtop">
       <span ng-if="data.balance != null" title="Your money" style="flex:none;font-size:22px;font-weight:900;">${{data.balance | number:0}}</span>
       <span ng-if="data.fuel" title="Fuel in the tank" style="flex:none;font-size:12px;color:#c9d6d2;"><span aria-hidden="true" style="display:inline-block;width:40px;height:7px;border-radius:4px;background:#2a3744;vertical-align:middle;overflow:hidden;"><span ng-style="fuelStyle(data.fuel)" style="display:block;height:100%;"></span></span> {{volume(data.fuel.litres)}}</span>
@@ -639,7 +642,7 @@
       </div>
     </div>
     <div ng-if="data.rockets && !data.sightseeing.on" role="alert" style="margin:8px 0 0;padding:7px 10px;border:2px solid #eb5757;border-radius:6px;font-size:13px;"><b style="color:#eb5757;">JATO rockets are not allowed online.</b> While they are fitted you can't take jobs, and a job you are on pays nothing. Remove them in the parts menu.</div>
-        <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>{{data.heli.hired.plane ? 'Jahash hired.' : data.heli.packhorse ? 'Waler hired.' : (data.heli.truck ? 'Hover Rhino hired.' : 'Heli hired.')}}</b> Your car waits<span ng-if="data.heli.hired.car.distanceMetres != null && !data.heli.hired.car.near"> {{dist(data.heli.hired.car.distanceMetres)}} {{data.heli.hired.car.direction}}</span>.
+        <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>{{data.heli.hired.plane ? 'Jahash hired.' : data.heli.hired.rocket ? 'Rocket hired.' : data.heli.packhorse ? 'Waler hired.' : (data.heli.truck ? 'Hover Rhino hired.' : 'Heli hired.')}}</b> Your car waits<span ng-if="data.heli.hired.car.distanceMetres != null && !data.heli.hired.car.near"> {{dist(data.heli.hired.car.distanceMetres)}} {{data.heli.hired.car.direction}}</span>.
           <div style="margin-top:4px;"><button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0a0f15',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="padding:4px 10px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button></div></div>
         <div ng-if="data.stranded" style="margin:0 0 8px;padding:10px;border:1px solid #eb5757;border-radius:6px;">
           <div style="font-weight:bold;color:#eb5757;">Relocation not paid</div>
@@ -2012,6 +2015,7 @@
             <button type="button" class="ef-tile" ng-click="openPartsMenu()" ng-disabled="data.garageLocked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><b>Parts counter</b><small>Buy parts, or fit cargo boxes</small></button>
             <button type="button" ng-if="data.heli.packhorse && !data.heli.hired" class="ef-tile" ng-click="hireHeli()" ng-disabled="!data.heli.hireAllowed" ng-style="data.heli.armed ? {background:'#f2c94c'} : {}"><svg viewBox="0 0 24 24" aria-hidden="true" ng-style="data.heli.armed ? {stroke:'#0a0f15'} : {}"><path d="M2 5h9M14 4h8M6 5v4M18 4v5"/><path d="M3 12c0-2 1.500-3 4-3h13v7H6c-2 0-3-2-3-4z"/><path d="M3 13h4V9"/><circle cx="8" cy="18.500" r="1.500"/><circle cx="17" cy="18.500" r="1.500"/></svg><b ng-style="data.heli.armed ? {color:'#0a0f15'} : {}">{{data.heli.armed ? 'Confirm hire' : 'Hire EF-2 Waler'}}</b><small ng-style="data.heli.armed ? {color:'#0a0f15'} : {}">${{data.heli.fee | number:0}}, until you go back to your car</small></button>
             <button type="button" ng-if="data.heli.plane && !data.heli.hired" class="ef-tile" ng-click="hirePlane()" ng-disabled="!data.heli.plane.hireAllowed" ng-style="data.heli.plane.armed ? {background:'#f2c94c'} : {}"><svg viewBox="0 0 24 24" aria-hidden="true" ng-style="data.heli.plane.armed ? {stroke:'#0a0f15'} : {}"><path d="M12 2c1.200 0 1.800 1.500 1.800 3.500V9L22 11.500v2.500l-8.200-1.500v5L17 19.500V21l-5-1-5 1v-1.500l3.200-2v-5L2 14v-2.500L10.200 9V5.500C10.200 3.500 10.800 2 12 2z"/></svg><b ng-style="data.heli.plane.armed ? {color:'#0a0f15'} : {}">{{data.heli.plane.armed ? 'Confirm hire' : 'Hire EF-3 Jahash'}}</b><small ng-style="data.heli.plane.armed ? {color:'#0a0f15'} : {}">${{data.heli.fee | number:0}}, needs a straight, clear road</small></button>
+            <button type="button" ng-if="data.heli.rocket && !data.heli.hired" class="ef-tile" ng-click="hireRocket()" ng-disabled="!data.heli.rocket.hireAllowed" ng-style="data.heli.rocket.armed ? {background:'#f2c94c'} : {}"><svg viewBox="0 0 24 24" aria-hidden="true" ng-style="data.heli.rocket.armed ? {stroke:'#0a0f15'} : {}"><path d="M12 2c2.500 2 3.500 5 3.500 8v6h-7v-6c0-3 1-6 3.500-8z"/><circle cx="12" cy="9" r="1.500"/><path d="M8.500 12L5 16v4l3.500-2M15.500 12L19 16v4l-3.500-2M10.500 19v2M13.500 19v2"/></svg><b ng-style="data.heli.rocket.armed ? {color:'#0a0f15'} : {}">{{data.heli.rocket.armed ? 'Confirm hire' : 'Hire EF-4 Rocket'}}</b><small ng-style="data.heli.rocket.armed ? {color:'#0a0f15'} : {}">${{data.heli.fee | number:0}}, to space and back</small></button>
           </div>
           <div ng-if="data.garageLocked" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.garageLocked}}</div>
           <div ng-if="data.heli.packhorse && !data.heli.hired && !data.garageLocked && data.heli.problem" style="margin-top:4px;font-size:12px;color:#f2c94c;">Hire EF-2 Waler: {{data.heli.problem}}</div>
@@ -2964,7 +2968,7 @@
           <div ng-if="data.trials.feedback" role="status" style="margin-top:4px;color:#c9d6d2;">{{data.trials.feedback}}</div>
         </div>
       </div>
-      <div ng-if="tab === 'heli' || tab === 'plane'">
+      <div ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket'">
         <div ng-if="!data.heli" style="color:#c9d6d2;">Heli flights open once you are in your car at your start or last save.</div>
         <div ng-if="data.heli.plane && !data.heli.hired && tab === 'plane'" class="ef-hire-plane" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="font-weight:bold;color:#9ccbe8;">Hire a Jahash</div>
@@ -2972,6 +2976,13 @@
           <div style="margin-top:4px;font-size:13px;">It takes off from where your car stands, so park at the start of about {{short(data.heli.plane.runwayMetres)}} of straight, clear road first, facing along it. Its wings are {{short(15)}} across.</div>
           <div ng-if="data.heli.plane.problem" style="margin-top:6px;color:#f2c94c;">{{data.heli.plane.problem}}</div>
           <button type="button" ng-click="hirePlane()" ng-disabled="!data.heli.plane.hireAllowed" ng-style="data.heli.plane.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.plane.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.plane.armed ? 'Confirm hire' : 'Hire EF-3 Jahash'}}<span ng-if="!data.heli.plane.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
+        </div>
+        <div ng-if="data.heli.rocket && !data.heli.hired && tab === 'rocket'" class="ef-hire-rocket" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+          <div style="font-weight:bold;color:#9ccbe8;">Hire a rocket</div>
+          <div style="font-size:13px;">Fly our own rocket, the EF-4 (early test version), up to space and back, for ${{data.heli.fee | number:0}} until you go back to your car. It comes home by itself when you let go. Flying high can turn up a &ldquo;don&rsquo;t ask questions&rdquo; beacon worth ${{data.heli.beaconPay | number:0}}. <button type="button" class="ef-q" ng-click="help('rocket')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button></div>
+          <div style="margin-top:4px;font-size:13px;">It stands up where your car is, so park on flat, open ground first, with nothing within {{short(data.heli.rocket.clearMetres)}}.</div>
+          <div ng-if="data.heli.rocket.problem" style="margin-top:6px;color:#f2c94c;">{{data.heli.rocket.problem}}</div>
+          <button type="button" ng-click="hireRocket()" ng-disabled="!data.heli.rocket.hireAllowed" ng-style="data.heli.rocket.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.rocket.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.rocket.armed ? 'Confirm hire' : 'Hire EF-4 Rocket'}}<span ng-if="!data.heli.rocket.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
         </div>
         <div ng-if="data.heli && !data.heli.hired && tab === 'heli'" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="font-weight:bold;color:#9ccbe8;">Hire a {{data.heli.craft}}</div>
@@ -2986,7 +2997,7 @@
           <button type="button" ng-click="hireHeli()" ng-disabled="!data.heli.hireAllowed" ng-style="data.heli.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.armed ? 'Confirm hire' : (data.heli.packhorse ? 'Hire EF-2 Waler' : data.heli.truck ? 'Hire Hover Rhino' : 'Hire helicopter')}}<span ng-if="!data.heli.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
         </div>
         <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
-          <div style="font-weight:bold;color:#f2c94c;">{{data.heli.hired.plane ? 'Jahash hired' : data.heli.packhorse ? 'Waler hired' : (data.heli.truck ? 'Hover Rhino hired' : 'Helicopter hired')}}</div>
+          <div style="font-weight:bold;color:#f2c94c;">{{data.heli.hired.plane ? 'Jahash hired' : data.heli.hired.rocket ? 'Rocket hired' : data.heli.packhorse ? 'Waler hired' : (data.heli.truck ? 'Hover Rhino hired' : 'Helicopter hired')}}</div>
           <div ng-if="data.heli.hired.stage === 'spawning'" style="color:#c9d6d2;">Bringing the {{data.heli.craft}} out...</div>
           <div ng-if="data.heli.hired.stage === 'teleporting' || data.heli.hired.stage === 'swapping'" style="color:#c9d6d2;">Taking you back to your car. The terrain takes a few seconds to load.</div>
           <div ng-if="data.heli.hired.here" style="margin-top:4px;">
@@ -3001,7 +3012,10 @@
           <div ng-if="data.heli.hired.plane && data.heli.hired.stage === 'flying'" class="ef-jahash-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
             <b>I</b> starts the engine. <b>W</b> and <b>S</b> set the power, <b>F</b> and <b>G</b> the flaps, <b>A</b> and <b>D</b> steer, the <b>arrow keys</b> fly it. Pull back with the down arrow at about 110 km/h. <b>Space</b> brakes.
           </div>
-          <div ng-if="data.heli.packhorse && !data.heli.hired.plane && data.heli.hired.stage === 'flying'" class="ef-packhorse-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
+          <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-rocket-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
+            <b>I</b> lights the engines. Hold <b>W</b> to climb. Let go and it comes home and waits above the ground. Hold <b>S</b> to land. The <b>arrow keys</b> lean it, <b>A</b> and <b>D</b> turn it, <b>N</b> flies it by hand.
+          </div>
+          <div ng-if="data.heli.packhorse && !data.heli.hired.plane && !data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-packhorse-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
             <b>I</b> starts the engines. <b>W</b> and <b>S</b> climb and descend, <b>A</b> and <b>D</b> turn, the <b>arrow keys</b> lean it. Let go and it holds still.
           </div>
           <div ng-if="data.heli.truck && data.heli.hired.stage === 'flying'" class="ef-rhino-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
@@ -3030,7 +3044,7 @@
             </div>
           </div>
           <button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0a0f15',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="margin-top:8px;padding:7px 12px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button>
-          <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Ends the hire, only when you press it: near your car, land and it takes the {{data.heli.craft}}'s place; farther away, you are teleported back first. A crash costs ${{data.heli.crashFee | number:0}} insurance and ends the hire.</div>
+          <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Ends the hire, only when you press it: near your car, land and it takes the {{data.heli.craft}}'s place; farther away, you are teleported back first. <span ng-if="!data.heli.hired.rocket">A crash costs ${{data.heli.crashFee | number:0}} insurance and ends the hire.</span></div>
         </div>
         <div ng-if="data.heli.feedback" role="status" style="margin-top:4px;color:#c9d6d2;">{{data.heli.feedback}}</div>
       </div>

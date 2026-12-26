@@ -52,16 +52,27 @@ def tiles(n=1024, across=8, up=8):
     return np.repeat(srgb(face)[..., None], 3, 2), nm * .5 + .5
 
 
-def flame(n=256):
-    """Left half the sheath, right half the core. The top is the nozzle."""
-    y, x = np.mgrid[0:n, 0:n] / n
-    grain = .75 + .5 * (cloud(n, 1.1, .35) - .5)
-    hot, cold = np.array([1, .62, .3]), np.array([1, .2, .05])
-    sheath = hot * (1 - y[..., None]) ** 1.5 + cold * (1 - (1 - y[..., None]) ** 1.5)
-    core = np.array([1, .95, .85]) * (1 - y[..., None]) + np.array([1, .6, .25]) * y[..., None]
-    right = (x >= .5)[..., None]
-    alpha = np.where(x >= .5, .85 * (1 - y) ** .7, .5 * (1 - y) ** 1.3) * grain
-    return np.dstack([srgb(np.where(right, core, sheath)), alpha])
+def flame(n=1024):
+    """Four strips side by side, each as wide as its flame and soft at both sides, the nozzle at the top: the white core
+    with its row of bright knots, the yellow body, the ragged red outside, and the pale plume of thin air."""
+    w = n // 4
+    y, x = np.mgrid[0:n, 0:w]
+    y, x = y / n, (x + .5) / w * 2 - 1
+    # Streaks: noise stretched along the flame.
+    streak = cloud(n, 1.15, 5)
+    fine = cloud(n, .8, 9)
+    fade = lambda top: np.clip(1 - y, 0, 1) ** top
+    soft = lambda wide: np.exp(-(x / wide) ** 2) * np.clip((1 - np.abs(x)) / .15, 0, 1)
+    mix = lambda one, two, t: np.array(one) * (1 - t[..., None]) + np.array(two) * t[..., None]
+    part = lambda a, i: a[:, i * w:(i + 1) * w]
+    knots = np.clip(np.cos(2 * np.pi * y * 7) * .5 + .5, 0, 1) ** 2.5 * np.exp(-(x / (.16 + .2 * (np.cos(2 * np.pi * y * 7) * .5 + .5))) ** 2)
+    core = np.dstack([mix((1, .97, .9), (1, .62, .22), y ** .8), (.6 * soft(.38) + .8 * knots * (1 - y * .6)) * fade(.8) * (.8 + .4 * part(fine, 0))])
+    body = np.dstack([mix((1, .74, .34), (1, .26, .05), y ** .7), soft(.5) * fade(1.1) * np.clip(2.6 * part(streak, 1) - .1, 0, 1.5)])
+    outer = np.dstack([mix((1, .36, .1), (.75, .07, .02), y ** .6), soft(.6) * fade(1.25) * np.clip(3.2 * part(streak, 2) - .7, 0, 1.3) * np.clip(y / .05, .3, 1)])
+    space = np.dstack([mix((.95, .9, 1), (.3, .42, 1), np.clip(y * 1.6, 0, 1) ** .6), soft(.62) * fade(2.0) * (.55 + .7 * (part(streak, 3) - .3))])
+    out = np.concatenate([core, body, outer, space], 1)
+    out[..., :3] = srgb(out[..., :3])
+    return out
 
 
 def plasma(n=256):
