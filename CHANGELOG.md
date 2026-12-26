@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 517 · 26 Dec 2026
+
+- **The rocket's legs now disappear above 60 m** and are back in place below that, ready to land. They no longer float beside it in flight. Your saves still work.
+
 ## Build 516 · 26 Dec 2026
 
 - **Landing the rocket by hand is much easier.** A guide under your height on the HUD shows how fast you may fall. It turns yellow and counts down to braking, then red when you must brake now.
