@@ -1,3 +1,0 @@
-- The Jahash and Waler still start in Assisted. Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls. Press N from either manual mode to return to Assisted.
-- Both aircraft respond to environmental wind when BeamNG provides a wind vector. Assisted uses half wind. Manual modes add small gusts and use full wind.
-- Simulation puts part of the wing or rotor load directly onto the frame. The Jahash shifts lift aft as it stalls and the Waler models wake passing between its rotors.

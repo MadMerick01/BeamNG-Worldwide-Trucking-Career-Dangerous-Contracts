@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 510 · 26 Dec 2026
+
+- The Jahash and Waler still start in Assisted. Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls. Press N from either manual mode to return to Assisted.
+- Both aircraft respond to environmental wind when BeamNG provides a wind vector. Assisted uses half wind. Manual modes add small gusts and use full wind.
+- Simulation puts part of the wing or rotor load directly onto the frame. The Jahash shifts lift aft as it stalls and the Waler models wake passing between its rotors.
+
 ## Build 509 · 25 Dec 2026
 
 - **The EF-3 Jahash has a far more detailed model, inside and out.** Outside it has cabin windows you can see through, door hinges and handles, steps, cooling slats, fuel caps, aerials, landing lights, a red beacon, brakes, extra wing struts and a tail skid.
