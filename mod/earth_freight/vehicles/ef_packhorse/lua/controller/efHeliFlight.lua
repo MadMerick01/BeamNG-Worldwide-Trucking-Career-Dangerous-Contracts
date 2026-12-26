@@ -341,8 +341,10 @@ local function feelDamage(pos, vel, f, u, s, dt)
         local ok, far = pcall(function() return obj:castRayStatic(from, s * -math.cos(a) + f * -math.sin(a), long) end)
         if ok and type(far) == 'number' then reach = math.min(reach, far / long) end
       end
+      local left = d.rotors[i]
       local struck = reach < 1 and harm.strike(d, i, reach, n)
-      if struck then broke(struck == 'lost' and 'rotor' or 'hit', i) end
+      -- Touching again with blades that are as chipped as they get does no more harm.
+      if struck and d.rotors[i] < left then broke(struck == 'lost' and 'rotor' or 'hit', i) end
     end
   end
   local bent = obj.getDissipatedEnergy and obj:getDissipatedEnergy() or 0

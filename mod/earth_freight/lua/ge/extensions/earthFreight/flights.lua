@@ -206,12 +206,12 @@ function M.attach(c)
 
   -- A crash ends the hire: it costs the crash fee (or all the money, if less),
   -- and the player is put back in their car.
-  function c:heliCrashed()
+  function c:heliCrashed(new, damage)
     local h = self.hire
     h.crashed = true
     local fee = math.min(heli.CRASH_FEE, self.profile.progression.balance)
     if fee > 0 then self:spend(fee, 'heli_crash') end
-    self.diag:event('heli_crashed', tostring(fee))
+    self.diag:event('heli_crashed', string.format('%d, new damage %.0f of %.0f', fee, new, damage))
     self:showFlash('cancelled', self:craftName():upper() .. ' CRASHED', 'The insurance cost ' .. dollars(fee) .. ' and your hire is over.'
       .. ' Taking you back to your car.')
     self:backToCar(true)
@@ -387,7 +387,11 @@ function M.attach(c)
     end
     if h.stage == 'flying' and not h.sightseeing and vehicle and model == h.model then
       local d = self.garage:inspect()
-      if d and d.id == vehicle.id and d.damage >= heli.CRASH_DAMAGE then return self:heliCrashed() end
+      if d and d.id == vehicle.id then
+        h.readings = h.readings or {}
+        local crashed, new = heli.crashed(h.readings, self.clock, d.damage)
+        if crashed then return self:heliCrashed(new, d.damage) end
+      end
     end
     if h.stage == 'teleporting' then
       local away = vehicle and location.distance(sample, h.spot)

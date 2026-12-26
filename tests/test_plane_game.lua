@@ -540,6 +540,13 @@ do
   T.eq(lost('prop'), 1, 'a hard strike smashes it'); T.eq(electrics.values.efj_blur, 0, 'the blur goes too'); T.eq(table.concat(g.broken, ','), 'efj_blades', 'and the blades, once')
   g.run(3); T.eq(electrics.values.efj_power, 0, 'the engine stops'); g.c.toggleEngine(); T.check(g.said[#g.said]:find('smashed'), 'and will not start')
   g.c.reset(); g.step(); g.c.toggleEngine(); T.check(g.said[#g.said]:find('starting'), 'until it is repaired')
+  -- Rolling over bumps, the ground brushing the tips does nothing. In the air, or deeper in, it still chips the blades,
+  -- and touching on and on with chipped blades does no more harm.
+  local function bump(d) return function(_, way) if math.abs(way.x) < 0.9 and way.z < -0.3 then return d end end end
+  g = start(); g.c.toggleEngine(); g.run(15); T.check(electrics.values.efj_blur > 0, 'the propeller turns on the ground')
+  g.wall = bump(1.25); g.run(20); T.eq(g.cost, 0, 'the ground brushing the tips on its wheels costs nothing')
+  g.wall = bump(1.1); g.run(20); T.check(g.cost > 0 and g.cost <= 6000, 'deeper in it chips them, but only so far (' .. g.cost .. ')')
+  T.eq(lost('prop'), 0, 'and they stay on')
   -- A crash: metal bends and the speed changes at once. Being moved by the game changes only the speed.
   g = up(); g.jolt(vec3(0, 40, 0), 0); g.step(); g.jolt(vec3(0, -40, 0), 0); g.run(0.5); T.eq(g.cost, 0, 'being moved breaks nothing')
   g.jolt(vec3(0, 0, -7), 15000); g.step(); T.eq(lost('glass'), 1, 'a 7 m/s crash cracks the glass'); T.eq(electrics.values.efj_power > 0, true, 'the engine runs on')

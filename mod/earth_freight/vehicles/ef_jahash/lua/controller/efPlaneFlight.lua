@@ -31,10 +31,12 @@ local LOOSE = { tip_l = { 'wl2', 'wl3' }, tip_r = { 'wr2', 'wr3' }, wing_l = { '
 -- The damage everyone sees and hears: electrics value to its sound and the break group it takes.
 local SHOWN = { efj_lost_prop = { 'blade_break', 'efj_blades' }, efj_lost_glass = { 'glass_break' } }
 for name in pairs(LOOSE) do SHOWN['efj_lost_' .. name] = { 'blade_break', 'efj_' .. name } end
--- What each adds to the vehicle's own damage number, which the career charges by. Bent metal counts by itself.
-local COST = { hit = 1500, knock = 1500, prop = 8000, engine = 15000, glass = 100, tip_l = 6000, tip_r = 6000, wing_l = 20000, wing_r = 20000, tail = 15000 }
+-- What each adds to the vehicle's own damage number, which the career charges by. Bent metal counts by itself. A lost
+-- wing or tail is a crash (heli.lua, CRASH_DAMAGE); a dead engine or propeller alone is not, as it can still glide.
+local COST = { hit = 1500, knock = 1500, prop = 8000, engine = 8000, glass = 100, tip_l = 6000, tip_r = 6000, wing_l = 20000, wing_r = 20000, tail = 15000 }
 local SAID = { tip_l = 'the left wing tip has torn off!', tip_r = 'the right wing tip has torn off!', wing_l = 'the left wing has torn off!',
                wing_r = 'the right wing has torn off!', tail = 'the tail has torn off!' }
+local GRAZE = 0.9                -- on its wheels, the ground touching a blade beyond this share of its length does nothing
 local PROP_RADIUS, WING_FROM, WING_END = 1.35, 2.2, 7.2     -- a wing is felt along from its first nodes to its tip
 local INSIDE = { stall = true, wind = true, flap_motor = true }      -- these sounds come from over the cockpit, the rest from the nose or the hatch
 local LEAK = 2                   -- litres a second from a torn wing, until its half of the fuel has gone
@@ -334,11 +336,15 @@ local function feelDamage(vel, f, u, s, dt)
     local reach
     for blade = 0, 2 do
       local a = (feel + blade / 3) * 2 * math.pi
-      local far = ray(where + at('hub'), s * math.cos(a) + u * math.sin(a), PROP_RADIUS)
+      local way = s * math.cos(a) + u * math.sin(a)
+      local far = ray(where + at('hub'), way, PROP_RADIUS)
+      if far and not airborne and way.z < -0.3 and far > GRAZE * PROP_RADIUS then far = nil end
       if far then reach = math.min(reach or 1, far / PROP_RADIUS) end
     end
+    local left = harm.rotors[1]
     local struck = reach and D.strike(harm, reach, n)
-    if struck then broke(struck == 'lost' and 'prop' or 'hit') end
+    -- Touching again with blades that are as chipped as they get does no more harm.
+    if struck and harm.rotors[1] < left then broke(struck == 'lost' and 'prop' or 'hit') end
   end
   local speed = vel:length()
   if speed >= D.KNOCK_SLOW then

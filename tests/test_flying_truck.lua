@@ -206,7 +206,7 @@ for _, online in ipairs({ true, false }) do
   T.eq(c:view().heli.hired.hum, nil, 'no Rhino hum'); T.check(not c:rhinoThrust('up', true), 'no thrust sounds')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   T.check(c:awayText():find('Hire EF-2 Waler tab', 1, true) ~= nil, 'career buttons say so')
-  g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+  c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
@@ -230,7 +230,7 @@ for _, online in ipairs({ true, false }) do
   T.check(c:awayText():find('hired Jahash. Press Back to my car on the Hire EF-3 Jahash tab', 1, true) ~= nil, 'career buttons say so')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   if online then
-    g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+    c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
     T.eq(c:view().flash.title, 'JAHASH CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
   else
     ac.height = function() return 0.9 end
@@ -277,7 +277,7 @@ do
   T.check(c:rhinoThrust('down', false), 'Thrust down let go'); T.eq(sent[#sent].data.held, false, 'let go')
   T.check(not c:rhinoThrust('sideways', true), 'nothing else'); T.eq(#sent, 2, 'nothing sent for it')
   -- A crash: the same insurance as the helicopter's.
-  g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
+  c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
 
