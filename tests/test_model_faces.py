@@ -52,7 +52,7 @@ def first_seen(triangles, eye, way):
 
 class Faces(unittest.TestCase):
     def test_needles_face_the_pilots(self):
-        for name in ('ef_jahash', 'ef_packhorse'):
+        for name in ('ef_jahash', 'ef_packhorse', 'ef_rocket'):
             needles = {k: v for k, v in meshes(name).items() if '_needle_' in k}
             self.assertGreater(len(needles), 15)
             for mesh, triangles in needles.items():

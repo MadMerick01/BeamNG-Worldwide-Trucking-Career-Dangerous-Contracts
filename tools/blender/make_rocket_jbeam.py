@@ -12,6 +12,7 @@ from math import cos, dist, radians, sin
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rocket_gauges as G  # noqa: E402
 from rocket_materials import FLAMES, MATERIALS  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/ef_rocket'
@@ -19,10 +20,11 @@ RINGS = ((3.6, 2.9, 9000), (9.0, 2.62, 8200), (15.0, 2.62, 6000), (20.9, 2.42, 3
 NOSE, TIP = (25.0, 1.28, 900), (26.9, 380)
 FOOT, STRUT, POD = 60, 60, (120, 120)           # kilos: each foot node, the strut's top, the pod's two ends
 LEG_OUT = 5.25
-HULL = {'beamSpring': 2.0e7, 'beamDamp': 9000, 'beamDeform': 2.2e6, 'beamStrength': 'FLT_MAX'}
-FINS = {'beamSpring': 1.2e7, 'beamDamp': 4000, 'beamDeform': 9.0e5, 'beamStrength': 'FLT_MAX'}
-FEET = {'beamSpring': 6.0e6, 'beamDamp': 700, 'beamDeform': 6.0e5, 'beamStrength': 'FLT_MAX'}
-LEGS = {'beamSpring': 2.4e5, 'beamDamp': 10000, 'beamDeform': 3.0e5, 'beamStrength': 'FLT_MAX'}
+# Nothing bends or breaks for good: the rocket takes no crash damage.
+HULL = {'beamSpring': 2.0e7, 'beamDamp': 9000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+FINS = {'beamSpring': 1.2e7, 'beamDamp': 4000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+FEET = {'beamSpring': 6.0e6, 'beamDamp': 700, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+LEGS = {'beamSpring': 2.4e5, 'beamDamp': 10000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 
 def build():
@@ -111,8 +113,10 @@ def jbeam(nodes, beams, triangles):
             kind = k
         links.append([a, b])
     frame, unseen = ['efr_frame'], {'off': 'efr_unseen'}
-    glow = {f'efr_flame_{i + 1}': {'simpleFunction': {f'efr_flame_{i + 1}': 1}, 'on': f'efr_flame_{i + 1}_on', **unseen} for i in range(len(FLAMES))}
+    glow = {}
     glow['efr_plasma'] = {'simpleFunction': {'efr_glow': .4}, 'on': 'efr_plasma_on', 'on_intense': 'efr_plasma_hot', **unseen}
+    glow |= {f'efr_lamp{i}': {'simpleFunction': {value: 1}, 'off': f'efr_lamp{i}', 'on': 'efr_dials'} for i, (_, _, value) in enumerate(G.LAMPS)}
+    still = {'x': 0, 'y': 0, 'z': 0}
     return {'ef_rocket': {
         'information': {'authors': 'MadMerick', 'name': 'EF-4 (test rocket)', 'value': 9000000},
         'slotType': 'main',
@@ -124,8 +128,18 @@ def jbeam(nodes, beams, triangles):
             ['driver', .62, -.5, 22.3, 75, 'r3_0', 'r3_2', 'r3_4', 'r3_6', 'n0', 'n2', {'isInside': True, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}]],
         'controller': [['fileName'], ['efRocketFlight', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'],
-                       *([m, frame] for m in ('efr_body', 'efr_cabin', 'efr_glass', *(f'efr_flame_{i + 1}' for i in range(len(FLAMES))), 'efr_glow')),
-                       *([f'efr_leg_{j}', [f'efr_leg_{j}']] for j in range(1, 5))],
+                       *([m, frame] for m in ('efr_body', 'efr_cabin', 'efr_glass', 'efr_glow'))],
+        'props': [['func', 'mesh', 'idRef:', 'idX:', 'idY:', 'baseRotation', 'rotation', 'translation', 'min', 'max', 'offset', 'multiplier'],
+                  *([value, 'efr_needle_' + name, 'a3', 'r3_2', 'tip', {**still, 'x': round(G.TILT_DEG, 3)}, {**still, 'y': -1}, still, -20000, 20000, 0, per]
+                    for name, value, per, *_ in G.NEEDLES),
+                  # The legs slide up and down along the rocket.
+                  *([f'efr_leg_{j}', f'efr_leg_{j}', 'a0', 'r0_2', 'r0_4', still, still, {**still, 'z': 1}, -1, 3, 0, 1] for j in range(1, 5)),
+                  # The flames: the controller hides all but one and keeps it turning about the rocket's length.
+                  *(['efr_flicker', f'efr_flame_{i + 1}', 'a0', 'r0_2', 'a1', still, {**still, 'z': 1}, still, -400, 400, 0, 1] for i in range(len(FLAMES))),
+                  # Their light on the ground and the rocket.
+                  ['efr_power', 'POINTLIGHT', 'a0', 'r0_2', 'a1', still, still, still, 0, 0, 0, 1,
+                   {'lightBrightness': 6, 'lightRange': 90, 'lightColor': {'r': 255, 'g': 150, 'b': 70, 'a': 255}, 'lightAttenuation': {'x': 0, 'y': 1, 'z': 1},
+                    'lightCastShadows': False, 'flareName': 'vehicleDefaultLightflare', 'flareScale': 0, 'lightScaling': {'brightnessMaxInput': 1}}]],
         'glowMap': glow, 'nodes': rows, 'beams': links,
         'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}, *map(list, triangles)]}}
 
@@ -144,9 +158,13 @@ def materials():
 
     for key, m in MATERIALS.items():
         name, tint = 'efr_' + key, [round(c ** (1 / 2.2), 4) for c in m['rgb']]
-        if m.get('air'):                    # hidden until glowMap swaps it for its _on
+        if m.get('burn'):
+            old(name, [1, 1, 1, 1], m['map'], 'AddAlpha')
+        elif m.get('air'):                    # hidden until glowMap swaps it for its _on
             old(name, [0, 0, 0, 0], clear='LerpAlpha', light=False)
             old(name + '_on', [1, 1, 1, .6 if key == 'plasma' else 1], m['map'], 'AddAlpha')
+        elif m.get('lit'):                  # the dials are lit from behind
+            old(name, [m['lit']] * 3 + [1], m['map'])
         elif m.get('glow'):
             old(name, tint + [1])
         elif m.get('alpha'):

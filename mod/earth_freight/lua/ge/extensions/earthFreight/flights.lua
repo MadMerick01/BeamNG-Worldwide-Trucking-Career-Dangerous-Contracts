@@ -1,4 +1,4 @@
--- The Heli tab's side of the controller: hiring the EF-2 Waler or the EF-3 Jahash to see the world, the signal beacons
+-- The Heli tab's side of the controller: hiring the EF-2 Waler, the EF-3 Jahash or the EF-4 rocket to see the world, the signal beacons
 -- picked up from it, and getting the player back in their car. attach(c) adds these methods to a
 -- controller made by core.new; they share its state. Nothing about a hire is saved: Save waits
 -- until the player is back in their car. A beacon found is kept like money, by the next Save.
@@ -28,10 +28,11 @@ function M.attach(c)
   -- The hire is one shipped with this mod (heli.HIRE: the Waler), or nil for the Bell 407.
   function c:shippedHire() return heli.HIRE end
   function c:flyingTruck() return self:shippedHire() == heli.FLYING_TRUCK end
-  -- What the player hires, in words: 'Waler', or 'helicopter' for the Bell 407; 'Jahash' when which is 'plane'.
+  -- What the player hires, in words: 'Waler', or 'helicopter' for the Bell 407; 'Jahash' when which is 'plane', 'Rocket' when it is 'rocket'.
   function c:craftName(which)
     if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.craft or 'helicopter' end
     if which == 'plane' then return heli.JAHASH.name end
+    if which == 'rocket' then return heli.ROCKET.name end
     local shipped = self:shippedHire()
     return shipped and shipped.name or 'helicopter'
   end
@@ -39,12 +40,14 @@ function M.attach(c)
   -- The tab's name on the HUD (app.js, tabLabel), for messages.
   function c:heliTab()
     if self.hire and self.hire.plane then return 'Hire EF-3 Jahash tab' end
+    if self.hire and self.hire.rocket then return 'Hire EF-4 Rocket tab' end
     return self:shippedHire() == heli.PACKHORSE and 'Hire EF-2 Waler tab' or 'Heli tab'
   end
 
   -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. The Waler ships with this one.
   function c:heliConfig(which)
     if which == 'plane' then return heli.JAHASH end
+    if which == 'rocket' then return heli.ROCKET end
     if self:shippedHire() then return self:shippedHire() end
     if self.heliFound == nil and self.garage and self.garage.configs then
       local list = self.garage:configs()
@@ -53,7 +56,7 @@ function M.attach(c)
     return self.heliFound or nil
   end
 
-  -- Why a helicopter (or the Jahash, when which is 'plane') cannot be hired now, or nil when it can.
+  -- Why a helicopter (or the Jahash or the rocket, when which is 'plane' or 'rocket') cannot be hired now, or nil when it can.
   function c:hireProblem(which)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.aircraft then
       return 'Heli flights are unavailable right now.'
@@ -137,9 +140,9 @@ function M.attach(c)
   end
 
   -- Hire helicopter: the first press asks to confirm. The helicopter takes the car's place where it
-  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead.
+  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead, 'rocket' the rocket.
   function c:hireHeli(which)
-    which = which == 'plane' and 'plane' or 'heli'
+    which = (which == 'plane' or which == 'rocket') and which or 'heli'
     local problem = self:hireProblem(which)
     if problem then
       self.heliArmed, self.heliFeedback = false, problem
@@ -151,6 +154,8 @@ function M.attach(c)
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'
         .. (which == 'plane' and ' It takes off from where your car stands: park at the start of about ' .. distanceUnits.metres(heli.RUNWAY_METRES)
           .. ' of straight, clear road first, facing along it.' or '')
+        .. (which == 'rocket' and ' It stands up where your car is: park with at least ' .. distanceUnits.metres(heli.CLEAR_METRES)
+          .. ' of flat, open ground all round first.' or '')
       return false
     end
     self.heliArmed = false
@@ -160,7 +165,8 @@ function M.attach(c)
       spot = location.copy(self.lastSample), carDamage = self:carDamageNow(),
       fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0,
       truck = config == heli.FLYING_TRUCK or nil, packhorse = config == heli.PACKHORSE or nil, plane = config == heli.JAHASH or nil,
-      craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH) and config.name or nil }
+      rocket = config == heli.ROCKET or nil,
+      craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH or config == heli.ROCKET) and config.name or nil }
     -- The car's weight and tank reading go with it.
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(config.model, config.config)
@@ -177,13 +183,26 @@ function M.attach(c)
     return true
   end
 
+  -- How far the hired craft is off the ground, or nil when unknown. In a rocket nothing felt below means very high.
+  function c:hireHeight()
+    local height, rocket = self.aircraft and self.aircraft:height(), self.hire and self.hire.rocket
+    return height and math.max(0, height - (rocket and heli.STANDS or 0)) or nil
+  end
+
+  -- Whether the player is up in a rocket they took from the game's vehicle selector, not from its Hire button.
+  function c:unhiredRocketUp()
+    if not (self.pendingCar and self.lastSample and self.lastSample.vehicle and self.lastSample.vehicle.model == heli.ROCKET.model) then return false end
+    local height = self.aircraft and self.aircraft:height()
+    return not height or height > heli.STANDS + 3 or (tonumber(self.lastSample.speed) or 0) > 1
+  end
+
   -- Called every tick while flying: counts the time spent at least MIN_HEIGHT up, and every
   -- FIND_SECONDS of it may pick up a beacon, unless one is waiting or on board already.
   function c:watchBeacons()
     local h = self.hire
     local dt = self.clock - (h.watchedAt or self.clock)
     h.watchedAt = self.clock
-    local height = self.aircraft:height()
+    local height = self:hireHeight() or (h.rocket and math.huge)
     if not height or height < beacons.MIN_HEIGHT then return end
     h.airborne = h.airborne + dt
     if h.airborne < (h.rolls + 1) * beacons.FIND_SECONDS then return end
@@ -236,7 +255,7 @@ function M.attach(c)
     local sample = self.lastSample
     local away = sample and sample.valid and location.distance(sample, h.spot)
     if away and away <= heli.RETURN_METRES then
-      local height = not h.sightseeing and self.aircraft and self.aircraft:height()
+      local height = not h.sightseeing and self:hireHeight()
       if not forced and height and height > heli.LANDED_METRES then
         self.heliFeedback = 'Land first: your car comes back where the ' .. self:craftName() .. ' stands.'
         return false
@@ -341,6 +360,12 @@ function M.attach(c)
             .. ' Land on a straight, clear road. Press Back to my car on the Hire EF-3 Jahash tab when you are done.')
           return
         end
+        if h.rocket then
+          self:showFlash('delivered', 'ROCKET HIRED', 'Press I to light the engines, then hold W to climb, as far as space. Let go and it comes'
+            .. ' home by itself and waits above the ground. Hold S to set it down. The arrow keys lean it.'
+            .. ' Press Back to my car on the Hire EF-4 Rocket tab when you are done.')
+          return
+        end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
           .. ' jobs on the Heli tab. Keep your eyes open for signal beacons. Press Back to my car there when you are done.')
       elseif self.clock - h.at >= heli.SPAWN_SECONDS and h.sightseeing then
@@ -385,7 +410,8 @@ function M.attach(c)
       end
       return
     end
-    if h.stage == 'flying' and not h.sightseeing and vehicle and model == h.model then
+    -- The rocket takes no crash damage, so nothing it does counts as a crash.
+    if h.stage == 'flying' and not h.sightseeing and not h.rocket and vehicle and model == h.model then
       local d = self.garage:inspect()
       if d and d.id == vehicle.id then
         h.readings = h.readings or {}
@@ -470,17 +496,20 @@ function M.attach(c)
       local problem = self:hireProblem('plane')
       out.plane = { name = heli.JAHASH.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'plane',
         runwayMetres = heli.RUNWAY_METRES }
+      problem = self:hireProblem('rocket')
+      out.rocket = { name = heli.ROCKET.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
+        clearMetres = heli.CLEAR_METRES }
       return out
     end
     local away = current and location.distance(current, h.spot)
     local heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading
     local bearing = away and away > 0 and location.bearing(current, h.spot) or nil
     local hired = {
-      stage = h.stage, plane = h.plane, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
+      stage = h.stage, plane = h.plane, rocket = h.rocket, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
       car = { distanceMetres = away, direction = bearing and location.compassPoint(bearing) or nil,
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
         near = away ~= nil and away <= heli.RETURN_METRES, radiusMetres = heli.RETURN_METRES },
-      height = h.stage == 'flying' and self.aircraft:height() or nil,
+      height = h.stage == 'flying' and self:hireHeight() or nil,
       -- The Hover Rhino's hum loops on the HUD while it flies.
       hum = (h.truck and h.stage == 'flying') or nil,
       -- Every FIND_SECONDS up high may bring a beacon: how long until the next chance.

@@ -110,102 +110,830 @@
     ]
    ],
    [
-    "efr_flame_1",
-    [
-     "efr_frame"
-    ]
-   ],
-   [
-    "efr_flame_2",
-    [
-     "efr_frame"
-    ]
-   ],
-   [
-    "efr_flame_3",
-    [
-     "efr_frame"
-    ]
-   ],
-   [
-    "efr_flame_4",
-    [
-     "efr_frame"
-    ]
-   ],
-   [
-    "efr_flame_5",
-    [
-     "efr_frame"
-    ]
-   ],
-   [
     "efr_glow",
     [
      "efr_frame"
     ]
+   ]
+  ],
+  "props": [
+   [
+    "func",
+    "mesh",
+    "idRef:",
+    "idX:",
+    "idY:",
+    "baseRotation",
+    "rotation",
+    "translation",
+    "min",
+    "max",
+    "offset",
+    "multiplier"
+   ],
+   [
+    "efr_km",
+    "efr_needle_high",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.675
+   ],
+   [
+    "efr_low",
+    "efr_needle_low",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.27
+   ],
+   [
+    "efr_kmh",
+    "efr_needle_speed",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.027
+   ],
+   [
+    "efr_vsi",
+    "efr_needle_climb",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    2.7
+   ],
+   [
+    "efr_lean",
+    "efr_needle_lean",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    1.5
+   ],
+   [
+    "efr_heading",
+    "efr_needle_heading",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    1
+   ],
+   [
+    "efr_km",
+    "efr_needle_high_2",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.675
+   ],
+   [
+    "efr_low",
+    "efr_needle_low_2",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.27
+   ],
+   [
+    "efr_kmh",
+    "efr_needle_speed_2",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.027
+   ],
+   [
+    "efr_vsi",
+    "efr_needle_climb_2",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    2.7
+   ],
+   [
+    "efr_lean",
+    "efr_needle_lean_2",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    1.5
+   ],
+   [
+    "efr_heading",
+    "efr_needle_heading_2",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    1
+   ],
+   [
+    "efr_fuel",
+    "efr_needle_fuel",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    270
+   ],
+   [
+    "efr_power",
+    "efr_needle_power",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    270
+   ],
+   [
+    "efr_heat",
+    "efr_needle_heat",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    0.135
+   ],
+   [
+    "efr_g",
+    "efr_needle_g",
+    "a3",
+    "r3_2",
+    "tip",
+    {
+     "x": 21.801,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -20000,
+    20000,
+    0,
+    16.875
    ],
    [
     "efr_leg_1",
-    [
-     "efr_leg_1"
-    ]
+    "efr_leg_1",
+    "a0",
+    "r0_2",
+    "r0_4",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    -1,
+    3,
+    0,
+    1
    ],
    [
     "efr_leg_2",
-    [
-     "efr_leg_2"
-    ]
+    "efr_leg_2",
+    "a0",
+    "r0_2",
+    "r0_4",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    -1,
+    3,
+    0,
+    1
    ],
    [
     "efr_leg_3",
-    [
-     "efr_leg_3"
-    ]
+    "efr_leg_3",
+    "a0",
+    "r0_2",
+    "r0_4",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    -1,
+    3,
+    0,
+    1
    ],
    [
     "efr_leg_4",
-    [
-     "efr_leg_4"
-    ]
+    "efr_leg_4",
+    "a0",
+    "r0_2",
+    "r0_4",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    -1,
+    3,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_1",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_2",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_3",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_4",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_5",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_6",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_7",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_8",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_flicker",
+    "efr_flame_9",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -400,
+    400,
+    0,
+    1
+   ],
+   [
+    "efr_power",
+    "POINTLIGHT",
+    "a0",
+    "r0_2",
+    "a1",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    0,
+    0,
+    0,
+    1,
+    {
+     "lightBrightness": 6,
+     "lightRange": 90,
+     "lightColor": {
+      "r": 255,
+      "g": 150,
+      "b": 70,
+      "a": 255
+     },
+     "lightAttenuation": {
+      "x": 0,
+      "y": 1,
+      "z": 1
+     },
+     "lightCastShadows": false,
+     "flareName": "vehicleDefaultLightflare",
+     "flareScale": 0,
+     "lightScaling": {
+      "brightnessMaxInput": 1
+     }
+    }
    ]
   ],
   "glowMap": {
-   "efr_flame_1": {
-    "simpleFunction": {
-     "efr_flame_1": 1
-    },
-    "on": "efr_flame_1_on",
-    "off": "efr_unseen"
-   },
-   "efr_flame_2": {
-    "simpleFunction": {
-     "efr_flame_2": 1
-    },
-    "on": "efr_flame_2_on",
-    "off": "efr_unseen"
-   },
-   "efr_flame_3": {
-    "simpleFunction": {
-     "efr_flame_3": 1
-    },
-    "on": "efr_flame_3_on",
-    "off": "efr_unseen"
-   },
-   "efr_flame_4": {
-    "simpleFunction": {
-     "efr_flame_4": 1
-    },
-    "on": "efr_flame_4_on",
-    "off": "efr_unseen"
-   },
-   "efr_flame_5": {
-    "simpleFunction": {
-     "efr_flame_5": 1
-    },
-    "on": "efr_flame_5_on",
-    "off": "efr_unseen"
-   },
    "efr_plasma": {
     "simpleFunction": {
      "efr_glow": 0.4
@@ -213,6 +941,55 @@
     "on": "efr_plasma_on",
     "on_intense": "efr_plasma_hot",
     "off": "efr_unseen"
+   },
+   "efr_lamp0": {
+    "simpleFunction": {
+     "efr_w_engines": 1
+    },
+    "off": "efr_lamp0",
+    "on": "efr_dials"
+   },
+   "efr_lamp1": {
+    "simpleFunction": {
+     "efr_w_space": 1
+    },
+    "off": "efr_lamp1",
+    "on": "efr_dials"
+   },
+   "efr_lamp2": {
+    "simpleFunction": {
+     "efr_w_belly": 1
+    },
+    "off": "efr_lamp2",
+    "on": "efr_dials"
+   },
+   "efr_lamp3": {
+    "simpleFunction": {
+     "efr_w_heat": 1
+    },
+    "off": "efr_lamp3",
+    "on": "efr_dials"
+   },
+   "efr_lamp4": {
+    "simpleFunction": {
+     "efr_w_fuel": 1
+    },
+    "off": "efr_lamp4",
+    "on": "efr_dials"
+   },
+   "efr_lamp5": {
+    "simpleFunction": {
+     "efr_w_assist": 1
+    },
+    "off": "efr_lamp5",
+    "on": "efr_dials"
+   },
+   "efr_lamp6": {
+    "simpleFunction": {
+     "efr_w_hand": 1
+    },
+    "off": "efr_lamp6",
+    "on": "efr_dials"
    }
   },
   "nodes": [
@@ -885,7 +1662,7 @@
    {
     "beamSpring": 20000000.0,
     "beamDamp": 9000,
-    "beamDeform": 2200000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -1891,7 +2668,7 @@
    {
     "beamSpring": 12000000.0,
     "beamDamp": 4000,
-    "beamDeform": 900000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -1949,7 +2726,7 @@
    {
     "beamSpring": 6000000.0,
     "beamDamp": 700,
-    "beamDeform": 600000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -1995,7 +2772,7 @@
    {
     "beamSpring": 240000.0,
     "beamDamp": 10000,
-    "beamDeform": 300000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2069,7 +2846,7 @@
    {
     "beamSpring": 12000000.0,
     "beamDamp": 4000,
-    "beamDeform": 900000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2127,7 +2904,7 @@
    {
     "beamSpring": 6000000.0,
     "beamDamp": 700,
-    "beamDeform": 600000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2173,7 +2950,7 @@
    {
     "beamSpring": 240000.0,
     "beamDamp": 10000,
-    "beamDeform": 300000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2247,7 +3024,7 @@
    {
     "beamSpring": 12000000.0,
     "beamDamp": 4000,
-    "beamDeform": 900000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2305,7 +3082,7 @@
    {
     "beamSpring": 6000000.0,
     "beamDamp": 700,
-    "beamDeform": 600000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2351,7 +3128,7 @@
    {
     "beamSpring": 240000.0,
     "beamDamp": 10000,
-    "beamDeform": 300000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2425,7 +3202,7 @@
    {
     "beamSpring": 12000000.0,
     "beamDamp": 4000,
-    "beamDeform": 900000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2483,7 +3260,7 @@
    {
     "beamSpring": 6000000.0,
     "beamDamp": 700,
-    "beamDeform": 600000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
@@ -2529,7 +3306,7 @@
    {
     "beamSpring": 240000.0,
     "beamDamp": 10000,
-    "beamDeform": 300000.0,
+    "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [

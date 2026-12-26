@@ -342,14 +342,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
-        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
+        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
         { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
-        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane', 'rocket'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
@@ -418,7 +418,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.setTab(shown.indexOf(last) >= 0 ? last : shown[0])
       }
       // The help section for each tab, for the desk's ? button.
-      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', home: 'base',
+      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', home: 'base',
         streetview: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
@@ -453,8 +453,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // Truckers asking to join the player's corp, online.
         home: function (d) { return corpAsks(d) > 0 },
         relocate: function (d) { return !!(d.shipping && d.shipping.booking) },
-        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && d.beacon) },
+        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && d.beacon) },
         plane: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane && d.beacon) },
+        rocket: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket && d.beacon) },
         // A new Mayday Rescue call, until the player has looked at it.
         mayday: function (d) { return !!(d.mayday && d.mayday.open && kept.maydaySeen !== d.mayday.round) }
       }
@@ -834,8 +835,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var autoOpen = [
         ['garage', function (d) { return !!d.carChange }], ['garage', function (d) { return !!d.partsChange }],
         ['garage', function (d) { return !!d.insurance }],
-        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane) }],
+        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket) }],
         ['plane', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane) }],
+        ['rocket', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket) }],
         ['mayday', function (d) { return !!(d.mayday && d.mayday.running) }],
         ['town', function (d) { return !!d.town }], ['route', function (d) { return !!d.resume || !!d.startHereAllowed || !!d.stranded }]
       ]
@@ -1743,6 +1745,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Heli flights: hire asks Lua to confirm, and so does Back to my car.
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
+      scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
       scope.backToCar = function () {
         var hired = scope.data.heli && scope.data.heli.hired
         if (hired && hired.backAllowed) core('backToCar()')
@@ -2666,19 +2669,22 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Flying the Waler or the Jahash: the flight mode and the keys that change it, on the dash the whole time. The aircraft
       // tells it twice a second. It goes when you change vehicle; a last word from the one you left is not listened to.
       var FLIGHT = {
-        assisted: ['Assisted', 'N for Simulation, Shift+N for Realistic'],
-        realistic: ['Realistic', 'N for Assisted'],
-        simulation: ['Simulation', 'N for Assisted, Shift+N for Realistic'],
+        assisted: ['Assisted', 'Press N for Simulation, Shift+N for Realistic'],
+        realistic: ['Realistic', 'Press N for Assisted'],
+        simulation: ['Simulation', 'Press N for Assisted, Shift+N for Realistic'],
         // The rocket has two.
-        steady: ['Assisted', 'N to fly by hand'],
-        hands: ['By hand', 'N for Assisted']
+        steady: ['Assisted', 'Press N to fly by hand'],
+        hands: ['By hand', 'Press N for Assisted']
       }
       var leftAt = -Infinity
-      scope.flightMode = { craft: '', name: '', keys: '' }
+      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '' }
       scope.$on('EarthFreightFlightMode', function (event, told) {
         var is = told && FLIGHT[told.mode], shown = scope.flightMode
-        if (!is || Date.now() - leftAt < 400 || shown.name === is[0] && shown.craft === told.craft) return
-        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1] })
+        if (!is || Date.now() - leftAt < 400) return
+        // The rocket also tells how high it is and which way it is going.
+        var height = told.height || '', way = told.way || ''
+        if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way })
       })
       scope.$on('VehicleFocusChanged', function () {
         leftAt = Date.now()

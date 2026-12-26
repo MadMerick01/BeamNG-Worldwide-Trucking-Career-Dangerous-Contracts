@@ -15,12 +15,13 @@ from pathlib import Path
 
 import bpy  # before bmesh, which comes with it
 import bmesh
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 FOLDER = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/ef_rocket'
 # name: colour (linear), roughness, metal, its picture. The game's own materials file is made from this table too.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rocket_gauges as G  # noqa: E402
 from rocket_materials import MATERIALS, FLAMES  # noqa: E402
 
 Z0, Z1, TOP, SEG = 3.4, 17.5, 27.0, 96
@@ -30,7 +31,7 @@ SILL, HEAD = 21.55, 23.1
 rad = math.radians
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
-PILES = {}
+PILES, MOVES = {}, {}          # the meshes, and where the ones that turn have their middle
 
 
 def R(z):
@@ -250,8 +251,9 @@ def outside():
         tube('efr_body', top + up(6.9), top + up(5.6), .04, 'charcoal', .3)
         tube('efr_body', top + up(6.2) + e * .12, top + up(6.35) + e * .3, .06, 'red' if a > 0 else 'green', n=10)
         leg = f'efr_leg_{i + 1}'
-        tube(leg, top + up(3.4), top + up(.26), .15, 'steel')
-        tube(leg, top + up(.0), top + up(.28), .62, 'pad', .45)
+        MOVES[leg] = top
+        tube(leg, up(3.4), up(.26), .15, 'steel')
+        tube(leg, up(.0), up(.28), .62, 'pad', .45)
     for a in (90, -90):
         slab([(1.9, 24.0), (2.5, 23.3), (3.6, 21.6), (3.7, 20.7), (3.2, 20.6), (2.3, 20.9)], .2, 'charcoal', a, 'tiles')
     for x, y, k in ENGINES:
@@ -284,28 +286,85 @@ def inside():
         box('efr_cabin', (x - .27, -.25, 21.35), (x + .27, -.08, 22.25), 'seat', .04)
         box('efr_cabin', (x - .18, -.62, CABIN), (x + .18, -.3, 21.3), 'steel')
         tube('efr_cabin', (x + .36, -.55, 21.3), (x + .36, -.6, 21.72), .025, 'charcoal', n=10)
-    box('efr_cabin', (-1.15, -1.72, 21.3), (1.15, -1.38, 21.62), 'charcoal', .03)
-    for x in (-.8, -.42, .1, .48):
-        add('efr_cabin', [(x, -1.374, 21.36), (x + .32, -1.374, 21.36), (x + .32, -1.374, 21.57), (x, -1.374, 21.57)], [(0, 3, 2, 1)][::1], 'screen', smooth=False)
+    dash()
     for a0, a1 in PANES:
         patch('efr_glass', a0, a1, SILL, HEAD, 'window', .035, na=8, nz=4)
 
 
+def on_panel(pile, a, b, w, tall, c, m, name=None):
+    """A flat piece facing the pilots, with one of the dials' pictures on it."""
+    corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    add(pile, [G.on_dash(a + i * w / 2, b + j * tall / 2, c) for i, j in corners], [(0, 1, 2, 3)], m, smooth=False,
+        uvs=[G.on_dials(name, (i + 1) / 2, (j + 1) / 2) for i, j in corners] if name else None)
+
+
+def dash():
+    """The leaning panel on its stand, each dial's face, rim and needle, and the lights."""
+    h, top = G.HALF, G.HIGH
+    shape = [(-h, 0), (h, 0), (h, top - .08), (h - .1, top), (-h + .1, top), (-h, top - .08)]
+    n = len(shape)
+    v = [G.on_dash(a, b, c) for c in (0, -.05) for a, b in shape]
+    add('efr_cabin', v, [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], 'charcoal', smooth=False)
+    y, z = G.DASH[1:]
+    box('efr_cabin', (-.4, y - .3, CABIN), (.4, y - .06, z + .1), 'charcoal', .02)
+    for name, (a, b, r) in G.FACES.items():
+        k = 36
+        turn = [-i * 2 * pi / k for i in range(k)]
+        add('efr_cabin', [G.on_dash(a + r * sin(t), b + r * cos(t), .004) for t in turn], [tuple(range(k))], 'dials', smooth=False,
+            uvs=[G.on_dials(name.removesuffix('_2'), .5 + sin(t) / 2, .5 + cos(t) / 2) for t in turn])
+        ring = [G.on_dash(a + q * sin(t), b + q * cos(t), c) for q, c in ((r * .97, .005), (r * .99, .016), (r * 1.06, .016), (r * 1.1, 0)) for t in [i * 2 * pi / k for i in range(k)]]
+        add('efr_cabin', ring, [(j * k + i, j * k + (i + 1) % k, (j + 1) * k + (i + 1) % k, (j + 1) * k + i) for j in range(3) for i in range(k)], 'steel')
+    for name, _value, _per, a, b, r, zero in G.NEEDLES:
+        # Drawn upright about its own middle, pointing at zero: the game leans it back with the dash and turns it.
+        t = rad(zero)
+        along, across = (sin(t), cos(t)), (cos(t), -sin(t))
+        at_ = lambda u, w: (-(along[0] * u + across[0] * w) * r, 0, (along[1] * u + across[1] * w) * r)
+        spot = [(-(.1 * r) * sin(i * pi / 6), .0015, .1 * r * cos(i * pi / 6)) for i in range(12)]
+        pile = 'efr_needle_' + name
+        MOVES[pile] = G.on_dash(a, b, .01)
+        add(pile, [at_(-.2, -.045), at_(-.2, .045), at_(.76, .012), at_(.76, -.012)], [(0, 1, 2, 3)], 'mark', smooth=False)
+        add(pile, spot, [tuple(reversed(range(12)))], 'steel', smooth=False)
+    w, tall = G.LAMP_SIZE
+    for i, (a, b) in enumerate(G.LAMP_AT):
+        on_panel('efr_cabin', a, b, w + .012, tall + .008, .002, 'line')
+        on_panel('efr_cabin', a, b, w, tall, .004, f'lamp{i}', f'lamp{i}')
+    on_panel('efr_cabin', *G.MODE_AT, *G.MODE_SIZE, .004, 'dials', 'mode')
+
+
+def sheets(pile, x, y, top, length, wide, strip, planes, turn=0):
+    """A soft flame: flat sheets crossing on its middle line, drawn on both sides. wide = its half width at a share of its
+    length. strip = which of the flame picture's four strips it wears."""
+    rows = 14
+    for k in range(planes):
+        a = rad(turn + 180 * k / planes)
+        v, uv = [], []
+        for i in range(rows + 1):
+            t = i / rows
+            for side in (-1, 1):
+                v.append((x + side * wide(t) * cos(a), y + side * wide(t) * sin(a), top - t * length))
+                uv.append(((strip + .5 + side * .48) / 4, 1 - .005 - .99 * t))
+        f = [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(rows)]
+        add(pile, v, f, 'flame', uvs=uv)
+        add(pile, v, [tuple(reversed(q)) for q in f], 'flame', uvs=uv)
+
+
 def flames():
-    """Five lengths of flame, one shown at a time, each a thin bright core in a wide soft sheath."""
-    for k, length in enumerate(FLAMES):
-        for x, y, sc in ENGINES:
-            for r, long, wide, u0 in ((.4 * sc, length * .6, 1.1, .5), (.5 * sc, length, 1.75, 0)):
-                n, rows, v, uv = 14, 12, [], []
-                for i in range(rows + 1):
-                    t = i / rows
-                    rr = r * (1 + (wide - 1) * min(1, t * 3)) * max(0, 1 - t ** 2.2) ** .7 * (1 + .1 * sin(t * 24) * (1 - t)) + .004
-                    for j in range(n + 1):
-                        a = j * 2 * pi / n
-                        v.append((x + rr * cos(a), y + rr * sin(a), 2.3 - t * long))
-                        uv.append((u0 + .02 + .46 * j / n, 1 - .02 - .96 * t))
-                add(f'efr_flame_{k + 1}', v, [(i * (n + 1) + j, (i + 1) * (n + 1) + j, (i + 1) * (n + 1) + j + 1, i * (n + 1) + j + 1) for i in range(rows) for j in range(n)],
-                    f'flame_{k + 1}', uvs=uv)
+    """Every length and shape of flame, one shown at a time (FLAMES). The game turns each a little all the time, so it lives."""
+    for k, (kind, power) in enumerate(FLAMES):
+        pile, long = f'efr_flame_{k + 1}', .12 + .88 * power
+        thin = {'low': 0, 'high': 1, 'space': 2}[kind]
+        for i, (x, y, sc) in enumerate(ENGINES):
+            # The hot mouth of each nozzle, then its own white jet.
+            n = 16
+            r = .36 * sc
+            add(pile, [(x + r * cos(-j * 2 * pi / n), y + r * sin(-j * 2 * pi / n), 2.75) for j in range(n)], [tuple(range(n))], 'flame', uvs=[(.125, .97)] * n)
+            sheets(pile, x, y, 2.6, (17, 13, 7)[thin] * long, lambda t: sc * (.62 + (.5, 1.3, 2.2)[thin] * t), 0, 3, i * 23)
+        if thin < 2:
+            sheets(pile, 0, 0, 2.5, (33, 36)[thin] * long, lambda t: 2.7 + (1.3, 4.2)[thin] * t ** .7, 1, 5)
+            sheets(pile, 0, 0, 2.9, (48, 52)[thin] * long, lambda t: 3.1 + (3.2, 8.5)[thin] * t ** .8, 2, 5, 18)
+        else:
+            sheets(pile, 0, 0, 2.7, 44 * (.5 + .5 * power), lambda t: 2.3 + 17 * t ** .62, 3, 6)
+            sheets(pile, 0, 0, 2.7, 20 * (.5 + .5 * power), lambda t: 2.3 + 6 * t ** .7, 3, 4, 15)
 
 
 def glow():
@@ -332,19 +391,35 @@ def finish():
         p['Alpha'].default_value = m.get('alpha', 1)
         if m.get('glow'):
             p['Emission Color'].default_value, p['Emission Strength'].default_value = (*m['rgb'], 1), 2
-        if m.get('map') and not m.get('air'):
+        if m.get('map') and not (m.get('air') or m.get('burn')):
             t, mix = nodes.new('ShaderNodeTexImage'), nodes.new('ShaderNodeMix')
             t.image = bpy.data.images.load(str(FOLDER / 'textures' / (m['map'] + '.color.png')), check_existing=True)
             mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
             mix.inputs['Factor'].default_value, mix.inputs[6].default_value = 1, (*m['rgb'], 1)
             links.new(t.outputs[0], mix.inputs[7])
-            links.new(mix.outputs[2], p['Base Color'])
-        if m.get('air'):
+            if not m.get('lit'):
+                links.new(mix.outputs[2], p['Base Color'])
+            else:
+                p['Base Color'].default_value = (0, 0, 0, 1)
+                links.new(t.outputs[0], p['Emission Color'])
+                p['Emission Strength'].default_value = m['lit']
+        if m.get('air') or m.get('burn'):
             t = nodes.new('ShaderNodeTexImage')
             t.image = bpy.data.images.load(str(FOLDER / 'textures' / (m['map'] + '.color.png')), check_existing=True)
             p['Base Color'].default_value, p['Emission Strength'].default_value = (0, 0, 0, 1), 4
             links.new(t.outputs[0], p['Emission Color'])
             links.new(t.outputs[1], p['Alpha'])
+        if m.get('burn'):                    # light added to what is behind it
+            dark, light, both, seen = (nodes.new('ShaderNode' + n) for n in ('BsdfTransparent', 'Emission', 'AddShader', 'Math'))
+            seen.operation = 'MULTIPLY'
+            seen.inputs[1].default_value = .8
+            links.new(t.outputs[1], seen.inputs[0])
+            links.new(t.outputs[0], light.inputs[0])
+            links.new(seen.outputs[0], light.inputs[1])
+            links.new(dark.outputs[0], both.inputs[0])
+            links.new(light.outputs[0], both.inputs[1])
+            links.new(both.outputs[0], nodes['Material Output'].inputs[0])
+            continue
         # Seen from behind there is nothing, as in the game.
         see, back, none = nodes.new('ShaderNodeMixShader'), nodes.new('ShaderNodeNewGeometry'), nodes.new('ShaderNodeBsdfTransparent')
         links.new(back.outputs['Backfacing'], see.inputs[0])
@@ -357,6 +432,7 @@ def finish():
         for key in slots:
             me.materials.append(bpy.data.materials['efr_' + key])
         ob = bpy.data.objects.new(name, me)
+        ob.location = MOVES.get(name, (0, 0, 0))
         S.collection.objects.link(ob)
         print(name, len(me.polygons), 'faces')
 
@@ -369,19 +445,20 @@ def export(path):
     Path(path).write_text(text, encoding='utf-8')
 
 
+# What the dials read in a picture.
+SHOWN = {'efr_km': 120, 'efr_low': 400, 'efr_kmh': 6200, 'efr_vsi': 20, 'efr_lean': 10, 'efr_heading': 45, 'efr_fuel': .75, 'efr_power': .6, 'efr_heat': 700, 'efr_g': 3}
 # name: (camera, target, lens, flying). Any other name is the first.
-VIEWS = {'default': ((21, -38, 6), (0, 0, 13), 34), 'back': ((-20, 32, 14), (0, 0, 13), 33), 'pilot': ((-.62, -.5, 22.3), (-.45, -3, 22.15), 16),
-         'flying': ((24, -40, 4), (0, 0, 6), 26), 'falling': ((26, 34, 16), (0, 0, 14), 34), 'base': ((7, -9, .8), (0, 0, 4), 30)}
+VIEWS = {'default': ((21, -38, 6), (0, 0, 13), 34), 'back': ((-20, 32, 14), (0, 0, 13), 33), 'pilot': ((.62, -.5, 22.3), (.45, -3, 21.9), 16),
+         'flying': ((34, -70, 6), (0, 0, -5), 32), 'idle': ((10, -22, 3), (0, 0, 3), 30), 'climbing': ((40, -80, 6), (0, 0, -6), 32), 'space': ((44, -85, 6), (0, 0, -6), 32), 'falling': ((26, 34, 16), (0, 0, 14), 34), 'dash': ((.62, -.55, 22.15), (.45, -1.4, 21.65), 24), 'base': ((7, -9, .8), (0, 0, 4), 30)}
 
 
 def picture(path):
     from_, to, lens = VIEWS.get(Path(path).stem, VIEWS['default'])
-    seen = {'flying': f'efr_flame_{len(FLAMES)}', 'falling': 'efr_glow'}.get(Path(path).stem)
-    for o in S.objects:
-        if o.name.startswith(('efr_flame', 'efr_glow')):
-            o.hide_render = o.name != seen
-        elif o.name == 'ground':
-            o.location.z = -14 if seen else 0
+    # The needles as the game turns them: leaning with the dash, then clockwise.
+    for name, value, per, *_ in G.NEEDLES:
+        ob = bpy.data.objects['efr_needle_' + name]
+        ob.rotation_mode = 'QUATERNION'
+        ob.rotation_quaternion = (Matrix.Rotation(rad(G.TILT_DEG), 3, 'X') @ Matrix.Rotation(rad(SHOWN.get(value, 0) * per), 3, Vector((0, -1, 0)))).to_quaternion()
     if 'ground' not in bpy.data.objects:
         me = bpy.data.meshes.new('ground')
         me.from_pydata([(-400, -400, 0), (400, -400, 0), (400, 400, 0), (-400, 400, 0)], [], [(0, 1, 2, 3)])
@@ -390,6 +467,15 @@ def picture(path):
         g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.2, .16, .12, 1)
         me.materials.append(g)
         S.collection.objects.link(bpy.data.objects.new('ground', me))
+    seen = {'flying': 'efr_flame_5', 'idle': 'efr_flame_1', 'climbing': 'efr_flame_7', 'space': 'efr_flame_9', 'falling': 'efr_glow'}.get(Path(path).stem)
+    for o in S.objects:
+        if o.name.startswith(('efr_flame', 'efr_glow')):
+            o.hide_render = o.name != seen
+        elif o.name == 'ground':
+            o.location.z = -60 if seen else 0
+        elif o.name.startswith('efr_leg'):
+            o.location.z = 1.95 if seen and seen != 'efr_flame_1' else 0          # folded, as FOLDED in efRocketFlight.lua
+    if not S.world:
         w = S.world = bpy.data.worlds.new('w')
         w.use_nodes = True
         sky = w.node_tree.nodes.new('ShaderNodeTexSky')
@@ -402,6 +488,7 @@ def picture(path):
     S.collection.objects.link(o)
     o.location, o.rotation_euler = from_, (Vector(to) - Vector(from_)).to_track_quat('-Z', 'Y').to_euler()
     S.render.engine, S.cycles.device, S.cycles.samples, S.cycles.use_denoising = 'CYCLES', 'CPU', 24, True
+    S.cycles.transparent_max_bounces, S.cycles.max_bounces = 128, 16
     S.render.resolution_x, S.render.resolution_y, S.view_settings.view_transform = 500, 281, 'AgX'
     S.render.image_settings.file_format, S.render.filepath = 'JPEG', str(path)
     bpy.ops.render.render(write_still=True)
