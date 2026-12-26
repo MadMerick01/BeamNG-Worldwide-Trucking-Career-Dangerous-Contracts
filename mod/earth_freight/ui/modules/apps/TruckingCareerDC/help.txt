@@ -268,7 +268,7 @@ For any other joystick, sit in the Jahash, open Options, Controls, and bind your
 
 # rocket | Rocket
 The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for sale and can't carry jobs. Hire it for {heliFee} with Hire EF-4 Rocket in the Garage's Shop or beside Relocate, then Confirm hire. It is also in the game's own vehicle selector, but then your own car comes back once you land away from where you started.
-It takes the place of your car and stands up on its four legs, so first park on flat, open ground with nothing within about {rocketClearMetres} m. Your car waits there until you press Back to my car. The rocket can't be damaged, so there is no crash to pay for.
+It takes the place of your car and stands up on its four legs, so first park on flat, open ground with nothing within about {rocketClearMetres} m. Your car waits there until you press Back to my car. The rocket can't be damaged, so there is no crash to pay for. You can press it from space too: the rocket is taken down to your car first.
 Press I to light the engines and hold W to climb. It starts gently and is soon at full power. Let go below 2 km and it stops and holds still.
 Keep holding W to go to space. The engines cut out by themselves in time to stop just short of 390 km, about as high as the Space Station. The whole trip takes about 15 minutes, and your height is shown in large numbers on the HUD, with how fast you climb or fall.
 Let go high up and it coasts, then comes home by itself: belly first through the air, glowing, then upright on its engines until it waits 40 m above the ground. Hold S to set it down.
