@@ -75,9 +75,18 @@ function M.new()
       local scale = k*s*0.73*1.9
       local dx = scale*(cl*b-cd*a)
       local dz = scale*(-cl*a-cd*b)
+      if c.loads then
+        -- Four spar stations per half. Accumulate impulse over body substeps.
+        local station = j <= 4 and 1 or j <= 6 and 2 or j <= 8 and 3 or 4
+        local index = station + (side == 1 and 4 or 0)
+        c.loads[index] = c.loads[index] - dz*dt
+      end
       fx,fz = fx+dx,fz+dz
       roll = roll+y*dz
-      pitch = pitch+z*dx-x*dz
+      -- As each strip separates, move its lift aft by up to 10% chord.
+      -- A stalled wing can drop independently, without a scripted spin.
+      local aftShift = c.simulation and 0.19*(1-(attached[i] or target)) or 0
+      pitch = pitch+z*dx-(x-aftShift)*dz
       yaw = yaw-y*dx
     end
 

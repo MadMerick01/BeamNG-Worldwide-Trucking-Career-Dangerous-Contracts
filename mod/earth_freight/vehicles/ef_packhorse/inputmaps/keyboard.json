@@ -1,5 +1,6 @@
 {
   "bindings": [
+    { "action": "efh_realistic", "control": "shift n" },
     {
       "action": "efh_collective_up",
       "control": "w"

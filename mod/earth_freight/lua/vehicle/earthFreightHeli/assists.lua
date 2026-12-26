@@ -74,12 +74,18 @@ end
 function M.step(s, input, state, leverHold, dt)
   local fwd, right, pedal, coll = input.forward or 0, input.right or 0, input.pedal or 0, input.collective or 0
   local throttle = input.throttle
-  if s.mode == 'off' then
+  if s.mode ~= 'assisted' then
     if throttle and coll == 0 then
       local most = M.THROTTLE_FOLLOW * dt
       s.lever = clamp(s.lever + clamp(clamp(throttle, 0, 1) - s.lever, -most, most), 0, 1)
     else
       s.lever = clamp(s.lever + coll * M.LEVER_RATE * dt, 0, 1)
+    end
+    -- Counter rotation, without commanding a target attitude or climb.
+    if s.mode == 'realistic' and not state.onGround then
+      fwd = fwd + 0.28 * state.pitchRate
+      right = right - 0.24 * state.rollRate
+      pedal = pedal - 0.32 * state.yawRate
     end
     return clamp(fwd, -1, 1), clamp(right, -1, 1), clamp(pedal, -1, 1), s.lever
   end

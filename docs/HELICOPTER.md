@@ -484,6 +484,8 @@ Real tandem helicopters cannot be flown safely without stability augmentation in
 
 The player flies with named helicopter controls, and the assists sit between those controls and the mixer. By default (**Assisted** mode) the stick sets a lean angle, letting go levels the helicopter and holds its height, and a keyboard player can fly the whole game without touching a joystick.
 
+See [shared flight modes](FLIGHT_MODES.md) for the current manual modes, wind and rotor hub loads.
+
 ### Named controls
 
 One `input_actions_ef_packhorse.json` file defines these, so they show up under the vehicle’s own section in BeamNG’s Controls menu:

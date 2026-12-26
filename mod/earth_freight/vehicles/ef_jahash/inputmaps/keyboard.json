@@ -1,5 +1,6 @@
 {
   "bindings": [
+    { "action": "efj_realistic", "control": "shift n" },
     {
       "action": "efj_power_up",
       "control": "w"

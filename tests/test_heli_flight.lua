@@ -565,7 +565,7 @@ do
   function mt:cross(b) local c = V.cross(self, b); return vec3(c.x, c.y, c.z) end
   function mt:length() return math.sqrt(self.x ^ 2 + self.y ^ 2 + self.z ^ 2) end
   function mt:normalized() local c = V.unit(self); return vec3(c.x, c.y, c.z) end
-  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground', 'damage', 'gauges' }) do
+  for _, name in ipairs({ 'rotor', 'mixer', 'assists', 'flight', 'sound', 'turbine', 'ground', 'damage', 'gauges', 'air' }) do
     package.loaded['earthFreightHeli/' .. name] = dofile(heli .. name .. '.lua')
   end
   function newTemporalSmoothing() return {} end
@@ -611,6 +611,12 @@ do
   local lift, pushes = step()
   T.eq(heard.starter[1] + heard.turbine[1], 0, 'silent until the engines are switched on')
   T.near(lift, 0, 1, 'the engines are off to begin with'); T.check(words[1]:find('press I'), 'and it says how to start them')
+  c.toggleRealistic()
+  step()
+  T.eq(electrics.values.efh_assists,0,'manual collective with rate damping')
+  c.toggleRealistic()
+  step()
+  T.eq(electrics.values.efh_assists,1,'return to Assisted')
   local loops = plays
   c.toggleEngines(); step()
   T.check(heard.starter[1] >= 0.5, 'the starter is loud in the very next frame'); T.eq(played.engine_start, 1, 'with a clunk')
