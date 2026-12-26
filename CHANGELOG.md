@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 515 · 26 Dec 2026
+
+- **The rocket stands on its legs again.** They were lying on the ground beside its fins. Your saves still work.
+
 ## Build 514 · 26 Dec 2026
 
 - **You can hire the EF-4 rocket.** Press Hire EF-4 Rocket in the Garage's Shop or beside Relocate, for $1,000, the same as the Waler and the Jahash. Park on flat, open ground first, as it stands up where your car is. Your car waits until you press Back to my car.
