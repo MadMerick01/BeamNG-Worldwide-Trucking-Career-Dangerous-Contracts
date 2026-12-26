@@ -186,7 +186,18 @@ function M.attach(c)
   -- How far the hired craft is off the ground, or nil when unknown. In a rocket nothing felt below means very high.
   function c:hireHeight()
     local height, rocket = self.aircraft and self.aircraft:height(), self.hire and self.hire.rocket
+    if height and self.hire then self.hire.felt = true end
     return height and math.max(0, height - (rocket and heli.STANDS or 0)) or nil
+  end
+
+  -- Whether the hired craft is more than this many metres up. With nothing felt below it is very high, unless the ground
+  -- has never been felt on this hire: then the game can't say, and it counts as down.
+  function c:hireAbove(metres)
+    local h = self.hire
+    if not h or h.sightseeing then return false end
+    local height = self:hireHeight()
+    if height then return height > metres end
+    return h.rocket or h.felt or false
   end
 
   -- Whether the player is up in a rocket they took from the game's vehicle selector, not from its Hire button.
@@ -254,9 +265,10 @@ function M.attach(c)
     self.backArmed = false
     local sample = self.lastSample
     local away = sample and sample.valid and location.distance(sample, h.spot)
-    if away and away <= heli.RETURN_METRES then
-      local height = not h.sightseeing and self:hireHeight()
-      if not forced and height and height > heli.LANDED_METRES then
+    -- Straight up is still near the car, so a craft that high goes back by teleport like one that is far away.
+    local high = self:hireAbove(forced and heli.DOWN_METRES or heli.HIGH_METRES)
+    if away and away <= heli.RETURN_METRES and not (high and self.adapter.teleport) then
+      if not forced and self:hireAbove(heli.LANDED_METRES) then
         self.heliFeedback = 'Land first: your car comes back where the ' .. self:craftName() .. ' stands.'
         return false
       end
@@ -266,7 +278,7 @@ function M.attach(c)
       local ok, why, detail = self.adapter:teleport(h.spot, 'Worldwide Trucking: your car')
       self.diag:event('heli_teleport', ok and 'requested' or (tostring(why) .. ':' .. tostring(detail or '')), ok and 'I' or 'W')
       if ok then
-        h.stage, h.teleportAt, h.arrivedAt = 'teleporting', self.clock, nil
+        h.stage, h.teleportAt, h.arrivedAt, h.fromHigh = 'teleporting', self.clock, nil, high or h.rocket
         self:awayFeedback('Teleporting back to your car. The terrain takes a few seconds to load.')
         return true
       end
@@ -276,6 +288,10 @@ function M.attach(c)
       self.sightseeingFeedback = 'BeamNG.Earth could not teleport you. Drive back to your car' .. (away and (', '
         .. distanceUnits.metres(away) .. ' ' .. (location.compassPoint(location.bearing(sample, h.spot)) or '')) or '')
         .. ', then press Return to your job again.'
+      return false
+    end
+    if high and away and away <= heli.RETURN_METRES then
+      self.heliFeedback = 'BeamNG.Earth could not bring you down. Land by your car, then press Back to my car again.'
       return false
     end
     self.heliFeedback = 'Fly back to your car' .. (away and (', ' .. distanceUnits.metres(away) .. ' '
@@ -421,7 +437,7 @@ function M.attach(c)
     end
     if h.stage == 'teleporting' then
       local away = vehicle and location.distance(sample, h.spot)
-      if away and away <= heli.RETURN_METRES then
+      if away and away <= heli.RETURN_METRES and not (h.fromHigh and self:hireAbove(heli.DOWN_METRES)) then
         h.arrivedAt = h.arrivedAt or self.clock
         if self.clock - h.arrivedAt >= heli.SETTLE_SECONDS then self:swapBack() end
       elseif self.clock - h.teleportAt >= heli.TELEPORT_SECONDS then
