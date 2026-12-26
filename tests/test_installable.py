@@ -87,6 +87,12 @@ class InstalledHooksTest(unittest.TestCase):
             self.assertTrue(self.core.startHere())
             self.core.onPreRender(0.1)
 
+    def test_our_vehicles_have_pictures_in_the_selector(self):
+        # The selector shows default.jpg on a vehicle's own tile, and a picture named after each version on that version's.
+        for info in (MOD / 'vehicles').glob('*/info.json'):
+            for name in ['default', *(pc.stem for pc in info.parent.glob('*.pc'))]:
+                self.assertTrue((info.parent / f'{name}.jpg').is_file(), f'{info.parent.name}/{name}.jpg is missing')
+
     def test_loader_starts_where_the_player_chooses_without_configuration_or_writes(self):
         self.assertEqual(self.lua.globals().registeredName, 'earthFreight_core')
         self.assertEqual(self.lua.globals().registeredMode, 'manual')
