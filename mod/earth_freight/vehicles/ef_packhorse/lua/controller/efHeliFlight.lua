@@ -29,6 +29,7 @@ local brakeKey = 0      -- the wheel brake key or axis, 0 to 1
 local burnt, burnWait = 0, 0     -- litres used but not yet taken from the tank, and seconds since they last were
 local sentBrake, sentPark, sentAt   -- what the wheels were last told, and seconds since
 local askedAt           -- when stopping the engines in the air was last asked for
+local clearance         -- metres from its lowest part down to the ground, nil when that is too far to feel
 local clock, greeted, warned = 0, false, false
 local loops   -- the playing sounds: name to sound id
 local cids, torn = {}, {}     -- node name to its number, and the doors and ramp that have come off
@@ -161,12 +162,12 @@ local function timeOfDay()
   return ok and type(t) == 'table' and (t.hour % 12 + t.min / 60) or 0
 end
 
--- The dash's needles: speed (km/h), height above sea level (m), climb (m/s), heading (degrees from north), lean
--- (degrees, right positive) and the nose (degrees, up positive, as far as the horizon shows). s points to the
--- helicopter's right.
+-- The dash's needles: speed over the ground (km/h), height above sea level (m), climb (m/s), heading (degrees from
+-- north), lean (degrees, right positive) and the nose (degrees, up positive, as far as the horizon shows). s points to
+-- the helicopter's right.
 local function showGauges(pos, vel, f, s)
   local e = electrics.values
-  e.efh_aspd = math.min(300, round(vel:length() * 3.6, 1))
+  e.efh_aspd = math.min(300, round(math.sqrt(vel.x^2 + vel.y^2) * 3.6, 1))
   e.efh_alt = round(pos.z, 1)
   e.efh_vsi = math.max(-15, math.min(15, round(vel.z, 0.1)))
   e.efh_heading = round(math.deg(math.atan2(f.x, f.y)), 1) % 360
@@ -402,6 +403,7 @@ local function updateGFX(dt)
   feelDamage(pos, vel, f, u, s, dt)
   local front, rear = obj:getNodePosition(hubs.front), obj:getNodePosition(hubs.rear)
   local below = groundBelow(pos)
+  clearance = below and below + lowest
   local body = {
     vel = vel, wind = state.wind(dt, state.pilot.mode == 'assisted'), w = w, f = f, u = u, mid = mid, total = total, I = I, z = pos.z,
     hubs = { front = front, rear = rear },
@@ -472,13 +474,14 @@ local function setBrake(place) brakeKey = math.max(0, math.min(1, tonumber(place
 
 -- Starts or stops the engines (the Engines key). In the air, stopping them takes a second press within three seconds.
 local function toggleEngines()
-  if not state then return end
+  if not state or v.mpVehicleType == 'R' then return end
   local e = state.engines
   if e.on then
     if state.airborne and not (askedAt and clock - askedAt <= 3) then
       askedAt = clock
       return say('Waler: you are flying. Press again to stop the engines.', 3)
     end
+    askedAt = nil
     e.on = false
     return say('Waler engines stopping', 3)
   end
@@ -491,12 +494,43 @@ local function toggleEngines()
   say('Waler engines starting. Wait for the rotors to reach full speed.', 5)
 end
 
+-- The dash's caution lights that showStatus puts into words. The last three are always lit with the rotors stopped.
+local CAUTIONS = {
+  { 'fire1', 'left engine wrecked' }, { 'fire2', 'right engine wrecked' }, { 'fuel', 'fuel is low' }, { 'doors', 'a door is open' },
+  { 'ramp', 'the ramp is down' }, { 'oil', 'oil pressure', true }, { 'rpm', 'rotor speed', true }, { 'hyd', 'hydraulics', true },
+}
+local MODE_NAMES = { assisted = 'Assisted', realistic = 'Realistic', off = 'Simulation' }
+
+-- Reads the helicopter's state out in a short message (a click on the right centre screen).
+local function showStatus()
+  if not state or v.mpVehicleType == 'R' then return end
+  local e, fuel = electrics.values, tank()
+  local engines = not state.engines.on and 'off' or e.efh_starting == 1 and 'starting' or 'on'
+  local words = { string.format('Waler: engines %s, rotors %.0f RPM.', engines, e.efh_rpm or 0) }
+  if fuel then words[#words + 1] = string.format('Fuel %.0f L.', fuel.remainingVolume) end
+  words[#words + 1] = MODE_NAMES[state.pilot.mode] .. ' flight.'
+  if not state.airborne then
+    words[#words + 1] = 'On the ground, ' .. ((e.parkingbrake or 0) > 0 and 'parked.' or 'brakes off.')
+  else
+    words[#words + 1] = clearance and string.format('%.0f m above the ground,', math.max(0, clearance)) or 'More than 40 m up,'
+    local climb = e.efh_vsi or 0
+    words[#words + 1] = math.abs(climb) < 0.3 and 'level.' or string.format('%s at %.1f m/s.', climb > 0 and 'climbing' or 'coming down', math.abs(climb))
+  end
+  local running, wrong = state.engines.on or state.airborne, {}
+  for _, c in ipairs(CAUTIONS) do
+    if e['efh_w_' .. c[1]] == 1 and (running or not c[3]) then wrong[#wrong + 1] = c[2] end
+  end
+  if #wrong > 0 then words[#words + 1] = 'Check: ' .. table.concat(wrong, ', ') .. '.' end
+  say(table.concat(words, ' '), 8)
+end
+
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggleRealistic = toggleRealistic
 M.toggleAssists = toggleAssists
 M.toggleEngines = toggleEngines
+M.showStatus = showStatus
 M.setBrake = setBrake
 M.setThrottle = setThrottle
 

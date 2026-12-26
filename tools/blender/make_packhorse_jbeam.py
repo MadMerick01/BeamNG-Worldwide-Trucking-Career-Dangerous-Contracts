@@ -115,6 +115,11 @@ LATCHES = [('dl_out', 'Left door latch', 1.73, -5.04, 1.33, 'l'), ('dl_in', 'Lef
            ('dr_out', 'Right door latch', -1.73, -5.04, 1.33, 'r'), ('dr_in', 'Right door handle', -1.53, -5.16, 1.29, 'r'),
            ('ramp_back', 'Rear ramp latch', 0.0, 7.18, 1.8, 'ramp'), ('ramp_side', 'Rear ramp control', 1.78, 6.62, 1.6, 'ramp'),
            ('ramp_cabin', 'Rear ramp control', 1.41, 5.65, 1.95, 'ramp'), ('ramp_pilot', 'Rear ramp switch', 0.0, -5.24, 1.26, 'ramp')]
+# What the pilots can click in the cockpit, the same way: (id, words, x, y, z, function in efHeliFlight.lua). They are the red
+# engine levers and the switches left of them on the pedestal, and the dash's right centre screen (lifter_interior.py).
+PANEL = [('engines', 'Start or stop the engines', -0.095, -5.47, 1.34, 'toggleEngines'),
+         ('assists', 'Assisted flight on or off', 0.13, -5.46, 1.25, 'toggleAssists'),
+         ('systems', 'Read out the flight status', -0.165, -6.23, 1.565, 'showStatus')]
 LATCH_KG, LATCH_ARM = 2, 0.3
 # The solid parts of the doors and the ramp, shut: (name, mass, beam, frame nodes that hold it, rows of points). Beams
 # to the frame hold every node by itself, and efHeliDoors.lua sets their lengths as the part swings, so it is solid
@@ -178,13 +183,16 @@ def latches(stations):
                  'baseTranslation']]
     links = [['triggerId:triggers', 'action', 'targetEventId:events']]
     events = [['id', 'title', 'desc']]
-    for name, words, x, y, z, door in LATCHES:
+    for name, words, x, y, z, method in PANEL:
+        events.append(['toggle_' + method, words, words,
+                       {'onDown': f"local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.{method}() end"}])
+    for name, words, x, y, z, door in LATCHES + PANEL:
         trio = [(name, x, y, z, LATCH_KG), (name + '_x', x + LATCH_ARM, y, z, LATCH_KG), (name + '_y', x, y, z + LATCH_ARM, LATCH_KG)]
         nodes += trio
         beams += itertools.combinations([n[0] for n in trio], 2)
         near = sorted(stations, key=lambda n: (n[1] - x) ** 2 + (n[2] - y) ** 2 + (n[3] - z) ** 2)[:5]
         beams += [(n[0], s[0]) for n in trio for s in near]
-        size = 0.12 if name == 'ramp_pilot' else 0.2
+        size = 0.12 if name in ('ramp_pilot', 'engines', 'assists') else 0.2
         triggers.append([name, words, name, name + '_x', name + '_y', 'box', {'x': size, 'y': size, 'z': size}, NONE, NONE, NONE, NONE])
         links.append([name, 'action0', 'toggle_' + door])
     for door, words in (('l', 'left cockpit door'), ('r', 'right cockpit door'), ('ramp', 'rear ramp')):

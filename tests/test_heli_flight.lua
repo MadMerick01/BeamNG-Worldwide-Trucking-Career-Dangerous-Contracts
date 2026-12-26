@@ -304,11 +304,12 @@ do
   local events, linked = {}, {}
   for i = 2, #part.events do events[part.events[i][1]] = part.events[i][4].onDown end
   for i = 2, #part.triggerEventLinks do linked[part.triggerEventLinks[i][1]] = events[part.triggerEventLinks[i][3]] end
-  T.eq(#part.triggers, 9, 'eight latches')
+  T.eq(#part.triggers, 12, 'eight latches and three cockpit controls')
   for i = 2, #part.triggers do
     local t = part.triggers[i]
     T.check(names[t[3]] and names[t[4]] and names[t[5]], t[1] .. ' is on real nodes')
-    T.check(linked[t[1]] and linked[t[1]]:find("toggle%('%w+'%)"), t[1] .. ' opens something')
+    local control = ({engines='toggleEngines', assists='toggleAssists', systems='showStatus'})[t[1]]
+    T.check(linked[t[1]] and linked[t[1]]:find(control and ('c%.' .. control .. '%(%)') or "toggle%('%w+'%)"), t[1] .. ' does its job')
   end
   for name in dae:gmatch('<material id="[^"]*" name="([^"]*)"') do T.check(materials[name] ~= nil, 'material ' .. name .. ' is listed') end
   -- Every picture a material wears is there, and named so the game knows what it is for.
@@ -620,6 +621,15 @@ do
   step(); T.eq(mode, 'assisted', 'as it is of Assisted')
   c.toggleAssists(); step(); T.eq(mode, 'simulation', 'and of Simulation'); c.toggleAssists(); step()
   T.eq(electrics.values.efh_assists,1,'return to Assisted')
+  local function read() c.showStatus(); return words[#words] end
+  height = 0; step()
+  T.check(read():find('engines off, rotors 0 RPM. Fuel 1900 L. Assisted flight. On the ground', 1, true), 'a click on the screen reads it out: ' .. read())
+  T.check(not read():find('Check'), 'with nothing wrong while parked')
+  electrics.values.efh_w_ramp = 1; T.check(read():find('Check: the ramp is down.', 1, true), 'and what needs checking'); electrics.values.efh_w_ramp = 0
+  height = 20; step(); T.check(read():find('Assisted flight. %d+ m above the ground, level. Check: oil pressure'), 'its height in the air, and that the rotors have stopped: ' .. read()); height = nil; step()
+  c.toggleRealistic(); T.check(read():find('Realistic flight', 1, true), 'and the flight mode'); c.toggleRealistic()
+  local said = #words
+  v.mpVehicleType = 'R'; c.showStatus(); c.toggleEngines(); T.eq(#words, said, "another player's copy does neither"); v.mpVehicleType = nil
   local loops = plays
   c.toggleEngines(); step()
   T.check(heard.starter[1] >= 0.5, 'the starter is loud in the very next frame'); T.eq(played.engine_start, 1, 'with a clunk')
@@ -708,6 +718,8 @@ do
   flying(); speed = vec3(0, 40, 0); step(); T.eq(cost, 0, 'being moved breaks nothing'); speed = vec3(0, 0, 0); for _ = 1, 30 do step() end
   T.eq(cost, 0, 'nor does stopping')
   speed = vec3(0, 0, -6); energy = 15000; step()
+  T.eq(electrics.values.efh_aspd, 0, "vertical descent does not register as forward speed")
+  c.showStatus(); T.check(words[#words]:find('coming down at 6.0 m/s', 1, true), 'the readout says it is coming down: ' .. words[#words])
   T.eq(electrics.values.efh_glass_cab + electrics.values.efh_glass_l + electrics.values.efh_glass_r, 3, 'a 6 m/s crash smashes the glass')
   T.eq(electrics.values.efh_lost_f, 0, 'the rotors stay on')
   for _ = 1, 30 do step() end

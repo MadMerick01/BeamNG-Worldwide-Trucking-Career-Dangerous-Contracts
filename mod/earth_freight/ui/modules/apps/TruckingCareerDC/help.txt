@@ -231,6 +231,7 @@ The wheels roll, brake and steer, on springs and dampers. Come down gently: a ha
 On the ground with the rotors at full speed, hold the stick (or up arrow) forward to taxi, and turn with the pedals (A and D). Pull back to brake, then to back up. Let go and it stops and parks itself. Space is the wheel brake.
 Click a handle to open a cockpit door, or the latch in the middle of the back to lower the rear ramp. O does the ramp and K does both doors. You can drive a vehicle up the ramp, but nothing ties it down in flight.
 Press I (X on a gamepad) to start the engines. You hear the starter straight away, but the rotors reach full speed in about 20 seconds, and it can't lift off before that. Press I again to stop them. In the air you have to press it twice.
+You can also click things in the cockpit. The red levers between the seats start and stop the engines, and the switches just left of them turn Assisted on or off. Click the right centre screen to read out fuel, height, climb and anything that needs checking.
 It burns fuel faster the harder it works: a heavy load, climbing and hovering use the most. The fuel gauge is beside the left screen, and a message warns you when fuel is low.
 If the tank runs dry in flight, both engines stop. Keep some forward speed and the rotors keep turning on the way down, but expect a very hard landing.
 It dents, its windows crack, and the doors and ramp tear off if you hit something with them. Touch down too fast and the wheel legs give way.

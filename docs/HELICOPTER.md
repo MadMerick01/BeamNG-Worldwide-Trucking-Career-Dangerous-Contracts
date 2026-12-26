@@ -817,6 +817,10 @@ Instruments are dash props and textures driven by electrics values, like car gau
 
 **Built so far:** `earthFreightHeli/gauges.lua` works out exhaust heat, oil pressure and oil heat for each engine, hydraulic pressure, volts and the warning lights from the turbine model, and `efHeliFlight.lua` publishes them as `efh_*` values. Each side of the dash shows its own engine. `tools/blender/lifter_gauges.py` ties needles and lights to those values. A warning light is a clear pane whose material `glowMap` swaps for the dials' picture. The horizon's ball rolls while the small wings in front of it rise and fall with the nose, because one prop follows only one value. The map and systems screens, the radio and the SLING light are still only pictures.
 
+### Clicking in the cockpit
+
+The pilot can click the red engine levers and the switches left of them on the pedestal (Assisted on or off), and the right centre screen, which reads out engines, rotor speed, fuel, flight mode, height, climb and any lit cautions for eight seconds. Height there is from the lowest part of the frame to fixed ground within 40 m. The levers and screens themselves do not move or change. `PANEL` in `make_packhorse_jbeam.py` says where they are.
+
 ### HUD in the trucking mod
 
 While flying, the trucking HUD shows a small heli panel instead of the truck’s job strip: speed, height over ground, rotor rpm, torque, fuel, assist mode, hook load, and warnings. It reads the same electrics values as the cockpit, so the two always agree. Section 16 covers where it goes.

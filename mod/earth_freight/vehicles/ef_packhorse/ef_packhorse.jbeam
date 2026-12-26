@@ -1713,6 +1713,105 @@
      "y": 0,
      "z": 0
     }
+   ],
+   [
+    "engines",
+    "Start or stop the engines",
+    "engines",
+    "engines_x",
+    "engines_y",
+    "box",
+    {
+     "x": 0.12,
+     "y": 0.12,
+     "z": 0.12
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "assists",
+    "Assisted flight on or off",
+    "assists",
+    "assists_x",
+    "assists_y",
+    "box",
+    {
+     "x": 0.12,
+     "y": 0.12,
+     "z": 0.12
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "systems",
+    "Read out the flight status",
+    "systems",
+    "systems_x",
+    "systems_y",
+    "box",
+    {
+     "x": 0.2,
+     "y": 0.2,
+     "z": 0.2
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
    ]
   ],
   "triggerEventLinks": [
@@ -1760,6 +1859,21 @@
     "ramp_pilot",
     "action0",
     "toggle_ramp"
+   ],
+   [
+    "engines",
+    "action0",
+    "toggle_toggleEngines"
+   ],
+   [
+    "assists",
+    "action0",
+    "toggle_toggleAssists"
+   ],
+   [
+    "systems",
+    "action0",
+    "toggle_showStatus"
    ]
   ],
   "events": [
@@ -1767,6 +1881,30 @@
     "id",
     "title",
     "desc"
+   ],
+   [
+    "toggle_toggleEngines",
+    "Start or stop the engines",
+    "Start or stop the engines",
+    {
+     "onDown": "local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.toggleEngines() end"
+    }
+   ],
+   [
+    "toggle_toggleAssists",
+    "Assisted flight on or off",
+    "Assisted flight on or off",
+    {
+     "onDown": "local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.toggleAssists() end"
+    }
+   ],
+   [
+    "toggle_showStatus",
+    "Read out the flight status",
+    "Read out the flight status",
+    {
+     "onDown": "local c = controller.getController('efHeliFlight') if c and v.mpVehicleType ~= 'R' then c.showStatus() end"
+    }
    ],
    [
     "toggle_l",
@@ -1922,7 +2060,7 @@
     "group": "efp_frame"
    },
    {
-    "nodeWeight": 186.23
+    "nodeWeight": 185.96
    },
    [
     "s0fl",
@@ -2045,7 +2183,7 @@
     0.65
    ],
    {
-    "nodeWeight": 96.84
+    "nodeWeight": 96.7
    },
    [
     "s0rl",
@@ -2156,7 +2294,7 @@
     3.2
    ],
    {
-    "nodeWeight": 16.39
+    "nodeWeight": 16.36
    },
    [
     "nll",
@@ -2297,7 +2435,7 @@
     1.9
    ],
    {
-    "nodeWeight": 297.97
+    "nodeWeight": 297.54
    },
    [
     "hubf",
@@ -2306,7 +2444,7 @@
     4.0
    ],
    {
-    "nodeWeight": 89.39
+    "nodeWeight": 89.26
    },
    [
     "pfl",
@@ -2333,7 +2471,7 @@
     3.6
    ],
    {
-    "nodeWeight": 521.46
+    "nodeWeight": 520.69
    },
    [
     "tfl",
@@ -2360,7 +2498,7 @@
     4.4
    ],
    {
-    "nodeWeight": 297.97
+    "nodeWeight": 297.54
    },
    [
     "hubr",
@@ -2372,7 +2510,7 @@
     "collision": false
    },
    {
-    "nodeWeight": 10.71
+    "nodeWeight": 10.69
    },
    {
     "group": "efp_axle_fl"
@@ -2429,7 +2567,7 @@
     0.45
    ],
    {
-    "nodeWeight": 10.71
+    "nodeWeight": 10.69
    },
    {
     "group": "efp_axle_fr"
@@ -2486,7 +2624,7 @@
     0.45
    ],
    {
-    "nodeWeight": 12.24
+    "nodeWeight": 12.22
    },
    {
     "group": "efp_axle_rl"
@@ -2534,7 +2672,7 @@
     0.45
    ],
    {
-    "nodeWeight": 12.24
+    "nodeWeight": 12.22
    },
    {
     "group": "efp_axle_rr"
@@ -2737,6 +2875,60 @@
     -5.24,
     1.56
    ],
+   [
+    "engines",
+    -0.095,
+    -5.47,
+    1.34
+   ],
+   [
+    "engines_x",
+    0.205,
+    -5.47,
+    1.34
+   ],
+   [
+    "engines_y",
+    -0.095,
+    -5.47,
+    1.64
+   ],
+   [
+    "assists",
+    0.13,
+    -5.46,
+    1.25
+   ],
+   [
+    "assists_x",
+    0.43,
+    -5.46,
+    1.25
+   ],
+   [
+    "assists_y",
+    0.13,
+    -5.46,
+    1.55
+   ],
+   [
+    "systems",
+    -0.165,
+    -6.23,
+    1.565
+   ],
+   [
+    "systems_x",
+    0.135,
+    -6.23,
+    1.565
+   ],
+   [
+    "systems_y",
+    -0.165,
+    -6.23,
+    1.865
+   ],
    {
     "collision": true
    },
@@ -2816,7 +3008,7 @@
     2.84
    ],
    {
-    "nodeWeight": 8.94
+    "nodeWeight": 8.93
    },
    [
     "rmp00",
@@ -6249,6 +6441,222 @@
     "ramp_pilot_y",
     "s1rc"
    ],
+   [
+    "engines",
+    "engines_x"
+   ],
+   [
+    "engines",
+    "engines_y"
+   ],
+   [
+    "engines_x",
+    "engines_y"
+   ],
+   [
+    "engines",
+    "s1fc"
+   ],
+   [
+    "engines",
+    "s0fc"
+   ],
+   [
+    "engines",
+    "s0fr"
+   ],
+   [
+    "engines",
+    "s1fr"
+   ],
+   [
+    "engines",
+    "s0rc"
+   ],
+   [
+    "engines_x",
+    "s1fc"
+   ],
+   [
+    "engines_x",
+    "s0fc"
+   ],
+   [
+    "engines_x",
+    "s0fr"
+   ],
+   [
+    "engines_x",
+    "s1fr"
+   ],
+   [
+    "engines_x",
+    "s0rc"
+   ],
+   [
+    "engines_y",
+    "s1fc"
+   ],
+   [
+    "engines_y",
+    "s0fc"
+   ],
+   [
+    "engines_y",
+    "s0fr"
+   ],
+   [
+    "engines_y",
+    "s1fr"
+   ],
+   [
+    "engines_y",
+    "s0rc"
+   ],
+   [
+    "assists",
+    "assists_x"
+   ],
+   [
+    "assists",
+    "assists_y"
+   ],
+   [
+    "assists_x",
+    "assists_y"
+   ],
+   [
+    "assists",
+    "s1fc"
+   ],
+   [
+    "assists",
+    "s0fc"
+   ],
+   [
+    "assists",
+    "s1fl"
+   ],
+   [
+    "assists",
+    "s0fl"
+   ],
+   [
+    "assists",
+    "s0fr"
+   ],
+   [
+    "assists_x",
+    "s1fc"
+   ],
+   [
+    "assists_x",
+    "s0fc"
+   ],
+   [
+    "assists_x",
+    "s1fl"
+   ],
+   [
+    "assists_x",
+    "s0fl"
+   ],
+   [
+    "assists_x",
+    "s0fr"
+   ],
+   [
+    "assists_y",
+    "s1fc"
+   ],
+   [
+    "assists_y",
+    "s0fc"
+   ],
+   [
+    "assists_y",
+    "s1fl"
+   ],
+   [
+    "assists_y",
+    "s0fl"
+   ],
+   [
+    "assists_y",
+    "s0fr"
+   ],
+   [
+    "systems",
+    "systems_x"
+   ],
+   [
+    "systems",
+    "systems_y"
+   ],
+   [
+    "systems_x",
+    "systems_y"
+   ],
+   [
+    "systems",
+    "s0fc"
+   ],
+   [
+    "systems",
+    "s0rc"
+   ],
+   [
+    "systems",
+    "s0fr"
+   ],
+   [
+    "systems",
+    "s0fl"
+   ],
+   [
+    "systems",
+    "s0rr"
+   ],
+   [
+    "systems_x",
+    "s0fc"
+   ],
+   [
+    "systems_x",
+    "s0rc"
+   ],
+   [
+    "systems_x",
+    "s0fr"
+   ],
+   [
+    "systems_x",
+    "s0fl"
+   ],
+   [
+    "systems_x",
+    "s0rr"
+   ],
+   [
+    "systems_y",
+    "s0fc"
+   ],
+   [
+    "systems_y",
+    "s0rc"
+   ],
+   [
+    "systems_y",
+    "s0fr"
+   ],
+   [
+    "systems_y",
+    "s0fl"
+   ],
+   [
+    "systems_y",
+    "s0rr"
+   ],
    {
     "beamSpring": 400000,
     "beamDamp": 100,
@@ -7444,7 +7852,7 @@
     "beamSpring": 95432,
     "beamDamp": 8288,
     "beamDampRebound": 13059,
-    "beamPrecompression": 1.03158,
+    "beamPrecompression": 1.03169,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7474,7 +7882,7 @@
     "beamSpring": 98238,
     "beamDamp": 8531,
     "beamDampRebound": 13443,
-    "beamPrecompression": 1.03068,
+    "beamPrecompression": 1.03079,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7504,7 +7912,7 @@
     "beamSpring": 98238,
     "beamDamp": 8531,
     "beamDampRebound": 13443,
-    "beamPrecompression": 1.03068,
+    "beamPrecompression": 1.03079,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7534,7 +7942,7 @@
     "beamSpring": 95432,
     "beamDamp": 8288,
     "beamDampRebound": 13059,
-    "beamPrecompression": 1.03158,
+    "beamPrecompression": 1.03169,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7564,7 +7972,7 @@
     "beamSpring": 174785,
     "beamDamp": 15095,
     "beamDampRebound": 24099,
-    "beamPrecompression": 1.03131,
+    "beamPrecompression": 1.03126,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7594,7 +8002,7 @@
     "beamSpring": 174785,
     "beamDamp": 15095,
     "beamDampRebound": 24099,
-    "beamPrecompression": 1.03131,
+    "beamPrecompression": 1.03126,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7624,7 +8032,7 @@
     "beamSpring": 174785,
     "beamDamp": 15095,
     "beamDampRebound": 24099,
-    "beamPrecompression": 1.03131,
+    "beamPrecompression": 1.03126,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -7654,7 +8062,7 @@
     "beamSpring": 174785,
     "beamDamp": 15095,
     "beamDampRebound": 24099,
-    "beamPrecompression": 1.03131,
+    "beamPrecompression": 1.03126,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
