@@ -24,6 +24,30 @@ for i = 2, #part.nodes do
   end
 end
 T.check(mass > 450000 and mass < 600000, 'about 530 tonnes (' .. mass .. ')')
+-- Every node can carry its beams in one physics step (1/2000 s). With 40 kg nodes on thirty stiff beams the game blew the
+-- boat apart on spawn (MadMerick's log, 27 Dec): those nodes summed 5.8 here for the springs and 2.3 for the damping.
+do
+  local spring, damp, beam, STEP = {}, {}, {}, 1 / 2000
+  for i = 2, #part.beams do
+    local r = part.beams[i]
+    if r[1] and r[1] ~= 'id1:' then
+      for k = 1, 2 do
+        spring[r[k]] = (spring[r[k]] or 0) + (beam.beamSpring or 0)
+        damp[r[k]] = (damp[r[k]] or 0) + (beam.beamDamp or 0)
+      end
+    elseif not r[1] then
+      for key, x in pairs(r) do beam[key] = x end
+    end
+  end
+  local worstS, worstD, whereS, whereD = 0, 0, '', ''
+  for name, n in pairs(at) do
+    local s, d = (spring[name] or 0) * STEP * STEP / n.mass, (damp[name] or 0) * STEP / n.mass
+    if s > worstS then worstS, whereS = s, name end
+    if d > worstD then worstD, whereD = d, name end
+  end
+  T.check(worstS < 1.5, string.format('the springs hold in a physics step (worst %.2f at %s)', worstS, whereS))
+  T.check(worstD < 0.6, string.format('the damping holds in a physics step (worst %.2f at %s)', worstD, whereD))
+end
 for _, list in ipairs({ part.beams, part.triangles, part.refNodes }) do
   for i = 2, #list do if list[i][1] then for k = 1, 3 do if type(list[i][k]) == 'string' then T.check(at[list[i][k]], list[i][k] .. ' is a node') end end end end
 end

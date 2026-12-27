@@ -32,7 +32,9 @@ WATER = 1000                      # kg per cubic metre
 # Mass shares of each station's nodes (scaled to the empty weight): the engines and ballast are low, so it sits upright.
 RING_KG = {'k': 2.2, 'bl': 1.8, 'br': 1.8, 'wl': 1.0, 'wr': 1.0, 'dl': 0.7, 'dr': 0.7, 'dc': 0.7}
 HOUSE_KG, WHEELHOUSE_KG, BULWARK_KG = 2.0, 0.4, 0.15
-RAMP_KG, ANCHOR_KG = 260, 40      # each solid node of the ramp; each light node that only says which way a part faces
+# Each solid node of the ramp; each node that only says which way a part faces. The second is heavy enough for its stiff
+# beams: at 40 kg the game's physics blew the boat apart on spawn (MadMerick's log, 27 Dec).
+RAMP_KG, ANCHOR_KG = 260, 300
 
 # A beam pushed harder than its beamDeform (newtons) stays bent. The hull takes a beaching at speed before it gives.
 FRAME = {'beamSpring': 100000000, 'beamDamp': 20000, 'beamDeform': 6000000, 'beamStrength': 'FLT_MAX'}
@@ -254,8 +256,12 @@ def build():
 
     # The ramp: stiff within each piece, and struts from every solid node to the bow's fixed nodes.
     holders = [n for n in near_bow if role(n[0]) in ('dl', 'dr', 'dc', 'wl', 'wr', 'k')] + bow + [n for n in bulwark if n[0] in ('u0l', 'u0r', 'u1l', 'u1r')]
-    piece = {1: [n for n in ramp if n[0].startswith('r1')] + trio, 2: [n for n in ramp if n[0].startswith('r2')]}
+    piece = {1: [n for n in ramp if n[0].startswith('r1')], 2: [n for n in ramp if n[0].startswith('r2')]}
     ramp_beams = [list(p) for k in (1, 2) for p in itertools.combinations([n[0] for n in piece[k]], 2)]
+    # The trio rides on piece one by a few beams to its nearest nodes and to each other, not by every pair: thirty stiff
+    # beams on one small node are more than a physics step can hold.
+    ramp_beams += [list(p) for p in itertools.combinations([n[0] for n in trio], 2)]
+    ramp_beams += [[t[0], n[0]] for t in trio for n in nearest(t, piece[1], 4)]
     struts = [[n[0], h[0]] for k in (1, 2) for n in piece[k] for h in holders]
 
     # Triangles: the hull (floats), then what only collides: bulwarks, the casing and the ramp's driving faces.
