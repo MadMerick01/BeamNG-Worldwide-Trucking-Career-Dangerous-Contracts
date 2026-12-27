@@ -6,3 +6,4 @@
 - **Return to dealer:** if you bought a car new at the yard and it's now sold for a higher licence than yours, it trades in for everything it cost, less any repair. Drive it to the Car yard and buy something you can use.
 - Your save still works. If you already tow a trailer and your licence is below Trailer, you get the Trailer licence free so you can keep driving what you own. A Light Commercial licence becomes Large Car, and every licence above it stays as it is.
 - The km you need for each licence changed: Car 100, Large Car 250, Trailer 400, Light Rigid 600, Medium Rigid 850, Heavy Rigid 1,250, Heavy Combination 2,000, Multi Combination 3,000 and Road Train Master 4,500. The km you've already driven are kept, and a licence you already hold never goes down.
+- **The Used lot is gone** from the Garage shop. Every vehicle is now bought new at the Car yard, on the lot for your licence. A second-hand car you already own keeps its mileage and stays yours.

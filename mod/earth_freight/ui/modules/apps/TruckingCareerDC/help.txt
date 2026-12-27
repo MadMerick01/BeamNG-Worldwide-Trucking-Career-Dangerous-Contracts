@@ -121,18 +121,15 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition and repairs, Fuel and Licence boxes, and Tow car to you and Recover rig beside it. Press a box or a button to open it underneath, and press it again to close it. Condition and repairs is where you get a repair quote and repair, and Fuel is where you refuel.
-The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
+The Garage shop has a Car yard for new vehicles, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 In Buy parts, a parts bill box over the menu adds up your changes as you go. Press Pay, then Yes, pay, and the menu closes and you're back in your car. Press Undo and leave to put your old parts back and close the menu without paying. If you can't pay yet, the menu stays open so you can change the parts.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
-Open the Used lot to visit Second-Hand Motors. Each town has its own stock. The cars look worn but drive like new.
-Check the mileage and price after trade-in. If a car needs a higher licence, you can buy your next licence here once you qualify.
-Press Review deal to see the bill. Confirm the purchase to pay, or press Get my car back to leave without buying.
 Cars and parts from add-on mods cost what their mod says. A car its mod gives no price costs {noPriceCar}, and a part with none {noPricePart}. A few mods typed in prices that make no sense, so the game uses fair ones instead: the Duramax diesel's parts and trucks are priced like the D-Series' own.
 A config you saved yourself in the parts menu doesn't get the price you gave it. It costs what the game's own version of that vehicle costs, plus the parts you added to it, the same as on a parts bill.
-After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.
+After Buy parts, Buy new truck or trailer, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.
 
 # yard | Car yard
 The Car yard sells BeamNG's own vehicles new, each in its cheapest version, at the game's own price. Each picture shows the version on offer. If your game lacks that version, the yard leaves it out.
@@ -169,7 +166,7 @@ Until you buy it your km wait at its number, so you can't skip a class by drivin
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
 Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free. The same goes when the classes change: if what you own now needs a higher licence, you get it free.
 Your licence is always on the dash, under your money: your class, a bar for how far you've got and the next one. When a licence is ready, the dash's big button gets it. It's also on the start page and on the Licence gauge on the Garage page: press it to see every badge.
-Every car bill says what class the car is, and every second hand car shows its class before you buy. The Car yard sorts every car by class, so you can see what the next licence lets you buy. One above your licence is marked in red and can't be bought.
+Every car bill says what class the car is. The Car yard sorts every car by class, so you can see what the next licence lets you buy. One above your licence is marked in red and can't be bought.
 Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a car past {licenceCarKg}.
 
 # cars | Your cars and trailers

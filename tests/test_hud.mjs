@@ -62,17 +62,6 @@ test('buttons only send fixed commands when Lua enabled them', () => {
     assert.equal(a.commands.at(-1), fixed(body), name)
   }
 })
-test('Buy second hand opens the list, and a car is only bought by its slot when Lua allows it', () => {
-  const a = app()
-  a.scope.openUsedCars(true); assert.equal(a.commands.at(-1), fixed('openUsedCars(true)'))
-  a.scope.openUsedCars(false); assert.equal(a.commands.at(-1), fixed('openUsedCars(false)'))
-  const count = a.commands.length
-  a.scope.buyUsedCar({ slot: 1, allowed: false }); a.scope.buyUsedCar({ slot: '1); x(', allowed: true })
-  a.scope.buyUsedCar({ slot: 1.5, allowed: true }); a.scope.buyUsedCar(null)
-  assert.equal(a.commands.length, count, 'refused unless allowed, with a whole slot')
-  a.scope.buyUsedCar({ slot: 2, allowed: true }); assert.equal(a.commands.at(-1), fixed('buyUsedCar(2)'))
-})
-
 test('Trailer buttons only call Lua when it allows them, and a trailer is bought from the vehicle menu', () => {
   const a = readyApp()
   assert.equal(a.scope.openTrailers, undefined, 'no Buy new trailer list'); assert.equal(a.scope.buyTrailer, undefined)
@@ -311,7 +300,6 @@ test('a tow fee owed, or being on foot, turns off Buy parts and Buy new truck or
   assert.ok(html.includes('ng-click="openPartsMenu()" ng-disabled="data.garageLocked"'), 'Buy parts off')
   assert.ok(html.includes('ng-click="openTrailerYard()" ng-disabled="data.garageLocked"'), 'Trailer Yard off')
   assert.ok(html.includes('ng-click="openCarYard(true)" ng-disabled="data.garageLocked"'), 'Car yard off')
-  assert.ok(html.includes('ng-click="openUsedCars(true)" ng-disabled="data.garageLocked"'), 'Buy second hand off')
 })
 test('colours: green above the usual pay, red below, gold for a shortage or jackpot', () => {
   const a = app()
@@ -590,7 +578,7 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
   a.state({ state: 'READY', mode: 'start' })
   assert.equal(a.scope.intro.open, true, 'the start page opens')
 })
-test('the Garage tab shop has Parts counter, Trailer Yard, Used lot and Car yard tiles, and no shortcut keys are shown', () => {
+test('the Garage tab shop has Parts counter, Trailer Yard and Car yard tiles, no Used lot, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
   const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel ef-gfull"')
@@ -599,7 +587,7 @@ test('the Garage tab shop has Parts counter, Trailer Yard, Used lot and Car yard
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('<b>Parts counter</b><small>Buy parts'), 'Parts counter buys parts')
   assert.ok(inside.includes('ng-click="openTrailerYard()"') && inside.includes('<b>Trailer Yard</b>'))
   assert.doesNotMatch(inside, /openCarMenu|Dealership/)
-  assert.ok(inside.includes('ng-click="openUsedCars(true)"') && inside.includes('<b>Used lot</b>'), 'Used lot shows second-hand cars')
+  assert.doesNotMatch(html, /openUsedCars|Used lot|Second-Hand Motors/, 'the Used lot is gone (MadMerick, 27 Dec)')
   assert.ok(inside.includes('ng-click="openCarYard(true)"') && inside.includes('<b>Car yard</b>'), 'Car yard shows every car by licence')
   assert.doesNotMatch(html, /Ctrl\+[WE]/)
   assert.equal(a.scope.openCarMenu, undefined)
@@ -2932,37 +2920,6 @@ test('Base tiles separate browsing from purchases and driveway work', () => {
   assert.equal(actions.get('Base map'), 'openBaseMap()')
   assert.ok(base.includes("isConfirming('home', data.home.price)"))
   assert.ok(base.includes('redevelopDepot(p.choice,true)'))
-})
-
-test('Used lot shows the next licence for unsold locked stock and keeps review separate from payment', () => {
-  const a = app()
-  const offer = { slot: 2, licence: { id: 'MR', over: true }, allowed: false }
-  const licence = { id: 'LR', next: { id: 'MR', price: 1000 }, ready: true, canBuy: false }
-  a.scope.data = { usedCars: { offers: [offer] }, licence }
-  assert.equal(a.scope.usedLotUpgrade(), true)
-  const before = a.commands.length
-  a.scope.buyUsedCar(offer)
-  a.scope.buyLicence()
-  assert.equal(a.commands.length, before)
-  a.scope.askToPay('usedLicence', 1000)
-  a.scope.openUsedCars(false)
-  assert.equal(a.scope.isConfirming('usedLicence', 1000), false)
-  a.scope.openUsedCars(true)
-  licence.canBuy = true
-  a.scope.buyLicence()
-  assert.match(a.commands.at(-1), /buyLicence\(\)/)
-  offer.sold = true
-  assert.equal(a.scope.usedLotUpgrade(), false)
-  offer.sold = false
-  offer.licence.over = false
-  offer.allowed = true
-  assert.equal(a.scope.usedLotUpgrade(), false)
-  a.scope.buyUsedCar(offer)
-  assert.match(a.commands.at(-1), /buyUsedCar\(2\)/)
-  const lot = html.slice(html.indexOf('Second-Hand Motors'), html.indexOf('ng-if="data.carYard.trailerYard"'))
-  for (const label of ['ef-yard-car', 'Review deal', 'Good deal', 'offer.km', 'offer.keepCost', 'offer.short', 'Confirm licence']) {
-    assert.ok(lot.includes(label), label)
-  }
 })
 
 test('World Tour sends only available travel actions', () => {
