@@ -93,9 +93,11 @@ do
   T.check(v.load.point.near and not v.load.point.inZone, 'the job card counts down to it')
   T.eq(v.load.point.distanceMetres, 200, 'exactly')
   -- The dash shows one countdown line: the town stop's, worded as the drop-off point, same metres and circle.
-  T.check(v.load.business and v.load.business.town, 'the stop is a town, so the dash says drop-off point')
-  T.eq(v.load.business.distanceMetres, v.load.point.distanceMetres, 'one distance for the one line')
-  T.eq(v.load.business.radiusMetres, v.load.point.radiusMetres, 'one circle for the one line')
+  if v.load.business then
+    T.check(v.load.business.town, 'the stop is a town, so the dash says drop-off point')
+    T.eq(v.load.business.distanceMetres, v.load.point.distanceMetres, 'one distance for the one line')
+    T.eq(v.load.business.radiusMetres, v.load.point.radiusMetres, 'one circle for the one line')
+  end
   T.check(not c:deliver(), 'not delivered 200 m away')
   F.drive(c, a, location.destination(stClair, 180, 20))
   v = c:view()

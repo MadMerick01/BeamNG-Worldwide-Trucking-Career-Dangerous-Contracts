@@ -1222,7 +1222,10 @@ test('real businesses: the HUD picks one that suits the load, moves it to the ro
 })
 
 test('real businesses: the job card names the business, counts down the last metres and delivers there', () => {
-  assert.ok(html.includes('{{distance(data.load.business.distanceMetres)}} to {{data.load.business.name}}'), 'countdown')
+  assert.ok(html.includes('{{distance(data.load.business.distanceMetres)}} to <span ng-if="data.load.business.town">the {{data.load.to}} drop-off point</span><span ng-if="!data.load.business.town">{{data.load.business.name}}</span>'), 'countdown')
+  // One yellow line near the drop: the drop-off point's own line only shows when there is no stop line.
+  assert.ok(html.includes('ng-if="!data.load.business && data.load.point.near && !data.load.point.inZone"'), 'no second countdown')
+  assert.ok(html.includes('ng-if="!data.load.business && data.load.point.inZone"'), 'no second At line')
   const a = app()
   a.state({ state: 'READY', load: { to: 'St Clair', pay: 900, distanceMetres: 5000, business: { name: 'Bunnings', near: true, distanceMetres: 120, inZone: false, delivery: { allowed: false } } } })
   assert.equal(a.scope.trip(a.scope.data).to, 'Bunnings, St Clair')
