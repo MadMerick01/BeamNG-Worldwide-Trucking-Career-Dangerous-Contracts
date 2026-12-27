@@ -22,7 +22,8 @@ RADIO_LUA = ROOT / 'mod' / 'earth_freight' / 'lua' / 'vehicle' / 'earthFreightRo
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_rocket' / 'sounds' / 'radio'
 VOICE = 'bm_george'
 # The radio: band-limited and tinny round 1.6 kHz, squashed and a little crunchy, with hiss and rumble only about 6 dB under
-# the voice, and a moment of hiss before and after the words, like a mic being keyed.
+# the voice, and a moment of hiss before and after the words, like a mic being keyed. Loud (about -12 LUFS), to carry over
+# the engines.
 RADIO = ("[0:a]aresample=44100,aformat=fltp:44100:mono,highpass=f=450:poles=2,highpass=f=450:poles=2,"
     "equalizer=f=1600:t=q:w=1.2:g=15,equalizer=f=550:t=q:w=1:g=-9,lowpass=f=2700:poles=2,lowpass=f=2700:poles=2,lowpass=f=3000,"
     "acompressor=threshold=0.05:ratio=10:attack=2:release=60:makeup=6,asoftclip=type=hard:threshold=0.6,"
@@ -30,7 +31,7 @@ RADIO = ("[0:a]aresample=44100,aformat=fltp:44100:mono,highpass=f=450:poles=2,hi
     "anoisesrc=r=44100:c=pink:a=0.5,highpass=f=200,lowpass=f=2800:poles=2,lowpass=f=3200,volume=0.3[h];"
     "anoisesrc=r=44100:c=brown:a=0.9:seed=7,lowpass=f=120,lowpass=f=150,volume=0.9[r];"
     "[v][h][r]amix=inputs=3:duration=first:normalize=0,afade=t=in:d=0.04,areverse,afade=t=in:d=0.04,areverse,"
-    "loudnorm=I=-18:TP=-2[o]")
+    "acompressor=threshold=0.25:ratio=4:attack=5:release=80:makeup=2,loudnorm=I=-14:TP=-1:LRA=5,volume=5dB,alimiter=limit=0.84:attack=2:release=60:level=false[o]")
 
 
 def lines():

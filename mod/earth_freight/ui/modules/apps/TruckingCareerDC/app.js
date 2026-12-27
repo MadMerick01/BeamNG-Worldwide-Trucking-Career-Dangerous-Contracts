@@ -766,6 +766,48 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           if (played && played.catch) played.catch(function (e) { soundFailed(path, e) })
         } catch (e) { soundFailed(path, e) }
       }
+      // The EF-4 rocket's cockpit, mission control's radio and its big moments, for the pilot (efRocketFlight.lua): played
+      // here, flat, because high up the game's 3D sound loses them. Only the rocket's own sound files.
+      scope.$on('EarthFreightRocketSound', function (event, data) {
+        var path = data && data.path
+        if (typeof path !== 'string' || !/^\/vehicles\/ef_rocket\/sounds\/[a-z0-9_\/]+\.ogg$/.test(path) || path.indexOf('..') >= 0) return
+        var volume = Number(data.volume)
+        kept.rocketSounds = (kept.rocketSounds || 0) + 1
+        playRaceSound(path, isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1)
+      })
+      scope.rocketSounds = function () { return kept.rocketSounds || 0 }
+      // And its loops, the engines' rumble, the wind, the re-entry roar and the cockpit's hum: Lua sends their loudness and pitch ten times a
+      // second. Silent for ROCKET_LOOPS_QUIET ms (the rocket gone, or the game paused), they stop.
+      var ROCKET_LOOPS = { rumble: '/vehicles/ef_rocket/sounds/rumble.ogg', wind: '/vehicles/ef_jahash/sounds/wind.ogg', plasma: '/vehicles/ef_rocket/sounds/plasma.ogg',
+        hum: '/vehicles/ef_rocket/sounds/hum.ogg' }
+      var ROCKET_LOOPS_QUIET = 1500
+      var rocketLoops = {}, rocketLoopsAt = 0
+      var stopRocketLoops = function () {
+        Object.keys(rocketLoops).forEach(function (name) { try { rocketLoops[name].pause() } catch (e) {} })
+      }
+      scope.$on('EarthFreightRocketLoops', function (event, data) {
+        if (!data || typeof Audio === 'undefined') return
+        rocketLoopsAt = Date.now()
+        Object.keys(ROCKET_LOOPS).forEach(function (name) {
+          var volume = Math.max(0, Math.min(1, Number(data[name]) || 0))
+          var rate = Math.max(0.5, Math.min(2, Number(data[name + 'Pitch']) || 1))
+          var sound = rocketLoops[name]
+          if (volume <= 0.01) { if (sound && sound.paused === false) { try { sound.pause() } catch (e) {} } return }
+          if (!sound) {
+            try { sound = rocketLoops[name] = new Audio(ROCKET_LOOPS[name]); sound.loop = true; sound.preservesPitch = false } catch (e) { return }
+          }
+          sound.volume = volume
+          try { sound.playbackRate = rate } catch (e) {}
+          if (sound.paused !== false) {
+            try {
+              var played = sound.play()
+              if (played && played.catch) played.catch(function (e) { soundFailed(ROCKET_LOOPS[name], e) })
+            } catch (e) { soundFailed(ROCKET_LOOPS[name], e) }
+          }
+        })
+      })
+      var checkRocketLoops = function () { if (rocketLoopsAt && Date.now() - rocketLoopsAt > ROCKET_LOOPS_QUIET) { rocketLoopsAt = 0; stopRocketLoops() } }
+      scope.rocketLoops = function () { return rocketLoops }
       loadSound(EMP_SOUND, 0.8)
       loadSound(GATE_SOUND, 0.7)
       loadSound(CASH_SOUND, 0.6)
@@ -2844,6 +2886,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           var curtainWas = scope.curtain(kept.last), curtainShown = scope.curtain(scope.data)
           follow(kept.last || {}, data)
           syncRhinoHum(data)
+          checkRocketLoops()
           syncFreightPanel(data)
           syncDistance(data)
           kept.last = data
@@ -2890,6 +2933,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.stopDepotHold()
         if (dragEnd) dragEnd()
         if (rhinoHum) { try { rhinoHum.pause() } catch (e) {} }
+        stopRocketLoops()
         stopThrust(rhinoThrust.up, false); stopThrust(rhinoThrust.down, false)
         disposed = true
         stopCareer()

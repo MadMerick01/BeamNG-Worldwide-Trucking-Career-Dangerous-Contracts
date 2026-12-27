@@ -85,6 +85,13 @@ MadMerick, 27 Dec: "lets do all 10" (more sound). `tools/make_rocket_sounds.py` 
 - **creak:** coasting in space with the engines off, every 15 to 40 s. **legs:** the legs coming back out at 60 m.
 - **plasma:** a loop beside the rumble and wind, as loud as the belly is hot (300 to 1,300 °C on the heat dial).
 
+MadMerick, 27 Dec: the voice lines "way too quiet", and "in space the audio seems to get lost". So the pilot's own one-shot
+sounds (the switches, the radio and the big moments) go to the career HUD as `EarthFreightRocketSound` and play there, flat:
+the game's 3D sound loses everything above about 250 km. The loops (rumble, wind, re-entry roar, cockpit hum) go the same way:
+`EarthFreightRocketLoops` sends their loudness and pitch ten times a second, the 3D copies stay at nought, and the HUD stops
+them if it hears nothing for 1.5 s. Another player's copy keeps the 3D sound. The radio files are made at about -12 LUFS,
+louder than the rumble, and while a call plays the rumble, wind and re-entry roar drop to `DUCK` (45%).
+
 ## Boost
 
 `BOOST` (1.5) times the push, burning fuel as much faster. By hand it was switched with `toggleBoost`, which has no key while by hand is off. Assisted uses it by itself when normal power is not enough: climbing above `BOOST_FROM` (12 km) and braking hard. Going straight up and back it saves only about 10 seconds, because most of the trip is coasting up and falling down, and that time is set by how high it goes.

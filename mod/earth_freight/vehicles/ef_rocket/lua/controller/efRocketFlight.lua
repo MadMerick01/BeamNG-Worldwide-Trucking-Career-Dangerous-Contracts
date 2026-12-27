@@ -30,7 +30,10 @@ for _, name in ipairs({ 'switch', 'power', 'computer', 'cabin', 'pumps', 'hum', 
   SOUNDS[name] = '/vehicles/ef_rocket/sounds/' .. name .. '.ogg'
 end
 -- Mission control's calls on the radio (earthFreightRocket/radio.lua), one file each, made by tools/make_rocket_radio.py.
-local RADIO_VOLUME = 0.9
+local RADIO_VOLUME = 1
+-- While mission control talks, the engines, the wind and the re-entry roar drop to DUCK of their loudness, so every word
+-- carries (MadMerick, 27 Dec: "great but way too quiet").
+local DUCK, ducked = 0.45, 1
 local HUM = { batt1 = 0.15, busa = 0.22, cabin = 0.3, arm = 0.38 }   -- how loud the hum is once each check is done
 
 local flight, s
@@ -143,11 +146,37 @@ local function startSounds()
   end
 end
 
+-- The pilot's own sounds go to the career HUD, which plays them flat, not placed in the world (EarthFreightRocketSound in
+-- app.js): high up the game's 3D sound loses them (MadMerick, 27 Dec: "in space the audio seems to get lost"). Another
+-- player's copy, and a game without the HUD's hooks, keep the 3D sound. Returns true when the HUD was told.
+local function toHud(name, volume)
+  if v.mpVehicleType == 'R' or not (guihooks and guihooks.trigger) then return false end
+  guihooks.trigger('EarthFreightRocketSound', { path = SOUNDS[name], volume = volume or 1 })
+  return true
+end
+
+-- The loops (rumble, wind, re-entry roar) for the pilot: their loudness and pitch sent to the HUD ten times a second, or at
+-- once when one starts or stops. The HUD stops them if it hears nothing for a moment. True when the HUD has them.
+local loopsSent, loopsWait, humLevel = {}, 0, 0      -- humLevel: the cockpit hum's loudness (setHum)
+local function loopsToHud(level, dt)
+  if v.mpVehicleType == 'R' or not (guihooks and guihooks.trigger) then return false end
+  loopsWait = loopsWait + dt
+  local told, changed = {}, loopsWait >= 0.1
+  for name, l in pairs(level) do
+    local vol, pitch = math.floor(l[1] * 100 + 0.5) / 100, math.floor(l[2] * 100 + 0.5) / 100
+    if (vol > 0) ~= ((loopsSent[name] or 0) > 0) then changed = true end
+    told[name], told[name .. 'Pitch'], loopsSent[name] = vol, pitch, vol
+  end
+  if changed then loopsWait = 0; guihooks.trigger('EarthFreightRocketLoops', told) end
+  return true
+end
+
 -- The flight's big moments, once each, from the electrics values (so on another player's copy too). moment: what was last
 -- seen of them.
 local moments, moment = {}, {}
 local SPEED_OF_SOUND = 1235       -- km/h, low down
 local function bang(name, volume)
+  if toHud(name, volume) then return end
   if moments[name] == nil then nodeList(); moments[name] = source(name, 'AudioDefault3D', name == 'creak' and 'a3' or 'a0') or false end
   if moments[name] then obj:setVolume(moments[name], volume or 1); obj:playSFX(moments[name]) end
 end
@@ -223,13 +252,22 @@ local function show(dt)
     replay = false
     for _, id in pairs(loops) do obj:playSFX(id) end
   end
+  ducked = ducked + (((rd and rd.left > 0.2) and DUCK or 1) - ducked) * math.min(1, dt * 6)
+  -- The re-entry roar grows with the belly's heat.
+  local hot = clamp((shown('efr_heat') - 300) / 1000, 0, 1)
+  local air = shown('efr_air')
+  local level = {
+    rumble = { (power > 0 and 0.35 + 0.65 * power or 0) * ducked, 0.8 + 0.3 * power },
+    wind = { clamp(air / 12, 0, 1) * 0.8 * ducked, 0.7 + clamp(air / 60, 0, 1) * 0.6 },
+    plasma = { hot * 0.9 * ducked, 0.8 + 0.4 * hot },
+    hum = { humLevel, 0.9 + 0.3 * humLevel },
+  }
+  -- The pilot hears them through the HUD, as the 3D sound goes quiet very high up (MadMerick, 27 Dec: "250km height").
+  local flat = loopsToHud(level, dt)
   if loops then
-    if loops.rumble then obj:setVolumePitchCT(loops.rumble, power > 0 and 0.35 + 0.65 * power or 0, 0.8 + 0.3 * power, 0, 0) end
-    if loops.wind then obj:setVolumePitchCT(loops.wind, clamp(shown('efr_air') / 12, 0, 1) * 0.8, 0.7 + clamp(shown('efr_air') / 60, 0, 1) * 0.6, 0, 0) end
-    -- The re-entry roar grows with the belly's heat.
-    local hot = clamp((shown('efr_heat') - 300) / 1000, 0, 1)
-    if loops.plasma then obj:setVolumePitchCT(loops.plasma, hot * 0.9, 0.8 + 0.4 * hot, 0, 0) end
+    for name, id in pairs(loops) do obj:setVolumePitchCT(id, flat and 0 or level[name][1], level[name][2], 0, 0) end
   end
+  if hum then obj:setVolumePitchCT(hum, flat and 0 or humLevel, level.hum[2], 0, 0) end
   local down = shown('efr_down')
   hearMoments(dt, power, down)
   if standing == 0 and down > 0 then
@@ -415,6 +453,7 @@ end
 -- The cockpit's switches --------------------------------------------------------------------------------------------------
 -- A sound from the cockpit, once.
 local function play(name, volume)
+  if toHud(name, volume) then return end
   if shots[name] == nil then nodeList(); shots[name] = source(name, 'AudioDefault3D', 'a3') or false end
   if shots[name] then obj:setVolume(shots[name], volume or 1); obj:playSFX(shots[name]) end
 end
@@ -426,6 +465,8 @@ end
 
 -- The hum the checks leave behind them, louder with each one: 0 is quiet.
 local function setHum(level)
+  humLevel = level
+  if v.mpVehicleType ~= 'R' and guihooks and guihooks.trigger then return end      -- the HUD plays it (show)
   if level > 0 and hum == nil then
     nodeList(); hum = source('hum', 'AudioDefaultLoop3D', 'a3') or false
     if hum then obj:setVolumePitchCT(hum, 0, 1, 0, 0); obj:playSFX(hum) end
