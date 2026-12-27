@@ -389,7 +389,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'plane', 'rocket', 'home', 'tour', 'streetview', 'freeroam', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'plane', 'rocket', 'boat', 'home', 'tour', 'streetview', 'freeroam', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -715,7 +715,7 @@ test('the parts bill box shows over the parts menu until closed, paid or the men
 
 test('the Heli tab hires, goes back to the car, and opens when a hire starts', () => {
   const a = app()
-  const heli = html.slice(html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket'"`))
+  const heli = html.slice(html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket' || tab === 'boat'"`))
   for (const part of ['ng-click="hireHeli()"', 'ng-click="backToCar()"', 'ng-click="openHeliMod()"', 'Needs the {{data.heli.modName}} mod']) {
     assert.ok(heli.includes(part), part)
   }
@@ -1260,7 +1260,7 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   const a = app()
   const pg = id => a.scope.pages.find(p => p.id === id)
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage']],
-    ['Relocate', ['relocate', 'heli', 'plane', 'rocket']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
+    ['Relocate', ['relocate', 'heli', 'plane', 'rocket', 'boat']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
     ['Street View', ['streetview']], ['Freeroam', ['freeroam']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
   assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'World Tour', 'Mayday Rescue'], 'the main pages, big')
   assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Freeroam', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
@@ -1693,6 +1693,26 @@ test('Rocket: its own buttons in the Shop and beside Relocate hire it, and its h
   assert.match(tile, /ng-if="data\.heli\.rocket && !data\.heli\.hired"[^>]*ng-click="hireRocket\(\)" ng-disabled="!data\.heli\.rocket\.hireAllowed"/, 'a tile in the Shop')
   assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm hire' : 'Hire EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,400}pre-flight check switches/)
 })
+test('Kelpie: its tab hires it, then one button switches between the truck and the Kelpie, and Back to my car ends it', () => {
+  const a = app()
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, kelpie: { hireAllowed: false } } })
+  assert.equal(a.scope.tabLabel(a.scope.tabs.find(t => t.id === 'boat'), a.scope.data), 'Hire EF-5 Kelpie')
+  a.scope.hireKelpie()
+  assert.ok(!a.commands.some(c => c.includes('hireKelpie')), 'nothing sent while it is not allowed')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, kelpie: { hireAllowed: true } } })
+  a.scope.hireKelpie()
+  assert.ok(a.commands.includes(fixed('hireKelpie()')), 'hire sent')
+  a.scope.setTab('route')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { kelpie: true, stage: 'out', switchAllowed: true, backAllowed: true } } })
+  assert.equal(a.scope.tab, 'boat', 'the hire opens its tab')
+  a.scope.kelpieSwitch()
+  assert.equal(a.commands.at(-1), fixed('kelpieSwitch()'), 'switch sent')
+  a.scope.backToCar()
+  assert.equal(a.commands.at(-1), fixed('backToCar()'), 'back sent')
+  assert.match(html, /ef-hire-kelpie[^]{0,2500}'Confirm hire' : 'Hire EF-5 Kelpie'/)
+  assert.match(html, /ef-kelpie-hired[^]{0,3000}Back in my truck/)
+  assert.equal(a.scope.helpFor('boat'), 'kelpie', 'its own help')
+})
 test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {
   const a = app()
   const arc = (extra) => ({ mostMetres: 2500000, canPick: true, me: { latitude: -36.85, longitude: 174.76 }, ...extra })
@@ -1932,7 +1952,7 @@ test('Radio tab: opens the radio page in the browser, shows what it plays, and c
   a.scope.data.radio.url = 'http://evil.example/radio")x("'
   a.scope.copyRadio()
   assert.equal(a.commands.length, count, 'only the radio address')
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'radio'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'radio'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket' || tab === 'boat'"`))
   for (const part of ['openRadio()', 'copyRadio()', 'data.radio.playing', 'Open radio', "help('extras')"]) assert.ok(panel.includes(part), part)
   assert.ok(help.includes('Radio Browser'), 'the help page says where the stations come from')
 })
@@ -1963,7 +1983,7 @@ test('every list of rows with a button keeps its rows between updates', () => {
 
 test('Time Trials tab: the free race car, races a track and runs the run buttons only when Lua allows them', () => {
   const a = app()
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'trials'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket' || tab === 'boat'"`))
   assert.ok(!html.includes('buyRaceCar'), 'nothing to buy: the race car is free')
   for (const part of ['raceTrack(tr)', 'trialBack()', "help('trials')", 'Last week', 'Race this track', 'data.trials.paused'])
     assert.ok(panel.includes(part), part + ' on the Time Trials tab')
@@ -2064,7 +2084,7 @@ test('Land Race and Leaderboard tab: copies the live page address, shows the rac
   assert.equal(a.commands.length, count + 1, 'one command')
   assert.equal(a.commands.at(-1), 'setClipboard("https://madmerick01.github.io/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/")', 'copies only, opens nothing')
   assert.equal(a.scope.intro.liveCopied, true)
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'race'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'race'"`), html.indexOf(`ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket' || tab === 'boat'"`))
   const address = panel.indexOf('copyLiveAddress()'), online = panel.indexOf('ng-if="data.standings"'), single = panel.indexOf('ng-if="!data.online"')
   assert.ok(address >= 0 && address < online && online < single, 'the address on top, then the race, then single player')
   for (const part of ['Copy address', 'Land race', 'Season leaderboard', 'How to play online', 'The land race is online only'])
@@ -2492,8 +2512,11 @@ test('Stuck? on the dash: Recover rig and the tow under the dash, and the tow ca
 })
 
 test('the heli card under the dash has Back to my car', () => {
-  const heli = corner.slice(corner.indexOf('ng-if="data.heli.hired"'))
+  const heli = corner.slice(corner.indexOf('ng-if="data.heli.hired && !data.heli.hired.kelpie"'))
   assert.ok(heli.slice(0, 900).includes('ng-click="backToCar()"') && heli.slice(0, 900).includes('Confirm: back to my car'))
+  // The Kelpie's has its switch too.
+  const boat = corner.slice(corner.indexOf('ng-if="data.heli.hired.kelpie"'))
+  assert.ok(boat.slice(0, 1500).includes('ng-click="kelpieSwitch()"') && boat.slice(0, 1500).includes('ng-click="backToCar()"'))
 })
 
 test('the dash line also tells of a loose trailer, low fuel, a tow fee, insurance debt and corp requests', () => {

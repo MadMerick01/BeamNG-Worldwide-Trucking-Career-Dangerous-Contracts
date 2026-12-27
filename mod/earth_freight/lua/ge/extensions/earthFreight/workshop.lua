@@ -681,6 +681,8 @@ function M.attach(c)
 
   function c:vehicleSwitched(oldId, id, player)
     if player and player ~= 0 or not id or id == oldId then return end
+    -- Between the truck and the hired Kelpie (kelpie.lua): neither is a change to the car.
+    if self.kelpieVehicle and (self:kelpieVehicle(id) or self:kelpieVehicle(oldId)) then return end
     local fromWalker = self.onFoot or (oldId and self.garage and self.garage.isWalker and self.garage:isWalker(oldId))
     if self:enteredDepotTruck(id, fromWalker) then return end
     self.partsCheckDue = true
@@ -690,6 +692,8 @@ function M.attach(c)
 
   function c:vehicleSpawned(vehicleId)
     if self:depotParkedVehicle(vehicleId) then return end
+    -- The hired Kelpie coming out beside the truck (kelpie.lua) is not a change to the car.
+    if self.kelpieVehicle and self:kelpieVehicle(vehicleId) then return end
     local event = self.selectorVehicle
     if event and self.clock - event.at < 15 and vehicleId then
       event.spawned = vehicleId

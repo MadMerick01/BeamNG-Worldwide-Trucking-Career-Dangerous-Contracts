@@ -681,7 +681,10 @@
       </div>
     </div>
     <div ng-if="data.rockets && !data.sightseeing.on" role="alert" style="margin:8px 0 0;padding:7px 10px;border:2px solid #eb5757;border-radius:6px;font-size:13px;"><b style="color:#eb5757;">JATO rockets are not allowed online.</b> While they are fitted you can't take jobs, and a job you are on pays nothing. Remove them in the parts menu.</div>
-        <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>{{data.heli.hired.plane ? 'Jahash hired.' : data.heli.hired.rocket ? 'Rocket hired.' : data.heli.packhorse ? 'Waler hired.' : (data.heli.truck ? 'Hover Rhino hired.' : 'Heli hired.')}}</b> Your car waits<span ng-if="data.heli.hired.car.distanceMetres != null && !data.heli.hired.car.near"> {{dist(data.heli.hired.car.distanceMetres)}} {{data.heli.hired.car.direction}}</span>.
+        <div ng-if="data.heli.hired.kelpie" class="ef-kelpie-banner" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>Kelpie hired.</b> <span ng-if="data.heli.hired.aboard">You are at its wheel.</span><span ng-if="!data.heli.hired.aboard">You are in your truck.</span>
+          <div style="margin-top:4px;"><button type="button" ng-click="kelpieSwitch()" ng-disabled="!data.heli.hired.switchAllowed" style="padding:4px 10px;">{{data.heli.hired.aboard ? 'Back in my truck' : 'Take the Kelpie\'s wheel'}}</button> <button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0a0f15',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="padding:4px 10px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button></div>
+          <div ng-if="data.heli.hired.feedback" role="status" style="margin-top:4px;font-size:13px;">{{data.heli.hired.feedback}}</div></div>
+        <div ng-if="data.heli.hired && !data.heli.hired.kelpie" style="margin:0 0 8px;padding:6px 10px;border:1px solid #f2c94c;border-radius:6px;color:#f2c94c;"><b>{{data.heli.hired.plane ? 'Jahash hired.' : data.heli.hired.rocket ? 'Rocket hired.' : data.heli.packhorse ? 'Waler hired.' : (data.heli.truck ? 'Hover Rhino hired.' : 'Heli hired.')}}</b> Your car waits<span ng-if="data.heli.hired.car.distanceMetres != null && !data.heli.hired.car.near"> {{dist(data.heli.hired.car.distanceMetres)}} {{data.heli.hired.car.direction}}</span>.
           <div style="margin-top:4px;"><button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0a0f15',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="padding:4px 10px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button></div></div>
         <div ng-if="data.stranded" style="margin:0 0 8px;padding:10px;border:1px solid #eb5757;border-radius:6px;">
           <div style="font-weight:bold;color:#eb5757;">Relocation not paid</div>
@@ -2985,7 +2988,7 @@
           <div ng-if="data.trials.feedback" role="status" style="margin-top:4px;color:#c9d6d2;">{{data.trials.feedback}}</div>
         </div>
       </div>
-      <div ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket'">
+      <div ng-if="tab === 'heli' || tab === 'plane' || tab === 'rocket' || tab === 'boat'">
         <div ng-if="!data.heli" style="color:#c9d6d2;">Heli flights open once you are in your car at your start or last save.</div>
         <div ng-if="data.heli.plane && !data.heli.hired && tab === 'plane'" class="ef-hire-plane" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="font-weight:bold;color:#9ccbe8;">Hire a Jahash</div>
@@ -3023,7 +3026,27 @@
           <div ng-if="data.heli.installed && data.heli.problem" style="margin-top:6px;color:#f2c94c;">{{data.heli.problem}}</div>
           <button type="button" ng-click="hireHeli()" ng-disabled="!data.heli.hireAllowed" ng-style="data.heli.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.armed ? 'Confirm hire' : (data.heli.packhorse ? 'Hire EF-2 Waler' : data.heli.truck ? 'Hire Hover Rhino' : 'Hire helicopter')}}<span ng-if="!data.heli.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
         </div>
-        <div ng-if="data.heli.hired" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
+        <div ng-if="data.heli.kelpie && !data.heli.hired && tab === 'boat'" class="ef-hire-kelpie" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+          <div style="font-weight:bold;color:#9ccbe8;">Hire a Kelpie</div>
+          <div style="font-size:13px;">Sail our own tug barge, the EF-5 Kelpie (early test version), for ${{data.heli.fee | number:0}} until you go back to your car. Its bow opens into a ramp your truck can drive up. <button type="button" class="ef-q" ng-click="help('kelpie')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button></div>
+          <div style="margin-top:4px;font-size:13px;">Park within {{short(data.heli.kelpie.searchMetres)}} of the sea, a lake or a wide river. It comes out in the nearest water at least {{short(data.heli.kelpie.minDepth)}} deep with room for it, its bow towards you, and your truck stays where it is.</div>
+          <div ng-if="data.heli.kelpie.problem" style="margin-top:6px;color:#f2c94c;">{{data.heli.kelpie.problem}}</div>
+          <button type="button" ng-click="hireKelpie()" ng-disabled="!data.heli.kelpie.hireAllowed" ng-style="data.heli.kelpie.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.kelpie.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.kelpie.armed ? 'Confirm hire' : 'Hire EF-5 Kelpie'}}<span ng-if="!data.heli.kelpie.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
+          <div ng-if="data.heli.kelpie.feedback" role="status" style="margin-top:4px;font-size:13px;">{{data.heli.kelpie.feedback}}</div>
+        </div>
+        <div ng-if="data.heli.hired.kelpie && tab === 'boat'" class="ef-kelpie-hired" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
+          <div style="font-weight:bold;color:#f2c94c;">Kelpie hired</div>
+          <div ng-if="data.heli.hired.stage === 'returning'" style="color:#c9d6d2;">Putting you back in your truck...</div>
+          <div style="font-size:13px;margin-top:4px;"><span ng-if="data.heli.hired.aboard">You are at the Kelpie's wheel.</span><span ng-if="!data.heli.hired.aboard">You are in your truck.</span><span ng-if="data.heli.hired.apartMetres != null && !data.heli.hired.carried"> Your truck and the Kelpie are {{dist(data.heli.hired.apartMetres)}} apart.</span><span ng-if="data.heli.hired.carried"> Your truck is on board.</span></div>
+          <div class="ef-kelpie-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
+            In the Kelpie, <b>W</b> and <b>S</b> drive it ahead and astern, <b>A</b> and <b>D</b> steer, and <b>O</b> opens or closes the bow ramp when it's going slower than 11 km/h. Sail it up to the shore, open the bow, then get back in your truck and drive up the ramp.
+          </div>
+          <button type="button" ng-click="kelpieSwitch()" ng-disabled="!data.heli.hired.switchAllowed" data-ef-cab="tap" style="margin-top:8px;padding:7px 12px;">{{data.heli.hired.aboard ? 'Back in my truck' : 'Take the Kelpie\'s wheel'}}</button>
+          <div ng-if="data.heli.hired.feedback" role="status" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.heli.hired.feedback}}</div>
+          <button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0a0f15',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="margin-top:8px;padding:7px 12px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button>
+          <div style="font-size:12px;color:#c9d6d2;margin-top:2px;">Ends the hire, only when you press it: you are put in your truck where it stands, and the Kelpie goes. Drive your truck off it first.</div>
+        </div>
+        <div ng-if="data.heli.hired && !data.heli.hired.kelpie" style="margin:0 0 8px;padding:10px;border:2px solid #f2c94c;border-radius:6px;">
           <div style="font-weight:bold;color:#f2c94c;">{{data.heli.hired.plane ? 'Jahash hired' : data.heli.hired.rocket ? 'Rocket hired' : data.heli.packhorse ? 'Waler hired' : (data.heli.truck ? 'Hover Rhino hired' : 'Helicopter hired')}}</div>
           <div ng-if="data.heli.hired.stage === 'spawning'" style="color:#c9d6d2;">Bringing the {{data.heli.craft}} out...</div>
           <div ng-if="data.heli.hired.stage === 'teleporting' || data.heli.hired.stage === 'swapping'" style="color:#c9d6d2;">Taking you back to your car. The terrain takes a few seconds to load.</div>

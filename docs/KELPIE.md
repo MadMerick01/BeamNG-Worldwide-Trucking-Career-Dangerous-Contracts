@@ -4,7 +4,8 @@
 
 A first drivable version of our own tug barge: a ferry's flared bow that opens on two doors, a folding ramp a truck drives
 up, an open well deck, a tug's house and wheelhouse aft, twin diesels under twin stacks and two water jets. It is in the
-game's own vehicle selector (Earth Freight, EF-5, a Boat). It isn't in the career yet: it can't be hired or bought.
+game's own vehicle selector (Earth Freight, EF-5, a Boat), and the career's Hire EF-5 Kelpie tab hires it beside the
+player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet.
 
 | What | Where |
 | --- | --- |
@@ -51,9 +52,28 @@ game's own vehicle selector (Earth Freight, EF-5, a Boat). It isn't in the caree
   length to where its node goes, the way the Waler holds its ramp, so a truck can drive up it. Another player's copy
   follows the value BeamMP brings in.
 
+## The hire
+
+[kelpie.lua](../mod/earth_freight/lua/ge/extensions/earthFreight/kelpie.lua), tested in
+[test_kelpie_hire.lua](../tests/test_kelpie_hire.lua).
+
+- Unlike the other hires it doesn't take the car's place: the truck stays parked and the Kelpie is a second vehicle.
+  Take the Kelpie's wheel and Back in my truck switch between them (within `SWITCH_METRES`, 1.5 km), and Back to my car
+  puts the player in the truck and takes the Kelpie away, but not with the truck on board.
+- Where it comes out: the earth adapter's `waterProbe` reads BeamNG.Earth's water near the truck. Earth's sea and lake
+  tiles are WaterBlocks kilometres across, over land too: a block's surface is at its position (tilted to the local
+  vertical at its middle), and there is water where the ground, which Earth's server carves under the sea, is below it.
+  A ray down from the surface finds piers and other objects on the bottom. Rivers come with their own width and depth.
+- `kelpie.find` looks at a 5 m grid within `SEARCH_METRES` (300 m) of the truck, and takes the nearest point where all
+  of a 48 m by 16 m patch, lined up with its bow pointing at the truck, is at least `MIN_DEPTH` (3 m) deep.
+- It is spawned with the game's safe spawn off (that drops a vehicle onto whatever is under it, here the sea floor),
+  the middle of its box `CENTRE_HEIGHT` above the water so it floats where it lands.
+- Only a test in the game can show how deep Earth's sea really is near the shore, whether the boat comes out level and
+  the right way round, and whether a second vehicle works on every server (each one counts against its car limit).
+
 ## Not done yet
 
-- Hiring or buying it in the career, and jobs by sea.
+- Buying it in the career, and jobs by sea.
 - The procedural rust, grime and deck-plate patterns of the concept pictures: the game model is in plain colours.
 - The ramp's hydraulic rams and the jets' turning nozzles don't move, so they are left out or fixed for now.
 - Its own engine sound: it uses the Waler's turbine, pitched down.

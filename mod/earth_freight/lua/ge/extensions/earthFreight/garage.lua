@@ -1048,6 +1048,25 @@ function M.new(environment)
     return id
   end
 
+  -- Hire EF-5 Kelpie (kelpie.lua): the boat put down on the water at (x, y), the middle of its box at height z, its bow
+  -- along heading (degrees, as depotVehicleGeometry gives it), the player staying in their truck. safeSpawn off: the
+  -- game's safe spawn drops a vehicle onto whatever is below it, which here is the sea floor. Returns its id, or nil
+  -- and why.
+  function g:spawnBoat(model, config, x, y, z, heading)
+    local vehicles = env.vehicles()
+    if type(vehicles) ~= 'table' or type(vehicles.spawnNewVehicle) ~= 'function' then return nil, 'spawn_unavailable' end
+    local ok, vehicle = pcall(function()
+      local r = math.rad(heading)
+      return vehicles.spawnNewVehicle(model, { config = copy(config), autoEnterVehicle = false, centeredPosition = true,
+        safeSpawn = false, pos = env.point(x, y, z), rot = env.upright(env.point(math.sin(r), math.cos(r), 0)) })
+    end)
+    if not ok then return nil, 'spawn_failed', tostring(vehicle) end
+    if not vehicle then return nil, 'spawn_failed' end
+    local id = vehicle:getID()
+    pcall(function() vehicle.playerUsable = true end)
+    return id
+  end
+
   -- Never move a linked unit separately. Only correct a newly placed unit
   -- below its checked pad, preserving the engine's horizontal pose and rotation.
   function g:raiseDepotUnit(id, frame, pad, offset)

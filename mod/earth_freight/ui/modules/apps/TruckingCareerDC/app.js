@@ -359,14 +359,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
-        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
+        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'boat', label: 'Hire EF-5 Kelpie' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
         { id: 'streetview', label: 'Street View' }, { id: 'freeroam', label: 'Freeroam' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
-        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane', 'rocket'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane', 'rocket', 'boat'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
@@ -436,7 +436,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.setTab(shown.indexOf(last) >= 0 ? last : shown[0])
       }
       // The help section for each tab, for the desk's ? button.
-      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', home: 'base',
+      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', boat: 'kelpie', home: 'base',
         streetview: 'extras', freeroam: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
@@ -471,7 +471,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // Truckers asking to join the player's corp, online.
         home: function (d) { return corpAsks(d) > 0 },
         relocate: function (d) { return !!(d.shipping && d.shipping.booking) },
-        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && d.beacon) },
+        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && !d.heli.hired.kelpie && d.beacon) },
         plane: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane && d.beacon) },
         rocket: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket && d.beacon) },
         // A new Mayday Rescue call, until the player has looked at it.
@@ -956,7 +956,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var autoOpen = [
         ['garage', function (d) { return !!d.carChange }], ['garage', function (d) { return !!d.partsChange }],
         ['garage', function (d) { return !!d.insurance }],
-        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket) }],
+        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && !d.heli.hired.kelpie) }],
+        ['boat', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.kelpie) }],
         ['plane', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane) }],
         ['rocket', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket) }],
         ['mayday', function (d) { return !!(d.mayday && d.mayday.running) }],
@@ -1868,6 +1869,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Heli flights: hire asks Lua to confirm, and so does Back to my car.
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
+      // Hire EF-5 Kelpie (kelpie.lua): asks Lua to confirm, like the other hires. Then one button switches between the truck and the Kelpie.
+      scope.hireKelpie = function () { var k = scope.data.heli && scope.data.heli.kelpie; if (k && k.hireAllowed) core('hireKelpie()') }
+      scope.kelpieSwitch = function () { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed) core('kelpieSwitch()') }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
       // Confirm and go to the rocket, under the landing-site map once a site is picked: hires it in one press (no second
       // Confirm hire) and closes the HUD's page, so the player is straight in the cockpit.

@@ -331,8 +331,13 @@ Your car stays where you left it. Back to my car takes you back to it, however f
 // You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned runs don't count, so try as often as you like until you make it. After a paid drop the contracts stay on the jobs board, but Take job is off and the card counts down the time to your next precursor drop.
 
 # kelpie | Kelpie
-The EF-5 Kelpie is our own tug barge. This is an early test version: it is in the game's own vehicle selector under Earth Freight, but it isn't in the career yet, so it can't be hired, bought or given jobs.
-Put it in water. W drives the twin water jets, up to about 200 km/h. S slows it down and then goes astern. A and D steer. It turns wide at speed and tight when slow.
+The EF-5 Kelpie is our own tug barge. This is an early test version, so it can't be bought or given jobs yet, but you can hire it to practise sailing it and driving your truck onto it. It is also in the game's own vehicle selector under Earth Freight.
+To hire it, park within {kelpieSearchMetres} m of the sea, a lake or a wide river and press Hire EF-5 Kelpie beside Relocate, then Confirm hire. It costs {heliFee} until you go back to your car.
+It comes out in the nearest water at least {kelpieMinDepth} m deep with room for it, its bow towards you. Your truck stays where it is. If there is no such water, the tab says how far away and how deep the nearest water is.
+Press Take the Kelpie's wheel to sail it, and Back in my truck to get back in your truck. Sail it up to the shore so the ramp reaches dry land, open the bow, then get back in your truck and drive up the ramp. You can switch back to your truck from up to {kelpieSwitchKm} km away.
+While the Kelpie is out, jobs, the garage and saving wait, as they do while you fly a hire.
+Back to my car ends the hire: you are put in your truck where it stands and the Kelpie goes. Drive your truck off it first.
+In the Kelpie, W drives the twin water jets, up to about 200 km/h. S slows it down and then goes astern. A and D steer. It turns wide at speed and tight when slow.
 Slow down and press O to open the bow: the doors swing out and the ramp folds down. Drive a truck up onto the open deck, then press O again to raise the ramp and close the bow. With the bow open it goes no faster than a crawl. On a gamepad the X button opens and closes the bow.
 Out of the water the jets do nothing, so it can't drive on land.
 
