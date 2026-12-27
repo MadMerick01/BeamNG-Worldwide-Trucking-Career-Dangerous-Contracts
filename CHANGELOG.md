@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 519 · 27 Dec 2026
+
+- **Paying for parts takes you straight back to your car.** In Buy parts, press Pay and then Yes, pay on the parts bill box, and the parts menu closes on its own, with your camera as it was. You no longer need to press Escape. Fitting cargo boxes to a trailer works the same way and puts you back in your truck.
+- The parts bill box has a new **Undo and leave** button. It puts your old parts back and closes the menu in one click, and nothing is charged.
+- If you can't pay yet, for example when you're short of money, the menu stays open so you can change the parts.
+- Your saves still work.
+
 ## Build 518 · 26 Dec 2026
 
 - **You can now click the controls in the EF-2 Waler's cockpit.** The red levers between the seats start and stop the engines, and the switches just left of them turn Assisted on or off. In the air, stopping the engines still takes two clicks.

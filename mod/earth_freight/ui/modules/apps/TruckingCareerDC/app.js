@@ -153,14 +153,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
     var lua = function (body) {
       if (typeof bngApi !== 'undefined' && bngApi.engineLua) bngApi.engineLua('if earthFreight_core then earthFreight_core.' + body + ' end')
     }
-    // Pay asks once more, as on the Garage tab, then pays this bill.
+    // Pay asks once more, as on the Garage tab, then pays this bill. Paid, Lua closes the parts menu.
+    var buttons = document.createElement('div')
+    buttons.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;'
     var cost = typeof data.cost === 'number' && isFinite(data.cost) ? data.cost : null
     if (data.payAllowed && serial > 0 && cost !== null) {
       var amount = '$' + Math.round(cost).toLocaleString('en-US')
       var pay = document.createElement('button')
       pay.type = 'button'
       pay.textContent = 'Pay ' + amount
-      pay.style.cssText = 'margin-top:10px;padding:7px 14px;background:#f2c94c;color:#0c1318;font-weight:bold;' +
+      pay.style.cssText = 'padding:7px 14px;background:#f2c94c;color:#0c1318;font-weight:bold;' +
         'border:none;border-radius:4px;cursor:pointer;'
       var asked = false
       pay.onclick = function () {
@@ -169,8 +171,23 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         pay.textContent = 'Paying...'
         lua('payPartsBill(' + serial + ')')
       }
-      box.appendChild(pay)
+      buttons.appendChild(pay)
     }
+    // Undo and leave puts the paid parts back and closes the parts menu: nothing is charged, so it does not ask twice.
+    if (serial > 0) {
+      var undo = document.createElement('button')
+      undo.type = 'button'
+      undo.textContent = 'Undo and leave'
+      undo.style.cssText = 'padding:7px 14px;background:transparent;color:#f2f6f5;font-weight:bold;' +
+        'border:1px solid #c9d6d2;border-radius:4px;cursor:pointer;'
+      undo.onclick = function () {
+        undo.disabled = true
+        undo.textContent = 'Undoing...'
+        lua('undoPartsBill(' + serial + ')')
+      }
+      buttons.appendChild(undo)
+    }
+    if (buttons.children.length) box.appendChild(buttons)
     line(box, String(data.hint || ''), 'margin-top:6px;color:#c9d6d2;font-size:13px;')
     document.body.appendChild(box)
     bill = box
@@ -1736,6 +1753,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         return arrow
       }
       scope.refuel = function () { if (scope.data.refuel && scope.data.refuel.allowed) core('refuel()') }
+      // Light the Fuel box at a pump when Refuel can fill the tank, so first-time players see where to refuel (MadMerick, 27 Dec).
+      scope.refuelLit = function (d) { var r = d && d.refuel; return !!(r && r.allowed && !r.full && r.atPump) }
       scope.abandonJob = function () { if (scope.data.abandonAllowed) core('abandonJob()') }
       scope.recoverRig = function () { if (scope.data.recover && !scope.data.recover.problem) core('recoverRig()') }
       // The special delivery: the EMP at the nearest Raider, one of the run's charges.
