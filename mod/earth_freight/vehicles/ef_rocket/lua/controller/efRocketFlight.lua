@@ -23,7 +23,10 @@ local SOUNDS = {
 }
 -- The cockpit's switches (earthFreightRocket/cockpit.lua): a click for each, the pre-flight checks' start-up sounds, the hum
 -- they leave, the countdown's beeps, the coast jobs' chime and what their switches do. tools/make_rocket_sounds.py makes them.
-for _, name in ipairs({ 'switch', 'power', 'computer', 'cabin', 'pumps', 'hum', 'tick', 'chime', 'fans', 'radio', 'puffs' }) do
+-- And the flight's big moments, heard by other players too: ignition, the hold-downs letting go, the sonic boom, the engines
+-- cutting, the frame creaking in space, the re-entry roar, the legs coming out and the tanks venting after touchdown.
+for _, name in ipairs({ 'switch', 'power', 'computer', 'cabin', 'pumps', 'hum', 'tick', 'chime', 'fans', 'radio', 'puffs',
+  'ignition', 'clamps', 'boom', 'spooldown', 'creak', 'plasma', 'legs', 'vent' }) do
   SOUNDS[name] = '/vehicles/ef_rocket/sounds/' .. name .. '.ogg'
 end
 -- Mission control's calls on the radio (earthFreightRocket/radio.lua), one file each, made by tools/make_rocket_radio.py.
@@ -69,6 +72,8 @@ local function round(x, step) return math.floor(x / step + 0.5) * step end      
 local function say(words, seconds) if gui and gui.message then gui.message('Rocket: ' .. words, seconds, 'efRocket') end end
 -- Asks for one of mission control's calls on the radio, by its id in radio.lua. Only on the pilot's own rocket.
 local function call(id) if rd then radio.call(rd, id) end end
+-- A countdown number on the radio: it goes at once (radio.now). Set further down, with the switches.
+local countNow
 local function shown(name) return tonumber(electrics.values[name]) or 0 end
 
 local function addInput(name)
@@ -132,10 +137,51 @@ local function startSounds()
   if loops then return end
   nodeList()
   loops = {}
-  for name, node in pairs({ rumble = 'a0', wind = 'a3' }) do
+  for name, node in pairs({ rumble = 'a0', wind = 'a3', plasma = 'a3' }) do
     local id = source(name, 'AudioDefaultLoop3D', node)
     if id then obj:setVolumePitchCT(id, 0, 1, 0, 0); obj:playSFX(id); loops[name] = id end
   end
+end
+
+-- The flight's big moments, once each, from the electrics values (so on another player's copy too). moment: what was last
+-- seen of them.
+local moments, moment = {}, {}
+local SPEED_OF_SOUND = 1235       -- km/h, low down
+local function bang(name, volume)
+  if moments[name] == nil then nodeList(); moments[name] = source(name, 'AudioDefault3D', name == 'creak' and 'a3' or 'a0') or false end
+  if moments[name] then obj:setVolume(moments[name], volume or 1); obj:playSFX(moments[name]) end
+end
+local function hearMoments(dt, power, down)
+  local m, e = moment, electrics.values
+  local km, kmh, away = shown('efr_km'), shown('efr_kmh'), shown('efr_legs_away')
+  m.off = power < 0.02 and (m.off or 99) + dt or 0
+  -- Ignition, and the landing burn's relight: the engines lighting after a rest. Coming in to land they may stop and
+  -- light again on the way down (landing): that is all one burn, heard once.
+  local falling = down == 0 and km < 5 and (e.efr_vsi or 0) < 0
+  if down > 0 then m.landing = false end
+  if power > 0.25 and (m.lastOff or 0) >= 3 and not m.landing then bang('ignition', 1); m.landing = falling end
+  if power > 0.25 then m.lit = true end
+  -- The engines cutting: in space they wind down, and after touchdown the tanks vent as well.
+  if power < 0.02 and m.lit and not (m.landing and down == 0) then
+    m.lit = false; bang('spooldown', 0.9)
+    if down > 0 then bang('vent', 0.8) end
+  end
+  m.lastOff = m.off > 0 and m.off or m.lastOff
+  if power > 0.25 then m.lastOff = 0 end
+  -- Lift-off: the hold-downs letting go as it leaves the pad.
+  if m.down and m.down > 0 and down == 0 and power > 0.25 and km < 0.5 and not m.cleared then m.cleared = true; bang('clamps', 0.9) end
+  if power < 0.02 then m.cleared = false end
+  -- The sonic boom, once on each climb through the speed of sound in the lower air.
+  if kmh >= SPEED_OF_SOUND and (m.kmh or 0) < SPEED_OF_SOUND and km < 25 and (e.efr_vsi or 0) > 0 and not m.boomed then m.boomed = true; bang('boom', 1) end
+  if kmh < 800 then m.boomed = false end
+  -- The legs coming back out before landing.
+  if m.away == 1 and away == 0 then bang('legs', 0.8) end
+  -- Coasting in space, the frame creaks now and then as it cools.
+  if shown('efr_w_space') > 0.5 and power < 0.02 then
+    m.creakIn = (m.creakIn or 12) - dt
+    if m.creakIn <= 0 then m.creakIn = 15 + math.random() * 25; bang('creak', 0.5) end
+  else m.creakIn = nil end
+  m.down, m.kmh, m.away = down, kmh, away
 end
 
 -- Which flame to show (FLAMES in tools/blender/rocket_materials.py): five lengths low down, two that spread where the air
@@ -180,8 +226,12 @@ local function show(dt)
   if loops then
     if loops.rumble then obj:setVolumePitchCT(loops.rumble, power > 0 and 0.35 + 0.65 * power or 0, 0.8 + 0.3 * power, 0, 0) end
     if loops.wind then obj:setVolumePitchCT(loops.wind, clamp(shown('efr_air') / 12, 0, 1) * 0.8, 0.7 + clamp(shown('efr_air') / 60, 0, 1) * 0.6, 0, 0) end
+    -- The re-entry roar grows with the belly's heat.
+    local hot = clamp((shown('efr_heat') - 300) / 1000, 0, 1)
+    if loops.plasma then obj:setVolumePitchCT(loops.plasma, hot * 0.9, 0.8 + 0.4 * hot, 0, 0) end
   end
   local down = shown('efr_down')
+  hearMoments(dt, power, down)
   if standing == 0 and down > 0 then
     if thump == nil then nodeList(); thump = source('thump', 'AudioDefault3D', 'a0') or false end
     if thump then obj:setVolume(thump, clamp(down, 0.3, 1)); obj:playSFX(thump) end
@@ -369,6 +419,11 @@ local function play(name, volume)
   if shots[name] then obj:setVolume(shots[name], volume or 1); obj:playSFX(shots[name]) end
 end
 
+countNow = function(id)
+  local now = rd and radio.now(rd, id)
+  if now then play('radio_' .. now, RADIO_VOLUME) end
+end
+
 -- The hum the checks leave behind them, louder with each one: 0 is quiet.
 local function setHum(level)
   if level > 0 and hum == nil then
@@ -387,7 +442,7 @@ countdown = function()
     local nxt = cockpit.nextCheck(cp)
     return say('pre-flight checks first. ' .. nxt.ask .. ' Click it on the HUD, or on the panel above the windscreen.', 8)
   end
-  play('tick'); call('count')
+  play('tick'); countNow('ten')
   say(string.format('countdown started: lift-off in %d seconds. Press S to hold it.', cockpit.COUNT), 3)
 end
 
@@ -417,6 +472,7 @@ switchNews = function(now, dt)
     local what = ev[1]
     if what == 'tick' then
       play('tick', ev[2] <= 3 and 1 or 0.7)
+      if radio.COUNT[ev[2]] then countNow(radio.COUNT[ev[2]]) end
       if ev[2] > cockpit.IGNITE_AT then say(string.format('%d...', ev[2]), 1.5) end
     elseif what == 'ignite' then flight.press(s); call('ignite'); say('ignition! ' .. cockpit.IGNITE_AT .. '...', 2)
     elseif what == 'liftoff' then flight.press(s)

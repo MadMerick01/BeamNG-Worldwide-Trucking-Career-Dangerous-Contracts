@@ -151,6 +151,79 @@ def puffs():
     return out
 
 
+# The flight's big moments (MadMerick, 27 Dec: "lets do all 10"): played from the electrics values, so other players hear
+# them too.
+def ignition():
+    """Seven engines lighting: a hard crack, a ragged bang or two as they catch, and a roar swelling into the rumble."""
+    t = _t(3.2)
+    crack = noise(len(t), 300, 9000, -.1) * np.exp(-t / .03) * 1.6 + np.sin(2 * np.pi * 45 * t) * np.exp(-t / .25) * 1.4
+    catch = sum(noise(len(t), 150, 5000, -.2) * np.exp(-np.maximum(t - a, 0) / .05) * (t > a) * .8 for a in (.12, .27))
+    roar = (noise(len(t), 25, 400, -.5) * 1.4 + noise(len(t), 400, 4000, -.3) * .4) * np.clip(t / .6, 0, 1)
+    return (crack + catch + roar * np.clip((3.2 - t) / 1.2, 0, 1)) * _edge(t, .001, .1)
+
+
+def clamps():
+    """The hold-downs letting go at lift-off: a heavy metal clunk and the ring of steel."""
+    t = _t(1.8)
+    clunk = (np.sin(2 * np.pi * 55 * t) * 1.2 + noise(len(t), 80, 2500, -.3) * .8) * np.exp(-t / .08)
+    ring = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / d) * a for f, d, a in ((310, .5, .35), (587, .35, .25), (1240, .2, .15)))
+    second = np.where(t > .09, (np.sin(2 * np.pi * 70 * t) * .7 + noise(len(t), 100, 2000) * .4) * np.exp(-np.maximum(t - .09, 0) / .06), 0)
+    return (clunk + ring + second) * _edge(t, .001, .3)
+
+
+def boom():
+    """Passing the speed of sound: a deep double thud, the cabin rattling for a moment after."""
+    t = _t(2.4)
+    thud = lambda at: np.where(t > at, (np.sin(2 * np.pi * 38 * (t - at)) * 1.3 + noise(len(t), 30, 600, -.4)) * np.exp(-np.maximum(t - at, 0) / .12), 0)
+    rattle = noise(len(t), 600, 6000, -.2) * (np.abs(np.sin(2 * np.pi * 23 * t)) ** 4) * np.exp(-t / .5) * .5
+    return (thud(0) + thud(.18) * .8 + rattle) * _edge(t, .002, .4)
+
+
+def spooldown():
+    """The engines cutting: the roar falling away in pitch and power, a last cough, then quiet."""
+    t = _t(3.6)
+    fall = np.clip(1 - t / 2.6, 0, 1) ** 1.5
+    whine = _sweep(t, 900, 120, .5) * .3 * fall
+    roar = (noise(len(t), 25, 300, -.5) * 1.2 + noise(len(t), 300, 3000, -.3) * .5 * fall) * fall
+    cough = np.where(t > 2.2, noise(len(t), 60, 1500) * np.exp(-np.maximum(t - 2.2, 0) / .07) * .5, 0)
+    return (roar + whine + cough) * _edge(t, .01, .3)
+
+
+def creak():
+    """The frame cooling in space: a slow groan of metal and a few sharp ticks."""
+    t, out = _t(2.2), np.zeros(int(RATE * 2.2))
+    out += _sweep(t, 140, 95, 1.2) * np.sin(np.pi * np.clip(t / 1.4, 0, 1)) ** 2 * .35 * (1 + .5 * np.sin(2 * np.pi * 9 * t))
+    for at in (.3, .95, 1.35, 1.9):
+        u = t - at
+        out += np.where(u > 0, (noise(len(t), 2000, 9000) * .6 + np.sin(2 * np.pi * 3100 * t) * .4) * np.exp(-np.maximum(u, 0) / .006), 0)
+    return out * _edge(t, .01, .2)
+
+
+def plasma(seconds=5):
+    """Re-entry: a low roar of air torn apart, with the heat tiles crackling. Loops."""
+    n = int(RATE * seconds)
+    crackle = noise(n, 800, 7000, -.2)
+    crackle = np.sign(crackle) * np.abs(crackle) ** 3 / 6
+    return noise(n, 20, 260, -.5) * 1.4 + noise(n, 260, 2200, -.3) * .5 + crackle * .5
+
+
+def legs():
+    """The landing legs coming back out: a hydraulic whine, a slide, and four clunks as they lock."""
+    t, out = _t(2.6), np.zeros(int(RATE * 2.6))
+    out += (_sweep(t, 300, 520, .8) * .25 + noise(len(t), 400, 3000, -.3) * .3) * np.clip(t / .2, 0, 1) * np.clip((1.9 - t) / .2, 0, 1)
+    for k, at in enumerate((1.95, 2.02, 2.1, 2.16)):
+        u = t - at
+        out += np.where(u > 0, (np.sin(2 * np.pi * (85 + 6 * k) * u) + noise(len(t), 100, 3000) * .5) * np.exp(-np.maximum(u, 0) / .05) * .9, 0)
+    return out * _edge(t, .01, .15)
+
+
+def vent():
+    """After touchdown: the tanks venting, a long hiss that rushes out and slowly dies away."""
+    t = _t(6.0)
+    shape = np.clip(t / .25, 0, 1) * np.exp(-t / 2.4)
+    return (noise(len(t), 1200, 10000, -.1) * .8 + noise(len(t), 150, 1200, -.3) * .4) * shape * _edge(t, .01, .5)
+
+
 if __name__ == '__main__':
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     target.mkdir(parents=True, exist_ok=True)
@@ -159,4 +232,8 @@ if __name__ == '__main__':
     save('hum.ogg', hum(), target)
     for name, make in (('switch', switch), ('power', power), ('computer', computer), ('cabin', cabin), ('pumps', pumps),
                        ('tick', tick), ('chime', chime), ('fans', fans), ('radio', radio), ('puffs', puffs)):
+        save(name + '.ogg', make(), target, loop=False)
+    save('plasma.ogg', plasma(), target)
+    for name, make in (('ignition', ignition), ('clamps', clamps), ('boom', boom), ('spooldown', spooldown), ('creak', creak),
+                       ('legs', legs), ('vent', vent)):
         save(name + '.ogg', make(), target, loop=False)

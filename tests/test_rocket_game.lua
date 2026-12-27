@@ -80,7 +80,7 @@ for _, n in ipairs(NODES) do round = round + n.mass * ((n.x ^ 2 + n.y ^ 2) / 2 +
 local flight = require('earthFreightRocket/flight')
 
 local function game(remote)
-  local g = { said = {}, sounds = {}, loops = {}, logged = {}, modes = {}, pushes = 0, hardest = 0, spin = 0, top = 0 }
+  local g = { said = {}, sounds = {}, played = {}, loops = {}, logged = {}, modes = {}, pushes = 0, hardest = 0, spin = 0, top = 0 }
   local X, Y, Z = vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)
   local pos, vel, w = vec3(0, 0, mid.z), vec3(0, 0, 0), vec3(0, 0, 0)
   local legs, dv, turn = { 0, 0, 0, 0 }, vec3(0, 0, 0), vec3(0, 0, 0)
@@ -104,7 +104,7 @@ local function game(remote)
     getNodePosition = function(_, cid) return place(NODES[cid + 1]) - arm(ref) end, getNodeMass = function(_, cid) return NODES[cid + 1].mass end,
     castRayStatic = function(_, from, way, max) T.check(way.z == -1, 'down'); return from.z > 0 and from.z < max and from.z or max end,
     createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path); g.sounds[#g.sounds + 1] = path; return path end,
-    setVolumePitchCT = function(_, id, volume, pitch) g.loops[id] = { volume, pitch } end, setVolume = function() end, playSFX = function() end,
+    setVolumePitchCT = function(_, id, volume, pitch) g.loops[id] = { volume, pitch }; if id:find('plasma', 1, true) then g.plasmaMost = math.max(g.plasmaMost or 0, volume) end end, setVolume = function() end, playSFX = function(_, id) g.played[id] = (g.played[id] or 0) + 1 end,
     addParticleByNodesRelative = function(_, a, b) T.check(a and b, 'two nodes'); g.smoke = true end,
     addParticleByNodes = function(_, a, b) T.check(a and b, 'two nodes'); g.trail = pos.z end,
     applyForceVector = function(_, cid, f)
@@ -216,6 +216,7 @@ g.c.toggleEngines(); g.run(25); T.check(e('power') == 0 and lit() == 0 and g.sai
 -- The pilot's steps: to space, at a slow machine's 25 frames a second, and home, W giving the go for each step two seconds
 -- after it is asked, and the stick held over the whole way, which does nothing.
 g.c.handFlying = false; g.c.reset(); g.run(1)
+g.played, g.plasmaMost = {}, 0
 local function heard(name) for _, path in ipairs(g.sounds) do if path:find('/' .. name .. '.ogg', 1, true) then return true end end end
 T.check(g.told.steps and g.told.steps.askId == 'ignite' and g.told.steps.ask:find('Pre-flight checks', 1, true) and g.told.steps.key == '', 'the HUD asks for the pre-flight checks')
 T.eq(#g.told.steps.list, 7, 'and lists the seven steps'); T.eq(#g.told.steps.checks, 4, 'and the four checks')
@@ -288,9 +289,17 @@ T.check(heard('chime'), 'a chime as a job comes up')
 local radio = {}
 for _, path in ipairs(g.sounds) do local id = path:match('/radio/(%w+)%.ogg$'); if id then radio[#radio + 1] = id; radio[id] = true end end
 print('radio: ' .. table.concat(radio, ' '))
-T.check(radio.arm or radio.count, 'mission control calls the last check, or the countdown after it')
+T.check(radio.arm or radio.ten, 'mission control calls the last check, or the countdown after it')
 for _, id in ipairs({ 'batt1', 'hold', 'ignite', 'liftoff', 'lean', 'boost', 'cutoff', 'belly',
-  'top', 'fixed', 'missed', 'reentry', 'glow', 'cooled', 'burn', 'hover', 'touchdown' }) do T.check(radio[id], 'mission control calls ' .. id) end
+  'top', 'fixed', 'missed', 'reentry', 'glow', 'cooled', 'burn', 'hover', 'touchdown', 'nine', 'four' }) do T.check(radio[id], 'mission control calls ' .. id) end
+-- The flight's big moments, each as often as it happens.
+local function plays(name) return g.played['/vehicles/ef_rocket/sounds/' .. name .. '.ogg'] or 0 end
+print(('moments: ignition %d, clamps %d, boom %d, spooldown %d, creak %d, legs %d, vent %d, plasma loudest %.2f'):format(plays('ignition'),
+  plays('clamps'), plays('boom'), plays('spooldown'), plays('creak'), plays('legs'), plays('vent'), g.plasmaMost or 0))
+T.eq(plays('ignition'), 2, 'the engines light with a bang at lift-off and once more for the landing burn')
+T.eq(plays('clamps'), 1, 'the hold-downs let go at lift-off'); T.eq(plays('boom'), 1, 'one sonic boom on the way up')
+T.eq(plays('spooldown'), 1, 'the engines wind down at cut-off'); T.eq(plays('legs'), 1, 'the legs come out before landing')
+T.check(plays('creak') >= 5, 'the frame creaks now and then in space'); T.check(g.plasmaMost > 0.8, 'and re-entry roars')
 T.check(g.told.steps.checks and not g.told.steps.checks[1].done and g.told.steps.key == '', 'down, every switch is off again for the next flight')
 local marks = 0
 for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1; T.check(words:find('out of shape by 0.0', 1, true), words) end end
@@ -345,6 +354,7 @@ for _, up in ipairs({ 0.02, 1, 3 }) do
 end
 -- A reset high up leaves them lit, so it still comes home.
 g.launch(); g.teleport(5000); g.run(1); T.check(e('w_engines') == 1, 'still lit up high')
-g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
+T.check(plays('vent') >= 1, 'the tanks vent after touchdown')
+g = game(true); g.run(4); electrics.values.efr_power = 0.8; g.run(1); T.eq(plays('ignition'), 1, 'another player hears it light'); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
 T.done('test_rocket_game')

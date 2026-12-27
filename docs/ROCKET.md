@@ -60,8 +60,10 @@ preface the rocket ignition".
 
 MadMerick, 27 Dec: the "Aussie radio heavy" voice lines, "please add these to the rocket flight". Rapide is the rocket's call sign.
 
-- `LINES` in `radio.lua`: 26 short calls, one for each check, the countdown and its hold, each step, the coast jobs (FANS and
-  COMMS have their own), a job put right, and anything done for the pilot (a step that went by itself or a job left alone).
+- `LINES` in `radio.lua`: 36 short calls, one for each check, the countdown and its hold, each step, every coast job, a job
+  put right, and anything done for the pilot (a step that went by itself or a job left alone).
+- The countdown is spoken from ten down to four (`COUNT`), each number at once (`now`), never queued: ignition's call comes at
+  three.
 - The flight's own moments come once a flight from `watch`: leaning onto its course past 800 m, belly first as the coast
   starts, a course correction, the top of the arc, the glow in the fall and, once it has stopped glowing for `COOL` seconds,
   through the heat. Waiting 2 km up and over the landing site come from the Arc's news.
@@ -70,6 +72,18 @@ MadMerick, 27 Dec: the "Aussie radio heavy" voice lines, "please add these to th
 - The files are `vehicles/ef_rocket/sounds/radio/<id>.ogg`. The voice is Kokoro-82M (Apache 2.0), its British `bm_george` with
   the vowels moved towards Australian, through a narrow, hissing radio. `tools/make_rocket_radio.py` makes them again, and
   prints each length for `LINES`.
+
+## The big moments
+
+MadMerick, 27 Dec: "lets do all 10" (more sound). `tools/make_rocket_sounds.py` makes them, and `hearMoments` in
+`efRocketFlight.lua` plays them from the electrics values, so another player's copy hears them too.
+
+- **ignition:** the engines lighting after at least 3 s off: at lift-off and for the landing burn. Coming in to land below
+  5 km the engines may stop and light again; that is one burn, heard once, with no wind-down between.
+- **clamps:** leaving the pad with the engines lit. **boom:** climbing through 1,235 km/h below 25 km, once a climb.
+- **spooldown:** the engines cutting (not mid-landing). On the ground it brings **vent**, the tanks hissing out.
+- **creak:** coasting in space with the engines off, every 15 to 40 s. **legs:** the legs coming back out at 60 m.
+- **plasma:** a loop beside the rumble and wind, as loud as the belly is hot (300 to 1,300 °C on the heat dial).
 
 ## Boost
 

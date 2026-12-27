@@ -12,7 +12,6 @@ M.LINES = {
   busa = { 'Main power is good. Computers are online.', 3.9 },
   cabin = { 'Cabin pressure is good.', 2.7 },
   arm = { 'Engines armed. You are go for launch.', 3.2 },
-  count = { 'Starting the count. Ten seconds.', 3.1 },
   hold = { 'Holding the count. Ready when you are.', 3.4 },
   ignite = { 'Ignition. All seven engines lit.', 3.3 },
   liftoff = { 'Lift-off! We have lift-off.', 2.7 },
@@ -33,10 +32,23 @@ M.LINES = {
   hover = { 'Right over the pad. Set her down gently.', 3.6 },
   touchdown = { 'Touchdown! Welcome back, Rapide.', 3.1 },
   missed = { 'We\'ve got that one for you, Rapide.', 3.1 },
+  -- The coast jobs that had no call of their own.
+  vent = { 'Tank pressure\'s climbing. Let a bit out for us.', 3.7 },
+  o2 = { 'Your air\'s going stale. Switch on the oxygen.', 3.9 },
+  heat = { 'Your windows are fogging up. Hit the heaters.', 3.7 },
+  rcsb = { 'You\'ve got a slow roll. Fire the small thrusters to steady her.', 4.7 },
+  -- The countdown, spoken from ten down to four. Ignition comes at three.
+  ten = { 'Ten.', 1.4 },
+  nine = { 'Nine.', 1.5 },
+  eight = { 'Eight.', 1.4 },
+  seven = { 'Seven.', 1.5 },
+  six = { 'Six.', 1.4 },
+  five = { 'Five.', 1.6 },
+  four = { 'Four.', 1.4 },
 }
 M.GAP = 0.3                      -- seconds of quiet between two calls
 M.STALE = 8                      -- a call that has waited this long is dropped
-M.PAD = { batt1 = true, busa = true, cabin = true, arm = true, count = true, hold = true }   -- the calls on the pad
+M.PAD = { batt1 = true, busa = true, cabin = true, arm = true, hold = true }   -- the calls on the pad
 M.TURN_FROM = 800                -- metres up where the climb leans onto its course (flight.ARC_TURN_FROM)
 
 function M.new() return { queue = {}, left = 0, seen = {} } end
@@ -50,6 +62,16 @@ function M.call(r, id)
     if M.PAD[id] and M.PAD[q.id] then table.remove(r.queue, i) end
   end
   r.queue[#r.queue + 1] = { id = id, waited = 0 }
+end
+
+-- The countdown's number for each second left (cockpit.lua's ticks, from 9), and ten as it starts.
+M.COUNT = { [10] = 'ten', [9] = 'nine', [8] = 'eight', [7] = 'seven', [6] = 'six', [5] = 'five', [4] = 'four' }
+
+-- A countdown number: it can't wait its turn, so it goes now and clears whatever was waiting. Returns the id to play now.
+function M.now(r, id)
+  if not M.LINES[id] then return nil end
+  r.queue, r.left = {}, M.LINES[id][2]
+  return id
 end
 
 -- One frame: returns the id of the call to start playing now, or nil.
