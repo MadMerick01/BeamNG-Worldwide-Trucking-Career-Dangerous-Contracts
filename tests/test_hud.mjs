@@ -389,7 +389,7 @@ test('the HUD keeps money, Save, the message and the load outside the tabs', () 
 })
 test('the Tips tab is gone and shipping has its own Relocate tab', () => {
   const a = app()
-  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'plane', 'rocket', 'home', 'tour', 'streetview', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
+  assert.deepEqual([...a.scope.tabs.map(t => t.id)], ['route', 'town', 'garage', 'relocate', 'heli', 'plane', 'rocket', 'home', 'tour', 'streetview', 'freeroam', 'radio', 'stickman_gps', 'mayday', 'race', 'trials'])
   assert.ok(!html.includes(`tab === 'tips'`), 'no Tips tab')
   const garage = html.slice(html.indexOf(`ng-if="tab === 'garage'"`), html.indexOf(`ng-if="tab === 'relocate'"`))
   const shipping = html.slice(html.indexOf(`ng-if="tab === 'relocate'"`))
@@ -1232,7 +1232,7 @@ test('real businesses: the job card names the business, counts down the last met
 test('Street View has its own tab with sightseeing, and the header only shows a marker while it is on', () => {
   const a = app()
   assert.equal(a.scope.tabs.find(tab => tab.id === 'streetview').label, 'Street View')
-  const panel = html.slice(html.indexOf(`ng-if="tab === 'streetview'"`), html.indexOf(`ng-if="tab === 'radio'"`))
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'streetview'"`), html.indexOf(`ng-if="tab === 'freeroam'"`))
   for (const part of ['openStreetView()', 'stopStreetView()', 'copyStreetView()', 'goSightseeing()', 'Turn on', 'Turn off', 'Open again'])
     assert.ok(panel.includes(part), part + ' on the Street View tab')
   const header = desk.slice(0, desk.indexOf('class="ef-panel"'))
@@ -1244,14 +1244,26 @@ test('Street View has its own tab with sightseeing, and the header only shows a 
   a.scope.setTab('streetview'); assert.equal(a.scope.tab, 'streetview')
 })
 
+test('Freeroam has its own tab under Street View, and its button goes sightseeing', () => {
+  const a = app()
+  const pages = a.scope.minorPages.map(p => p.id)
+  assert.equal(pages.indexOf('freeroam'), pages.indexOf('streetview') + 1, 'right under Street View in the More list')
+  assert.equal(a.scope.helpFor('freeroam'), 'extras')
+  const panel = html.slice(html.indexOf(`ng-if="tab === 'freeroam'"`), html.indexOf(`ng-if="tab === 'radio'"`))
+  assert.match(panel, /ng-click="goSightseeing\(\)"[^>]*>Freeroam<\/button>/, 'a Freeroam button that goes sightseeing')
+  a.state({ state: 'READY', sightseeing: { allowed: true } })
+  a.scope.setPage(a.scope.pages.find(p => p.id === 'freeroam')); assert.equal(a.scope.tab, 'freeroam')
+  a.scope.goSightseeing(); assert.ok(a.commands.at(-1).includes('goSightseeing()'))
+})
+
 test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race, Mayday Rescue, Street View and Radio have their own', () => {
   const a = app()
   const pg = id => a.scope.pages.find(p => p.id === id)
   assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage']],
     ['Relocate', ['relocate', 'heli', 'plane', 'rocket']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
-    ['Street View', ['streetview']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
+    ['Street View', ['streetview']], ['Freeroam', ['freeroam']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
   assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'World Tour', 'Mayday Rescue'], 'the main pages, big')
-  assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
+  assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Freeroam', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
   assert.equal(a.scope.tabs.at(-2).label, 'Land Race')
   assert.equal(a.scope.tabs.at(-1).label, 'Time Trials')
   assert.ok(desk.includes('ng-repeat="p in mainPages"') && desk.includes('ng-repeat="p in minorPages"') && desk.includes('ng-repeat="t in pageTabs(pageOf(tab))"'))

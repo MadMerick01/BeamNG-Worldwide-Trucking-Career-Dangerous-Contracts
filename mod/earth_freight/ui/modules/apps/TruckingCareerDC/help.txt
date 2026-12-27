@@ -436,7 +436,7 @@ Every track is listed with who made it, its stars and how many raced it. Put in 
 Delete removes a player track for good. It asks twice, and a track that's on this week can't be deleted.
 To pick next week's tracks yourself, press Next week on three tracks, then Set next week. Leave it and next week gets the random pick. Use the random pick undoes your choice.
 
-# extras | Street View, sightseeing and radio
+# extras | Street View, freeroam, sightseeing and radio
 Open Dispatch > More > Radio. For browser playback, choose Open radio.
 For dash audio on Windows 10/11 x64, keep your current mod. BeamNG.Earth Add-ons and the standard single-player ZIP include the controls. On BeamMP the server supplies them. You only need the separate player once per PC.
 Choose Download Radio Player. This enables the controls and copies the link in case the browser does not open. Save TruckingRadio.exe in a permanent folder and double-click it. If you already have it from the combined ZIP, run that copy and choose Enable cab radio.
@@ -449,6 +449,7 @@ The start page opens once every time you load in, online too. Online, the name b
 Open Stickman GPS from Dispatch to see it in the browser window. The arrow shows which way your truck is facing. Stickman GPS plans a route to your delivery's pickup or drop-off and can read out the turns. It needs an internet connection for its maps and routes. If its online route planner is down, it shows the route from the game's own GPS instead, without turn-by-turn directions, when the game's GPS is set to the same place. It switches back to the online route as soon as it can. Choose Open expanded map or use the pop-out button for the full-size map. Open Settings to choose a destination, vehicle profile or map appearance.
 Street View's own settings, like pop out, zoom and how often it updates, are on its page in the browser.
 Go sightseeing saves your game and swaps your truck for a free car, so you can teleport anywhere and look around. Return to your job brings it all back.
+Want to freeroam? Open Dispatch > More > Freeroam and press Freeroam. It does the same as Go sightseeing: drive anywhere with no job, then press Return to your job to get your truck back.
 
 # tour | World Tour
 Open World Tour to read the offer. Accept the contract and choose Begin expedition to travel. Complete the last checkpoint to earn a one-time $500,000 prize on top of the $2,500,000 sponsorship.
