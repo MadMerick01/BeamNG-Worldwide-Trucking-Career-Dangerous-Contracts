@@ -34,7 +34,7 @@ local RADIO_VOLUME = 1
 -- While mission control talks, the engines, the wind and the re-entry roar drop to DUCK of their loudness, so every word
 -- carries (MadMerick, 27 Dec: "great but way too quiet").
 local DUCK, ducked = 0.45, 1
-local HUM = { batt1 = 0.15, busa = 0.22, cabin = 0.3, arm = 0.38 }   -- how loud the hum is once each check is done
+local HUM = { batt1 = 0.15, busa = 0.22, cabin = 0.3, dest = 0.3, arm = 0.38 }   -- how loud the hum is once each check is done
 
 local flight, s
 local cockpit, cp                -- the switches, and the state of this rocket's
@@ -158,6 +158,9 @@ end
 -- The loops (rumble, wind, re-entry roar) for the pilot: their loudness and pitch sent to the HUD ten times a second, or at
 -- once when one starts or stops. The HUD stops them if it hears nothing for a moment. True when the HUD has them.
 local loopsSent, loopsWait, humLevel = {}, 0, 0      -- humLevel: the cockpit hum's loudness (setHum)
+-- The hum is quiet (HUM_SHARE of its level) and fades out over HUM_FADE seconds once the rocket leaves the ground (MadMerick,
+-- 28 Dec: "the constant noise ... its actually annoying").
+local HUM_SHARE, HUM_FADE, humFade = 0.35, 3, 1
 local function loopsToHud(level, dt)
   if v.mpVehicleType == 'R' or not (guihooks and guihooks.trigger) then return false end
   loopsWait = loopsWait + dt
@@ -253,6 +256,8 @@ local function show(dt)
     for _, id in pairs(loops) do obj:playSFX(id) end
   end
   ducked = ducked + (((rd and rd.left > 0.2) and DUCK or 1) - ducked) * math.min(1, dt * 6)
+  local flying = shown('efr_down') == 0 and (power > 0.02 or shown('efr_km') > 0.05)
+  humFade = clamp(humFade + (flying and -1 or 1) * dt / HUM_FADE, 0, 1)
   -- The re-entry roar grows with the belly's heat.
   local hot = clamp((shown('efr_heat') - 300) / 1000, 0, 1)
   local air = shown('efr_air')
@@ -260,14 +265,14 @@ local function show(dt)
     rumble = { (power > 0 and 0.35 + 0.65 * power or 0) * ducked, 0.8 + 0.3 * power },
     wind = { clamp(air / 12, 0, 1) * 0.8 * ducked, 0.7 + clamp(air / 60, 0, 1) * 0.6 },
     plasma = { hot * 0.9 * ducked, 0.8 + 0.4 * hot },
-    hum = { humLevel, 0.9 + 0.3 * humLevel },
+    hum = { humLevel * HUM_SHARE * humFade, 0.9 + 0.3 * humLevel },
   }
   -- The pilot hears them through the HUD, as the 3D sound goes quiet very high up (MadMerick, 27 Dec: "250km height").
   local flat = loopsToHud(level, dt)
   if loops then
     for name, id in pairs(loops) do obj:setVolumePitchCT(id, flat and 0 or level[name][1], level[name][2], 0, 0) end
   end
-  if hum then obj:setVolumePitchCT(hum, flat and 0 or humLevel, level.hum[2], 0, 0) end
+  if hum then obj:setVolumePitchCT(hum, flat and 0 or level.hum[1], level.hum[2], 0, 0) end
   local down = shown('efr_down')
   hearMoments(dt, power, down)
   if standing == 0 and down > 0 then
@@ -481,7 +486,7 @@ countdown = function()
   if started == 'counting' then return say('the countdown is running. Press S to hold it.', 4) end
   if started == 'checks' then
     local nxt = cockpit.nextCheck(cp)
-    return say('pre-flight checks first. ' .. nxt.ask .. ' Click it on the HUD, or on the panel above the windscreen.', 8)
+    return say('pre-flight checks first. ' .. nxt.ask .. (nxt.hud and '' or ' Click it on the HUD, or on the panel above the windscreen.'), 8)
   end
   play('tick'); countNow('ten')
   say(string.format('countdown started: lift-off in %d seconds. Press S to hold it.', cockpit.COUNT), 3)

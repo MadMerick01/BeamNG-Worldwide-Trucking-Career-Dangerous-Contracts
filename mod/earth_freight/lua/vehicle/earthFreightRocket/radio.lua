@@ -11,6 +11,7 @@ M.LINES = {
   batt1 = { 'Battery one is on. She\'s waking up.', 3.4 },
   busa = { 'Main power is good. Computers are online.', 3.9 },
   cabin = { 'Cabin pressure is good.', 2.7 },
+  dest = { 'Landing site locked in. Good choice, Rapide.', 4.1 },
   arm = { 'Engines armed. You are go for launch.', 3.2 },
   hold = { 'Holding the count. Ready when you are.', 3.4 },
   ignite = { 'Ignition. All seven engines lit.', 3.3 },
@@ -48,7 +49,7 @@ M.LINES = {
 }
 M.GAP = 0.3                      -- seconds of quiet between two calls
 M.STALE = 8                      -- a call that has waited this long is dropped
-M.PAD = { batt1 = true, busa = true, cabin = true, arm = true, hold = true }   -- the calls on the pad
+M.PAD = { batt1 = true, busa = true, cabin = true, dest = true, arm = true, hold = true }   -- the calls on the pad
 M.TURN_FROM = 800                -- metres up where the climb leans onto its course (flight.ARC_TURN_FROM)
 
 function M.new() return { queue = {}, left = 0, seen = {} } end

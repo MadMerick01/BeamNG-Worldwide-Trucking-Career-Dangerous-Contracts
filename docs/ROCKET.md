@@ -45,8 +45,15 @@ MadMerick, 27 Dec: "preflight checks and countdown, and also buttons to press on
 no bar timing. There should be instructions for player", and "the preflight buttons can have various startup/hum sounds that
 preface the rocket ignition".
 
-- **Pre-flight checks:** `CHECKS` in `cockpit.lua`, four overhead switches in turn (BATT 1, BUS A, CABIN, ARM). Each plays its
-  own start-up sound and turns up the cockpit's hum (`HUM` in `efRocketFlight.lua`). Out of turn, it says which comes first.
+- **Pre-flight checks:** `CHECKS` in `cockpit.lua`, in turn: BATT 1, BUS A, CABIN, the landing site (`dest`) and ARM. Each
+  plays its own start-up sound and turns up the cockpit's hum (`HUM` in `efRocketFlight.lua`). Out of turn, it says which
+  comes first.
+- **Landing site:** MadMerick, 28 Dec: "choose the destination as part of the launch, after you have pressed the first few
+  buttons the ui should show the map ... with a confirm button to close it ... the hire button can just place the rocket".
+  `dest` has `hud = true` and no cockpit switch: while it is the one to do, the HUD covers the screen with the Arc's map
+  (`.ef-rocket-pick`, `rocketPicking()`), and Confirm flips it. Hiring only places the rocket.
+- **The hum** plays at `HUM_SHARE` of its level and fades out over `HUM_FADE` seconds once the rocket leaves the ground
+  (MadMerick, 28 Dec: "the constant noise ... its actually annoying").
 - **Countdown:** with the checks done, W (or I) starts `COUNT` seconds, a beep each second. At `IGNITE_AT` it presses the
   ignite step and at nought lift-off, so both count as the pilot's. S holds it until the engines light.
 - **Coast jobs:** `JOBS`, `JOB_COUNT` of them a flight, from `JOB_FIRST` seconds into the coast and then every `JOB_GAP`, none

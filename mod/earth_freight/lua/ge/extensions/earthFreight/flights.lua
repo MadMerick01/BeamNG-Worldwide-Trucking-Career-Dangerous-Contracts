@@ -146,15 +146,14 @@ function M.attach(c)
 
   -- Hire helicopter: the first press asks to confirm. The helicopter takes the car's place where it
   -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead, 'rocket' the rocket.
-  -- now: the rocket's Confirm and go to the rocket, under its landing-site map, which is its own confirm.
-  function c:hireHeli(which, now)
+  function c:hireHeli(which)
     which = (which == 'plane' or which == 'rocket') and which or 'heli'
     local problem = self:hireProblem(which)
     if problem then
       self.heliArmed, self.heliFeedback = false, problem
       return false
     end
-    if self.heliArmed ~= which and not (now and which == 'rocket') then
+    if self.heliArmed ~= which then
       self.heliArmed = which
       self.heliFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the ' .. self:craftName(which) .. ' until you go back to your car.'
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'

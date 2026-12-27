@@ -398,7 +398,7 @@
     <div ng-if="flightMode.name && flightMode.steps" class="ef-steps">
       <div class="ef-steplist"><span ng-repeat="st in flightMode.steps.list" ng-class="{'ef-done': st.done, 'ef-auto': st.done === 'auto', 'ef-now': st.id === flightMode.steps.askId}" title="{{st.done === 'auto' ? 'It did this by itself' : st.done ? 'You gave the go' : ''}}">{{st.done ? '&#10003; ' : ''}}{{st.name}}</span></div>
       <div ng-if="flightMode.steps.ask" class="ef-ask" role="alert"><b ng-if="flightMode.steps.key">{{flightMode.steps.key}}</b> {{flightMode.steps.ask}} <em ng-if="flightMode.steps.left != null">{{flightMode.steps.left}} s</em></div>
-      <div ng-if="flightMode.steps.checks" class="ef-checks"><button type="button" ng-repeat="ck in flightMode.steps.checks" ng-click="rocketSwitch(ck.id)" ng-disabled="ck.done" ng-class="{'ef-done': ck.done, 'ef-now': ck.now}" title="Click to switch it on, or click it on the panel above the windscreen">{{ck.done ? '&#10003; ' : ''}}<b>{{ck.switch}}</b> {{ck.name}}</button></div>
+      <div ng-if="flightMode.steps.checks" class="ef-checks"><button type="button" ng-repeat="ck in flightMode.steps.checks" ng-click="ck.id === 'dest' || rocketSwitch(ck.id)" ng-disabled="ck.done" ng-class="{'ef-done': ck.done, 'ef-now': ck.now}" title="Click to switch it on, or click it on the panel above the windscreen">{{ck.done ? '&#10003; ' : ''}}<b>{{ck.switch}}</b> {{ck.name}}</button></div>
       <div ng-if="flightMode.steps.job" class="ef-job" role="alert"><b>{{flightMode.steps.job.light}}</b> {{flightMode.steps.job.ask}} <button type="button" ng-click="rocketSwitch(flightMode.steps.job.id)" title="Or click it on the panel above the windscreen">Switch on {{flightMode.steps.job.switch}}</button> <em ng-if="flightMode.steps.job.left != null">{{flightMode.steps.job.left}} s</em></div>
       <div ng-if="flightMode.steps.next" class="ef-stepnext">{{flightMode.steps.next}}</div>
       <div ng-if="flightMode.craft === 'Rocket'" class="ef-rocket-volume" style="margin-top:3px;font-size:12px;color:#c9d6d2;">Rocket sound <button type="button" ng-click="changeRocketVolume(-1)" ng-disabled="rocketVolumePercent() <= 0" aria-label="Quieter" style="padding:0 7px;">&minus;</button> <b style="color:#fff;">{{rocketVolumePercent() ? rocketVolumePercent() + '%' : 'Off'}}</b> <button type="button" ng-click="changeRocketVolume(1)" ng-disabled="rocketVolumePercent() >= 100" aria-label="Louder" style="padding:0 7px;">+</button></div>
@@ -1207,6 +1207,18 @@
     <div ng-if="notice(data).flash && !intro.open" ng-attr-role="{{notice(data).alert ? 'alert' : 'status'}}" class="ef-toast" ng-class="{'ef-trailer-stored': data.flash.kind === 'trailer_stored'}" ng-style="{borderColor: notice(data).color}">
       <div ng-style="{color: notice(data).color}" style="font-size:20px;font-weight:900;letter-spacing:.5px;">{{notice(data).title}}</div>
       <div ng-if="notice(data).text" style="margin-top:2px;">{{notice(data).text}}</div>
+    </div>
+  </div>
+  <!-- The rocket's landing site, a step of the pre-flight checks (MadMerick, 28 Dec): the map over everything, until Confirm. -->
+  <div class="ef-rocket-pick" ng-show="rocketPicking()" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483645;display:flex;align-items:center;justify-content:center;background:rgba(4,8,10,.55);color:#f2f6f5;font:14px/1.4 sans-serif;pointer-events:auto;">
+    <div style="width:min(760px,92vw);max-height:92vh;overflow:auto;padding:14px;background:#0b1218;border:2px solid #f2c94c;border-radius:8px;">
+      <div style="font-size:18px;font-weight:bold;color:#f2c94c;">Choose where to land <button type="button" class="ef-q" ng-click="help('rocketarc')" data-ef-cab="open" title="How the Arc works" aria-label="How the Arc works">?</button></div>
+      <div ng-if="!rocketArc().site" style="font-size:13px;margin-top:2px;">Click a spot on the map, up to {{dist(rocketArc().mostMetres)}} away, and the rocket lands at the town nearest it. Or press Confirm now to go up to space and land back here.</div>
+      <div ng-if="rocketArc().site" style="font-size:14px;margin-top:2px;"><b>{{rocketArc().site.name}}</b><span style="color:#c9d6d2;">, {{rocketArc().site.region}}</span> &middot; {{dist(rocketArc().site.distanceMetres)}} {{rocketArc().site.direction}}<span ng-if="rocketArc().site.parked" style="color:#c9d6d2;"> &middot; its car park</span>
+        <button type="button" ng-if="rocketArc().canPick" ng-click="rocketClearSite()" data-ef-cab="tap" style="margin-left:6px;padding:1px 8px;">Land back here instead</button></div>
+      <div ng-if="rocketArc()" class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map style="margin-top:8px;"></div>
+      <div ng-if="rocketArc().feedback" role="status" style="font-size:13px;color:#f2c94c;">{{rocketArc().feedback}}</div>
+      <button type="button" class="ef-rocket-confirm" ng-click="rocketConfirmSite()" data-ef-cab="departure" style="margin-top:10px;padding:8px 16px;background:#f2c94c;color:#0a0f15;font-weight:bold;border:1px solid #f2c94c;border-radius:5px;">{{rocketArc().site ? 'Confirm: land at ' + rocketArc().site.name : 'Confirm: land back here'}}</button>
     </div>
   </div>
   <div class="ef-help" ng-show="helpOpen()" ng-click="helpBackdrop($event)" style="position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(4,8,10,.6);color:#f2f6f5;font:15px/1.45 sans-serif;pointer-events:auto;">
@@ -3004,16 +3016,6 @@
           <div style="margin-top:4px;font-size:13px;">It stands up where your car is, so park on flat, open ground first, with nothing within {{short(data.heli.rocket.clearMetres)}}.</div>
           <div ng-if="data.heli.rocket.problem" style="margin-top:6px;color:#f2c94c;">{{data.heli.rocket.problem}}</div>
           <button type="button" ng-click="hireRocket()" ng-disabled="!data.heli.rocket.hireAllowed" ng-style="data.heli.rocket.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.rocket.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.rocket.armed ? 'Confirm hire' : 'Hire EF-4 Rocket'}}<span ng-if="!data.heli.rocket.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
-          <div ng-if="rocketArc()" class="ef-rocket-arc" style="margin-top:8px;">
-            <div style="font-weight:bold;color:#9ccbe8;">Landing site <button type="button" class="ef-q" ng-click="help('rocketarc')" data-ef-cab="open" title="How the Arc works" aria-label="How the Arc works">?</button></div>
-            <div ng-if="!rocketArc().site" style="font-size:13px;">Fly an arc of up to {{dist(rocketArc().mostMetres)}}: click a spot on the map and the rocket lands at the town nearest it. Leave it empty to go up to space and land back where you took off.</div>
-            <div ng-if="rocketArc().site" style="font-size:13px;"><b>{{rocketArc().site.name}}</b><span style="color:#c9d6d2;">, {{rocketArc().site.region}}</span> &middot; {{dist(rocketArc().site.distanceMetres)}} {{rocketArc().site.direction}}<span ng-if="rocketArc().site.parked" style="color:#c9d6d2;"> &middot; its car park</span>
-              <button type="button" ng-if="rocketArc().canPick" ng-click="rocketClearSite()" data-ef-cab="tap" style="margin-left:6px;padding:1px 8px;">Clear</button></div>
-            <div class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map></div>
-            <div ng-if="rocketArc().feedback" role="status" style="font-size:13px;color:#f2c94c;">{{rocketArc().feedback}}</div>
-            <button type="button" ng-if="rocketArc().site" class="ef-rocket-go" ng-click="rocketGo()" ng-disabled="!data.heli.rocket.hireAllowed" data-ef-cab="departure" ng-style="{opacity: data.heli.rocket.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;background:#f2c94c;color:#0a0f15;font-weight:bold;border-color:#f2c94c;">Confirm and go to the rocket &middot; ${{data.heli.fee | number:0}}</button>
-            <div ng-if="rocketArc().site && data.heli.rocket.problem" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.heli.rocket.problem}}</div>
-          </div>
         </div>
         <div ng-if="data.heli && !data.heli.hired && tab === 'heli'" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="font-weight:bold;color:#9ccbe8;">Hire a {{data.heli.craft}}</div>
@@ -3065,14 +3067,6 @@
           </div>
           <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-rocket-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
             First click the pre-flight check switches on the HUD, or on the panel above the windscreen, then press <b>W</b> to start the countdown to lift-off. After that <b>W</b> gives the go for each step: Boost, engine cut-off, re-entry, the landing burn and touchdown. While it coasts, now and then a warning asks you to click a switch. The steps show on the HUD. The rocket flies itself, <span ng-if="rocketArc().site">to your landing site</span><span ng-if="!rocketArc().site">up to space and back to where it took off</span>, and can't be steered. If you don't press W in time for a step in the air, it does it by itself.
-          </div>
-          <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying' && rocketArc()" class="ef-rocket-arc" style="margin-top:8px;">
-            <div style="font-weight:bold;color:#9ccbe8;">Landing site <button type="button" class="ef-q" ng-click="help('rocketarc')" data-ef-cab="open" title="How the Arc works" aria-label="How the Arc works">?</button></div>
-            <div ng-if="!rocketArc().site" style="font-size:13px;">Fly an arc of up to {{dist(rocketArc().mostMetres)}}: click a spot on the map and the rocket lands at the town nearest it. Leave it empty to go up to space and land back where you took off.</div>
-            <div ng-if="rocketArc().site" style="font-size:13px;"><b>{{rocketArc().site.name}}</b><span style="color:#c9d6d2;">, {{rocketArc().site.region}}</span> &middot; {{dist(rocketArc().site.distanceMetres)}} {{rocketArc().site.direction}}<span ng-if="rocketArc().site.parked" style="color:#c9d6d2;"> &middot; its car park</span>
-              <button type="button" ng-if="rocketArc().canPick" ng-click="rocketClearSite()" data-ef-cab="tap" style="margin-left:6px;padding:1px 8px;">Clear</button></div>
-            <div class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map></div>
-            <div ng-if="rocketArc().feedback" role="status" style="font-size:13px;color:#f2c94c;">{{rocketArc().feedback}}</div>
           </div>
 
           <div ng-if="data.heli.packhorse && !data.heli.hired.plane && !data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-packhorse-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">

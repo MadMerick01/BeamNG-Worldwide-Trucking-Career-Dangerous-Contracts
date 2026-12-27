@@ -1741,21 +1741,18 @@ test('Rocket: a landing site for the Arc, picked on its map before the hire or o
   a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { rocket: true, stage: 'flying', car: {}, arc: arc({ site: { name: 'Sydney' } }) } } })
   a.scope.rocketClearSite()
   assert.equal(a.commands.at(-1), fixed('rocketClearSite()'), 'cleared on the ground')
-  assert.equal((html.match(/class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map/g) || []).length, 2, 'the map, before the hire and while hired')
-  // Confirm and go to the rocket: under the map once a site is picked, it hires in one press and closes the page.
-  assert.equal((html.match(/ng-click="rocketGo\(\)"/g) || []).length, 1, 'one go button, before the hire')
-  assert.match(html, /ef-rocketmap[^]{0,400}ng-if="rocketArc\(\)\.site" class="ef-rocket-go" ng-click="rocketGo\(\)"[^>]*>Confirm and go to the rocket/, 'under the map, once a site is picked')
-  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: true, arc: arc() } } })
-  a.scope.openDesk('rocket'); let n = a.commands.length
-  a.scope.rocketGo()
-  assert.equal(a.commands.length, n, 'no site, no go')
-  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: false, arc: arc({ site: { name: 'Sydney' } }) } } })
-  a.scope.rocketGo()
-  assert.equal(a.commands.length, n, 'not while it can\'t be hired')
-  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: true, arc: arc({ site: { name: 'Sydney' } }) } } })
-  a.scope.openDesk('rocket'); a.scope.rocketGo()
-  assert.equal(a.commands.at(-1), fixed("hireHeli('rocket', true)"), 'hired in one press')
-  assert.equal(a.scope.desk.open, false, 'and the page closes')
+  assert.equal((html.match(/class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map/g) || []).length, 1, 'one map: the pre-flight check\'s')
+  // The landing site is a pre-flight check: while it is the one to do, its map covers the screen until Confirm.
+  assert.equal(a.scope.rocketPicking(), false, 'no map before the checks reach it')
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'assisted', steps: { list: [], checks: [{ id: 'cabin', switch: 'CABIN', done: true }, { id: 'dest', switch: 'MAP', now: true }, { id: 'arm', switch: 'ARM' }] } })
+  assert.equal(a.scope.rocketPicking(), true, 'after the cabin, the map')
+  let n = a.commands.length
+  a.scope.rocketConfirmSite()
+  assert.match(a.commands.at(-1) || '', /flip\('dest'\)/, 'Confirm flips the landing-site check')
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'assisted', steps: { list: [], checks: [{ id: 'dest', switch: 'MAP', done: true }, { id: 'arm', switch: 'ARM', now: true }] } })
+  assert.equal(a.scope.rocketPicking(), false, 'and the map goes')
+  assert.match(html, /class="ef-rocket-pick" ng-show="rocketPicking\(\)"[^]{0,3000}class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map[^]{0,600}ng-click="rocketConfirmSite\(\)"/, 'the map with its Confirm')
+  assert.ok(!/ng-click="rocketGo\(\)"/.test(html), 'Hire only places the rocket')
   assert.match(html, /help\('rocketarc'\)/, 'with its own help')
 })
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
@@ -3188,7 +3185,7 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', steps: { list, askId: 'ignite', ask: 'Pre-flight checks: click each switch below in turn.', key: '', checks } })
   assert.equal(a.scope.flightMode.steps.key, '', 'no key for the checks')
   assert.equal(JSON.stringify(a.scope.flightMode.steps.checks.map(ck => [ck.switch, ck.done, ck.now])), JSON.stringify([['BATT 1', true, false], ['BUS A', false, true]]), 'the checks, done and next')
-  assert.match(html, /ng-repeat="ck in flightMode\.steps\.checks" ng-click="rocketSwitch\(ck\.id\)"/, 'each a button')
+  assert.match(html, /ng-repeat="ck in flightMode\.steps\.checks" ng-click="ck\.id === 'dest' \|\| rocketSwitch\(ck\.id\)"/, 'each a button, the landing site opening its map')
   a.commands.length = 0
   a.scope.rocketSwitch('busa'); a.scope.rocketSwitch("x') os.exit() --")
   assert.equal(a.commands.length, 1, 'only a plain switch id goes to the game')
