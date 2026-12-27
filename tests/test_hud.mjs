@@ -1679,6 +1679,20 @@ test('Rocket: a landing site for the Arc, picked on its map before the hire or o
   a.scope.rocketClearSite()
   assert.equal(a.commands.at(-1), fixed('rocketClearSite()'), 'cleared on the ground')
   assert.equal((html.match(/class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map/g) || []).length, 2, 'the map, before the hire and while hired')
+  // Confirm and go to the rocket: under the map once a site is picked, it hires in one press and closes the page.
+  assert.equal((html.match(/ng-click="rocketGo\(\)"/g) || []).length, 1, 'one go button, before the hire')
+  assert.match(html, /ef-rocketmap[^]{0,400}ng-if="rocketArc\(\)\.site" class="ef-rocket-go" ng-click="rocketGo\(\)"[^>]*>Confirm and go to the rocket/, 'under the map, once a site is picked')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: true, arc: arc() } } })
+  a.scope.openDesk('rocket'); let n = a.commands.length
+  a.scope.rocketGo()
+  assert.equal(a.commands.length, n, 'no site, no go')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: false, arc: arc({ site: { name: 'Sydney' } }) } } })
+  a.scope.rocketGo()
+  assert.equal(a.commands.length, n, 'not while it can\'t be hired')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: true, arc: arc({ site: { name: 'Sydney' } }) } } })
+  a.scope.openDesk('rocket'); a.scope.rocketGo()
+  assert.equal(a.commands.at(-1), fixed("hireHeli('rocket', true)"), 'hired in one press')
+  assert.equal(a.scope.desk.open, false, 'and the page closes')
   assert.match(html, /help\('rocketarc'\)/, 'with its own help')
 })
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
