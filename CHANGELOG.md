@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 521 · 27 Dec 2026
+
+- **The dash shows one yellow countdown line near a delivery, not two.** Close to a town's drop-off point it now reads, for example, "91 m to the Alexandra drop-off point · stop within 50 m". Close to a business it gives the business's name and how close to stop out front. Your saves still work.
+
 ## Build 520 · 27 Dec 2026
 
 - **Refuelling and repairs now live in the boxes on the Garage tab.** Press the Fuel box to see fuel prices and a Refuel now button, the same way the Condition box opens your repair quote. The separate Repair and Refuel buttons are gone, and Tow car to you and Recover rig stay where they were.

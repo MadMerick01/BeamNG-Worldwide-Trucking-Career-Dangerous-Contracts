@@ -1,1 +1,0 @@
-- **The dash shows one yellow countdown line near a delivery, not two.** Close to a town's drop-off point it now reads, for example, "91 m to the Alexandra drop-off point · stop within 50 m". Close to a business it gives the business's name and how close to stop out front. Your saves still work.
