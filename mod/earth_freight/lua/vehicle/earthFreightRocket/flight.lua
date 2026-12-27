@@ -37,6 +37,18 @@ M.GUIDE_BRAKE, M.GUIDE_BELOW, M.GUIDE_SOON = 15, 12000, 8
 -- ground faster than HARD (m/s), Assisted has to take over at once.
 M.LOOK, M.HARD, M.WATCH_BELOW, M.WATCH_STEPS = 0.5, 4, 60000, 60
 M.GLOW_FLUX = { 2.5e5, 2.5e6 }   -- half the air's density times speed cubed (W/m2) at which the belly glows, and glows bright
+-- Boost: the engines at this share of their normal push, burning fuel as much faster. The pilot switches it by hand; Assisted
+-- uses it when normal power is not enough, and the Arc climbs on it above BOOST_FROM metres and brakes on it at ARC_BRAKE.
+M.BOOST, M.BOOST_FROM = 1.5, 12000
+-- The Arc: flies to a landing site up to ARC_MOST metres away. It climbs straight up for ARC_TURN_FROM metres, then leans
+-- towards the site, no more than ARC_LEAN from upright and only all of it from ARC_FLAT up, until it is fast enough to coast
+-- over the top at ARC_TOP and come down ARC_REENTRY metres above the site. Air then slows it, over about ARC_SHORT seconds of
+-- its speed across. In space it puts right anything ARC_FIX m/s off, and lower down it leans towards the site at up to
+-- ARC_GLIDE m/s. Until the ground there has loaded, and it is within ARC_NEAR metres of the site, it waits ARC_WAIT metres up.
+M.ARC_MOST, M.ARC_TOP, M.ARC_REENTRY, M.ARC_SHORT = 2500000, 370000, 70000, 40
+M.ARC_TURN_FROM, M.ARC_FLAT, M.ARC_LEAN, M.ARC_GAIN = 800, 30000, math.rad(78), 0.4
+M.ARC_FIX, M.ARC_GLIDE, M.ARC_NEAR, M.ARC_WAIT, M.ARC_BRAKE, M.ARC_RESERVE = 25, 70, 150, 2000, 18, 0.2
+M.ARC_GIVE_UP = 15000            -- metres from the site, low down, past which it lands where it is
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
@@ -50,11 +62,64 @@ function M.air(z) return M.RHO * math.exp(-math.max(-500, z) / M.AIR_SCALE) end
 
 -- Its engines off on the ground. mode: 'assisted' or 'simulation'.
 function M.new()
-  return { on = false, power = 0, fuel = 1, mode = 'assisted', lever = 0, belly = false, returning = false, heading = nil, ground = nil, most = 0, easy = false, landing = false, aim = 0 }
+  return { on = false, power = 0, fuel = 1, mode = 'assisted', lever = 0, belly = false, returning = false, heading = nil, ground = nil, most = 0, easy = false, landing = false, aim = 0,
+    boost = false, boosting = false, brake = M.BRAKE, site = nil, arc = nil }
 end
 
--- The most it may fall at, height metres above the ground, and still stop at HOVER.
-function M.safeFall(height) return math.sqrt(2 * M.BRAKE * math.max(0, height - M.HOVER)) end
+-- The most it may fall at, height metres above the ground, and still stop at HOVER, braking at brake (default BRAKE).
+function M.safeFall(height, brake) return math.sqrt(2 * (brake or M.BRAKE) * math.max(0, height - M.HOVER)) end
+
+-- The landing site, as the game sees it now: east and north (m) from the rocket, and whether the ground there has loaded.
+-- nil clears it. Between calls the caller moves it by the rocket's own speed (M.drift).
+function M.setSite(s, east, north, ready)
+  if not east or not north then s.site, s.arc = nil, nil; return end
+  s.site = { east = east, north = north, ready = ready == true }
+end
+function M.drift(s, vel, dt)
+  if s.site then s.site.east, s.site.north = s.site.east - vel.x * dt, s.site.north - vel.y * dt end
+end
+function M.siteDistance(s) return s.site and math.sqrt(s.site.east ^ 2 + s.site.north ^ 2) or nil end
+
+-- The gravity a coasting rocket feels this high, moving across at speed (m/s): less the faster it goes, as the ground curves away.
+-- k: how much of that the game has turned out to give (M.arcLearn).
+local function settle(z, across, k) return math.max(0.5, (M.gravity(z) - across * across / (M.R + math.max(0, z))) * (k or 1)) end
+
+-- Where it comes down from here with its engines off, as a point: the distance (m) east and north it still goes before the
+-- air has slowed it to a fall, and the seconds that takes. Falling, it lies belly first. k as for settle.
+function M.arcLands(z, height, vel, k)
+  local x, y, vx, vy, vz, t, step = 0, 0, vel.x, vel.y, vel.z, 0, 1
+  local total = 30000
+  while t < 3000 do
+    local across = math.sqrt(vx * vx + vy * vy)
+    if height < 20000 or (vz < 0 and across < 30) then break end
+    local speed = math.sqrt(across * across + vz * vz)
+    local drag = 0.5 * M.air(z) * speed * (vz < 0 and M.DRAG_SIDE or M.DRAG_LONG) / total
+    step = drag * step > 0.2 and step / 2 or (height < 120000 and 0.25 or 2)
+    vx, vy = vx - vx * drag * step, vy - vy * drag * step
+    vz = vz - (vz * drag + settle(z, across, k)) * step
+    x, y, z, height, t = x + vx * step, y + vy * step, z + vz * step, height + vz * step, t + step
+  end
+  return x, y, t
+end
+
+-- What the Arc needs now, height metres up, distance metres from the site and climbing at climb (m/s): the speed across and
+-- up it wants, and the seconds left until it is back down at ARC_REENTRY. coasting: it goes by the climb it has, not the one
+-- that takes it over ARC_TOP.
+function M.arcNeed(distance, height, climb, coasting, k)
+  local across, g, up, t = 0, M.G, 0, 1
+  for _ = 1, 3 do
+    g = settle(coasting and height or (height + M.ARC_TOP) / 2, across, k)
+    if coasting then
+      up = climb
+      t = (climb + math.sqrt(math.max(0, climb * climb + 2 * g * (height - M.ARC_REENTRY)))) / g
+    else
+      up = math.sqrt(2 * g * math.max(0, M.ARC_TOP - height))
+      t = up / g + math.sqrt(2 * math.max(0, M.ARC_TOP - M.ARC_REENTRY) / g)
+    end
+    across = math.max(0, distance) / math.max(1, t + M.ARC_SHORT)
+  end
+  return across, up, t
+end
 
 -- The turn (N m) that brings its front to wantF and its top to wantU, or that turns it at spin when that is given.
 local function steer(b, wantF, wantU, spin, gain)
@@ -82,18 +147,18 @@ local function wanted(s, up, height, climb, g)
   end
   if up < -0.05 and height < M.HOLD_BELOW and climb < 30 then
     s.returning, s.hold = false, nil
-    return -clamp(height * M.SINK_SHARE, M.SINK_LEAST, math.min(M.SINK_MOST, 1 + M.safeFall(height + M.HOVER)))
+    return -clamp(height * M.SINK_SHARE, M.SINK_LEAST, math.min(M.SINK_MOST, 1 + M.safeFall(height + M.HOVER, s.brake)))
   end
   local top = height + (climb > 0 and climb * climb / (2 * g) or 0)
   if top > M.HOLD_BELOW then s.returning = true end
   if not s.returning then
-    if climb < -20 then return -M.safeFall(height) end
+    if climb < -20 then return -M.safeFall(height, s.brake) end
     if climb > 4 and not s.hold then return nil end       -- it coasts to a stop first
     s.hold = s.hold or math.max(height, 6)
     return clamp((s.hold - height) * 0.5, -6, 6)
   end
   s.hold = nil
-  local safe = M.safeFall(height)
+  local safe = M.safeFall(height, s.brake)
   if climb < 0 and -climb >= safe - 2 then
     if height < M.HOVER * 1.5 and climb > -3 then s.returning, s.hold = false, M.HOVER end
     return -safe
@@ -150,16 +215,115 @@ function M.mustSave(w, s, body, dt)
 end
 
 -- Leaning by the stick, and against its drift when the stick is let go. Returns the top and front it wants.
-local function leaning(ahead, stick, tilt, steady, vel)
+-- want: the speed across (m/s) it leans to keep when let go, or nil to stop.
+local function leaning(ahead, stick, tilt, steady, vel, want)
   local lean = add(mul(ahead, stick.forward * tilt), mul(cross(ahead, v(0, 0, 1)), stick.right * tilt))
   if math.abs(stick.forward) + math.abs(stick.right) < 0.05 and steady then
-    local drift = mul(v(vel.x, vel.y, 0), -M.DRIFT)
+    local drift = mul(sub(v(vel.x, vel.y, 0), want or v(0, 0, 0)), -M.DRIFT)
     local much = len(drift)
     lean = much > M.DRIFT_TILT and mul(drift, M.DRIFT_TILT / much) or drift
   end
   local a = len(lean)
   local wantU = a > 1e-6 and add(mul(v(0, 0, 1), math.cos(a)), mul(lean, math.sin(a) / a)) or v(0, 0, 1)
   return unit(sub(ahead, mul(wantU, dot(ahead, wantU)))), wantU
+end
+
+local function flatv(x) return v(x.x, x.y, 0) end
+
+-- The Arc, one frame: nil when it leaves the flying to Assisted, else the front and top it wants, the throttle and Boost.
+-- It also keeps s.arc.phase ('climb', 'coast', 'fall'), and in the fall the heading and the speed across it wants (s.arc.want).
+local function arcStep(s, body, dt)
+  local a, site = s.arc, s.site
+  local vel, height = body.vel, body.height
+  local toGo = v(site.east, site.north, 0)
+  local d = len(toGo)
+  local dir = d > 1 and mul(toGo, 1 / d) or (s.heading or v(0, 1, 0))
+  local across = flatv(vel)
+  local g = M.gravity(body.z)
+  a.want = nil
+  if a.phase == 'climb' then
+    if s.fuel < M.ARC_RESERVE then a.phase = 'coast'
+    elseif height < M.ARC_TURN_FROM then
+      return s.heading, v(0, 0, 1), 1, height > M.BOOST_FROM
+    else
+      local need, up = M.arcNeed(d, height, vel.z, false)
+      local goal = add(mul(dir, need), v(0, 0, up))
+      local gap = sub(goal, vel)
+      -- Fast enough along the way it has to go: it coasts from here.
+      if height > M.ARC_FLAT and dot(gap, unit(goal)) < 2 then a.phase = 'coast'
+      else
+        local push = add(mul(gap, M.ARC_GAIN), v(0, 0, settle(body.z, len(across))))
+        -- Lean no more than the air allows: straight up low down, all of ARC_LEAN from ARC_FLAT.
+        local most = M.ARC_LEAN * clamp((height - M.ARC_TURN_FROM) / (M.ARC_FLAT - M.ARC_TURN_FROM), 0, 1)
+        local side, upward = len(flatv(push)), math.max(1e-3, push.z)
+        if math.atan2(side, upward) > most then
+          local flat = side > 1e-6 and mul(flatv(push), 1 / side) or dir
+          push = add(mul(flat, math.sin(most)), v(0, 0, math.cos(most)))
+          push = mul(push, len(gap) * M.ARC_GAIN + g)
+        end
+        local boost = height > M.BOOST_FROM
+        local wantU = unit(push)
+        local thrust = M.THRUST * (boost and M.BOOST or 1)
+        local wantF = unit(sub(dir, mul(wantU, dot(dir, wantU))))
+        if len(sub(dir, mul(wantU, dot(dir, wantU)))) < 0.05 then wantF = s.heading end
+        -- Thrust only goes where it points: full until it lines up.
+        local throttle = clamp(len(push) * body.total / thrust, 0, 1) * clamp((dot(body.u, wantU) - 0.7) / 0.25, 0, 1)
+        return wantF, wantU, throttle, boost
+      end
+    end
+  end
+  if a.phase == 'coast' then
+    -- How the game's gravity compares with the sums: learned while it coasts out of the air, the engines off. Moving the
+    -- world under it can make the ground's curve count, or not, and in steps; over half a minute that evens out.
+    if a.lastVz and s.power < 0.01 and height > 100000 and dt > 0 then
+      local seen = -(vel.z - a.lastVz) / dt / settle(body.z, len(across))
+      if seen > 0.2 and seen < 3 then a.k = (a.k or 1) + (seen - (a.k or 1)) * math.min(1, dt / 30) end
+    end
+    a.lastVz = vel.z
+    if vel.z < 0 and height < M.ARC_REENTRY * 1.3 then a.phase = 'fall'
+    else
+      -- Where it would come down now, once a second: the speed across that puts that on the site.
+      a.lookAt = (a.lookAt or 0) - dt
+      if a.lookAt <= 0 or not a.gap then
+        a.lookAt = 1
+        local x, y, t = M.arcLands(body.z, height, vel, a.k)
+        a.gap = mul(v(site.east - x, site.north - y, 0), 1 / math.max(20, t))
+        a.vel = vel
+      end
+      local gap = a.gap
+      local off = len(gap)
+      if off > M.ARC_FIX and s.fuel > M.ARC_RESERVE * 0.5 then a.fixing = true elseif off < 1 then a.fixing = false end
+      if a.vel then a.gap = sub(a.gap, flatv(sub(vel, a.vel))) end      -- what it has gained since
+      a.vel = vel
+      if a.fixing and off > 0.5 then
+        local wantU = mul(gap, 1 / off)
+        local throttle = clamp(off * body.total / M.THRUST, 0.03, 1) * clamp((dot(body.u, wantU) - 0.95) / 0.04, 0, 1)
+        return v(0, 0, 1), wantU, throttle, false
+      end
+      a.fixing = false
+      return s.heading, v(0, 0, 1), 0, false
+    end
+  end
+  -- The fall: Assisted's way home, aimed at the site. It waits high up until the ground there is ready. Too far off or short
+  -- of fuel low down, it gives up and comes down where it is.
+  if height < M.UPRIGHT and (d > M.ARC_GIVE_UP or s.fuel < M.ARC_RESERVE * 0.5) then s.arc, s.arcMissed = nil, true; return nil end
+  s.returning = s.returning or vel.z < -20
+  s.brake = M.ARC_BRAKE
+  a.want = mul(dir, math.min(M.ARC_GLIDE, math.sqrt(2 * 0.8 * d)))
+  if s.belly or height > M.UPRIGHT then
+    -- Lying belly first. Fast across, it lies across the way it goes, so the air brakes that too. Slower, it slides the way its
+    -- nose points along: that turns towards the site.
+    local fast = len(across) > 150
+    local to = fast and unit(cross(across, v(0, 0, 1))) or d > 50 and dir or nil
+    if to then
+      if fast and dot(to, s.heading) < 0 then to = mul(to, -1) end
+      local turn = clamp(cross(s.heading, to).z + (dot(s.heading, to) < 0 and 1 or 0), -1, 1) * 0.3 * dt
+      s.heading = unit(add(s.heading, mul(cross(v(0, 0, 1), s.heading), turn)))
+    end
+    if fast then a.want = nil end
+  end
+  a.ready = site.ready and d < M.ARC_NEAR
+  return nil
 end
 
 -- One frame. stick: up (-1 to 1), forward, right, yaw (-1 to 1 each), lever (0 to 1 from a throttle axis, or nil).
@@ -176,12 +340,39 @@ function M.update(s, stick, body, dt)
   local assisted = s.mode == 'assisted'
   local wantF, wantU, spin, throttle
   local tooHigh = M.coast(body.z, climb + s.power * M.THRUST / body.total * M.SPOOL) > M.CEILING
+  local boost = s.boost and not assisted       -- by hand, the pilot's switch
+  s.brake = M.BRAKE
+
+  -- The Arc: with a landing site set, it starts as Assisted lifts off. Flying by hand leaves it waiting for Assisted again.
+  if not s.site then s.arc = nil end
+  if assisted and s.site and not s.arc and s.on and body.onGround and stick.up > 0.05 then s.arc, s.arcDone, s.arcMissed = { phase = 'climb' }, nil, nil end
+  local arcF, arcU, arcThrottle, arcBoost
+  if assisted and s.arc then
+    if body.onGround and s.arc.phase == 'fall' then s.arc = nil
+    else arcF, arcU, arcThrottle, arcBoost = arcStep(s, body, dt) end
+  end
+  if s.arc and s.arc.phase == 'fall' and assisted then
+    -- Until the ground there is ready it stops ARC_WAIT metres up, as if the ground were that much higher.
+    if not s.arc.ready then
+      s.arc.waited = true
+      body = setmetatable({ height = body.height - (M.ARC_WAIT - M.HOVER) }, { __index = body })
+    elseif s.arc.waited then
+      s.arc.waited = false
+      if not s.returning and body.height > M.HOVER * 3 then s.returning, s.hold = true, nil end
+    end
+    -- Waiting above the site: the Arc is done and Assisted has it.
+    if s.arc.ready and not s.returning and s.hold == M.HOVER and math.abs(climb) < 1 then s.arc, s.arcDone = nil, true end
+  end
+  local want = assisted and s.arc and s.arc.want or nil
 
   -- Coming down by hand near the ground.
   if assisted or not s.on or body.onGround and stick.up <= 0.05 or body.height > M.EASY_BELOW * 1.1 or climb > M.EASY_CLIMB then s.easy = false
   elseif not s.easy and not body.onGround and body.height < M.EASY_BELOW and u.z > M.EASY_UPRIGHT and climb < -2 then s.easy, s.aim = true, climb end
 
-  if s.easy then
+  if arcU then
+    wantF, wantU, throttle, boost = arcF, arcU, arcThrottle, arcBoost
+    s.belly, s.returning, s.hold, s.lever = false, false, nil, arcThrottle
+  elseif s.easy then
     s.belly, s.returning, s.hold = false, false, nil
     s.heading = unit(add(s.heading, mul(cross(v(0, 0, -1), s.heading), stick.yaw * M.YAW * dt)))
     local before = s.aim
@@ -197,7 +388,8 @@ function M.update(s, stick, body, dt)
     if body.height < M.SOFT_BELOW then s.aim = math.max(s.aim, -M.SOFT_LAND - math.sqrt(2 * M.SOFT_BRAKE * math.max(0, body.height - 4))) end
     wantF, wantU = leaning(s.heading, stick, M.EASY_LEAN, true, vel)
     local need = body.total * (g + (s.aim - climb) * 2 + clamp((s.aim - before) / dt, -M.EASY_LESS, M.EASY_MORE)) - 0.5 * rho * M.DRAG_LONG * speed * -math.min(0, climb)
-    throttle = clamp(need / (M.THRUST * math.max(0.5, u.z)), 0, 1)
+    boost = s.boost or need > M.THRUST * math.max(0.5, u.z)
+    throttle = clamp(need / (M.THRUST * (boost and M.BOOST or 1) * math.max(0.5, u.z)), 0, 1)
     s.lever, s.landing = throttle, true
   elseif assisted then
     s.heading = unit(add(s.heading, mul(cross(v(0, 0, -1), s.heading), stick.yaw * M.YAW * dt)))
@@ -211,14 +403,18 @@ function M.update(s, stick, body, dt)
     if s.belly then
       aim = nil
       local lean = add(mul(ahead, -stick.forward * 0.35), mul(right, stick.right * 0.35))   -- the stick slides it a little
+      -- Aimed at a site, its nose tipped towards it slides it that way.
+      if want then lean = mul(ahead, clamp(dot(sub(want, v(vel.x, vel.y, 0)), ahead) * 0.02, -0.35, 0.35)) end
       wantF = unit(add(v(0, 0, 1), lean)); wantU = unit(sub(mul(ahead, -1), mul(wantF, dot(mul(ahead, -1), wantF))))
     else
       local tilt = rho < 0.02 and M.TILT_SPACE or M.TILT
-      wantF, wantU = leaning(ahead, stick, tilt, body.height < 20000 and (stick.up <= 0.05 or body.height < 500), vel)
+      wantF, wantU = leaning(ahead, stick, tilt, body.height < 20000 and (stick.up <= 0.05 or body.height < 500), vel, want)
     end
     if aim and not (body.onGround and stick.up <= 0.05) then
-      local need = body.total * (g + (aim - climb) * 1.6 - (aim < -20 and climb < -20 and -M.BRAKE or 0)) - 0.5 * rho * M.DRAG_LONG * speed * -math.min(0, climb)
-      throttle = u.z > 0.5 and clamp(need / (M.THRUST * u.z), 0, 1) or stick.up > 0.05 and stick.up or 0
+      local need = body.total * (g + (aim - climb) * 1.6 - (aim < -20 and climb < -20 and -s.brake or 0)) - 0.5 * rho * M.DRAG_LONG * speed * -math.min(0, climb)
+      -- More than the engines' normal push: Boost.
+      boost = u.z > 0.5 and need > M.THRUST * u.z and (aim < 0 or body.height > M.BOOST_FROM)
+      throttle = u.z > 0.5 and clamp(need / (M.THRUST * (boost and M.BOOST or 1) * u.z), 0, 1) or stick.up > 0.05 and stick.up or 0
     else throttle = 0 end
     s.lever = throttle
   else
@@ -233,12 +429,14 @@ function M.update(s, stick, body, dt)
   end
 
   if not s.on or s.fuel <= 0 then throttle = 0 end
+  s.boosting = boost and throttle > 0 or false
+  local strength = s.boosting and M.BOOST or 1
   s.power = throttle + (s.power - throttle) * math.exp(-dt / M.SPOOL)
   if throttle == 0 and s.power < 0.01 then s.power = 0 end
-  s.fuel = math.max(0, s.fuel - s.power * dt / M.BURN_SECONDS)
+  s.fuel = math.max(0, s.fuel - s.power * strength * dt / M.BURN_SECONDS)
   if body.onGround and not s.on and s.power == 0 then s.fuel = math.min(1, s.fuel + dt / M.REFILL_SECONDS) end
 
-  local F = mul(u, M.THRUST * s.power)
+  local F = mul(u, M.THRUST * strength * s.power)
   -- The air's push, along and across it. Never more than would stop it within the frame.
   local along = dot(vel, u)
   local across = sub(vel, mul(u, along))
@@ -257,6 +455,7 @@ function M.update(s, stick, body, dt)
   return F, T, {
     power = s.power, fuel = s.fuel, lever = s.lever, easy = s.easy, belly = s.belly, returning = s.returning, air = len(air) / body.total,
     glow = flux > M.GLOW_FLUX[2] and 2 or flux > M.GLOW_FLUX[1] and 1 or 0, speed = speed, climb = climb, flux = flux,
+    boosting = s.boosting, arc = s.arc and s.arc.phase or nil, waiting = s.arc and s.arc.phase == 'fall' and not s.arc.ready or nil,
   }
 end
 

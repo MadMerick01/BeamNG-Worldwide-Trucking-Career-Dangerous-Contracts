@@ -223,6 +223,7 @@ function M.new(deps)
   crashCover.attach(c)
   camera.attach(c, deps.io)
   flights.attach(c)
+  require('earthFreight/rocketSite').attach(c)
   trailers.attach(c)
   home.attach(c)
   require('earthFreight/depotController').attach(c)
@@ -3674,6 +3675,7 @@ function M.new(deps)
     self:provideVehicle()
     self:watchLoadIn(dt)
     self:watchHire()
+    self:watchRocketSite()
     self:watchTrial()
     self:watchBeacon(dt)
     self:watchParts()
@@ -4722,6 +4724,7 @@ function M.new(deps)
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
+      rocketRange = distanceUnits.metres(require('earthFreight/rocketSite').MOST_METRES, '%d'),
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
@@ -5722,7 +5725,10 @@ function M.onUpdate(dtReal, dtSim)
     elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end
   end)
 end
-function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info) end end) end
+function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info); active:rocketRebased() end end) end
+-- The rocket's landing site, from the map in the Hire EF-4 Rocket tab (rocketSite.lua).
+function M.rocketPickSite(lat, lon) return safely(function() return ensure():rocketPickSite(lat, lon) end) end
+function M.rocketClearSite() return safely(function() return ensure():rocketClearSite() end) end
 function M.onBeamNGEarthTeleported()
   return safely(function()
     if not active then return end

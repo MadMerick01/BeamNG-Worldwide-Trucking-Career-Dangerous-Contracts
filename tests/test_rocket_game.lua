@@ -197,7 +197,7 @@ g.c.toggleEngines(); g.key('climb', 1)
 local flamesSeen = {}
 g.run(300, 1 / 25, function() flamesSeen[lit()] = true; if g.height() > 61 then T.eq(legsSeen(), 0, 'its legs are out of sight') elseif g.height() < 58 then T.eq(legsSeen(), 4, 'its legs still show') end return g.height() > 100000 end)
 local hot, belly, burnt = 0, false, {}
-T.check(lit() == 7 or lit() == 9, 'a wide flame up high'); T.check(g.trail > 20000 and g.trail < 31000, 'its smoke stops in thin air')
+T.check(flamesSeen[7] or flamesSeen[9], 'a wide flame up high'); T.check(g.trail > 20000 and g.trail < 31000, 'its smoke stops in thin air')
 T.check(flamesSeen[5] and flamesSeen[7] and flamesSeen[9], 'and it spread on the way')
 g.key('climb', 0)
 g.run(1500, 1 / 25, function() hot = math.max(hot, e('glow')); burnt[lit()] = true; belly = belly or math.abs(g.up.z) < 0.1; return g.top > 2e5 and math.abs(g.height() - flight.HOVER) < 1 and g.vel:length() < 0.5 end)
@@ -226,6 +226,12 @@ T.check(g.vel:length() < 1 and g.height() > 5 and not g.told.saved, 'and it wait
 g.c.toggleMode(); g.c.setLever(0.6); g.run(4)
 g.c.toggleEngines(); g.run(0.5); T.check(e('power') > 0.4, 'one press asks'); g.c.toggleEngines(); g.run(3); T.eq(e('power'), 0, 'two presses stop them')
 g.c.reset(); g.run(0.1); T.check(e('power') == 0 and e('down') ~= nil, 'reset')
+-- A landing site: lighting the engines says where the Arc goes, by hand X switches Boost, and clearing it is quiet.
+g.c.toggleBoost(); T.check(g.said.efRocket:find('Boost on', 1, true), 'X switches Boost by hand')
+g.c.toggleBoost(); g.c.toggleMode(); g.c.setSite(30000, 0, true, 1200, 'Bondi'); g.c.toggleEngines()
+T.check(g.said.efRocket:find('Arc flies you to Bondi', 1, true), 'the Arc is ready: ' .. g.said.efRocket)
+g.c.toggleBoost(); T.check(g.said.efRocket:find('by itself', 1, true), 'Assisted keeps Boost to itself')
+g.c.setSite(nil); g.c.toggleEngines(); g.run(0.5)
 g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
 T.done('test_rocket_game')

@@ -13,9 +13,10 @@ local function rocket()
   return { s = flight.new(), pos = v(0, 0, GROUND), vel = v(0, 0, 0), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), landed = true, hit = 0, t = 0, top = 0, g = 0 }
 end
 
-local function fly(r, stick, seconds, stop, gusts)
-  stick = { up = stick.up or 0, forward = stick.forward or 0, right = stick.right or 0, yaw = stick.yaw or 0, lever = stick.lever }
+-- curve: how much the ground curving away under it eases gravity, from 0 (a flat world) to 1 (the real Earth).
+local function fly(r, given, seconds, stop, gusts, curve)
   for _ = 1, math.floor(seconds / DT) do
+    local stick = { up = given.up or 0, forward = given.forward or 0, right = given.right or 0, yaw = given.yaw or 0, lever = given.lever }
     local s = cross(r.f, r.u)
     -- Inertia in the world's axes: IX about its sides, IZ about its long axis.
     local function at(a, b, d) return (a == b and IX or 0) + (IZ - IX) * d end
@@ -24,7 +25,7 @@ local function fly(r, stick, seconds, stop, gusts)
     local F, T, now = flight.update(r.s, stick, { vel = r.vel, w = r.w, f = r.f, u = r.u, total = TOTAL, I = I, z = r.pos.z, height = r.pos.z - GROUND, onGround = r.landed }, DT)
     r.now = now
     if gusts then F = add(F, v(6000 * math.sin(r.t * 0.7), 9000 * math.sin(r.t * 0.31), 0)) end
-    local a = sub(mul(F, 1 / TOTAL), v(0, 0, flight.gravity(r.pos.z)))
+    local a = sub(mul(F, 1 / TOTAL), v(0, 0, flight.gravity(r.pos.z) - (curve or 0) * (r.vel.x ^ 2 + r.vel.y ^ 2) / (flight.R + r.pos.z)))
     r.g = math.max(r.g, len(F) / TOTAL)
     r.vel = add(r.vel, mul(a, DT))
     -- Turning, with the turn about each axis eased apart: along and across its long axis.
@@ -177,4 +178,60 @@ r = rocket(); r.s.on, r.pos.z, r.u = true, 9000, v(0, 0.01, -1)
 fly(r, {}, 200, function(q) return len(q.vel) < 0.5 and q.t > 20 end); check(r.u.z > 0.99 and r.hit == 0, ('rights itself %.2f %.1f h%.0f t%.0f v%.1f ret %s hold %s'):format(r.u.z,r.hit,height(r),r.t,r.vel.z,tostring(r.s.returning),tostring(r.s.hold)))
 r = rocket(); r.s.on, r.s.fuel = true, 0; fly(r, { up = 1 }, 3); check(height(r) == 0, 'empty')
 r.s.on = false; fly(r, {}, 21); check(r.s.fuel == 1, 'full again')
+
+-- Boost by hand: half as much push again, and fuel half as fast again. Assisted leaves the pilot's switch alone.
+r = rocket(); r.s.on, r.s.mode = true, 'simulation'
+fly(r, { lever = 0.5 }, 2); local plain, used = r.vel.z, r.s.fuel
+r = rocket(); r.s.on, r.s.mode, r.s.boost = true, 'simulation', true
+fly(r, { lever = 0.5 }, 2)
+check(r.now.boosting and r.vel.z > plain * 1.8, ('Boost pushes harder: %.1f against %.1f'):format(r.vel.z, plain))
+check(1 - r.s.fuel > (1 - used) * 1.4, 'and burns more')
+
+-- The Arc: to a landing site up to ARC_MOST away, whether or not the game's world curves away under it, as it may or may not
+-- when Earth moves the world. ready: the seconds before the ground at the site has loaded.
+local function arc(distance, bearing, curve, ready, steps)
+  local q = rocket(); q.s.on = true
+  local tx, ty = distance * math.sin(math.rad(bearing)), distance * math.cos(math.rad(bearing))
+  local out = { waited = 0, phases = {} }
+  local function dist() return math.sqrt((tx - q.pos.x) ^ 2 + (ty - q.pos.y) ^ 2) end
+  local stick = { up = 1 }
+  local step = DT
+  fly(q, stick, 2400, function(p)
+    flight.setSite(p.s, tx - p.pos.x, ty - p.pos.y, p.t > (ready or 0) and dist() < 5000)
+    if steps then steps(p) end
+    if p.t > 2 then stick.up = 0 end
+    if p.now.arc then out.phases[p.now.arc] = true end
+    if p.now.waiting and height(p) < 5000 and math.abs(p.vel.z) < 2 then out.waited = out.waited + DT; out.high = math.max(out.high or 0, height(p)) end
+    if p.s.arcDone then stick.up = -1 end
+    return p.landed and p.t > 10
+  end, nil, curve)
+  out.miss, out.t, out.fuel, out.hit = dist(), q.t, q.s.fuel, q.hit
+  return out, q
+end
+for _, case in ipairs({ { 2160000, 250, 1 }, { 2160000, 250, 0 }, { 2500000, 20, 1 }, { 300000, 120, 0 } }) do
+  local got = arc(case[1], case[2], case[3])
+  local name = ('%.0f km, the world %s'):format(case[1] / 1000, case[3] == 1 and 'curving' or 'flat')
+  print(('arc %s: %.1f minutes, %.0f m off, %.0f%% fuel left, landed at %.1f m/s'):format(name, got.t / 60, got.miss, got.fuel * 100, got.hit))
+  check(got.phases.climb and got.phases.coast and got.phases.fall, name .. ': climbs, coasts and falls')
+  check(got.miss < 60, name .. ' lands on the site: ' .. got.miss)
+  check(got.t < 17 * 60, name .. ' in about the time of going straight up and back')
+  check(got.fuel > 0.3 and got.hit < 1.6, name .. ' with fuel to spare, softly')
+end
+-- The ground at the site loads late: it waits 2 km up until it has.
+local late = arc(400000, 300, 1, 1100)
+check(late.waited > 60 and late.high > flight.ARC_WAIT - 100 and late.high < flight.ARC_WAIT + 300, ('it waits %.0f s about 2 km up (%.0f m)'):format(late.waited, late.high or 0))
+check(late.miss < 60 and late.hit < 1.6, 'then lands on the site')
+-- Flying by hand for a while on the way up: the Arc waits, and carries on from there.
+local handed = false
+local paused = arc(1000000, 45, 1, 0, function(p)
+  if not handed and p.t > 60 then p.s.mode, handed = 'simulation', p.t end
+  if handed and p.s.mode == 'simulation' and p.t > 75 then p.s.mode = 'assisted' end
+end)
+check(paused.miss < 60 and paused.hit < 1.6, ('back in Assisted it still gets there: %.0f m'):format(paused.miss))
+-- Without a site, lifting off flies no Arc.
+r = rocket(); r.s.on = true
+fly(r, { up = 1 }, 20); check(r.s.arc == nil and r.now.arc == nil, 'no site, no Arc')
+-- Too far from the site low down: it gives up and lands where it is.
+r = falling(1800, 30); r.s.mode = 'assisted'; r.s.easy = false; flight.setSite(r.s, 40000, 0, true); r.s.arc = { phase = 'fall' }
+fly(r, {}, 5); check(r.s.arc == nil and r.s.arcMissed, 'too far: it lands here')
 print(('rocket flight: %d checks passed'):format(checks))

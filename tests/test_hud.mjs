@@ -1662,6 +1662,25 @@ test('Rocket: its own buttons in the Shop and beside Relocate hire it, and its h
   assert.match(tile, /ng-if="data\.heli\.rocket && !data\.heli\.hired"[^>]*ng-click="hireRocket\(\)" ng-disabled="!data\.heli\.rocket\.hireAllowed"/, 'a tile in the Shop')
   assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm hire' : 'Hire EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,300}lights the engines/)
 })
+test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {
+  const a = app()
+  const arc = (extra) => ({ mostMetres: 2500000, canPick: true, me: { latitude: -36.85, longitude: 174.76 }, ...extra })
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: true, arc: arc() } } })
+  assert.equal(a.scope.rocketArc().mostMetres, 2500000, 'before the hire the tab has it')
+  a.scope.rocketPick(-33.86881, 151.20929)
+  assert.equal(a.commands.at(-1), fixed('rocketPickSite(-33.86881, 151.20929)'), 'a click picks there')
+  a.scope.rocketClearSite()
+  assert.notEqual(a.commands.at(-1), fixed('rocketClearSite()'), 'nothing to clear')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { rocket: true, stage: 'flying', car: {}, arc: arc({ canPick: false, site: { name: 'Sydney', latitude: -33.87, longitude: 151.21 } }) } } })
+  const sent = a.commands.length
+  a.scope.rocketPick(-27.47, 153.03)
+  assert.equal(a.commands.length, sent, 'not in the air')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { rocket: true, stage: 'flying', car: {}, arc: arc({ site: { name: 'Sydney' } }) } } })
+  a.scope.rocketClearSite()
+  assert.equal(a.commands.at(-1), fixed('rocketClearSite()'), 'cleared on the ground')
+  assert.equal((html.match(/class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map/g) || []).length, 2, 'the map, before the hire and while hired')
+  assert.match(html, /help\('rocketarc'\)/, 'with its own help')
+})
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
   class Audio { constructor(src) { this.src = src; this.loaded = 0; made.push(this) } load() { this.loaded++ } play() { played.push(this); return { catch() {} } } }
@@ -3072,7 +3091,10 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   assert.equal(a.scope.flightMode.name, '', 'nothing in a car')
   const tell = (craft, mode) => a.handlers.EarthFreightFlightMode({}, { craft, mode })
   tell('Rocket', 'steady')
-  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: 'Press N to fly by hand', height: '', way: '', guide: null, saved: false, power: null }))
+  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: 'Press N to fly by hand', height: '', way: '', guide: null, saved: false, power: null, arc: '', boost: false }))
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', arc: 'Arc: climbing on Boost, 2,010 km to Bondi to go', boost: true })
+  assert.equal(a.scope.flightMode.name + ' / ' + a.scope.flightMode.arc + ' / ' + a.scope.flightMode.boost, 'Arc / Arc: climbing on Boost, 2,010 km to Bondi to go / true', 'the Arc says what it does')
+  assert.match(html, /ng-if="flightMode\.name && \(flightMode\.arc \|\| flightMode\.boost\)" class="ef-arcline"><b ng-if="flightMode\.boost" class="ef-boost">BOOST<\/b> \{\{flightMode\.arc\}\}/, 'under the height')
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', height: '388 km', way: 'climbing 540 km/h' })
   assert.equal(a.scope.flightMode.height + ', ' + a.scope.flightMode.way, '388 km, climbing 540 km/h', 'how high the rocket is')
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'hands', guide: { state: 'soon', todo: 'Brake in 4 s', most: 'up to 300 km/h is safe here' } })
@@ -3080,7 +3102,7 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', saved: true })
   assert.ok(a.scope.flightMode.saved && !a.scope.flightMode.guide, 'Assisted took over')
   tell('Jahash', 'assisted')
-  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Jahash', name: 'Assisted', keys: 'Press N for Simulation, Shift+N for Realistic', height: '', way: '', guide: null, saved: false, power: null }))
+  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Jahash', name: 'Assisted', keys: 'Press N for Simulation, Shift+N for Realistic', height: '', way: '', guide: null, saved: false, power: null, arc: '', boost: false }))
   const power = (lever, engine) => { a.handlers.EarthFreightFlightMode({}, { craft: 'Jahash', mode: 'assisted', power: lever, engine }); return a.scope.flightMode.power }
   assert.equal(power(0).word, 'ENGINE OFF', 'the power bar with the engine stopped')
   assert.equal(power(0, 0).word, 'IDLE')

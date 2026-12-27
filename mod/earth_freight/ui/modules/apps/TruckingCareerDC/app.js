@@ -1826,6 +1826,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
+      // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
+      scope.rocketArc = function () {
+        var h = scope.data && scope.data.heli
+        return h ? (h.hired ? h.hired.arc : h.rocket && h.rocket.arc) || null : null
+      }
+      scope.rocketPick = function (lat, lon) {
+        var a = scope.rocketArc()
+        if (a && a.canPick && isFinite(lat) && isFinite(lon)) core('rocketPickSite(' + Number(lat).toFixed(5) + ', ' + Number(lon).toFixed(5) + ')')
+      }
+      scope.rocketClearSite = function () { if (scope.rocketArc() && scope.rocketArc().site) core('rocketClearSite()') }
       scope.backToCar = function () {
         var hired = scope.data.heli && scope.data.heli.hired
         if (hired && hired.backAllowed) core('backToCar()')
@@ -2739,7 +2749,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         simulation: ['Simulation', 'Press N for Assisted, Shift+N for Realistic'],
         // The rocket has two.
         steady: ['Assisted', 'Press N to fly by hand'],
-        hands: ['By hand', 'Press N for Assisted']
+        hands: ['By hand', 'Press N for Assisted, X for Boost'],
+        // Assisted flying its Arc to a landing site.
+        arc: ['Arc', 'Press N to fly by hand']
       }
       var leftAt = -Infinity
       // The power bar: lever = where the lever is (percent, below 0 in reverse), engine = what the engine makes, or nothing
@@ -2757,11 +2769,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (!is || Date.now() - leftAt < 400) return
         // The rocket also tells how high it is and which way it is going.
         var height = told.height || '', way = told.way || '', guide = told.guide || null, saved = told.saved === true
+        var arc = typeof told.arc === 'string' ? told.arc : '', boost = told.boost === true
         // The Jahash also tells where its power lever is and how much power the engine makes, both in percent.
         var power = typeof told.power === 'number' ? flightPower(told.power, told.engine) : null
         if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way &&
-          shown.saved === saved && JSON.stringify(shown.guide) === JSON.stringify(guide) && JSON.stringify(shown.power) === JSON.stringify(power)) return
-        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power })
+          shown.saved === saved && shown.arc === arc && shown.boost === boost && JSON.stringify(shown.guide) === JSON.stringify(guide) && JSON.stringify(shown.power) === JSON.stringify(power)) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power; shown.arc = arc; shown.boost = boost })
       })
       scope.$on('VehicleFocusChanged', function () {
         leftAt = Date.now()
@@ -2915,6 +2928,19 @@ function jobsMapFactory() {
     var n = TILE * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180)
     s = Math.max(-0.9999, Math.min(0.9999, s))
     return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }
+  }
+  // The other way: world pixels at zoom z to latitude and longitude, the longitude brought back into -180 to 180.
+  function unproject(x, y, z) {
+    var n = TILE * Math.pow(2, z), lon = x / n * 360 - 180
+    lon = ((lon + 180) % 360 + 360) % 360 - 180
+    return { latitude: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, longitude: lon }
+  }
+  // The point metres away along a great circle that starts out at bearing degrees.
+  function destination(p, bearing, metres) {
+    var r = Math.PI / 180, d = metres / 6371008.8, lat = p.latitude * r, b = bearing * r
+    var lat2 = Math.asin(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(b))
+    var lon2 = p.longitude * r + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(lat2))
+    return { latitude: lat2 / r, longitude: lon2 / r }
   }
   function valid(p) {
     return p && typeof p.latitude === 'number' && typeof p.longitude === 'number' && isFinite(p.latitude) && isFinite(p.longitude)
@@ -3074,7 +3100,7 @@ function jobsMapFactory() {
       '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" data-ef-cab="dial" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
       '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" data-ef-cab="tap" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
       '</div>',
-    math: { tourView: tourView, tourLegs: tourLegs, tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
+    math: { unproject: unproject, destination: destination, tourView: tourView, tourLegs: tourLegs, tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
     link: function (scope, element) {
       'use strict'
       var root = element[0] && element[0].firstChild && element[0].firstChild.nodeType === 1 ? element[0].firstChild : element[0]
@@ -3154,6 +3180,8 @@ function jobsMapFactory() {
           pins().map(function (j) { return j.id }).join(',')
       }
       var tourMap = element[0].classList && element[0].classList.contains('ef-tourmap')
+      // On the Hire EF-4 Rocket tab: the rocket's reach and its landing site, and a click anywhere picks one.
+      var rocketMap = element[0].classList && element[0].classList.contains('ef-rocketmap')
       scope.toggleLeg = function () { scope.focusLeg = !scope.focusLeg; draw() }
       if (!tourMap) { kept.zoom = 0; kept.zoomFor = null }
       scope.mapZoom = function (by) {
@@ -3354,6 +3382,62 @@ function jobsMapFactory() {
         ctx.font = '11px sans-serif'; ctx.fillStyle = '#e0edf4'
         ctx.fillText(satellite ? 'Satellite: BeamNG.Earth' : 'Natural Earth', 8, h - 7)
       }
+      // The rocket's map: the world round it out to its reach, the ring of that reach, its landing site and the arc there.
+      var rocketView = null
+      function drawRocket(w, h) {
+        var a = scope.rocketArc && scope.rocketArc()
+        if (!a || !valid(a.me)) return
+        var reach = a.mostMetres || 2500000
+        var fit = [0, 90, 180, 270].map(function (b) { return { at: destination(a.me, b, reach * 0.75) } })
+        var v = rocketView = view(a.me, fit, w, h, kept.zoom)
+        var world = TILE * Math.pow(2, v.zi) * v.scale
+        // Natural Earth 1:50m countries (public domain) under the satellite tiles, as on the World Tour's map.
+        var base = image('/ui/modules/apps/TruckingCareerDC/tourWorld.png')
+        if (base && base.complete && base.naturalWidth) {
+          var left = w / 2 - v.c.x * v.scale
+          left -= Math.ceil(left / world) * world
+          for (; left < w; left += world) ctx.drawImage(base, left, h / 2 - v.c.y * v.scale, world, world)
+        }
+        var satellite = drawTiles(v)
+        var near = function (q, from) { q.x -= Math.round((q.x - from.x) / world) * world; return q }
+        var me = v.at(a.me)
+        // The ring of its reach, along great circles.
+        ctx.beginPath()
+        for (var b = 0, prev = null; b <= 360; b += 4) {
+          var q = near(v.at(destination(a.me, b, reach)), me)
+          if (prev && Math.abs(q.x - prev.x) > w) ctx.moveTo(q.x, q.y); else if (b) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y)
+          prev = q
+        }
+        ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#44efda'; ctx.stroke(); ctx.setLineDash([])
+        ctx.font = '12px sans-serif'; ctx.fillStyle = '#44efda'
+        var top = near(v.at(destination(a.me, 0, reach)), me)
+        if (top.y > 14) ctx.fillText(scope.dist ? scope.dist(reach) : Math.round(reach / 1000) + ' km', top.x + 4, top.y - 4)
+        if (a.site && valid(a.site)) {
+          var to = near(v.at(a.site), me), total = metresBetween(a.me, a.site)
+          var bearing = Math.atan2(Math.sin((a.site.longitude - a.me.longitude) * Math.PI / 180) * Math.cos(a.site.latitude * Math.PI / 180),
+            Math.cos(a.me.latitude * Math.PI / 180) * Math.sin(a.site.latitude * Math.PI / 180) -
+            Math.sin(a.me.latitude * Math.PI / 180) * Math.cos(a.site.latitude * Math.PI / 180) * Math.cos((a.site.longitude - a.me.longitude) * Math.PI / 180)) * 180 / Math.PI
+          ctx.beginPath(); ctx.moveTo(me.x, me.y)
+          for (var i = 1; i <= 24; i++) { var p = near(v.at(destination(a.me, bearing, total * i / 24)), me); ctx.lineTo(p.x, p.y) }
+          ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,15,21,.7)'; ctx.stroke()
+          ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke()
+          ctx.beginPath(); ctx.arc(to.x, to.y, 8, 0, Math.PI * 2); ctx.fillStyle = '#f5c542'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0a0f15'; ctx.stroke()
+          ctx.font = 'bold 12px sans-serif'
+          var name = a.site.name, sub = scope.dist ? scope.dist(a.site.distanceMetres != null ? a.site.distanceMetres : total) : ''
+          var lw = Math.max(ctx.measureText(name).width, ctx.measureText(sub).width) + 14
+          var lx = Math.max(2, Math.min(w - lw - 2, to.x + 12)), ly = Math.max(2, Math.min(h - 36, to.y - 17))
+          ctx.fillStyle = '#f5c542'; ctx.fillRect(lx, ly, lw, 34)
+          ctx.fillStyle = '#0a0f15'; ctx.fillText(name, lx + 7, ly + 14); ctx.fillText(sub, lx + 7, ly + 28)
+        }
+        ctx.beginPath(); ctx.arc(me.x, me.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke()
+        var note = a.canPick ? 'Click where to land. It lands at the nearest town.' : 'In the air: land to pick another site.'
+        ctx.font = '12px sans-serif'
+        var nw = ctx.measureText(note).width
+        ctx.fillStyle = 'rgba(10,15,21,.8)'; ctx.fillRect(w - nw - 18, h - 24, nw + 12, 18)
+        ctx.fillStyle = '#c9d6d2'; ctx.fillText(note, w - nw - 12, h - 11)
+        ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#86b4d2'; ctx.fillText('N \u2191', 8, 18)
+        ctx.font = '10px sans-serif'; ctx.fillStyle = 'rgba(242,246,245,.75)'; ctx.fillText(satellite ? 'Satellite: BeamNG.Earth' : 'Natural Earth', 8, h - 8)
+      }
       function draw() {
         if (disposed || !ctx || !canvas) return
         var w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
@@ -3366,6 +3450,7 @@ function jobsMapFactory() {
         ctx.fillRect(0, 0, w, h)
         hits = []
         if (tourMap) return drawTour(scope.data && scope.data.tour, w, h)
+        if (rocketMap) return drawRocket(w, h)
         var c = centre()
         if (!c) return
         if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
@@ -3456,8 +3541,18 @@ function jobsMapFactory() {
         drawMe(me, h, anyTile, guide)
       }
 
+      // On the rocket's map a click anywhere picks the landing site there.
+      if (rocketMap && canvas && canvas.addEventListener) {
+        canvas.addEventListener('click', function (ev) {
+          var v = rocketView
+          if (!v) return
+          var box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top
+          var p = unproject(v.c.x + (x - v.w / 2) / v.scale, v.c.y + (y - v.h / 2) / v.scale, v.zi)
+          scope.$evalAsync(function () { scope.rocketPick(p.latitude, p.longitude) })
+        })
+      }
       // A pin (or its label) picks its job: its row opens below, with Take job, and comes into view.
-      if (!tourMap && canvas && canvas.addEventListener) {
+      if (!tourMap && !rocketMap && canvas && canvas.addEventListener) {
         canvas.addEventListener('click', function (ev) {
           var box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top
           var hit = null, best = 16
@@ -3490,6 +3585,10 @@ function jobsMapFactory() {
       if (tourMap) scope.$watch(function () {
         var t = scope.data && scope.data.tour
         return t && [t.done, t.leg, t.paused].join('/')
+      }, draw)
+      else if (rocketMap) scope.$watch(function () {
+        var a = scope.rocketArc && scope.rocketArc()
+        return a ? JSON.stringify([a.me, a.site, a.canPick, kept.zoom]) : ''
       }, draw)
       else scope.$watch(function () { return signature() + '#' + (scope.data && scope.data.town && pins().filter(function (j) { return scope.jobOpen(j.id) }).map(function (j) { return j.id }).join()) }, function () { draw() })
       // Tiles keep coming after the board stops changing, and the map's size can change with the window.
