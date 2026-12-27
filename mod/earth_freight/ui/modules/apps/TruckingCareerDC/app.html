@@ -1978,7 +1978,7 @@
             <div ng-if="data.carYard.empty" style="margin-top:6px;color:#c9d6d2;">The game's car list can't be read right now. Try again in a moment.</div>
             <div class="ef-yard-lots">
               <button type="button" ng-repeat="d in data.carYard.dealers track by d.id" class="ef-yard-lot ef-yard-{{d.id}}" ng-class="{'ef-yard-lot-on': yardDealer(data.carYard).id === d.id, 'ef-yard-locked': !d.held}" ng-click="pickDealer(d)" data-ef-cab="pin" aria-pressed="{{yardDealer(data.carYard).id === d.id}}">
-                <span class="ef-yard-lot-top"><b class="ef-yard-badge">{{d.class}}</b><span class="ef-yard-count">{{d.cars.length || 0}} {{(d.cars.length || 0) === 1 ? 'car' : 'cars'}}</span></span>
+                <span class="ef-yard-lot-top"><b class="ef-yard-badge">{{d.class}}</b><span class="ef-yard-count">{{d.trailers ? 'Trailers' : (d.cars.length || 0) + ' ' + ((d.cars.length || 0) === 1 ? 'car' : 'cars')}}</span></span>
                 <b class="ef-yard-lot-name">{{d.name}}</b>
                 <small>{{d.blurb}}</small>
                 <small ng-if="d.held" class="ef-yard-lot-ok">{{d.mine ? 'Your licence' : 'Open to you'}}</small>
@@ -1999,7 +1999,11 @@
                   <small ng-if="!data.licence.canBuy">Insufficient funds</small>
                 </div>
               </div>
-              <div ng-if="!yardDealer(data.carYard).cars.length" style="margin:4px 0;font-size:12px;color:#7d8b88;">Nothing on this lot right now.</div>
+              <div ng-if="yardDealer(data.carYard).trailers" style="margin:4px 0;font-size:13px;color:#c9d6d2;">
+                A {{yardDealer(data.carYard).className}} licence lets you tow any trailer up to {{yardDealer(data.carYard).tow}} loaded behind the car or ute you drive, goosenecks too. Every trailer is at the Trailer Yard.
+                <div style="margin-top:6px;"><button type="button" class="ef-yard-buy" ng-click="openTrailerYard()" ng-disabled="data.garageLocked" data-ef-cab="open">Open the Trailer Yard</button></div>
+              </div>
+              <div ng-if="!yardDealer(data.carYard).trailers && !yardDealer(data.carYard).cars.length" style="margin:4px 0;font-size:12px;color:#7d8b88;">Nothing on this lot right now.</div>
               <div ng-repeat="car in yardDealer(data.carYard).cars track by car.index" class="ef-yard-car">
                 <img ng-if="car.preview" ng-src="{{car.preview}}" alt="">
                 <div style="flex:1;min-width:0;">
@@ -2009,7 +2013,7 @@
                 <button type="button" ng-click="buyYardCar(car)" ng-disabled="!car.allowed" ng-style="car.allowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" class="ef-yard-buy">{{car.over ? 'Needs ' + yardDealer(data.carYard).class : 'Review deal'}}</button>
               </div>
             </div>
-            <div ng-if="data.carYard.oldName" style="margin-top:8px;font-size:13px;color:#c9d6d2;">Your {{data.carYard.oldName}} trades in for ${{data.carYard.tradeIn | number:0}}.</div>
+            <div ng-if="data.carYard.oldName" style="margin-top:8px;font-size:13px;color:#c9d6d2;">Your {{data.carYard.oldName}} trades in for ${{data.carYard.tradeIn | number:0}}.<span ng-if="data.carYard.refund" style="color:#6fcf97;"> Return to dealer: that's all it cost, because the yard now sells it for a higher licence than yours.</span></div>
           </div>
           <div ng-if="data.carYard.problem" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.carYard.problem}}</div>
           <div ng-if="data.carFeedback" role="status" style="margin-top:4px;">{{data.carFeedback}}</div>

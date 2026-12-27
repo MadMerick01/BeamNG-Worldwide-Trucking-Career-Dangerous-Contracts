@@ -4749,15 +4749,15 @@ function M.new(deps)
     -- Licence classes (licence.lua): the km of each, such as {licenceHC}, and the weights that split them.
     local licence, tonnes = require('earthFreight/licence'), require('earthFreight/measurements').tonnes
     local function km(id) return (tostring(licence.get(id).km):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
-    rules.licenceC = km('C'); rules.licenceLC = km('LC'); rules.licenceLR = km('LR'); rules.licenceMR = km('MR')
+    rules.licenceC = km('C'); rules.licenceLC = km('LC'); rules.licenceTrC = km('TrC'); rules.licenceLR = km('LR'); rules.licenceMR = km('MR')
     rules.licenceHR = km('HR'); rules.licenceHC = km('HC'); rules.licenceMC = km('MC'); rules.licenceRT = km('RT')
     rules.licenceLearnerKg = tonnes(licence.LEARNER_KG); rules.licenceCarKg = tonnes(licence.CAR_KG)
     rules.licenceCommercialKg = tonnes(licence.LIGHT_COMMERCIAL_KG); rules.licenceRigidKg = tonnes(licence.LIGHT_RIGID_KG)
-    rules.licenceTrailerKg = tonnes(licence.CAR_TRAILER_KG); rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
+    rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
     rules.licenceRoadTrainKg = tonnes(licence.ROAD_TRAIN_KG)
     rules.licenceMaxTerrain = tostring(licence.MAX_TERRAIN)
     local function price(id) return dollars(licence.get(id).price) end
-    rules.licencePriceC = price('C'); rules.licencePriceLC = price('LC'); rules.licencePriceLR = price('LR')
+    rules.licencePriceC = price('C'); rules.licencePriceLC = price('LC'); rules.licencePriceTrC = price('TrC'); rules.licencePriceLR = price('LR')
     rules.licencePriceMR = price('MR'); rules.licencePriceHR = price('HR'); rules.licencePriceHC = price('HC')
     rules.pilotPrice = dollars(licence.PILOT.price)
     rules.packhorsePrice = dollars(require('earthFreight/carYard').AIRCRAFT[1].price)

@@ -9,7 +9,7 @@ local M = {}
 -- The fee is set by the licence class of the rig being moved (the truck and the trailers hitched to it, not the
 -- licence the player holds): early vehicles are cheap, road trains dear (MadMerick, 19 Dec, then doubled). In the
 -- order of licence.CLASSES.
-M.CLASS_FEES = { 300, 500, 800, 1400, 2400, 4000, 7000, 14000, 30000 }
+M.CLASS_FEES = { 300, 500, 800, 1100, 1400, 2400, 4000, 7000, 14000, 30000 }
 -- Farther costs a bit more: KM_SHARE more for each KM_STEP km, up to MAX_TIMES the class's fee.
 M.KM_STEP, M.KM_SHARE, M.MAX_TIMES = 1000, 0.10, 2
 -- A relocation to one of the player's bases costs this share of the fee; one to the town sponsoring
@@ -42,7 +42,7 @@ function M.offerPays(place, offer)
   return d ~= nil and d <= M.OFFER_RADIUS_METRES
 end
 
--- The fee of a class index (1 Learner ... 9 Road Train Master) before distance; Learner's when unknown.
+-- The fee of a class index (1 Learner ... 10 Road Train Master) before distance; Learner's when unknown.
 function M.classFee(class)
   local n = #M.CLASS_FEES
   class = type(class) == 'number' and math.max(1, math.min(n, math.floor(class))) or 1
