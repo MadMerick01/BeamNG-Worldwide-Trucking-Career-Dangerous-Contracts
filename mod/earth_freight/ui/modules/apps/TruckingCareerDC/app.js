@@ -2742,15 +2742,26 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         hands: ['By hand', 'Press N for Assisted']
       }
       var leftAt = -Infinity
-      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '', guide: null, saved: false }
+      // The power bar: lever = where the lever is (percent, below 0 in reverse), engine = what the engine makes, or nothing
+      // with it stopped. The bar shows the lever; the word says what the engine is doing about it.
+      function flightPower (lever, engine) {
+        var at = Math.max(-100, Math.min(100, Math.round(lever)))
+        var made = typeof engine === 'number' ? Math.max(0, Math.min(100, Math.round(engine))) : null
+        var word = made === null ? 'ENGINE OFF' : at < 0 ? 'REVERSE' : made < at - 4 ? 'SPOOLING UP' : made > at + 4 ? 'WINDING DOWN'
+          : at >= 97 ? 'FULL POWER' : at <= 2 ? 'IDLE' : ''
+        return { lever: at, made: made === null ? 0 : made, word: word, full: at >= 97, label: at < 0 ? 'REV' : at + '%' }
+      }
+      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '', guide: null, saved: false, power: null }
       scope.$on('EarthFreightFlightMode', function (event, told) {
         var is = told && FLIGHT[told.mode], shown = scope.flightMode
         if (!is || Date.now() - leftAt < 400) return
         // The rocket also tells how high it is and which way it is going.
         var height = told.height || '', way = told.way || '', guide = told.guide || null, saved = told.saved === true
+        // The Jahash also tells where its power lever is and how much power the engine makes, both in percent.
+        var power = typeof told.power === 'number' ? flightPower(told.power, told.engine) : null
         if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way &&
-          shown.saved === saved && angular.equals(shown.guide, guide)) return
-        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved })
+          shown.saved === saved && JSON.stringify(shown.guide) === JSON.stringify(guide) && JSON.stringify(shown.power) === JSON.stringify(power)) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power })
       })
       scope.$on('VehicleFocusChanged', function () {
         leftAt = Date.now()

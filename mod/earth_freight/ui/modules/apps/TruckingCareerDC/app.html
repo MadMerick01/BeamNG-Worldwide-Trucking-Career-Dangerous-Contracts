@@ -133,6 +133,12 @@
     .ef-guide { margin: 2px 0 6px; padding: 3px 8px; border-radius: 4px; font-size: 13px; color: #0a0f15; background: #6fcf97 } .ef-guide b { font-size: 18px; margin-right: 6px }
     .ef-guide-soon { background: #f2c94c } .ef-guide-now { color: #fff; background: #c0392b }
     .ef-flight { margin-bottom: 4px; font-size: 14px; color: #fff }
+    .ef-power { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; color: #c9d6d2 }
+    .ef-power b { min-width: 52px; font-size: 26px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums } .ef-power em { font-style: normal; font-weight: 700; color: #f2c94c }
+    .ef-power-bar { position: relative; flex: 1; max-width: 220px; height: 14px; border-radius: 7px; background: #2a3744; overflow: hidden }
+    .ef-power-bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #6fcf97, #f2c94c 70%, #eb5757); transition: width .1s linear }
+    .ef-power-bar u { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #fff; transition: left .1s linear }
+    .ef-power-full b, .ef-power-full em { color: #eb5757 }
     .ef-flight b { display: inline-block; margin: 0 4px; padding: 1px 8px; border-radius: 4px; font-size: 16px; text-transform: uppercase; color: #0a0f15; background: #6fcf97 } .ef-flight b.ef-own { background: #f2c94c }
     .ef-dtop { display: flex; align-items: center; gap: 4px 10px }
     .ef-dsupport { display: flex; align-items: center; gap: 8px; margin: -2px 0 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,173,95,.25); font-size: 12px; color: #8fa39d }
@@ -379,6 +385,11 @@
     <div ng-if="flightMode.name && flightMode.height" class="ef-height"><span>HEIGHT</span> <b>{{flightMode.height}}</b> <span>{{flightMode.way}}</span></div>
     <div ng-if="flightMode.name && flightMode.guide" class="ef-guide" ng-class="'ef-guide-' + flightMode.guide.state"><b>{{flightMode.guide.todo}}</b> <span>{{flightMode.guide.most}}</span></div>
     <div ng-if="flightMode.name && flightMode.saved" class="ef-guide ef-guide-now" role="alert"><b>ASSISTED TOOK OVER</b> <span>You were too fast to land. Press N to fly by hand again.</span></div>
+    <div ng-if="flightMode.name && flightMode.power" class="ef-power" ng-class="{'ef-power-full': flightMode.power.full}" title="The power lever: W for more, S for less">
+      <span>POWER</span>
+      <span class="ef-power-bar" aria-hidden="true"><i ng-style="{width: (flightMode.power.lever > 0 ? flightMode.power.lever : 0) + '%'}"></i><u ng-style="{left: flightMode.power.made + '%'}"></u></span>
+      <b>{{flightMode.power.label}}</b> <em>{{flightMode.power.word}}</em>
+    </div>
     <div ng-if="flightMode.name" class="ef-flight" role="status">Flight mode <b ng-class="{'ef-own': flightMode.name !== 'Assisted'}">{{flightMode.name}}</b> <span>{{flightMode.keys}}</span></div>
     <div class="ef-dtop">
       <span ng-if="data.balance != null" title="Your money" style="flex:none;font-size:22px;font-weight:900;">${{data.balance | number:0}}</span>

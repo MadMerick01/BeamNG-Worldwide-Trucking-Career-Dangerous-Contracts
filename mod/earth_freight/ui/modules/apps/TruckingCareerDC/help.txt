@@ -253,9 +253,12 @@ Everything else works like the helicopter: beacons, Back to my car, and a crash 
 The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} with Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It isn't for sale yet and can't carry jobs.
 It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire. Only one hard hit, or losing a wing or the tail, counts as a crash. Bumps and firm landings don't.
 Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
+The HUD shows the power in large numbers with a bar. The white mark on the bar is the power the engine is making, which takes a couple of seconds to catch up. The big black power lever between the seats moves with it, and the propeller's blur thickens and its yellow tip ring brightens as the power rises.
+Listen to the engine: a hollow whup at idle, a rasping roar at full power, and a falling whistle as you pull the power back.
 On the ground, A and D steer and Space brakes. With the power closed, hold S to reverse the propeller, which stops you sooner and backs you up. It parks itself when it stops.
 To take off, press F once for half flap, hold W to full power and pull back with the down arrow at about 110 km/h. Press G to raise the flaps once you are climbing.
 Left and right arrows bank it, and that turns it. Let go of everything and it flies level by itself. This is Assisted, the default.
+The yokes move with the stick, forward and back for the nose and turning for the wings, and the white flap lever between the seats moves to the notch you pick.
 The dash always shows the Jahash's flight mode in small print, with the keys that change it.
 Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls and wing loads on the spars. Both manual modes use full wind and gusts when available. You can stall. Use Page Up and Page Down to trim. Press N from either manual mode to return to Assisted.
 To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up. Listen as the wheels touch: the harder you land, the louder the thump, and a groan from the legs means that was too hard.

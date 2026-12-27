@@ -398,15 +398,31 @@ def cockpit():
     # Between the seats: the pedestal, with the engine's three levers, the trim wheel and the flap lever.
     m.bevel_box(-0.12, 0.12, -1.92, -1.42, FLOOR, 1.72, 'inner', 0.02, 2)
     m.bevel_box(-0.1, 0.1, -1.84, -1.5, 1.715, 1.735, 'graphite', 0.006)
-    for x, lean, mat in ((0.065, -14, 'gasket'), (0.02, -4, 'ivory'), (-0.025, 8, 'red')):
+    for x, lean, mat in ((0.065, None, 'gasket'), (0.02, -4, 'ivory'), (-0.025, 8, 'red')):
         m.box(x - 0.004, x + 0.004, -1.8, -1.6, 1.734, 1.7365, 'gasket')
+        if lean is None:                # the power lever moves, so it is a mesh of its own: power_lever()
+            continue
         p = Mesh()
         p.box(-0.004, 0.004, -0.008, 0.008, 0, 0.13, 'alloy')
         p.bevel_box(-0.017, 0.017, -0.02, 0.02, 0.12, 0.165, mat, 0.01, 2)
         m.add(p, Matrix.Translation((x, -1.7, 1.73)) @ Matrix.Rotation(math.radians(lean), 4, 'X'))
+    # Beside the power lever's slot, a scale the pilot can read at a glance: white marks every quarter, from IDLE at the back
+    # to a red FULL at the front, and a yellow stretch behind idle for reverse.
+    x0, (_, y0, z0) = 0.075, L.POWER_LEVER
+    reach = 0.165                       # from the pivot to the top of the knob
+    for i in range(5):
+        a = math.radians(L.LEVER_IDLE_DEG + L.LEVER_TRAVEL_DEG * i / 4)
+        y = y0 - reach * math.sin(a) * 0.62
+        m.box(x0, x0 + (0.022 if i in (0, 4) else 0.014), y - 0.003, y + 0.003, 1.734, 1.739, 'red' if i == 4 else 'ivory')
+    back = y0 - reach * 0.62 * math.sin(math.radians(L.LEVER_IDLE_DEG))
+    m.box(x0, x0 + 0.01, back + 0.006, back + 0.028, 1.734, 1.738, 'yellow')
     m.box(-0.079, -0.071, -1.8, -1.6, 1.734, 1.7365, 'gasket')
-    m.tube([(-0.075, -1.73, 1.73), (-0.075, -1.75, 1.83)], 0.006, 'alloy', 6)
-    m.bevel_box(-0.092, -0.058, -1.765, -1.735, 1.82, 1.84, 'alloy', 0.006)
+    # The flap lever moves, so it is a mesh of its own (flap_lever()). Beside it, a mark for each notch: UP, HALF, FULL.
+    fx, (_, fy, _) = -0.095, L.FLAP_LEVER
+    for i in range(3):
+        a = math.radians(L.FLAP_LEVER_UP_DEG - L.FLAP_LEVER_TRAVEL_DEG * i / 2)
+        y = fy - 0.07 * math.sin(a)
+        m.box(fx - (0.006 if i == 1 else 0.0), fx + 0.008, y - 0.003, y + 0.003, 1.734, 1.739, 'ivory')
     m.cylinder((0.125, -1.55, 1.66), 0.085, 0.022, 'x', 'gasket', 24)
     for i in range(8):
         a = i * math.pi / 4
@@ -423,6 +439,45 @@ def cockpit():
     m.cylinder((0, -1.569, 2.6), 0.03, 0.004, 'y', 'ivory', 16)
     m.box(-0.001, 0.001, -1.568, -1.566, 2.575, 2.625, 'red')
     m.tube([(0, -1.6, 2.63), (0, -1.56, 2.72)], 0.008, 'gasket', 6)
+    return m
+
+
+def power_lever():
+    """The power lever, standing at idle, about its pivot (L.POWER_LEVER): the game leans it forward with the throttle. Bigger
+    than the others, with a fat black knob and a white band, so it can be seen from the seat and from the corner of an eye."""
+    p = Mesh()
+    p.box(-0.005, 0.005, -0.009, 0.009, 0, 0.13, 'alloy')
+    p.bevel_box(-0.03, 0.03, -0.022, 0.022, 0.12, 0.168, 'gasket', 0.012, 2)
+    p.bevel_box(-0.031, 0.031, -0.023, 0.023, 0.138, 0.148, 'ivory', 0.004)
+    m = Mesh()
+    return m.add(p, Matrix.Translation(L.POWER_LEVER) @ Matrix.Rotation(math.radians(L.LEVER_IDLE_DEG), 4, 'X'))
+
+
+def flap_lever():
+    """The flap lever, standing at flaps up, about its pivot (L.FLAP_LEVER): the game pulls it back a notch at a time. Its
+    knob is a white wing, as on most aircraft, so it is told from the power lever by touch and at a glance."""
+    p = Mesh()
+    p.box(-0.004, 0.004, -0.006, 0.006, 0, 0.11, 'alloy')
+    p.bevel_box(-0.026, 0.026, -0.016, 0.016, 0.1, 0.118, 'ivory', 0.006, 2)
+    p.bevel_box(-0.026, 0.026, 0.004, 0.022, 0.104, 0.114, 'ivory', 0.004)      # its trailing edge
+    return Mesh().add(p, Matrix.Translation(L.FLAP_LEVER) @ Matrix.Rotation(math.radians(L.FLAP_LEVER_UP_DEG), 4, 'X'))
+
+
+def yoke(s, k):
+    """One yoke at its k-th place along its travel (0 pushed fully forward), for the seat on side s (1 the pilot's, on the
+    left): the shaft out of the column, the boss, the bar and two horns with black grips, and a white mark on top so its
+    turn shows. Drawn upright, in place."""
+    x, y0, z = s * L.YOKE[0], L.YOKE[1], L.YOKE[2]
+    y = y0 - L.YOKE_SLIDE + 2 * L.YOKE_SLIDE * k / (L.YOKE_PLACES - 1)
+    metal, grip, mark = (f'yoke{k}_{part}' for part in ('metal', 'grip', 'mark'))
+    m = Mesh()
+    m.cylinder((x, (y - 0.03 + -1.72) / 2, z), 0.017, abs(y - 0.03 + 1.72), 'y', metal, 12)
+    m.cylinder((x, y - 0.012, z), 0.035, 0.03, 'y', metal, 16)
+    m.cylinder((x, y - 0.03, z + 0.031), 0.008, 0.004, 'y', mark, 8)
+    m.tube([(x - 0.13, y, z - 0.01), (x - 0.05, y, z - 0.035), (x + 0.05, y, z - 0.035), (x + 0.13, y, z - 0.01)], 0.012, metal, 8)
+    for k2 in (-1, 1):
+        m.tube([(x + k2 * 0.13, y, z - 0.012), (x + k2 * 0.15, y, z + 0.02), (x + k2 * 0.15, y, z + 0.09)], 0.017, grip, 10)
+    m.bevel_box(x - 0.012, x + 0.012, y + 0.004, y + 0.012, z + 0.022, z + 0.04, mark, 0.003)
     return m
 
 

@@ -233,16 +233,43 @@ def build():
     pile('efj_tail').take(details.tail())
     pile('efj_cabin').take(details.cabin())
     pile('efj_cockpit').take(details.cockpit())
+    pile('efj_power_lever').take(details.power_lever())
+    pile('efj_flap_lever').take(details.flap_lever())
+    for k in range(L.YOKE_PLACES):
+        for side, s in (('l', 1), ('r', -1)):
+            pile(f'efj_yoke_{side}{k}').take(details.yoke(s, k))
     pile('efj_hatch').take(details.hatch())
 
+    # The blur: a disc and its yellow tip ring for each layer (BLURS in make_jahash_jbeam.py), a little apart, seen from both
+    # sides. The game shows more layers the harder the propeller works.
+    verts, faces, mats = [], [], []
+    n, inner, r = 48, 1.18, 1.35
+
+    def ring(a, b, y):
+        return [(a * math.cos(i * 2 * math.pi / n), y, L.PROP_HUB[2] + a * math.sin(i * 2 * math.pi / n)) for i in range(n)] + \
+               [(b * math.cos(i * 2 * math.pi / n), y, L.PROP_HUB[2] + b * math.sin(i * 2 * math.pi / n)) for i in range(n)]
+    for layer, (disc_key, tip_key) in enumerate((('blur', 'blur_tip'), ('blur_mid', 'blur_mid_tip'), ('blur_full', 'blur_full_tip'))):
+        y = L.PROP_HUB[1] - 0.006 * layer
+        first = len(verts)
+        verts += [(0, y, L.PROP_HUB[2])] + ring(inner, r, y)
+        c, a, b = first, first + 1, first + 1 + n
+        for i in range(n):
+            j = (i + 1) % n
+            faces += [(c, a + i, a + j), (c, a + j, a + i)]
+            mats += [2 * layer] * 2
+            faces += [(a + i, b + i, b + j, a + j), (a + j, b + j, b + i, a + i)]
+            mats += [2 * layer + 1] * 2
     disc = bpy.data.meshes.new('disc')
-    n, r = 48, 1.35
-    disc.from_pydata([(0, L.PROP_HUB[1], L.PROP_HUB[2])] + [(r * math.cos(i * 2 * math.pi / n), L.PROP_HUB[1], L.PROP_HUB[2] + r * math.sin(i * 2 * math.pi / n)) for i in range(n)],
-                     [], [(0, i + 1, (i + 1) % n + 1) for i in range(n)] + [(0, (i + 1) % n + 1, i + 1) for i in range(n)])
-    disc.materials.append(bpy.data.materials[MATERIALS['blur'][0]])
+    disc.from_pydata(verts, [], faces)
+    for key in ('blur', 'blur_tip', 'blur_mid', 'blur_mid_tip', 'blur_full', 'blur_full_tip'):
+        disc.materials.append(bpy.data.materials[MATERIALS[key][0]])
+    for poly, k in zip(disc.polygons, mats):
+        poly.material_index = k
     blur = bpy.data.objects.new('efj_prop_blur', disc)
 
-    origins = {**L.SURFACES, 'efj_prop': L.PROP_HUB, 'efj_hatch': L.HATCH_HINGE}
+    origins = {**L.SURFACES, 'efj_prop': L.PROP_HUB, 'efj_hatch': L.HATCH_HINGE, 'efj_power_lever': L.POWER_LEVER, 'efj_flap_lever': L.FLAP_LEVER,
+               **{f'efj_yoke_{side}{k}': (s * L.YOKE[0], L.YOKE[1] - L.YOKE_SLIDE + 2 * L.YOKE_SLIDE * k / (L.YOKE_PLACES - 1), L.YOKE[2])
+                  for k in range(L.YOKE_PLACES) for side, s in (('l', 1), ('r', -1))}}
     objects = [p.to_object(origins.get(name, (0, 0, 0))) for name, p in piles.items()]
     scene.collection.objects.link(blur)
     objects += [blur, dash.finish(lining, 'efj_lining', (0, 0, 0))] + dash.build()
