@@ -269,6 +269,31 @@ do
   T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
 end
 
+-- Back to my car from high up, straight above it (MadMerick, 26 Dec): Earth takes the craft down first, so the car never turns up in the sky.
+for _, craft in ipairs({ { 'rocket', heli.ROCKET, 'ef_rocket' }, { 'heli', heli.PACKHORSE, 'ef_packhorse' }, { 'plane', heli.JAHASH, 'ef_jahash' } }) do
+  local which, stands = craft[1], craft[1] == 'rocket' and heli.STANDS or 0
+  local function flying()
+    local c, a, g, ac = game(true, heli.PACKHORSE)
+    g.configParts[craft[2].config] = { body = craft[3] }
+    c:hireHeli(which); T.check(c:hireHeli(which), which .. ' hired'); c:vehicleSpawned(); c:tick(0.1)
+    ac.height = function() return stands + 1 end; c:tick(1)
+    return c, a, g, ac
+  end
+  local c, a, g, ac = flying()
+  local spawns, asked = #g.spawns, #a.teleports
+  ac.height = function() return nil end; c:tick(1)          -- far too high to feel the ground
+  c:backToCar(); T.check(c:backToCar(), which .. ': back from the sky'); T.eq(#a.teleports, asked + 1, 'Earth takes it down')
+  F.advance(c, 6); T.eq(#g.spawns, spawns, 'no car while it is still up there')
+  ac.height = function() return stands + 1 end
+  F.advance(c, heli.SETTLE_SECONDS + 1); T.eq(#g.spawns, spawns + 1, 'the car once it is down')
+  c:vehicleSpawned(); c:tick(0.1); T.eq(c.hire, nil, 'and the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
+
+  -- With no way to take it down, it is not swapped in the sky either.
+  c, a, g, ac = flying(); spawns, a.teleportRefused = #g.spawns, true
+  ac.height = function() return stands + 900 end; c:backToCar()
+  T.check(not c:backToCar() and c.heliFeedback:find('Land by your car', 1, true), which .. ': told to land'); T.eq(#g.spawns, spawns, 'no car in the sky')
+end
+
 -- The Hover Rhino, if it is put back on hire: no mod needed, $1,000; it is started in the truck, and again every couple of seconds.
 do
   local c, a, g = game(true, heli.FLYING_TRUCK)

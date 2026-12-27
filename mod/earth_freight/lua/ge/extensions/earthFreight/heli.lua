@@ -20,6 +20,9 @@ M.TOWNS = 5
 -- Back to my car swaps in place within RETURN_METRES of the car, landed; farther, Earth teleports
 -- there first and the swap waits for the terrain for SETTLE_SECONDS, giving up after TELEPORT_SECONDS.
 M.RETURN_METRES, M.LANDED_METRES, M.SETTLE_SECONDS, M.TELEPORT_SECONDS = 150, 3, 2, 30
+-- Right above the car but more than HIGH_METRES up, Earth brings the craft down first too. The car is only put there once
+-- the craft is within DOWN_METRES of the ground.
+M.HIGH_METRES, M.DOWN_METRES = 150, 10
 -- How long the helicopter, or the car coming back, has to turn up before the swap is called off.
 M.SPAWN_SECONDS = 10
 -- The Hover Rhino, MadMerick's flying truck (18 Dec), was the online hire before the Waler: his Dad Rhino, a cream and black T-Series semi with

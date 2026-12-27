@@ -49,6 +49,7 @@ local STEP_WORDS = {
   burn = { 'Landing burn', 'Press W to stand up on the engines and brake.', 'standing up on the engines and braking for the landing.' },
   touchdown = { 'Touchdown', 'Press W to set it down.', 'setting it down.' },
 }
+local justReset = false
 local lastUp, toldAsk, toldPassed, quietAt = 0, nil, {}, -10
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
@@ -378,7 +379,9 @@ local function init()
   fresh()
 end
 
--- A reset stands it up again with a full tank, its engines as they were.
+-- A reset stands it up again with a full tank, its engines as they were. Flying by the pilot's steps, one that puts it down by the
+-- ground (a teleport) stops them: lit, it would lift to a hover that no step brings down.
+local SET_DOWN = 10               -- metres up at most to count as put down
 local function reset()
   if not flight then return end
   local on, mode, site = s.on, s.mode, s.site
@@ -386,6 +389,7 @@ local function reset()
   s.on, s.mode, s.site, replay = on, mode, site, true
   s.steps = not M.handFlying
   fresh()
+  justReset = true
 end
 
 -- Online, every player's game also has a copy of everyone else's, which BeamMP moves by itself.
@@ -429,6 +433,10 @@ local function updateGFX(dt)
   end
   local height = (below or base.z - startZ) - feet
 
+  if justReset then
+    justReset = false
+    if s.steps and below and height < SET_DOWN then s.on = false end
+  end
   local legs = legsDown(u)
   local was = onGround
   onGround = legs >= 2 and vel:length() < 8

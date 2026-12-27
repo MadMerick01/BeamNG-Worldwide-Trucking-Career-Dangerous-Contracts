@@ -142,6 +142,12 @@ local function game(remote)
       if stop and stop() then return true end
     end
   end
+  -- BeamNG.Earth's teleport: set down straight and still, up metres above the ground, and reset.
+  function g.teleport(up)
+    pos, vel, w = vec3(0, 0, mid.z + up), vec3(0, 0, 0), vec3(0, 0, 0)
+    X, Y, Z = vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)
+    c.reset()
+  end
   g.c, g.height = c, function() return pos.z - mid.z end
   return g
 end
@@ -272,6 +278,16 @@ T.check(g.said.efRocket:find('Arc flies you to Bondi', 1, true), 'the Arc is rea
 g.c.toggleBoost(); T.check(g.said.efRocket:find('by itself', 1, true), 'Assisted keeps Boost to itself')
 g.c.handFlying = false
 g.c.setSite(nil); g.c.toggleEngines(); g.run(0.5)
+-- Teleported out of a flight, by Back to my car or Earth's map: it stands there with its engines off, ready for the next.
+for _, up in ipairs({ 0.02, 1, 3 }) do
+  g = game(); g.run(1)
+  for _ = 1, 2 do g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1) end
+  g.run(15); T.check(g.height() > 1000 and lit() > 0, 'on its way up')
+  g.teleport(up); g.run(6)
+  T.check(math.abs(g.height()) < 0.1 and g.vel:length() < 0.05 and lit() == 0, 'it stands: ' .. g.height()); T.eq(g.told.steps.askId, 'ignite', 'and W lights it again')
+end
+-- A reset high up leaves them lit, so it still comes home.
+g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1); g.teleport(5000); g.run(1); T.check(e('w_engines') == 1, 'still lit up high')
 g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
 T.done('test_rocket_game')
