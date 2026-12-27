@@ -1,3 +1,0 @@
-- **The Jahash's cockpit looks much more like a real one.** The dash now has a radio and a transponder with lit displays, a row of switches with their names on black strips, two rows of circuit breakers, pull knobs for the park brake and cabin air, and a fresh-air vent at each end. A lower panel fills the gap under the dials, the glareshield has a padded, stitched edge, and the yoke columns go into the dash through rubber collars. These are for looks and don't do anything yet.
-- The yokes are now proper ram's horn yokes with round grips, finger grooves, a radio button and a trim switch.
-- Fixed a second, fixed pair of yokes that sat inside the moving ones, so you only see the yokes that move with your controls.
