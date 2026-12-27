@@ -604,7 +604,7 @@ def build_hook():
 def build():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     make_materials()
-    objects = build_cab() + interior.build_needles() + build_body() + build_tower() + [build_ramp(), build_ramp_gears(), build_hook()]
+    objects = build_cab() + interior.build_needles() + interior.build_controls() + build_body() + build_tower() + [build_ramp(), build_ramp_gears(), build_hook()]
     objects += [build_straps(place, y) for place, y in HOLD]
     objects += [build_gear(k, x, y) for k, (x, y) in WHEELS.items()] + [ob for k, (x, y) in WHEELS.items() for ob in build_wheels(k, x, y)]
     for prefix, hub, phase, spin in (('f', FRONT_HUB, 0, 1), ('r', REAR_HUB, 60, -1)):

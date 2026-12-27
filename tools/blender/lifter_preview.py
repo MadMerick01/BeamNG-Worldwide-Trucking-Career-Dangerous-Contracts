@@ -6,6 +6,7 @@ import bpy
 from mathutils import Vector
 
 import lifter_gauges as G
+import lifter_layout as L
 from lifter_layout import HOLD, HOLD_Z, XL_BOX
 from lifter_mesh import MAT, Mesh, wear
 
@@ -35,6 +36,23 @@ def stand_in(place, y):
     w, long, high = XL_BOX
     m.bevel_box(-w / 2 + 0.01, w / 2 - 0.01, y - long / 2, y + long / 2, HOLD_Z, HOLD_Z + high - 0.004, 'cabin', 0.03)
     return m.to_object('efp_straps_box_' + place)
+
+
+def pose_controls(lever, forward, right, pedal):
+    """Moves the pilots' controls as the game does (make_packhorse_jbeam.py's props and efHeliFlight.lua): the cyclic place
+    nearest the stick's lean is shown and rolled, the collectives rise and the pedals slide."""
+    from lifter_materials import CYCLIC_REAL
+    k = round((forward + 1) / 2 * (L.CYCLIC_PLACES - 1))
+    for o in bpy.data.objects:
+        if o.name.startswith('efp_cyclic_') and o.name.endswith(str(k)) and len(o.name) == len(f'efp_cyclic_l{k}'):
+            for slot in o.material_slots:
+                part = slot.material.name.rsplit('_', 1)[1]
+                slot.material = MAT[CYCLIC_REAL[part]]
+            o.rotation_euler.y = math.radians(-L.CYCLIC_DEG * right)
+        elif o.name.startswith('efp_collective_'):
+            o.rotation_euler.x = math.radians(-L.COLLECTIVE_DEG * lever)
+        elif o.name.startswith('efp_pedal_'):
+            o.location.y += (1 if o.name.endswith('l') else -1) * L.PEDAL_TRAVEL * pedal
 
 
 def render(out_dir, ramp_degrees, door_degrees, names=()):
@@ -98,6 +116,7 @@ def render(out_dir, ramp_degrees, door_degrees, names=()):
         o.rotation_euler = (math.radians(G.TILT_DEG), -math.radians(shown[value] * per), 0)
     for name, value, per, *_ in G.WINGS:
         bpy.data.objects['efp_needle_' + name].rotation_euler = (math.radians(G.TILT_DEG + shown[value] * per), 0, 0)
+    pose_controls(shown['efh_lever'], forward=0.35, right=0.3, pedal=0.4)
     ramp, left, right = (bpy.data.objects[n] for n in ('efp_ramp', 'efp_door_l', 'efp_door_r'))
     for name in names or SHOTS:
         place, target, lens, down, exposure = SHOTS[name]

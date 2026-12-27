@@ -92,3 +92,16 @@ def on_dials(name, u, v):
     """Texture coordinates of a place on one of the pictures: u from left to right and v from bottom to top, 0 to 1."""
     x, y, w, h = PLACES[name]
     return (x + u * w) / DIAL_SIZE, 1 - (y + (1 - v) * h) / DIAL_SIZE
+
+
+# The pilots' controls, which move with the flight controls (lifter_interior.py, efHeliFlight.lua). Each pilot's seat is at
+# x = +-SEAT_X. The cyclic leans about a point just above the floor, CYCLIC_DEG at full stick each way. The game can only turn
+# a part with one value, so the stick is drawn at CYCLIC_PLACES places along its fore and aft lean, each one turning with the
+# roll by itself, and only the one nearest the stick's lean is seen (efh_cyc_0 and on).
+SEAT_X = 0.75
+CYCLIC_PIVOT_Y, CYCLIC_PIVOT_UP = -5.68, 0.07        # its pivot, and how far above the floor
+CYCLIC_DEG, CYCLIC_PLACES = 12, 9
+# The collective rises about its back end, COLLECTIVE_DEG from fully down to fully up, by the lever the rotors are set to.
+COLLECTIVE_PIVOT, COLLECTIVE_LOW_DEG, COLLECTIVE_DEG, COLLECTIVE_LONG = (0.37, -4.95, 1.24), 8, 22, 0.6
+# The pedals slide this far fore and aft at full pedal: push right and the right one goes forward.
+PEDAL_TRAVEL = 0.06

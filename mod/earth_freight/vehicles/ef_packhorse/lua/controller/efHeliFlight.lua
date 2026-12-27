@@ -211,11 +211,22 @@ local function clearDamage()
   for value in pairs(SHOWN) do electrics.values[value] = 0 end
 end
 
+-- The pilots' cyclics, collectives and pedals follow the controls (props in make_packhorse_jbeam.py). The cyclic is drawn at
+-- CYCLIC_PLACES places along its fore and aft lean, each rolling by itself: only the one nearest the stick's lean is seen.
+local CYCLIC_PLACES = 9
+local function held(x) return round(math.max(-1, math.min(1, x or 0)), 0.01) end
+local function showControls()
+  local forward = math.max(-1, math.min(1, tonumber(electrics.values.efh_cyc_f) or 0))
+  local place = math.floor((forward + 1) / 2 * (CYCLIC_PLACES - 1) + 0.5)
+  for k = 0, CYCLIC_PLACES - 1 do electrics.values['efh_cyclic_' .. k] = k == place and 1 or 0 end
+end
+
 -- Another player's Waler: BeamMP passes on their rotor speed. Until it does, one marked as theirs just turns.
 local function showTheirs(dt)
   local rpm = tonumber(electrics.values.efh_rpm) or (v.mpVehicleType == 'R' and sound and sound.FULL_RPM) or 0
   local turbines = tonumber(electrics.values.efh_ng) or (sound and rpm / sound.FULL_RPM) or 0
   showRotors(rpm, tonumber(electrics.values.efh_power_kw) or 0, turbines, dt)
+  showControls()
 end
 
 local function say(words, seconds) if gui and gui.message then gui.message(words, seconds, 'efHeli') end end
@@ -441,6 +452,9 @@ local function updateGFX(dt)
   electrics.values.efh_ng = round(readings.engines.ng, 0.01)
   electrics.values.efh_starting = readings.engines.starting and 1 or 0
   electrics.values.efh_steer = round(readings.steer, 0.01)
+  -- What the pilot's hands and feet are doing, for the cockpit's stick and pedals; the collective follows efh_lever.
+  electrics.values.efh_cyc_f, electrics.values.efh_cyc_r, electrics.values.efh_ped = held(stick.forward), held(stick.right), held(stick.pedal)
+  showControls()
   burn(fuel, readings.engines.flow * dt / state.turbine.FUEL_KG_PER_LITRE, dt)
   brakes(readings.wheels.brake, readings.wheels.park, dt)
   showDamage()

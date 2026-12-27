@@ -1,6 +1,6 @@
 """The materials of MadMerick's EF-2 Waler, shared by the Blender model and the game's main.materials.json."""
 from lifter_gauges import LAMPS
-from lifter_layout import PAINTED, TILE_OF
+from lifter_layout import CYCLIC_PLACES, PAINTED, TILE_OF
 
 # key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
 MATERIALS = {
@@ -51,7 +51,13 @@ MATERIALS = {
     # Each warning light's lit picture, unseen until the game swaps in the dials' own material.
     **{f'lamp{i}': (f'efp_warning_{i}', (0, 0, 0), 0.6, 0, 0, 0) for i, value in enumerate(LAMPS) if value},
     'light': ('efp_cabin_light', (1.0, 0.86, 0.66), 0.4, 0, 1, 30),
+    # Each of the cyclic's places has its own shaft, grip, red and white buttons, unseen until the game swaps in the real
+    # ones for the one place that is shown (CYCLICS in make_packhorse_jbeam.py).
+    **{f'cyc{k}_{part}': (f'efp_cyclic{k}_{part}', rgb, 0.5, 0, 0, 0) for k in range(CYCLIC_PLACES)
+       for part, rgb in (('dark', (0.06, 0.06, 0.065)), ('grip', (0.018, 0.018, 0.018)), ('red', (0.55, 0.012, 0.01)), ('mark', (0.85, 0.85, 0.80)))},
 }
+# The real material each part of a cyclic place wears while it is shown.
+CYCLIC_REAL = {'dark': 'dark', 'grip': 'rubber', 'red': 'red', 'mark': 'mark'}
 
 
 def textures(key):

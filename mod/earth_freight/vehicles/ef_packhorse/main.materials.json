@@ -1125,6 +1125,762 @@
    {}
   ]
  },
+ "efp_cyclic0_dark": {
+  "name": "efp_cyclic0_dark",
+  "mapTo": "efp_cyclic0_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic0_grip": {
+  "name": "efp_cyclic0_grip",
+  "mapTo": "efp_cyclic0_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic0_red": {
+  "name": "efp_cyclic0_red",
+  "mapTo": "efp_cyclic0_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic0_mark": {
+  "name": "efp_cyclic0_mark",
+  "mapTo": "efp_cyclic0_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic1_dark": {
+  "name": "efp_cyclic1_dark",
+  "mapTo": "efp_cyclic1_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic1_grip": {
+  "name": "efp_cyclic1_grip",
+  "mapTo": "efp_cyclic1_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic1_red": {
+  "name": "efp_cyclic1_red",
+  "mapTo": "efp_cyclic1_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic1_mark": {
+  "name": "efp_cyclic1_mark",
+  "mapTo": "efp_cyclic1_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic2_dark": {
+  "name": "efp_cyclic2_dark",
+  "mapTo": "efp_cyclic2_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic2_grip": {
+  "name": "efp_cyclic2_grip",
+  "mapTo": "efp_cyclic2_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic2_red": {
+  "name": "efp_cyclic2_red",
+  "mapTo": "efp_cyclic2_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic2_mark": {
+  "name": "efp_cyclic2_mark",
+  "mapTo": "efp_cyclic2_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic3_dark": {
+  "name": "efp_cyclic3_dark",
+  "mapTo": "efp_cyclic3_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic3_grip": {
+  "name": "efp_cyclic3_grip",
+  "mapTo": "efp_cyclic3_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic3_red": {
+  "name": "efp_cyclic3_red",
+  "mapTo": "efp_cyclic3_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic3_mark": {
+  "name": "efp_cyclic3_mark",
+  "mapTo": "efp_cyclic3_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic4_dark": {
+  "name": "efp_cyclic4_dark",
+  "mapTo": "efp_cyclic4_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic4_grip": {
+  "name": "efp_cyclic4_grip",
+  "mapTo": "efp_cyclic4_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic4_red": {
+  "name": "efp_cyclic4_red",
+  "mapTo": "efp_cyclic4_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic4_mark": {
+  "name": "efp_cyclic4_mark",
+  "mapTo": "efp_cyclic4_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic5_dark": {
+  "name": "efp_cyclic5_dark",
+  "mapTo": "efp_cyclic5_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic5_grip": {
+  "name": "efp_cyclic5_grip",
+  "mapTo": "efp_cyclic5_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic5_red": {
+  "name": "efp_cyclic5_red",
+  "mapTo": "efp_cyclic5_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic5_mark": {
+  "name": "efp_cyclic5_mark",
+  "mapTo": "efp_cyclic5_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic6_dark": {
+  "name": "efp_cyclic6_dark",
+  "mapTo": "efp_cyclic6_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic6_grip": {
+  "name": "efp_cyclic6_grip",
+  "mapTo": "efp_cyclic6_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic6_red": {
+  "name": "efp_cyclic6_red",
+  "mapTo": "efp_cyclic6_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic6_mark": {
+  "name": "efp_cyclic6_mark",
+  "mapTo": "efp_cyclic6_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic7_dark": {
+  "name": "efp_cyclic7_dark",
+  "mapTo": "efp_cyclic7_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic7_grip": {
+  "name": "efp_cyclic7_grip",
+  "mapTo": "efp_cyclic7_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic7_red": {
+  "name": "efp_cyclic7_red",
+  "mapTo": "efp_cyclic7_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic7_mark": {
+  "name": "efp_cyclic7_mark",
+  "mapTo": "efp_cyclic7_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic8_dark": {
+  "name": "efp_cyclic8_dark",
+  "mapTo": "efp_cyclic8_dark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2717,
+     0.2717,
+     0.2828,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic8_grip": {
+  "name": "efp_cyclic8_grip",
+  "mapTo": "efp_cyclic8_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1428,
+     0.1428,
+     0.1428,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic8_red": {
+  "name": "efp_cyclic8_red",
+  "mapTo": "efp_cyclic8_red",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.7674,
+     0.1121,
+     0.0999,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efp_cyclic8_mark": {
+  "name": "efp_cyclic8_mark",
+  "mapTo": "efp_cyclic8_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9309,
+     0.9309,
+     0.9063,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
  "efp_rotor_blur": {
   "name": "efp_rotor_blur",
   "mapTo": "efp_rotor_blur",

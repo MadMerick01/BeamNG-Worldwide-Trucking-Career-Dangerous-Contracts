@@ -243,6 +243,7 @@ A hard crash can weaken or stop an engine. It still flies on one engine with a l
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 For a joystick, sit in the Waler, open Options, Controls, and bind your axes to the first few Waler controls under Vehicle Specific: the two cyclic axes, the pedals and the collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
+In the cockpit, each pilot's stick (the cyclic) leans with the arrow keys or your joystick, the lever beside each seat (the collective) rises as the rotors take more pitch, and the pedals move with A and D.
 The dash always shows the Waler's flight mode in small print, with the keys that change it.
 The Waler starts in Assisted. Press Shift+N for Realistic. It steadies rotation, but you control the collective and must catch a descent yourself. Press Shift+N again for Assisted.
 From Assisted, N selects Simulation with direct controls and rotor loads on the hubs. Press N from either manual mode to return to Assisted. Both manual modes feel full wind and gusts when wind data is available.
