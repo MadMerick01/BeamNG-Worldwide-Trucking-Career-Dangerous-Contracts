@@ -6,6 +6,16 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 544 · 27 Dec 2026
+
+- **You can now hire the EF-5 Kelpie tug barge** to practise sailing it and driving your truck onto it. Park within 300 m of the sea, a lake or a wide river, then press Hire EF-5 Kelpie on the new tab beside Relocate and Confirm hire. It costs the same as the other hires. The Kelpie comes out in the nearest water deep enough for it, with its bow pointing at you, and **your truck stays where it is** instead of being swapped out.
+- Take the Kelpie's wheel and Back in my truck switch you between the two, so you can sail the Kelpie up to the shore, open its bow and drive up the ramp. Back to my car ends the hire, puts you in your truck where it stands and takes the Kelpie away. Drive your truck off the Kelpie first.
+- If there's no water deep enough nearby, the tab tells you how far away the nearest water is and how deep it is.
+- While the Kelpie is out, jobs, the garage and saving wait, as they do while you fly a hired aircraft. Your saves still work, and there's nothing you need to do.
+- **You now choose the rocket's landing site during the pre-flight checks.** After you click CABIN, a map covers the screen: click where to land, or leave it to land back where you took off, and press Confirm to close the map and go on with ARM. Hire EF-4 Rocket now just puts the rocket down for you, with no map on the Hire tab.
+- **The rocket's constant cockpit hum is much quieter**, and it fades away once you lift off, so you hear the engines and mission control instead.
+- Saves still work, and nothing needs deleting.
+
 ## Build 542 · 27 Dec 2026
 
 - **The rocket is quieter, with its own volume control.** Under the steps on the HUD, Rocket sound has a - and + to set it from off to 100%. It starts at 40% and is remembered next time. The game's own volume sliders don't reach the rocket's sounds, so use this instead. Mission control always stays clear over the engines.
