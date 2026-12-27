@@ -11,6 +11,7 @@ A first flyable version, to learn how the game copes with 390 km of height befor
 | Model and pictures | `blender -b -P tools/blender/build_rocket.py -- ef_rocket.dae default.jpg` |
 | Frame and materials | `python tools/blender/make_rocket_jbeam.py` |
 | Dash: places, scales and lights | [rocket_gauges.py](../tools/blender/rocket_gauges.py), drawn by `tools/make_rocket_dials.py` |
+| The cockpit round the dash: side screens, overhead switches, keypad, couches, hatch | `sides`, `overhead`, `pedestal`, `seat` and `walls` in `build_rocket.py`, placed by `rocket_gauges.py` |
 | Pictures and sound | `tools/make_rocket_textures.py`, `tools/make_rocket_sounds.py` |
 | Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua) |
 
