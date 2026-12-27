@@ -831,10 +831,36 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
       }
-      // Cha-ching: once each time Lua counts money earned, won back or spent on garage parts.
-      var cashIn = function () {
+      var careerFiles = {
+        relay: '16-relay', parts: '17-parts', checkpoint: '18-checkpoint',
+        freight: '19-freight', ferry: '20-ferry', finish: '21-finish'
+      }
+      var careerPath = function (id) { return '/ui/modules/apps/TruckingCareerDC/cab/' + careerFiles[id] + '.wav' }
+      var careerKey = 'earthFreight.careerAudio'
+      var modes = ['Simulation', 'Classic', 'Off']
+      if (!kept.careerAudio) {
+        var mode
+        try { mode = window.localStorage.getItem(careerKey) } catch (e) {}
+        kept.careerAudio = { mode: modes.indexOf(mode) >= 0 ? mode : modes[0] }
+      }
+      scope.careerAudio = kept.careerAudio
+      var prepareCareer = function () {
+        if (kept.careerAudio.mode === 'Simulation') {
+          Object.keys(careerFiles).forEach(function (id) { loadSound(careerPath(id), 0.65) })
+        }
+      }
+      prepareCareer()
+      scope.cycleCareerAudio = function () {
+        kept.careerAudio.mode = modes[(modes.indexOf(kept.careerAudio.mode) + 1) % modes.length]
+        try { window.localStorage.setItem(careerKey, kept.careerAudio.mode) } catch (e) {}
+        prepareCareer()
+      }
+      var cashIn = function (cue) {
+        if (kept.careerAudio.mode === 'Off') return
         kept.cashIns = (kept.cashIns || 0) + 1
-        playSound(CASH_SOUND, 0.6)
+        if (kept.careerAudio.mode === 'Simulation' && Object.prototype.hasOwnProperty.call(careerFiles, cue)) {
+          playSound(careerPath(cue), 0.65)
+        } else playSound(CASH_SOUND, 0.6)
       }
       scope.cashIns = function () { return kept.cashIns || 0 }
       // The EMP button going from charging to ready, on the chase card or the admin robber's card.
@@ -867,7 +893,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (previous && typeof previous.empSound === 'number' && next.empSound > previous.empSound) empBang()
         // A depot gate near the player starting to open.
         if (previous && typeof previous.gateSound === 'number' && next.gateSound > previous.gateSound) playSound(GATE_SOUND, 0.7)
-        if (previous && typeof previous.cashSound === 'number' && next.cashSound > previous.cashSound) cashIn()
+        if (previous && typeof previous.cashSound === 'number' && next.cashSound > previous.cashSound) cashIn(next.cashCue)
         if (empReady(previous) === 'charging' && empReady(next) === 'ready') empCharged()
         // Reading the Mayday Rescue page when a new call comes in: it is seen there, so the desk stays open.
         if (scope.tab === 'mayday' && next.mayday && kept.desk.open) seeMayday(next.mayday)

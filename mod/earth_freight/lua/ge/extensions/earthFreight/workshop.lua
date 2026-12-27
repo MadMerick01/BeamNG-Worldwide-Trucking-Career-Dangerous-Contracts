@@ -1560,7 +1560,7 @@ function M.attach(c)
       return false
     end
     -- Money spent on the bill plays the cha-ching; a change that costs nothing stays quiet.
-    if pending.cost > 0 then self:cashSound() end
+    if pending.cost > 0 then self:cashSound('parts') end
     self:adoptParts(self.fittedParts)
     -- The bill paid the repair owed when it opened; a reset since then is still owed.
     self.owedDamage = math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage))
