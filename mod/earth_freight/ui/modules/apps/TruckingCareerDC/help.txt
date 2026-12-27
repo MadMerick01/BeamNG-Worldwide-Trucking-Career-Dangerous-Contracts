@@ -264,6 +264,7 @@ Press Shift+N for Realistic with rotation damping, or N from Assisted for Simula
 To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up. Listen as the wheels touch: the harder you land, the louder the thump, and a groan from the legs means that was too hard.
 A horn means you are too slow and about to stall. Lower the nose and add power.
 The dash works. The six big dials in front of the pilot are speed in km/h, the horizon, height, the slip ball, heading and climb. The nine small ones are the propeller, power, turbine, EGT (exhaust heat), oil heat, oil pressure, fuel, volts and flaps. Green is normal, amber is a warning and red is too far.
+The radio, the transponder, the row of switches, the circuit breakers and the pull knobs under the dials are there to look like a real cockpit. They don't do anything yet.
 If the slip ball rolls to one side, press the pedal on that side (A for left, D for right) to bring it back to the middle.
 The warning lights beside them are STALL, ENGINE for a wrecked engine, OIL for low oil pressure, FUEL LOW, HATCH when the rear hatch is open and BRAKE when it is parked.
 It bends and breaks when it hits something. A knock on a wing means less lift on that side, and more or harder knocks tear off the wing tip or the whole wing. Without a tip you can still fly by holding the stick the other way: land straight away. A torn wing leaks fuel.

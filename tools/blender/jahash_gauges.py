@@ -52,12 +52,25 @@ LAMPS = (('STALL', 'red', 'efj_stall'), ('ENGINE', 'red', 'efj_w_engine'), ('OIL
 LAMP_SIZE = (0.078, 0.027)
 LAMP_AT = [(0.13, 0.322 - i * 0.0385) for i in range(len(LAMPS))]
 
+# The rest of a real panel, for looks: the radios under the engine's dials, a row of switches and the circuit breakers on
+# the panel below, each with its name on a black strip. (name, a, b, width, height) of each face on the panel.
+RADIOS = (('comnav', -0.06, 0.07, 0.19, 0.0425), ('xpdr', -0.06, 0.0235, 0.19, 0.0425))
+LOW = -0.13                         # the lower panel reaches this far below the dash, either side of the pedestal
+SWITCHES = ('BATT', 'GEN', 'FUEL PUMP', 'IGNITION', 'AVIONICS', 'BEACON', 'NAV', 'STROBE', 'LAND', 'TAXI', 'PITOT HEAT')
+SWITCH_ROW = (-0.72, -0.17, -0.07)  # from a to a, at b
+BREAKERS = (('FLAP', 'TRIM', 'XPDR', 'COM', 'NAV', 'GPS', 'INST', 'WARN'), ('GEN', 'BATT', 'FUEL', 'START', 'IGN', 'LIGHTS', 'PITOT', 'HEAT'))
+BREAKER_ROWS = (0.2, 0.68, -0.035, -0.088)          # from a to a, the first row's b and the second's
+KNOBS = (('PARK BRAKE', -0.66, 0.045), ('CABIN HEAT', -0.53, 0.045), ('CABIN AIR', -0.29, 0.045))
+
 # One picture holds every face and label: (left, top, width, height) in pixels.
 DIAL_SIZE = 2048
 DIALS = ('speed', 'rpm', 'alt', 'heading', 'climb', 'power', 'slip', 'oil_p', 'oil_t', 'egt', 'flap', 'volts', 'fuel', 'turbine', 'clock')
 PLACES = {name: (4 + (i % 5) * 404, 4 + (i // 5) * 404, 400, 400) for i, name in enumerate(DIALS)}
 PLACES.update({'ball': (4, 1220, 440, 440), 'placard': (456, 1220, 760, 200)})
 PLACES.update({f'{kind}{i}': (456 + i * 262, 1440 + j * 100, 254, 88) for i in range(len(LAMPS)) for j, kind in enumerate(('warn', 'lit'))})
+PLACES.update({'comnav': (1224, 1222, 784, 176), 'xpdr': (4, 1668, 784, 176), 'switches': (4, 1856, 1600, 56),
+               'breakers0': (4, 1920, 1600, 56), 'breakers1': (4, 1984, 1600, 56)})
+PLACES.update({f'knob{i}': (800, 1668 + i * 62, 300, 56) for i in range(len(KNOBS))})
 
 
 def on_dials(name, u, v):

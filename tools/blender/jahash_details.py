@@ -463,6 +463,21 @@ def flap_lever():
     return Mesh().add(p, Matrix.Translation(L.FLAP_LEVER) @ Matrix.Rotation(math.radians(L.FLAP_LEVER_UP_DEG), 4, 'X'))
 
 
+def round_tube(m, path, radius, mat, segments=16):
+    """Like Mesh.tube, but as round as asked: Mesh.tube keeps thin bars to six sides, which shows on a grip in the hand."""
+    p = [Vector(q) for q in path]
+    rings, up = [], None
+    for i, q in enumerate(p):
+        d = ((p[i + 1] - q).normalized() if i + 1 < len(p) else Vector()) + ((q - p[i - 1]).normalized() if i else Vector())
+        d.normalize()
+        if up is None:
+            up = d.orthogonal().normalized()
+        up = (up - d * up.dot(d)).normalized()
+        side = d.cross(up)
+        rings.append([q + (up * math.cos(a) + side * math.sin(a)) * radius for a in (j * 2 * math.pi / segments for j in range(segments))])
+    return m.loft(rings, mat)
+
+
 def yoke(s, k):
     """One yoke at its k-th place along its travel (0 pushed fully forward), for the seat on side s (1 the pilot's, on the
     left): the shaft out of the column, the boss, the bar and two horns with black grips, and a white mark on top so its
@@ -471,13 +486,21 @@ def yoke(s, k):
     y = y0 - L.YOKE_SLIDE + 2 * L.YOKE_SLIDE * k / (L.YOKE_PLACES - 1)
     metal, grip, mark = (f'yoke{k}_{part}' for part in ('metal', 'grip', 'mark'))
     m = Mesh()
-    m.cylinder((x, (y - 0.03 + -1.72) / 2, z), 0.017, abs(y - 0.03 + 1.72), 'y', metal, 12)
-    m.cylinder((x, y - 0.012, z), 0.035, 0.03, 'y', metal, 16)
+    m.cylinder((x, (y - 0.03 + -1.72) / 2, z), 0.017, abs(y - 0.03 + 1.72), 'y', metal, 16)
+    m.cylinder((x, y - 0.012, z), 0.035, 0.03, 'y', metal, 24)
     m.cylinder((x, y - 0.03, z + 0.031), 0.008, 0.004, 'y', mark, 8)
-    m.tube([(x - 0.13, y, z - 0.01), (x - 0.05, y, z - 0.035), (x + 0.05, y, z - 0.035), (x + 0.13, y, z - 0.01)], 0.012, metal, 8)
+    # A ram's horn: the bar sweeps down from the boss and up into the grips, all one smooth bend.
+    bar = [(x - 0.135, y, z - 0.004), (x - 0.11, y, z - 0.026), (x - 0.05, y, z - 0.038), (x + 0.05, y, z - 0.038), (x + 0.11, y, z - 0.026), (x + 0.135, y, z - 0.004)]
+    round_tube(m, bar, 0.0125, metal, 14)
+    m.bevel_box(x - 0.045, x + 0.045, y + 0.001, y + 0.016, z - 0.044, z + 0.03, metal, 0.012, 2)     # the cover over the boss
     for k2 in (-1, 1):
-        m.tube([(x + k2 * 0.13, y, z - 0.012), (x + k2 * 0.15, y, z + 0.02), (x + k2 * 0.15, y, z + 0.09)], 0.017, grip, 10)
-    m.bevel_box(x - 0.012, x + 0.012, y + 0.004, y + 0.012, z + 0.022, z + 0.04, mark, 0.003)
+        round_tube(m, [(x + k2 * 0.135, y, z - 0.006), (x + k2 * 0.148, y, z + 0.02), (x + k2 * 0.152, y, z + 0.06), (x + k2 * 0.148, y, z + 0.1)], 0.018, grip, 16)
+        for i in range(4):              # finger grooves on the inside of each grip
+            m.cylinder((x + k2 * 0.138, y, z + 0.022 + i * 0.019), 0.006, 0.012, 'y', grip, 10)
+        m.cylinder((x + k2 * 0.148, y, z + 0.104), 0.0185, 0.012, 'z', grip, 16)
+    m.cylinder((x + s * 0.148, y, z + 0.111), 0.007, 0.006, 'z', mark, 10)        # the radio button on the outer grip's top
+    m.bevel_box(x + s * 0.148 - 0.004, x + s * 0.148 + 0.004, y + 0.012, y + 0.022, z + 0.07, z + 0.088, mark, 0.002)    # and the trim rocker
+    m.bevel_box(x - 0.012, x + 0.012, y + 0.016, y + 0.02, z + 0.005, z + 0.022, mark, 0.003)
     return m
 
 
