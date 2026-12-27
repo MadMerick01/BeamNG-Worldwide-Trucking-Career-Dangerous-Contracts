@@ -348,6 +348,7 @@ function M.attach(c)
       drop.parts = rollParts(self, drop.tier)
       if not drop.parts then return clear(self, 'no_parts', 'The locals had no parts that fit your truck.') end
       drop.arrived, drop.closed = true, nil
+      self:cabCue(nil, 'toolbox')
       self.lootFeedback = nil
       self.diag:event('loot_drop_reached', tostring(#drop.parts) .. ' parts')
     end
@@ -449,6 +450,7 @@ function M.attach(c)
     if fitting.revert then return true end
     local class = self.rigClass and self:rigClass()
     local problem = class and self.licenceProblem and self:licenceProblem(class)
+    if not problem then self:cabCue(nil, 'parts') end
     if problem and fitting.before and self.garage.repair then
       self:beforeRespawn()
       local ok = self.garage:repair(fitting.before)

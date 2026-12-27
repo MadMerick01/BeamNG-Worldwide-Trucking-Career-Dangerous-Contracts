@@ -385,7 +385,7 @@
       <span ng-if="data.fuel" title="Fuel in the tank" style="flex:none;font-size:12px;color:#c9d6d2;"><span aria-hidden="true" style="display:inline-block;width:40px;height:7px;border-radius:4px;background:#2a3744;vertical-align:middle;overflow:hidden;"><span ng-style="fuelStyle(data.fuel)" style="display:block;height:100%;"></span></span> {{volume(data.fuel.litres)}}</span>
       <span ng-if="data.vehicle.model" class="ef-line" style="flex:1 1 90px;min-width:0;font-size:12px;color:#c9d6d2;text-align:right;" title="The car you're in">{{data.vehicle.model}}</span>
     </div>
-    <div ng-if="data.licence" class="ef-lic" role="button" tabindex="0" ng-click="openDesk('garage')" data-ef-cab="open" title="Your licence: open the Licence card on the Garage page">
+    <div ng-if="data.licence" class="ef-lic" role="button" tabindex="0" ng-click="openDesk('garage')" data-ef-cab="open" ef-effect="garage" title="Your licence: open the Licence card on the Garage page">
       <span class="ef-lic-badge" aria-label="Licence {{data.licence.name}}">{{data.licence.id}}</span>
       <div ng-if="data.licence.next && !data.licence.ready" class="ef-lic-bar"><span ng-style="{width: (data.licence.share * 100) + '%'}"></span></div>
       <span ng-if="data.licence.next && !data.licence.ready" style="flex:none;font-size:11px;color:#c9d6d2;">{{distKm(data.licence.km)}} / {{distKm(data.licence.next.km)}} to {{data.licence.next.name}}</span>
@@ -1029,7 +1029,7 @@
             <button type="button" ng-click="firstLaunch(data) ? openMap() : closeIntro()" style="padding:9px 20px;background:#f5c542;color:#0a0f15;font-weight:bold;font-size:16px;border:1px solid #f5c542;border-radius:4px;">{{firstLaunch(data) ? 'Choose my start on the map' : 'Back to the road'}}</button>
             <div ng-if="firstLaunch(data)" style="flex:1;min-width:200px;font-size:13px;color:#c9d6d2;">This opens the BeamNG.Earth map. Teleport anywhere, then press Start here on the HUD. If the map doesn't open, press M.</div>
             <button type="button" ng-click="toggleMusic()" ng-attr-aria-pressed="{{music.on}}" title="The title music on this page" style="margin-left:auto;padding:5px 12px;">&#9835; Music: {{music.on ? 'On' : 'Off'}}</button>
-            <button type="button" ng-click="cycleCareerAudio()" title="Cycle payment and World Tour sounds through Simulation, Classic and Off" style="padding:5px 12px;">Career sounds: {{careerAudio.mode}}</button>
+            <button type="button" ng-click="cycleCareerAudio()" title="Cycle garage, freight and payment sounds through Simulation, Classic and Off" style="padding:5px 12px;">Career sounds: {{careerAudio.mode}}</button>
             <button type="button" ng-click="toggleCabAudio()" ng-attr-aria-pressed="{{cabAudio.on}}" title="Cab controls and action feedback. Music and existing game sounds are separate." style="padding:5px 12px;">Cab sounds: {{cabAudio.on ? 'On' : 'Off'}}</button>
           </div>
         </div>
@@ -1222,9 +1222,9 @@
    <div role="dialog" aria-label="Dispatch" ng-style="deskStyle()" style="width:1100px;max-width:96vw;min-height:480px;max-height:92vh;display:flex;box-sizing:border-box;background:rgba(10,15,21,.97);border:3px solid #f5c542;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6);overflow:hidden;">
     <div class="ef-rail" role="tablist" aria-label="Dispatch pages">
       <div style="padding:2px 16px 10px;font-size:11px;font-weight:bold;letter-spacing:2px;color:#7d8b88;">WORLDWIDE TRUCKING</div>
-      <button type="button" role="tab" ng-repeat="p in mainPages" ng-if="pageShown(p)" ng-click="setPage(p)" data-ef-cab="tap" aria-selected="{{pageOf(tab) === p.id}}" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="p.id === 'tour' && data.tour && !data.tour.done && !tourOffer.seen" style="color:#f5c542" aria-label="New sponsorship offer"> ★</span><span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
+      <button type="button" role="tab" ng-repeat="p in mainPages" ng-if="pageShown(p)" ng-click="setPage(p)" data-ef-cab="tap" ng-attr-ef-effect="{{p.id === 'garage' && tab !== 'garage' ? 'garage' : ''}}" aria-selected="{{pageOf(tab) === p.id}}" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="p.id === 'tour' && data.tour && !data.tour.done && !tourOffer.seen" style="color:#f5c542" aria-label="New sponsorship offer"> ★</span><span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
       <div class="ef-rail-more" aria-hidden="true">MORE</div>
-      <button type="button" role="tab" ng-repeat="p in minorPages" ng-if="pageShown(p)" ng-click="setPage(p)" data-ef-cab="tap" aria-selected="{{pageOf(tab) === p.id}}" class="ef-minor" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
+      <button type="button" role="tab" ng-repeat="p in minorPages" ng-if="pageShown(p)" ng-click="setPage(p)" data-ef-cab="tap" ng-attr-ef-effect="{{p.id === 'garage' && tab !== 'garage' ? 'garage' : ''}}" aria-selected="{{pageOf(tab) === p.id}}" class="ef-minor" ng-class="{'ef-on': pageOf(tab) === p.id}">{{p.label}}<span ng-if="pageAlert(p)" style="color:#f2c94c;" aria-label="needs attention"> &#9679;</span></button>
       <div style="flex:1;"></div>
       <div style="padding:8px 16px 0;font-size:12px;color:#7d8b88;border-top:1px solid rgba(77,111,134,.35);margin-top:6px;">
         <button type="button" ng-click="help(helpFor(tab))" data-ef-cab="open" class="ef-link" ng-class="{'ef-help-new': !helpState.seen}" title="How to play: every part of the game explained" style="display:block;margin-bottom:6px;font-size:13px;">Help: how to play</button>

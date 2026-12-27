@@ -969,8 +969,8 @@ function M.new(deps)
   end
 
   -- Transient feedback for confirmed actions. Never replay on load or HUD rebuild.
-  function c:cabCue(cue)
-    if self.trigger then pcall(self.trigger, 'EarthFreightCabSound', { cue = cue }) end
+  function c:cabCue(cue, effect)
+    if self.trigger then pcall(self.trigger, 'EarthFreightCabSound', { cue = cue, effect = effect }) end
   end
 
   -- Pair the event counter with its latest cue. Older HUDs still see a normal payment.
@@ -2594,7 +2594,7 @@ function M.new(deps)
     if inTrailer > 0 then self.load.trailerUnits = inTrailer end
     self.abandonArmed = false
     if job.contract then return self:takeContract(job, good, quote) end
-    self:cabCue('manifest')
+    self:cabCue('manifest', inTrailer > 0 and 'straps' or 'pallet')
     self:applyWeight()
     if job.drop then
       -- No GPS: an off-road drop is found by the arrow on the Route tab, whose card says so. The job
@@ -2922,7 +2922,7 @@ function M.new(deps)
       self.load.contract, self.load.started, self.load.fee = section.id, false, contracts.FEE
     end
     self:applyWeight()
-    self:cabCue('manifest')
+    self:cabCue('manifest', 'dispatch')
     self.diag:event('job_taken', string.format('%s x%d %s -> contract %s for %d', good.id, quote.units, job.from, section.id, quote.pay))
     -- Saved before the teleport starts, while the car is still in town: the fee is paid, so the job must be kept.
     self:saveNowOrSoon('your new job')
@@ -3200,6 +3200,7 @@ function M.new(deps)
   function c:dropJob(why)
     local load = self:activeCargo()
     if not load then return 0 end
+    if load.contract and load.started then self:cabCue(nil, 'failure') end
     -- The special delivery: given up or lost on the way, the load and its cost are gone, with no abandon fee on top.
     -- Before its start (still where it was bought) the cost is paid back.
     if load.cost and load.contract then
@@ -3540,7 +3541,7 @@ function M.new(deps)
     if pending.stock then return require("earthFreight/corporationFuel").settle(self,pending,litres) end
     litres = math.max(0, litres)
     local cost = math.min(fuel.cost(litres, pending.price), self.profile and self.profile.progression.balance or 0)
-    if cost > 0 and self:spend(cost, 'fuel') then self:cabCue('receipt') end
+    if cost > 0 and self:spend(cost, 'fuel') then self:cabCue('receipt', 'refuel') end
     self.fuelFeedback = 'Refuelled ' .. require('earthFreight/measurements').litres(litres, 1) .. ' for ' .. dollars(cost) .. '.'
     if (pending.times or 1) > 1 then
       self.fuelFeedback = self.fuelFeedback .. ' A petrol station pump would have cost ' .. dollars(fuel.cost(litres, pending.price / pending.times)) .. '.'
@@ -5312,9 +5313,9 @@ function M.onPreRender(dtReal)
 end
 -- Only for commands whose boolean result is final. Delayed transactions
 -- (freight routing, refuelling and shipping) signal from their completion paths.
-local function cabAction(cue, action)
+local function cabAction(cue, action, effect)
   local result = safely(action)
-  if active and result == true then active:cabCue(cue)
+  if active and result == true then active:cabCue(cue, effect)
   elseif active and result == false and (cue == 'route' or cue == 'licence' or cue == 'workshop') then
     active:cabCue('declined')
   end
@@ -5329,7 +5330,7 @@ function M.save() return safely(function()
   return saved
 end) end
 function M.requestRepairQuote() return safely(function() return ensure():requestRepairQuote() end) end
-function M.repairVehicle() return cabAction('workshop', function() return ensure():repairVehicle() end) end
+function M.repairVehicle() return cabAction('workshop', function() return ensure():repairVehicle() end, 'repair') end
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
 function M.tourTravel(op)
   return safely(function() return ensure():tourTravel(op) end)
@@ -5436,7 +5437,7 @@ function M.parkFromRig(index)
   return safely(function() return ensure():parkFromRig(index) end)
 end
 function M.undoPickedTrailer() return safely(function() return ensure():undoPickedTrailer(false) end) end
-function M.buyCar(keep) return cabAction('receipt', function() return ensure():buyCar(keep == true) end) end
+function M.buyCar(keep) return cabAction('receipt', function() return ensure():buyCar(keep == true) end, 'ignition') end
 function M.revertCar() return safely(function() return ensure():revertCar(false) end) end
 function M.openUsedCars(open) return safely(function() return ensure():openUsedCars(open == true) end) end
 -- slot is the car's place in the Buy second hand list, from 1.
@@ -5496,7 +5497,7 @@ function M.sellSpareTrailer(index)
   return safely(function() return ensure():sellSpareTrailer(index) end)
 end
 function M.sellTrailer() return safely(function() return ensure():sellTrailer() end) end
-function M.claimHome() return cabAction('receipt', function() return ensure():claimHome() end) end
+function M.claimHome() return safely(function() return ensure():claimHome() end) end
 function M.facilityFuel(action,revision)
   if action=='fill' or action=='unload' then return false end
   return safely(function() return require('earthFreight/corporationFuel').action(ensure(),action,revision) end)
@@ -5528,7 +5529,7 @@ function M.corpRefuse(who) return safely(function() return ensure():corpRefuse(t
 function M.corpRemove(who) return safely(function() return ensure():corpRemove(tonumber(who)) end) end
 function M.openBase() return safely(function() return ensure():openBase() end) end
 function M.dismissAway() return safely(function() return ensure():dismissAway() end) end
-function M.repairTrailer() return cabAction('workshop', function() return ensure():repairTrailer() end) end
+function M.repairTrailer() return cabAction('workshop', function() return ensure():repairTrailer() end, 'repair') end
 -- The game calls these when two vehicles couple or uncouple, such as a car and its trailer.
 function M.onVehicleDestroyed(id) if active then active:forgetDepotCouplers(id) end end
 function M.onCouplerAttached(a, b) return safely(function() if active then active:couplerChanged(a, b, true) end end) end

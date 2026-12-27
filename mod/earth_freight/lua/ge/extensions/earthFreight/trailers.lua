@@ -1435,6 +1435,7 @@ function M.attach(c)
       if (a == id and b == ahead) or (b == id and a == ahead) then
         if el.out.hitched ~= attached then
           el.out.hitched = attached
+          if attached then self:cabCue(nil, 'coupling') end
           el.out.detachedAt = not attached and self.clock or nil
           self.appliedWeight = nil
           if attached then
@@ -2138,6 +2139,7 @@ function M.attach(c)
     if out and other == out.id then
       if out.hitched ~= attached then
         out.hitched = attached
+        if attached then self:cabCue(nil, 'coupling') end
         out.detachedAt, out.storageWarned = not attached and self.clock or nil, nil
         self.appliedWeight = nil
         -- The hitch jolts it as it couples: it settles from here, keeping the damage it has.

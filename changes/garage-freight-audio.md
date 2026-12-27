@@ -1,0 +1,1 @@
+- **Garage and freight sounds** bring repairs, cargo loading, trailer coupling and roadside finds to life. Choose Classic or Off under Career sounds on the start page to skip the new effects. Existing saves still work.

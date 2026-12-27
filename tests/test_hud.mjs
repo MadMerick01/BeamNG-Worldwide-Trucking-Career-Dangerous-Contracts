@@ -3137,3 +3137,34 @@ test('Career sounds follow new payments once, with independent classic and silen
   pay(7, 'finish')
   assert.deepEqual(played, ['19-freight.wav', '17-parts.wav', 'cha_ching.wav', 'cha_ching.wav', '21-finish.wav'])
 })
+
+test('Simulation uses one industrial channel, suppresses duplicates and keeps Classic feedback', () => {
+  const played = [], paused = []
+  class Audio {
+    constructor(src) { this.src = src.split('/').pop() }
+    play() { played.push(this.src) }
+    pause() { paused.push(this.src) }
+  }
+  const a = app(null, [], { Audio })
+  const cue = (effect, fallback) => a.handlers.EarthFreightCabSound({}, {effect, cue: fallback})
+  cue('repair', 'workshop')
+  cue('repair', 'workshop')
+  cue('coupling')
+  assert.equal(played.length, 2)
+  assert.match(played[0], /^02-Repair-[AB]\.wav$/)
+  assert.match(played[1], /^07-Coupling-[AB]\.wav$/)
+  assert.deepEqual(paused, [played[0]])
+  a.scope.cycleCareerAudio()
+  cue('repair', 'workshop')
+  cue('coupling')
+  a.scope.cycleCareerAudio()
+  cue('toolbox')
+  assert.deepEqual(played.slice(2), ['13-workshop.wav'])
+  const ids = [...source.matchAll(/: '(\d\d-[A-Z][a-z]+)'/g)].map(m => m[1])
+  assert.equal(ids.length, 12)
+  for (const id of ids) for (const take of ['A', 'B']) {
+    const wav = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/industrial/' + id + '-' + take + '.wav', import.meta.url))
+    assert.equal(wav.readUInt16LE(20), 1)
+    assert.equal(wav.readUInt32LE(24), 44100)
+  }
+})

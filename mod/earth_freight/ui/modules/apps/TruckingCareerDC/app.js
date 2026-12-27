@@ -746,11 +746,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // the document body, and automatic tab changes must stay silent.
       var cabClick = function (event) {
         var el = event.target && event.target.closest && event.target.closest('button, [data-ef-cab]')
-        if (el && !el.disabled && el.hasAttribute('data-ef-cab')) cabCue(el.getAttribute('data-ef-cab'))
+        if (!el || el.disabled || !el.hasAttribute('data-ef-cab')) return
+        if (el.getAttribute('ef-effect') === 'garage' && industrialCue('garage')) return
+        cabCue(el.getAttribute('data-ef-cab'))
       }
       var cabPage = element && element[0] && element[0].ownerDocument
       if (cabPage && cabPage.addEventListener) cabPage.addEventListener('click', cabClick, true)
-      scope.$on('EarthFreightCabSound', function (event, data) { if (data) cabCue(data.cue) })
+      scope.$on('EarthFreightCabSound', function (event, data) { if (data && !industrialCue(data.effect)) cabCue(data.cue) })
       // The race sounds: a new player each time, the way the Mayday alert plays (which is heard in game), so a beep is
       // never held up by the last one or by a player made before the race car came out. The copy loaded as the HUD
       // starts keeps the file ready.
@@ -844,13 +846,46 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         kept.careerAudio = { mode: modes.indexOf(mode) >= 0 ? mode : modes[0] }
       }
       scope.careerAudio = kept.careerAudio
+      // One channel for mechanical feedback and payments. Cab clicks, alarms and radio stay independent.
+      var industrialFiles = {
+        garage: '01-Garage', repair: '02-Repair', parts: '03-Parts', ignition: '04-Ignition',
+        pallet: '05-Pallet', straps: '06-Straps', coupling: '07-Coupling', refuel: '08-Refuel',
+        shutter: '09-Shutter', toolbox: '10-Toolbox', dispatch: '11-Dispatch', failure: '12-Failure'
+      }
+      var industrialPath = function (id, take) {
+        return '/ui/modules/apps/TruckingCareerDC/industrial/' + industrialFiles[id] + '-' + take + '.wav'
+      }
+      var playingCareer
+      var stopCareer = function () {
+        if (playingCareer && playingCareer.pause) playingCareer.pause()
+        playingCareer = null
+      }
+      var playCareer = function (path, volume) {
+        stopCareer()
+        playingCareer = loadSound(path, volume)
+        playSound(path, volume)
+      }
+      var lastEffect = {}
+      var industrialCue = function (id) {
+        if (disposed || kept.careerAudio.mode !== 'Simulation' || !Object.prototype.hasOwnProperty.call(industrialFiles, id)) return false
+        var now = Date.now()
+        if (now - lastEffect[id] < (id === 'garage' ? 2000 : 300)) return true
+        lastEffect[id] = now
+        playCareer(industrialPath(id, Math.random() < 0.5 ? 'A' : 'B'), 0.46)
+        return true
+      }
       var prepareCareer = function () {
         if (kept.careerAudio.mode === 'Simulation') {
+          Object.keys(industrialFiles).forEach(function (id) {
+            loadSound(industrialPath(id, 'A'), 0.46)
+            loadSound(industrialPath(id, 'B'), 0.46)
+          })
           Object.keys(careerFiles).forEach(function (id) { loadSound(careerPath(id), 0.65) })
         }
       }
       prepareCareer()
       scope.cycleCareerAudio = function () {
+        stopCareer()
         kept.careerAudio.mode = modes[(modes.indexOf(kept.careerAudio.mode) + 1) % modes.length]
         try { window.localStorage.setItem(careerKey, kept.careerAudio.mode) } catch (e) {}
         prepareCareer()
@@ -859,8 +894,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (kept.careerAudio.mode === 'Off') return
         kept.cashIns = (kept.cashIns || 0) + 1
         if (kept.careerAudio.mode === 'Simulation' && Object.prototype.hasOwnProperty.call(careerFiles, cue)) {
-          playSound(careerPath(cue), 0.65)
-        } else playSound(CASH_SOUND, 0.6)
+          playCareer(careerPath(cue), 0.65)
+        } else playCareer(CASH_SOUND, 0.6)
       }
       scope.cashIns = function () { return kept.cashIns || 0 }
       // The EMP button going from charging to ready, on the chase card or the admin robber's card.
@@ -1634,7 +1669,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.runDashAction = function () {
         var a = scope.dashAction(scope.data)
         if (!a || !a.allowed) return
-        if (a.kind === 'garage' || a.kind === 'board') cabCue('open')
+        if (a.kind === 'board' || (a.kind === 'garage' && !industrialCue('garage'))) cabCue('open')
         if (a.kind === 'big') scope.runBigAction()
         else if (a.kind === 'garage') scope.openDesk('garage')
         else if (a.kind === 'board') scope.openBoard()
@@ -2783,6 +2818,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (rhinoHum) { try { rhinoHum.pause() } catch (e) {} }
         stopThrust(rhinoThrust.up, false); stopThrust(rhinoThrust.down, false)
         disposed = true
+        stopCareer()
         if (cabPage && cabPage.removeEventListener) cabPage.removeEventListener('click', cabClick, true)
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)
