@@ -526,6 +526,630 @@
     1308
    ],
    [
+    "efh_cyc_r",
+    "efp_cyclic_l0",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l1",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l2",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l3",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l4",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l5",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l6",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l7",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_l8",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r0",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r1",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r2",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r3",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r4",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r5",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r6",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r7",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_cyc_r",
+    "efp_cyclic_r8",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -12,
+    12,
+    0,
+    -12
+   ],
+   [
+    "efh_lever",
+    "efp_collective_l",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -22,
+    22,
+    0,
+    -22
+   ],
+   [
+    "efh_lever",
+    "efp_collective_r",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -22,
+    22,
+    0,
+    -22
+   ],
+   [
+    "efh_ped",
+    "efp_pedal_ll",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0.06,
+     "z": 0
+    },
+    -1,
+    1,
+    0,
+    1
+   ],
+   [
+    "efh_ped",
+    "efp_pedal_lr",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -0.06,
+     "z": 0
+    },
+    -1,
+    1,
+    0,
+    1
+   ],
+   [
+    "efh_ped",
+    "efp_pedal_rl",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0.06,
+     "z": 0
+    },
+    -1,
+    1,
+    0,
+    1
+   ],
+   [
+    "efh_ped",
+    "efp_pedal_rr",
+    "s0fr",
+    "s0fl",
+    "s0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": -0.06,
+     "z": 0
+    },
+    -1,
+    1,
+    0,
+    1
+   ],
+   [
     "efh_aspd",
     "efp_needle_speed_r",
     "s0fr",
@@ -2043,6 +2667,258 @@
     },
     "off": "efp_warning_11",
     "on": "efp_dials"
+   },
+   "efp_cyclic0_dark": {
+    "simpleFunction": {
+     "efh_cyclic_0": 1
+    },
+    "off": "efp_cyclic0_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic0_grip": {
+    "simpleFunction": {
+     "efh_cyclic_0": 1
+    },
+    "off": "efp_cyclic0_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic0_red": {
+    "simpleFunction": {
+     "efh_cyclic_0": 1
+    },
+    "off": "efp_cyclic0_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic0_mark": {
+    "simpleFunction": {
+     "efh_cyclic_0": 1
+    },
+    "off": "efp_cyclic0_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic1_dark": {
+    "simpleFunction": {
+     "efh_cyclic_1": 1
+    },
+    "off": "efp_cyclic1_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic1_grip": {
+    "simpleFunction": {
+     "efh_cyclic_1": 1
+    },
+    "off": "efp_cyclic1_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic1_red": {
+    "simpleFunction": {
+     "efh_cyclic_1": 1
+    },
+    "off": "efp_cyclic1_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic1_mark": {
+    "simpleFunction": {
+     "efh_cyclic_1": 1
+    },
+    "off": "efp_cyclic1_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic2_dark": {
+    "simpleFunction": {
+     "efh_cyclic_2": 1
+    },
+    "off": "efp_cyclic2_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic2_grip": {
+    "simpleFunction": {
+     "efh_cyclic_2": 1
+    },
+    "off": "efp_cyclic2_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic2_red": {
+    "simpleFunction": {
+     "efh_cyclic_2": 1
+    },
+    "off": "efp_cyclic2_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic2_mark": {
+    "simpleFunction": {
+     "efh_cyclic_2": 1
+    },
+    "off": "efp_cyclic2_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic3_dark": {
+    "simpleFunction": {
+     "efh_cyclic_3": 1
+    },
+    "off": "efp_cyclic3_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic3_grip": {
+    "simpleFunction": {
+     "efh_cyclic_3": 1
+    },
+    "off": "efp_cyclic3_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic3_red": {
+    "simpleFunction": {
+     "efh_cyclic_3": 1
+    },
+    "off": "efp_cyclic3_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic3_mark": {
+    "simpleFunction": {
+     "efh_cyclic_3": 1
+    },
+    "off": "efp_cyclic3_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic4_dark": {
+    "simpleFunction": {
+     "efh_cyclic_4": 1
+    },
+    "off": "efp_cyclic4_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic4_grip": {
+    "simpleFunction": {
+     "efh_cyclic_4": 1
+    },
+    "off": "efp_cyclic4_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic4_red": {
+    "simpleFunction": {
+     "efh_cyclic_4": 1
+    },
+    "off": "efp_cyclic4_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic4_mark": {
+    "simpleFunction": {
+     "efh_cyclic_4": 1
+    },
+    "off": "efp_cyclic4_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic5_dark": {
+    "simpleFunction": {
+     "efh_cyclic_5": 1
+    },
+    "off": "efp_cyclic5_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic5_grip": {
+    "simpleFunction": {
+     "efh_cyclic_5": 1
+    },
+    "off": "efp_cyclic5_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic5_red": {
+    "simpleFunction": {
+     "efh_cyclic_5": 1
+    },
+    "off": "efp_cyclic5_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic5_mark": {
+    "simpleFunction": {
+     "efh_cyclic_5": 1
+    },
+    "off": "efp_cyclic5_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic6_dark": {
+    "simpleFunction": {
+     "efh_cyclic_6": 1
+    },
+    "off": "efp_cyclic6_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic6_grip": {
+    "simpleFunction": {
+     "efh_cyclic_6": 1
+    },
+    "off": "efp_cyclic6_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic6_red": {
+    "simpleFunction": {
+     "efh_cyclic_6": 1
+    },
+    "off": "efp_cyclic6_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic6_mark": {
+    "simpleFunction": {
+     "efh_cyclic_6": 1
+    },
+    "off": "efp_cyclic6_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic7_dark": {
+    "simpleFunction": {
+     "efh_cyclic_7": 1
+    },
+    "off": "efp_cyclic7_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic7_grip": {
+    "simpleFunction": {
+     "efh_cyclic_7": 1
+    },
+    "off": "efp_cyclic7_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic7_red": {
+    "simpleFunction": {
+     "efh_cyclic_7": 1
+    },
+    "off": "efp_cyclic7_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic7_mark": {
+    "simpleFunction": {
+     "efh_cyclic_7": 1
+    },
+    "off": "efp_cyclic7_mark",
+    "on": "efp_gauge_mark"
+   },
+   "efp_cyclic8_dark": {
+    "simpleFunction": {
+     "efh_cyclic_8": 1
+    },
+    "off": "efp_cyclic8_dark",
+    "on": "efp_dark_metal"
+   },
+   "efp_cyclic8_grip": {
+    "simpleFunction": {
+     "efh_cyclic_8": 1
+    },
+    "off": "efp_cyclic8_grip",
+    "on": "efp_tyre"
+   },
+   "efp_cyclic8_red": {
+    "simpleFunction": {
+     "efh_cyclic_8": 1
+    },
+    "off": "efp_cyclic8_red",
+    "on": "efp_red"
+   },
+   "efp_cyclic8_mark": {
+    "simpleFunction": {
+     "efh_cyclic_8": 1
+    },
+    "off": "efp_cyclic8_mark",
+    "on": "efp_gauge_mark"
    }
   },
   "nodes": [
