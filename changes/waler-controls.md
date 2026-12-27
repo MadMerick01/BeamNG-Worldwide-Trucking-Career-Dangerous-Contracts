@@ -1,2 +1,0 @@
-- **The Waler's cockpit controls now move.** Each pilot's stick (the cyclic) leans forward, back and to the sides with your controls. The lever beside each seat (the collective) rises as the rotors take more pitch, and the pedals slide as you turn the nose.
-- The stick has a real helicopter grip with a trim hat, buttons and a trigger. The collective has a twist grip and a switch box, and the glareshield over the dash has a padded edge.

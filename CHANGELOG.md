@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 528 · 27 Dec 2026
+
+- **The Waler's cockpit controls now move.** Each pilot's stick (the cyclic) leans forward, back and to the sides with your controls. The lever beside each seat (the collective) rises as the rotors take more pitch, and the pedals slide as you turn the nose.
+- The stick has a real helicopter grip with a trim hat, buttons and a trigger. The collective has a twist grip and a switch box, and the glareshield over the dash has a padded edge.
+
 ## Build 527 · 27 Dec 2026
 
 - **The Jahash's cockpit looks much more like a real one.** The dash now has a radio and a transponder with lit displays, a row of switches with their names on black strips, two rows of circuit breakers, pull knobs for the park brake and cabin air, and a fresh-air vent at each end. A lower panel fills the gap under the dials, the glareshield has a padded, stitched edge, and the yoke columns go into the dash through rubber collars. These are for looks and don't do anything yet.
