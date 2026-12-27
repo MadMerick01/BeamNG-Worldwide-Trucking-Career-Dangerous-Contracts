@@ -371,6 +371,7 @@ function M.attach(c)
       name = type(near) == 'string' and near ~= '' and #near <= 256 and not near:find('%c') and near or nil, town = town }
     local circle = self:baseCircle()
     self.homeFeedback = 'This spot is your base of operations. You paid ' .. dollars(M.PRICE) .. '.'
+    self:cabCue('receipt', 'shutter')
     self.diag:event('home_bought', string.format('%.5f,%.5f', spot.latitude, spot.longitude))
     self:showFlash('delivered', 'BASE BOUGHT', circle
       and string.format('Your circle reaches %s around %s. Jobs that start or end inside it pay you more.', distanceUnits.km(circle.radiusKm, '%d'), circle.name or 'your base')
