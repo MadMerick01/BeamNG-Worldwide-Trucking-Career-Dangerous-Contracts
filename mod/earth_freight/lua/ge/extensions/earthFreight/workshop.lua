@@ -951,7 +951,7 @@ function M.attach(c)
           .. ', repair ' .. dollars(repair) .. '.'),
       money = balance and ('You have ' .. dollars(balance) .. '.') or nil,
       short = short and ('You are ' .. dollars(short) .. ' short.') or nil,
-      hint = 'You can also pay or undo on the Garage tab.',
+      hint = 'Paying or undoing takes you back to your car. You can also pay or undo on the Garage tab.',
       lines = {}, cost = bill.cost,
       payAllowed = (trailer and self:buyTrailerPartsAllowed() or (not trailer and self:buyPartsAllowed())) and true or false,
     }
@@ -974,19 +974,41 @@ function M.attach(c)
   end
 
   -- Pay on the parts bill box. Only pays the bill the box showed; says how it went in a corner pop-up.
-  -- The parts menu stays open: the player leaves it themselves, which keeps their camera.
+  -- Paid, the parts menu closes and the player is back in the car (the camera goes back as for any menu close).
+  -- Not paid, the menu stays open so they can change the parts.
   function c:payPartsBill(serial)
     if not self.partsBill or self.partsBill.serial ~= serial then
       self:toast('warning', 'Parts bill', 'The bill changed. Check the new one and pay again.')
       return false
     end
+    local ok
     if self.partsBill.trailer then
-      local ok = self:buyTrailerParts()
+      ok = self:buyTrailerParts()
       self:toast(ok and 'success' or 'warning', 'Trailer parts bill', self.trailerFeedback or 'Could not pay. Try again on the Garage tab.')
-      return ok
+    else
+      ok = self:buyParts()
+      self:toast(ok and 'success' or 'warning', 'Parts bill', self.partsFeedback or 'Could not pay. Try again on the Garage tab.')
     end
-    local ok = self:buyParts()
-    self:toast(ok and 'success' or 'warning', 'Parts bill', self.partsFeedback or 'Could not pay. Try again on the Garage tab.')
+    if ok and self.trigger then pcall(self.trigger, 'ChangeState', { state = 'play' }) end
+    return ok
+  end
+
+  -- Undo and leave on the parts bill box: puts the paid parts back and closes the parts menu, in one click.
+  -- If the undo fails the menu stays open, with a corner pop-up saying why.
+  function c:undoPartsBill(serial)
+    if not self.partsBill or self.partsBill.serial ~= serial then
+      self:toast('warning', 'Parts bill', 'The bill changed. Check the new one first.')
+      return false
+    end
+    local ok
+    if self.partsBill.trailer then
+      ok = self:revertTrailerParts(false)
+      self:toast(ok and 'info' or 'warning', 'Trailer parts bill', self.trailerFeedback or 'Could not undo. Try again on the Garage tab.')
+    else
+      ok = self:revertParts(false)
+      self:toast(ok and 'info' or 'warning', 'Parts bill', self.partsFeedback or 'Could not undo. Try again on the Garage tab.')
+    end
+    if ok and self.trigger then pcall(self.trigger, 'ChangeState', { state = 'play' }) end
     return ok
   end
 
@@ -1017,10 +1039,13 @@ function M.attach(c)
   -- the player's car. The swap mends the old car, so its damage is frozen into the bill.
   -- What the player's car trades in for, less the repair its damage needs: the trade-in and repair.
   -- Both go by what the car is worth with its parts.
+  -- A yard car that moved to a higher licence's lot than the player holds trades in for all it cost (carYard.lua's
+  -- Return to dealer).
   function c:tradeIn(oldDamage)
     local worth = pricing.carWorth(self.ownedParts)
     local repair = pricing.repairCost(oldDamage, worth)
-    return math.max(0, math.floor((worth or pricing.DEFAULT_CAR_PRICE) * pricing.CAR_TRADE_IN_SHARE + 0.5) - repair), repair
+    local share = (self.yardRefund and self:yardRefund()) and 1 or pricing.CAR_TRADE_IN_SHARE
+    return math.max(0, math.floor((worth or pricing.DEFAULT_CAR_PRICE) * share + 0.5) - repair), repair
   end
 
   -- The damage the player's car has now, frozen into a car bill when it opens.
@@ -1535,7 +1560,7 @@ function M.attach(c)
       return false
     end
     -- Money spent on the bill plays the cha-ching; a change that costs nothing stays quiet.
-    if pending.cost > 0 then self:cashSound() end
+    if pending.cost > 0 then self:cashSound('parts') end
     self:adoptParts(self.fittedParts)
     -- The bill paid the repair owed when it opened; a reset since then is still owed.
     self.owedDamage = math.max(0, self.owedDamage - (pending.owedBefore or self.owedDamage))

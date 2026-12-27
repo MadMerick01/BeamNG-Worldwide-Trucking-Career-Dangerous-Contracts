@@ -60,6 +60,7 @@ c:tourDrive(beforePay, afterPay, 2)
 T.eq(c:tourView().sponsored, 2500, 'first payment')
 T.eq(c:tourView().nextPercent, 0.2, 'next target')
 T.eq(c:view().cashSound, sounds + 1, 'payment chime')
+T.eq(c:view().cashCue, 'relay', 'routine sponsorship')
 c:tourDrive(afterPay, beforePay, 2)
 c:tourDrive(beforePay, afterPay, 2)
 T.eq(c.profile.progression.balance, cash + 2500, 'no repeat payment')
@@ -122,6 +123,7 @@ for i = 2, #route do
   end
   T.eq(c:tourView().done, i, row[2])
   T.eq(c:view().cashSound, sounds + i - 1, 'one delivery sound at ' .. row[2])
+  T.eq(c:view().cashCue, i == #route and 'finish' or row[5] and 'ferry' or 'checkpoint', 'tour cue at ' .. row[2])
 end
 T.eq(c:tourView().percent, 100, 'finished')
 T.eq(c.profile.progression.balance, cash + 3000000, 'full sponsorship plus finish prize')

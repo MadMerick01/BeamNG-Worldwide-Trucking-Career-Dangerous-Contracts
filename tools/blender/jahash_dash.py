@@ -21,7 +21,8 @@ FIREWALL_Y, SEAT_Y = -2.0, -1.07        # the cowling is open above from behind 
 OLD = ('Instrument hood', 'MFD')        # pieces in the .blend that this dash takes the place of
 # The Waler helpers' names for materials: ours.
 SAME = {'trim': 'inner', 'metal': 'alloy', 'seal': 'gasket', 'dark': 'rubber', 'orange': 'needle', 'mark': 'mark',
-        'dial': 'dial', 'graphite': 'inner', 'ivory': 'ivory', 'cabin': 'cabin', 'alloy': 'alloy', 'needle': 'needle', 'ball': 'dial'}
+        'dial': 'dial', 'graphite': 'inner', 'ivory': 'ivory', 'cabin': 'cabin', 'alloy': 'alloy', 'needle': 'needle', 'ball': 'dial',
+        'red': 'red', 'seat': 'seat'}
 SAME.update({f'lamp{i}': f'lamp{i}' for i in range(len(G.LAMPS))})
 UPRIGHT = Matrix(((-1, 0, 0), (0, 0, 1), (0, 1, 0))).to_4x4()           # a, b, c to x, z, y
 
@@ -105,10 +106,83 @@ def dash():
     # The passenger's locker, and a grab rail under the panel.
     m.bevel_box(0.25, 0.57, 0.015, 0.1, 0, 0.012, 'cabin')
     m.box(0.385, 0.435, 0.078, 0.088, 0.012, 0.024, 'metal')
-    for a in (-0.53, -0.41, -0.29):
-        m.cylinder((a, 0.045, 0.004), 0.017, 0.014, 'z', 'dark', 16)
-        m.box(a - 0.0012, a + 0.0012, 0.045, 0.06, 0.011, 0.0125, 'mark')
+    lower_panel(m)
+    radios(m)
+    switch_row(m)
+    breakers(m)
+    for i, (_words, a, b) in enumerate(G.KNOBS):        # push-pull knobs, each with its name under it
+        m.cylinder((a, b, 0.004), 0.013, 0.008, 'z', 'metal', 16)
+        m.cylinder((a, b, 0.012), 0.004, 0.014, 'z', 'metal', 8)
+        m.cylinder((a, b, 0.024), 0.0125, 0.012, 'z', 'red' if i == 0 else 'dark', 16)
+        m.picture(f'knob{i}', a, b - 0.024, 0.075, 0.014, 0.0015)
+    for a, b in ((-0.69, 0.3), (0.69, 0.3)):           # a fresh-air vent at each end: a ring and a ball with slats
+        m.cylinder((a, b, 0.003), 0.032, 0.006, 'z', 'metal', 24)
+        m.cylinder((a, b, 0.008), 0.025, 0.012, 'z', 'dark', 20)
+        for k in (-1, 0, 1):
+            m.box(a - 0.021, a + 0.021, b + k * 0.009 - 0.0015, b + k * 0.009 + 0.0015, 0.013, 0.016, 'seal')
+        m.box(a - 0.003, a + 0.003, b - 0.024, b + 0.024, 0.014, 0.017, 'metal')
+    # The panel is three plates screwed on: the pilot's, the middle and the passenger's.
+    for a in (-0.215, 0.205):
+        m.box(a - 0.0012, a + 0.0012, 0.004, G.HIGH - 0.07, 0, 0.0012, 'seal')
+    for a in [-0.7 + i * 0.1 for i in range(15)]:
+        if abs(a) > 0.16:
+            m.cylinder((a, 0.01, 0.0015), 0.0035, 0.003, 'z', 'metal', 6)
     return m
+
+
+def lower_panel(m):
+    """The panel below the dash, either side of the pedestal, out to where the cowling's sides close in."""
+    h, low = G.HALF, G.LOW
+    for s in (-1, 1):
+        a0, a1 = 0.13, h - 0.06
+        outline = [(a0, low, 0), (a1 - 0.03, low, 0), (a1, low + 0.03, 0), (a1, 0.02, 0), (a0, 0.02, 0)]
+        if s < 0:                       # mirrored, and turned round so that it still faces the pilot
+            outline = [(-a, b, c) for a, b, c in outline][::-1]
+        m.prism(outline, (0, 0, -0.03), 'graphite')
+        m.box(*sorted((s * a0, s * a1)), -0.0012, 0.0012, 0, 0.0012, 'seal')         # the seam with the dash
+        for a in (s * (a0 + 0.012), s * (a1 - 0.012)):
+            for b in (low + 0.012, -0.012):
+                m.cylinder((a, b, 0.0015), 0.0035, 0.003, 'z', 'metal', 6)
+
+
+def radios(m):
+    """The radio and the transponder in the middle, each in its own frame, with a volume knob."""
+    for name, a, b, w, h in G.RADIOS:
+        m.bevel_box(a - w / 2 - 0.005, a + w / 2 + 0.005, b - h / 2 - 0.003, b + h / 2 + 0.003, 0, 0.012, 'dark', 0.003)
+        m.picture(name, a, b, w, h, 0.0125)
+        k = a - w / 2 + 0.017
+        m.cylinder((k, b - 0.006, 0.0125), 0.008, 0.01, 'z', 'dark', 16)
+        m.cylinder((k, b - 0.006, 0.0225), 0.0055, 0.006, 'z', 'dark', 14)
+        m.box(k - 0.0008, k + 0.0008, b - 0.006, b - 0.0005, 0.0255, 0.0262, 'mark')
+
+
+def switch_row(m):
+    """A row of toggle switches under a black strip of their names: the battery and generator are red rockers."""
+    a0, a1, b = G.SWITCH_ROW
+    n = len(G.SWITCHES)
+    m.picture('switches', (a0 + a1) / 2, b + 0.024, a1 - a0, (a1 - a0) / 1600 * 56, 0.0015)
+    for i in range(n):
+        a = a0 + (a1 - a0) * (i + 0.5) / n
+        if i < 2:
+            m.bevel_box(a - 0.008, a + 0.008, b - 0.014, b + 0.014, 0, 0.004, 'dark', 0.002)
+            m.bevel_box(a - 0.006, a + 0.006, b - 0.012, b + 0.012, 0.004, 0.011, 'red', 0.003)
+            continue
+        m.cylinder((a, b, 0.002), 0.0075, 0.004, 'z', 'metal', 12)
+        up = 1 if i in (2, 4, 6) else -1               # some on, some off
+        m.tube([(a, b, 0.004), (a, b + up * 0.006, 0.019)], 0.0026, 'metal', 8)
+        m.cylinder((a, b + up * 0.0062, 0.0195), 0.0034, 0.003, 'z', 'metal', 8)
+
+
+def breakers(m):
+    """Two rows of push-to-reset circuit breakers on the passenger's side, each row under its strip of names."""
+    a0, a1, *rows = G.BREAKER_ROWS
+    for j, (b, names) in enumerate(zip(rows, G.BREAKERS)):
+        m.picture(f'breakers{j}', (a0 + a1) / 2, b + 0.019, a1 - a0, (a1 - a0) / 1600 * 56, 0.0015)
+        for i in range(len(names)):
+            a = a0 + (a1 - a0) * (i + 0.5) / len(names)
+            m.cylinder((a, b, 0.002), 0.0085, 0.004, 'z', 'metal', 12)
+            m.cylinder((a, b, 0.004), 0.0062, 0.008 if (i + j) % 7 else 0.014, 'z', 'dark', 12)
+            m.cylinder((a, b, 0.0085), 0.0064, 0.0015, 'z', 'mark', 12)
 
 
 def build():
@@ -118,9 +192,16 @@ def build():
     fixed = Mesh().add(flat, Matrix.Translation(G.DASH) @ lean @ UPRIGHT)
     x, y, z = G.on_dash(0, G.HIGH, 0)
     # The visor over the dials, reaching over the firewall.
-    fixed.bevel_box(-0.79, 0.79, FIREWALL_Y - 0.12, y + 0.075, z - 0.002, z + 0.026, 'dark', 0.012, 3)
-    for s in (-1, 1):                   # each yoke's column, on to the panel
+    # Its padded edge is rolled under towards the pilots, with a seam along the top, as a real glareshield's.
+    fixed.bevel_box(-0.79, 0.79, FIREWALL_Y - 0.12, y + 0.06, z - 0.002, z + 0.026, 'seat', 0.012, 3)
+    fixed.cylinder((0, y + 0.06, z + 0.006), 0.022, 1.56, 'x', 'seat', 20)
+    fixed.box(-0.78, 0.78, y + 0.045, y + 0.048, z + 0.026, z + 0.0275, 'seal')
+    for s in (-1, 0, 1):
+        fixed.cylinder((s * 0.785, y + 0.06, z + 0.006), 0.0225, 0.012 if s else 0.006, 'x', 'dark', 20)
+    for s in (-1, 1):                   # each yoke's column, on to the panel, through a rubber collar
         fixed.cylinder((s * 0.415, -1.81, 1.863), 0.027, 0.24, 'y', 'metal', 16)
+        fixed.cylinder((s * 0.415, -1.9, 1.863), 0.042, 0.03, 'y', 'dark', 20)
+        fixed.cylinder((s * 0.415, -1.883, 1.863), 0.032, 0.012, 'y', 'dark', 20)
     out = [finish(fixed, 'efj_dash', (0, 0, 0))]
     for name, _value, _per, a, b, r, zero, length, mat in G.NEEDLES:
         n = Mesh()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the EF-3 Jahash's propeller, stall horn, wind, flap motor and wheels from scratch for MadMerick's bush plane: no recordings.
+"""Makes the EF-3 Jahash's propeller (cruising, at full power, in flat pitch and running down), stall horn, wind, flap motor and wheels from scratch for MadMerick's bush plane: no recordings.
 
     python tools/make_jahash_sounds.py [out_dir]
 
@@ -29,6 +29,42 @@ def prop(seconds):
     beat = 0.5 + 0.5 * np.maximum(0, np.sin(2 * np.pi * round(turn * BLADES * seconds) / seconds * t)) ** 2
     slow = 1 + 0.05 * np.sin(2 * np.pi * 2 / seconds * t)
     return (out + 0.55 * noise(n, 150, 2600, -0.45) * beat) * slow
+
+
+def prop_power(seconds):
+    """Take-off power: the blades biting hard. A rasping saw at the blade beat, the tips cracking as each passes, the shaft's
+    growl and the exhaust's deep roar. Only heard near full power, so full power sounds like nothing else."""
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    beat = round(PROP_RPM / 60 * BLADES * seconds)
+    saw = sum(np.sin(2 * np.pi * beat * k / seconds * t + 0.7 * k) / k ** 0.9 for k in range(1, 40))
+    growl = 1 + 0.35 * np.sin(2 * np.pi * round(PROP_RPM / 60 * seconds) / seconds * t)      # once a turn: no prop is perfect
+    crack = noise(n, 900, 7000, -0.2) * beats(n, beat, 0.0006, 0.0035, 0, 0.3)
+    roar = noise(n, 30, 260, -0.6) * (1 + 0.15 * np.sin(2 * np.pi * 3 / seconds * t))
+    return 0.55 * saw * growl + 0.9 * crack + 0.8 * roar
+
+
+def prop_flat(seconds):
+    """Little power, blades nearly flat: they cut the air without pulling on it. A hollow, airy whup at each blade, hardly any
+    buzz. Loudest at idle and gone by half power, so the way down to idle sounds different from the way up."""
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    beat = round(PROP_RPM / 60 * BLADES * seconds)
+    whup = noise(n, 120, 1400, -0.5) * (0.15 + beats(n, beat, 0.0025, 0.0045, 0, 0.1))
+    hum = 0.25 * np.sin(2 * np.pi * beat / seconds * t) + 0.08 * np.sin(4 * np.pi * beat / seconds * t)
+    return whup + hum
+
+
+def spool_down(seconds):
+    """The turbine letting go when the lever comes back: a falling breath of air off the compressor with a thin whistle, and
+    the blades fluttering as the air drives them. Played only while the power is falling."""
+    n = int(RATE * seconds)
+    t = np.arange(n) / RATE
+    beat = round(PROP_RPM / 60 * BLADES * seconds)
+    breath = noise(n, 1200, 7000, -0.3) * (1 + 0.25 * np.sin(2 * np.pi * 2 / seconds * t))
+    whistle = sum(a * np.sin(2 * np.pi * round(f * seconds) / seconds * t + 0.4 * np.sin(2 * np.pi * 3 / seconds * t)) for f, a in ((2240, 0.35), (2252, 0.3), (4480, 0.1)))
+    flutter = noise(n, 200, 1600, -0.4) * beats(n, beat, 0.002, 0.006, 0, 0.2)
+    return breath + whistle + 0.6 * flutter
 
 
 def stall(seconds):
@@ -107,3 +143,7 @@ if __name__ == '__main__':
     save('tyre_chirp.ogg', tyre_chirp(), target, loop=False)
     save('gear_thump.ogg', gear_thump(), target, loop=False)
     save('gear_creak.ogg', gear_creak(), target, loop=False)
+    # Last, so the sounds above keep their random noise.
+    save('prop_power.ogg', prop_power(3), target)
+    save('prop_flat.ogg', prop_flat(3), target)
+    save('spool_down.ogg', spool_down(3), target)

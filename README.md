@@ -41,7 +41,7 @@ Your money and trucks are kept on the server, apart from your single-player care
 ### Your rig
 
 - **Licences, from Learner to Road Train Master.** Start on a Learner licence for small cars, drive to earn km, then buy the next class, up to semis and road trains. Your licence decides which rigs you can buy and take jobs in.
-- **Garage.** Upgrade parts, buy new and second-hand trucks, and keep up to 4 cars, each with its own parts, fuel and damage.
+- **Garage.** Upgrade parts, buy new trucks at the Car yard, and keep up to 4 cars, each with its own parts, fuel and damage.
 - **Trailers and road trains.** Buy any trailer in the game, mod ones and dollies too. A semi can pull an A-double or B-double: each trailer carries its share of the load.
 - **Fuel, damage and insurance.** Refuel at the pump, get repair quotes, tow yourself out of a ditch and claim insurance after a big crash.
 

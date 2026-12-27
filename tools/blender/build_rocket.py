@@ -4,7 +4,8 @@
     blender -b -P tools/blender/build_rocket.py -- ef_rocket.dae [picture.jpg ...]
 
 A picture's name picks its view: default and test are the selector's tiles, screen looks out from the pilot's seat.
-Z up, metres, the front is -Y and the belly, with the heat tiles, +Y. Its frame is make_rocket_jbeam.py, which must
+Z up, metres, the front is -Y. The heat tiles are on the front too, round the cabin's tempered glass, so it falls belly first with
+the pilots looking down at the Earth. Its frame is make_rocket_jbeam.py, which must
 be told of any new mesh.
 """
 import math
@@ -114,10 +115,10 @@ def patch(pile, a0, a1, z0, z1, m, off=.02, thick=0, na=None, nz=None, slant=0, 
     add(pile, v, [tuple(reversed(q)) for q in f] if inside else f, m, thick=thick)
 
 
-def frame(a0, a1, z0, z1, w, m, off=.025):
-    wa = math.degrees(w / R((z0 + z1) / 2))
+def frame(a0, a1, z0, z1, w, m, off=.025, pile='efr_body', inside=False):
+    wa = math.degrees(w / (R((z0 + z1) / 2) + off))
     for q in ((a0, a1, z0, z0 + w), (a0, a1, z1 - w, z1), (a0, a0 + wa, z0 + w, z1 - w), (a1 - wa, a1, z0 + w, z1 - w)):
-        patch('efr_body', *q, m, off)
+        patch(pile, *q, m, off, inside=inside)
 
 
 def tube(pile, p, q, r, m, r2=None, n=20, bevel=True):
@@ -147,7 +148,8 @@ def hull():
             f.append((i * SEG + j, i * SEG + k, (i + 1) * SEG + k, (i + 1) * SEG + j))
             edge = max(92 - max(0, z - 19) * 4.2, 38) if z < 26.2 else 0     # the tiles wrap over the nose
             edge += 2.5 if int(z / .72) % 2 else 0
-            idx.append(3 if abs(a) > edge else 2 if z < 5.6 or 21.0 < z < 23.65 else 1 if 15.0 < z < 15.42 else 0)
+            window = 21.0 < z < 23.65 and abs(a) < 57                        # dark behind the glass
+            idx.append(2 if window else 3 if abs(a) < 180 - edge else 2 if z < 5.6 or 21.0 < z < 23.65 else 1 if 15.0 < z < 15.42 else 0)
     add('efr_body', v, f, ['orange', 'cream', 'charcoal', 'tiles'], idx)
     add('efr_body', [(0, 0, Z0 + .25)] + [at(j * 5, Z0) for j in range(72)], [(0, 1 + (j + 1) % 72, 1 + j) for j in range(72)], 'soot')
 
@@ -216,14 +218,14 @@ def outside():
         patch('efr_body', a0 + 3, a1 - 3, 23.32, 23.5, 'yellow', slant=.1)
     for a in (-66, -44, -22, 22, 44, 66):
         port(a, 19.7, .27)
-    patch('efr_body', -24, 24, 15.75, 18.6, 'cream', .015)                      # the freight door
-    frame(-25, 25, 15.65, 18.7, .07, 'line')
-    frame(-23, 23, 15.85, 18.5, .035, 'line')
+    patch('efr_body', 156, 204, 15.75, 18.6, 'cream', .015)                      # the freight door, at the back, off the tiles
+    frame(155, 205, 15.65, 18.7, .07, 'line')
+    frame(157, 203, 15.85, 18.5, .035, 'line')
     for i in range(14):
-        patch('efr_body', -24 + i * 3.43, -24 + (i + .5) * 3.43, 15.76, 15.9, 'line' if i % 2 else 'yellow', .03)
-    for a in (-20, 20):
+        patch('efr_body', 156 + i * 3.43, 156 + (i + .5) * 3.43, 15.76, 15.9, 'line' if i % 2 else 'yellow', .03)
+    for a in (160, 200):
         patch('efr_body', a - 1.2, a + 1.2, 18.35, 18.62, 'steel', .05, .06)
-    box('efr_body', (-.09, -3.6, 18.95), (.09, -2.55, 19.15), 'yellow')         # its hoist
+    box('efr_body', (-.09, 2.55, 18.95), (.09, 3.6, 19.15), 'yellow')           # its hoist
     for z in (5.6, 8.2, 12.2, 14.9, 15.5, 19.0, 20.9):
         patch('efr_body', -91, 91, z, z + .022, 'line', .006, na=45)
     for a in (-76, -46, 46, 76):
@@ -241,9 +243,9 @@ def outside():
     text('KEEP CLEAR', 0, 5.05, .3, 'yellow')
     fin = [(2.3, 11.2), (3.1, 9.9), (5.1, 6.0), (5.45, 4.6), (5.45, 2.75), (4.95, 2.75), (3.7, 4.0), (2.5, 4.2)]
     for i, a in enumerate((45, 135, -45, -135)):
-        back = abs(a) > 90
-        slab(fin, .34, 'tiles' if back else 'orange', a, 'tiles' if back else 'charcoal')
-        if not back:
+        shielded = abs(a) < 90
+        slab(fin, .34, 'tiles' if shielded else 'orange', a, 'tiles' if shielded else 'charcoal')
+        if not shielded:
             slab([(3.62, 8.9), (4.5, 7.2), (4.5, 4.05), (3.62, 4.4)], .36, 'cream', a, 'cream')
         e, s = Vector((sin(rad(a)), -cos(rad(a)), 0)), Vector((cos(rad(a)), sin(rad(a)), 0))
         top, up = e * 5.25, lambda z: Vector((0, 0, z))
@@ -271,24 +273,79 @@ ENGINES = [(0, 0, 1.25)] + [(1.62 * cos(rad(60 * i + 30)), 1.62 * sin(rad(60 * i
 
 
 def inside():
-    """The cabin: a lining with the windscreen cut out of it, a floor, two seats and a dash. The hull hides nothing from here,
-    as the game does not draw a face from behind."""
+    """The cabin: a lining with the windscreen cut out of it, a floor, two seats, the dash and everything round it. The hull
+    hides nothing from here, as the game does not draw a face from behind."""
     edges = [-180, *(a for p in PANES for a in p), 180]
     for z0, z1 in ((CABIN, SILL), (HEAD, ROOF)):
         patch('efr_cabin', -180, 180, z0, z1, 'lining', -.09, na=72, nz=4, inside=True)
     for i in range(0, len(edges), 2):
-        patch('efr_cabin', edges[i], edges[i + 1], SILL, HEAD, 'lining' if i in (0, 8) else 'charcoal', -.09, nz=3, inside=True)
+        patch('efr_cabin', edges[i], edges[i + 1], SILL, HEAD, 'lining' if i in (0, 8) else 'panel', -.09, nz=3, inside=True)
     for z, face, m in ((CABIN, 1, 'charcoal'), (ROOF, -1, 'lining')):
         ring = [at(j * 5, z, -.08) for j in range(72)]
         add('efr_cabin', [(0, 0, z)] + ring, [(0, 1 + j, 1 + (j + 1) % 72)[::face] for j in range(72)], m)
     for x in (-.62, .62):
-        box('efr_cabin', (x - .27, -.75, 21.3), (x + .27, -.2, 21.45), 'seat', .04)
-        box('efr_cabin', (x - .27, -.25, 21.35), (x + .27, -.08, 22.25), 'seat', .04)
-        box('efr_cabin', (x - .18, -.62, CABIN), (x + .18, -.3, 21.3), 'steel')
-        tube('efr_cabin', (x + .36, -.55, 21.3), (x + .36, -.6, 21.72), .025, 'charcoal', n=10)
+        seat(x)
     dash()
+    sides()
+    pedestal()
+    overhead()
+    walls()
     for a0, a1 in PANES:
         patch('efr_glass', a0, a1, SILL, HEAD, 'window', .035, na=8, nz=4)
+        frame(a0 - 1.2, a1 + 1.2, SILL - .05, HEAD + .05, .075, 'panel', -.105, 'efr_cabin', True)     # each pane's frame
+        frame(a0 - .2, a1 + .2, SILL - .01, HEAD + .01, .02, 'steel', -.115, 'efr_cabin', True)
+
+
+def solid(pile, v, faces, m, bevel=0):
+    """A closed shape with every face turned out from its middle, so none is lost from the pilots' side."""
+    mid, out = sum((Vector(q) for q in v), Vector()) / len(v), []
+    for f in faces:
+        c, n = sum((Vector(v[i]) for i in f), Vector()) / len(f), Vector()
+        for i in range(len(f)):
+            n += (Vector(v[f[i]]) - c).cross(Vector(v[f[(i + 1) % len(f)]]) - c)
+        out.append(tuple(f) if n.dot(c - mid) > 0 else tuple(reversed(f)))
+    add(pile, v, out, m, smooth=False, bevel=bevel)
+
+
+BOX = [(0, 1, 3, 2), (4, 5, 7, 6), (0, 1, 5, 4), (2, 3, 7, 6), (0, 2, 6, 4), (1, 3, 7, 5)]
+
+
+def block(pile, on, a0, a1, b0, b1, c0, c1, m, bevel=0):
+    """A box standing on one of the panels: on(a, b, c) is where the panel's own a, b and c are on the rocket."""
+    solid(pile, [on(a, b, c) for c in (c0, c1) for b in (b0, b1) for a in (a0, a1)], BOX, m, bevel)
+
+
+def plate(pile, on, a, b, w, tall, c, m, name=None):
+    """A flat piece on one of the panels, facing the pilots, with one of the dials' pictures on it."""
+    corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    add(pile, [on(a + i * w / 2, b + j * tall / 2, c) for i, j in corners], [(0, 1, 2, 3)], m, smooth=False,
+        uvs=[G.on_dials(name, (i + 1) / 2, (j + 1) / 2) for i, j in corners] if name else None)
+
+
+def seat(x):
+    """A couch: a white shell with a padded seat, back and headrest, side wings, a harness, and a hand controller on the
+    outer armrest."""
+    s = 1 if x > 0 else -1
+    box('efr_cabin', (x - .18, -.62, CABIN), (x + .18, -.3, 21.26), 'steel')
+    box('efr_cabin', (x - .27, -.8, 21.26), (x + .27, -.16, 21.36), 'shell', .03)
+    box('efr_cabin', (x - .23, -.76, 21.36), (x + .23, -.2, 21.46), 'fabric', .03)
+    box('efr_cabin', (x - .28, -.18, 21.3), (x + .28, -.05, 22.4), 'shell', .03)
+    box('efr_cabin', (x - .22, -.24, 21.46), (x + .22, -.18, 22.3), 'fabric', .03)
+    for k in (-1, 1):                                             # its wings, and the harness over the pads
+        box('efr_cabin', (x + k * .22, -.34, 21.5), (x + k * .29, -.14, 22.28), 'shell', .02)
+        box('efr_cabin', (x + k * .085 - .022, -.252, 21.62), (x + k * .085 + .022, -.24, 22.3), 'strap')
+        box('efr_cabin', (x + k * .085 - .022, -.62, 21.462), (x + k * .085 + .022, -.24, 21.472), 'strap')
+    box('efr_cabin', (x - .2, -.25, 21.6), (x + .2, -.24, 21.64), 'strap')
+    box('efr_cabin', (x - .05, -.27, 21.58), (x + .05, -.25, 21.66), 'steel', .005)          # the buckle
+    box('efr_cabin', (x - .15, -.24, 22.42), (x + .15, -.06, 22.66), 'fabric', .04)          # headrest
+    box('efr_cabin', (x - .17, -.06, 22.4), (x + .17, -.02, 22.68), 'shell', .02)
+    arm = x + s * .34
+    box('efr_cabin', (arm - .05, -.72, 21.56), (arm + .05, -.2, 21.62), 'shell', .015)
+    box('efr_cabin', (arm - .03, -.4, 21.3), (arm + .03, -.34, 21.56), 'steel')
+    box('efr_cabin', (arm - .035, -.68, 21.62), (arm + .035, -.6, 21.66), 'button', .005)
+    tube('efr_cabin', (arm, -.64, 21.66), (arm, -.655, 21.8), .02, 'charcoal', .024, n=10)    # the hand controller
+    tube('efr_cabin', (arm, -.655, 21.8), (arm, -.66, 21.84), .026, 'button', .02, n=10)
+    tube('efr_cabin', (arm - s * .005, -.68, 21.82), (arm - s * .005, -.69, 21.83), .006, 'red', n=8, bevel=False)
 
 
 def on_panel(pile, a, b, w, tall, c, m, name=None):
@@ -304,9 +361,10 @@ def dash():
     shape = [(-h, 0), (h, 0), (h, top - .08), (h - .1, top), (-h + .1, top), (-h, top - .08)]
     n = len(shape)
     v = [G.on_dash(a, b, c) for c in (0, -.05) for a, b in shape]
-    add('efr_cabin', v, [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], 'charcoal', smooth=False)
+    add('efr_cabin', v, [tuple(range(n)), tuple(reversed(range(n, 2 * n)))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)], 'panel', smooth=False)
     y, z = G.DASH[1:]
     box('efr_cabin', (-.4, y - .3, CABIN), (.4, y - .06, z + .1), 'charcoal', .02)
+    block('efr_cabin', G.on_dash, -h - .02, h + .02, top - .02, top + .03, -.06, .15, 'pad', .012)       # the glareshield
     for name, (a, b, r) in G.FACES.items():
         k = 36
         turn = [-i * 2 * pi / k for i in range(k)]
@@ -329,6 +387,94 @@ def dash():
         on_panel('efr_cabin', a, b, w + .012, tall + .008, .002, 'line')
         on_panel('efr_cabin', a, b, w, tall, .004, f'lamp{i}', f'lamp{i}')
     on_panel('efr_cabin', *G.MODE_AT, *G.MODE_SIZE, .004, 'dials', 'mode')
+
+
+def sides():
+    """A side panel each side of the dash, turned to the pilots: a screen in its bezel with keys round it, and its hood."""
+    for s, name in G.SCREENS.items():
+        def on(u, b, c, s=s):            # u from the panel's left edge as the pilots see it
+            return G.on_wing(s, u if s > 0 else G.WING - u, b, c)
+        block('efr_cabin', on, 0, G.WING, 0, G.WING_HIGH, -.05, 0, 'panel', .01)
+        block('efr_cabin', on, .08, G.WING - .08, -.5, 0, -.12, -.04, 'charcoal')
+        block('efr_cabin', on, -.01, G.WING + .01, G.WING_HIGH - .02, G.WING_HIGH + .03, -.06, .13, 'pad', .012)
+        u, b = G.SCREEN_AT
+        u = u if s > 0 else G.WING - u
+        w, tall = G.SCREEN_SIZE
+        plate('efr_cabin', on, u, b, w + .014, tall + .014, .003, 'button')
+        plate('efr_cabin', on, u, b, w, tall, .006, 'dials', name)
+        for ka, kb in G.KEYS:
+            ku, kv = u + ka * w, b + kb * tall
+            block('efr_cabin', on, ku - .014, ku + .014, kv - .009, kv + .009, .006, .016, 'button', .002)
+
+
+def pedestal():
+    """The box between the seats: the keypad, the abort handle under its guard, and a plate with the rocket's name."""
+    y0, y1, x = -1.22, -.62, .2
+    zt = lambda y: 21.5 - (y - y0) / (y1 - y0) * .2
+    v = [(sx, y, z) for y in (y0, y1) for sx in (x, -x) for z in (CABIN, zt(y))]
+    solid('efr_cabin', [v[0], v[2], v[1], v[3], v[4], v[6], v[5], v[7]], BOX, 'panel', .01)
+
+    def on(a, b, c):                     # on its top: a to the pilots' right, b forward along it, c up
+        y = y1 - .02 - b
+        k = .2 / (y1 - y0)
+        n = math.hypot(1, k)
+        return (-a, y - c * k / n, zt(y) + c / n)
+    plate('efr_cabin', on, 0, .44, .34, .28, .004, 'dials', 'keypad')
+    plate('efr_cabin', on, 0, .21, .25, .07, .004, 'labels', 'abort')
+    block('efr_cabin', on, -.11, .11, .04, .16, 0, .012, 'yellow')
+    for a in (-.07, .07):
+        tube('efr_cabin', on(a, .1, .01), on(a, .1, .07), .008, 'steel', n=8)
+    tube('efr_cabin', on(-.09, .1, .07), on(.09, .1, .07), .014, 'redpaint', n=10)
+    add('efr_cabin', [(.13, y1 + .002, 21.0), (-.13, y1 + .002, 21.0), (-.13, y1 + .002, 21.067), (.13, y1 + .002, 21.067)],
+        [(0, 1, 2, 3)], 'labels', smooth=False, uvs=[G.on_dials('crew', u, w) for u, w in ((0, 0), (1, 0), (1, 1), (0, 1))])
+
+
+def overhead():
+    """The switch panel over the windscreen, leaning down at the pilots: three rows of six switches over their words."""
+    h = G.OVER_HALF
+    block('efr_cabin', G.on_over, -h - .03, h + .03, -.04, 1.04, -.06, 0, 'panel', .01)
+    add('efr_cabin', [G.on_over(a, b, .003) for a, b in ((-h, 0), (h, 0), (h, 1), (-h, 1))], [(0, 1, 2, 3)], 'labels', smooth=False,
+        uvs=[G.on_dials('over', u, w) for u, w in ((0, 0), (1, 0), (1, 1), (0, 1))])
+    rows = len(G.OVER_ROWS)
+    for r, row in enumerate(G.OVER_ROWS):
+        b = 1 - (r + .5) / rows
+        for c in range(len(row)):
+            a = -h + 2 * h * (c + .5) / len(row)
+            block('efr_cabin', G.on_over, a - .022, a + .022, b - .035, b + .035, .003, .014, 'button', .003)
+            tube('efr_cabin', G.on_over(a, b, .012), G.on_over(a, b + .045, .05), .005, 'steel', .004, n=8)
+            tube('efr_cabin', G.on_over(a, b + .045, .05), G.on_over(a, b + .052, .056), .008, 'steel', n=8)
+    for a in (-h - .06, h + .06):                                   # its handholds
+        tube('efr_cabin', G.on_over(a, .1, .02), G.on_over(a, .9, .02), .014, 'yellow', n=10)
+
+
+def walls():
+    """Handrails along the walls, a hatch at the back, bags strapped to the walls, an extinguisher and the cabin's lights."""
+    for s in (1, -1):
+        pts = [at(s * a, 22.55, -.24) for a in range(62, 123, 10)]
+        for p, q in zip(pts, pts[1:]):
+            tube('efr_cabin', p, q, .016, 'yellow', n=10, bevel=False)
+        for a in (64, 120):
+            tube('efr_cabin', at(s * a, 22.55, -.09), at(s * a, 22.55, -.24), .012, 'steel', n=8)
+        for a0 in (126, 147):                                       # the bags, with their straps
+            patch('efr_cabin', s * a0, s * (a0 + 18), 21.15, 22.4, 'bag', -.13, na=4, nz=2, inside=s > 0)
+            for z in (21.45, 22.05):
+                patch('efr_cabin', s * a0, s * (a0 + 18), z, z + .04, 'strap', -.135, na=4, nz=1, inside=s > 0)
+        patch('efr_cabin', s * 40, s * 140, 23.95, 24.01, 'light', -.1, na=20, nz=1, inside=s > 0)
+    tube('efr_cabin', at(-100, 21.05, -.2), at(-100, 21.5, -.2), .055, 'redpaint', n=14)
+    tube('efr_cabin', at(-100, 21.5, -.2), at(-100, 21.58, -.2), .02, 'charcoal', n=8)
+    # The hatch: a round door in the back wall, its rim, and a wheel to turn.
+    z, r, n = 21.9, .46, 32
+    ring = lambda q, off: [at(180 + math.degrees(q * cos(-i * 2 * pi / n) / R(z)), z + q * sin(-i * 2 * pi / n), off) for i in range(n)]
+    add('efr_cabin', ring(r, -.11) + [at(180, z, -.11)], [(i, (i + 1) % n, n) for i in range(n)], 'panel')
+    rim = ring(r, -.1) + ring(r, -.14) + ring(r + .06, -.14) + ring(r + .08, -.1)
+    add('efr_cabin', rim, [(k * n + (i + 1) % n, k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n) for k in range(3) for i in range(n)], 'steel')
+    wheel = ring(.2, -.2)
+    for i in range(0, n, 2):
+        tube('efr_cabin', wheel[i], wheel[(i + 2) % n], .014, 'steel', n=8, bevel=False)
+    for i in range(0, n, 8):
+        tube('efr_cabin', wheel[i], at(180, z, -.16), .01, 'steel', n=8, bevel=False)
+    tube('efr_cabin', at(180, z, -.11), at(180, z, -.2), .045, 'charcoal', n=12)
+    plate('efr_cabin', lambda a, b, c: at(180 + math.degrees(-a / R(22.55)), 22.55 + b, -.12 - c), 0, 0, .36, .093, 0, 'labels', 'hatch')
 
 
 def sheets(pile, x, y, top, length, wide, strip, planes, turn=0):
@@ -368,15 +514,15 @@ def flames():
 
 
 def glow():
-    """The air burning on the belly as it falls: a shell just off the hull, brightest where it meets the wind."""
+    """The air burning on the tiles as it falls: a shell just off the hull, brightest where it meets the wind."""
     n, rows, v, uv = 32, 30, [], []
     for i in range(rows + 1):
         z = Z0 + (TOP - .3 - Z0) * i / rows
         for j in range(n + 1):
-            a = 70 + 220 * j / n
+            a = -110 + 220 * j / n
             x, y, _ = at(a, z, .22)
-            v.append((x, y + .1, z))
-            uv.append((.98 * max(0, -cos(rad(a))) + .01, i / rows))
+            v.append((x, y - .1, z))
+            uv.append((.98 * max(0, cos(rad(a))) + .01, i / rows))
     f = [(i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j) for i in range(rows) for j in range(n)]
     add('efr_glow', v, f, 'plasma', uvs=uv)
 
@@ -449,7 +595,8 @@ def export(path):
 SHOWN = {'efr_km': 120, 'efr_low': 400, 'efr_kmh': 6200, 'efr_vsi': 20, 'efr_lean': 10, 'efr_heading': 45, 'efr_fuel': .75, 'efr_power': .6, 'efr_heat': 700, 'efr_g': 3}
 # name: (camera, target, lens, flying). Any other name is the first.
 VIEWS = {'default': ((21, -38, 6), (0, 0, 13), 34), 'back': ((-20, 32, 14), (0, 0, 13), 33), 'pilot': ((.62, -.5, 22.3), (.45, -3, 21.9), 16),
-         'flying': ((34, -70, 6), (0, 0, -5), 32), 'idle': ((10, -22, 3), (0, 0, 3), 30), 'climbing': ((40, -80, 6), (0, 0, -6), 32), 'space': ((44, -85, 6), (0, 0, -6), 32), 'falling': ((26, 34, 16), (0, 0, 14), 34), 'dash': ((.62, -.55, 22.15), (.45, -1.4, 21.65), 24), 'base': ((7, -9, .8), (0, 0, 4), 30)}
+         'flying': ((34, -70, 6), (0, 0, -5), 32), 'idle': ((10, -22, 3), (0, 0, 3), 30), 'climbing': ((40, -80, 6), (0, 0, -6), 32), 'space': ((44, -85, 6), (0, 0, -6), 32), 'falling': ((26, -34, 16), (0, 0, 14), 34), 'dash': ((.62, -.55, 22.15), (.45, -1.4, 21.65), 24), 'base': ((7, -9, .8), (0, 0, 4), 30),
+         'cabin': ((-.9, -.05, 22.75), (.4, -1.6, 21.7), 14), 'cabin_up': ((.62, -.5, 22.3), (.3, -1.8, 23.6), 16), 'cabin_back': ((0, -1.1, 22.4), (0, 1.5, 21.8), 14)}
 
 
 def picture(path):

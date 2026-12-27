@@ -24,6 +24,7 @@ While BeamNG.Earth loads the world, a title card with the road train photo and t
 It fades away by itself once your car is ready and the world has finished freezing as it loads. Press Show the game in its corner to skip it.
 
 # hud | The dash and Dispatch
+Use Career sounds to switch between Simulation, Classic and Off. Simulation adds workshop, loading and hitch sounds alongside payments and World Tour milestones. Classic plays the cash register. Cab controls and warnings are separate.
 The dash in the top corner shows your money, fuel and car on its top line, your licence under them, and in the middle where you're going: the job's drop-off with how far, which way and what it pays, or the nearest pickup point.
 Under that is one big button for the one thing to do next: Deliver, Open jobs board, a bill to pay or undo, or a licence that is ready to buy. Beside it, Dispatch opens every page of the game.
 Its bottom line shows other news waiting for you, such as low fuel, a trailer that isn't hitched or a shortage nearby. Press it to go there.
@@ -120,25 +121,25 @@ Changed your mind? Press Cancel VIP run on the timing panel, then Confirm cancel
 A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
-The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
-The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
+The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition and repairs, Fuel and Licence boxes, and Tow car to you and Recover rig beside it. Press a box or a button to open it underneath, and press it again to close it. Condition and repairs is where you get a repair quote and repair, and Fuel is where you refuel.
+The Garage shop has a Car yard for new vehicles, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
+In Buy parts, a parts bill box over the menu adds up your changes as you go. Press Pay, then Yes, pay, and the menu closes and you're back in your car. Press Undo and leave to put your old parts back and close the menu without paying. If you can't pay yet, the menu stays open so you can change the parts.
 Your cargo space is counted in slots and weight. More Cargo Load boxes carry bigger loads, and bigger loads pay more.
 You can change parts with a job on board, even on a fuel run. Only taking off the cargo boxes or tank your load is in waits until you deliver.
-Open the Used lot to visit Second-Hand Motors. Each town has its own stock. The cars look worn but drive like new.
-Check the mileage and price after trade-in. If a car needs a higher licence, you can buy your next licence here once you qualify.
-Press Review deal to see the bill. Confirm the purchase to pay, or press Get my car back to leave without buying.
 Cars and parts from add-on mods cost what their mod says. A car its mod gives no price costs {noPriceCar}, and a part with none {noPricePart}. A few mods typed in prices that make no sense, so the game uses fair ones instead: the Duramax diesel's parts and trucks are priced like the D-Series' own.
 A config you saved yourself in the parts menu doesn't get the price you gave it. It costs what the game's own version of that vehicle costs, plus the parts you added to it, the same as on a parts bill.
-After Buy parts, Buy new truck or trailer, Second hand, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.
+After Buy parts, Buy new truck or trailer, a teleport or coming back from the helicopter, you're put back on the camera you were using before, also in a truck you just bought. If you were on the free camera yourself, you stay on it.
 
 # yard | Car yard
 The Car yard sells BeamNG's own vehicles new, each in its cheapest version, at the game's own price. Each picture shows the version on offer. If your game lacks that version, the yard leaves it out.
 A car from the Car yard is worth what you paid for it, plus any parts you add. Its trade-in and Sell price go by that.
-The Starlanders, D-Series, H-Series vans and the H45 Cabster need a Light Commercial licence. Light Duty Trucks sells the MD-Series and the D45 box truck. Rigid & Co. sells two-axle trucks: the Percheron box and flatbed and the TC82s box and car hauler. Big Rig Barn sells three- and four-axle trucks from the T-Series and the Percheron: flatbeds, box, logging, dump, car hauler, tanker and mixer trucks, and bare chassis, for a Heavy Rigid licence. Prime movers, for pulling a semi trailer, are at the Prime Mover Depot and need a Heavy Combination licence. Every T-Series prime mover is there, and the MD70 is the cheapest.
+Every vehicle is sold on the lot for the licence it needs fully loaded: with the biggest set of cargo boxes its body takes, trunk and rear seats too. So you can fill a car you've just bought on the licence you have.
+Big Country Cars & Utes (Large Car) sells big sedans and wagons, the Bruckell Nine ute, the Roamers and the Stambecco. Tow & Go Trailers is the Trailer licence's lot: it sends you to the Trailer Yard. Light Duty Trucks (Light Rigid) sells the D-Series, the H-Series vans and the Starlanders. Rigid & Co. sells two-axle trucks: the MD-Series, the D45 box truck, the city bus, the Percheron box and flatbed and the TC82s box and car hauler. Big Rig Barn sells three- and four-axle trucks from the T-Series and the Percheron: flatbeds, box, logging, dump, car hauler, tanker and mixer trucks, and bare chassis, for a Heavy Rigid licence. Prime movers, for pulling a semi trailer, are at the Prime Mover Depot and need a Heavy Combination licence. Every T-Series prime mover is there, and the MD70 is the cheapest.
 Press Licence rules at the top of the yard for every licence in order: the km and price of each, and what it lets you drive. The yard has a dealership for each licence class up to Heavy Rigid. Learner and Car each have a budget lot and a premium one, split by price. Press a dealership to see its cars: it opens on one for your own licence. A locked yard shows the licence you need. Once you qualify, press Upgrade licence and confirm the price to unlock it here.
 Review deal brings the vehicle out and opens its bill. Trade in your old car or keep it in a slot, then confirm the purchase. Press Get my car back to leave without paying.
+Return to dealer: a car you bought new at the yard before its lot changed, which now needs a higher licence than yours, trades in for everything it cost, less any repair. Drive it, then buy a car you can use: the yard shows the full trade-in.
 For classes above Heavy Rigid, buy a prime mover at the Prime Mover Depot, then visit the Trailer Yard and hitch a trailer behind your truck.
 
 # aircraft | Aircraft yard
@@ -147,12 +148,14 @@ You need a Pilot licence to buy one and to take jobs in it. It costs {pilotPrice
 It comes with three XL cargo boxes, the same ones your trucks use, that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
 Fly to the pickup, land close to it and stop, then load. A hover doesn't count: it has to be on the ground. Deliver in the same way.
 It can be damaged like a truck, and a broken rotor or engine is a costly repair. Repairs, towing, insurance and fuel says who pays. The Waler help section says what can break.
-It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Waler help section has the controls.
+It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel now button as your trucks, at the same prices. The Waler help section has the controls.
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
-The classes, with the km you need in all and what each licence costs: Learner, Car (C) {licenceC} km for {licencePriceC}, Light Commercial (LC) {licenceLC} km for {licencePriceLC}, Light Rigid (LR) {licenceLR} km for {licencePriceLR}, Medium Rigid (MR) {licenceMR} km for {licencePriceMR}, Heavy Rigid (HR) {licenceHR} km for {licencePriceHR}, Heavy Combination (HC) {licenceHC} km for {licencePriceHC}, Multi Combination (MC) {licenceMC} km for {licencePriceMC} and Road Train Master (RT) {licenceRT} km for {licencePriceRT}.
-Learner: light cars up to {licenceLearnerKg} loaded, with no trailer. Bigger cars, SUVs and people movers need at least a Car licence, and vans, utes, pickups and trucks at least a Light Commercial one, however light. The Car yard shows which class each car is. Car: every other car up to {licenceCarKg}, and a trailer up to {licenceTrailerKg}. Light Commercial: vans and utes such as the D-Series and H-Series, anything up to {licenceCommercialKg}, a gooseneck, and a trailer up to {licenceHeavyTrailerKg}.
+The classes, with the km you need in all and what each licence costs: Learner, Car (C) {licenceC} km for {licencePriceC}, Large Car (LC) {licenceLC} km for {licencePriceLC}, Trailer (TrC) {licenceTrC} km for {licencePriceTrC}, Light Rigid (LR) {licenceLR} km for {licencePriceLR}, Medium Rigid (MR) {licenceMR} km for {licencePriceMR}, Heavy Rigid (HR) {licenceHR} km for {licencePriceHR}, Heavy Combination (HC) {licenceHC} km for {licencePriceHC}, Multi Combination (MC) {licenceMC} km for {licencePriceMC} and Road Train Master (RT) {licenceRT} km for {licencePriceRT}.
+The first three licences are cars only: no trailer of any kind until Trailer.
+Learner: light cars up to {licenceLearnerKg} loaded. SUVs and people movers need at least a Car licence, and vans, utes and pickups at least a Large Car one, however light. The Burnside is always a Learner's car. Car: every other car up to {licenceCarKg} loaded. Large Car: big cars, vans, utes and 4x4s up to {licenceCommercialKg} loaded.
+Trailer: any trailer up to {licenceHeavyTrailerKg} loaded behind your car or ute, a gooseneck too. The Car yard shows which class each car is.
 Light Rigid: trucks up to {licenceRigidKg}. Medium Rigid: 2-axle trucks over that. Heavy Rigid: 3 or more axles, or a prime mover with no trailer.
 Heavy Combination: a semi trailer, or any trailer over {licenceHeavyTrailerKg}. Multi Combination: two trailers (a dolly doesn't count). Road Train Master: three or more, or a rig over {licenceRoadTrainKg}.
 A rig's weight is what it weighs empty plus what its cargo boxes, tank and trailers can carry, so fitting more boxes can move it up a class.
@@ -164,8 +167,8 @@ Until you buy it your km wait at its number, so you can't skip a class by drivin
 A bill for a rig above your licence can't be paid: undo it, or get the licence first. In a rig above your licence the jobs board won't give you a job.
 Saved before licences came in? You get the licence for the biggest rig you own, and your km so far count toward the next one. Licences you already hold are free. The same goes when the classes change: if what you own now needs a higher licence, you get it free.
 Your licence is always on the dash, under your money: your class, a bar for how far you've got and the next one. When a licence is ready, the dash's big button gets it. It's also on the start page and on the Licence gauge on the Garage page: press it to see every badge.
-Every car bill says what class the car is, and every second hand car shows its class before you buy. The Car yard sorts every car by class, so you can see what the next licence lets you buy. One above your licence is marked in red and can't be bought.
-Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a car past {licenceLearnerKg}.
+Every car bill says what class the car is. The Car yard sorts every car by class, so you can see what the next licence lets you buy. One above your licence is marked in red and can't be bought.
+Every parts bill says what class your car will be with the new parts. It turns red when they would take it above your licence, such as extra cargo boxes taking a car past {licenceCarKg}.
 
 # cars | Your cars and trailers
 You start with {startSlots} car slots. A base or a corp gives you {baseSlots}, and then you can buy a {boughtSlots}th for {slotPrice}.
@@ -179,7 +182,7 @@ Open the Trailer Yard in the Garage. Press Review deal and stand still while you
 The yard includes mod trailers and dollies. Prices are estimates. Loads such as logs or steel coils are removed before the final bill.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.
 No job puts more on a trailer than {axleKg} for each of its axles. A few of our own trailers have their own limit. The trailer bill shows it. A tanker trailer's tank always carries its full size, such as {longTanker} on the long Randolph tanker.
-A new trailer may have no cargo space until you fit Cargo Load boxes on it. While it is hitched, the jobs board and the Garage tab say so: press Fit cargo boxes, and you are put in the trailer with its parts menu open. Close the menu and you are back in your truck. You can also press Tab to switch into the trailer and open the parts menu yourself. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
+A new trailer may have no cargo space until you fit Cargo Load boxes on it. While it is hitched, the jobs board and the Garage tab say so: press Fit cargo boxes, and you are put in the trailer with its parts menu open. Pay or Undo and leave on the bill box, or close the menu, and you are back in your truck. You can also press Tab to switch into the trailer and open the parts menu yourself. A trailer parts bill opens on the Garage tab, priced like car parts: parts you take off are sold back for {partTradeIn} of their price. Pay to keep them or Undo to put the old ones back. Drive off without paying and they are undone.
 Extra boxes add room, but no job puts more on a trailer than its own weight limit. Parts you pay for add to what the trailer is worth when you sell it.
 
 # trains | Road trains
@@ -194,14 +197,14 @@ Finish your job before you add or park a trailer: the load is split between them
 # repair | Repairs, towing, insurance and fuel
 Your insurance pays to fix crash damage, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.
 With no job on, a crash costs {crashNoJob} of what your truck is worth, at least {crashNoJobMin}, paid straight away.
-To fix crash damage, stop, then reset the truck, or press Repair on the Garage tab's tool board. Both are free. A flat tyre is fixed the same way.
+To fix crash damage, stop, then reset the truck, or press Condition and repairs on the Garage tab, then Repair. Both are free. A flat tyre is fixed the same way.
 Other damage, like small knocks or a part that breaks, such as the clutch, is a normal repair. Press Repair, then Get repair quote, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off. Resetting with that damage on the truck charges the same repair.
 Resetting while you're moving counts as a crash, so pull up first.
 Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job.
 The game's reset puts your truck back where you last loaded or delivered a job, if that's newer than your last reset, so your trailers are still there.
 Dangerous contracts keep their own rules: repairs cost money there, and after a serious crash you can claim insurance, which fixes your car but loses the contract. A claim costs at least {insuranceMin}, and more the richer you are.
 If you're short, what you owe comes out of your next deliveries, {debtShare} of each, and buying is off until it's paid.
-Fuel is cheapest at a petrol station: drive slowly up to a pump. Refuelling anywhere else costs {townFuelTimes} times the pump price.
+Fuel is cheapest at a petrol station: drive slowly up to a pump, and the Fuel box on the Garage tab lights up yellow. Press it, then Refuel now, to fill your tank. Refuelling anywhere else costs {townFuelTimes} times the pump price.
 
 # relocate | Relocate
 Move your empty car anywhere in the world. The price depends on what you move: the licence class of your truck with its trailers, from {relocateLearner} for a Learner car to {relocateRoadTrain} for a road train. The loading dock at the top of the Relocate tab shows your class and every class's price.
@@ -240,6 +243,7 @@ A hard crash can weaken or stop an engine. It still flies on one engine with a l
 W and S climb and descend, A and D turn the nose, and the arrow keys lean it: lean forward to fly forward. On a gamepad, the left stick climbs and turns and the right stick leans.
 For a joystick, sit in the Waler, open Options, Controls, and bind your axes to the first few Waler controls under Vehicle Specific: the two cyclic axes, the pedals and the collective lever. With the throttle in the middle it holds its height. If an axis works backwards, tick Invert on it.
 Let go of everything and it levels out and holds its height. To stop, lean back gently until it slows down.
+In the cockpit, each pilot's stick (the cyclic) leans with the arrow keys or your joystick, the lever beside each seat (the collective) rises as the rotors take more pitch, and the pedals move with A and D.
 The dash always shows the Waler's flight mode in small print, with the keys that change it.
 The Waler starts in Assisted. Press Shift+N for Realistic. It steadies rotation, but you control the collective and must catch a descent yourself. Press Shift+N again for Assisted.
 From Assisted, N selects Simulation with direct controls and rotor loads on the hubs. Press N from either manual mode to return to Assisted. Both manual modes feel full wind and gusts when wind data is available.
@@ -250,14 +254,18 @@ Everything else works like the helicopter: beacons, Back to my car, and a crash 
 The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} with Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It isn't for sale yet and can't carry jobs.
 It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire. Only one hard hit, or losing a wing or the tail, counts as a crash. Bumps and firm landings don't.
 Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
+The HUD shows the power in large numbers with a bar. The white mark on the bar is the power the engine is making, which takes a couple of seconds to catch up. The big black power lever between the seats moves with it, and the propeller's blur thickens and its yellow tip ring brightens as the power rises.
+Listen to the engine: a hollow whup at idle, a rasping roar at full power, and a falling whistle as you pull the power back.
 On the ground, A and D steer and Space brakes. With the power closed, hold S to reverse the propeller, which stops you sooner and backs you up. It parks itself when it stops.
 To take off, press F once for half flap, hold W to full power and pull back with the down arrow at about 110 km/h. Press G to raise the flaps once you are climbing.
 Left and right arrows bank it, and that turns it. Let go of everything and it flies level by itself. This is Assisted, the default.
+The yokes move with the stick, forward and back for the nose and turning for the wings, and the white flap lever between the seats moves to the notch you pick.
 The dash always shows the Jahash's flight mode in small print, with the keys that change it.
 Press Shift+N for Realistic with rotation damping, or N from Assisted for Simulation with direct controls and wing loads on the spars. Both manual modes use full wind and gusts when available. You can stall. Use Page Up and Page Down to trim. Press N from either manual mode to return to Assisted.
 To land, slow down, press F twice for full flap and come down gently at about 120 km/h, or 135 km/h with full boxes. Close the power just above the ground and ease the nose up. Listen as the wheels touch: the harder you land, the louder the thump, and a groan from the legs means that was too hard.
 A horn means you are too slow and about to stall. Lower the nose and add power.
 The dash works. The six big dials in front of the pilot are speed in km/h, the horizon, height, the slip ball, heading and climb. The nine small ones are the propeller, power, turbine, EGT (exhaust heat), oil heat, oil pressure, fuel, volts and flaps. Green is normal, amber is a warning and red is too far.
+The radio, the transponder, the row of switches, the circuit breakers and the pull knobs under the dials are there to look like a real cockpit. They don't do anything yet.
 If the slip ball rolls to one side, press the pedal on that side (A for left, D for right) to bring it back to the middle.
 The warning lights beside them are STALL, ENGINE for a wrecked engine, OIL for low oil pressure, FUEL LOW, HATCH when the rear hatch is open and BRAKE when it is parked.
 It bends and breaks when it hits something. A knock on a wing means less lift on that side, and more or harder knocks tear off the wing tip or the whole wing. Without a tip you can still fly by holding the stick the other way: land straight away. A torn wing leaks fuel.
@@ -269,20 +277,32 @@ For any other joystick, sit in the Jahash, open Options, Controls, and bind your
 # rocket | Rocket
 The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for sale and can't carry jobs. Hire it for {heliFee} with Hire EF-4 Rocket in the Garage's Shop or beside Relocate, then Confirm hire. It is also in the game's own vehicle selector, but then your own car comes back once you land away from where you started.
 It takes the place of your car and stands up on its four legs, so first park on flat, open ground with nothing within about {rocketClearMetres} m. Your car waits there until you press Back to my car. The rocket can't be damaged, so there is no crash to pay for. You can press it from space too: the rocket is taken down to your car first.
-Press I to light the engines and hold W to climb. It starts gently and is soon at full power. Let go below 2 km and it stops and holds still.
-Keep holding W to go to space. The engines cut out by themselves in time to stop just short of 390 km, about as high as the Space Station. The whole trip takes about 15 minutes, and your height is shown in large numbers on the HUD, with how fast you climb or fall.
-Let go high up and it coasts, then comes home by itself: belly first through the air, glowing, then upright on its engines until it waits 40 m above the ground. Hold S to set it down.
+Every flight is the same: the rocket flies itself up to space, about 370 km up, close to as high as the Space Station, and back down. With no landing site picked, it lands where it took off. It can't be steered, so it never goes off course.
+You give the go for each step with W. The steps are listed on the HUD, and when one is due it shows in yellow with what W does. Press W to light the engines, W again to lift off, then W for Boost, for engine cut-off, to turn belly first for re-entry, for the landing burn and finally to set it down.
+In the air, if you don't press W within {rocketAskSeconds} seconds, it does the step by itself, sooner if waiting would be unsafe, and the HUD marks it. On the ground it waits for you.
+Between steps the HUD says what comes next and when, and about how long until it lands. The whole trip takes about 14 to 16 minutes, and your height is shown in large numbers on the HUD, with how fast you climb or fall.
+After touchdown the engines stop and it refuels while it stands. Press W to light them again for another flight.
 Its legs disappear by themselves once it has climbed a little and are back before it lands.
-Falling belly first, its windows face space. So the cockpit camera moves outside to show you the Earth below, and goes back in when the rocket stands up. Press B to turn this off or on.
-The arrow keys lean it to move about, and A and D turn it. Let go and it stops drifting.
-Press N to fly by hand. W and S then move the throttle and the arrows turn it. The engines still cut in time to stop short of 390 km. To come home, turn it belly first so the air slows it, stand it up about 2 km above the ground and brake with the engines. Press N again and Assisted takes over.
+The heat tiles are on the cockpit side, and its windows are tempered glass set into them. So it falls belly first with you looking straight down at the Earth.
+Boost makes the engines push half as hard again and burn fuel half as fast again. It is used on the way to space and to brake hard for the landing.
+// Flying by hand is switched off for now (handFlying in efRocketFlight.lua). Take the // off these lines when it comes back.
+// Press N to fly by hand. W and S then move the throttle and the arrows turn it. The engines still cut in time to stop short of 390 km. X switches Boost. To come home, turn it belly first so the air slows it, stand it up about 2 km above the ground and brake with the engines. Press N again and Assisted takes over.
 Its fuel lasts about seven minutes at full power. It fills up again when it stands with its engines off, or when you reset it.
-Landing by hand: a guide under your height on the HUD shows how fast you may fall. It is green while you are slow enough, yellow while it counts down to braking, and red when it says BRAKE NOW.
-Upright and falling below 2 km, W and S set how fast you come down, and it holds that speed when you let go. The arrows lean it a little, and it stops drifting by itself. The last 40 m are slowed for you. With a throttle lever, the middle holds still and pulling back comes down; after landing, pull it right back before you take off again.
-If you are about to crash, an alarm sounds and Assisted takes over to save you. Press N when you want to fly by hand again. It can't save you with an empty tank.
+// Landing by hand: a guide under your height on the HUD shows how fast you may fall. It is green while you are slow enough, yellow while it counts down to braking, and red when it says BRAKE NOW.
+// Upright and falling below 2 km, W and S set how fast you come down, and it holds that speed when you let go. The arrows lean it a little, and it stops drifting by itself. The last 40 m are slowed for you. With a throttle lever, the middle holds still and pulling back comes down; after landing, pull it right back before you take off again.
+// If you are about to crash, an alarm sounds and Assisted takes over to save you. Press N when you want to fly by hand again. It can't save you with an empty tank.
 The cockpit dials work. The big six are height up to 400 km, height above the ground up to 1,000 m for landing, speed, climb in metres a second, lean from upright, and heading. The small ones between the seats are fuel, engine power, belly heat and G-force.
-The lights between them are ENGINES when they are lit, SPACE above 100 km, BELLY when it falls belly first, HEAT when the belly glows, and FUEL LOW. Below them ASSISTED or BY HAND shows the flight mode, as the HUD does with the key that changes it.
-On a gamepad the triggers climb and descend, X is the engines and Y is Assisted. For a joystick, bind the first Rocket controls in Options, Controls, Vehicle Specific.
+The lights between them are ENGINES when they are lit, SPACE above 100 km, BELLY when it falls belly first, HEAT when the belly glows, and FUEL LOW. Below them ASSISTED shows the flight mode, as the HUD does.
+Each side of the dials a screen shows the shape of the flight and the seven engines seen from below. The switches over the windscreen, the keypad between the seats and the red abort handle are for looks only.
+On a gamepad the right trigger is W.
+
+# rocketarc | Rocket: fly an arc to a landing site
+Instead of landing back where it took off, the rocket can fly a big arc and land somewhere else, up to {rocketRange} away: from New Zealand to Australia, say.
+On the Hire EF-4 Rocket tab, click a spot on the map under Landing site, before you hire it or while it stands on the ground. It lands at the town nearest your click, on its car park when the game knows one. The ring shows how far it can go. Clear takes the site away.
+The steps are the same as for any flight, with W for each one. The Arc flies the rest: up on Boost, over the top at about 370 km, back down through the air belly first and on to the town. A long arc takes about 16 minutes, hardly longer than going up and back.
+If the ground at the town has not loaded yet, it waits 2 km up until it has. Then it comes down and waits 40 m above the ground for your W to set it down.
+If it ends up too far from the town to reach it, it lands where it is instead.
+Your car stays where you left it. Back to my car takes you back to it, however far away it is.
 
 // Dangerous contracts are switched off for now (CONTRACTS in jobs.lua). Take the // off these lines when they come back.
 // # contracts | Dangerous contracts

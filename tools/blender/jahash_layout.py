@@ -27,6 +27,19 @@ SURFACES = {
     'efj_rudder_l': (1.925, TAIL_HINGE_Y, 2.9), 'efj_rudder_r': (-1.925, TAIL_HINGE_Y, 2.9),
 }
 
+# The power lever: where it turns, and how far it leans back at idle and forward at full (degrees about x; forward is +).
+POWER_LEVER = (0.065, -1.7, 1.73)
+LEVER_IDLE_DEG, LEVER_TRAVEL_DEG = -26, 52
+# The flap lever: where it turns, how far it leans forward with the flaps up, and how far back it goes to full flap.
+FLAP_LEVER = (-0.075, -1.73, 1.73)
+FLAP_LEVER_UP_DEG, FLAP_LEVER_TRAVEL_DEG = 12, 44
+# The yokes: each one's hub, centred (x for the pilot's, on the left; the other is mirrored), how far it slides fore and
+# aft with the elevator, how far it turns with the ailerons, and how many places it can stand in along its travel: the
+# game can only turn a part with one value, so each place is a yoke of its own that turns with the ailerons, and only one
+# is seen (efj_yoke_0 and on).
+YOKE = (0.415, -1.585, 1.863)
+YOKE_SLIDE, YOKE_TURN_DEG, YOKE_PLACES = 0.06, 45, 13
+
 EYE = (0.41, -1.22, 2.39)               # the pilot's, on the left
 NOSE_WHEEL, MAIN_WHEEL = (0.0, -3.61), (1.5, 1.25)
 NOSE_R, MAIN_R = 0.275, 0.472

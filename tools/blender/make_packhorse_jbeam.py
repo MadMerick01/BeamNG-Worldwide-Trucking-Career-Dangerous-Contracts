@@ -15,8 +15,9 @@ import math
 from pathlib import Path
 
 from lifter_gauges import HORIZONS, LAMPS, NEEDLES, TILT_DEG, WINGS
+import lifter_layout as L
 from lifter_layout import HOLD, HOLD_Z, XL_BOX, XL_MESH, XL_TURN
-from lifter_materials import MATERIALS, textures
+from lifter_materials import CYCLIC_REAL, MATERIALS, textures
 
 # What the game swaps in: the spinning rotors' blur, and the glass once it has cracked.
 BLUR, CRACKED = 'efp_rotor_blur', 'efp_glass_cracked'
@@ -109,6 +110,14 @@ PROPS = [('efh_rotor', 'efp_rotor_f_head', 's1', 'z', 1), ('efh_rotor', 'efp_rot
          ('efh_rotor', 'efp_rotor_f_blades', 's1', 'z', 1), ('efh_rotor', 'efp_rotor_r_blades', 's5', 'z', -1),
          ('efh_door_l', 'efp_door_l', 's0', 'z', -72), ('efh_door_r', 'efp_door_r', 's0', 'z', 72),
          ('efh_ramp', 'efp_ramp', 's5', 'x', -115), ('efh_ramp', 'efp_ramp_gears', 's5', 'x', RAMP_GEARS_DEG)]
+# The pilots' controls (lifter_interior.py), turned and slid by what efHeliFlight.lua says the pilot is doing. The cockpit's
+# nodes give the axes left and back, so a turn about y with a minus rolls the cyclic to the right, a turn about x with a
+# minus lifts the collective's front, and a minus y slides a pedal forward. Each cyclic place rolls by itself; only the one
+# nearest the stick's lean is seen, its materials swapped for the real ones while efh_cyclic_k is 1.
+CONTROLS = ([('efh_cyc_r', f'efp_cyclic_{side}{k}', 'y', -L.CYCLIC_DEG) for side in 'lr' for k in range(L.CYCLIC_PLACES)]
+            + [('efh_lever', f'efp_collective_{side}', 'x', -L.COLLECTIVE_DEG) for side in 'lr'])
+PEDALS = [('efh_ped', f'efp_pedal_{side}{which}', way * L.PEDAL_TRAVEL) for side in 'lr' for which, way in (('l', 1), ('r', -1))]
+CYCLICS = [(f'cyc{k}_{part}', f'efh_cyclic_{k}', MATERIALS[real][0]) for k in range(L.CYCLIC_PLACES) for part, real in CYCLIC_REAL.items()]
 # What the player can click: (id, words, x, y, z, door). Each has a light node right at the latch, with one to its left
 # and one above it to say which way is which, so the click box needs no offset.
 LATCHES = [('dl_out', 'Left door latch', 1.73, -5.04, 1.33, 'l'), ('dl_in', 'Left door handle', 1.53, -5.16, 1.29, 'l'),
@@ -456,6 +465,8 @@ def build():
                  + [[value, mesh, s + 'fr', s + 'fl', s + 'rr', NONE, {**NONE, axis: 1}, NONE, -max(360, abs(degrees)), max(360, abs(degrees)), 0, degrees]
                     + ([{'breakGroup': LOSES[mesh]}] if mesh in LOSES else [])
                     for value, mesh, s, axis, degrees in PROPS]
+                 + [[value, mesh, 's0fr', 's0fl', 's0rr', NONE, {**NONE, axis: 1}, NONE, -abs(degrees), abs(degrees), 0, degrees] for value, mesh, axis, degrees in CONTROLS]
+                 + [[value, mesh, 's0fr', 's0fl', 's0rr', NONE, NONE, {**NONE, 'y': metres}, -1, 1, 0, 1] for value, mesh, metres in PEDALS]
                  + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'y': -1},
                      NONE, -20000, 20000, 0, per] for name, value, per, *_ in NEEDLES + HORIZONS]
                  + [[value, 'efp_needle_' + name, 's0fr', 's0fl', 's0rr', {**NONE, 'x': round(TILT_DEG, 3)}, {**NONE, 'x': 1},
@@ -467,7 +478,7 @@ def build():
         'glowMap': {MATERIALS[key][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[key][0], 'on': on}
                     for key, value, on in (('blur_f', 'efh_blur_f', BLUR), ('blur_r', 'efh_blur_r', BLUR), ('glass', 'efh_glass_cab', CRACKED),
                                            ('glass_l', 'efh_glass_l', CRACKED), ('glass_r', 'efh_glass_r', CRACKED),
-                                           *((f'lamp{i}', value, MATERIALS['dial'][0]) for i, value in enumerate(LAMPS) if value))},
+                                           *((f'lamp{i}', value, MATERIALS['dial'][0]) for i, value in enumerate(LAMPS) if value), *CYCLICS)},
         'nodes': nodes,
         'beams': [['id1:', 'id2:'], dict(FRAME)] + [list(b) for b in beams]
                  + [dict(SKIN)] + [list(b) for b in skin_beams]

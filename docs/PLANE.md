@@ -764,7 +764,12 @@ Levers, switches, pedals and both sticks move with the controls. The clickable o
 - Lights: stall, engine, oil, fuel low, hatch, brake.
 - The model's cowling ran back over the pilots' laps as a closed lid. `jahash_dash.py` opens it behind the firewall and lines the sides.
 - The gauge needles, the cabin lining and some stripes faced the wrong way, and the game does not draw a face from behind. Blender's pictures hide this, so `tests/test_model_faces.py` checks it.
-- Not built: moving yokes, levers and pedals, a battery switch, a trim gauge and clickable switches.
+- The power lever (`efj_power_lever`) leans 26° back at idle and 26° forward at full, and behind idle in reverse, by the electrics value `efj_lever`. A scale beside it marks each quarter, red at full and yellow for reverse.
+- The propeller blur has three layers of disc and yellow tip ring: the first comes in at 500 rpm, the second at 35% power and the third at 75% (`efj_blur`, `efj_blur_mid`, `efj_blur_full`).
+- The career HUD shows the lever in percent with a bar, and the engine's own power as a mark on it (`power` and `engine` in `EarthFreightFlightMode`).
+- Two yokes slide 6 cm either way with the elevator and turn 45° either way with the ailerons. A part can only be moved by one value, so each yoke is drawn in 13 places along its travel, each turning with `efj_aileron`; only the place nearest `efj_elevator` is seen, by swapping in real materials while `efj_yoke_k` is 1.
+- The flap lever (`efj_flap_lever`) goes to the chosen notch at once, 0, 0.5 or 1, and leans 44° from up to full. The flaps follow at their own speed.
+- Not built: moving pedals, a battery switch, a trim gauge and clickable switches.
 
 ### Sound
 
@@ -773,7 +778,10 @@ Our own recordings, made by script like the Waler’s.
 | Sound | Follows |
 | --- | --- |
 | Propeller | Shaft speed and blade load; sharper in ground range |
-| Turbine whine | Engine core speed |
+| Propeller at full power | A rasping saw at the blade beat with cracking tips; fades in from 30% power |
+| Propeller at idle | A hollow, airy whup; gone by half power |
+| Wind-down | A breath and whistle off the turbine while the power is falling |
+| Turbine whine | Engine core speed, rising well above idle pitch with power |
 | Wind | Airspeed squared, plus slip and open doors |
 | Buffet and stall horn | Attached share of the inner strips |
 | Flap motor, door motor, door latch | Their movement |

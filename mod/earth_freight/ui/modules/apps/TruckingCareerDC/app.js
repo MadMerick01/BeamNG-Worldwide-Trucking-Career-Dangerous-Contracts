@@ -153,14 +153,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
     var lua = function (body) {
       if (typeof bngApi !== 'undefined' && bngApi.engineLua) bngApi.engineLua('if earthFreight_core then earthFreight_core.' + body + ' end')
     }
-    // Pay asks once more, as on the Garage tab, then pays this bill.
+    // Pay asks once more, as on the Garage tab, then pays this bill. Paid, Lua closes the parts menu.
+    var buttons = document.createElement('div')
+    buttons.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;'
     var cost = typeof data.cost === 'number' && isFinite(data.cost) ? data.cost : null
     if (data.payAllowed && serial > 0 && cost !== null) {
       var amount = '$' + Math.round(cost).toLocaleString('en-US')
       var pay = document.createElement('button')
       pay.type = 'button'
       pay.textContent = 'Pay ' + amount
-      pay.style.cssText = 'margin-top:10px;padding:7px 14px;background:#f2c94c;color:#0c1318;font-weight:bold;' +
+      pay.style.cssText = 'padding:7px 14px;background:#f2c94c;color:#0c1318;font-weight:bold;' +
         'border:none;border-radius:4px;cursor:pointer;'
       var asked = false
       pay.onclick = function () {
@@ -169,8 +171,23 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         pay.textContent = 'Paying...'
         lua('payPartsBill(' + serial + ')')
       }
-      box.appendChild(pay)
+      buttons.appendChild(pay)
     }
+    // Undo and leave puts the paid parts back and closes the parts menu: nothing is charged, so it does not ask twice.
+    if (serial > 0) {
+      var undo = document.createElement('button')
+      undo.type = 'button'
+      undo.textContent = 'Undo and leave'
+      undo.style.cssText = 'padding:7px 14px;background:transparent;color:#f2f6f5;font-weight:bold;' +
+        'border:1px solid #c9d6d2;border-radius:4px;cursor:pointer;'
+      undo.onclick = function () {
+        undo.disabled = true
+        undo.textContent = 'Undoing...'
+        lua('undoPartsBill(' + serial + ')')
+      }
+      buttons.appendChild(undo)
+    }
+    if (buttons.children.length) box.appendChild(buttons)
     line(box, String(data.hint || ''), 'margin-top:6px;color:#c9d6d2;font-size:13px;')
     document.body.appendChild(box)
     bill = box
@@ -729,11 +746,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // the document body, and automatic tab changes must stay silent.
       var cabClick = function (event) {
         var el = event.target && event.target.closest && event.target.closest('button, [data-ef-cab]')
-        if (el && !el.disabled && el.hasAttribute('data-ef-cab')) cabCue(el.getAttribute('data-ef-cab'))
+        if (!el || el.disabled || !el.hasAttribute('data-ef-cab')) return
+        if (el.getAttribute('ef-effect') === 'garage' && industrialCue('garage')) return
+        cabCue(el.getAttribute('data-ef-cab'))
       }
       var cabPage = element && element[0] && element[0].ownerDocument
       if (cabPage && cabPage.addEventListener) cabPage.addEventListener('click', cabClick, true)
-      scope.$on('EarthFreightCabSound', function (event, data) { if (data) cabCue(data.cue) })
+      scope.$on('EarthFreightCabSound', function (event, data) { if (data && !industrialCue(data.effect)) cabCue(data.cue) })
       // The race sounds: a new player each time, the way the Mayday alert plays (which is heard in game), so a beep is
       // never held up by the last one or by a player made before the race car came out. The copy loaded as the HUD
       // starts keeps the file ready.
@@ -814,10 +833,69 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         kept.empBangs = (kept.empBangs || 0) + 1
         playSound(EMP_SOUND, 0.8)
       }
-      // Cha-ching: once each time Lua counts money earned, won back or spent on garage parts.
-      var cashIn = function () {
+      var careerFiles = {
+        relay: '16-relay', parts: '17-parts', checkpoint: '18-checkpoint',
+        freight: '19-freight', ferry: '20-ferry', finish: '21-finish'
+      }
+      var careerPath = function (id) { return '/ui/modules/apps/TruckingCareerDC/cab/' + careerFiles[id] + '.wav' }
+      var careerKey = 'earthFreight.careerAudio'
+      var modes = ['Simulation', 'Classic', 'Off']
+      if (!kept.careerAudio) {
+        var mode
+        try { mode = window.localStorage.getItem(careerKey) } catch (e) {}
+        kept.careerAudio = { mode: modes.indexOf(mode) >= 0 ? mode : modes[0] }
+      }
+      scope.careerAudio = kept.careerAudio
+      // One channel for mechanical feedback and payments. Cab clicks, alarms and radio stay independent.
+      var industrialFiles = {
+        garage: '01-Garage', repair: '02-Repair', parts: '03-Parts', ignition: '04-Ignition',
+        pallet: '05-Pallet', straps: '06-Straps', coupling: '07-Coupling', refuel: '08-Refuel',
+        shutter: '09-Shutter', toolbox: '10-Toolbox', dispatch: '11-Dispatch', failure: '12-Failure'
+      }
+      var industrialPath = function (id, take) {
+        return '/ui/modules/apps/TruckingCareerDC/industrial/' + industrialFiles[id] + '-' + take + '.wav'
+      }
+      var playingCareer
+      var stopCareer = function () {
+        if (playingCareer && playingCareer.pause) playingCareer.pause()
+        playingCareer = null
+      }
+      var playCareer = function (path, volume) {
+        stopCareer()
+        playingCareer = loadSound(path, volume)
+        playSound(path, volume)
+      }
+      var lastEffect = {}
+      var industrialCue = function (id) {
+        if (disposed || kept.careerAudio.mode !== 'Simulation' || !Object.prototype.hasOwnProperty.call(industrialFiles, id)) return false
+        var now = Date.now()
+        if (now - lastEffect[id] < (id === 'garage' ? 2000 : 300)) return true
+        lastEffect[id] = now
+        playCareer(industrialPath(id, Math.random() < 0.5 ? 'A' : 'B'), 0.46)
+        return true
+      }
+      var prepareCareer = function () {
+        if (kept.careerAudio.mode === 'Simulation') {
+          Object.keys(industrialFiles).forEach(function (id) {
+            loadSound(industrialPath(id, 'A'), 0.46)
+            loadSound(industrialPath(id, 'B'), 0.46)
+          })
+          Object.keys(careerFiles).forEach(function (id) { loadSound(careerPath(id), 0.65) })
+        }
+      }
+      prepareCareer()
+      scope.cycleCareerAudio = function () {
+        stopCareer()
+        kept.careerAudio.mode = modes[(modes.indexOf(kept.careerAudio.mode) + 1) % modes.length]
+        try { window.localStorage.setItem(careerKey, kept.careerAudio.mode) } catch (e) {}
+        prepareCareer()
+      }
+      var cashIn = function (cue) {
+        if (kept.careerAudio.mode === 'Off') return
         kept.cashIns = (kept.cashIns || 0) + 1
-        playSound(CASH_SOUND, 0.6)
+        if (kept.careerAudio.mode === 'Simulation' && Object.prototype.hasOwnProperty.call(careerFiles, cue)) {
+          playCareer(careerPath(cue), 0.65)
+        } else playCareer(CASH_SOUND, 0.6)
       }
       scope.cashIns = function () { return kept.cashIns || 0 }
       // The EMP button going from charging to ready, on the chase card or the admin robber's card.
@@ -850,7 +928,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (previous && typeof previous.empSound === 'number' && next.empSound > previous.empSound) empBang()
         // A depot gate near the player starting to open.
         if (previous && typeof previous.gateSound === 'number' && next.gateSound > previous.gateSound) playSound(GATE_SOUND, 0.7)
-        if (previous && typeof previous.cashSound === 'number' && next.cashSound > previous.cashSound) cashIn()
+        if (previous && typeof previous.cashSound === 'number' && next.cashSound > previous.cashSound) cashIn(next.cashCue)
         if (empReady(previous) === 'charging' && empReady(next) === 'ready') empCharged()
         // Reading the Mayday Rescue page when a new call comes in: it is seen there, so the desk stays open.
         if (scope.tab === 'mayday' && next.mayday && kept.desk.open) seeMayday(next.mayday)
@@ -1591,7 +1669,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.runDashAction = function () {
         var a = scope.dashAction(scope.data)
         if (!a || !a.allowed) return
-        if (a.kind === 'garage' || a.kind === 'board') cabCue('open')
+        if (a.kind === 'board' || (a.kind === 'garage' && !industrialCue('garage'))) cabCue('open')
         if (a.kind === 'big') scope.runBigAction()
         else if (a.kind === 'garage') scope.openDesk('garage')
         else if (a.kind === 'board') scope.openBoard()
@@ -1736,6 +1814,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         return arrow
       }
       scope.refuel = function () { if (scope.data.refuel && scope.data.refuel.allowed) core('refuel()') }
+      // Light the Fuel box at a pump when Refuel can fill the tank, so first-time players see where to refuel (MadMerick, 27 Dec).
+      scope.refuelLit = function (d) { var r = d && d.refuel; return !!(r && r.allowed && !r.full && r.atPump) }
       scope.abandonJob = function () { if (scope.data.abandonAllowed) core('abandonJob()') }
       scope.recoverRig = function () { if (scope.data.recover && !scope.data.recover.problem) core('recoverRig()') }
       // The special delivery: the EMP at the nearest Raider, one of the run's charges.
@@ -1746,6 +1826,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
+      // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
+      scope.rocketArc = function () {
+        var h = scope.data && scope.data.heli
+        return h ? (h.hired ? h.hired.arc : h.rocket && h.rocket.arc) || null : null
+      }
+      scope.rocketPick = function (lat, lon) {
+        var a = scope.rocketArc()
+        if (a && a.canPick && isFinite(lat) && isFinite(lon)) core('rocketPickSite(' + Number(lat).toFixed(5) + ', ' + Number(lon).toFixed(5) + ')')
+      }
+      scope.rocketClearSite = function () { if (scope.rocketArc() && scope.rocketArc().site) core('rocketClearSite()') }
       scope.backToCar = function () {
         var hired = scope.data.heli && scope.data.heli.hired
         if (hired && hired.backAllowed) core('backToCar()')
@@ -2239,21 +2329,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.removing = null
       scope.setRemoving = function (id) { scope.removing = id }
       scope.revertCar = function () { if (scope.data.revertCarAllowed) core('revertCar()') }
-      // Buy second hand: opens or closes the town's list; a car is picked by its place in it.
-      scope.openUsedCars = function (open) {
-        scope.cancelPay()
-        core('openUsedCars(' + (open ? 'true' : 'false') + ')')
-      }
-      scope.usedLotUpgrade = function () {
-        var lot = scope.data.usedCars
-        var licence = scope.data.licence
-        return !!(licence && licence.next && lot && Array.isArray(lot.offers) && lot.offers.some(function (offer) {
-          return !offer.sold && offer.licence && offer.licence.over
-        }))
-      }
-      scope.buyUsedCar = function (offer) {
-        if (offer && offer.allowed && [1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(offer.slot) >= 0) core('buyUsedCar(' + offer.slot + ')')
-      }
       // Car yard: every base car by licence class; a car is picked by its place in the yard's list.
       scope.openTrailerYard = function () {
         if (scope.data.garageLocked) return
@@ -2672,20 +2747,60 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         assisted: ['Assisted', 'Press N for Simulation, Shift+N for Realistic'],
         realistic: ['Realistic', 'Press N for Assisted'],
         simulation: ['Simulation', 'Press N for Assisted, Shift+N for Realistic'],
-        // The rocket has two.
-        steady: ['Assisted', 'Press N to fly by hand'],
-        hands: ['By hand', 'Press N for Assisted']
+        // The rocket flies in Assisted only for now; by hand is switched off (handFlying in efRocketFlight.lua).
+        steady: ['Assisted', ''],
+        hands: ['By hand', 'Press N for Assisted'],
+        // Assisted flying its Arc to a landing site.
+        arc: ['Arc', '']
       }
       var leftAt = -Infinity
-      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '', guide: null, saved: false }
+      // The power bar: lever = where the lever is (percent, below 0 in reverse), engine = what the engine makes, or nothing
+      // with it stopped. The bar shows the lever; the word says what the engine is doing about it.
+      function flightPower (lever, engine) {
+        var at = Math.max(-100, Math.min(100, Math.round(lever)))
+        var made = typeof engine === 'number' ? Math.max(0, Math.min(100, Math.round(engine))) : null
+        var word = made === null ? 'ENGINE OFF' : at < 0 ? 'REVERSE' : made < at - 4 ? 'SPOOLING UP' : made > at + 4 ? 'WINDING DOWN'
+          : at >= 97 ? 'FULL POWER' : at <= 2 ? 'IDLE' : ''
+        return { lever: at, made: made === null ? 0 : made, word: word, full: at >= 97, label: at < 0 ? 'REV' : at + '%' }
+      }
+      scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '', guide: null, saved: false, power: null }
+      // The rocket's steps (efRocketFlight.lua): the list ticked off, the one to press W for, and what comes next and when.
+      function clockText (seconds) {
+        var t = Math.max(0, Math.round(seconds)), m = Math.floor(t / 60), sec = t % 60
+        return m + ':' + (sec < 10 ? '0' : '') + sec
+      }
+      function flightSteps (told) {
+        if (!told || !Array.isArray(told.list)) return null
+        var list = told.list.filter(function (st) { return st && typeof st.name === 'string' }).map(function (st) {
+          return { id: String(st.id), name: st.name, done: st.done === 'you' || st.done === 'auto' ? st.done : null }
+        })
+        var askId = typeof told.askId === 'string' ? told.askId : null
+        var ask = askId && typeof told.ask === 'string' ? told.ask : ''
+        var left = typeof told.left === 'number' ? told.left : null
+        var next = list.filter(function (st) { return !st.done })[0]
+        var words = []
+        if (!ask && next && typeof told.nextIn === 'number') words.push('Next: ' + next.name + ' in ' + clockText(told.nextIn))
+        else if (!ask && next && next.id !== 'ignite') words.push('Next: ' + next.name)
+        if (typeof told.eta === 'number') words.push('Landing' + (typeof told.to === 'string' && told.to ? ' at ' + told.to : '') + ' in about ' + Math.max(1, Math.round(told.eta / 60)) + ' min')
+        return { list: list, askId: askId, ask: ask, left: left, next: words.join(' \u00b7 ') }
+      }
       scope.$on('EarthFreightFlightMode', function (event, told) {
         var is = told && FLIGHT[told.mode], shown = scope.flightMode
         if (!is || Date.now() - leftAt < 400) return
         // The rocket also tells how high it is and which way it is going.
         var height = told.height || '', way = told.way || '', guide = told.guide || null, saved = told.saved === true
+        var arc = typeof told.arc === 'string' ? told.arc : '', boost = told.boost === true
+        var steps = flightSteps(told.steps)
+        // The Jahash also tells where its power lever is and how much power the engine makes, both in percent.
+        var power = typeof told.power === 'number' ? flightPower(told.power, told.engine) : null
         if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way &&
-          shown.saved === saved && angular.equals(shown.guide, guide)) return
-        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved })
+          shown.saved === saved && shown.arc === arc && shown.boost === boost && JSON.stringify(shown.steps) === JSON.stringify(steps) && JSON.stringify(shown.guide) === JSON.stringify(guide) && JSON.stringify(shown.power) === JSON.stringify(power)) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power; shown.arc = arc; shown.boost = boost
+          // A new step to give the go for: a caution beep. Done: a latch.
+          var was = shown.steps
+          if (steps && steps.askId && (!was || was.askId !== steps.askId)) cabCue('caution')
+          else if (steps && was && was.askId && !steps.askId) cabCue('latch')
+          shown.steps = steps })
       })
       scope.$on('VehicleFocusChanged', function () {
         leftAt = Date.now()
@@ -2753,6 +2868,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (rhinoHum) { try { rhinoHum.pause() } catch (e) {} }
         stopThrust(rhinoThrust.up, false); stopThrust(rhinoThrust.down, false)
         disposed = true
+        stopCareer()
         if (cabPage && cabPage.removeEventListener) cabPage.removeEventListener('click', cabClick, true)
         fitBox(false)
         if (startPage && startPage.parentNode) startPage.parentNode.removeChild(startPage)
@@ -2838,6 +2954,19 @@ function jobsMapFactory() {
     var n = TILE * Math.pow(2, z), s = Math.sin(lat * Math.PI / 180)
     s = Math.max(-0.9999, Math.min(0.9999, s))
     return { x: (lon + 180) / 360 * n, y: (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n }
+  }
+  // The other way: world pixels at zoom z to latitude and longitude, the longitude brought back into -180 to 180.
+  function unproject(x, y, z) {
+    var n = TILE * Math.pow(2, z), lon = x / n * 360 - 180
+    lon = ((lon + 180) % 360 + 360) % 360 - 180
+    return { latitude: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI, longitude: lon }
+  }
+  // The point metres away along a great circle that starts out at bearing degrees.
+  function destination(p, bearing, metres) {
+    var r = Math.PI / 180, d = metres / 6371008.8, lat = p.latitude * r, b = bearing * r
+    var lat2 = Math.asin(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(b))
+    var lon2 = p.longitude * r + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(lat2))
+    return { latitude: lat2 / r, longitude: lon2 / r }
   }
   function valid(p) {
     return p && typeof p.latitude === 'number' && typeof p.longitude === 'number' && isFinite(p.latitude) && isFinite(p.longitude)
@@ -2997,7 +3126,7 @@ function jobsMapFactory() {
       '<button type="button" ng-if="mapZoomed()" ng-click="mapZoom(0)" data-ef-cab="dial" title="Back to fit every job" style="padding:0 8px;">Fit</button>' +
       '<button type="button" ng-if="toggleMapBig" ng-click="toggleMapBig()" data-ef-cab="tap" aria-pressed="{{mapBig()}}" title="{{mapBig() ? \'Back to the normal size\' : \'Make the map fill the screen\'}}" style="padding:0 8px;font-weight:bold;">{{mapBig() ? \'&#8690; Smaller\' : \'&#8689; Full screen\'}}</button></div>' +
       '</div>',
-    math: { tourView: tourView, tourLegs: tourLegs, tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
+    math: { unproject: unproject, destination: destination, tourView: tourView, tourLegs: tourLegs, tourGuide: tourGuide, routeFits: routeFits, project: project, view: view, groupPins: groupPins, nextJob: nextJob, tilesFor: tilesFor, ringMetres: ringMetres, placeLabels: placeLabels, metresBetween: metresBetween, kept: kept },
     link: function (scope, element) {
       'use strict'
       var root = element[0] && element[0].firstChild && element[0].firstChild.nodeType === 1 ? element[0].firstChild : element[0]
@@ -3077,6 +3206,8 @@ function jobsMapFactory() {
           pins().map(function (j) { return j.id }).join(',')
       }
       var tourMap = element[0].classList && element[0].classList.contains('ef-tourmap')
+      // On the Hire EF-4 Rocket tab: the rocket's reach and its landing site, and a click anywhere picks one.
+      var rocketMap = element[0].classList && element[0].classList.contains('ef-rocketmap')
       scope.toggleLeg = function () { scope.focusLeg = !scope.focusLeg; draw() }
       if (!tourMap) { kept.zoom = 0; kept.zoomFor = null }
       scope.mapZoom = function (by) {
@@ -3277,6 +3408,62 @@ function jobsMapFactory() {
         ctx.font = '11px sans-serif'; ctx.fillStyle = '#e0edf4'
         ctx.fillText(satellite ? 'Satellite: BeamNG.Earth' : 'Natural Earth', 8, h - 7)
       }
+      // The rocket's map: the world round it out to its reach, the ring of that reach, its landing site and the arc there.
+      var rocketView = null
+      function drawRocket(w, h) {
+        var a = scope.rocketArc && scope.rocketArc()
+        if (!a || !valid(a.me)) return
+        var reach = a.mostMetres || 2500000
+        var fit = [0, 90, 180, 270].map(function (b) { return { at: destination(a.me, b, reach * 0.75) } })
+        var v = rocketView = view(a.me, fit, w, h, kept.zoom)
+        var world = TILE * Math.pow(2, v.zi) * v.scale
+        // Natural Earth 1:50m countries (public domain) under the satellite tiles, as on the World Tour's map.
+        var base = image('/ui/modules/apps/TruckingCareerDC/tourWorld.png')
+        if (base && base.complete && base.naturalWidth) {
+          var left = w / 2 - v.c.x * v.scale
+          left -= Math.ceil(left / world) * world
+          for (; left < w; left += world) ctx.drawImage(base, left, h / 2 - v.c.y * v.scale, world, world)
+        }
+        var satellite = drawTiles(v)
+        var near = function (q, from) { q.x -= Math.round((q.x - from.x) / world) * world; return q }
+        var me = v.at(a.me)
+        // The ring of its reach, along great circles.
+        ctx.beginPath()
+        for (var b = 0, prev = null; b <= 360; b += 4) {
+          var q = near(v.at(destination(a.me, b, reach)), me)
+          if (prev && Math.abs(q.x - prev.x) > w) ctx.moveTo(q.x, q.y); else if (b) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y)
+          prev = q
+        }
+        ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.strokeStyle = '#44efda'; ctx.stroke(); ctx.setLineDash([])
+        ctx.font = '12px sans-serif'; ctx.fillStyle = '#44efda'
+        var top = near(v.at(destination(a.me, 0, reach)), me)
+        if (top.y > 14) ctx.fillText(scope.dist ? scope.dist(reach) : Math.round(reach / 1000) + ' km', top.x + 4, top.y - 4)
+        if (a.site && valid(a.site)) {
+          var to = near(v.at(a.site), me), total = metresBetween(a.me, a.site)
+          var bearing = Math.atan2(Math.sin((a.site.longitude - a.me.longitude) * Math.PI / 180) * Math.cos(a.site.latitude * Math.PI / 180),
+            Math.cos(a.me.latitude * Math.PI / 180) * Math.sin(a.site.latitude * Math.PI / 180) -
+            Math.sin(a.me.latitude * Math.PI / 180) * Math.cos(a.site.latitude * Math.PI / 180) * Math.cos((a.site.longitude - a.me.longitude) * Math.PI / 180)) * 180 / Math.PI
+          ctx.beginPath(); ctx.moveTo(me.x, me.y)
+          for (var i = 1; i <= 24; i++) { var p = near(v.at(destination(a.me, bearing, total * i / 24)), me); ctx.lineTo(p.x, p.y) }
+          ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,15,21,.7)'; ctx.stroke()
+          ctx.lineWidth = 3; ctx.strokeStyle = '#f5c542'; ctx.stroke()
+          ctx.beginPath(); ctx.arc(to.x, to.y, 8, 0, Math.PI * 2); ctx.fillStyle = '#f5c542'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0a0f15'; ctx.stroke()
+          ctx.font = 'bold 12px sans-serif'
+          var name = a.site.name, sub = scope.dist ? scope.dist(a.site.distanceMetres != null ? a.site.distanceMetres : total) : ''
+          var lw = Math.max(ctx.measureText(name).width, ctx.measureText(sub).width) + 14
+          var lx = Math.max(2, Math.min(w - lw - 2, to.x + 12)), ly = Math.max(2, Math.min(h - 36, to.y - 17))
+          ctx.fillStyle = '#f5c542'; ctx.fillRect(lx, ly, lw, 34)
+          ctx.fillStyle = '#0a0f15'; ctx.fillText(name, lx + 7, ly + 14); ctx.fillText(sub, lx + 7, ly + 28)
+        }
+        ctx.beginPath(); ctx.arc(me.x, me.y, 6, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.stroke()
+        var note = a.canPick ? 'Click where to land. It lands at the nearest town.' : 'In the air: land to pick another site.'
+        ctx.font = '12px sans-serif'
+        var nw = ctx.measureText(note).width
+        ctx.fillStyle = 'rgba(10,15,21,.8)'; ctx.fillRect(w - nw - 18, h - 24, nw + 12, 18)
+        ctx.fillStyle = '#c9d6d2'; ctx.fillText(note, w - nw - 12, h - 11)
+        ctx.font = 'bold 12px sans-serif'; ctx.fillStyle = '#86b4d2'; ctx.fillText('N \u2191', 8, 18)
+        ctx.font = '10px sans-serif'; ctx.fillStyle = 'rgba(242,246,245,.75)'; ctx.fillText(satellite ? 'Satellite: BeamNG.Earth' : 'Natural Earth', 8, h - 8)
+      }
       function draw() {
         if (disposed || !ctx || !canvas) return
         var w = canvas.clientWidth, h = canvas.clientHeight, ratio = window.devicePixelRatio || 1
@@ -3289,6 +3476,7 @@ function jobsMapFactory() {
         ctx.fillRect(0, 0, w, h)
         hits = []
         if (tourMap) return drawTour(scope.data && scope.data.tour, w, h)
+        if (rocketMap) return drawRocket(w, h)
         var c = centre()
         if (!c) return
         if (kept.zoomFor !== zoomKey()) { kept.zoom = 0; kept.zoomFor = zoomKey() }
@@ -3379,8 +3567,18 @@ function jobsMapFactory() {
         drawMe(me, h, anyTile, guide)
       }
 
+      // On the rocket's map a click anywhere picks the landing site there.
+      if (rocketMap && canvas && canvas.addEventListener) {
+        canvas.addEventListener('click', function (ev) {
+          var v = rocketView
+          if (!v) return
+          var box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top
+          var p = unproject(v.c.x + (x - v.w / 2) / v.scale, v.c.y + (y - v.h / 2) / v.scale, v.zi)
+          scope.$evalAsync(function () { scope.rocketPick(p.latitude, p.longitude) })
+        })
+      }
       // A pin (or its label) picks its job: its row opens below, with Take job, and comes into view.
-      if (!tourMap && canvas && canvas.addEventListener) {
+      if (!tourMap && !rocketMap && canvas && canvas.addEventListener) {
         canvas.addEventListener('click', function (ev) {
           var box = canvas.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top
           var hit = null, best = 16
@@ -3413,6 +3611,10 @@ function jobsMapFactory() {
       if (tourMap) scope.$watch(function () {
         var t = scope.data && scope.data.tour
         return t && [t.done, t.leg, t.paused].join('/')
+      }, draw)
+      else if (rocketMap) scope.$watch(function () {
+        var a = scope.rocketArc && scope.rocketArc()
+        return a ? JSON.stringify([a.me, a.site, a.canPick, kept.zoom]) : ''
       }, draw)
       else scope.$watch(function () { return signature() + '#' + (scope.data && scope.data.town && pins().filter(function (j) { return scope.jobOpen(j.id) }).map(function (j) { return j.id }).join()) }, function () { draw() })
       // Tiles keep coming after the board stops changing, and the map's size can change with the window.

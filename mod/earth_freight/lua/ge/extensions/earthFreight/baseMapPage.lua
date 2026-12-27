@@ -248,7 +248,7 @@ M.html = [==[<!doctype html>
     var l = d.land
     $('land').textContent = !l ? '' : 'Land race: ' + (l.percent != null ? l.who + ' ' + l.percent.toFixed(1) + '% of Earth’s land. ' : '')
       + (l.leader ? l.leader + ' leads with ' + (l.leaderLand || 0).toFixed(1) + '%. ' : '') + 'The first to ' + l.win + '% wins the season'
-      + (l.daysLeft ? ', or whoever holds the most in ' + l.daysLeft + (l.daysLeft === 1 ? ' day.' : ' days.') : '.')
+      + (l.daysLeft ? ', or whoever holds the most when time runs out (' + l.daysLeft + (l.daysLeft === 1 ? ' day' : ' days') + ' left).' : '.')
     if (!d.truck) {
       $('sub').textContent = reasons[d.waiting] || 'Waiting for your truck'
     }

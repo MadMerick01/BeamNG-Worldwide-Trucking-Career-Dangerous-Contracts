@@ -9,6 +9,7 @@ import math
 from mathutils import Matrix, Vector
 
 import lifter_gauges as G
+import lifter_layout as L
 from lifter_layout import WORDS
 from lifter_mesh import Mesh
 
@@ -155,30 +156,122 @@ def seat(m, x):
 
 
 def controls(m, x):
-    """One pilot's cyclic, collective and pedals."""
-    y = -5.68
-    m.lathe((x, y, FLOOR_Z), [(0, 0.09), (0.03, 0.085), (0.06, 0.06), (0.09, 0.055), (0.12, 0.03), (0.13, 0.0)], 'z', 'rubber', 16)
-    m.tube([(x, y, FLOOR_Z + 0.08), (x, y - 0.03, 1.25), (x, y - 0.01, 1.42), (x, y + 0.03, 1.5), (x, y + 0.025, 1.56)], 0.017, 'dark', 10)
-    m.tube([(x, y + 0.025, 1.55), (x, y + 0.01, 1.62), (x, y - 0.01, 1.68)], 0.026, 'trim', 12)
-    m.bevel_box(x - 0.03, x + 0.03, y - 0.045, y + 0.02, 1.67, 1.72, 'trim', 0.012, 2)
-    m.cylinder((x - 0.012, y - 0.01, 1.725), 0.009, 0.015, 'z', 'red', 10)
-    m.cylinder((x + 0.014, y - 0.02, 1.725), 0.008, 0.012, 'z', 'mark', 10)
-    m.bevel_box(x - 0.007, x + 0.007, y - 0.055, y - 0.03, 1.6, 1.64, 'red', 0.003)
-    # Collective, on the pilot's left (plus x).
-    cx = x + 0.37
-    m.bevel_box(cx - 0.05, cx + 0.05, -5.06, -4.9, FLOOR_Z, FLOOR_Z + 0.16, 'panel', 0.015)
-    m.tube([(cx, -4.98, 1.1), (cx, -5.46, 1.4)], 0.018, 'metal', 10)
-    m.tube([(cx, -5.36, 1.337), (cx, -5.5, 1.425)], 0.028, 'rubber', 12)
-    m.bevel_box(cx - 0.035, cx + 0.035, -5.58, -5.5, 1.41, 1.47, 'trim', 0.012)
-    for i in range(3):
-        m.cylinder((cx - 0.02 + i * 0.02, -5.54, 1.475), 0.006, 0.012, 'z', 'orange' if i == 1 else 'mark', 8)
-    for s in (1, -1):                                      # pedals
-        px = x + s * 0.13
-        m.tube([(px, -6.45, 1.25), (px, -6.3, 1.13)], 0.014, 'metal', 8)
-        p = Mesh().bevel_box(-0.055, 0.055, -0.012, 0.012, -0.11, 0.11, 'metal', 0.008)
-        for i in range(5):
-            p.box(-0.045, 0.045, 0.01, 0.018, -0.085 + i * 0.04, -0.07 + i * 0.04, 'rubber')
-        m.add(p, Matrix.Translation((px, -6.29, 1.12)) @ Matrix.Rotation(math.radians(22), 4, 'X'))
+    """The fixed parts of one pilot's controls: the cyclic's boot and the collective's box. The stick, the lever and the
+    pedals move, so each is a mesh of its own: cyclic(), collective() and pedal()."""
+    y = L.CYCLIC_PIVOT_Y
+    m.lathe((x, y, FLOOR_Z), [(0, 0.11), (0.02, 0.105), (0.05, 0.08), (0.08, 0.065), (0.11, 0.045), (0.14, 0.03), (0.15, 0.0)], 'z', 'rubber', 20)
+    m.cylinder((x, y, FLOOR_Z + 0.004), 0.12, 0.008, 'z', 'metal', 20)          # the ring that screws the boot down
+    for i in range(6):
+        a = i * math.pi / 3
+        m.cylinder((x + 0.105 * math.cos(a), y + 0.105 * math.sin(a), FLOOR_Z + 0.01), 0.006, 0.004, 'z', 'chrome', 6)
+    cx, cy, cz = x + L.COLLECTIVE_PIVOT[0], L.COLLECTIVE_PIVOT[1], L.COLLECTIVE_PIVOT[2]
+    m.bevel_box(cx - 0.05, cx + 0.05, cy - 0.08, cy + 0.08, FLOOR_Z, FLOOR_Z + 0.16, 'panel', 0.015)
+    m.bevel_box(cx - 0.035, cx + 0.035, cy - 0.06, cy + 0.06, FLOOR_Z + 0.16, cz + 0.01, 'trim', 0.01)       # its pedestal
+    m.cylinder((cx, cy, cz), 0.03, 0.09, 'x', 'dark', 16)                      # and the hinge
+    # A gaiter in the floor where the lever goes down, and a scale beside it: DOWN, and UP at the top of its travel.
+    for i in range(5):
+        a = math.radians(L.COLLECTIVE_LOW_DEG + L.COLLECTIVE_DEG * i / 4)
+        p = (cx - 0.045, cy - 0.2 * math.cos(a), cz + 0.2 * math.sin(a))
+        m.box(p[0] - 0.003, p[0] + 0.003, p[1] - 0.008, p[1] + 0.008, p[2] - 0.003, p[2] + 0.003, 'yellow' if i == 4 else 'white')
+
+
+def round_tube(m, path, radius, mat, segments=16):
+    """Like Mesh.tube, but as round as asked: Mesh.tube keeps thin bars to six sides, which shows on a grip in the hand."""
+    p = [Vector(q) for q in path]
+    rings, up = [], None
+    for i, q in enumerate(p):
+        d = ((p[i + 1] - q).normalized() if i + 1 < len(p) else Vector()) + ((q - p[i - 1]).normalized() if i else Vector())
+        d.normalize()
+        if up is None:
+            up = d.orthogonal().normalized()
+        up = (up - d * up.dot(d)).normalized()
+        side = d.cross(up)
+        rings.append([q + (up * math.cos(a) + side * math.sin(a)) * radius for a in (j * 2 * math.pi / segments for j in range(segments))])
+    return m.loft(rings, mat)
+
+
+def cyclic_lean(k):
+    """How far forward (degrees) the cyclic leans at its k-th place: 0 is pulled fully back."""
+    return -L.CYCLIC_DEG + 2 * L.CYCLIC_DEG * k / (L.CYCLIC_PLACES - 1)
+
+
+def cyclic(x, k):
+    """One pilot's cyclic at its k-th place, about its pivot, leaning forward by cyclic_lean(k): a slim shaft that bends back
+    to the hand, and a real helicopter grip, leaning forward a little, with a trim hat and buttons on top, a radio switch on
+    the side and a trigger in front. Each place has materials of its own, unseen until the game shows that place."""
+    dark, grip, red, mark = (f'cyc{k}_{part}' for part in ('dark', 'grip', 'red', 'mark'))
+    p = Mesh()
+    round_tube(p, [(0, 0, -0.02), (0, -0.01, 0.3), (0, 0.005, 0.45), (0, 0.03, 0.53), (0, 0.03, 0.56)], 0.016, dark, 12)
+    p.cylinder((0, 0.03, 0.565), 0.022, 0.02, 'z', dark, 16)                    # the collar under the grip
+    round_tube(p, [(0, 0.03, 0.57), (0, 0.022, 0.62), (0, 0.012, 0.67), (0, 0.004, 0.7)], 0.025, grip, 16)
+    for i in range(3):                                                         # finger grooves on the front
+        p.cylinder((0, 0.006 + i * 0.004, 0.6 + i * 0.024), 0.006, 0.036, 'x', grip, 10)
+    head = Mesh()
+    head.bevel_box(-0.03, 0.03, -0.045, 0.03, 0, 0.05, grip, 0.016, 2)
+    head.cylinder((0, -0.008, 0.052), 0.011, 0.01, 'z', mark, 12)            # the trim hat
+    head.box(-0.0016, 0.0016, -0.017, 0.001, 0.057, 0.059, dark)
+    head.box(-0.009, 0.009, -0.0096, -0.0064, 0.057, 0.059, dark)
+    head.cylinder((0.019, 0.012, 0.05), 0.006, 0.008, 'z', red, 10)          # cargo release, red, under a ring
+    head.cylinder((0.019, 0.012, 0.049), 0.0085, 0.004, 'z', dark, 12)
+    head.cylinder((-0.019, 0.012, 0.05), 0.006, 0.008, 'z', mark, 10)
+    head.bevel_box(-0.033, -0.029, -0.015, 0.012, 0.012, 0.036, mark, 0.002)   # the radio switch, under the thumb
+    head.bevel_box(-0.009, 0.009, -0.058, -0.04, -0.02, 0.012, red, 0.004)     # the trigger
+    p.add(head, Matrix.Translation((0, 0.002, 0.695)) @ Matrix.Rotation(math.radians(-8), 4, 'X'))
+    m = Mesh()
+    return m.add(p, Matrix.Translation((x, L.CYCLIC_PIVOT_Y, FLOOR_Z + L.CYCLIC_PIVOT_UP)) @ Matrix.Rotation(math.radians(cyclic_lean(k)), 4, 'X'))
+
+
+def collective(x):
+    """One pilot's collective, fully down, about its hinge: a long lever forward from the hinge with a twist-grip throttle at
+    the front and the switch box on its end. The game raises it by the rotors' lever."""
+    p = Mesh()
+    long = L.COLLECTIVE_LONG
+    round_tube(p, [(0, 0, 0), (0, -long * 0.72, 0)], 0.017, 'metal', 14)
+    round_tube(p, [(0, -long * 0.7, 0), (0, -long * 0.94, 0)], 0.028, 'rubber', 18)       # the twist grip
+    for i in range(6):
+        p.cylinder((0, -long * (0.72 + i * 0.04), 0), 0.03, 0.006, 'y', 'rubber', 18)
+    p.cylinder((0, -long * 0.7, 0), 0.033, 0.012, 'y', 'metal', 18)
+    for i in range(9):                                                         # its scale, round the collar
+        a = math.radians(-60 + i * 15)
+        p.box(-0.001 + 0.031 * math.sin(a), 0.001 + 0.031 * math.sin(a), -long * 0.7 - 0.0075, -long * 0.7 - 0.0045, 0.031 * math.cos(a) - 0.001, 0.031 * math.cos(a) + 0.001, 'white')
+    head = Mesh()
+    head.bevel_box(-0.034, 0.034, -0.075, 0, -0.03, 0.034, 'trim', 0.012, 2)
+    for i, (a, mat) in enumerate(((-0.018, 'white'), (0, 'orange'), (0.018, 'white'))):
+        head.cylinder((a, -0.035, 0.036), 0.006, 0.008, 'z', mat, 10)
+    head.cylinder((0, -0.078, 0.008), 0.009, 0.008, 'y', 'red', 10)          # the starter, on its nose
+    head.box(-0.003, 0.003, -0.06, -0.012, 0.034, 0.04, 'metal')            # the landing light switch
+    p.add(head, Matrix.Translation((0, -long * 0.94, 0)))
+    p.cylinder((0.045, -0.03, 0), 0.018, 0.02, 'x', 'dark', 14)               # the friction knob, by the hinge
+    m = Mesh()
+    cx, cy, cz = L.COLLECTIVE_PIVOT
+    return m.add(p, Matrix.Translation((x + cx, cy, cz)) @ Matrix.Rotation(math.radians(-L.COLLECTIVE_LOW_DEG), 4, 'X'))
+
+
+def pedal(x, s):
+    """One pedal of a pilot's pair (s = 1 the left one), with its arm, in place at the middle of its travel."""
+    m = Mesh()
+    px = x + s * 0.13
+    m.tube([(px, -6.45, 1.25), (px, -6.3, 1.13)], 0.014, 'metal', 8)
+    p = Mesh().bevel_box(-0.055, 0.055, -0.012, 0.012, -0.11, 0.11, 'metal', 0.008)
+    for i in range(5):
+        p.box(-0.045, 0.045, 0.01, 0.018, -0.085 + i * 0.04, -0.07 + i * 0.04, 'rubber')
+    p.bevel_box(-0.05, 0.05, -0.02, 0.012, 0.1, 0.13, 'metal', 0.006)        # the heel stop at the top, as on a real pedal
+    m.add(p, Matrix.Translation((px, -6.29, 1.12)) @ Matrix.Rotation(math.radians(22), 4, 'X'))
+    return m
+
+
+def build_controls():
+    """Every pilot's moving controls, each an object with its origin where it turns: efp_cyclic_l0 and on (the pilot on the
+    left), efp_collective_l and _r, and efp_pedal_ll, _lr, _rl and _rr (seat, then which pedal)."""
+    out = []
+    for side, s in (('l', 1), ('r', -1)):
+        x = s * L.SEAT_X
+        pivot = (x, L.CYCLIC_PIVOT_Y, FLOOR_Z + L.CYCLIC_PIVOT_UP)
+        out += [cyclic(x, k).to_pivot(f'efp_cyclic_{side}{k}', pivot) for k in range(L.CYCLIC_PLACES)]
+        out.append(collective(x).to_pivot(f'efp_collective_{side}', (x + L.COLLECTIVE_PIVOT[0], *L.COLLECTIVE_PIVOT[1:])))
+        for which, k in (('l', 1), ('r', -1)):
+            out.append(pedal(x, k).to_pivot(f'efp_pedal_{side}{which}', (x + k * 0.13, -6.29, 1.12)))
+    return out
 
 
 def build_cockpit(m, back_y, nose_y):
@@ -212,6 +305,12 @@ def build_cockpit(m, back_y, nose_y):
     # Dash: a wide curved cowl over the instrument panel.
     outline = [(1.5, 1.3), (1.5, 1.52), (1.36, 1.7), (1.1, 1.8), (0.6, 1.85), (-0.6, 1.85), (-1.1, 1.8), (-1.36, 1.7), (-1.5, 1.52), (-1.5, 1.3)]
     m.prism([(x, -6.24 - (z - 1.3) * 0.16, z) for x, z in outline], (0, -0.45, 0), 'trim')
+    # The glareshield's edge is padded and rolled under towards the pilots, with a seam along it, as in a real cockpit.
+    edge = [(x, -6.235 - (z - 1.3) * 0.16, z - 0.012) for x, z in outline[2:-2]]
+    round_tube(m, edge, 0.024, 'fabric', 16)
+    round_tube(m, [(x, y - 0.012, z + 0.02) for x, y, z in edge], 0.0035, 'seal', 6)
+    for x, y, z in (edge[0], edge[-1]):
+        m.cylinder((x, y, z), 0.026, 0.012, 'x', 'trim', 16)
     hood_o = [(x * 1.015, 1.3 + (z - 1.3) * 1.06) for x, z in outline]
     for (x0, z0), (x1, z1) in zip(hood_o[1:-1], hood_o[2:-1]):
         m.prism([(x0, -6.8, z0), (x1, -6.8, z1), (x1, -6.8, z1 + 0.03), (x0, -6.8, z0 + 0.03)], (0, 0.66, 0), 'seal')

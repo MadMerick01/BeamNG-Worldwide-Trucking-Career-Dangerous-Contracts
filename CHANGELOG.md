@@ -6,6 +6,82 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 530 · 27 Dec 2026
+
+- **Every EF-4 rocket flight now works the same way, and you give the go for each step with W.** The rocket flies itself up to space and back down, either to the landing site you picked or back to where it took off. The HUD lists the steps: ignition, lift-off, Boost, engine cut-off, re-entry, the landing burn and touchdown. When a step is due it shows in yellow, with a beep. Press W to carry it out. In the air, if you don't press W within 10 seconds, the rocket does the step itself (sooner if waiting would be unsafe), so it never goes off course. Between steps the HUD shows what comes next, when, and roughly how long until you land.
+- The rocket can no longer be steered. The arrow keys, A and D do nothing, and S no longer lands it: press W for touchdown instead. After touchdown the engines stop by themselves and the rocket refuels. Press W to light them again.
+- **The EF-4 rocket's cockpit is now on the heat-shield side.** Its windows are tempered glass set into the heat tiles, so as it falls belly first through the air you look straight down at the Earth from your seat, with the glow of re-entry around you. The outside camera view and the B key that switched it are gone.
+- The rocket flies in Assisted only for now. N no longer switches to flying by hand, Boost is one of the steps, and the X key is gone. Your saves still work.
+
+## Build 529 · 27 Dec 2026
+
+- **The EF-4 rocket can fly a big arc and land somewhere else.** On the Hire EF-4 Rocket tab, click a spot on the new map under Landing site, up to 2,500 km away, and the rocket lands at the town nearest it, on its car park when the game knows one. Light the engines, hold W to lift off, and the Arc flies you up over 370 km and back down on the town. New Zealand to Sydney takes about 15 minutes, as long as going straight up and back.
+- If the ground at the town hasn't loaded yet, the rocket waits 2 km up until it has. Then it stops 40 m above the ground as usual, and you hold S to set it down. Press N to fly by hand at any time; press N again and the Arc carries on.
+- **New Boost mode for the rocket:** the engines push half as hard again and burn fuel half as fast again. Flying by hand, X switches it. In Assisted it comes on by itself when it needs it, high up on the way to space and to brake hard for landing.
+- This is a test of how BeamNG.Earth copes with the rocket at almost 4 km a second. If your game stutters badly on an arc, please send your game log. Your saves still work.
+
+## Build 528 · 27 Dec 2026
+
+- **The Waler's cockpit controls now move.** Each pilot's stick (the cyclic) leans forward, back and to the sides with your controls. The lever beside each seat (the collective) rises as the rotors take more pitch, and the pedals slide as you turn the nose.
+- The stick has a real helicopter grip with a trim hat, buttons and a trigger. The collective has a twist grip and a switch box, and the glareshield over the dash has a padded edge.
+
+## Build 527 · 27 Dec 2026
+
+- **The Jahash's cockpit looks much more like a real one.** The dash now has a radio and a transponder with lit displays, a row of switches with their names on black strips, two rows of circuit breakers, pull knobs for the park brake and cabin air, and a fresh-air vent at each end. A lower panel fills the gap under the dials, the glareshield has a padded, stitched edge, and the yoke columns go into the dash through rubber collars. These are for looks and don't do anything yet.
+- The yokes are now proper ram's horn yokes with round grips, finger grooves, a radio button and a trim switch.
+- Fixed a second, fixed pair of yokes that sat inside the moving ones, so you only see the yokes that move with your controls.
+
+## Build 526 · 27 Dec 2026
+
+- **The Jahash's power is much easier to see and hear.** The HUD shows the power setting in large numbers with a bar, and says when the engine is spooling up, winding down or at full power.
+- The big black power lever between the Jahash's seats now moves with the power, forward for more and back behind idle when you reverse. Other players see it move too.
+- The Jahash's engine sounds different all the way from idle to full: a hollow whup at idle, a rasping roar at full power, and a falling whistle when you pull the power back.
+- The Jahash's propeller blur gets thicker, and its yellow tip ring brighter, as the power rises.
+- **The Jahash now has yokes that move.** They slide forward and back as you push and pull, and turn as you roll. The white flap lever between the seats moves to the notch you pick, and the flaps follow.
+- Delete the old ZIP before installing the new one if you install it by hand. Your saves still work.
+
+## Build 525 · 27 Dec 2026
+
+- **Garage and freight sounds** bring repairs, cargo loading, trailer coupling and roadside finds to life. Choose Classic or Off under Career sounds on the start page to skip the new effects. Existing saves still work.
+
+## Build 524 · 27 Dec 2026
+
+- **Career sounds** now distinguish freight deliveries, parts purchases, fleet income and World Tour milestones. Choose Classic for the original cash register or Off for quiet payments. Existing saves work as before.
+
+## Build 523 · 27 Dec 2026
+
+- **The Land Race now says "days left"** on the server page, the base map and the Base tab. It used to read "whoever holds the most in 40 days", which looked like the season's full length. The time limit itself hasn't changed, and the season in progress carries on. Your save still works.
+
+## Build 522 · 27 Dec 2026
+
+- **Every vehicle in the Car yard is now sold on the lot for the licence it needs fully loaded**, with the biggest set of cargo boxes its body takes. You can fill anything you've just bought without needing a higher licence. Before, the MD-Series was sold to Light Rigid drivers but went up to Medium Rigid as soon as you fitted its cargo boxes.
+- **A new Trailer (TrC) licence** comes after Large Car, at 400 km for $3,500. The first three licences (Learner, Car and Large Car) are cars only, and you can't hitch any trailer until you hold Trailer. Then you can tow anything up to 9 t loaded behind your car or ute, goosenecks too. The new Tow & Go Trailers lot in the Car yard takes you to the Trailer Yard.
+- The Light Commercial licence is now called **Large Car**, for big sedans and wagons, utes and 4x4s up to 4.5 t loaded. Its lot, Big Country Cars & Utes, sells the Bruckell Nine, Bastion, Bluebuck and Moonhawk, the Grand Marshal, the ETK 800 wagon, both Roamers and the Stambecco.
+- The weight lines moved: Learner now goes up to 2.9 t loaded and Car up to 3 t. The Pessima, Sunburst and ETK I-Series stay on the Learner lots with their trunk and rear seats full. The Burnside is always a Learner's car.
+- The D-Series, the H-Series vans and the Starlanders moved to Light Duty Trucks (Light Rigid). The MD-Series and the D45 box truck moved to Rigid & Co. (Medium Rigid). The MD70 Regular Cab, MD60 Crew Cab and H45 Cabster are no longer sold, because they have no deck and can't carry anything.
+- **Return to dealer:** if you bought a car new at the yard and it's now sold for a higher licence than yours, it trades in for everything it cost, less any repair. Drive it to the Car yard and buy something you can use.
+- Your save still works. If you already tow a trailer and your licence is below Trailer, you get the Trailer licence free so you can keep driving what you own. A Light Commercial licence becomes Large Car, and every licence above it stays as it is.
+- The km you need for each licence changed: Car 100, Large Car 250, Trailer 400, Light Rigid 600, Medium Rigid 850, Heavy Rigid 1,250, Heavy Combination 2,000, Multi Combination 3,000 and Road Train Master 4,500. The km you've already driven are kept, and a licence you already hold never goes down.
+- **The Used lot is gone** from the Garage shop. Every vehicle is now bought new at the Car yard, on the lot for your licence. A second-hand car you already own keeps its mileage and stays yours.
+
+## Build 521 · 27 Dec 2026
+
+- **The dash shows one yellow countdown line near a delivery, not two.** Close to a town's drop-off point it now reads, for example, "91 m to the Alexandra drop-off point · stop within 50 m". Close to a business it gives the business's name and how close to stop out front. Your saves still work.
+
+## Build 520 · 27 Dec 2026
+
+- **Refuelling and repairs now live in the boxes on the Garage tab.** Press the Fuel box to see fuel prices and a Refuel now button, the same way the Condition box opens your repair quote. The separate Repair and Refuel buttons are gone, and Tow car to you and Recover rig stay where they were.
+- The Condition box is now called Condition and repairs.
+- Each box now has a small button along its bottom, such as Get a quote or Refuel $40, so it's clear you can press it.
+- The Fuel box lights up yellow when you stop at a petrol station pump with room in your tank, so you can see where to refuel. Your save still works.
+
+## Build 519 · 27 Dec 2026
+
+- **Paying for parts takes you straight back to your car.** In Buy parts, press Pay and then Yes, pay on the parts bill box, and the parts menu closes on its own, with your camera as it was. You no longer need to press Escape. Fitting cargo boxes to a trailer works the same way and puts you back in your truck.
+- The parts bill box has a new **Undo and leave** button. It puts your old parts back and closes the menu in one click, and nothing is charged.
+- If you can't pay yet, for example when you're short of money, the menu stays open so you can change the parts.
+- Your saves still work.
+
 ## Build 518 · 26 Dec 2026
 
 - **You can now click the controls in the EF-2 Waler's cockpit.** The red levers between the seats start and stop the engines, and the switches just left of them turn Assisted on or off. In the air, stopping the engines still takes two clicks.

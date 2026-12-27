@@ -254,6 +254,15 @@ do
     local value, mesh = part.props[i][1], part.props[i][2]
     if mesh:find('^efp_needle_') then T.check(real[value:sub(5)], mesh .. ' shows ' .. value) end
   end
+  -- Each pilot's cyclic has a place for each one the controller shows, turned with the roll and swapped in by its own value.
+  for _, side in ipairs({ 'l', 'r' }) do
+    for k = 0, 8 do
+      local found
+      for i = 2, #part.props do if part.props[i][2] == 'efp_cyclic_' .. side .. k then found = part.props[i] end end
+      T.check(found and found[1] == 'efh_cyc_r' and dae:find('<node id="efp_cyclic_' .. side .. k .. '"', 1, true), side .. ' cyclic place ' .. k)
+      T.check(part.glowMap['efp_cyclic' .. k .. '_dark'].simpleFunction['efh_cyclic_' .. k], 'and is shown by efh_cyclic_' .. k)
+    end
+  end
   local lights, looks = 0, json.decode(readAll('main.materials.json'))
   for name, glow in pairs(part.glowMap) do
     T.check(looks[name] and looks[glow.on], name .. ' is a real material, and so is its lit one')
@@ -643,6 +652,18 @@ do
   T.near(lift / 2000 * 60 / (9500 * G), 1, 0.1, 'held still at full rpm, the push over a frame matches the weight')
   T.near(electrics.values.efh_rpm, 240, 0.5, 'at 240 rpm')
   print('hover power kW', electrics.values.efh_power_kw)
+  -- The cockpit's stick and pedals follow the pilot's hands and feet, and one cyclic place is seen at a time.
+  local function shownPlace()
+    local at, count = nil, 0
+    for k = 0, 8 do if electrics.values['efh_cyclic_' .. k] == 1 then at, count = k, count + 1 end end
+    T.eq(count, 1, 'one cyclic place is seen at a time'); return at
+  end
+  T.eq(shownPlace(), 4, 'hands off, the cyclic stands in the middle')
+  electrics.values.efh_pitch_input, electrics.values.efh_roll_input, electrics.values.efh_yaw_input = 1, -0.5, 0.25; step()
+  T.eq(shownPlace(), 8, 'pushed forward, the forward place shows'); T.eq(electrics.values.efh_cyc_r, -0.5, 'and it leans left')
+  T.eq(electrics.values.efh_ped, 0.25, 'the pedals follow the feet')
+  electrics.values.efh_pitch_input = -1; step(); T.eq(shownPlace(), 0, 'pulled back, the back place shows')
+  electrics.values.efh_pitch_input, electrics.values.efh_roll_input, electrics.values.efh_yaw_input = 0, 0, 0; step()
   local before = electrics.values.efh_rotor; step()
   T.near((electrics.values.efh_rotor - before) % 360, 24, 0.1, 'the blades turn 24 degrees a frame at 240 rpm')
   T.eq(electrics.values.efh_blur_f + electrics.values.efh_blur_r, 2, 'the blur discs show')

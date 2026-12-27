@@ -515,6 +515,930 @@
   "translucentBlendOp": "LerpAlpha",
   "translucentZWrite": false
  },
+ "efj_prop_tip_still": {
+  "name": "efj_prop_tip_still",
+  "mapTo": "efj_prop_tip_still",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_mid_still": {
+  "name": "efj_prop_mid_still",
+  "mapTo": "efj_prop_mid_still",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_mid_tip_still": {
+  "name": "efj_prop_mid_tip_still",
+  "mapTo": "efj_prop_mid_tip_still",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_full_still": {
+  "name": "efj_prop_full_still",
+  "mapTo": "efj_prop_full_still",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_full_tip_still": {
+  "name": "efj_prop_full_tip_still",
+  "mapTo": "efj_prop_full_tip_still",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0,
+     0.0,
+     0.0,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke0_metal": {
+  "name": "efj_yoke0_metal",
+  "mapTo": "efj_yoke0_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke0_grip": {
+  "name": "efj_yoke0_grip",
+  "mapTo": "efj_yoke0_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke0_mark": {
+  "name": "efj_yoke0_mark",
+  "mapTo": "efj_yoke0_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke1_metal": {
+  "name": "efj_yoke1_metal",
+  "mapTo": "efj_yoke1_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke1_grip": {
+  "name": "efj_yoke1_grip",
+  "mapTo": "efj_yoke1_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke1_mark": {
+  "name": "efj_yoke1_mark",
+  "mapTo": "efj_yoke1_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke2_metal": {
+  "name": "efj_yoke2_metal",
+  "mapTo": "efj_yoke2_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke2_grip": {
+  "name": "efj_yoke2_grip",
+  "mapTo": "efj_yoke2_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke2_mark": {
+  "name": "efj_yoke2_mark",
+  "mapTo": "efj_yoke2_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke3_metal": {
+  "name": "efj_yoke3_metal",
+  "mapTo": "efj_yoke3_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke3_grip": {
+  "name": "efj_yoke3_grip",
+  "mapTo": "efj_yoke3_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke3_mark": {
+  "name": "efj_yoke3_mark",
+  "mapTo": "efj_yoke3_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke4_metal": {
+  "name": "efj_yoke4_metal",
+  "mapTo": "efj_yoke4_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke4_grip": {
+  "name": "efj_yoke4_grip",
+  "mapTo": "efj_yoke4_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke4_mark": {
+  "name": "efj_yoke4_mark",
+  "mapTo": "efj_yoke4_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke5_metal": {
+  "name": "efj_yoke5_metal",
+  "mapTo": "efj_yoke5_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke5_grip": {
+  "name": "efj_yoke5_grip",
+  "mapTo": "efj_yoke5_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke5_mark": {
+  "name": "efj_yoke5_mark",
+  "mapTo": "efj_yoke5_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke6_metal": {
+  "name": "efj_yoke6_metal",
+  "mapTo": "efj_yoke6_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke6_grip": {
+  "name": "efj_yoke6_grip",
+  "mapTo": "efj_yoke6_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke6_mark": {
+  "name": "efj_yoke6_mark",
+  "mapTo": "efj_yoke6_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke7_metal": {
+  "name": "efj_yoke7_metal",
+  "mapTo": "efj_yoke7_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke7_grip": {
+  "name": "efj_yoke7_grip",
+  "mapTo": "efj_yoke7_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke7_mark": {
+  "name": "efj_yoke7_mark",
+  "mapTo": "efj_yoke7_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke8_metal": {
+  "name": "efj_yoke8_metal",
+  "mapTo": "efj_yoke8_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke8_grip": {
+  "name": "efj_yoke8_grip",
+  "mapTo": "efj_yoke8_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke8_mark": {
+  "name": "efj_yoke8_mark",
+  "mapTo": "efj_yoke8_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke9_metal": {
+  "name": "efj_yoke9_metal",
+  "mapTo": "efj_yoke9_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke9_grip": {
+  "name": "efj_yoke9_grip",
+  "mapTo": "efj_yoke9_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke9_mark": {
+  "name": "efj_yoke9_mark",
+  "mapTo": "efj_yoke9_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke10_metal": {
+  "name": "efj_yoke10_metal",
+  "mapTo": "efj_yoke10_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke10_grip": {
+  "name": "efj_yoke10_grip",
+  "mapTo": "efj_yoke10_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke10_mark": {
+  "name": "efj_yoke10_mark",
+  "mapTo": "efj_yoke10_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke11_metal": {
+  "name": "efj_yoke11_metal",
+  "mapTo": "efj_yoke11_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke11_grip": {
+  "name": "efj_yoke11_grip",
+  "mapTo": "efj_yoke11_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke11_mark": {
+  "name": "efj_yoke11_mark",
+  "mapTo": "efj_yoke11_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke12_metal": {
+  "name": "efj_yoke12_metal",
+  "mapTo": "efj_yoke12_metal",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.722,
+     0.7611,
+     0.7918,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke12_grip": {
+  "name": "efj_yoke12_grip",
+  "mapTo": "efj_yoke12_grip",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.0785,
+     0.1061,
+     0.1284,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_yoke12_mark": {
+  "name": "efj_yoke12_mark",
+  "mapTo": "efj_yoke12_mark",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.9357,
+     0.8756,
+     0
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
  "efj_dials": {
   "name": "efj_dials",
   "mapTo": "efj_dials",
@@ -704,6 +1628,111 @@
      0.2478,
      0.2478,
      0.18
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_tip_on": {
+  "name": "efj_prop_tip_on",
+  "mapTo": "efj_prop_tip_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9547,
+     0.722,
+     0.1517,
+     0.22
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_mid_on": {
+  "name": "efj_prop_mid_on",
+  "mapTo": "efj_prop_mid_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.2209,
+     0.2209,
+     0.2348,
+     0.16
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_mid_tip_on": {
+  "name": "efj_prop_mid_tip_on",
+  "mapTo": "efj_prop_mid_tip_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.9777,
+     0.7674,
+     0.1897,
+     0.3
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_full_on": {
+  "name": "efj_prop_full_on",
+  "mapTo": "efj_prop_full_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     0.1897,
+     0.1897,
+     0.206,
+     0.2
+    ]
+   },
+   {},
+   {},
+   {}
+  ],
+  "translucent": true,
+  "translucentBlendOp": "LerpAlpha",
+  "translucentZWrite": false
+ },
+ "efj_prop_full_tip_on": {
+  "name": "efj_prop_full_tip_on",
+  "mapTo": "efj_prop_full_tip_on",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1.0,
+     0.8095,
+     0.2478,
+     0.45
     ]
    },
    {},

@@ -223,6 +223,7 @@ function M.new(deps)
   crashCover.attach(c)
   camera.attach(c, deps.io)
   flights.attach(c)
+  require('earthFreight/rocketSite').attach(c)
   trailers.attach(c)
   home.attach(c)
   require('earthFreight/depotController').attach(c)
@@ -862,7 +863,7 @@ function M.new(deps)
     self.profile.commissionId = d.id
     if d.amount > 0 then
       self:addMoney(d.amount)
-      self:cashSound()
+      self:cashSound('relay')
       -- In a corp the tolls are split equally between everyone in it: this is the player's share.
       local shared = self.corp ~= nil
       for _, b in ipairs(self.mp.bases or {}) do if b.mine and #(b.members or {}) > 0 then shared = true end end
@@ -969,13 +970,15 @@ function M.new(deps)
   end
 
   -- Transient feedback for confirmed actions. Never replay on load or HUD rebuild.
-  function c:cabCue(cue)
-    if self.trigger then pcall(self.trigger, 'EarthFreightCabSound', { cue = cue }) end
+  function c:cabCue(cue, effect)
+    if self.trigger then pcall(self.trigger, 'EarthFreightCabSound', { cue = cue, effect = effect }) end
   end
 
-  -- The cha-ching on the HUD: counted for money the player earns or wins back (deliveries, rewards, a caught robber,
-  -- sales), not for fees refunded. The HUD plays it once for each new count.
-  function c:cashSound() self.cashSounds = (self.cashSounds or 0) + 1 end
+  -- Pair the event counter with its latest cue. Older HUDs still see a normal payment.
+  function c:cashSound(cue)
+    self.cashSounds = (self.cashSounds or 0) + 1
+    self.cashCue = cue
+  end
 
   function c:canAfford(amount)
     return self.profile ~= nil and not self.error and type(amount) == 'number' and amount >= 0
@@ -2592,7 +2595,7 @@ function M.new(deps)
     if inTrailer > 0 then self.load.trailerUnits = inTrailer end
     self.abandonArmed = false
     if job.contract then return self:takeContract(job, good, quote) end
-    self:cabCue('manifest')
+    self:cabCue('manifest', inTrailer > 0 and 'straps' or 'pallet')
     self:applyWeight()
     if job.drop then
       -- No GPS: an off-road drop is found by the arrow on the Route tab, whose card says so. The job
@@ -2920,7 +2923,7 @@ function M.new(deps)
       self.load.contract, self.load.started, self.load.fee = section.id, false, contracts.FEE
     end
     self:applyWeight()
-    self:cabCue('manifest')
+    self:cabCue('manifest', 'dispatch')
     self.diag:event('job_taken', string.format('%s x%d %s -> contract %s for %d', good.id, quote.units, job.from, section.id, quote.pay))
     -- Saved before the teleport starts, while the car is still in town: the fee is paid, so the job must be kept.
     self:saveNowOrSoon('your new job')
@@ -3068,7 +3071,7 @@ function M.new(deps)
     local crashLine
     load.pay, crashLine = self:payAfterCrashes(load)
     self:addMoney(load.pay)
-    self:cashSound()
+    self:cashSound('freight')
     -- A delivered dangerous contract's road is counted for the career page (it stays on the boards).
     local specialLoad = load.cost ~= nil and load.contract ~= nil
     if load.contract and not specialLoad then
@@ -3155,7 +3158,7 @@ function M.new(deps)
     local crashLine
     load.pay, crashLine = self:payAfterCrashes(load)
     self:addMoney(load.pay)
-    self:cashSound()
+    self:cashSound('freight')
     local economicTown = places.economicTown(place)
     if economicTown then jobs.delivered(self.needs, economicTown, good, self.now()) end
     self:finishJob()
@@ -3198,6 +3201,7 @@ function M.new(deps)
   function c:dropJob(why)
     local load = self:activeCargo()
     if not load then return 0 end
+    if load.contract and load.started then self:cabCue(nil, 'failure') end
     -- The special delivery: given up or lost on the way, the load and its cost are gone, with no abandon fee on top.
     -- Before its start (still where it was bought) the cost is paid back.
     if load.cost and load.contract then
@@ -3538,7 +3542,7 @@ function M.new(deps)
     if pending.stock then return require("earthFreight/corporationFuel").settle(self,pending,litres) end
     litres = math.max(0, litres)
     local cost = math.min(fuel.cost(litres, pending.price), self.profile and self.profile.progression.balance or 0)
-    if cost > 0 and self:spend(cost, 'fuel') then self:cabCue('receipt') end
+    if cost > 0 and self:spend(cost, 'fuel') then self:cabCue('receipt', 'refuel') end
     self.fuelFeedback = 'Refuelled ' .. require('earthFreight/measurements').litres(litres, 1) .. ' for ' .. dollars(cost) .. '.'
     if (pending.times or 1) > 1 then
       self.fuelFeedback = self.fuelFeedback .. ' A petrol station pump would have cost ' .. dollars(fuel.cost(litres, pending.price / pending.times)) .. '.'
@@ -3671,6 +3675,7 @@ function M.new(deps)
     self:provideVehicle()
     self:watchLoadIn(dt)
     self:watchHire()
+    self:watchRocketSite()
     self:watchTrial()
     self:watchBeacon(dt)
     self:watchParts()
@@ -4388,7 +4393,9 @@ function M.new(deps)
           distanceMetres = point.distanceMetres,
           -- In range whenever Deliver works: the marker's radius online can be smaller than the one delivery checks.
           near = point.near == true or problem == nil, inZone = point.inZone == true or problem == nil, door = point.door, id = b.id,
-          radiusMetres = point.radiusMetres, delivery = { allowed = problem == nil, problem = problem } }
+          radiusMetres = point.radiusMetres, delivery = { allowed = problem == nil, problem = problem },
+          -- A town job's stop is its drop-off point: the dash words its countdown that way.
+          town = b.type == 'town' or nil }
       end
     end
     -- A job that had JATO rockets fitted pays nothing (rockets.lua).
@@ -4659,6 +4666,7 @@ function M.new(deps)
       empSound = self.empSounds or 0,
       gateSound = self.gateSounds or 0,
       cashSound = self.cashSounds or 0,
+      cashCue = self.cashCue,
       away = self:awayView(),
       home = self:infrastructureView(self:homeView(current)),
       fleet = self:fleetView(),
@@ -4716,6 +4724,8 @@ function M.new(deps)
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
+      rocketRange = distanceUnits.metres(require('earthFreight/rocketSite').MOST_METRES, '%d'),
+      rocketAskSeconds = require('earthFreight/rocketSite').ASK_SECONDS,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
@@ -4747,15 +4757,15 @@ function M.new(deps)
     -- Licence classes (licence.lua): the km of each, such as {licenceHC}, and the weights that split them.
     local licence, tonnes = require('earthFreight/licence'), require('earthFreight/measurements').tonnes
     local function km(id) return (tostring(licence.get(id).km):reverse():gsub('(%d%d%d)', '%1,'):reverse():gsub('^,', '')) end
-    rules.licenceC = km('C'); rules.licenceLC = km('LC'); rules.licenceLR = km('LR'); rules.licenceMR = km('MR')
+    rules.licenceC = km('C'); rules.licenceLC = km('LC'); rules.licenceTrC = km('TrC'); rules.licenceLR = km('LR'); rules.licenceMR = km('MR')
     rules.licenceHR = km('HR'); rules.licenceHC = km('HC'); rules.licenceMC = km('MC'); rules.licenceRT = km('RT')
     rules.licenceLearnerKg = tonnes(licence.LEARNER_KG); rules.licenceCarKg = tonnes(licence.CAR_KG)
     rules.licenceCommercialKg = tonnes(licence.LIGHT_COMMERCIAL_KG); rules.licenceRigidKg = tonnes(licence.LIGHT_RIGID_KG)
-    rules.licenceTrailerKg = tonnes(licence.CAR_TRAILER_KG); rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
+    rules.licenceHeavyTrailerKg = tonnes(licence.HEAVY_TRAILER_KG)
     rules.licenceRoadTrainKg = tonnes(licence.ROAD_TRAIN_KG)
     rules.licenceMaxTerrain = tostring(licence.MAX_TERRAIN)
     local function price(id) return dollars(licence.get(id).price) end
-    rules.licencePriceC = price('C'); rules.licencePriceLC = price('LC'); rules.licencePriceLR = price('LR')
+    rules.licencePriceC = price('C'); rules.licencePriceLC = price('LC'); rules.licencePriceTrC = price('TrC'); rules.licencePriceLR = price('LR')
     rules.licencePriceMR = price('MR'); rules.licencePriceHR = price('HR'); rules.licencePriceHC = price('HC')
     rules.pilotPrice = dollars(licence.PILOT.price)
     rules.packhorsePrice = dollars(require('earthFreight/carYard').AIRCRAFT[1].price)
@@ -5307,9 +5317,9 @@ function M.onPreRender(dtReal)
 end
 -- Only for commands whose boolean result is final. Delayed transactions
 -- (freight routing, refuelling and shipping) signal from their completion paths.
-local function cabAction(cue, action)
+local function cabAction(cue, action, effect)
   local result = safely(action)
-  if active and result == true then active:cabCue(cue)
+  if active and result == true then active:cabCue(cue, effect)
   elseif active and result == false and (cue == 'route' or cue == 'licence' or cue == 'workshop') then
     active:cabCue('declined')
   end
@@ -5324,7 +5334,7 @@ function M.save() return safely(function()
   return saved
 end) end
 function M.requestRepairQuote() return safely(function() return ensure():requestRepairQuote() end) end
-function M.repairVehicle() return cabAction('workshop', function() return ensure():repairVehicle() end) end
+function M.repairVehicle() return cabAction('workshop', function() return ensure():repairVehicle() end, 'repair') end
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
 function M.tourTravel(op)
   return safely(function() return ensure():tourTravel(op) end)
@@ -5431,7 +5441,7 @@ function M.parkFromRig(index)
   return safely(function() return ensure():parkFromRig(index) end)
 end
 function M.undoPickedTrailer() return safely(function() return ensure():undoPickedTrailer(false) end) end
-function M.buyCar(keep) return cabAction('receipt', function() return ensure():buyCar(keep == true) end) end
+function M.buyCar(keep) return cabAction('receipt', function() return ensure():buyCar(keep == true) end, 'ignition') end
 function M.revertCar() return safely(function() return ensure():revertCar(false) end) end
 function M.openUsedCars(open) return safely(function() return ensure():openUsedCars(open == true) end) end
 -- slot is the car's place in the Buy second hand list, from 1.
@@ -5491,7 +5501,7 @@ function M.sellSpareTrailer(index)
   return safely(function() return ensure():sellSpareTrailer(index) end)
 end
 function M.sellTrailer() return safely(function() return ensure():sellTrailer() end) end
-function M.claimHome() return cabAction('receipt', function() return ensure():claimHome() end) end
+function M.claimHome() return safely(function() return ensure():claimHome() end) end
 function M.facilityFuel(action,revision)
   if action=='fill' or action=='unload' then return false end
   return safely(function() return require('earthFreight/corporationFuel').action(ensure(),action,revision) end)
@@ -5523,7 +5533,7 @@ function M.corpRefuse(who) return safely(function() return ensure():corpRefuse(t
 function M.corpRemove(who) return safely(function() return ensure():corpRemove(tonumber(who)) end) end
 function M.openBase() return safely(function() return ensure():openBase() end) end
 function M.dismissAway() return safely(function() return ensure():dismissAway() end) end
-function M.repairTrailer() return cabAction('workshop', function() return ensure():repairTrailer() end) end
+function M.repairTrailer() return cabAction('workshop', function() return ensure():repairTrailer() end, 'repair') end
 -- The game calls these when two vehicles couple or uncouple, such as a car and its trailer.
 function M.onVehicleDestroyed(id) if active then active:forgetDepotCouplers(id) end end
 function M.onCouplerAttached(a, b) return safely(function() if active then active:couplerChanged(a, b, true) end end) end
@@ -5700,11 +5710,6 @@ function M.builderDropKey()
 end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
 local packhorseDetail, rocketCamera
--- The rocket's key for its Earth view in the cockpit (efRocketFlight.lua).
-function M.rocketEarthView(on)
-  rocketCamera = rocketCamera or require('earthFreight/rocketCamera').new()
-  rocketCamera.earthView = on ~= false
-end
 function M.onUpdate(dtReal, dtSim)
   return safely(function()
     packhorseDetail = packhorseDetail or require('earthFreight/packhorseDetail').new()
@@ -5716,7 +5721,10 @@ function M.onUpdate(dtReal, dtSim)
     elseif active and active.builder then active:builderUpdate(dtReal, dtSim) end
   end)
 end
-function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info) end end) end
+function M.onBeamNGEarthRebased(info) return safely(function() if active then active:trialRebased(info); active:rocketRebased() end end) end
+-- The rocket's landing site, from the map in the Hire EF-4 Rocket tab (rocketSite.lua).
+function M.rocketPickSite(lat, lon) return safely(function() return ensure():rocketPickSite(lat, lon) end) end
+function M.rocketClearSite() return safely(function() return ensure():rocketClearSite() end) end
 function M.onBeamNGEarthTeleported()
   return safely(function()
     if not active then return end
@@ -5830,6 +5838,7 @@ function M.onPursuitAction(vehicleId, action, data)
   end)
 end
 function M.payPartsBill(serial) return safely(function() return ensure():payPartsBill(serial) end) end
+function M.undoPartsBill(serial) return safely(function() return ensure():undoPartsBill(serial) end) end
 function M.tooBigShown(serial) return safely(function() if active then active:tooBigShown(serial) end end) end
 function M.tooBigBack() return safely(function() return ensure():tooBigBack() end) end
 function M.partsBillShown(serial) return safely(function() if active then active:partsBillShown(serial) end end) end

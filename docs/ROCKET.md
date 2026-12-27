@@ -11,22 +11,50 @@ A first flyable version, to learn how the game copes with 390 km of height befor
 | Model and pictures | `blender -b -P tools/blender/build_rocket.py -- ef_rocket.dae default.jpg` |
 | Frame and materials | `python tools/blender/make_rocket_jbeam.py` |
 | Dash: places, scales and lights | [rocket_gauges.py](../tools/blender/rocket_gauges.py), drawn by `tools/make_rocket_dials.py` |
+| The cockpit round the dash: side screens, overhead switches, keypad, couches, hatch | `sides`, `overhead`, `pedestal`, `seat` and `walls` in `build_rocket.py`, placed by `rocket_gauges.py` |
 | Pictures and sound | `tools/make_rocket_textures.py`, `tools/make_rocket_sounds.py` |
 | Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua) |
 
 ## How it flies
 
 - About 30 tonnes on 1.2 MN of thrust: four times its weight. Fuel is a share of a tank that lasts seven minutes at full power, and does not change its weight.
-- Air thins by 2.7 every 8.5 km. The drag area is 9 m² end on and 125 m² belly on, so falling belly first brakes it to about 60 m/s near the ground.
-- Landing by hand has a guide on the HUD, and below 2 km W and S set the falling speed. Each frame the rescue flies Assisted's landing ahead of time with the same maths. Assisted takes over when half a second later would be too late.
+- Air thins by 2.7 every 8.5 km. The drag area is 9 m² end on and 125 m² belly on, so falling belly first brakes it to about 60 m/s near the ground. The heat tiles are on the front, round the cockpit's tempered glass, so it falls front down and the pilots look at the Earth.
+- It flies in Assisted only for now: `handFlying` in `efRocketFlight.lua` is off, so N only says so and X is not bound. The by-hand code, its guide and the rescue stay, and the tests still fly them with `handFlying` on.
+- Landing by hand (switched off for now) has a guide on the HUD, and below 2 km W and S set the falling speed. Each frame the rescue flies Assisted's landing ahead of time with the same maths. Assisted takes over when half a second later would be too late.
 - Every node gets the same push for its weight, so the frame feels no strain from the engines or the air, only from its legs. Its beams never bend for good, so it takes no crash damage.
 - Assisted works out the fastest fall it can still stop from, `sqrt(2 * BRAKE * height)`, and lights the engines when it reaches it.
 - The ground is felt with a ray up to 6 km long. Higher than that it goes by the height it took off from.
 
+## The pilot's steps
+
+Every flight is an Arc (MadMerick, 27 Dec: "make it same for all flights, a level of interactability but not steering").
+With no site picked the site is where it took off (`s.home`), set at lift-off and moved on by `flight.drift` like any other.
+`s.steps` (on unless `handFlying`) zeroes the stick, and each step in `flight.STEPS` waits for `flight.press` (W, on its
+rising edge in the controller): ignite, liftoff, boost (from `BOOST_FROM`), cutoff (when the climb would coast; waiting, it
+holds the speed it needs), reentry (falling below `ARC_REENTRY * 1.3`), burn (lying belly first below `UPRIGHT * BURN_ASK`)
+and touchdown (waiting above the site). The `TIMED` ones go by themselves after `ASK_SECONDS`, and sooner when waiting would
+be unsafe: cutoff when the fuel is down to its reserve, reentry below `ARC_REENTRY`, the burn below `UPRIGHT * 0.6` or too
+fast for the air to stop it. Readings give `ask`, `askLeft`, `passed` (each step done by 'you' or 'auto'), `nextIn` and `eta`
+(the landing time, from the `DOWN` table, flown in tests). The HUD lists them under the height.
+
+## Boost
+
+`BOOST` (1.5) times the push, burning fuel as much faster. By hand it was switched with `toggleBoost`, which has no key while by hand is off. Assisted uses it by itself when normal power is not enough: climbing above `BOOST_FROM` (12 km) and braking hard. Going straight up and back it saves only about 10 seconds, because most of the trip is coasting up and falling down, and that time is set by how high it goes.
+
+## The Arc
+
+A landing site up to `ARC_MOST` (2,500 km) away, picked on the map in the Hire EF-4 Rocket tab ([rocketSite.lua](../mod/earth_freight/lua/ge/extensions/earthFreight/rocketSite.lua)). It is the town nearest the click, and near it the town's car park when Earth knows one. Four times a second the career tells the rocket where the site is from it (east and north along the great circle), its height above Earth's drawn ground (`groundHeight`), and whether the ground at the site is ready to land on (`ready` and `collisionReady`). In between the rocket moves the site by its own speed.
+
+- **Climb:** straight up for 800 m, then it steers its push at the speed that coasts it over 370 km and down to 70 km above the site, leaning no more than 78 degrees and only fully from 30 km. Boost above 12 km.
+- **Coast:** engines off. Once a second it works out where it would come down (`arcLands`: the fall through the air, belly first) and puts right anything more than 25 m/s off. It also learns how hard the game's gravity really pulls while it coasts out of the air: Earth moves the world under the rocket every 15 km, and that may or may not turn its speed with the ground's curve.
+- **Fall:** Assisted's way home, braking at 18 m/s². Fast across, it lies across the way it goes, so the air brakes that too; slower, it slides towards the site. Until the ground there is ready and it is within 150 m, it waits 2 km up. Then it stops 40 m up as ever, and S sets it down. More than 15 km off or short of fuel low down, it lands where it is.
+
+Flown in the tests from Auckland to Sydney (2,160 km): 15.5 minutes with the world curving and 13.7 with it flat, landing within a few metres with over half its fuel left. Straight up and back takes 14.3.
+
 ## What to look for in the game
 
-`beamng.log` gets a line from `efRocketFlight` at each height mark on the way up and down: height, speed, fuel, how far the hull is out of shape, and frames a second.
+`beamng.log` gets a line from `efRocketFlight` at each height mark on the way up and down: height, speed, fuel, how far the hull is out of shape, and frames a second. On an Arc it also notes each phase, and the career's log notes `rocket_rebased` each time Earth moves the world: how fast, how high, and how long since the last. At 4 km/s that should be about every 4 seconds; much longer gaps or low frame rates mean Earth is struggling, and the fallback is a teleport over the site at the top of the arc.
 
 ## Not done yet
 
-Orbit (the world is moved under the vehicle every 15 km sideways, so real orbital speed needs a guided flight), a door that opens, breaking up, and freight jobs.
+Orbit (the Arc's guidance is half of it: an orbit is the same at 7.8 km/s for about 90 minutes), a door that opens, breaking up, and freight jobs.

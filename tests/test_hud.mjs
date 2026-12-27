@@ -62,17 +62,6 @@ test('buttons only send fixed commands when Lua enabled them', () => {
     assert.equal(a.commands.at(-1), fixed(body), name)
   }
 })
-test('Buy second hand opens the list, and a car is only bought by its slot when Lua allows it', () => {
-  const a = app()
-  a.scope.openUsedCars(true); assert.equal(a.commands.at(-1), fixed('openUsedCars(true)'))
-  a.scope.openUsedCars(false); assert.equal(a.commands.at(-1), fixed('openUsedCars(false)'))
-  const count = a.commands.length
-  a.scope.buyUsedCar({ slot: 1, allowed: false }); a.scope.buyUsedCar({ slot: '1); x(', allowed: true })
-  a.scope.buyUsedCar({ slot: 1.5, allowed: true }); a.scope.buyUsedCar(null)
-  assert.equal(a.commands.length, count, 'refused unless allowed, with a whole slot')
-  a.scope.buyUsedCar({ slot: 2, allowed: true }); assert.equal(a.commands.at(-1), fixed('buyUsedCar(2)'))
-})
-
 test('Trailer buttons only call Lua when it allows them, and a trailer is bought from the vehicle menu', () => {
   const a = readyApp()
   assert.equal(a.scope.openTrailers, undefined, 'no Buy new trailer list'); assert.equal(a.scope.buyTrailer, undefined)
@@ -295,7 +284,7 @@ test('towing is only asked for when Lua allows it, from the Repair card, with th
   a.scope.towHere(); assert.equal(a.commands.at(-1), fixed('towHere()'))
   a.scope.payTow(); assert.equal(a.commands.at(-1), fixed('payTow()'))
   a.scope.getOut(); assert.equal(a.commands.at(-1), fixed('getOut()'))
-  const repair = html.slice(html.indexOf("gToolOpen('tow'"), html.indexOf("gToolOpen('fuel')"))
+  const repair = html.slice(html.indexOf("gToolOpen('tow'"), html.indexOf("data.refuel && gToolOpen('fuel')"))
   for (const part of ['ng-click="towHere()"', 'ng-click="payTow()"', 'ng-click="getOut()"', 'get out of your car', 'within {{short(data.tow.range)}}']) {
     assert.ok(repair.includes(part), part)
   }
@@ -311,7 +300,6 @@ test('a tow fee owed, or being on foot, turns off Buy parts and Buy new truck or
   assert.ok(html.includes('ng-click="openPartsMenu()" ng-disabled="data.garageLocked"'), 'Buy parts off')
   assert.ok(html.includes('ng-click="openTrailerYard()" ng-disabled="data.garageLocked"'), 'Trailer Yard off')
   assert.ok(html.includes('ng-click="openCarYard(true)" ng-disabled="data.garageLocked"'), 'Car yard off')
-  assert.ok(html.includes('ng-click="openUsedCars(true)" ng-disabled="data.garageLocked"'), 'Buy second hand off')
 })
 test('colours: green above the usual pay, red below, gold for a shortage or jackpot', () => {
   const a = app()
@@ -590,7 +578,7 @@ test('the dash lights its dot for anything waiting, and the desk opens only for 
   a.state({ state: 'READY', mode: 'start' })
   assert.equal(a.scope.intro.open, true, 'the start page opens')
 })
-test('the Garage tab shop has Parts counter, Trailer Yard, Used lot and Car yard tiles, and no shortcut keys are shown', () => {
+test('the Garage tab shop has Parts counter, Trailer Yard and Car yard tiles, no Used lot, and no shortcut keys are shown', () => {
   const a = app()
   const garage = html.slice(html.indexOf("tab === 'garage'"), html.indexOf("tab === 'relocate'"))
   const card = garage.indexOf('ng-if="!data.carChange && !data.partsChange && !data.usedCars && !data.carYard" class="ef-gpanel ef-gfull"')
@@ -599,7 +587,7 @@ test('the Garage tab shop has Parts counter, Trailer Yard, Used lot and Car yard
   assert.ok(inside.includes('ng-click="openPartsMenu()"') && inside.includes('<b>Parts counter</b><small>Buy parts'), 'Parts counter buys parts')
   assert.ok(inside.includes('ng-click="openTrailerYard()"') && inside.includes('<b>Trailer Yard</b>'))
   assert.doesNotMatch(inside, /openCarMenu|Dealership/)
-  assert.ok(inside.includes('ng-click="openUsedCars(true)"') && inside.includes('<b>Used lot</b>'), 'Used lot shows second-hand cars')
+  assert.doesNotMatch(html, /openUsedCars|Used lot|Second-Hand Motors/, 'the Used lot is gone (MadMerick, 27 Dec)')
   assert.ok(inside.includes('ng-click="openCarYard(true)"') && inside.includes('<b>Car yard</b>'), 'Car yard shows every car by licence')
   assert.doesNotMatch(html, /Ctrl\+[WE]/)
   assert.equal(a.scope.openCarMenu, undefined)
@@ -701,7 +689,8 @@ test('the parts bill box shows over the parts menu until closed, paid or the men
     lines: [{ label: '+ Cargo Load Box L', amount: '$1,500' }, { label: '- Cargo Load Box M (sold back)', amount: '-$180' }] })
   assert.match(text(), /\+ Cargo Load Box L \$1,500/, 'lists each part with its price'); assert.match(text(), /sold back\) -\$180/)
   assert.doesNotMatch(text(), /Parts \$600, repair/, 'the list replaces the split')
-  const pay = box().children.find(c => c.tag === 'button' && /^Pay/.test(c.textContent))
+  const buttons = () => box().children.flatMap(c => c.tag === 'button' ? [c] : c.children.filter(b => b.tag === 'button'))
+  const pay = buttons().find(c => /^Pay/.test(c.textContent))
   assert.equal(pay.textContent, 'Pay $1,500')
   const sent = a.commands.length
   pay.onclick()
@@ -709,7 +698,11 @@ test('the parts bill box shows over the parts menu until closed, paid or the men
   pay.onclick()
   assert.equal(a.commands.at(-1), fixed('payPartsBill(5)'), 'pays this bill')
   a.root.EarthFreightPartsBill({}, { ...bill, serial: 6, cost: 1500, payAllowed: false })
-  assert.ok(!box().children.some(c => c.tag === 'button' && /^Pay/.test(c.textContent)), 'no Pay button when Lua does not allow it')
+  assert.ok(!buttons().some(c => /^Pay/.test(c.textContent)), 'no Pay button when Lua does not allow it')
+  const undo = buttons().find(c => c.textContent === 'Undo and leave')
+  assert.ok(undo, 'Undo and leave is there even when the player cannot pay')
+  undo.onclick()
+  assert.equal(a.commands.at(-1), fixed('undoPartsBill(6)'), 'one click undoes this bill')
   a.root.EarthFreightPartsBill({}, { open: false })
   assert.equal(a.document.body.children.length, 0, 'paid or undone closes it')
   a.root.EarthFreightPartsBill({}, bill)
@@ -1222,7 +1215,10 @@ test('real businesses: the HUD picks one that suits the load, moves it to the ro
 })
 
 test('real businesses: the job card names the business, counts down the last metres and delivers there', () => {
-  assert.ok(html.includes('{{distance(data.load.business.distanceMetres)}} to {{data.load.business.name}}'), 'countdown')
+  assert.ok(html.includes('{{distance(data.load.business.distanceMetres)}} to <span ng-if="data.load.business.town">the {{data.load.to}} drop-off point</span><span ng-if="!data.load.business.town">{{data.load.business.name}}</span>'), 'countdown')
+  // One yellow line near the drop: the drop-off point's own line only shows when there is no stop line.
+  assert.ok(html.includes('ng-if="!data.load.business && data.load.point.near && !data.load.point.inZone"'), 'no second countdown')
+  assert.ok(html.includes('ng-if="!data.load.business && data.load.point.inZone"'), 'no second At line')
   const a = app()
   a.state({ state: 'READY', load: { to: 'St Clair', pay: 900, distanceMetres: 5000, business: { name: 'Bunnings', near: true, distanceMetres: 120, inZone: false, delivery: { allowed: false } } } })
   assert.equal(a.scope.trip(a.scope.data).to, 'Bunnings, St Clair')
@@ -1665,6 +1661,25 @@ test('Rocket: its own buttons in the Shop and beside Relocate hire it, and its h
   const tile = html.slice(html.indexOf('ef-shop-strip">'), html.indexOf('Parking bays<span>'))
   assert.match(tile, /ng-if="data\.heli\.rocket && !data\.heli\.hired"[^>]*ng-click="hireRocket\(\)" ng-disabled="!data\.heli\.rocket\.hireAllowed"/, 'a tile in the Shop')
   assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm hire' : 'Hire EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,300}lights the engines/)
+})
+test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {
+  const a = app()
+  const arc = (extra) => ({ mostMetres: 2500000, canPick: true, me: { latitude: -36.85, longitude: 174.76 }, ...extra })
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, installed: true, rocket: { hireAllowed: true, arc: arc() } } })
+  assert.equal(a.scope.rocketArc().mostMetres, 2500000, 'before the hire the tab has it')
+  a.scope.rocketPick(-33.86881, 151.20929)
+  assert.equal(a.commands.at(-1), fixed('rocketPickSite(-33.86881, 151.20929)'), 'a click picks there')
+  a.scope.rocketClearSite()
+  assert.notEqual(a.commands.at(-1), fixed('rocketClearSite()'), 'nothing to clear')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { rocket: true, stage: 'flying', car: {}, arc: arc({ canPick: false, site: { name: 'Sydney', latitude: -33.87, longitude: 151.21 } }) } } })
+  const sent = a.commands.length
+  a.scope.rocketPick(-27.47, 153.03)
+  assert.equal(a.commands.length, sent, 'not in the air')
+  a.state({ state: 'READY', arrived: true, heli: { packhorse: true, hired: { rocket: true, stage: 'flying', car: {}, arc: arc({ site: { name: 'Sydney' } }) } } })
+  a.scope.rocketClearSite()
+  assert.equal(a.commands.at(-1), fixed('rocketClearSite()'), 'cleared on the ground')
+  assert.equal((html.match(/class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map/g) || []).length, 2, 'the map, before the hire and while hired')
+  assert.match(html, /help\('rocketarc'\)/, 'with its own help')
 })
 test('Cha-ching: plays once for each time the game counts money in, never for the count a fresh HUD first sees', () => {
   const played = [], made = []
@@ -2926,37 +2941,6 @@ test('Base tiles separate browsing from purchases and driveway work', () => {
   assert.ok(base.includes('redevelopDepot(p.choice,true)'))
 })
 
-test('Used lot shows the next licence for unsold locked stock and keeps review separate from payment', () => {
-  const a = app()
-  const offer = { slot: 2, licence: { id: 'MR', over: true }, allowed: false }
-  const licence = { id: 'LR', next: { id: 'MR', price: 1000 }, ready: true, canBuy: false }
-  a.scope.data = { usedCars: { offers: [offer] }, licence }
-  assert.equal(a.scope.usedLotUpgrade(), true)
-  const before = a.commands.length
-  a.scope.buyUsedCar(offer)
-  a.scope.buyLicence()
-  assert.equal(a.commands.length, before)
-  a.scope.askToPay('usedLicence', 1000)
-  a.scope.openUsedCars(false)
-  assert.equal(a.scope.isConfirming('usedLicence', 1000), false)
-  a.scope.openUsedCars(true)
-  licence.canBuy = true
-  a.scope.buyLicence()
-  assert.match(a.commands.at(-1), /buyLicence\(\)/)
-  offer.sold = true
-  assert.equal(a.scope.usedLotUpgrade(), false)
-  offer.sold = false
-  offer.licence.over = false
-  offer.allowed = true
-  assert.equal(a.scope.usedLotUpgrade(), false)
-  a.scope.buyUsedCar(offer)
-  assert.match(a.commands.at(-1), /buyUsedCar\(2\)/)
-  const lot = html.slice(html.indexOf('Second-Hand Motors'), html.indexOf('ng-if="data.carYard.trailerYard"'))
-  for (const label of ['ef-yard-car', 'Review deal', 'Good deal', 'offer.km', 'offer.keepCost', 'offer.short', 'Confirm licence']) {
-    assert.ok(lot.includes(label), label)
-  }
-})
-
 test('World Tour sends only available travel actions', () => {
   const a = app()
   for (const action of ['start', 'board', 'resume']) {
@@ -3024,7 +3008,7 @@ test('Cab cues follow user clicks and confirmed results, independently of existi
 
 test('Cab sound files are packaged PCM and existing delivery and EMP controls stay untagged', () => {
   const assets = [...source.matchAll(/: '(\d\d-[a-z-]+)'/g)].map(m => m[1])
-  assert.equal(assets.length, 15)
+  assert.equal(assets.length, 21)
   for (const id of assets) {
     const wav = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/cab/' + id + '.wav', import.meta.url))
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
@@ -3107,7 +3091,18 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   assert.equal(a.scope.flightMode.name, '', 'nothing in a car')
   const tell = (craft, mode) => a.handlers.EarthFreightFlightMode({}, { craft, mode })
   tell('Rocket', 'steady')
-  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: 'Press N to fly by hand', height: '', way: '', guide: null, saved: false }))
+  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: '', height: '', way: '', guide: null, saved: false, power: null, arc: '', boost: false, steps: null }))
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', arc: 'Arc: climbing on Boost, 2,010 km to Bondi to go', boost: true })
+  assert.equal(a.scope.flightMode.name + ' / ' + a.scope.flightMode.arc + ' / ' + a.scope.flightMode.boost, 'Arc / Arc: climbing on Boost, 2,010 km to Bondi to go / true', 'the Arc says what it does')
+  assert.match(html, /ng-if="flightMode\.name && \(flightMode\.arc \|\| flightMode\.boost\)" class="ef-arcline"><b ng-if="flightMode\.boost" class="ef-boost">BOOST<\/b> \{\{flightMode\.arc\}\}/, 'under the height')
+  const list = ['ignite', 'liftoff', 'boost', 'cutoff', 'reentry', 'burn', 'touchdown'].map((id, i) => ({ id, name: id, done: i < 2 ? 'you' : i === 2 ? 'auto' : undefined }))
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', steps: { list, nextIn: 125, eta: 1990, to: 'Bondi' } })
+  assert.equal(a.scope.flightMode.steps.next, 'Next: cutoff in 2:05 \u00b7 Landing at Bondi in about 33 min', 'what comes next, when, and when it lands')
+  assert.equal(a.scope.flightMode.steps.list[2].done, 'auto', 'a step done by itself')
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', steps: { list, askId: 'cutoff', ask: 'Press W to cut the engines and coast.', left: 7, eta: 1990, to: 'Bondi' } })
+  assert.equal(a.scope.flightMode.steps.ask + ' ' + a.scope.flightMode.steps.left, 'Press W to cut the engines and coast. 7', 'the step to press W for, and its seconds left')
+  assert.match(html, /ng-if="flightMode\.steps\.ask" class="ef-ask" role="alert"><b>W<\/b> \{\{flightMode\.steps\.ask\}\}/, 'shown under the height')
+  assert.match(html, /ng-repeat="st in flightMode\.steps\.list"/, 'with the list of steps')
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', height: '388 km', way: 'climbing 540 km/h' })
   assert.equal(a.scope.flightMode.height + ', ' + a.scope.flightMode.way, '388 km, climbing 540 km/h', 'how high the rocket is')
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'hands', guide: { state: 'soon', todo: 'Brake in 4 s', most: 'up to 300 km/h is safe here' } })
@@ -3115,7 +3110,14 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', saved: true })
   assert.ok(a.scope.flightMode.saved && !a.scope.flightMode.guide, 'Assisted took over')
   tell('Jahash', 'assisted')
-  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Jahash', name: 'Assisted', keys: 'Press N for Simulation, Shift+N for Realistic', height: '', way: '', guide: null, saved: false }))
+  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Jahash', name: 'Assisted', keys: 'Press N for Simulation, Shift+N for Realistic', height: '', way: '', guide: null, saved: false, power: null, arc: '', boost: false, steps: null }))
+  const power = (lever, engine) => { a.handlers.EarthFreightFlightMode({}, { craft: 'Jahash', mode: 'assisted', power: lever, engine }); return a.scope.flightMode.power }
+  assert.equal(power(0).word, 'ENGINE OFF', 'the power bar with the engine stopped')
+  assert.equal(power(0, 0).word, 'IDLE')
+  assert.equal(JSON.stringify(power(100, 40)), JSON.stringify({ lever: 100, made: 40, word: 'SPOOLING UP', full: true, label: '100%' }), 'the lever pushed to full, the engine catching up')
+  assert.equal(power(100, 100).word, 'FULL POWER')
+  assert.equal(power(30, 80).word, 'WINDING DOWN', 'pulled back, the engine still slowing')
+  assert.equal(power(-20, 10).label, 'REV', 'behind idle in reverse')
   tell('Jahash', 'simulation')
   assert.equal(a.scope.flightMode.name, 'Simulation')
   tell('Jahash', 'nonsense')
@@ -3131,4 +3133,75 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   assert.match(dash, /ng-if="flightMode\.name" class="ef-flight"/)
   assert.match(dash, /flightMode\.height" class="ef-height"/)
+})
+
+test('the Condition and Fuel boxes open repairs and refuelling, and the Fuel box lights up at a pump', () => {
+  const garage = html.slice(html.indexOf(`<div ng-if="tab === 'garage'"`))
+  const tools = garage.slice(garage.indexOf('class="ef-tools"'), garage.indexOf('class="ef-drawer"'))
+  assert.ok(!tools.includes("gTool('repair')") && !tools.includes('refuel()'), 'no separate Repair or Refuel buttons')
+  assert.ok(garage.includes('Condition and repairs'), 'the Condition box says it holds repairs')
+  const fuel = garage.slice(garage.indexOf("data.refuel && gToolOpen('fuel')"), garage.indexOf("data.recover && gToolOpen('recover')"))
+  assert.ok(fuel.includes('ng-click="refuel()"'), 'the Fuel panel has its own Refuel now button')
+  const a = readyApp()
+  a.state({ state: 'READY', refuel: { allowed: true, full: false, atPump: true, cost: 40 } })
+  assert.equal(a.scope.refuelLit(a.scope.data), true)
+  a.state({ state: 'READY', refuel: { allowed: true, full: true, atPump: true } })
+  assert.equal(a.scope.refuelLit(a.scope.data), false, 'not with a full tank')
+  a.state({ state: 'READY', refuel: { allowed: true, full: false, atPump: false, cost: 90 } })
+  assert.equal(a.scope.refuelLit(a.scope.data), false, 'not away from a pump')
+})
+
+test('Career sounds follow new payments once, with independent classic and silent modes', () => {
+  const played = [], settings = new Map()
+  const storage = { getItem: k => settings.get(k), setItem: (k, v) => settings.set(k, v) }
+  class Audio {
+    constructor(src) { this.src = src }
+    play() { played.push(this.src.split('/').pop()) }
+  }
+  const a = app(storage, [], { Audio })
+  const pay = (cashSound, cashCue) => a.state({state: 'READY', cashSound, cashCue})
+  pay(1, 'finish')
+  pay(2, 'freight')
+  pay(2, 'freight')
+  pay(3, 'parts')
+  pay(4, 'unknown')
+  a.scope.cycleCareerAudio()
+  pay(5, 'checkpoint')
+  a.scope.cycleCareerAudio()
+  pay(6, 'relay')
+  assert.equal(settings.get('earthFreight.careerAudio'), 'Off')
+  a.scope.cycleCareerAudio()
+  pay(7, 'finish')
+  assert.deepEqual(played, ['19-freight.wav', '17-parts.wav', 'cha_ching.wav', 'cha_ching.wav', '21-finish.wav'])
+})
+
+test('Simulation uses one industrial channel, suppresses duplicates and keeps Classic feedback', () => {
+  const played = [], paused = []
+  class Audio {
+    constructor(src) { this.src = src.split('/').pop() }
+    play() { played.push(this.src) }
+    pause() { paused.push(this.src) }
+  }
+  const a = app(null, [], { Audio })
+  const cue = (effect, fallback) => a.handlers.EarthFreightCabSound({}, {effect, cue: fallback})
+  cue('repair', 'workshop')
+  cue('repair', 'workshop')
+  cue('coupling')
+  assert.equal(played.length, 2)
+  assert.match(played[0], /^02-Repair-[AB]\.wav$/)
+  assert.match(played[1], /^07-Coupling-[AB]\.wav$/)
+  assert.deepEqual(paused, [played[0]])
+  a.scope.cycleCareerAudio()
+  cue('repair', 'workshop')
+  cue('coupling')
+  a.scope.cycleCareerAudio()
+  cue('toolbox')
+  assert.deepEqual(played.slice(2), ['13-workshop.wav'])
+  const ids = [...source.matchAll(/: '(\d\d-[A-Z][a-z]+)'/g)].map(m => m[1])
+  assert.equal(ids.length, 12)
+  for (const id of ids) for (const take of ['A', 'B']) {
+    const wav = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/industrial/' + id + '-' + take + '.wav', import.meta.url))
+    assert.equal(wav.readUInt16LE(20), 1)
+    assert.equal(wav.readUInt32LE(24), 44100)
+  }
 })

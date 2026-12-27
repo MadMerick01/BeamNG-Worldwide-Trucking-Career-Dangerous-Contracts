@@ -377,9 +377,14 @@ function M.attach(c)
           return
         end
         if h.rocket then
-          self:showFlash('delivered', 'ROCKET HIRED', 'Press I to light the engines, then hold W to climb, as far as space. Let go and it comes'
-            .. ' home by itself and waits above the ground. Hold S to set it down. The arrow keys lean it.'
+          local site = self.rocketSite
+          self:showFlash('delivered', 'ROCKET HIRED', site and ('Press I to light the engines, then hold W to lift off: the Arc flies you to '
+            .. site.name .. ' and waits above the ground there. Hold S to set it down. N flies it by hand.'
             .. ' Press Back to my car on the Hire EF-4 Rocket tab when you are done.')
+            or ('Press I to light the engines, then hold W to climb, as far as space. Let go and it comes'
+            .. ' home by itself and waits above the ground. Hold S to set it down. The arrow keys lean it.'
+            .. ' Pick a landing site on the Hire EF-4 Rocket tab to fly an arc instead.'
+            .. ' Press Back to my car on the Hire EF-4 Rocket tab when you are done.'))
           return
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
@@ -514,7 +519,7 @@ function M.attach(c)
         runwayMetres = heli.RUNWAY_METRES }
       problem = self:hireProblem('rocket')
       out.rocket = { name = heli.ROCKET.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
-        clearMetres = heli.CLEAR_METRES }
+        clearMetres = heli.CLEAR_METRES, arc = self:rocketSiteView(current) }
       return out
     end
     local away = current and location.distance(current, h.spot)
@@ -531,6 +536,7 @@ function M.attach(c)
       -- Every FIND_SECONDS up high may bring a beacon: how long until the next chance.
       nextChanceSeconds = math.max(0, (h.rolls + 1) * beacons.FIND_SECONDS - h.airborne),
       towns = {},
+      arc = h.rocket and self:rocketSiteView(current) or nil,
     }
     if current and h.stage == 'flying' then
       local list = places.nearest(current, heli.TOWNS)

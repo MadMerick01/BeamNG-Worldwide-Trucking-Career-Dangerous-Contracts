@@ -1,43 +1,48 @@
 -- New stock uses exact BeamNG configurations from docs/earth_freight_vehicle_catalogue.json, each the
 -- cheapest of its kind, at the game's own price for it (MadMerick, 21 Dec). Legacy base files remain
 -- available to saved vehicles, but new orders never fall back to a model's default parts.
+--
+-- Each car's class is the one it has fully loaded (MadMerick, 27 Dec): what it weighs empty by the game's own info,
+-- plus everything its body's biggest set of cargo boxes can carry (cargo.lua's weights: 2,500 kg an XL box, 400 an L,
+-- 130 an M), trunk and rear seats included. So a player can fill a car they just bought without needing a higher
+-- licence. The Burnside stays Learner whatever it carries (licence.MODEL_CAP).
 local M = {}
 
 M.CARS = {
-  { model = 'wigeon', key = 'base', name = 'Ibishu Wigeon', price = 19000 },
-  { model = 'autobello', key = '110a_m', name = 'Autobello Piccolina', price = 16500 },
-  { model = 'miramar', key = 'base_M', name = 'Ibishu Miramar', price = 24500 },
-  { model = 'covet', key = '13s_M', name = 'Ibishu Covet', price = 18200 },
-  { model = 'bx', key = '200bx_base_M', name = 'Ibishu 200BX', price = 29000 },
-  { model = 'pessima', key = 'DX_A', name = 'Ibishu Pessima', price = 24300 },
-  { model = 'midsize', key = 'DX_A', name = 'Ibishu Pessima (1996)', price = 24300 },
-  { model = 'burnside', key = '2door_utility_early_3M', name = 'Burnside Special', price = 41000 },
-  { model = 'sunburst2', key = 'base_EU_M', name = 'Hirochi Sunburst', price = 25500 },
-  { model = 'vivace', key = 'vivace_110_M', name = 'Cherrier Vivace', price = 23500 },
-  { model = 'etki', key = '2400_M', name = 'ETK I-Series', price = 49900 },
-  { model = 'bx', key = 'diana_base_M', name = 'Ibishu BX-Series Diana', price = 28500 },
-  { model = 'sbr', key = 'base_RWD_M', name = 'Hirochi SBR4', price = 48500 },
-  { model = 'bolide', key = '350', name = 'Civetta Bolide', price = 180000 },
-  { model = 'pigeon', key = 'base', name = 'Ibishu Pigeon', price = 10000 },
-  { model = 'nine', key = 'nine_pickup_short', name = 'Bruckell Nine', price = 45000 },
-  { model = 'legran', key = 'base_i4_M', name = 'Bruckell LeGran', price = 29800 },
-  { model = 'bluebuck', key = 'i6a_2door', name = 'Gavril Bluebuck', price = 39000 },
-  { model = 'fullsize', key = 'fleet', name = 'Gavril Grand Marshal', price = 39900 },
-  { model = 'moonhawk', key = 'i6m', name = 'Bruckell Moonhawk', price = 36000 },
-  { model = 'hopper', key = 'xt4_M', name = 'Ibishu Hopper', price = 37800 },
-  { model = 'wendover', key = 'base_v6_A', name = 'Soliad Wendover', price = 36000 },
-  { model = 'lansdale', key = '22_cargo_A', name = 'Soliad Lansdale', price = 29800 },
-  { model = 'bastion', key = 'base_v6_A', name = 'Bruckell Bastion', price = 34500 },
-  { model = 'barstow', key = 'i6a', name = 'Gavril Barstow', price = 34000 },
-  { model = 'midtruck', key = '4x4_van_petrol', name = 'Autobello Stambecco', price = 60000 },
-  { model = 'roamer', key = 'i6_m', name = 'Gavril Roamer', price = 40000 },
-  { model = 'etk800', key = '844_150_M', name = 'ETK 800-Series', price = 34000 },
-  { model = 'etkc', key = 'kc4_250_M', name = 'ETK K-Series', price = 50000 },
-  { model = 'scintilla', key = 'gt', name = 'Civetta Scintilla', price = 180000 },
-  { model = 'pickup', key = 'd15_fleet_M_facelift', name = 'Gavril D-Series', price = 31000 },
-  { model = 'van', key = 'h15_vanster', name = 'Gavril H-Series', price = 33000 },
-  { model = 'starlander', key = 'pickup_shortcab_softtop_base', name = 'Hirochi Starlander', price = 25000 },
-  { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 80000 },
+  { model = 'wigeon', key = 'base', name = 'Ibishu Wigeon', price = 19000, class = 'L' },
+  { model = 'autobello', key = '110a_m', name = 'Autobello Piccolina', price = 16500, class = 'L' },
+  { model = 'miramar', key = 'base_M', name = 'Ibishu Miramar', price = 24500, class = 'L' },
+  { model = 'covet', key = '13s_M', name = 'Ibishu Covet', price = 18200, class = 'L' },
+  { model = 'bx', key = '200bx_base_M', name = 'Ibishu 200BX', price = 29000, class = 'L' },
+  { model = 'pessima', key = 'DX_A', name = 'Ibishu Pessima', price = 24300, class = 'L' },
+  { model = 'midsize', key = 'DX_A', name = 'Ibishu Pessima (1996)', price = 24300, class = 'L' },
+  { model = 'burnside', key = '2door_utility_early_3M', name = 'Burnside Special', price = 41000, class = 'L' },
+  { model = 'sunburst2', key = 'base_EU_M', name = 'Hirochi Sunburst', price = 25500, class = 'L' },
+  { model = 'vivace', key = 'vivace_110_M', name = 'Cherrier Vivace', price = 23500, class = 'L' },
+  { model = 'etki', key = '2400_M', name = 'ETK I-Series', price = 49900, class = 'L' },
+  { model = 'bx', key = 'diana_base_M', name = 'Ibishu BX-Series Diana', price = 28500, class = 'L' },
+  { model = 'sbr', key = 'base_RWD_M', name = 'Hirochi SBR4', price = 48500, class = 'L' },
+  { model = 'bolide', key = '350', name = 'Civetta Bolide', price = 180000, class = 'L' },
+  { model = 'pigeon', key = 'base', name = 'Ibishu Pigeon', price = 10000, class = 'C' },
+  { model = 'nine', key = 'nine_pickup_short', name = 'Bruckell Nine', price = 45000, class = 'LC' },
+  { model = 'legran', key = 'base_i4_M', name = 'Bruckell LeGran', price = 29800, class = 'C' },
+  { model = 'bluebuck', key = 'i6a_2door', name = 'Gavril Bluebuck', price = 39000, class = 'LC' },
+  { model = 'fullsize', key = 'fleet', name = 'Gavril Grand Marshal', price = 39900, class = 'LC' },
+  { model = 'moonhawk', key = 'i6m', name = 'Bruckell Moonhawk', price = 36000, class = 'LC' },
+  { model = 'hopper', key = 'xt4_M', name = 'Ibishu Hopper', price = 37800, class = 'C' },
+  { model = 'wendover', key = 'base_v6_A', name = 'Soliad Wendover', price = 36000, class = 'C' },
+  { model = 'lansdale', key = '22_cargo_A', name = 'Soliad Lansdale', price = 29800, class = 'C' },
+  { model = 'bastion', key = 'base_v6_A', name = 'Bruckell Bastion', price = 34500, class = 'LC' },
+  { model = 'barstow', key = 'i6a', name = 'Gavril Barstow', price = 34000, class = 'C' },
+  { model = 'midtruck', key = '4x4_van_petrol', name = 'Autobello Stambecco', price = 60000, class = 'LC' },
+  { model = 'roamer', key = 'i6_m', name = 'Gavril Roamer', price = 40000, class = 'LC' },
+  { model = 'etk800', key = '844_150_M', name = 'ETK 800-Series', price = 34000, class = 'LC' },
+  { model = 'etkc', key = 'kc4_250_M', name = 'ETK K-Series', price = 50000, class = 'C' },
+  { model = 'scintilla', key = 'gt', name = 'Civetta Scintilla', price = 180000, class = 'C' },
+  { model = 'pickup', key = 'd15_fleet_M_facelift', name = 'Gavril D-Series', price = 31000, class = 'LR' },
+  { model = 'van', key = 'h15_vanster', name = 'Gavril H-Series', price = 33000, class = 'LR' },
+  { model = 'starlander', key = 'pickup_shortcab_softtop_base', name = 'Hirochi Starlander', price = 25000, class = 'LR' },
+  { model = 'md_series', key = 'md_60_flatbed', name = 'Gavril MD60 flatbed', price = 80000, class = 'MR' },
   -- The Percheron's two-axle box truck (MadMerick, 21 Dec), for the Medium Rigid lot.
   { model = 'percheron', key = 's310_4x2_box_A', name = 'Cherrier Percheron S310 box truck', price = 295000, class = 'MR' },
   -- Big Rig Barn (Heavy Rigid) sells three- and four-axle rigid trucks (MadMerick, 21 Dec): first the cheapest flatbeds,
@@ -48,7 +53,7 @@ M.CARS = {
   -- Prime movers are for semi trailers, so they're sold at the Heavy Combination lot: each make's cheapest.
   { model = 'us_semi', key = 'tc82_base', name = 'Gavril T-Series TC82 prime mover', price = 160000, class = 'HC' },
   { model = 'percheron', key = 's310_fifthwheel_m', name = 'Cherrier Percheron S310 prime mover', price = 285000, class = 'HC' },
-  { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 400000 },
+  { model = 'citybus', key = 'base', name = 'Wentward DT40L', price = 400000, class = 'MR' },
   -- The new stock from MadMerick's list (21 Dec), each at the game's own price for its exact config.
   -- Prime movers for the Prime Mover Depot: every T-Series fifth wheel, and the MD70 as the cheapest of all.
   { model = 'us_semi', key = 't82_base', name = 'Gavril T-Series T82 Base', price = 170000, class = 'HC' },
@@ -91,20 +96,17 @@ M.CARS = {
   { model = 'us_semi', key = 'tc82s_cargobox', name = 'Gavril T-Series TC82s Cargo Box Upfit', price = 243000, class = 'MR' },
   { model = 'us_semi', key = 'tc82s_rollback', name = 'Gavril T-Series TC82s Car Hauler Upfit', price = 300000, class = 'MR' },
   { model = 'percheron', key = 's310_4x2_flatbed_M', name = 'Cherrier Percheron S310 4x2 Flatbed', price = 310000, class = 'MR' },
-  -- Light Duty Trucks: the MD-Series and the D45 box truck.
-  { model = 'md_series', key = 'md_70_regular_cab', name = 'Gavril MD70 Regular Cab', price = 70000 },
-  { model = 'md_series', key = 'md_60_crewcab', name = 'Gavril MD60 Crew Cab', price = 71000 },
-  { model = 'md_series', key = 'md_70_pickup', name = 'Gavril MD70 Pickup', price = 73600 },
-  { model = 'pickup', key = 'd45_cargobox_A', name = 'Gavril D45 Cargo Box Upfit', price = 93200, class = 'LR' },
-  -- Workhorse Vans & Utes, and a big Roamer for the Car lot.
-  { model = 'starlander', key = 'pickup_softtop_utility_base', name = 'Hirochi Starlander Carrier Soft Top Base', price = 27500 },
-  { model = 'starlander', key = 'pickup_shortcab_softtop_heavyduty', name = 'Hirochi Starlander Short Cab Pickup Soft Top Heavy Duty', price = 30000 },
-  { model = 'starlander', key = 'pickup_crewcab_softtop_base', name = 'Hirochi Starlander Crew Cab Pickup Soft Top Base', price = 40000 },
-  { model = 'pickup', key = 'd30_ext_4wd_kentarch_A', name = 'Gavril Kentarch D30 V8 4WD', price = 77050 },
-  { model = 'van', key = 'h25_vanster', name = 'Gavril H25 Vanster', price = 42000 },
-  { model = 'van', key = 'h35_vanster', name = 'Gavril H35 Vanster', price = 57500 },
-  { model = 'van', key = 'h45_chassiscab', name = 'Gavril H45 Cabster chassis cab', price = 69000 },
-  { model = 'roamer', key = 'v8_lxt', name = 'Gavril Roamer V8 LXT long wheelbase', price = 59000 },
+  -- MD-Series and the D45 box truck: Medium Rigid fully loaded (the MD flatbed takes 6 or 12 XL boxes, the D45 six).
+  { model = 'md_series', key = 'md_70_pickup', name = 'Gavril MD70 Pickup', price = 73600, class = 'MR' },
+  { model = 'pickup', key = 'd45_cargobox_A', name = 'Gavril D45 Cargo Box Upfit', price = 93200, class = 'MR' },
+  -- Vans, utes and Starlanders: Light Rigid with their XL boxes on. The big Roamer is a Large Car.
+  { model = 'starlander', key = 'pickup_softtop_utility_base', name = 'Hirochi Starlander Carrier Soft Top Base', price = 27500, class = 'LR' },
+  { model = 'starlander', key = 'pickup_shortcab_softtop_heavyduty', name = 'Hirochi Starlander Short Cab Pickup Soft Top Heavy Duty', price = 30000, class = 'LR' },
+  { model = 'starlander', key = 'pickup_crewcab_softtop_base', name = 'Hirochi Starlander Crew Cab Pickup Soft Top Base', price = 40000, class = 'LR' },
+  { model = 'pickup', key = 'd30_ext_4wd_kentarch_A', name = 'Gavril Kentarch D30 V8 4WD', price = 77050, class = 'LR' },
+  { model = 'van', key = 'h25_vanster', name = 'Gavril H25 Vanster', price = 42000, class = 'LR' },
+  { model = 'van', key = 'h35_vanster', name = 'Gavril H35 Vanster', price = 57500, class = 'LR' },
+  { model = 'roamer', key = 'v8_lxt', name = 'Gavril Roamer V8 LXT long wheelbase', price = 59000, class = 'LC' },
 }
 
 -- The Aircraft yard (MadMerick, 25 Dec): our own aircraft, shipped with this mod. They fly the same jobs as trucks and
@@ -116,18 +118,38 @@ M.AIRCRAFT = {
 
 -- The dealerships in the yard (MadMerick, 20 Dec): one for each licence class up to Heavy Rigid, with Learner and Car
 -- each split by price into a budget lot (below under, in dollars) and a premium one, and one for prime movers at Heavy
--- Combination (MadMerick, 21 Dec). The trailers for the classes above Heavy Rigid are sold at the Trailer Yard.
+-- Combination (MadMerick, 21 Dec). The Trailer licence's lot sells no cars (trailers = true): it sends the player to the
+-- Trailer Yard (MadMerick, 27 Dec). The trailers for the classes above Heavy Rigid are sold there too.
 M.DEALERS = {
   { id = 'l_budget', class = 'L', name = 'Rust Bucket Motors', blurb = 'Cheap little runabouts', under = 25000 },
   { id = 'l_premium', class = 'L', name = 'Learner Lane Prestige', blurb = 'Small cars with some shine' },
-  { id = 'c_budget', class = 'C', name = 'Family Wheels', blurb = 'Big cars, SUVs and people movers', under = 35000 },
-  { id = 'c_premium', class = 'C', name = 'Grand Avenue Autos', blurb = 'Luxury and sports cars' },
-  { id = 'lc', class = 'LC', name = 'Workhorse Vans & Utes', blurb = 'Vans and utes for real work' },
-  { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Your first proper truck' },
+  { id = 'c_budget', class = 'C', name = 'Family Wheels', blurb = 'Everyday sedans, wagons and hatches', under = 35000 },
+  { id = 'c_premium', class = 'C', name = 'Grand Avenue Autos', blurb = 'SUVs, luxury and sports cars' },
+  { id = 'lc', class = 'LC', name = 'Big Country Cars & Utes', blurb = 'Big cars, utes and 4x4s' },
+  { id = 'trc', class = 'TrC', name = 'Tow & Go Trailers', blurb = 'Your first trailers', trailers = true },
+  { id = 'lr', class = 'LR', name = 'Light Duty Trucks', blurb = 'Vans and utes you can fill to the roof' },
   { id = 'mr', class = 'MR', name = 'Rigid & Co.', blurb = 'Two-axle trucks and buses' },
   { id = 'hr', class = 'HR', name = 'Big Rig Barn', blurb = 'Three- and four-axle rigid trucks' },
   { id = 'hc', class = 'HC', name = 'Prime Mover Depot', blurb = 'Prime movers ready for a semi trailer' },
 }
+
+-- Whether a class's dealership sells trailers, not cars.
+function M.trailerLot(id)
+  for _, d in ipairs(M.DEALERS) do
+    if d.class == id and d.trailers then return true end
+  end
+  return false
+end
+
+-- The yard's entry for a car the player owns, bought new at the yard: same model, still worth exactly its yard price
+-- (parts paid for since add to its worth), not second-hand. Nil otherwise.
+function M.entryFor(owned)
+  if type(owned) ~= 'table' or not owned.paid or owned.used or type(owned.value) ~= 'number' then return nil end
+  for _, car in ipairs(M.CARS) do
+    if car.model == owned.model and car.price == owned.value then return car end
+  end
+  return nil
+end
 
 -- The dealership that sells a car of class index class at price, or nil.
 function M.dealerFor(class, price, index)
@@ -182,8 +204,8 @@ function M.attach(c)
     return self.yardList or {}
   end
 
-  -- The licence class of a car in the yard: its model's (licence.MODEL_CLASS), raised by its Body Style and the game's
-  -- weight when known. A car can only turn out bigger on its bill, which checks it again. Kept per car.
+  -- The licence class of a car in the yard: the class it has fully loaded (its entry's class), raised by its model's
+  -- (licence.MODEL_CLASS), its Body Style and the game's weight when known. Kept per car.
   function c:yardClass(entry)
     self.yardClasses = self.yardClasses or {}
     local id = entry.model .. '/' .. entry.key
@@ -197,6 +219,17 @@ function M.attach(c)
       self.yardClasses[id] = known
     end
     return known
+  end
+
+  -- Return to dealer (MadMerick, 27 Dec): a car bought new at the yard before its lot was set by its fully loaded class,
+  -- which now needs a higher licence than the player holds, trades in for everything it cost, less any repair. The
+  -- player can't fill it on their licence, so nobody is left out of pocket. A licence never goes down, and the yard
+  -- only sells cars the licence covers now, so this only ever finds cars bought before the change.
+  function c:yardRefund()
+    local entry = M.entryFor(self.ownedParts)
+    local state = entry and entry.class and self.licence and self:licence()
+    if not state or licence.index(entry.class) <= (licence.index(state.class) or 1) then return false end
+    return true
   end
 
   -- The Used lot and the Car yard are never open together.
@@ -325,6 +358,8 @@ function M.attach(c)
       local class = self:yardClass(entry)
       if class then
         local cost = math.max(0, entry.price - tradeIn)
+        -- A class whose lot sells only trailers has no cars of its own: a car of that class goes on the lot below.
+        while class > 1 and M.trailerLot(licence.CLASSES[class].id) do class = class - 1 end
         local over = class > held
         local cars = classes[class].cars
         cars[#cars + 1] = { index = index, name = entry.name, price = entry.price, preview = entry.preview,
@@ -339,7 +374,8 @@ function M.attach(c)
     for i, d in ipairs(M.DEALERS) do
       local k = classes[licence.index(d.class)]
       dealers[i] = { id = d.id, name = d.name, blurb = d.blurb, class = d.class, className = k.name, cars = {},
-        held = k.held, mine = k.mine, next = k.next, left = k.left, km = k.km, price = k.price }
+        held = k.held, mine = k.mine, next = k.next, left = k.left, km = k.km, price = k.price, trailers = d.trailers,
+        tow = d.trailers and require('earthFreight/measurements').tonnes(licence.HEAVY_TRAILER_KG) or nil }
     end
     for class, k in ipairs(classes) do
       for _, car in ipairs(k.cars) do
@@ -348,6 +384,7 @@ function M.attach(c)
       end
     end
     return { classes = classes, dealers = dealers, tradeIn = tradeIn, oldName = self.ownedParts and self.ownedParts.name or nil,
+      refund = self:yardRefund() or nil,
       licence = state and { id = licence.CLASSES[held].id, name = licence.CLASSES[held].name } or nil,
       problem = problem, empty = #list == 0 or nil }
   end

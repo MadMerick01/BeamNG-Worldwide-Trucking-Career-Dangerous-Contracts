@@ -43,19 +43,12 @@ T.check(cam.frames == 4000 and cam.lockCamera == false, 'once a frame'); T.near(
 climb(cam, V(0, 0, 1)); T.near(cam.yaw, -math.pi / 2, 1e-3, 'on its belly it stays where it was')
 climb(cam, V(1, 0, 0)); T.near(cam.yaw, 0, 1e-3, 'and follows when the rocket turns')
 climb(cam, V(-1, 0, 0)); T.near(math.abs(cam.yaw), math.pi, 1e-2, 'right round too')
--- The cockpit: outside, looking down at the Earth, only while its front points up.
+-- The cockpit is left alone: its windows face the ground as it falls belly first, so it needs no camera of its own.
 do
-  local at, front, up = V(0, 0, 50000), V(0, -1, 0), V(0, 0, 1)
-  local seat = { refNodes = { ref = 1 }, update = function(_, data) data.res.pos:set(1, 2, 3); data.res.rot = 'inside'; return true end }
-  local k = R.new({ vehicle = function() return vehicle end, cameras = function() return { ['onboard.driver'] = seat } end, look = function(x, y, z) return { x = x, y = y, z = z } end })
-  local veh = { getNodePosition = function() return V(0, 0, 0) end, getDirectionVector = function() return front end, getDirectionVectorUp = function() return up end }
-  local function see() local res = { pos = V(0, 0, 0) }; T.check(seat:update({ veh = veh, pos = at, dt = 0.01, res = res }), 'it answers'); return res end
-  k:update(); k:update(); T.eq(see().rot, 'inside', 'upright, in the seat')
-  front, up = V(0, 0, 1), V(0, 1, 0)
-  local res = see()
-  T.check(res.pos.z > at.z + 10 and res.rot.z < 0 and res.rot.y < 0, 'belly first, above it and looking down')
-  front = V(0, -0.86, 0.5); T.check(see().rot ~= 'inside', 'it does not flap'); front = V(0, -0.98, 0.2); T.eq(see().rot, 'inside', 'and back in')
-  front, up = V(0, 0, 1), V(0, 1, 0); k.earthView = false; T.eq(see().rot, 'inside', 'turned off')
+  local own = function() return true end
+  local seat = { refNodes = { ref = 1 }, update = own }
+  local k = R.new({ vehicle = function() return vehicle end, cameras = function() return { ['onboard.driver'] = seat } end })
+  k:update(); k:update(); T.check(seat.update == own, 'the cockpit keeps its own camera')
 end
 model, cam = 'pickup', camera(); c:update(); T.check(rawget(cam, 'update') == nil, 'other vehicles keep their own')
 model, cam = 'ef_rocket', nil; c:update()

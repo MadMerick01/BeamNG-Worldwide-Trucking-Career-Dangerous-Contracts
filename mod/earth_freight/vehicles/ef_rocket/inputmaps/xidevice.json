@@ -23,10 +23,6 @@
     {
       "action": "efr_engines",
       "control": "btn_x"
-    },
-    {
-      "action": "efr_assists",
-      "control": "btn_y"
     }
   ],
   "devicetype": "xinput",

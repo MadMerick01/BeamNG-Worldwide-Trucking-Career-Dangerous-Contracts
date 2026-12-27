@@ -12,10 +12,12 @@ local FLAP_SECONDS = 4           -- the flaps from up to full
 local SURFACE_RATE = 2.4         -- full travels a second for the other surfaces: about 60 degrees a second
 local HATCH_SECONDS = 4
 local LEVER_RATE = 0.6           -- how fast the power keys move the lever
+local LEVER_BACK = 0.2           -- how far behind idle the lever goes in reverse, as a share of its travel
 local LEVER_REST = 0.08          -- a sprung stick this near its middle leaves the lever alone
 local SLIP_MOST = 20             -- degrees the slip ball can roll, as in jahash_gauges.py
 local OUT = 0.033                -- a main leg hanging this much (m) further than when parked empty is off the ground
 local NOTCHES = { 0, 0.5, 1 }
+local YOKE_PLACES = 13           -- the places each yoke can stand in along its travel, as YOKE_PLACES in jahash_layout.py
 -- Where the frame is measured from: a node near the middle, and its place in the model (aft and up).
 local MIDDLE = 'c1fc'
 
@@ -51,6 +53,7 @@ local controls = {}
 local hatchTo
 local reversing = false
 local angle, starter, cranking = 0, 0, false
+local falling, powerSeen = 0, 0   -- how fast the power is falling (sound.lua), and the power last frame
 local loops, knocks, levels = nil, {}, {}
 local WHEELS = { 'l', 'r', 'n' }
 local touch, landed, aloft = {}, {}, {}     -- how the wheels came down (ground.lua), and what was last heard of it and for how long they flew
@@ -159,7 +162,15 @@ local function show(dt)
   local rpm, ng, share = shown('efj_rpm'), shown('efj_ng'), shown('efj_power')
   angle = sound.turn(angle, rpm, dt)
   electrics.values.efj_prop = angle
-  electrics.values.efj_blur = rpm >= sound.BLUR_RPM and shown('efj_lost_prop') == 0 and 1 or 0
+  local blur = rpm >= sound.BLUR_RPM and shown('efj_lost_prop') == 0
+  electrics.values.efj_blur = blur and 1 or 0
+  -- The disc thickens and its yellow tip ring brightens as the blades bite harder.
+  electrics.values.efj_blur_mid = blur and share >= sound.BLUR_MID and 1 or 0
+  electrics.values.efj_blur_full = blur and share >= sound.BLUR_FULL and 1 or 0
+  falling, powerSeen = sound.falling(falling, powerSeen, share, dt), share
+  -- The yokes slide with the elevator: only the place nearest it is seen, and it turns with the ailerons by itself.
+  local place = math.floor((clamp(shown('efj_elevator'), -1, 1) + 1) / 2 * (YOKE_PLACES - 1) + 0.5)
+  for k = 0, YOKE_PLACES - 1 do electrics.values['efj_yoke_' .. k] = k == place and 1 or 0 end
   showDamage()
   local starting = shown('efj_starting') > 0
   local hatch = shown('efj_hatch')
@@ -191,7 +202,7 @@ local function show(dt)
     for _, id in pairs(loops) do obj:playSFX(id) end
   end
   -- Online the hatch and the flaps move in steps, so their motors run on a moment between them.
-  sound.levels(levels, rpm, share, ng, starter, shown('efj_stall') > 0, hatchStill < 0.25 and hatch > 0 and hatch < 1)
+  sound.levels(levels, rpm, share, ng, starter, shown('efj_stall') > 0, hatchStill < 0.25 and hatch > 0 and hatch < 1, falling)
   sound.rolling(levels, shown('efj_rolling'))
   sound.air(levels, speed, math.abs(shown('efj_slip')), flapStill < 0.25)
   for name, level in pairs(levels) do if loops[name] then obj:setVolumePitchCT(loops[name], level[1], level[2], 0, 0) end end
@@ -252,6 +263,7 @@ local function fresh()
   touch, landed, aloft = {}, {}, {}
   surfaces.elevator, surfaces.aileron, surfaces.rudder = 0, 0, 0
   dash, slip, lastVel = nil, 0, nil
+  falling, powerSeen = 0, 0
   clearDamage()
 end
 
@@ -269,7 +281,7 @@ local function init()
   fresh()
   lever, notch, flap = 0, 1, 0
   for _, name in ipairs({ 'efj_pitch', 'efj_roll', 'efj_yaw', 'efj_lever' }) do addInput(name) end
-  for _, name in ipairs({ 'prop', 'blur', 'flap', 'aileron', 'elevator', 'rudder', 'hatch', 'steer', 'rpm', 'ng', 'power', 'starting', 'stall' }) do
+  for _, name in ipairs({ 'prop', 'blur', 'blur_mid', 'blur_full', 'lever', 'flap_lever', 'flap', 'aileron', 'elevator', 'rudder', 'hatch', 'steer', 'rpm', 'ng', 'power', 'starting', 'stall' }) do
     electrics.values['efj_' .. name] = 0
   end
 end
@@ -397,15 +409,17 @@ local function showDash(pos, vel, was, a, fuel, park, dt)
   for name, x in pairs(now) do e['efj_' .. name] = x end
 end
 
--- Tells the career's dash which flight mode is on (EarthFreightFlightMode in app.js): at once when it changes, and twice a
--- second for a dash that has only just opened.
-local toldMode, toldWait = nil, 0
-local function tellMode(mode, dt)
+-- Tells the career's dash which flight mode is on and where the power lever is (EarthFreightFlightMode in app.js): at once
+-- when the mode changes, ten times a second while the lever or the engine's power moves, and twice a second for a dash that
+-- has only just opened. power = the lever in percent, negative in reverse; engine = the power the engine makes, in percent.
+local toldMode, toldWait, toldPower, toldEngine = nil, 0, nil, nil
+local function tellMode(mode, power, engine, dt)
   if not guihooks or not guihooks.trigger or playerInfo and playerInfo.anyPlayerSeated == false then toldMode = nil; return end
   toldWait = toldWait + dt
-  if mode == toldMode and toldWait < 0.5 then return end
-  toldMode, toldWait = mode, 0
-  guihooks.trigger('EarthFreightFlightMode', { craft = 'Jahash', mode = mode })
+  local moved = power ~= toldPower or engine ~= toldEngine
+  if mode == toldMode and toldWait < (moved and 0.1 or 0.5) then return end
+  toldMode, toldWait, toldPower, toldEngine = mode, 0, power, engine
+  guihooks.trigger('EarthFreightFlightMode', { craft = 'Jahash', mode = mode, power = power, engine = engine })
 end
 
 local sparLoads = {}
@@ -516,14 +530,18 @@ local function updateGFX(dt)
   local e = electrics.values
   e.efj_elevator, e.efj_aileron, e.efj_rudder = round(surfaces.elevator, 0.01), round(surfaces.aileron, 0.01), round(surfaces.rudder, 0.01)
   e.efj_flap, e.efj_steer = round(flap, 0.01), round(steer, 0.01)
+  e.efj_flap_lever = NOTCHES[notch]        -- the lever goes to the notch at once; the flaps follow
   e.efj_rpm, e.efj_ng, e.efj_power = round(run.rpm, 5), round(run.ng, 0.01), round(power / parts.engine.MAX_POWER, 0.01)
   e.efj_starting = run.starting and 1 or 0
+  -- The power lever in the cockpit: idle to full, and back behind idle in reverse.
+  e.efj_lever = back > 0 and -round(back * LEVER_BACK, 0.01) or round(lever, 0.01)
   e.efj_stall = airborne and speed > 15 and a.alpha > parts.sound.WAILS and 1 or 0
   burn(fuel, run.flow * dt / parts.engine.FUEL_KG_PER_LITRE, dt)
   brakes(brake, park, dt)
   showDash(pos, vel, lastVel, a, fuel, park, dt)
   lastVel = vel
-  tellMode(pilot.on and 'assisted' or pilot.realistic and 'realistic' or 'simulation', dt)
+  tellMode(pilot.on and 'assisted' or pilot.realistic and 'realistic' or 'simulation',
+           math.floor(e.efj_lever * 100 + 0.5), run.running and math.floor(engine.share * 100 + 0.5) or nil, dt)
   show(dt)
 end
 

@@ -21,6 +21,10 @@ MATERIALS = {
     'lining': _m((.34, .33, .3), .7, **P), 'seat': _m((.09, .06, .04), .8),
     'red': _m((1, .05, .03), .4, glow=True), 'green': _m((.05, 1, .2), .4, glow=True), 'mark': _m((.95, .93, .85), .5, glow=True),
     'dials': _m((1, 1, 1), .5, map='efr_dials', lit=1),
+    # The cockpit round the dials: its panels, the words printed on them, the seats and the cabin's lights.
+    'panel': _m((.06, .065, .07), .5, .3), 'button': _m((.012, .012, .014), .6), 'labels': _m((1, 1, 1), .55, map='efr_dials'),
+    'fabric': _m((.025, .035, .06), .9), 'shell': _m((.62, .62, .6), .35), 'strap': _m((.55, .16, .02), .8),
+    'bag': _m((.5, .48, .42), .9), 'redpaint': _m((.5, .03, .02), .4), 'light': _m((1, .95, .85), .4, glow=True),
     **{f'lamp{i}': _m((1, 1, 1), .5, map='efr_dials', lit=.12) for i in range(7)},      # dark until glowMap lights one
     'flame': _m((1, 1, 1), 1, map='efr_flame', burn=True),
     'plasma': _m((1, 1, 1), 1, map='efr_plasma', air=True),

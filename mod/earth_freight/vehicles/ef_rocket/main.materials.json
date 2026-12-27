@@ -389,6 +389,202 @@
    {}
   ]
  },
+ "efr_panel": {
+  "name": "efr_panel",
+  "mapTo": "efr_panel",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.2784,
+     0.2887,
+     0.2986,
+     1
+    ],
+    "metallicFactor": 0.3,
+    "roughnessFactor": 0.5
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_button": {
+  "name": "efr_button",
+  "mapTo": "efr_button",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1339,
+     0.1339,
+     0.1437,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.6
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_labels": {
+  "name": "efr_labels",
+  "mapTo": "efr_labels",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.55,
+    "baseColorMap": "/vehicles/ef_rocket/textures/efr_dials.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_fabric": {
+  "name": "efr_fabric",
+  "mapTo": "efr_fabric",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.187,
+     0.2179,
+     0.2784,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_shell": {
+  "name": "efr_shell",
+  "mapTo": "efr_shell",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8047,
+     0.8047,
+     0.7928,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.35
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_strap": {
+  "name": "efr_strap",
+  "mapTo": "efr_strap",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.762,
+     0.4347,
+     0.1689,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.8
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_bag": {
+  "name": "efr_bag",
+  "mapTo": "efr_bag",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.7297,
+     0.7163,
+     0.6741,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.9
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_redpaint": {
+  "name": "efr_redpaint",
+  "mapTo": "efr_redpaint",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.7297,
+     0.2031,
+     0.1689,
+     1
+    ],
+    "metallicFactor": 0.0,
+    "roughnessFactor": 0.4
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efr_light": {
+  "name": "efr_light",
+  "mapTo": "efr_light",
+  "class": "Material",
+  "Stages": [
+   {
+    "diffuseColor": [
+     1.0,
+     0.977,
+     0.9288,
+     1
+    ],
+    "emissive": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
  "efr_lamp0": {
   "name": "efr_lamp0",
   "mapTo": "efr_lamp0",
