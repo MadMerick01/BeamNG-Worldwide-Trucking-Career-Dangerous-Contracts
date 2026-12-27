@@ -1,0 +1,196 @@
+-- efKelpieDrive: drives MadMerick's EF-5 Kelpie tug barge (docs/KELPIE.md) and opens its bow. The game glue only: it
+-- reads the driver's throttle, brake and steering, finds how much of the hull is in the water, hands them to
+-- lua/vehicle/earthFreightKelpie/drive.lua and pushes every node alike, the way the aircraft are flown. The game floats the
+-- hull by itself. The bow (earthFreightKelpie/bow.lua): O swings the doors out and lays the ramp down, or folds it back up.
+-- Its place is one electrics value, efk_open, which turns the doors' and ramp's meshes and sets the length of the struts
+-- that hold the ramp's solid nodes, so a truck can drive up it. Another player's copy follows that value too.
+local M = {}
+M.type = 'auxiliary'
+M.defaultOrder = 60
+
+local drive = require('earthFreightKelpie/drive')
+local bow = require('earthFreightKelpie/bow')
+
+local STEP = 1 / 2000            -- one physics step
+local OPEN_BELOW = 3             -- m/s: the bow opens only this slowly
+local BOTTOM = { k = true, bl = true, br = true }   -- the hull nodes whose wetting says how much it floats
+local SOUNDS = {
+  engine = '/vehicles/ef_packhorse/sounds/turbine.ogg', motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg',
+  latch = '/vehicles/ef_packhorse/sounds/ramp_latch.ogg',
+}
+
+local s, nodes, bottom, struts, cids = nil, nil, {}, {}, {}
+local moving, set, weighed = nil, nil, 0
+local lastF, lastU, lastS, ours, greeted
+local sounds, lastOpen, quiet = {}, 0, 0
+
+local function say(words, seconds) if gui and gui.message then gui.message('Kelpie: ' .. words, seconds or 5, 'efKelpie') end end
+local function value(name) return tonumber(electrics.values[name]) or 0 end
+local function vec(t) return vec3(t.x, t.y, t.z) end
+local function spot(n) return n.pos or { x = n.posX, y = n.posY, z = n.posZ } end
+local function role(name) return type(name) == 'string' and name:match('^h%d+(%a+)$') or nil end
+
+local function isOurs()
+  if v.mpVehicleType == 'R' then return false end
+  if ours == nil then ours = not playerInfo or playerInfo.anyPlayerSeated == true end
+  return ours
+end
+
+local function nodeList(dt)
+  weighed = weighed + (dt or 0)
+  if nodes and weighed < 1 then return nodes end
+  weighed = 0
+  if not nodes then
+    nodes, bottom = {}, {}
+    for _, n in pairs(v.data.nodes) do
+      nodes[#nodes + 1] = { cid = n.cid }
+      if n.name then cids[n.name] = n.cid end
+      if BOTTOM[role(n.name)] then bottom[#bottom + 1] = n.cid end
+    end
+  end
+  for _, n in ipairs(nodes) do n.mass = obj:getNodeMass(n.cid) end
+  return nodes
+end
+
+-- The struts: every beam from a ramp node (r1.., r2..) to a node that stays put, with both ends where they were built.
+local function findStruts()
+  struts = {}
+  for _, b in pairs(v.data.beams or {}) do
+    local one, two = v.data.nodes[b.id1], v.data.nodes[b.id2]
+    if one and two then
+      local p1, p2 = bow.piece(one.name), bow.piece(two.name)
+      if p2 and not p1 then one, two, p1 = two, one, p2 end
+      if p1 and not bow.piece(two.name) then
+        struts[#struts + 1] = { cid = b.cid, piece = p1, swings = spot(one), fixed = spot(two) }
+      end
+    end
+  end
+end
+
+-- The meshes and the solid nodes to where the bow is now.
+local function place(open)
+  for name, x in pairs(bow.props(open)) do electrics.values[name] = x end
+  if set == open then return end
+  set = open
+  for _, b in ipairs(struts) do
+    local p = bow.swing(b.piece, b.swings, open)
+    local x, y, z = p.x - b.fixed.x, p.y - b.fixed.y, p.z - b.fixed.z
+    obj:setBeamLength(b.cid, math.sqrt(x * x + y * y + z * z))
+  end
+end
+
+local function source(name, loop)
+  if sounds[name] == nil then
+    local ok, id = pcall(function()
+      return obj:createSFXSource2(SOUNDS[name], loop and 'AudioDefaultLoop3D' or 'AudioDefault3D', '', cids.h16dc or 0, 0)
+    end)
+    sounds[name] = ok and id or false
+    if sounds[name] and loop then obj:setVolumePitchCT(id, 0, 1, 0, 0); obj:playSFX(id) end
+  end
+  return sounds[name]
+end
+
+local function hear(open, power, speed, dt)
+  if open ~= lastOpen then
+    if lastOpen <= 0 or open <= 0 or open >= 1 then
+      local id = source('latch')
+      if id then obj:setVolume(id, 0.8); obj:playSFX(id) end
+    end
+    quiet = 0
+  else
+    quiet = quiet + dt
+  end
+  lastOpen = open
+  local motor = source('motor', true)
+  if motor then obj:setVolumePitchCT(motor, quiet < 0.25 and open > 0 and open < 1 and 0.7 or 0, 0.8, 0, 0) end
+  local engine = source('engine', true)
+  if engine then
+    local load = math.abs(power)
+    obj:setVolumePitchCT(engine, 0.25 + 0.55 * load, 0.45 + 0.35 * load + 0.25 * math.min(1, math.abs(speed) / drive.TOP), 0, 0)
+  end
+end
+
+local function init()
+  s, nodes, cids, ours, greeted = drive.new(), nil, {}, nil, false
+  lastF, moving, set = nil, nil, nil
+  electrics.values.efk_open = 0
+  nodeList()
+  findStruts()
+  place(0)
+end
+
+-- A reset puts every node back where it was built, so the struts go back to their shut lengths too.
+local function reset()
+  set = nil
+  place(0)
+  init()
+end
+
+-- Opens a shut or closing bow, and closes an open or opening one. Not another player's.
+local function toggle()
+  if not s or v.mpVehicleType == 'R' then return end
+  local open = value('efk_open')
+  local to = moving or (open >= 0.5 and 1 or 0)
+  if to == 0 and math.abs(s.speed or 0) > OPEN_BELOW then
+    say(string.format('slow down below %.0f km/h to open the bow.', OPEN_BELOW * 3.6), 4)
+    return
+  end
+  moving = 1 - to
+  say(moving == 1 and 'opening the bow doors and lowering the ramp.' or 'raising the ramp and closing the bow.', 4)
+end
+
+local function updateGFX(dt)
+  if not s or not dt or dt <= 0 or dt > 0.2 then return end
+  -- The bow: ours moves it; another player's copy follows the value it brings in.
+  if moving and isOurs() then
+    local open = value('efk_open')
+    open = moving > open and math.min(moving, open + dt / bow.SECONDS) or math.max(moving, open - dt / bow.SECONDS)
+    electrics.values.efk_open = open
+    if open == moving then moving = nil end
+  end
+  local open = value('efk_open')
+  place(open)
+
+  local list = nodeList(dt)
+  local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
+  local side = f:cross(u)
+  local w = vec3(0, 0, 0)
+  if lastF then w = (lastF:cross(f) + lastU:cross(u) + lastS:cross(side)) * (0.5 / dt) end
+  lastF, lastU, lastS = f, u, side
+  if not isOurs() then return hear(open, value('efk_power'), value('efk_speed'), dt) end
+  if not greeted then
+    greeted = true
+    say('W for the jets, S to slow down and go astern, A and D to steer. O opens the bow ramp.', 10)
+  end
+
+  local wet = 0
+  for _, cid in ipairs(bottom) do if obj:inWater(cid) then wet = wet + 1 end end
+  wet = #bottom > 0 and wet / #bottom or 0
+  local points = {}
+  for i, n in ipairs(list) do points[i] = { pos = obj:getNodePosition(n.cid), mass = n.mass } end
+  local total, mid, I = drive.massProperties(points)
+  if not total then return end
+  local stick = { throttle = value('throttle_input'), brake = value('brake_input'), steer = value('steering_input') }
+  local body = { vel = obj:getVelocity(), w = w, f = f, u = u, total = total, I = I, wet = wet, open = open }
+  local F, T, now = drive.update(s, stick, body, dt)
+  s.speed = now.speed
+  local push, alpha = drive.rigidPush(F, T, total, I)
+  push, alpha = vec(push) * dt, vec(alpha) * dt
+  local m = vec(mid)
+  for i, n in ipairs(list) do
+    obj:applyForceVector(n.cid, (push + alpha:cross(points[i].pos - m)) * (n.mass / STEP))
+  end
+  local e = electrics.values
+  e.efk_power = math.floor(now.power * 100 + 0.5) / 100
+  e.efk_speed = math.floor(now.speed * 10 + 0.5) / 10
+  e.efk_kmh = math.floor(math.abs(now.speed) * 3.6 + 0.5)
+  e.efk_wet = math.floor(wet * 100 + 0.5) / 100
+  hear(open, now.power, now.speed, dt)
+end
+
+M.init = init
+M.reset = reset
+M.updateGFX = updateGFX
+M.toggle = toggle
+
+return M

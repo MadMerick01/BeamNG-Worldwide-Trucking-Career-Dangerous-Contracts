@@ -1,0 +1,197 @@
+-- MadMerick's EF-5 Kelpie tug barge: its files agree, its hull is closed and floats, and the real controller opens the bow
+-- in a pretend game, swinging the ramp's solid nodes to where its meshes go.
+local dir = (arg[0]:match('^(.*)[/\\]') or '.')
+local T = dofile(dir .. '/testlib.lua')
+local json = require('json')
+local mod = dir .. '/../mod/earth_freight/'
+local BASE = mod .. 'vehicles/ef_kelpie/'
+package.path = mod .. 'lua/vehicle/?.lua;' .. package.path
+local bow = require('earthFreightKelpie/bow')
+
+local function read(path) local f = assert(io.open(path, 'rb')); local s = f:read('*a'); f:close(); return s end
+local function readJson(path) return json.decode((('\n' .. read(path)):gsub('\n//[^\n]*', ''))) end
+local part = readJson(BASE .. 'ef_kelpie.jbeam').ef_kelpie
+
+-- ===== The files ====================================================================================================
+local NODES, at, mass, weight = {}, {}, 0, nil
+for i = 2, #part.nodes do
+  local r = part.nodes[i]
+  if r[1] then
+    local n = { cid = #NODES, name = r[1], x = r[2], y = r[3], z = r[4], mass = weight, posX = r[2], posY = r[3], posZ = r[4] }
+    NODES[#NODES + 1], at[r[1]], mass = n, n, mass + weight
+  elseif r.nodeWeight then
+    weight = r.nodeWeight
+  end
+end
+T.check(mass > 450000 and mass < 600000, 'about 530 tonnes (' .. mass .. ')')
+for _, list in ipairs({ part.beams, part.triangles, part.refNodes }) do
+  for i = 2, #list do if list[i][1] then for k = 1, 3 do if type(list[i][k]) == 'string' then T.check(at[list[i][k]], list[i][k] .. ' is a node') end end end end
+end
+local model, skins = read(BASE .. 'ef_kelpie.dae'), readJson(BASE .. 'main.materials.json')
+for i = 2, #part.flexbodies do T.check(model:find('name="' .. part.flexbodies[i][1] .. '"', 1, true), part.flexbodies[i][1] .. ' is in the model') end
+for name in model:gmatch('<material id="([%w_]+)%-material"') do T.check(skins[name], name .. ' has a material') end
+for i = 2, #part.props do
+  local p = part.props[i]
+  T.check(model:find('name="' .. p[2] .. '"', 1, true), p[2] .. ' is in the model')
+  local a, x, y = at[p[3]], at[p[4]], at[p[5]]
+  T.check(x.x > a.x + 1 and math.abs(x.y - a.y) + math.abs(x.z - a.z) < 1e-6, p[2] .. ' goes by a node to its left')
+  T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' goes by a node above')
+end
+local actions = readJson(BASE .. 'input_actions_ef_kelpie.json')
+for _, name in ipairs({ 'keyboard', 'xidevice' }) do
+  for _, b in ipairs(readJson(BASE .. 'inputmaps/' .. name .. '.json').bindings) do T.check(actions[b.action], b.action .. ' is an action') end
+end
+local info = readJson(BASE .. 'info.json')
+T.eq(info.Name, 'EF-5', 'it is the EF-5')
+T.check(io.open(BASE .. info.default_pc .. '.pc') and io.open(BASE .. 'info_' .. info.default_pc .. '.json'), 'its default configuration is there')
+
+-- ===== The hull floats ==============================================================================================
+-- The pressure group's triangles: every edge shared by exactly two, all facing out, and what is under the waterline holds
+-- the boat up with a little to spare for a truck.
+local hull, group = {}, nil
+for i = 2, #part.triangles do
+  local r = part.triangles[i]
+  if r[1] then if group == 'efk_hull' then hull[#hull + 1] = r end
+  elseif r.pressureGroup ~= nil then group = r.pressureGroup end
+end
+T.check(#hull > 300, 'a hull of triangles')
+local edges = {}
+for _, t in ipairs(hull) do
+  for k = 1, 3 do
+    local a, b = t[k], t[k % 3 + 1]
+    local key = a < b and a .. '|' .. b or b .. '|' .. a
+    edges[key] = (edges[key] or 0) + 1
+  end
+end
+local open = 0
+for _, n in pairs(edges) do if n ~= 2 then open = open + 1 end end
+T.eq(open, 0, 'the hull is closed')
+local volume, below = 0, 0
+for _, t in ipairs(hull) do
+  local p, q, r = at[t[1]], at[t[2]], at[t[3]]
+  -- The signed volume under each triangle down to z = 0 (positive when the hull faces out), and the same cut at the waterline.
+  volume = volume + (p.x * (q.y * r.z - q.z * r.y) - p.y * (q.x * r.z - q.z * r.x) + p.z * (q.x * r.y - q.y * r.x)) / 6
+  local pts, cut = { p, q, r }, {}
+  for k = 1, 3 do
+    local a, b = pts[k], pts[k % 3 + 1]
+    if a.z <= 0 then cut[#cut + 1] = a end
+    if (a.z < 0) ~= (b.z < 0) then local s = a.z / (a.z - b.z); cut[#cut + 1] = { x = a.x + (b.x - a.x) * s, y = a.y + (b.y - a.y) * s, z = 0 } end
+  end
+  for k = 2, #cut - 1 do
+    local a, b, c = cut[1], cut[k], cut[k + 1]
+    below = below + (a.z + b.z + c.z) / 3 * ((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2
+  end
+end
+T.check(volume > 800, 'the hull faces out, with room inside (' .. math.floor(volume) .. ' m3)')
+T.check(below * 1000 > mass * 1.05 and below * 1000 < mass * 1.2, 'the water holds it up with some to spare for a truck')
+-- Its weight sits over what floats it.
+local my, mz = 0, 0
+for _, n in ipairs(NODES) do my, mz = my + n.y * n.mass / mass, mz + n.z * n.mass / mass end
+T.check(math.abs(my - (-0.76)) < 0.3 and mz < 0.2, 'its weight is low and over the middle of its hull')
+
+-- ===== The bow, by the same sums as the model ==========================================================================
+-- At 1 the ramp's two pieces lie in one line from the deck's edge out over the forefoot, ending near the stem.
+local tip = bow.swing(2, at.r222, 1)
+T.near(tip.y, -22.6, 0.3, 'the ramp reaches out past the forefoot')
+T.check(tip.z < 0.8 and tip.z > 0.3, 'its end comes down low, to a quay or a beach')
+local first, second = bow.swing(1, at.r120, 1), bow.swing(2, at.r200, 1)
+T.near((second.z - first.z) / (first.y - second.y), -math.tan(math.rad(bow.RAMP1_OPEN)), 0.01, 'the two pieces are in one line, sloping down')
+local props = bow.props(1)
+T.near(props.efk_door, 108, 1e-9, 'the doors swing 108 degrees')
+for i = 2, #part.props do T.check(part.props[i][1]:match('^efk_'), part.props[i][2] .. ' is turned by the bow') end
+
+-- ===== The pretend game =============================================================================================
+local lengths, said, sounds = {}, {}, {}
+local mt = {}; mt.__index = mt
+function vec3(x, y, z) return setmetatable({ x = x, y = y, z = z }, mt) end
+mt.__add = function(a, b) return vec3(a.x + b.x, a.y + b.y, a.z + b.z) end
+mt.__sub = function(a, b) return vec3(a.x - b.x, a.y - b.y, a.z - b.z) end
+mt.__mul = function(a, k) return vec3(a.x * k, a.y * k, a.z * k) end
+function mt:cross(b) return vec3(self.y * b.z - self.z * b.y, self.z * b.x - self.x * b.z, self.x * b.y - self.y * b.x) end
+function mt:dot(b) return self.x * b.x + self.y * b.y + self.z * b.z end
+function mt:length() return math.sqrt(self:dot(self)) end
+function mt:normalized() return self * (1 / math.max(1e-12, self:length())) end
+local BEAMS = {}
+for i = 2, #part.beams do
+  local r = part.beams[i]
+  if r[1] then BEAMS[#BEAMS + 1] = { cid = #BEAMS, id1 = at[r[1]].cid, id2 = at[r[2]].cid } end
+end
+local byCid = {}
+for _, n in ipairs(NODES) do byCid[n.cid] = n end
+local velocity, pushed = vec3(0, 0, 0), 0
+electrics = { values = {} }
+v = { data = { nodes = byCid, beams = BEAMS } }
+playerInfo = { anyPlayerSeated = true }
+gui = { message = function(words) said[#said + 1] = words end }
+log = function() end
+obj = {
+  getVelocity = function() return velocity end,
+  getDirectionVector = function() return vec3(0, -1, 0) end, getDirectionVectorUp = function() return vec3(0, 0, 1) end,
+  getNodePosition = function(_, cid) local n = byCid[cid]; return vec3(n.x, n.y, n.z) end,
+  getNodeMass = function(_, cid) return byCid[cid].mass end,
+  inWater = function(_, cid) return byCid[cid].z < 0 end,
+  setBeamLength = function(_, cid, l) lengths[cid] = l end,
+  applyForceVector = function() pushed = pushed + 1 end,
+  createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path .. ' is in the mod'); sounds[#sounds + 1] = path; return path end,
+  setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
+}
+local c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
+c.init()
+c.updateGFX(1 / 30)
+T.check(pushed > 0, 'it drives in the water')
+T.eq(electrics.values.efk_open, 0, 'the bow starts shut')
+-- The throttle spools the jets up.
+electrics.values.throttle_input = 1
+for _ = 1, 60 * 5 do c.updateGFX(1 / 60) end
+electrics.values.throttle_input = 0
+T.check(electrics.values.efk_power > 0.9, 'the throttle opens the jets (' .. tostring(electrics.values.efk_power) .. ')')
+-- Going along, the bow stays shut.
+velocity = vec3(0, -10, 0)
+c.updateGFX(1 / 60)
+c.toggle()
+c.updateGFX(1 / 60)
+T.eq(electrics.values.efk_open, 0, 'it will not open at speed')
+T.check(said[#said]:find('slow down'), 'and says why')
+-- Slow, it opens all the way in its time, and every strut is set to where its ramp node goes.
+velocity = vec3(0, 0, 0)
+c.updateGFX(1 / 60)
+c.toggle()
+for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
+T.eq(electrics.values.efk_open, 1, 'the bow opens')
+T.near(electrics.values.efk_door, 108, 1e-6, 'the doors are open')
+T.near(electrics.values.efk_ramp1, bow.RAMP1_OPEN - bow.RAMP1_SHUT, 1e-6, 'piece one is down')
+T.near(electrics.values.efk_ramp2, bow.RAMP2_OPEN - bow.RAMP2_SHUT, 1e-6, 'piece two is out')
+local checked, worst = 0, 0
+for _, b in ipairs(BEAMS) do
+  local a, z = byCid[b.id1], byCid[b.id2]
+  local piece = bow.piece(a.name)
+  if piece and not bow.piece(z.name) then
+    local p = bow.swing(piece, a, 1)
+    local want = math.sqrt((p.x - z.x) ^ 2 + (p.y - z.y) ^ 2 + (p.z - z.z) ^ 2)
+    worst = math.max(worst, math.abs((lengths[b.cid] or -1) - want))
+    checked = checked + 1
+  end
+end
+T.check(checked > 300, 'the ramp is held by its struts (' .. checked .. ')')
+T.check(worst < 1e-9, 'every strut is set to the ramp open')
+T.check(#sounds >= 2, 'it sounds')
+-- It closes again, and a reset leaves it shut.
+c.toggle()
+for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
+T.eq(electrics.values.efk_open, 0, 'the bow closes')
+c.toggle(); for _ = 1, 60 do c.updateGFX(1 / 60) end
+c.reset()
+T.eq(electrics.values.efk_open, 0, 'a reset shuts it')
+T.eq(electrics.values.efk_ramp1, 0, 'with the ramp up')
+-- Another player's copy pushes nothing and opens nothing by itself, but follows the bow it is told.
+v.mpVehicleType = 'R'
+c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
+c.init()
+pushed = 0
+c.toggle()
+electrics.values.efk_open = 0.65
+for _ = 1, 30 do c.updateGFX(1 / 60) end
+T.eq(pushed, 0, "another player's copy is not pushed here")
+T.near(electrics.values.efk_ramp1, bow.props(0.65).efk_ramp1, 1e-9, 'it follows the bow it is told')
+
+T.done('kelpie game')

@@ -1,0 +1,12 @@
+{
+  "Brand": "Earth Freight",
+  "Name": "EF-5",
+  "Type": "Boat",
+  "Derby Class": "Boat",
+  "Body Style": "Boat",
+  "Years": {
+    "min": 2026,
+    "max": 2026
+  },
+  "default_pc": "kelpie"
+}

@@ -1,0 +1,60 @@
+# EF-5 Kelpie tug barge
+
+28 December 2026 · MadMerick
+
+A first drivable version of our own tug barge: a ferry's flared bow that opens on two doors, a folding ramp a truck drives
+up, an open well deck, a tug's house and wheelhouse aft, twin diesels under twin stacks and two water jets. It is in the
+game's own vehicle selector (Earth Freight, EF-5, a Boat). It isn't in the career yet: it can't be hired or bought.
+
+| What | Where |
+| --- | --- |
+| Sizes, hull shape and the bow's hinges, shared by the model and the frame | [kelpie_layout.py](../tools/blender/kelpie_layout.py) |
+| Model and concept pictures (Blender 4.5 for the model: Blender 5 has no Collada exporter) | `blender -b --factory-startup -P tools/blender/build_kelpie.py -- export mod/earth_freight/vehicles/ef_kelpie/ef_kelpie.dae` |
+| Frame, materials and configuration | `python tools/blender/make_kelpie_jbeam.py`, colours in [kelpie_materials.py](../tools/blender/kelpie_materials.py) |
+| Selector pictures, and a check that the moving parts swing right | `blender -b --factory-startup -P tools/blender/kelpie_preview.py -- ef_kelpie.dae default.jpg [open] [front/stern/bow]` |
+| Driving maths, with every setting at the top | [drive.lua](../mod/earth_freight/lua/vehicle/earthFreightKelpie/drive.lua) |
+| Where the doors and ramp are as the bow opens | [bow.lua](../mod/earth_freight/lua/vehicle/earthFreightKelpie/bow.lua) |
+| Game glue: controls, water, pushing the nodes, the bow, sounds | [efKelpieDrive.lua](../mod/earth_freight/vehicles/ef_kelpie/lua/controller/efKelpieDrive.lua) |
+| Tests | [test_kelpie_drive.lua](../tests/test_kelpie_drive.lua), [test_kelpie_game.lua](../tests/test_kelpie_game.lua) |
+
+## How it floats
+
+- The hull is 20 stations of eight nodes each: the deck's edges and middle, the sides at the bow doors' split height
+  (0.72 m), the bilges and the keel. Its skin is one closed set of triangles in the pressure group `efk_hull`, facing out,
+  and the game floats it by itself. The top of that skin is the deck a truck stands on.
+- `make_kelpie_jbeam.py` works out how much hull is under the drawn waterline (585 m³) and makes the empty boat weigh 90%
+  of that, 527 t, so a loaded truck sinks it the rest of the way. The weight is low, and leaned along the boat so its
+  middle sits over the middle of the hull under water: it floats level.
+- Bulwarks and the engine-room casing are collision triangles on frame nodes, so a truck can't drive off the side or
+  through the house. The frame's beams are very stiff and take a beaching at speed before they bend.
+
+## How it drives
+
+- W, S and the steering are the game's own throttle, brake and steering. Every node gets the same push for its weight,
+  like the aircraft, and nothing pushes unless the bottom is in water (`obj:inWater`), so beached or airborne it just sits.
+- The jets push 2.3 m/s² from a standstill, loaded or not. The water's drag grows with the square of the speed and matches
+  the jets at `TOP`, 200 km/h: about 20 s to 100 km/h and 45 s to the top. The brake reverses the jets: it stops, then goes
+  astern up to 22 km/h. With the bow open it can't go faster than 12 km/h.
+- The hull grips sideways like a keel. The jets turn it at up to 0.22 rad/s slowly and 0.7 g sideways fast, about 900 m
+  across at full speed, and some even standing still. Astern it steers like a car in reverse.
+- It leans into its turns (half a banked turn's angle, up to 10°), lifts its bow 3° at full speed, and the water damps
+  bobbing, rolling and pitching. The hull triangles have no drag of their own: all of the water's drag is in `drive.lua`.
+
+## The bow
+
+- O (X on a gamepad) opens or closes it, in 12 s: the doors swing out 108° first, then the ramp's first piece tips down
+  from standing while the second swings up over its top and lies in line with it, 6° downhill, ending past the forefoot.
+  It only opens below 11 km/h.
+- `efk_open` (0 to 1) is the only value: `bow.lua` turns it into the props' angles (`efk_door`, `efk_ramp1`, `efk_ramp2`)
+  with the same sums as `kelpie_layout.py`. The second piece's prop hangs on three nodes of the first piece, so it follows.
+- The ramp's solid nodes (`r1..`, `r2..`) are held by struts to the bow's fixed nodes; the controller sets each strut's
+  length to where its node goes, the way the Waler holds its ramp, so a truck can drive up it. Another player's copy
+  follows the value BeamMP brings in.
+
+## Not done yet
+
+- Hiring or buying it in the career, and jobs by sea.
+- The procedural rust, grime and deck-plate patterns of the concept pictures: the game model is in plain colours.
+- The ramp's hydraulic rams and the jets' turning nozzles don't move, so they are left out or fixed for now.
+- Its own engine sound: it uses the Waler's turbine, pitched down.
+- Not yet driven in the game: every setting is a starting value to tune.

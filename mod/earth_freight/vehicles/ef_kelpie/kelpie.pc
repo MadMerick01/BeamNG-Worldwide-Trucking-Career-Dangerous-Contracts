@@ -1,0 +1,7 @@
+{
+  "format": 2,
+  "model": "ef_kelpie",
+  "mainPartName": "ef_kelpie",
+  "parts": {},
+  "vars": {}
+}
