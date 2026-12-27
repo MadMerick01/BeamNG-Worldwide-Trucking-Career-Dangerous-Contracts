@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 529 · 27 Dec 2026
+
+- **The EF-4 rocket can fly a big arc and land somewhere else.** On the Hire EF-4 Rocket tab, click a spot on the new map under Landing site, up to 2,500 km away, and the rocket lands at the town nearest it, on its car park when the game knows one. Light the engines, hold W to lift off, and the Arc flies you up over 370 km and back down on the town. New Zealand to Sydney takes about 15 minutes, as long as going straight up and back.
+- If the ground at the town hasn't loaded yet, the rocket waits 2 km up until it has. Then it stops 40 m above the ground as usual, and you hold S to set it down. Press N to fly by hand at any time; press N again and the Arc carries on.
+- **New Boost mode for the rocket:** the engines push half as hard again and burn fuel half as fast again. Flying by hand, X switches it. In Assisted it comes on by itself when it needs it, high up on the way to space and to brake hard for landing.
+- This is a test of how BeamNG.Earth copes with the rocket at almost 4 km a second. If your game stutters badly on an arc, please send your game log. Your saves still work.
+
 ## Build 528 · 27 Dec 2026
 
 - **The Waler's cockpit controls now move.** Each pilot's stick (the cyclic) leans forward, back and to the sides with your controls. The lever beside each seat (the collective) rises as the rotors take more pitch, and the pedals slide as you turn the nose.
