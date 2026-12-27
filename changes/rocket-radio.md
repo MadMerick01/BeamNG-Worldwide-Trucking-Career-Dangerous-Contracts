@@ -1,0 +1,3 @@
+- **Mission control now talks you through every rocket flight on the radio.** An Australian voice, crackly with radio hiss, calls each pre-flight switch, the countdown, ignition and lift-off, Boost, engine cut-off, the top of the arc, re-entry and the glow, the landing burn and touchdown. Your call sign is Rapide.
+- Mission control also calls when the cabin warms up or they ring you in the coast, says "Nice work" when you put a warning right, and lets you know when they've done a step for you.
+- Nothing to do to get it, and your saves still work.

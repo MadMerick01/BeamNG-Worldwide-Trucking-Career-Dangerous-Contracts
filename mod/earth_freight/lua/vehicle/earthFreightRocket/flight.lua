@@ -544,7 +544,7 @@ function M.update(s, stick, body, dt)
     nextIn = s.arc and s.arc.nextIn or nil, eta = s.arc and s.arc.eta or nil, landed = s.landed,
     power = s.power, fuel = s.fuel, lever = s.lever, easy = s.easy, belly = s.belly, returning = s.returning, air = len(air) / body.total,
     glow = flux > M.GLOW_FLUX[2] and 2 or flux > M.GLOW_FLUX[1] and 1 or 0, speed = speed, climb = climb, flux = flux,
-    boosting = s.boosting, arc = s.arc and s.arc.phase or nil, waiting = s.arc and s.arc.phase == 'fall' and not s.arc.ready or nil,
+    boosting = s.boosting, arc = s.arc and s.arc.phase or nil, fixing = s.arc and s.arc.fixing or nil, waiting = s.arc and s.arc.phase == 'fall' and not s.arc.ready or nil,
   }
 end
 

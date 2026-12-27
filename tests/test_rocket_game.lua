@@ -284,6 +284,13 @@ T.eq(#jobs, 3, 'three small jobs in the coast')
 T.check(jobs[jobs[1]].said:find('Click', 1, true) and jobs[jobs[1]].done and not jobs[jobs[1]].done:find('Click', 1, true), 'each says which switch to click, and doing it says so')
 T.check(notes.missed, 'one left alone is sorted out from the ground')
 T.check(heard('chime'), 'a chime as a job comes up')
+-- Mission control on the radio: a call for each thing the rocket did, from the greeting to touchdown.
+local radio = {}
+for _, path in ipairs(g.sounds) do local id = path:match('/radio/(%w+)%.ogg$'); if id then radio[#radio + 1] = id; radio[id] = true end end
+print('radio: ' .. table.concat(radio, ' '))
+T.check(radio.arm or radio.count, 'mission control calls the last check, or the countdown after it')
+for _, id in ipairs({ 'batt1', 'hold', 'ignite', 'liftoff', 'lean', 'boost', 'cutoff', 'belly',
+  'top', 'fixed', 'missed', 'reentry', 'glow', 'cooled', 'burn', 'hover', 'touchdown' }) do T.check(radio[id], 'mission control calls ' .. id) end
 T.check(g.told.steps.checks and not g.told.steps.checks[1].done and g.told.steps.key == '', 'down, every switch is off again for the next flight')
 local marks = 0
 for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1; T.check(words:find('out of shape by 0.0', 1, true), words) end end
