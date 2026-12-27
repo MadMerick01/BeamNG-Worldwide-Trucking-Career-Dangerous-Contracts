@@ -295,7 +295,7 @@ test('towing is only asked for when Lua allows it, from the Repair card, with th
   a.scope.towHere(); assert.equal(a.commands.at(-1), fixed('towHere()'))
   a.scope.payTow(); assert.equal(a.commands.at(-1), fixed('payTow()'))
   a.scope.getOut(); assert.equal(a.commands.at(-1), fixed('getOut()'))
-  const repair = html.slice(html.indexOf("gToolOpen('tow'"), html.indexOf("gToolOpen('fuel')"))
+  const repair = html.slice(html.indexOf("gToolOpen('tow'"), html.indexOf("data.refuel && gToolOpen('fuel')"))
   for (const part of ['ng-click="towHere()"', 'ng-click="payTow()"', 'ng-click="getOut()"', 'get out of your car', 'within {{short(data.tow.range)}}']) {
     assert.ok(repair.includes(part), part)
   }
@@ -3136,4 +3136,20 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   const dash = html.slice(html.indexOf('class="ef-dash"'), html.indexOf('class="ef-corner"'))
   assert.match(dash, /ng-if="flightMode\.name" class="ef-flight"/)
   assert.match(dash, /flightMode\.height" class="ef-height"/)
+})
+
+test('the Condition and Fuel boxes open repairs and refuelling, and the Fuel box lights up at a pump', () => {
+  const garage = html.slice(html.indexOf(`<div ng-if="tab === 'garage'"`))
+  const tools = garage.slice(garage.indexOf('class="ef-tools"'), garage.indexOf('class="ef-drawer"'))
+  assert.ok(!tools.includes("gTool('repair')") && !tools.includes('refuel()'), 'no separate Repair or Refuel buttons')
+  assert.ok(garage.includes('Condition and repairs'), 'the Condition box says it holds repairs')
+  const fuel = garage.slice(garage.indexOf("data.refuel && gToolOpen('fuel')"), garage.indexOf("data.recover && gToolOpen('recover')"))
+  assert.ok(fuel.includes('ng-click="refuel()"'), 'the Fuel panel has its own Refuel now button')
+  const a = readyApp()
+  a.state({ state: 'READY', refuel: { allowed: true, full: false, atPump: true, cost: 40 } })
+  assert.equal(a.scope.refuelLit(a.scope.data), true)
+  a.state({ state: 'READY', refuel: { allowed: true, full: true, atPump: true } })
+  assert.equal(a.scope.refuelLit(a.scope.data), false, 'not with a full tank')
+  a.state({ state: 'READY', refuel: { allowed: true, full: false, atPump: false, cost: 90 } })
+  assert.equal(a.scope.refuelLit(a.scope.data), false, 'not away from a pump')
 })

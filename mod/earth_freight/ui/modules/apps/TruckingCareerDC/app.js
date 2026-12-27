@@ -1753,6 +1753,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         return arrow
       }
       scope.refuel = function () { if (scope.data.refuel && scope.data.refuel.allowed) core('refuel()') }
+      // Light the Fuel box at a pump when Refuel can fill the tank, so first-time players see where to refuel (MadMerick, 27 Dec).
+      scope.refuelLit = function (d) { var r = d && d.refuel; return !!(r && r.allowed && !r.full && r.atPump) }
       scope.abandonJob = function () { if (scope.data.abandonAllowed) core('abandonJob()') }
       scope.recoverRig = function () { if (scope.data.recover && !scope.data.recover.problem) core('recoverRig()') }
       // The special delivery: the EMP at the nearest Raider, one of the run's charges.
