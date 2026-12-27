@@ -768,12 +768,32 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // The EF-4 rocket's cockpit, mission control's radio and its big moments, for the pilot (efRocketFlight.lua): played
       // here, flat, because high up the game's 3D sound loses them. Only the rocket's own sound files.
+      // Played here they don't follow the game's volume sliders, so the rocket has its own: Rocket sound on the rocket's tab,
+      // in steps of ROCKET_VOLUME_STEP and kept between games (MadMerick, 27 Dec: "too loud now"). Mission control stays
+      // clear over the engines: the loops play at ROCKET_LOOPS_SHARE of it.
+      var ROCKET_VOLUME_KEY = 'earthFreight.rocketVolume', ROCKET_VOLUME_DEFAULT = 0.4, ROCKET_VOLUME_STEP = 0.1, ROCKET_LOOPS_SHARE = 0.6
+      if (!kept.rocketVolume) {
+        kept.rocketVolume = { level: ROCKET_VOLUME_DEFAULT }
+        try {
+          var storedRocket = parseFloat(window.localStorage.getItem(ROCKET_VOLUME_KEY))
+          if (isFinite(storedRocket)) kept.rocketVolume.level = Math.max(0, Math.min(1, storedRocket))
+        } catch (e) {}
+      }
+      scope.rocketVolume = kept.rocketVolume
+      scope.rocketVolumePercent = function () { return Math.round(kept.rocketVolume.level * 100) }
+      scope.changeRocketVolume = function (way) {
+        var level = Math.round((kept.rocketVolume.level + (way > 0 ? 1 : -1) * ROCKET_VOLUME_STEP) * 10) / 10
+        kept.rocketVolume.level = Math.max(0, Math.min(1, level))
+        try { window.localStorage.setItem(ROCKET_VOLUME_KEY, String(kept.rocketVolume.level)) } catch (e) {}
+        applyRocketLoops()
+      }
       scope.$on('EarthFreightRocketSound', function (event, data) {
         var path = data && data.path
         if (typeof path !== 'string' || !/^\/vehicles\/ef_rocket\/sounds\/[a-z0-9_\/]+\.ogg$/.test(path) || path.indexOf('..') >= 0) return
         var volume = Number(data.volume)
         kept.rocketSounds = (kept.rocketSounds || 0) + 1
-        playRaceSound(path, isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1)
+        if (kept.rocketVolume.level <= 0) return
+        playRaceSound(path, (isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1) * kept.rocketVolume.level)
       })
       scope.rocketSounds = function () { return kept.rocketSounds || 0 }
       // And its loops, the engines' rumble, the wind, the re-entry roar and the cockpit's hum: Lua sends their loudness and pitch ten times a
@@ -781,15 +801,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var ROCKET_LOOPS = { rumble: '/vehicles/ef_rocket/sounds/rumble.ogg', wind: '/vehicles/ef_jahash/sounds/wind.ogg', plasma: '/vehicles/ef_rocket/sounds/plasma.ogg',
         hum: '/vehicles/ef_rocket/sounds/hum.ogg' }
       var ROCKET_LOOPS_QUIET = 1500
-      var rocketLoops = {}, rocketLoopsAt = 0
+      var rocketLoops = {}, rocketLoopsAt = 0, rocketLoopsLast = null
       var stopRocketLoops = function () {
         Object.keys(rocketLoops).forEach(function (name) { try { rocketLoops[name].pause() } catch (e) {} })
       }
-      scope.$on('EarthFreightRocketLoops', function (event, data) {
+      var applyRocketLoops = function () {
+        var data = rocketLoopsLast
         if (!data || typeof Audio === 'undefined') return
-        rocketLoopsAt = Date.now()
         Object.keys(ROCKET_LOOPS).forEach(function (name) {
-          var volume = Math.max(0, Math.min(1, Number(data[name]) || 0))
+          var volume = Math.max(0, Math.min(1, Number(data[name]) || 0)) * kept.rocketVolume.level * ROCKET_LOOPS_SHARE
           var rate = Math.max(0.5, Math.min(2, Number(data[name + 'Pitch']) || 1))
           var sound = rocketLoops[name]
           if (volume <= 0.01) { if (sound && sound.paused === false) { try { sound.pause() } catch (e) {} } return }
@@ -805,8 +825,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
             } catch (e) { soundFailed(ROCKET_LOOPS[name], e) }
           }
         })
+      }
+      scope.$on('EarthFreightRocketLoops', function (event, data) {
+        if (!data) return
+        rocketLoopsAt = Date.now(); rocketLoopsLast = data
+        applyRocketLoops()
       })
-      var checkRocketLoops = function () { if (rocketLoopsAt && Date.now() - rocketLoopsAt > ROCKET_LOOPS_QUIET) { rocketLoopsAt = 0; stopRocketLoops() } }
+      var checkRocketLoops = function () { if (rocketLoopsLast && Date.now() - rocketLoopsAt > ROCKET_LOOPS_QUIET) { rocketLoopsLast = null; stopRocketLoops() } }
       scope.rocketLoops = function () { return rocketLoops }
       loadSound(EMP_SOUND, 0.8)
       loadSound(GATE_SOUND, 0.7)

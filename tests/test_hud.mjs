@@ -1592,18 +1592,30 @@ test('Rocket sounds: the pilot\'s cockpit, radio and big moments play here, flat
   const a = app(undefined, undefined, { Audio })
   a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/radio/top.ogg', volume: 1 })
   a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/creak.ogg', volume: 0.5 })
-  assert.deepEqual(played.map(x => [x.src, x.volume]), [['/vehicles/ef_rocket/sounds/radio/top.ogg', 1], ['/vehicles/ef_rocket/sounds/creak.ogg', 0.5]])
+  // At the Rocket sound setting, 40% to start with: played here, they don't follow the game's sliders.
+  assert.equal(a.scope.rocketVolumePercent(), 40)
+  assert.deepEqual(played.map(x => [x.src, Math.round(x.volume * 100)]), [['/vehicles/ef_rocket/sounds/radio/top.ogg', 40], ['/vehicles/ef_rocket/sounds/creak.ogg', 20]])
   for (const path of ['/ui/x.ogg', '/vehicles/ef_rocket/sounds/../../x.ogg', 'javascript:x', null]) a.handlers.EarthFreightRocketSound({}, { path, volume: 1 })
   a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/boom.ogg', volume: 7 })
-  assert.equal(played.length, 3, 'nothing else'); assert.equal(played[2].volume, 1, 'no louder than full')
+  assert.equal(played.length, 3, 'nothing else'); assert.equal(Math.round(played[2].volume * 100), 40, 'no louder than the setting')
   assert.equal(a.scope.rocketSounds(), 3)
   // The loops: started, set and stopped from Lua's levels, and stopped when Lua goes quiet.
   a.handlers.EarthFreightRocketLoops({}, { rumble: 0.8, rumblePitch: 1.1, wind: 0, windPitch: 1, plasma: 0, plasmaPitch: 1, hum: 0.3, humPitch: 0.99 })
   const loops = a.scope.rocketLoops()
-  assert.ok(loops.rumble.loop && loops.rumble.volume === 0.8 && loops.rumble.playbackRate === 1.1, 'the rumble loops at its level and pitch')
+  assert.ok(loops.rumble.loop && Math.abs(loops.rumble.volume - 0.8 * 0.4 * 0.6) < 1e-9 && loops.rumble.playbackRate === 1.1, 'the rumble loops at its level, under mission control, and pitch')
+  a.scope.changeRocketVolume(1); a.scope.changeRocketVolume(1)
+  assert.equal(a.scope.rocketVolumePercent(), 60, 'louder in steps of 10%')
+  assert.ok(Math.abs(loops.rumble.volume - 0.8 * 0.6 * 0.6) < 1e-9, 'the loops follow at once')
+  for (let i = 0; i < 9; i++) a.scope.changeRocketVolume(-1)
+  assert.equal(a.scope.rocketVolumePercent(), 0, 'down to off')
+  const before = played.length
+  a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/boom.ogg', volume: 1 })
+  assert.equal(played.length, before, 'off plays nothing')
+  a.scope.changeRocketVolume(1); a.scope.changeRocketVolume(1); a.scope.changeRocketVolume(1); a.scope.changeRocketVolume(1)
   assert.ok(loops.hum && !loops.wind, 'the hum too, and nothing silent')
   a.handlers.EarthFreightRocketLoops({}, { rumble: 0, rumblePitch: 0.8, hum: 0.3, humPitch: 0.99 })
   assert.equal(loops.rumble.paused, true, 'engines off, the rumble stops')
+  assert.match(html, /class="ef-steps"[^]{0,3000}flightMode\.craft === 'Rocket'" class="ef-rocket-volume"[^]{0,400}changeRocketVolume\(-1\)[^]{0,300}changeRocketVolume\(1\)/, 'Rocket sound, under the steps')
 })
 test('Hover Rhino sounds: the hum loops while it flies; each thrust press restarts its sound, and let go it fades', () => {
   const made = []

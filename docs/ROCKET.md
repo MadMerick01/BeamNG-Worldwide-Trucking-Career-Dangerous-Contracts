@@ -89,7 +89,11 @@ MadMerick, 27 Dec: the voice lines "way too quiet", and "in space the audio seem
 sounds (the switches, the radio and the big moments) go to the career HUD as `EarthFreightRocketSound` and play there, flat:
 the game's 3D sound loses everything above about 250 km. The loops (rumble, wind, re-entry roar, cockpit hum) go the same way:
 `EarthFreightRocketLoops` sends their loudness and pitch ten times a second, the 3D copies stay at nought, and the HUD stops
-them if it hears nothing for 1.5 s. Another player's copy keeps the 3D sound. The radio files are made at about -12 LUFS,
+them if it hears nothing for 1.5 s. Another player's copy keeps the 3D sound.
+
+Played by the HUD, they don't follow the game's volume sliders, and at full they were "too loud now" (MadMerick, 27 Dec). So
+the HUD has **Rocket sound** under the steps: 0 to 100% in steps of 10, 40% to start, kept in the HUD's local storage
+(`earthFreight.rocketVolume`). Every rocket sound plays at that share, and the loops at 60% of it, under mission control. The radio files are made at about -12 LUFS,
 louder than the rumble, and while a call plays the rumble, wind and re-entry roar drop to `DUCK` (45%).
 
 ## Boost
