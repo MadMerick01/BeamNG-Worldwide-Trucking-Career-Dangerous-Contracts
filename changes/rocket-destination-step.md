@@ -1,0 +1,3 @@
+- **You now choose the rocket's landing site during the pre-flight checks.** After you click CABIN, a map covers the screen: click where to land, or leave it to land back where you took off, and press Confirm to close the map and go on with ARM. Hire EF-4 Rocket now just puts the rocket down for you, with no map on the Hire tab.
+- **The rocket's constant cockpit hum is much quieter**, and it fades away once you lift off, so you hear the engines and mission control instead.
+- Saves still work, and nothing needs deleting.

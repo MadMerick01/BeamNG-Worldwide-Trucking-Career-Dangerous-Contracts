@@ -14,6 +14,10 @@ M.CHECKS = {
     done = 'flight computers starting up.', sound = 'computer' },
   { id = 'cabin', switch = 'CABIN', name = 'Cabin air', ask = 'Switch on CABIN to pressurise the cabin.',
     done = 'cabin pressurised. Listen to the air coming in.', sound = 'cabin' },
+  -- The landing site (MadMerick, 28 Dec: "choose the destination as part of the launch"): the HUD shows the map, and its
+  -- Confirm flips this one. hud: there is no switch for it on the overhead panel.
+  { id = 'dest', switch = 'MAP', name = 'Destination', ask = 'Pick where to land on the MAP, or leave it to land back here, then press Confirm.',
+    done = 'destination set.', sound = 'computer', hud = true },
   { id = 'arm', switch = 'ARM', name = 'Engines armed', ask = 'Switch on ARM to arm the engines and spin up the fuel pumps.',
     done = 'engines armed, fuel pumps spinning up.', sound = 'pumps' },
 }

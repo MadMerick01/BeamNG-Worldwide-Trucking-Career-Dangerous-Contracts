@@ -1084,6 +1084,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // The desk, moved onto the page body the same way.
       var deskPage = element && element[0] && element[0].querySelector ? element[0].querySelector('.ef-desk') : null
       if (deskPage && typeof document !== 'undefined' && document.body) document.body.appendChild(deskPage)
+      var rocketPickPage = element && element[0] && element[0].querySelector ? element[0].querySelector('.ef-rocket-pick') : null
+      if (rocketPickPage && typeof document !== 'undefined' && document.body) document.body.appendChild(rocketPickPage)
       var placementPanel = element && element[0] && element[0].querySelector ? element[0].querySelector('.ef-placement') : null
       if (placementPanel && typeof document !== 'undefined' && document.body) document.body.appendChild(placementPanel)
       scope.hasTownPage = function (d) { return !!(d && (d.town || d.fuelRuns || d.powerRuns || d.vip && d.vip.waiting || d.load)) }
@@ -1869,14 +1871,6 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
-      // Confirm and go to the rocket, under the landing-site map once a site is picked: hires it in one press (no second
-      // Confirm hire) and closes the HUD's page, so the player is straight in the cockpit.
-      scope.rocketGo = function () {
-        var r = scope.data.heli && !scope.data.heli.hired && scope.data.heli.rocket
-        if (!r || !r.hireAllowed || !r.arc || !r.arc.site) return
-        core("hireHeli('rocket', true)")
-        scope.closeDesk()
-      }
       // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
       scope.rocketArc = function () {
         var h = scope.data && scope.data.heli
@@ -1886,6 +1880,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         var a = scope.rocketArc()
         if (a && a.canPick && isFinite(lat) && isFinite(lon)) core('rocketPickSite(' + Number(lat).toFixed(5) + ', ' + Number(lon).toFixed(5) + ')')
       }
+      // The landing site is a pre-flight check (cockpit.lua's dest): while it is the one to do, its map covers the screen,
+      // and Confirm flips it, with the site picked or none to land back where it took off.
+      scope.rocketPicking = function () {
+        var st = scope.flightMode && scope.flightMode.craft === 'Rocket' && scope.flightMode.steps
+        if (!st || !st.checks) return false
+        for (var i = 0; i < st.checks.length; i++) if (st.checks[i].id === 'dest') return !!st.checks[i].now
+        return false
+      }
+      scope.rocketConfirmSite = function () { if (scope.rocketPicking()) scope.rocketSwitch('dest') }
       scope.rocketClearSite = function () { if (scope.rocketArc() && scope.rocketArc().site) core('rocketClearSite()') }
       scope.backToCar = function () {
         var hired = scope.data.heli && scope.data.heli.hired
@@ -2945,6 +2948,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (boardPage && boardPage.parentNode) boardPage.parentNode.removeChild(boardPage)
         if (deskPage && deskPage.parentNode) deskPage.parentNode.removeChild(deskPage)
         if (placementPanel && placementPanel.parentNode) placementPanel.parentNode.removeChild(placementPanel)
+        if (rocketPickPage && rocketPickPage.parentNode) rocketPickPage.parentNode.removeChild(rocketPickPage)
         scope.typing(false)
         clearInterval(heartbeat)
         mount(false)

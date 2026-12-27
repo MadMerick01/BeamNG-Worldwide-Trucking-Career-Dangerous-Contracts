@@ -45,7 +45,7 @@ for i = 2, #part.events do
   local id = part.events[i][4].onDown:match("flip%('(%w+)'%)")
   T.check(cockpit.byId[id], tostring(id) .. ' is a switch'); clickable[id] = true
 end
-for _, list in ipairs({ cockpit.CHECKS, cockpit.JOBS }) do for _, k in ipairs(list) do T.check(clickable[k.id], k.switch .. ' can be clicked') end end
+for _, list in ipairs({ cockpit.CHECKS, cockpit.JOBS }) do for _, k in ipairs(list) do T.check(clickable[k.id] or k.hud, k.switch .. ' can be clicked') end end
 local actions = readJson(BASE .. 'input_actions_ef_rocket.json')
 for _, name in ipairs({ 'keyboard', 'xidevice', '0405044f', '1002346e' }) do
   local used = {}
@@ -101,6 +101,7 @@ local function game(remote)
     -- The pilot's sounds go to the HUD, which plays them flat.
     if name == 'EarthFreightRocketLoops' then
       T.check(not remote, 'only the pilot\'s own loops'); g.hudLoops = told
+      if pos.z > 50000 then g.humHigh = math.max(g.humHigh or 0, told.hum) end
       g.rumbleMost = math.max(g.rumbleMost or 0, told.rumble)
       if told.plasma then g.plasmaMost = math.max(g.plasmaMost or 0, told.plasma) end
       return
@@ -172,7 +173,7 @@ local function game(remote)
   end
   -- The pre-flight checks, W for the countdown, and lift-off ten seconds later.
   function g.launch()
-    for _, id in ipairs({ 'batt1', 'busa', 'cabin', 'arm' }) do c.flip(id) end
+    for _, id in ipairs({ 'batt1', 'busa', 'cabin', 'dest', 'arm' }) do c.flip(id) end
     g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(11)
   end
   g.c, g.height = c, function() return pos.z - mid.z end
@@ -233,18 +234,19 @@ g.c.handFlying = false; g.c.reset(); g.run(1)
 g.played, g.plasmaMost = {}, 0
 local function heard(name) for _, path in ipairs(g.sounds) do if path:find('/' .. name .. '.ogg', 1, true) then return true end end end
 T.check(g.told.steps and g.told.steps.askId == 'ignite' and g.told.steps.ask:find('Pre-flight checks', 1, true) and g.told.steps.key == '', 'the HUD asks for the pre-flight checks')
-T.eq(#g.told.steps.list, 7, 'and lists the seven steps'); T.eq(#g.told.steps.checks, 4, 'and the four checks')
+T.eq(#g.told.steps.list, 7, 'and lists the seven steps'); T.eq(#g.told.steps.checks, 5, 'and the five checks, the landing site among them')
 T.check(g.told.steps.checks[1].now and g.told.steps.checks[1].switch == 'BATT 1', 'BATT 1 first')
 g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1)
 T.check(g.said.efRocket:find('pre-flight checks first', 1, true) and g.said.efRocket:find('BATT 1', 1, true), 'W before the checks says what to do: ' .. g.said.efRocket)
 T.eq(lit(), 0, 'and lights nothing')
 g.c.flip('arm'); T.check(g.said.efRocket:find('First: Switch on BATT 1', 1, true), 'out of turn it says which comes first')
 g.c.flip('fans'); T.check(g.said.efRocket:find('nothing to do', 1, true), 'a coast switch does nothing on the pad')
-for i, id in ipairs({ 'batt1', 'busa', 'cabin', 'arm' }) do
+for i, id in ipairs({ 'batt1', 'busa', 'cabin', 'dest', 'arm' }) do
+  if id == 'dest' then T.check(g.told.steps.checks[i].now, 'after the cabin, the landing site: the HUD shows its map') end
   g.c.flip(id); g.run(0.5)
-  T.check(g.told.steps.checks[i].done and heard(({ 'power', 'computer', 'cabin', 'pumps' })[i]), id .. ' is done, with its sound')
+  T.check(g.told.steps.checks[i].done and heard(({ 'power', 'computer', 'cabin', 'computer', 'pumps' })[i]), id .. ' is done, with its sound')
 end
-T.check(heard('switch') and g.hudLoops.hum > 0.3, 'the switches click and leave a hum')
+T.check(heard('switch') and g.hudLoops.hum > 0.1, 'the switches click and leave a quiet hum')
 T.check(g.said.efRocket:find('All checks done', 1, true) and g.told.steps.ask:find('Press W to start', 1, true) and g.told.steps.key == 'W', 'then W for the countdown')
 g.c.flip('busa'); T.check(g.said.efRocket:find('on already', 1, true), 'a check done stays done')
 -- The countdown, held with S and started again.
@@ -314,6 +316,7 @@ T.eq(plays('ignition'), 2, 'the engines light with a bang at lift-off and once m
 T.eq(plays('clamps'), 1, 'the hold-downs let go at lift-off'); T.eq(plays('boom'), 1, 'one sonic boom on the way up')
 T.eq(plays('spooldown'), 1, 'the engines wind down at cut-off'); T.eq(plays('legs'), 1, 'the legs come out before landing')
 T.check(plays('creak') >= 5, 'the frame creaks now and then in space'); T.check(g.plasmaMost > 0.8, 'and re-entry roars')
+T.eq(g.humHigh, 0, 'the cockpit hum has faded out high up')
 T.check(g.rumbleMost > 0.9 and g.loops['/vehicles/ef_rocket/sounds/rumble.ogg'][1] == 0, 'the pilot hears the engines through the HUD, the 3D rumble kept quiet')
 T.check(g.told.steps.checks and not g.told.steps.checks[1].done and g.told.steps.key == '', 'down, every switch is off again for the next flight')
 local marks = 0
