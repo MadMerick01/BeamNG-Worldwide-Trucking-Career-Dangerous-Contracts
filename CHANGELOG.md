@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 535 · 27 Dec 2026
+
+- **Mission control now talks you through every rocket flight on the radio.** An Australian voice, crackly with radio hiss, calls each pre-flight switch, the countdown, ignition and lift-off, Boost, engine cut-off, the top of the arc, re-entry and the glow, the landing burn and touchdown. Your call sign is Rapide.
+- Mission control also calls when the cabin warms up or they ring you in the coast, says "Nice work" when you put a warning right, and lets you know when they've done a step for you.
+- Nothing to do to get it, and your saves still work.
+
 ## Build 534 · 27 Dec 2026
 
 - **In the coast the EF-4 rocket now lies belly first with its window facing the Earth, and holds still.** Before, it faced space and swung back and forth while it made small corrections. When it needs to correct its course it now turns slowly on the spot and fires without tipping over. The Re-entry step now reads "Press W to begin re-entry", because it is already lying belly first by then. Your saves still work.
