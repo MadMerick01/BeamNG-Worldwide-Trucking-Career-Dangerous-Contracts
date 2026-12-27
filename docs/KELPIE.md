@@ -85,3 +85,12 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 Besides the bow, three meshes turn by props on the hull's frame nodes: `efk_radar` (electrics `efk_radar`, 24 rpm all the
 time) and the two jet nozzles `efk_jet_l` and `efk_jet_r` (electrics `efk_jet`, the helm times 25 degrees). Their origins sit on
 their spindles, so they turn in place.
+
+## Lessons from the first drives
+
+- The hull's pressure group has no `pressurePSI`. With 2 psi the hull caved in once it was in the sea, the bow tore off and
+  it sank, the way other modders' boats implode. Working barges set no pressure: the water does the floating.
+- Every node must be held in all three directions. The ramp's nodes lie in one face, so the trio that carries piece two
+  also needs struts to the bow, or it swings across that face and the ramp flops.
+- Nodes must carry their beams in one 1/2000 s step: 40 kg nodes on thirty stiff beams blew the boat apart on spawn.
+  `test_kelpie_game.lua` checks all three.
