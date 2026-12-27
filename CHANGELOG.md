@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 523 · 27 Dec 2026
+
+- **The Land Race now says "days left"** on the server page, the base map and the Base tab. It used to read "whoever holds the most in 40 days", which looked like the season's full length. The time limit itself hasn't changed, and the season in progress carries on. Your save still works.
+
 ## Build 522 · 27 Dec 2026
 
 - **Every vehicle in the Car yard is now sold on the lot for the licence it needs fully loaded**, with the biggest set of cargo boxes its body takes. You can fill anything you've just bought without needing a higher licence. Before, the MD-Series was sold to Light Rigid drivers but went up to Medium Rigid as soon as you fitted its cargo boxes.
