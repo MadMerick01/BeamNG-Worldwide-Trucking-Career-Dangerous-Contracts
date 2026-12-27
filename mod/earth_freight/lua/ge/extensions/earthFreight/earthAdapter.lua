@@ -709,6 +709,86 @@ function M.new(environment)
     end
   end
 
+  -- Hire EF-5 Kelpie (kelpie.lua): how deep the water is at points within radius of (x, y), from the water BeamNG.Earth
+  -- has made there (its beamngEarth/sea.lua). Its sea and lake tiles are WaterBlocks, squares kilometres across over land
+  -- too: a block's surface is at its position, tilted to the local vertical at its middle, and there is water where the
+  -- ground (carved under the sea by Earth's server) is below it. Rivers come with their own width and depth. Returns
+  -- probe(x, y) = depth and the surface's height, math.huge for the depth when no bottom is found within PROBE_REACH,
+  -- or nil on dry land.
+  a.PROBE_REACH = 120
+  function a:waterProbe(x, y, radius)
+    local blocks, rivers = {}, {}
+    for _, class in ipairs({ 'WaterBlock', 'WaterPlane' }) do
+      for _, name in ipairs(scenetree and scenetree.findClassObjects and scenetree.findClassObjects(class) or {}) do
+        pcall(function()
+          local obj = scenetree.findObject(name)
+          local p = obj and obj:getPosition()
+          if not p then return end
+          local block = { z = p.z, x = p.x, y = p.y, ux = 0, uy = 0, uz = 1 }
+          if class == 'WaterBlock' then
+            local box = obj:getWorldBox()
+            local lo, hi = box.minExtents, box.maxExtents
+            if not (lo.x < x + radius and hi.x > x - radius and lo.y < y + radius and hi.y > y - radius) then return end
+            block.x0, block.y0, block.x1, block.y1 = lo.x, lo.y, hi.x, hi.y
+            local ok, up = pcall(function() return obj:getTransform():getColumn(2) end)
+            if ok and up and up.z and up.z > 0.5 then block.ux, block.uy, block.uz = up.x, up.y, up.z end
+          end
+          blocks[#blocks + 1] = block
+        end)
+      end
+    end
+    local sea = env.module and env.module('sea')
+    local okRivers, list = pcall(function() return sea and sea.rivers and sea.rivers() end)
+    for _, river in pairs(okRivers and list or {}) do
+      for i = 2, #(river.nodes or {}) do
+        local u, v = river.nodes[i - 1], river.nodes[i]
+        local pad = math.max(u[4] or 0, v[4] or 0) / 2
+        if math.min(u[1], v[1]) - pad < x + radius and math.max(u[1], v[1]) + pad > x - radius
+          and math.min(u[2], v[2]) - pad < y + radius and math.max(u[2], v[2]) + pad > y - radius then
+          rivers[#rivers + 1] = { u, v }
+        end
+      end
+    end
+    local reach = self.PROBE_REACH
+    return function(px, py)
+      local top
+      for _, b in ipairs(blocks) do
+        if not b.x0 or (px >= b.x0 and px <= b.x1 and py >= b.y0 and py <= b.y1) then
+          local z = b.z - (b.ux * (px - b.x) + b.uy * (py - b.y)) / b.uz
+          if not top or z > top then top = z end
+        end
+      end
+      local riverTop, riverDepth
+      for _, r in ipairs(rivers) do
+        local u, v = r[1], r[2]
+        local dx, dy = v[1] - u[1], v[2] - u[2]
+        local t = math.max(0, math.min(1, ((px - u[1]) * dx + (py - u[2]) * dy) / math.max(0.01, dx * dx + dy * dy)))
+        local half = ((u[4] or 0) + t * ((v[4] or 0) - (u[4] or 0))) / 2
+        if (px - u[1] - t * dx) ^ 2 + (py - u[2] - t * dy) ^ 2 < half * half then
+          local z = u[3] + t * (v[3] - u[3])
+          local d = (u[5] or 0) + t * ((v[5] or 0) - (u[5] or 0))
+          if not riverDepth or d > riverDepth then riverTop, riverDepth = z, d end
+        end
+      end
+      local depth
+      if top then
+        local ground = self:depotGround(px, py)
+        if ground and ground >= top then
+          top = nil
+        else
+          depth = ground and (top - ground) or math.huge
+          if castRayStatic and vec3 then
+            local ok, hit = pcall(castRayStatic, vec3(px, py, top), vec3(0, 0, -1), reach)
+            if ok and location.finite(hit) and hit >= 0 and hit < reach then depth = math.min(depth, hit) end
+          end
+        end
+      end
+      if riverDepth and riverDepth > 0 and (not depth or riverDepth > depth) then return riverDepth, riverTop end
+      if top and depth and depth > 0 then return depth, top end
+      return nil
+    end
+  end
+
   a.planDepotAccess=true
   function a:depotRoads()
     local graph = map and map.getMap and map.getMap()

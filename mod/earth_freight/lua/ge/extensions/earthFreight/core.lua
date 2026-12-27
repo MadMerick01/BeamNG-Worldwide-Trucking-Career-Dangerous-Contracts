@@ -422,7 +422,12 @@ function M.new(deps)
     self.towArmed, self.towedAt = false, nil
     -- A heli hire is not saved: the saved car comes back on arrival. A beacon found and not yet
     -- picked up is, by Save, like money.
+    -- A Kelpie out beside the truck (kelpie.lua) is a vehicle of its own: it goes.
+    if self.hire and self.hire.kelpie and self.hire.boatId and self.garage and self.garage.removeVehicle then
+      pcall(self.garage.removeVehicle, self.garage, self.hire.boatId)
+    end
     self.hire, self.heliArmed, self.backArmed, self.heliFeedback = nil, false, false, nil
+    self.kelpieArmed, self.kelpieFeedback = false, nil
     self.beacon, self.beaconArmed = copy(self.profile and self.profile.beacon), false
     local oldLoad = self.profile and self.profile.load
     if oldLoad and not self.load then
@@ -4724,6 +4729,9 @@ function M.new(deps)
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
+      -- Hire EF-5 Kelpie (kelpie.lua).
+      kelpieSearchMetres = require('earthFreight/kelpie').SEARCH_METRES, kelpieMinDepth = require('earthFreight/kelpie').MIN_DEPTH,
+      kelpieSwitchKm = require('earthFreight/kelpie').SWITCH_METRES / 1000,
       rocketRange = distanceUnits.metres(require('earthFreight/rocketSite').MOST_METRES, '%d'),
       rocketAskSeconds = require('earthFreight/rocketSite').ASK_SECONDS,
       rocketCountSeconds = require('earthFreight/rocketSite').COUNT_SECONDS, rocketJobSeconds = require('earthFreight/rocketSite').JOB_SECONDS,
@@ -5622,6 +5630,9 @@ function M.hireHeli(which, now) return safely(function() return ensure():hireHel
 -- Called from inside the Hover Rhino when Thrust up or Thrust down is pressed or let go (earthFreightHover.lua).
 function M.rhinoThrust(which, held) return safely(function() return ensure():rhinoThrust(which, held) end) end
 function M.backToCar() return safely(function() return ensure():backToCar(false) end) end
+-- Hire EF-5 Kelpie, and Take the Kelpie's wheel / Back in my truck (kelpie.lua).
+function M.hireKelpie() return safely(function() return ensure():hireKelpie() end) end
+function M.kelpieSwitch() return safely(function() return ensure():kelpieSwitch() end) end
 function M.goSightseeing() return safely(function() return ensure():goSightseeing() end) end
 -- Time Trials (trialRuns.lua).
 function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
