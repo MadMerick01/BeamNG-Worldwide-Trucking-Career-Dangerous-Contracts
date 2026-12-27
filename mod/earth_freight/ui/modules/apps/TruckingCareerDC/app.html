@@ -2634,6 +2634,16 @@
           <div ng-if="data.sightseeing.feedback" role="status" style="margin-top:4px;color:#c9d6d2;font-size:12px;overflow-wrap:anywhere;">{{data.sightseeing.feedback}}</div>
         </div>
       </div>
+      <div ng-if="tab === 'freeroam'">
+        <div ng-if="!data.sightseeing" style="color:#c9d6d2;">Freeroam is not available right now.</div>
+        <div ng-if="data.sightseeing" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
+          <div style="font-weight:bold;color:#9ccbe8;">Freeroam</div>
+          <div style="margin-top:2px;font-size:13px;">Drive anywhere you like with no job. Saves your game and swaps your truck for a free car, so you can teleport anywhere with the BeamNG.Earth map and look around. Return to your job brings your truck back. <button type="button" class="ef-q" ng-click="help('extras')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button></div>
+          <button type="button" ng-click="goSightseeing()" ng-disabled="!data.sightseeing.allowed" ng-style="{opacity: data.sightseeing.allowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:4px;">Freeroam</button>
+          <div ng-if="data.sightseeing.problem" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.sightseeing.problem}}</div>
+          <div ng-if="data.sightseeing.feedback" role="status" style="margin-top:4px;color:#c9d6d2;font-size:12px;overflow-wrap:anywhere;">{{data.sightseeing.feedback}}</div>
+        </div>
+      </div>
       <div ng-if="tab === 'radio'">
         <div ng-if="!data.radio" style="color:#c9d6d2;">The radio is not available in this version of BeamNG.</div>
         <div ng-if="data.radio" class="ef-gpanel" style="margin-bottom:8px;">

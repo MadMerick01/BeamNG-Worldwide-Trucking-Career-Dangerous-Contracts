@@ -360,7 +360,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
         { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
-        { id: 'streetview', label: 'Street View' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
+        { id: 'streetview', label: 'Street View' }, { id: 'freeroam', label: 'Freeroam' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
@@ -371,7 +371,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
         { id: 'trials', label: 'Time Trials', tabs: ['trials'], minor: true }, { id: 'race', label: 'Land Race', tabs: ['race'], minor: true },
-        { id: 'streetview', label: 'Street View', tabs: ['streetview'], minor: true }, { id: 'radio', label: 'Radio', tabs: ['radio'], minor: true },
+        { id: 'streetview', label: 'Street View', tabs: ['streetview'], minor: true },
+        { id: 'freeroam', label: 'Freeroam', tabs: ['freeroam'], minor: true }, { id: 'radio', label: 'Radio', tabs: ['radio'], minor: true },
         { id: 'stickman_gps', label: 'Stickman GPS', tabs: ['stickman_gps'], minor: true }]
       scope.mainPages = scope.pages.filter(function (p) { return !p.minor })
       scope.minorPages = scope.pages.filter(function (p) { return p.minor })
@@ -436,7 +437,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // The help section for each tab, for the desk's ? button.
       var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', home: 'base',
-        streetview: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
+        streetview: 'extras', freeroam: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
       // A trailer with the load in it that isn't hitched (deliveries wait for it), or one coming back after a fall.

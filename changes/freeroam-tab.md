@@ -1,0 +1,1 @@
+- **Dispatch has a new Freeroam tab**, in the More list right under Street View. Press its Freeroam button to drive anywhere with no job: it works just like Go sightseeing, saving your game and swapping your truck for a free car, and Return to your job brings your truck back. Your saves still work.
