@@ -405,7 +405,8 @@ function M.update(s, stick, body, dt)
       local lean = add(mul(ahead, -stick.forward * 0.35), mul(right, stick.right * 0.35))   -- the stick slides it a little
       -- Aimed at a site, its nose tipped towards it slides it that way.
       if want then lean = mul(ahead, clamp(dot(sub(want, v(vel.x, vel.y, 0)), ahead) * 0.02, -0.35, 0.35)) end
-      wantF = unit(add(v(0, 0, 1), lean)); wantU = unit(sub(mul(ahead, -1), mul(wantF, dot(mul(ahead, -1), wantF))))
+      -- Its front, with the tiles and the cabin's tempered glass, faces the ground: the pilots look down at the Earth.
+      wantF = unit(sub(v(0, 0, -1), lean)); wantU = unit(sub(mul(ahead, -1), mul(wantF, dot(mul(ahead, -1), wantF))))
     else
       local tilt = rho < 0.02 and M.TILT_SPACE or M.TILT
       wantF, wantU = leaning(ahead, stick, tilt, body.height < 20000 and (stick.up <= 0.05 or body.height < 500), vel, want)

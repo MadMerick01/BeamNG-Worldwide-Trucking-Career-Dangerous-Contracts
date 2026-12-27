@@ -211,7 +211,10 @@ for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1
 T.check(seen.efr_km[2] > 250 and seen.efr_kmh[2] > 6000 and seen.efr_heat[2] > 1000 and seen.efr_g[2] > 5, 'the dials saw space and the fall')
 T.check(marks >= 24, 'every height is in the log, up and down: ' .. marks)
 
--- By hand, engines cut in the air, a reset, and someone else's copy.
+-- Flying by hand is switched off for now: N only says so.
+g.c.toggleMode(); g.run(1); T.check(not g.modes.hands and g.said.efRocket:find('Assisted only', 1, true), 'N stays in Assisted')
+-- By hand (its code kept for later), engines cut in the air, a reset, and someone else's copy.
+g.c.handFlying = true
 g.c.toggleMode(); g.run(1); T.eq(g.modes.hands, 'Rocket', 'by hand')
 T.eq(e('w_hand'), 1, 'its light'); g.c.setLever(0.5); g.run(4); T.check(g.height() > 20 and math.abs(e('power') - 0.5) < 0.02, 'the throttle axis')
 g.key('yaw', 1); g.run(2); g.key('yaw', 0)
@@ -231,6 +234,7 @@ g.c.toggleBoost(); T.check(g.said.efRocket:find('Boost on', 1, true), 'X switche
 g.c.toggleBoost(); g.c.toggleMode(); g.c.setSite(30000, 0, true, 1200, 'Bondi'); g.c.toggleEngines()
 T.check(g.said.efRocket:find('Arc flies you to Bondi', 1, true), 'the Arc is ready: ' .. g.said.efRocket)
 g.c.toggleBoost(); T.check(g.said.efRocket:find('by itself', 1, true), 'Assisted keeps Boost to itself')
+g.c.handFlying = false
 g.c.setSite(nil); g.c.toggleEngines(); g.run(0.5)
 g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end

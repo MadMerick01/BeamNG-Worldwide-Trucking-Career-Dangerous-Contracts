@@ -5709,11 +5709,6 @@ function M.builderDropKey()
 end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
 local packhorseDetail, rocketCamera
--- The rocket's key for its Earth view in the cockpit (efRocketFlight.lua).
-function M.rocketEarthView(on)
-  rocketCamera = rocketCamera or require('earthFreight/rocketCamera').new()
-  rocketCamera.earthView = on ~= false
-end
 function M.onUpdate(dtReal, dtSim)
   return safely(function()
     packhorseDetail = packhorseDetail or require('earthFreight/packhorseDetail').new()

@@ -1,0 +1,2 @@
+- **The EF-4 rocket's cockpit is now on the heat-shield side.** Its windows are tempered glass set into the heat tiles, so as it falls belly first through the air you look straight down at the Earth from your seat, with the glow of re-entry around you. The outside camera view and the B key that switched it are gone.
+- The rocket flies in Assisted only for now. N no longer switches to flying by hand, Boost always comes on by itself, and the X key is gone. Hold W to fly and S to land as before. Your saves still work.

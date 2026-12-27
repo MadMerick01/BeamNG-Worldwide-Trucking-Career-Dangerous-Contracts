@@ -2747,11 +2747,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         assisted: ['Assisted', 'Press N for Simulation, Shift+N for Realistic'],
         realistic: ['Realistic', 'Press N for Assisted'],
         simulation: ['Simulation', 'Press N for Assisted, Shift+N for Realistic'],
-        // The rocket has two.
-        steady: ['Assisted', 'Press N to fly by hand'],
-        hands: ['By hand', 'Press N for Assisted, X for Boost'],
+        // The rocket flies in Assisted only for now; by hand is switched off (handFlying in efRocketFlight.lua).
+        steady: ['Assisted', ''],
+        hands: ['By hand', 'Press N for Assisted'],
         // Assisted flying its Arc to a landing site.
-        arc: ['Arc', 'Press N to fly by hand']
+        arc: ['Arc', '']
       }
       var leftAt = -Infinity
       // The power bar: lever = where the lever is (percent, below 0 in reverse), engine = what the engine makes, or nothing

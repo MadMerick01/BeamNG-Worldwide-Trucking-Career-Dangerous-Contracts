@@ -4,7 +4,8 @@
     blender -b -P tools/blender/build_rocket.py -- ef_rocket.dae [picture.jpg ...]
 
 A picture's name picks its view: default and test are the selector's tiles, screen looks out from the pilot's seat.
-Z up, metres, the front is -Y and the belly, with the heat tiles, +Y. Its frame is make_rocket_jbeam.py, which must
+Z up, metres, the front is -Y. The heat tiles are on the front too, round the cabin's tempered glass, so it falls belly first with
+the pilots looking down at the Earth. Its frame is make_rocket_jbeam.py, which must
 be told of any new mesh.
 """
 import math
@@ -147,7 +148,8 @@ def hull():
             f.append((i * SEG + j, i * SEG + k, (i + 1) * SEG + k, (i + 1) * SEG + j))
             edge = max(92 - max(0, z - 19) * 4.2, 38) if z < 26.2 else 0     # the tiles wrap over the nose
             edge += 2.5 if int(z / .72) % 2 else 0
-            idx.append(3 if abs(a) > edge else 2 if z < 5.6 or 21.0 < z < 23.65 else 1 if 15.0 < z < 15.42 else 0)
+            window = 21.0 < z < 23.65 and abs(a) < 57                        # dark behind the glass
+            idx.append(2 if window else 3 if abs(a) < 180 - edge else 2 if z < 5.6 or 21.0 < z < 23.65 else 1 if 15.0 < z < 15.42 else 0)
     add('efr_body', v, f, ['orange', 'cream', 'charcoal', 'tiles'], idx)
     add('efr_body', [(0, 0, Z0 + .25)] + [at(j * 5, Z0) for j in range(72)], [(0, 1 + (j + 1) % 72, 1 + j) for j in range(72)], 'soot')
 
@@ -216,14 +218,14 @@ def outside():
         patch('efr_body', a0 + 3, a1 - 3, 23.32, 23.5, 'yellow', slant=.1)
     for a in (-66, -44, -22, 22, 44, 66):
         port(a, 19.7, .27)
-    patch('efr_body', -24, 24, 15.75, 18.6, 'cream', .015)                      # the freight door
-    frame(-25, 25, 15.65, 18.7, .07, 'line')
-    frame(-23, 23, 15.85, 18.5, .035, 'line')
+    patch('efr_body', 156, 204, 15.75, 18.6, 'cream', .015)                      # the freight door, at the back, off the tiles
+    frame(155, 205, 15.65, 18.7, .07, 'line')
+    frame(157, 203, 15.85, 18.5, .035, 'line')
     for i in range(14):
-        patch('efr_body', -24 + i * 3.43, -24 + (i + .5) * 3.43, 15.76, 15.9, 'line' if i % 2 else 'yellow', .03)
-    for a in (-20, 20):
+        patch('efr_body', 156 + i * 3.43, 156 + (i + .5) * 3.43, 15.76, 15.9, 'line' if i % 2 else 'yellow', .03)
+    for a in (160, 200):
         patch('efr_body', a - 1.2, a + 1.2, 18.35, 18.62, 'steel', .05, .06)
-    box('efr_body', (-.09, -3.6, 18.95), (.09, -2.55, 19.15), 'yellow')         # its hoist
+    box('efr_body', (-.09, 2.55, 18.95), (.09, 3.6, 19.15), 'yellow')           # its hoist
     for z in (5.6, 8.2, 12.2, 14.9, 15.5, 19.0, 20.9):
         patch('efr_body', -91, 91, z, z + .022, 'line', .006, na=45)
     for a in (-76, -46, 46, 76):
@@ -241,9 +243,9 @@ def outside():
     text('KEEP CLEAR', 0, 5.05, .3, 'yellow')
     fin = [(2.3, 11.2), (3.1, 9.9), (5.1, 6.0), (5.45, 4.6), (5.45, 2.75), (4.95, 2.75), (3.7, 4.0), (2.5, 4.2)]
     for i, a in enumerate((45, 135, -45, -135)):
-        back = abs(a) > 90
-        slab(fin, .34, 'tiles' if back else 'orange', a, 'tiles' if back else 'charcoal')
-        if not back:
+        shielded = abs(a) < 90
+        slab(fin, .34, 'tiles' if shielded else 'orange', a, 'tiles' if shielded else 'charcoal')
+        if not shielded:
             slab([(3.62, 8.9), (4.5, 7.2), (4.5, 4.05), (3.62, 4.4)], .36, 'cream', a, 'cream')
         e, s = Vector((sin(rad(a)), -cos(rad(a)), 0)), Vector((cos(rad(a)), sin(rad(a)), 0))
         top, up = e * 5.25, lambda z: Vector((0, 0, z))
@@ -368,15 +370,15 @@ def flames():
 
 
 def glow():
-    """The air burning on the belly as it falls: a shell just off the hull, brightest where it meets the wind."""
+    """The air burning on the tiles as it falls: a shell just off the hull, brightest where it meets the wind."""
     n, rows, v, uv = 32, 30, [], []
     for i in range(rows + 1):
         z = Z0 + (TOP - .3 - Z0) * i / rows
         for j in range(n + 1):
-            a = 70 + 220 * j / n
+            a = -110 + 220 * j / n
             x, y, _ = at(a, z, .22)
-            v.append((x, y + .1, z))
-            uv.append((.98 * max(0, -cos(rad(a))) + .01, i / rows))
+            v.append((x, y - .1, z))
+            uv.append((.98 * max(0, cos(rad(a))) + .01, i / rows))
     f = [(i * (n + 1) + j, i * (n + 1) + j + 1, (i + 1) * (n + 1) + j + 1, (i + 1) * (n + 1) + j) for i in range(rows) for j in range(n)]
     add('efr_glow', v, f, 'plasma', uvs=uv)
 
@@ -449,7 +451,7 @@ def export(path):
 SHOWN = {'efr_km': 120, 'efr_low': 400, 'efr_kmh': 6200, 'efr_vsi': 20, 'efr_lean': 10, 'efr_heading': 45, 'efr_fuel': .75, 'efr_power': .6, 'efr_heat': 700, 'efr_g': 3}
 # name: (camera, target, lens, flying). Any other name is the first.
 VIEWS = {'default': ((21, -38, 6), (0, 0, 13), 34), 'back': ((-20, 32, 14), (0, 0, 13), 33), 'pilot': ((.62, -.5, 22.3), (.45, -3, 21.9), 16),
-         'flying': ((34, -70, 6), (0, 0, -5), 32), 'idle': ((10, -22, 3), (0, 0, 3), 30), 'climbing': ((40, -80, 6), (0, 0, -6), 32), 'space': ((44, -85, 6), (0, 0, -6), 32), 'falling': ((26, 34, 16), (0, 0, 14), 34), 'dash': ((.62, -.55, 22.15), (.45, -1.4, 21.65), 24), 'base': ((7, -9, .8), (0, 0, 4), 30)}
+         'flying': ((34, -70, 6), (0, 0, -5), 32), 'idle': ((10, -22, 3), (0, 0, 3), 30), 'climbing': ((40, -80, 6), (0, 0, -6), 32), 'space': ((44, -85, 6), (0, 0, -6), 32), 'falling': ((26, -34, 16), (0, 0, 14), 34), 'dash': ((.62, -.55, 22.15), (.45, -1.4, 21.65), 24), 'base': ((7, -9, .8), (0, 0, 4), 30)}
 
 
 def picture(path):

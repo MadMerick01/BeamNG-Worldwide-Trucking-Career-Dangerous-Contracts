@@ -5,6 +5,8 @@
 local M = {}
 M.type = 'auxiliary'
 M.defaultOrder = 60
+-- Flying by hand is switched off for now (MadMerick, 27 Dec): it flies in Assisted only. Its code stays, for when it comes back.
+M.handFlying = false
 
 local STEP = 1 / 2000            -- one physics step
 local PRESSED = 0.02             -- metres a leg is pushed in by when it carries weight
@@ -32,7 +34,6 @@ local watch, alarm, savedAt = {}, nil, nil       -- the rescue: its look ahead, 
 local SAVED_SECONDS = 8
 local glowNow, flicker = 0, 0
 local burning, flameList, legList = 0, nil, nil  -- the flame shown now, and the props that are switched
-local earthView = true            -- whether the cockpit camera shows the Earth while its windows face space
 local heat, gNow = 15, 1          -- the belly's heat (degrees C) and the G-force, as the dials show them
 -- The landing site for the Arc, from the career (earthFreight/rocketSite.lua): its name, its height above the ground as the game
 -- last measured it and when, and the Arc's phase last told to the pilot.
@@ -429,13 +430,14 @@ local function toggleEngines()
   if s.fuel <= 0.01 then return say('the tank is empty.', 4) end
   s.on, replay = true, true
   if s.site and s.mode == 'assisted' then
-    return say('engines lit. Hold W to lift off and the Arc flies you to ' .. (siteName or 'the landing site') .. '. Press N to fly by hand.', 10)
+    return say('engines lit. Hold W to lift off and the Arc flies you to ' .. (siteName or 'the landing site') .. '.', 10)
   end
   say('engines lit. Hold W to climb, for as long as you dare. Let go and it comes home by itself. Hold S to set it down.', 10)
 end
 
 local function toggleMode()
   if not flight or v.mpVehicleType == 'R' then return end
+  if not M.handFlying then return say('this test version flies in Assisted only.', 4) end
   s.mode = s.mode == 'assisted' and 'simulation' or 'assisted'
   leverAxis = nil
   if s.arc then
@@ -450,7 +452,7 @@ end
 -- by themselves.
 local function toggleBoost()
   if not flight or v.mpVehicleType == 'R' then return end
-  if s.mode == 'assisted' then s.boost = false; return say('Assisted uses Boost by itself when it needs it. Press N to fly by hand and switch it yourself.', 5) end
+  if s.mode == 'assisted' then s.boost = false; return say('Assisted uses Boost by itself when it needs it.', 5) end
   s.boost = not s.boost
   say(s.boost and 'Boost on: half as much push again, and fuel goes half as fast again.' or 'Boost off.', 4)
 end
@@ -466,22 +468,11 @@ local function setSite(east, north, ready, high, name)
   above, aboveAt = tonumber(high), tonumber(high) and clock or nil
 end
 
--- The Earth view in the cockpit (rocketCamera.lua), on or off.
-local function toggleEarthView()
-  if not flight or v.mpVehicleType == 'R' then return end
-  earthView = not earthView
-  if obj.queueGameEngineLua then
-    obj:queueGameEngineLua(string.format('if earthFreight_core and earthFreight_core.rocketEarthView then earthFreight_core.rocketEarthView(%s) end', tostring(earthView)))
-  end
-  say(earthView and 'the cockpit shows the Earth while it falls belly first.' or 'the cockpit keeps to its windows.', 4)
-end
-
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggleEngines = toggleEngines
 M.toggleMode = toggleMode
-M.toggleEarthView = toggleEarthView
 M.toggleBoost = toggleBoost
 M.setSite = setSite
 M.setLever = function(place) leverAxis = clamp(tonumber(place) or 0, 0, 1) end      -- a joystick's throttle, when flying by hand

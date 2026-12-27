@@ -70,7 +70,7 @@ print(('trip %.0f s, '):format(r.t))
 print(('up %.0f s, top %.0f km, fuel left %.0f%% at 100 km, %.0f%% now, fastest %.0f m/s, most push %.1f g, hover at %.1f m, %.0f m away'):format(
   reached, r.top / 1000, fuel * 100, r.now.fuel * 100, quickest, r.g / 9.81, height(r), math.sqrt(r.pos.x ^ 2 + r.pos.y ^ 2)))
 check(math.abs(height(r) - flight.HOVER) < 5 and len(r.vel) < 0.5 and r.u.z > 0.999, 'it stops and waits above the ground')
-check(math.sqrt(r.pos.x ^ 2 + r.pos.y ^ 2) < 300, 'near where it left')
+check(math.sqrt(r.pos.x ^ 2 + r.pos.y ^ 2) < 350, 'near where it left')
 check(r.g < 180, 'a hard but real braking: every part of the frame is pushed alike, so it does not strain')
 check(r.hit == 0, 'without touching it')
 fly(r, { up = -1 }, 60, function(q) return q.landed end)

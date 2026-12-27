@@ -3091,7 +3091,7 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   assert.equal(a.scope.flightMode.name, '', 'nothing in a car')
   const tell = (craft, mode) => a.handlers.EarthFreightFlightMode({}, { craft, mode })
   tell('Rocket', 'steady')
-  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: 'Press N to fly by hand', height: '', way: '', guide: null, saved: false, power: null, arc: '', boost: false }))
+  assert.equal(JSON.stringify(a.scope.flightMode), JSON.stringify({ craft: 'Rocket', name: 'Assisted', keys: '', height: '', way: '', guide: null, saved: false, power: null, arc: '', boost: false }))
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', arc: 'Arc: climbing on Boost, 2,010 km to Bondi to go', boost: true })
   assert.equal(a.scope.flightMode.name + ' / ' + a.scope.flightMode.arc + ' / ' + a.scope.flightMode.boost, 'Arc / Arc: climbing on Boost, 2,010 km to Bondi to go / true', 'the Arc says what it does')
   assert.match(html, /ng-if="flightMode\.name && \(flightMode\.arc \|\| flightMode\.boost\)" class="ef-arcline"><b ng-if="flightMode\.boost" class="ef-boost">BOOST<\/b> \{\{flightMode\.arc\}\}/, 'under the height')
