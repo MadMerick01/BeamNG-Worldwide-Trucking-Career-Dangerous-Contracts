@@ -1,0 +1,1 @@
+- **The Land Race now says "days left"** on the server page, the base map and the Base tab. It used to read "whoever holds the most in 40 days", which looked like the season's full length. The time limit itself hasn't changed, and the season in progress carries on. Your save still works.
