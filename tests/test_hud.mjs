@@ -2442,8 +2442,9 @@ test('Relocate: the big map opens only when allowed, and the pop-up pays or goes
   let count = a.commands.length
   a.state({ state: 'READY', shipping: { mapAllowed: false } }); a.scope.openBigMap()
   assert.equal(a.commands.length, count, 'no map while relocating is barred')
-  a.state({ state: 'READY', shipping: { mapAllowed: true } }); a.scope.openBigMap()
+  a.state({ state: 'READY', shipping: { mapAllowed: true } }); a.scope.openDesk('relocate'); a.scope.openBigMap()
   assert.match(a.commands.at(-1), /freeroam_bigMapMode/, 'the big map opens')
+  assert.equal(a.scope.desk.open, false, 'and Dispatch closes first, so it does not cover the map')
   count = a.commands.length
   a.state({ state: 'READY', relocateHere: { payAllowed: false, backAllowed: false } }); a.scope.payRelocation(); a.scope.goBackUnpaid()
   assert.equal(a.commands.length, count, 'refused while landing or going back')

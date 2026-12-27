@@ -1929,8 +1929,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Relocating anywhere else: the big map (BeamNG.Earth's, on its level) opens, the player right-clicks a spot and
       // presses Teleport here, and a pop-up asks them to pay for it, or to go back for free.
+      // Dispatch covers the whole screen, over the game's map, and closing it then closed the map too (MadMerick, 28 Dec:
+      // "you cant ever get to the map"), so it closes first.
       scope.openBigMap = function () {
-        if (scope.data.shipping && scope.data.shipping.mapAllowed) openBigMap()
+        if (!(scope.data.shipping && scope.data.shipping.mapAllowed)) return
+        if (kept.desk.open) scope.closeDesk()
+        if (kept.help && kept.help.at) scope.closeHelp()
+        openBigMap()
       }
       scope.payRelocation = function () { if (scope.data.relocateHere && scope.data.relocateHere.payAllowed) core('payRelocation()') }
       scope.goBackUnpaid = function () { if (scope.data.relocateHere && scope.data.relocateHere.backAllowed) core('goBackUnpaid()') }

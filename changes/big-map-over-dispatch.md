@@ -1,0 +1,1 @@
+- **Fixed:** Open the big map (Relocate, Anywhere) opened the world map behind Dispatch, and closing Dispatch closed the map too, so you could never use it. Dispatch now closes first and the map opens on top. Your saves still work.
