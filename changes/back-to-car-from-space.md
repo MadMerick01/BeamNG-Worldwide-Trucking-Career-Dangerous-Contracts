@@ -1,2 +1,0 @@
-- **Back to my car now works from space.** Pressing it high above your car left the car up in the sky with you. Now you are taken down to where you parked first, and your car comes back on the ground. This is fixed for the EF-4 rocket, the EF-2 Waler and the EF-3 Jahash. Your saves still work.
-- After a teleport in the middle of a flight, the EF-4 rocket now stands on the ground with its engines off, and W lights them again. It used to lift a few metres and hang there with no way down.

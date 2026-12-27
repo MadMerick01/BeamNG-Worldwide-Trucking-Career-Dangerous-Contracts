@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 532 · 27 Dec 2026
+
+- **Back to my car now works from space.** Pressing it high above your car left the car up in the sky with you. Now you are taken down to where you parked first, and your car comes back on the ground. This is fixed for the EF-4 rocket, the EF-2 Waler and the EF-3 Jahash. Your saves still work.
+- After a teleport in the middle of a flight, the EF-4 rocket now stands on the ground with its engines off, and W lights them again. It used to lift a few metres and hang there with no way down.
+
 ## Build 531 · 27 Dec 2026
 
 - **The EF-4 rocket's cockpit looks like a real spacecraft's now.** Each side of the dials there is a screen in its bezel with keys round it: one shows the shape of the flight, from the pad over the top to the landing site, and the other the seven engines and the tanks. Over the windscreen hangs a panel of switches, and between the seats a keypad with a green readout and a red abort handle under a striped guard.
