@@ -14,7 +14,8 @@ A first flyable version, to learn how the game copes with 390 km of height befor
 | The cockpit round the dash: side screens, overhead switches, keypad, couches, hatch | `sides`, `overhead`, `pedestal`, `seat` and `walls` in `build_rocket.py`, placed by `rocket_gauges.py` |
 | Pre-flight checks, countdown and coast jobs | [cockpit.lua](../mod/earth_freight/lua/vehicle/earthFreightRocket/cockpit.lua), clicked by `SWITCHES` in `make_rocket_jbeam.py` or the HUD |
 | Pictures and sound | `tools/make_rocket_textures.py`, `tools/make_rocket_sounds.py` |
-| Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua), [test_rocket_cockpit.lua](../tests/test_rocket_cockpit.lua) |
+| Mission control on the radio | [radio.lua](../mod/earth_freight/lua/vehicle/earthFreightRocket/radio.lua), voiced by `tools/make_rocket_radio.py` |
+| Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua), [test_rocket_cockpit.lua](../tests/test_rocket_cockpit.lua), [test_rocket_radio.lua](../tests/test_rocket_radio.lua) |
 
 ## How it flies
 
@@ -54,6 +55,21 @@ preface the rocket ignition".
 - After landing every switch is off again (`safed`), and the hum stops. A reset by the ground does the same.
 - Each switch can be clicked in the cockpit (a box round three light nodes held to the frame, like the Waler's) or on the
   HUD, which sends `flip(id)` to the controller.
+
+## Mission control on the radio
+
+MadMerick, 27 Dec: the "Aussie radio heavy" voice lines, "please add these to the rocket flight". Rapide is the rocket's call sign.
+
+- `LINES` in `radio.lua`: 26 short calls, one for each check, the countdown and its hold, each step, the coast jobs (FANS and
+  COMMS have their own), a job put right, and anything done for the pilot (a step that went by itself or a job left alone).
+- The flight's own moments come once a flight from `watch`: leaning onto its course past 800 m, belly first as the coast
+  starts, a course correction, the top of the arc, the glow in the fall and, once it has stopped glowing for `COOL` seconds,
+  through the heat. Waiting 2 km up and over the landing site come from the Arc's news.
+- One call at a time, `GAP` apart. A call left waiting `STALE` seconds is dropped. On the pad a newer call takes the place of
+  one still waiting, so quick switches don't pile up. Only the pilot's own rocket talks, from node a3 like the cockpit sounds.
+- The files are `vehicles/ef_rocket/sounds/radio/<id>.ogg`. The voice is Kokoro-82M (Apache 2.0), its British `bm_george` with
+  the vowels moved towards Australian, through a narrow, hissing radio. `tools/make_rocket_radio.py` makes them again, and
+  prints each length for `LINES`.
 
 ## Boost
 

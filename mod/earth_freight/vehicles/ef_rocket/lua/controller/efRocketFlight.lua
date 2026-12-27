@@ -26,11 +26,14 @@ local SOUNDS = {
 for _, name in ipairs({ 'switch', 'power', 'computer', 'cabin', 'pumps', 'hum', 'tick', 'chime', 'fans', 'radio', 'puffs' }) do
   SOUNDS[name] = '/vehicles/ef_rocket/sounds/' .. name .. '.ogg'
 end
+-- Mission control's calls on the radio (earthFreightRocket/radio.lua), one file each, made by tools/make_rocket_radio.py.
+local RADIO_VOLUME = 0.9
 local HUM = { batt1 = 0.15, busa = 0.22, cabin = 0.3, arm = 0.38 }   -- how loud the hum is once each check is done
 
 local flight, s
 local cockpit, cp                -- the switches, and the state of this rocket's
 local shots, hum = {}, nil       -- one-shot sounds by name, and the hum's loop
+local radio, rd                  -- mission control's calls, and this rocket's queue of them
 local nodes, cids, rest, weighed = nil, {}, {}, 0
 local lastF, lastU, lastS
 local ours, greeted, replay = false, false, false
@@ -64,6 +67,8 @@ local lastUp, toldAsk, toldPassed, quietAt = 0, nil, {}, -10
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 local function round(x, step) return math.floor(x / step + 0.5) * step end      -- online, every value that changes is sent
 local function say(words, seconds) if gui and gui.message then gui.message('Rocket: ' .. words, seconds, 'efRocket') end end
+-- Asks for one of mission control's calls on the radio, by its id in radio.lua. Only on the pilot's own rocket.
+local function call(id) if rd then radio.call(rd, id) end end
 local function shown(name) return tonumber(electrics.values[name]) or 0 end
 
 local function addInput(name)
@@ -326,6 +331,8 @@ local function stepNews(now, height)
           .. ' Sit back: it asks for W at each new step.'
       end
       if by == 'auto' then words = words .. ' (It did this by itself.)' end
+      if name ~= 'ignite' and name ~= 'touchdown' then call(name) end
+      if by == 'auto' then call('missed') end
       if not (name == 'ignite' and cp.count) then say(words, name == 'cutoff' and 10 or 7) end
     elseif not by then toldPassed[name] = nil end
   end
@@ -337,6 +344,7 @@ local function stepNews(now, height)
   end
   if now.landed and not toldPassed.landed then
     toldPassed.landed = true
+    call('touchdown')
     say('down. Engines off and every switch safe, and it refuels while it stands. For another flight, do the pre-flight checks again.', 8)
   end
   if not now.landed then toldPassed.landed = nil end
@@ -349,8 +357,8 @@ local function arcNews(now, height)
   toldPhase = phase
   if phase then log('I', 'efRocketFlight', string.format('Arc %s %.0f m up, %.0f m from the site, %.0f%% fuel', phase, height, flight.siteDistance(s) or -1, s.fuel * 100)) end
   if phase == 'coast' and not s.steps then say('engines off. Coasting over the top to the landing site.', 6)
-  elseif phase == 'wait' then say('waiting ' .. far(flight.ARC_WAIT) .. ' up until the ground at the landing site has loaded.', 8)
-  elseif phase == 'done' then say('over the landing site' .. (siteName and (' at ' .. siteName) or '') .. (s.steps and '. Press W to set it down.' or '. Hold S to set it down.'), 10)
+  elseif phase == 'wait' then call('wait'); say('waiting ' .. far(flight.ARC_WAIT) .. ' up until the ground at the landing site has loaded.', 8)
+  elseif phase == 'done' then call('hover'); say('over the landing site' .. (siteName and (' at ' .. siteName) or '') .. (s.steps and '. Press W to set it down.' or '. Hold S to set it down.'), 10)
   elseif phase == 'missed' then say('too far from the landing site to reach it now, so it is landing here.' .. (s.steps and ' Press W to set it down.' or ' Hold S to set it down.'), 10) end
 end
 
@@ -379,7 +387,7 @@ countdown = function()
     local nxt = cockpit.nextCheck(cp)
     return say('pre-flight checks first. ' .. nxt.ask .. ' Click it on the HUD, or on the panel above the windscreen.', 8)
   end
-  play('tick')
+  play('tick'); call('count')
   say(string.format('countdown started: lift-off in %d seconds. Press S to hold it.', cockpit.COUNT), 3)
 end
 
@@ -391,11 +399,11 @@ local function flip(id)
   if not did then return end
   play('switch')
   if did == 'check' then
-    play(item.sound); setHum(HUM[item.id] or 0.3)
+    play(item.sound); setHum(HUM[item.id] or 0.3); call(item.id)
     local nxt = cockpit.nextCheck(cp)
     say(item.done .. (nxt and ' Next: ' .. nxt.ask or ' All checks done. Press W to start the countdown.'), 8)
   elseif did == 'first' then say('not yet. First: ' .. item.ask, 6)
-  elseif did == 'job' then play(item.sound); say(item.done, 8)
+  elseif did == 'job' then play(item.sound); call('fixed'); say(item.done, 8)
   elseif did == 'already' then say(item.switch .. ' is on already.', 4)
   elseif cp.job then say('not that one. ' .. cp.job.ask, 6)
   else say(item.switch .. ': nothing to do with it right now.', 4) end
@@ -410,13 +418,14 @@ switchNews = function(now, dt)
     if what == 'tick' then
       play('tick', ev[2] <= 3 and 1 or 0.7)
       if ev[2] > cockpit.IGNITE_AT then say(string.format('%d...', ev[2]), 1.5) end
-    elseif what == 'ignite' then flight.press(s); say('ignition! ' .. cockpit.IGNITE_AT .. '...', 2)
+    elseif what == 'ignite' then flight.press(s); call('ignite'); say('ignition! ' .. cockpit.IGNITE_AT .. '...', 2)
     elseif what == 'liftoff' then flight.press(s)
     elseif what == 'job' then
-      play('chime')
+      play('chime'); call(ev[2].id)
       say(ev[2].light .. '. ' .. ev[2].ask .. ' Click ' .. ev[2].switch .. ' on the HUD, or on the panel above the windscreen.', 10)
       log('I', 'efRocketFlight', 'coast job ' .. ev[2].id)
     elseif what == 'missed' then
+      call('missed')
       say(ev[2].light .. ': no answer, so mission control sorted it out from the ground.', 7)
     elseif what == 'safed' then setHum(0) end
   end
@@ -469,6 +478,9 @@ local function init()
   s.steps = not M.handFlying
   cockpit = require('earthFreightRocket/cockpit')
   cp = cockpit.new()
+  radio = require('earthFreightRocket/radio')
+  rd = radio.new()
+  for id in pairs(radio.LINES) do SOUNDS['radio_' .. id] = '/vehicles/ef_rocket/sounds/radio/' .. id .. '.ogg' end
   for _, name in ipairs({ 'efr_climb', 'efr_pitch', 'efr_roll', 'efr_yaw' }) do addInput(name) end
   fresh()
 end
@@ -503,6 +515,7 @@ local function updateGFX(dt)
   if not isOurs() then return show(dt) end
   if not greeted then
     greeted = true
+    if s.steps then call('hired') end
     say(s.steps and 'first the pre-flight checks: click the switches on the HUD, or on the panel above the windscreen, top to bottom. Then press W to start the countdown. After lift-off W gives the go for each step of the flight.'
       or 'press I to light the engines, then hold W to climb.', 14)
   end
@@ -550,7 +563,7 @@ local function updateGFX(dt)
     end
   end
   if s.steps and up < -0.5 and lastUp >= -0.5 and cockpit.hold(cp) then
-    play('switch'); say('countdown held. Press W to start it again from ' .. cockpit.COUNT .. '.', 6)
+    play('switch'); call('hold'); say('countdown held. Press W to start it again from ' .. cockpit.COUNT .. '.', 6)
   end
   lastUp = up
   still = (up < 0 or s.landingGo) and legs >= 1 and vel:length() < 0.3 and still + dt or 0
@@ -586,6 +599,11 @@ local function updateGFX(dt)
   arcNews(now, height)
   switchNews(now, dt)
   stepNews(now, height)
+  if s.steps then
+    radio.watch(rd, now, height, dt)
+    local id = radio.update(rd, dt)
+    if id then play('radio_' .. id, RADIO_VOLUME) end
+  end
   show(dt)
 end
 
