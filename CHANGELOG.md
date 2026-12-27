@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 531 · 27 Dec 2026
+
+- **The EF-4 rocket's cockpit looks like a real spacecraft's now.** Each side of the dials there is a screen in its bezel with keys round it: one shows the shape of the flight, from the pad over the top to the landing site, and the other the seven engines and the tanks. Over the windscreen hangs a panel of switches, and between the seats a keypad with a green readout and a red abort handle under a striped guard.
+- The seats are now padded couches with harnesses, headrests and a hand controller on the armrest. The windows have metal frames, yellow handrails run along the walls, there is a round crew hatch at the back, bags strapped to the walls, a fire extinguisher and strip lights in the ceiling.
+- The dials and warning lights work as before. The new screens, switches, keypad and abort handle are for looks only. Your saves still work.
+
 ## Build 530 · 27 Dec 2026
 
 - **Every EF-4 rocket flight now works the same way, and you give the go for each step with W.** The rocket flies itself up to space and back down, either to the landing site you picked or back to where it took off. The HUD lists the steps: ignition, lift-off, Boost, engine cut-off, re-entry, the landing burn and touchdown. When a step is due it shows in yellow, with a beep. Press W to carry it out. In the air, if you don't press W within 10 seconds, the rocket does the step itself (sooner if waiting would be unsafe), so it never goes off course. Between steps the HUD shows what comes next, when, and roughly how long until you land.
