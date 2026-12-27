@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 524 · 27 Dec 2026
+
+- **Career sounds** now distinguish freight deliveries, parts purchases, fleet income and World Tour milestones. Choose Classic for the original cash register or Off for quiet payments. Existing saves work as before.
+
 ## Build 523 · 27 Dec 2026
 
 - **The Land Race now says "days left"** on the server page, the base map and the Base tab. It used to read "whoever holds the most in 40 days", which looked like the season's full length. The time limit itself hasn't changed, and the season in progress carries on. Your save still works.

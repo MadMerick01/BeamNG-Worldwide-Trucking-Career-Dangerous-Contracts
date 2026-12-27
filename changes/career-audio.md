@@ -1,1 +1,0 @@
-- **Career sounds** now distinguish freight deliveries, parts purchases, fleet income and World Tour milestones. Choose Classic for the original cash register or Off for quiet payments. Existing saves work as before.
