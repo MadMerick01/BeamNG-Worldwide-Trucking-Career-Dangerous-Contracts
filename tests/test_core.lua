@@ -1033,7 +1033,17 @@ do
   T.check(c:payPartsBill(shown.serial), 'paid from the box'); T.eq(c.profile.progression.balance, 4400, 'charged the bill')
   T.check(toasts[#toasts].msg:find('Bought for $600'), 'says it was paid'); F.advance(c, 1)
   T.eq(#bills, count + 1, 'paying closes the box'); T.eq(bills[#bills].open, false, 'closed')
-  T.eq(#states, 0, 'but leaves the parts menu open for the player to close')
+  T.eq(#states, 1, 'and closes the parts menu'); T.eq(states[1].state, 'play', 'back to the car')
+  -- Not paid: the menu stays open so the player can change the parts.
+  c.profile.progression.balance = 100
+  g:fit('box', 'pickup_cargo_load_box_l'); c:vehicleSpawned(); c:tick(0.1)
+  T.check(not c:payPartsBill(bills[#bills].serial), 'short of money: not paid'); T.eq(#states, 1, 'and the menu stays open')
+  -- Undo and leave: the paid parts back, nothing charged, and the menu closed.
+  local undoBill = bills[#bills]
+  T.check(not c:undoPartsBill(undoBill.serial - 1), 'an older bill is not undone'); T.eq(#states, 1, 'menu still open')
+  T.check(c:undoPartsBill(undoBill.serial), 'undone from the box'); T.eq(c.profile.progression.balance, 100, 'nothing charged')
+  T.eq(c.pendingParts, nil, 'no bill left'); T.check(toasts[#toasts].msg:find('paid parts are back'), 'says the parts are back')
+  T.eq(#states, 2, 'and closes the parts menu'); T.eq(states[2].state, 'play', 'back to the car')
 end
 
 -- The camera (camera.lua): the camera the player drives with is remembered for each car, and put
