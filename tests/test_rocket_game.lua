@@ -97,7 +97,15 @@ local function game(remote)
   newTemporalSmoothing = function() return {} end
   log = function(_, _, words) g.logged[#g.logged + 1] = words end
   gui = { message = function(words, _, kind) g.said[kind] = words end }
-  guihooks = { trigger = function(_, told) g.modes[told.mode] = told.craft; g.told = told end }
+  guihooks = { trigger = function(name, told)
+    -- The pilot's sounds go to the HUD, which plays them flat.
+    if name == 'EarthFreightRocketSound' then
+      T.check(io.open(mod .. told.path:gsub('^/', '')), told.path); T.check(not remote, 'only the pilot\'s own')
+      g.sounds[#g.sounds + 1] = told.path; g.played[told.path] = (g.played[told.path] or 0) + 1
+      return
+    end
+    g.modes[told.mode] = told.craft; g.told = told
+  end }
   obj = {
     getPosition = function() return pos + arm(ref) end, getVelocity = function() return vel end,
     getDirectionVector = function() return Y * -1 end, getDirectionVectorUp = function() return Z end,

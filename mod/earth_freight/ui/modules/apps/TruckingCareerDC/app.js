@@ -766,6 +766,16 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
           if (played && played.catch) played.catch(function (e) { soundFailed(path, e) })
         } catch (e) { soundFailed(path, e) }
       }
+      // The EF-4 rocket's cockpit, mission control's radio and its big moments, for the pilot (efRocketFlight.lua): played
+      // here, flat, because high up the game's 3D sound loses them. Only the rocket's own sound files.
+      scope.$on('EarthFreightRocketSound', function (event, data) {
+        var path = data && data.path
+        if (typeof path !== 'string' || !/^\/vehicles\/ef_rocket\/sounds\/[a-z0-9_\/]+\.ogg$/.test(path) || path.indexOf('..') >= 0) return
+        var volume = Number(data.volume)
+        kept.rocketSounds = (kept.rocketSounds || 0) + 1
+        playRaceSound(path, isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1)
+      })
+      scope.rocketSounds = function () { return kept.rocketSounds || 0 }
       loadSound(EMP_SOUND, 0.8)
       loadSound(GATE_SOUND, 0.7)
       loadSound(CASH_SOUND, 0.6)

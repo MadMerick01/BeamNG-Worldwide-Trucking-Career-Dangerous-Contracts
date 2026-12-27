@@ -1,0 +1,3 @@
+- **Mission control is much louder**, and the engines and wind go quieter while they talk, so you catch every word.
+- **Fixed:** in space the rocket's voice lines and cockpit sounds went silent. They now play at any height.
+- Nothing to do to get it, and your saves still work.
