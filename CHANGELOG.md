@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 525 · 27 Dec 2026
+
+- **Garage and freight sounds** bring repairs, cargo loading, trailer coupling and roadside finds to life. Choose Classic or Off under Career sounds on the start page to skip the new effects. Existing saves still work.
+
 ## Build 524 · 27 Dec 2026
 
 - **Career sounds** now distinguish freight deliveries, parts purchases, fleet income and World Tour milestones. Choose Classic for the original cash register or Off for quiet payments. Existing saves work as before.
