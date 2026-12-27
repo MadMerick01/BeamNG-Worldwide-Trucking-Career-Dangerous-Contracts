@@ -1588,7 +1588,7 @@ test('Gate sound: plays once each time a depot gate near the player starts to op
 })
 test('Rocket sounds: the pilot\'s cockpit, radio and big moments play here, flat, and only the rocket\'s own files', () => {
   const played = []
-  class Audio { constructor(src) { this.src = src } load() {} play() { played.push(this); return { catch() {} } } }
+  class Audio { constructor(src) { this.src = src; this.paused = true } load() {} play() { this.paused = false; played.push(this); return { catch() {} } } pause() { this.paused = true } }
   const a = app(undefined, undefined, { Audio })
   a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/radio/top.ogg', volume: 1 })
   a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/creak.ogg', volume: 0.5 })
@@ -1597,6 +1597,13 @@ test('Rocket sounds: the pilot\'s cockpit, radio and big moments play here, flat
   a.handlers.EarthFreightRocketSound({}, { path: '/vehicles/ef_rocket/sounds/boom.ogg', volume: 7 })
   assert.equal(played.length, 3, 'nothing else'); assert.equal(played[2].volume, 1, 'no louder than full')
   assert.equal(a.scope.rocketSounds(), 3)
+  // The loops: started, set and stopped from Lua's levels, and stopped when Lua goes quiet.
+  a.handlers.EarthFreightRocketLoops({}, { rumble: 0.8, rumblePitch: 1.1, wind: 0, windPitch: 1, plasma: 0, plasmaPitch: 1, hum: 0.3, humPitch: 0.99 })
+  const loops = a.scope.rocketLoops()
+  assert.ok(loops.rumble.loop && loops.rumble.volume === 0.8 && loops.rumble.playbackRate === 1.1, 'the rumble loops at its level and pitch')
+  assert.ok(loops.hum && !loops.wind, 'the hum too, and nothing silent')
+  a.handlers.EarthFreightRocketLoops({}, { rumble: 0, rumblePitch: 0.8, hum: 0.3, humPitch: 0.99 })
+  assert.equal(loops.rumble.paused, true, 'engines off, the rumble stops')
 })
 test('Hover Rhino sounds: the hum loops while it flies; each thrust press restarts its sound, and let go it fades', () => {
   const made = []

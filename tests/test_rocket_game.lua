@@ -99,6 +99,12 @@ local function game(remote)
   gui = { message = function(words, _, kind) g.said[kind] = words end }
   guihooks = { trigger = function(name, told)
     -- The pilot's sounds go to the HUD, which plays them flat.
+    if name == 'EarthFreightRocketLoops' then
+      T.check(not remote, 'only the pilot\'s own loops'); g.hudLoops = told
+      g.rumbleMost = math.max(g.rumbleMost or 0, told.rumble)
+      if told.plasma then g.plasmaMost = math.max(g.plasmaMost or 0, told.plasma) end
+      return
+    end
     if name == 'EarthFreightRocketSound' then
       T.check(io.open(mod .. told.path:gsub('^/', '')), told.path); T.check(not remote, 'only the pilot\'s own')
       g.sounds[#g.sounds + 1] = told.path; g.played[told.path] = (g.played[told.path] or 0) + 1
@@ -238,7 +244,7 @@ for i, id in ipairs({ 'batt1', 'busa', 'cabin', 'arm' }) do
   g.c.flip(id); g.run(0.5)
   T.check(g.told.steps.checks[i].done and heard(({ 'power', 'computer', 'cabin', 'pumps' })[i]), id .. ' is done, with its sound')
 end
-T.check(heard('hum') and heard('switch') and g.loops['/vehicles/ef_rocket/sounds/hum.ogg'][1] > 0.3, 'the switches click and leave a hum')
+T.check(heard('switch') and g.hudLoops.hum > 0.3, 'the switches click and leave a hum')
 T.check(g.said.efRocket:find('All checks done', 1, true) and g.told.steps.ask:find('Press W to start', 1, true) and g.told.steps.key == 'W', 'then W for the countdown')
 g.c.flip('busa'); T.check(g.said.efRocket:find('on already', 1, true), 'a check done stays done')
 -- The countdown, held with S and started again.
@@ -308,6 +314,7 @@ T.eq(plays('ignition'), 2, 'the engines light with a bang at lift-off and once m
 T.eq(plays('clamps'), 1, 'the hold-downs let go at lift-off'); T.eq(plays('boom'), 1, 'one sonic boom on the way up')
 T.eq(plays('spooldown'), 1, 'the engines wind down at cut-off'); T.eq(plays('legs'), 1, 'the legs come out before landing')
 T.check(plays('creak') >= 5, 'the frame creaks now and then in space'); T.check(g.plasmaMost > 0.8, 'and re-entry roars')
+T.check(g.rumbleMost > 0.9 and g.loops['/vehicles/ef_rocket/sounds/rumble.ogg'][1] == 0, 'the pilot hears the engines through the HUD, the 3D rumble kept quiet')
 T.check(g.told.steps.checks and not g.told.steps.checks[1].done and g.told.steps.key == '', 'down, every switch is off again for the next flight')
 local marks = 0
 for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1; T.check(words:find('out of shape by 0.0', 1, true), words) end end
@@ -363,6 +370,6 @@ end
 -- A reset high up leaves them lit, so it still comes home.
 g.launch(); g.teleport(5000); g.run(1); T.check(e('w_engines') == 1, 'still lit up high')
 T.check(plays('vent') >= 1, 'the tanks vent after touchdown')
-g = game(true); g.run(4); electrics.values.efr_power = 0.8; g.run(1); T.eq(plays('ignition'), 1, 'another player hears it light'); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
+g = game(true); g.run(4); electrics.values.efr_power = 0.8; g.run(1); T.eq(plays('ignition'), 1, 'another player hears it light'); T.check(g.loops['/vehicles/ef_rocket/sounds/rumble.ogg'][1] > 0.5, 'and its engines, in 3D'); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
 T.done('test_rocket_game')

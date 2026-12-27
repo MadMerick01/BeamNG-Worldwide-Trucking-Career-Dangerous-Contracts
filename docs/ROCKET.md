@@ -87,7 +87,9 @@ MadMerick, 27 Dec: "lets do all 10" (more sound). `tools/make_rocket_sounds.py` 
 
 MadMerick, 27 Dec: the voice lines "way too quiet", and "in space the audio seems to get lost". So the pilot's own one-shot
 sounds (the switches, the radio and the big moments) go to the career HUD as `EarthFreightRocketSound` and play there, flat:
-the game's 3D sound loses them high up. Another player's copy keeps the 3D sound. The radio files are made at about -12 LUFS,
+the game's 3D sound loses everything above about 250 km. The loops (rumble, wind, re-entry roar, cockpit hum) go the same way:
+`EarthFreightRocketLoops` sends their loudness and pitch ten times a second, the 3D copies stay at nought, and the HUD stops
+them if it hears nothing for 1.5 s. Another player's copy keeps the 3D sound. The radio files are made at about -12 LUFS,
 louder than the rumble, and while a call plays the rumble, wind and re-entry roar drop to `DUCK` (45%).
 
 ## Boost
