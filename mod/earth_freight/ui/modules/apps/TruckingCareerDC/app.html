@@ -203,6 +203,10 @@
     .ef-gauge { flex: 1 1 96px; min-width: 0; padding: 6px 8px; border: 1px solid #2a3744; border-radius: 7px; background: rgba(10,15,21,.7); cursor: pointer }
     .ef-gauge:hover { border-color: #4d6f86 }
     .ef-gauge-ready { border-color: #f5c542; box-shadow: 0 0 8px rgba(245,197,66,.35) }
+    .ef-gauge-on { border-color: #9ccbe8; box-shadow: inset 0 0 0 1px #9ccbe8 } .ef-gauge-red { border-color: #eb5757 }
+    @keyframes efGaugeGlow { 0%, 100% { box-shadow: 0 0 0 rgba(245,197,66,0) } 50% { box-shadow: 0 0 12px rgba(245,197,66,.95) } } .ef-gauge-lit { border-color: #f5c542; animation: efGaugeGlow 1.6s ease-in-out infinite }
+    .ef-gauge-go { display: inline-block; margin-top: 5px; padding: 2px 8px; border: 1px solid #4d6f86; border-radius: 10px; font-size: 11px; font-weight: bold; color: #9ccbe8; white-space: nowrap } .ef-gauge-go::after { content: ' \203A' }
+    .ef-gauge-lit .ef-gauge-go { border-color: #f5c542; background: #f5c542; color: #0a0f15 } .ef-gauge-red .ef-gauge-go { border-color: #eb5757; color: #f2f6f5 }
     .ef-gauge-l { font: bold 10px sans-serif; letter-spacing: 1.5px; color: #7d8b88; text-transform: uppercase }
     .ef-gauge-v { margin: 2px 0 4px; font-size: 14px; font-weight: bold; overflow-wrap: anywhere }
     .ef-gauge-v small { font-weight: normal; color: #7d8b88 }
@@ -1785,15 +1789,17 @@
             <div class="ef-bay-name">{{data.car.name || (data.fleet.driving && data.fleet.driving.name) || 'Get in your car'}}</div>
             <div class="ef-bay-sub"><span ng-if="data.car.value != null">Worth ${{data.car.value | number:0}}</span><span ng-if="data.space"> &middot; {{data.space.slots}} cargo slots, {{mass(data.space.kg)}}</span></div>
             <div class="ef-gauges">
-              <div ng-if="data.car" class="ef-gauge" role="button" tabindex="0" ng-click="gTool('repair')" data-ef-cab="tap" title="Repair">
-                <div class="ef-gauge-l">Condition</div>
+              <div ng-if="data.car" class="ef-gauge" role="button" tabindex="0" ng-click="gTool('repair')" data-ef-cab="tap" title="Condition and repairs" ng-class="{'ef-gauge-red': data.repairOwed > 0 || data.car.repair > 0, 'ef-gauge-on': gToolOpen('repair')}">
+                <div class="ef-gauge-l">Condition and repairs</div>
                 <div class="ef-gauge-v" ng-style="{color: carHurt(data) ? '#eb5757' : '#6fcf97'}">{{data.car.repair > 0 ? 'Repair $' + (data.car.repair | number:0) : 'No damage'}}</div>
                 <div class="ef-gauge-bar"><i ng-style="{width: (carCondition(data) * 100) + '%', background: carHurt(data) ? '#eb5757' : '#6fcf97'}"></i></div>
+                <span class="ef-gauge-go"><span ng-if="data.repairOwed > 0">Pay ${{data.repairOwed | number:0}} owed</span><span ng-if="!(data.repairOwed > 0) && data.repairQuote != null">Repair {{data.repairQuote > 0 ? '$' + (data.repairQuote | number:0) : 'free'}}</span><span ng-if="!(data.repairOwed > 0) && data.repairQuote == null">Get a quote</span></span>
               </div>
-              <div ng-if="data.fuel" class="ef-gauge" role="button" tabindex="0" ng-click="gTool('fuel')" data-ef-cab="tap" title="Fuel prices">
+              <div ng-if="data.fuel" class="ef-gauge" role="button" tabindex="0" ng-click="gTool('fuel')" data-ef-cab="tap" title="Fuel and refuelling" ng-class="{'ef-gauge-lit': refuelLit(data), 'ef-gauge-red': !refuelLit(data) && (data.refuel.roadside || (data.refuel.warning && !data.refuel.atPump)), 'ef-gauge-on': gToolOpen('fuel')}">
                 <div class="ef-gauge-l">Fuel</div>
                 <div class="ef-gauge-v">{{volume(data.fuel.litres)}} <small>of {{volume(data.fuel.capacity)}}</small></div>
                 <div class="ef-gauge-bar"><i ng-style="{width: fuelShare(data) * 100 + '%', background: fuelShare(data) < 0.15 ? '#eb5757' : '#6fcf97'}"></i></div>
+                <span class="ef-gauge-go" ng-if="data.refuel"><span ng-if="data.refuel.full">Tank full</span><span ng-if="!data.refuel.full && data.refuel.allowed">Refuel<span ng-if="data.refuel.cost > 0"> ${{data.refuel.cost | number:0}}</span></span><span ng-if="!data.refuel.full && !data.refuel.allowed">Fuel prices</span></span>
               </div>
               <div ng-if="data.licence" class="ef-gauge" role="button" tabindex="0" ng-click="gTool('licence')" data-ef-cab="tap" title="Your licence" ng-class="{'ef-gauge-ready': data.licence.ready}">
                 <div class="ef-gauge-l">Licence</div>
@@ -1805,8 +1811,6 @@
             </div>
           </div>
           <div ng-if="!garageBill(data)" class="ef-tools">
-            <button type="button" class="ef-tool" ng-click="gTool('repair')" data-ef-cab="tap" ng-class="{'ef-tool-red': data.repairOwed > 0 || data.car.repair > 0, 'ef-tool-on': gToolOpen('repair')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Repair</b><span><span ng-if="data.repairOwed > 0">${{data.repairOwed | number:0}} owed</span><span ng-if="!(data.repairOwed > 0) && data.repairQuote != null">{{data.repairQuote > 0 ? '$' + (data.repairQuote | number:0) : 'insured'}}</span><span ng-if="!(data.repairOwed > 0) && data.repairQuote == null">{{data.car.repair > 0 ? 'about $' + (data.car.repair | number:0) : 'get a quote'}}</span></span></button>
-            <button type="button" class="ef-tool" ng-click="refuel()" ng-disabled="!(data.refuel && data.refuel.allowed)" ng-class="{'ef-tool-red': data.refuel.roadside || (data.refuel.warning && !data.refuel.atPump)}" title="{{data.refuel.problem || ''}}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="10" height="18" rx="1"/><path d="M4 10h10M14 7l4 3v8a2 2 0 0 0 2-2V8l-3-3"/></svg><b>Refuel</b><span><span ng-if="data.refuel.full">tank full</span><span ng-if="!data.refuel.full && data.refuel.allowed">${{data.refuel.cost | number:0}}<span ng-if="data.refuel.atPump"> at the pump</span><span ng-if="!data.refuel.atPump && data.refuel.townTimes && !data.refuel.roadside"> &middot; town price</span><span ng-if="data.refuel.roadside"> &middot; roadside</span></span><span ng-if="!data.refuel.full && !data.refuel.allowed">not here</span></span></button>
             <button type="button" class="ef-tool" ng-if="data.tow" ng-click="gTool('tow')" data-ef-cab="tap" ng-class="{'ef-tool-hot': data.tow.onFoot || data.tow.owed, 'ef-tool-on': gToolOpen('tow')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10a4 4 0 1 1-4-4"/><path d="M8 2h8"/></svg><b>Tow car to you</b><span><span ng-if="data.tow.owed">${{data.tow.owed | number:0}} owed</span><span ng-if="!data.tow.owed">{{data.tow.fee > 0 ? '$' + (data.tow.fee | number:0) : 'free if stuck'}}</span></span></button>
             <button type="button" class="ef-tool" ng-if="data.recover" ng-click="gTool('recover')" data-ef-cab="tap" ng-class="{'ef-tool-on': gToolOpen('recover')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M12 16V4M7 9l5-5 5 5"/></svg><b>Recover rig</b><span>fell through?</span></button>
           </div>
@@ -1845,10 +1849,11 @@
           <div class="ef-drawer-h"><span>Fuel</span><button type="button" class="ef-drawer-x" ng-click="gTool('fuel')" data-ef-cab="tap" aria-label="Close">&times;</button></div>
             <div ng-if="data.refuel.depot">Depot reserves &middot; {{data.refuel.fuelType}} {{data.refuel.stock}} &middot; No charge</div>
             <div ng-if="!data.refuel.depot">{{data.refuel.fuelType}} in {{data.refuel.continent}}: ${{rate(data.refuel.pumpPricePerLitre)}} at a petrol station pump. <button type="button" class="ef-q" ng-click="help('repair')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button></div>
-            <div ng-if="data.refuel.atPump && !data.refuel.depot" style="margin-top:2px;">You are at <b>{{data.refuel.station || 'a petrol station'}}</b>. Press Refuel, or use the pump&rsquo;s own Refuel prompt: both are charged at the pump price.</div>
-            <div ng-if="!data.refuel.atPump" style="margin-top:2px;">Drive slowly up to a pump at any petrol station to fill up. Away from a pump, Refuel costs {{data.refuel.townTimes}} times as much in a town and {{data.refuel.roadsideTimes}} times as much anywhere else.</div>
+            <div ng-if="data.refuel.atPump && !data.refuel.depot" style="margin-top:2px;">You are at <b>{{data.refuel.station || 'a petrol station'}}</b>. Press <b>Refuel now</b> below, or use the pump&rsquo;s own Refuel prompt: both are charged at the pump price.</div>
+            <div ng-if="!data.refuel.atPump" style="margin-top:2px;">Drive slowly up to a pump at any petrol station to fill up: the Fuel box lights up yellow when you're there. Away from a pump, Refuel now costs {{data.refuel.townTimes}} times as much in a town and {{data.refuel.roadsideTimes}} times as much anywhere else.</div>
             <div ng-if="data.refuel.full" style="margin-top:2px;">Your tank is full.</div>
             <div ng-if="!data.refuel.full && data.refuel.litres != null" style="margin-top:2px;">Refuel: {{volume(data.refuel.litres)}} for ${{data.refuel.cost | number:0}} at ${{rate(data.refuel.pricePerLitre)}}.</div>
+            <button type="button" ng-if="!data.refuel.full && data.refuel.allowed" ng-click="refuel()" style="margin-top:6px;padding:5px 12px;background:#f5c542;color:#0a0f15;font-weight:bold;border-color:#f5c542;">Refuel now<span ng-if="data.refuel.cost > 0"> &middot; ${{data.refuel.cost | number:0}}</span></button>
             <div ng-if="data.refuel.reading" style="margin-top:2px;">Reading your fuel gauge...</div>
           </div>
         <div ng-if="data.recover && gToolOpen('recover')" class="ef-drawer">

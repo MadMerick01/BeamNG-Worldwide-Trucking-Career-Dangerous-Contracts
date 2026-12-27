@@ -120,7 +120,7 @@ Changed your mind? Press Cancel VIP run on the timing panel, then Confirm cancel
 A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
-The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition, Fuel and Licence gauges, and a tool board beside it: Repair, Refuel, Tow car to you and Recover rig. Press a tool or a gauge to open it underneath, and press it again to close it.
+The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition and repairs, Fuel and Licence boxes, and Tow car to you and Recover rig beside it. Press a box or a button to open it underneath, and press it again to close it. Condition and repairs is where you get a repair quote and repair, and Fuel is where you refuel.
 The Garage shop has a Car yard for new vehicles, a Used lot for second-hand cars, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
@@ -147,7 +147,7 @@ You need a Pilot licence to buy one and to take jobs in it. It costs {pilotPrice
 It comes with three XL cargo boxes, the same ones your trucks use, that carry {packhorseLoad} between them. Each sits in its own slot in the hold: front, middle or rear. Take them out or put them back in the parts menu. A full load makes it slower to climb and harder to stop.
 Fly to the pickup, land close to it and stop, then load. A hover doesn't count: it has to be on the ground. Deliver in the same way.
 It can be damaged like a truck, and a broken rotor or engine is a costly repair. Repairs, towing, insurance and fuel says who pays. The Waler help section says what can break.
-It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel button as your trucks, at the same prices. The Waler help section has the controls.
+It has a {packhorseTank} tank of diesel, half full when you buy it. Fuel comes from the same pumps and the same Refuel now button as your trucks, at the same prices. The Waler help section has the controls.
 
 # licence | Licences
 Every career starts on a Learner (L) licence. Your licence says which rigs you can buy and take jobs in: its own class and every class below it.
@@ -194,14 +194,14 @@ Finish your job before you add or park a trailer: the load is split between them
 # repair | Repairs, towing, insurance and fuel
 Your insurance pays to fix crash damage, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.
 With no job on, a crash costs {crashNoJob} of what your truck is worth, at least {crashNoJobMin}, paid straight away.
-To fix crash damage, stop, then reset the truck, or press Repair on the Garage tab's tool board. Both are free. A flat tyre is fixed the same way.
+To fix crash damage, stop, then reset the truck, or press Condition and repairs on the Garage tab, then Repair. Both are free. A flat tyre is fixed the same way.
 Other damage, like small knocks or a part that breaks, such as the clutch, is a normal repair. Press Repair, then Get repair quote, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off. Resetting with that damage on the truck charges the same repair.
 Resetting while you're moving counts as a crash, so pull up first.
 Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job.
 The game's reset puts your truck back where you last loaded or delivered a job, if that's newer than your last reset, so your trailers are still there.
 Dangerous contracts keep their own rules: repairs cost money there, and after a serious crash you can claim insurance, which fixes your car but loses the contract. A claim costs at least {insuranceMin}, and more the richer you are.
 If you're short, what you owe comes out of your next deliveries, {debtShare} of each, and buying is off until it's paid.
-Fuel is cheapest at a petrol station: drive slowly up to a pump. Refuelling anywhere else costs {townFuelTimes} times the pump price.
+Fuel is cheapest at a petrol station: drive slowly up to a pump, and the Fuel box on the Garage tab lights up yellow. Press it, then Refuel now, to fill your tank. Refuelling anywhere else costs {townFuelTimes} times the pump price.
 
 # relocate | Relocate
 Move your empty car anywhere in the world. The price depends on what you move: the licence class of your truck with its trailers, from {relocateLearner} for a Learner car to {relocateRoadTrain} for a road train. The loading dock at the top of the Relocate tab shows your class and every class's price.
