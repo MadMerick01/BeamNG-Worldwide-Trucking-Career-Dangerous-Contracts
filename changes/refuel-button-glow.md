@@ -1,4 +1,0 @@
-- **Refuelling and repairs now live in the boxes on the Garage tab.** Press the Fuel box to see fuel prices and a Refuel now button, the same way the Condition box opens your repair quote. The separate Repair and Refuel buttons are gone, and Tow car to you and Recover rig stay where they were.
-- The Condition box is now called Condition and repairs.
-- Each box now has a small button along its bottom, such as Get a quote or Refuel $40, so it's clear you can press it.
-- The Fuel box lights up yellow when you stop at a petrol station pump with room in your tank, so you can see where to refuel. Your save still works.

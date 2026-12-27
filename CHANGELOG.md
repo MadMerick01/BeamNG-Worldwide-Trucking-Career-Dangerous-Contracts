@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 520 · 27 Dec 2026
+
+- **Refuelling and repairs now live in the boxes on the Garage tab.** Press the Fuel box to see fuel prices and a Refuel now button, the same way the Condition box opens your repair quote. The separate Repair and Refuel buttons are gone, and Tow car to you and Recover rig stay where they were.
+- The Condition box is now called Condition and repairs.
+- Each box now has a small button along its bottom, such as Get a quote or Refuel $40, so it's clear you can press it.
+- The Fuel box lights up yellow when you stop at a petrol station pump with room in your tank, so you can see where to refuel. Your save still works.
+
 ## Build 519 · 27 Dec 2026
 
 - **Paying for parts takes you straight back to your car.** In Buy parts, press Pay and then Yes, pay on the parts bill box, and the parts menu closes on its own, with your camera as it was. You no longer need to press Escape. Fitting cargo boxes to a trailer works the same way and puts you back in your truck.
