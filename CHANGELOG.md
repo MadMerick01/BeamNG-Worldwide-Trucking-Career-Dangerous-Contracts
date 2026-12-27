@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 537 · 27 Dec 2026
+
+- **The rocket sounds much bigger.** The engines light with a crack and a roar, the hold-downs clunk as you leave the pad, and you hear a sonic boom on the way up. At engine cut-off the engines wind down, and in space the frame creaks now and then as it cools. Re-entry roars and crackles louder as the glow builds. Before landing the legs whine out and lock with a clunk, and after touchdown the engines wind down and the tanks hiss as they vent. Other players online hear these too.
+- Mission control now counts you down out loud from ten, then calls the ignition.
+- Every coast warning now has its own radio call: tank pressure, stale air, fogged windows and the slow roll.
+- Nothing to do to get it, and your saves still work.
+
 ## Build 536 · 27 Dec 2026
 
 - **Confirm and go to the rocket:** on the Hire EF-4 Rocket tab, once you've clicked a landing site on the map, a yellow button under the map hires the rocket in one press, closes the map and puts you straight in the cockpit. No more scrolling back up to Hire EF-4 Rocket and Confirm hire. Your saves still work.
