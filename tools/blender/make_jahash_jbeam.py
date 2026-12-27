@@ -26,6 +26,12 @@ from jahash_skin import textures  # noqa: E402
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_jahash'
 BLUR, UNSEEN = 'efj_prop_blur_on', 'efj_unseen'         # what the game swaps in once the propeller is up to speed
+# The blur's layers: (material key, electrics value, what the game swaps in). The first disc and ring come in once the
+# propeller is up to speed, the others as the power rises (sound.lua's BLUR_MID and BLUR_FULL), so it thickens and its
+# yellow tip ring brightens.
+BLURS = [('blur', 'efj_blur', BLUR), ('blur_tip', 'efj_blur', 'efj_prop_tip_on'),
+         ('blur_mid', 'efj_blur_mid', 'efj_prop_mid_on'), ('blur_mid_tip', 'efj_blur_mid', 'efj_prop_mid_tip_on'),
+         ('blur_full', 'efj_blur_full', 'efj_prop_full_on'), ('blur_full_tip', 'efj_blur_full', 'efj_prop_full_tip_on')]
 CRACKED = 'efj_glass_cracked'                           # and once the glass has broken: the Waler's cracks
 
 # Weight with the pilot and nothing else, balance point (y, z) and inertia about it (pitch, roll, yaw; kg m2). Weight and
@@ -117,7 +123,8 @@ PROPS = [('efj_prop', 'efj_prop', 'y', -1),                                     
          ('efj_aileron', 'efj_aileron_l', 'x', -L.AILERON_DEG), ('efj_aileron', 'efj_aileron_r', 'x', L.AILERON_DEG),
          ('efj_elevator', 'efj_elevator', 'x', L.ELEVATOR_DEG),
          ('efj_rudder', 'efj_rudder_l', 'z', L.RUDDER_DEG), ('efj_rudder', 'efj_rudder_r', 'z', L.RUDDER_DEG),
-         ('efj_hatch', 'efj_hatch', 'x', L.HATCH_OPEN_DEG)]
+         ('efj_hatch', 'efj_hatch', 'x', L.HATCH_OPEN_DEG),
+         ('efj_lever', 'efj_power_lever', 'x', L.LEVER_TRAVEL_DEG)]                     # 0 at idle, 1 at full, below 0 in reverse
 
 
 def hinge_nodes(mesh):
@@ -129,7 +136,7 @@ def hinge_nodes(mesh):
         return right, (inner if side == 'r' else outer), right[:-1] + 't'
     if mesh.startswith(('efj_elevator', 'efj_rudder')):
         return 'erb', 'elb', 'ert'
-    ring = {'efj_prop': 'n1', 'efj_hatch': 't1'}[mesh]
+    ring = {'efj_prop': 'n1', 'efj_hatch': 't1', 'efj_power_lever': 'c0'}[mesh]
     return ring + 'fr', ring + 'fl', ring + 'rr'
 
 
@@ -413,8 +420,8 @@ def build():
                      NONE, -20000, 20000, 0, round(per, 4)]
                     for axis, way, needles in (('y', -1, G.NEEDLES + [G.HORIZON, G.SLIP]), ('x', 1, [G.WINGS])) for name, value, per, *_ in needles],
         # Up to speed, the blades give way to a blur. 'off' is each mesh's own material: the game puts that back itself.
-        'glowMap': {MATERIALS[key][0]: {'simpleFunction': {'efj_blur': 1}, 'off': MATERIALS[key][0], 'on': on}
-                    for key, on in (('blur', BLUR), ('blade', UNSEEN), ('blade_tip', UNSEEN))}
+        'glowMap': {MATERIALS[key][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[key][0], 'on': on}
+                    for key, value, on in BLURS + [('blade', 'efj_blur', UNSEEN), ('blade_tip', 'efj_blur', UNSEEN)]}
                    | {MATERIALS['glass'][0]: {'simpleFunction': {'efj_lost_glass': 1}, 'off': MATERIALS['glass'][0], 'on': CRACKED}}
                    # A lit warning light shows its place on the dials' picture.
                    | {MATERIALS[f'lamp{i}'][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[f'lamp{i}'][0], 'on': MATERIALS['dial'][0]}
@@ -488,12 +495,13 @@ def materials():
                 if worn[2]:
                     del stage['roughnessFactor']
                     stage['roughnessMap'] = worn[2]
-    blur = MATERIALS['blur']
-    flat(BLUR, blur[1], blur[4])
+    for key, _value, on in BLURS:
+        flat(on, MATERIALS[key][1], MATERIALS[key][4])
     out[CRACKED] = {**out[MATERIALS['glass'][0]], 'name': CRACKED, 'mapTo': CRACKED,
                     'Stages': [{'colorMap': '/vehicles/ef_packhorse/textures/efp_cracked.color.png', 'diffuseColor': [1, 1, 1, 1]}, {}, {}, {}]}
     flat(UNSEEN, (0, 0, 0), 0)
-    flat(blur[0], (0, 0, 0), 0)         # the disc is unseen until it is swapped in
+    for key, _value, _on in BLURS:      # the disc is unseen until it is swapped in
+        flat(MATERIALS[key][0], (0, 0, 0), 0)
     for i in range(len(G.LAMPS)):       # and so are the lit warning lights
         flat(MATERIALS[f'lamp{i}'][0], (0, 0, 0), 0)
     name = MATERIALS['dial'][0]         # the instrument faces are lit from behind

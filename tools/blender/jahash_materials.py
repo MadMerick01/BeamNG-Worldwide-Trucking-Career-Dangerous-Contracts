@@ -27,6 +27,12 @@ MATERIALS = {
     'blade': ('efj_blade', (0.029, 0.031, 0.034), 0.5, 0, 1, 0),
     'blade_tip': ('efj_blade_tip', (0.90, 0.48, 0.02), 0.45, 0, 1, 0),
     'blur': ('efj_prop_still', (0.05, 0.05, 0.05), 0.6, 0, 0.18, 0),            # unseen until the propeller is up to speed
+    # The blur's yellow tip ring, and two more layers of disc and ring that come in with power (BLURS in make_jahash_jbeam.py)
+    'blur_tip': ('efj_prop_tip_still', (0.90, 0.48, 0.02), 0.6, 0, 0.22, 0),
+    'blur_mid': ('efj_prop_mid_still', (0.04, 0.04, 0.045), 0.6, 0, 0.16, 0),
+    'blur_mid_tip': ('efj_prop_mid_tip_still', (0.95, 0.55, 0.03), 0.6, 0, 0.3, 0),
+    'blur_full': ('efj_prop_full_still', (0.03, 0.03, 0.035), 0.6, 0, 0.2, 0),
+    'blur_full_tip': ('efj_prop_full_tip_still', (1.0, 0.62, 0.05), 0.6, 0, 0.45, 0),
     'dial': ('efj_dials', (0.5, 0.5, 0.5), 0.35, 0, 1, 0),                      # every instrument face and label
     'mark': ('efj_gauge_mark', (0.85, 0.85, 0.80), 0.5, 0, 1, 0.5),
     'needle': ('efj_gauge_needle', (0.95, 0.25, 0.02), 0.5, 0, 1, 0.6),

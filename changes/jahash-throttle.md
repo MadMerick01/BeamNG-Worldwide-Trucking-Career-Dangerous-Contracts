@@ -1,0 +1,5 @@
+- **The Jahash's power is much easier to see and hear.** The HUD shows the power setting in large numbers with a bar, and says when the engine is spooling up, winding down or at full power.
+- The big black power lever between the Jahash's seats now moves with the power, forward for more and back behind idle when you reverse. Other players see it move too.
+- The Jahash's engine sounds different all the way from idle to full: a hollow whup at idle, a rasping roar at full power, and a falling whistle when you pull the power back.
+- The Jahash's propeller blur gets thicker, and its yellow tip ring brighter, as the power rises.
+- Delete the old ZIP before installing the new one if you install it by hand. Your saves still work.

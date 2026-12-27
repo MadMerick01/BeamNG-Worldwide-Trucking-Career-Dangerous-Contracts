@@ -438,6 +438,28 @@ do
   playerInfo.anyPlayerSeated = false; n = #g.modes; g.run(1); T.eq(#g.modes, n, 'with nobody in it, it says nothing')
 end
 
+-- The throttle is seen, heard and told: the lever, the blur, the full-power roar, the idle whup and the wind-down.
+do
+  local g = running({ fuel = 200 })
+  T.eq(electrics.values.efj_lever, 0, 'the lever stands at idle'); T.eq(g.modes[#g.modes].power, 0, 'and the dash is told so')
+  T.eq(electrics.values.efj_blur_mid + electrics.values.efj_blur_full, 0, 'idling, the blur is thin')
+  local idle = { flat = g.volume.prop_flat, roar = g.volume.prop_power }
+  T.check(idle.flat > 0.2 and idle.roar < 0.02, 'idling, it whups and does not roar')
+  g.c.setBrake(1); g.c.setLever(1); g.step()
+  T.eq(electrics.values.efj_lever, 1, 'the lever goes to full'); T.eq(g.modes[#g.modes].power, 100, 'and the dash is told at once')
+  T.check(g.modes[#g.modes].engine < 50, 'while the engine is still catching up')
+  local n = #g.modes; g.run(1); T.near(#g.modes - n, 10, 2, 'ten times a second while the power moves')
+  g.run(5)
+  T.eq(electrics.values.efj_blur_full, 1, 'at full power the blur is at its thickest')
+  T.check(g.volume.prop_power > 0.7 and g.volume.prop_flat < 0.02, 'it roars and the whup has gone (' .. g.volume.prop_power .. ')')
+  T.eq(g.volume.spool_down, 0, 'nothing winds down while the power holds')
+  g.c.setLever(0); g.run(0.5)
+  T.check(g.volume.spool_down > 0.2, 'pulling back, it winds down audibly (' .. g.volume.spool_down .. ')')
+  g.run(8)
+  T.check(g.volume.spool_down < 0.02 and g.volume.prop_flat > 0.2, 'and back at idle it whups again')
+  g.c.setBrake(0); g.run(2, { lever = -1 }); T.check(electrics.values.efj_lever < 0, 'in reverse the lever goes behind idle')
+end
+
 -- The rest of the glue.
 do
   local g = flying({ fuel = 200 }, 300, 200, 0.6)
@@ -456,7 +478,7 @@ do
   -- Another player's copy is never pushed, but it is seen and heard. Nor is one nobody has sat in.
   g = start({ remote = true }); T.eq(g.pushes, 0, 'another player\'s is never pushed')
   electrics.values.efj_rpm, electrics.values.efj_ng, electrics.values.efj_power = 2000, 1, 0.8; g.run(1)
-  T.check(electrics.values.efj_blur == 1 and g.volume.prop > 0.5, 'but its propeller is seen and heard')
+  T.check(electrics.values.efj_blur == 1 and electrics.values.efj_blur_full == 1 and g.volume.prop_power > 0.5, 'but its propeller is seen and heard')
   g = start({ seated = false }); T.eq(g.pushes, 0, 'nor one the player never sat in'); T.eq(g.told.parkingbrake, 1, 'parked')
 end
 -- ===== Damage ============================================================================================================

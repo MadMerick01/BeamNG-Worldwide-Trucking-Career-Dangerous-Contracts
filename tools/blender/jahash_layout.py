@@ -27,6 +27,10 @@ SURFACES = {
     'efj_rudder_l': (1.925, TAIL_HINGE_Y, 2.9), 'efj_rudder_r': (-1.925, TAIL_HINGE_Y, 2.9),
 }
 
+# The power lever: where it turns, and how far it leans back at idle and forward at full (degrees about x; forward is +).
+POWER_LEVER = (0.065, -1.7, 1.73)
+LEVER_IDLE_DEG, LEVER_TRAVEL_DEG = -26, 52
+
 EYE = (0.41, -1.22, 2.39)               # the pilot's, on the left
 NOSE_WHEEL, MAIN_WHEEL = (0.0, -3.61), (1.5, 1.25)
 NOSE_R, MAIN_R = 0.275, 0.472

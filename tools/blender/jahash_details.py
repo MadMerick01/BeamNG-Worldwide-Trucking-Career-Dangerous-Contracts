@@ -398,12 +398,24 @@ def cockpit():
     # Between the seats: the pedestal, with the engine's three levers, the trim wheel and the flap lever.
     m.bevel_box(-0.12, 0.12, -1.92, -1.42, FLOOR, 1.72, 'inner', 0.02, 2)
     m.bevel_box(-0.1, 0.1, -1.84, -1.5, 1.715, 1.735, 'graphite', 0.006)
-    for x, lean, mat in ((0.065, -14, 'gasket'), (0.02, -4, 'ivory'), (-0.025, 8, 'red')):
+    for x, lean, mat in ((0.065, None, 'gasket'), (0.02, -4, 'ivory'), (-0.025, 8, 'red')):
         m.box(x - 0.004, x + 0.004, -1.8, -1.6, 1.734, 1.7365, 'gasket')
+        if lean is None:                # the power lever moves, so it is a mesh of its own: power_lever()
+            continue
         p = Mesh()
         p.box(-0.004, 0.004, -0.008, 0.008, 0, 0.13, 'alloy')
         p.bevel_box(-0.017, 0.017, -0.02, 0.02, 0.12, 0.165, mat, 0.01, 2)
         m.add(p, Matrix.Translation((x, -1.7, 1.73)) @ Matrix.Rotation(math.radians(lean), 4, 'X'))
+    # Beside the power lever's slot, a scale the pilot can read at a glance: white marks every quarter, from IDLE at the back
+    # to a red FULL at the front, and a yellow stretch behind idle for reverse.
+    x0, (_, y0, z0) = 0.075, L.POWER_LEVER
+    reach = 0.165                       # from the pivot to the top of the knob
+    for i in range(5):
+        a = math.radians(L.LEVER_IDLE_DEG + L.LEVER_TRAVEL_DEG * i / 4)
+        y = y0 - reach * math.sin(a) * 0.62
+        m.box(x0, x0 + (0.022 if i in (0, 4) else 0.014), y - 0.003, y + 0.003, 1.734, 1.739, 'red' if i == 4 else 'ivory')
+    back = y0 - reach * 0.62 * math.sin(math.radians(L.LEVER_IDLE_DEG))
+    m.box(x0, x0 + 0.01, back + 0.006, back + 0.028, 1.734, 1.738, 'yellow')
     m.box(-0.079, -0.071, -1.8, -1.6, 1.734, 1.7365, 'gasket')
     m.tube([(-0.075, -1.73, 1.73), (-0.075, -1.75, 1.83)], 0.006, 'alloy', 6)
     m.bevel_box(-0.092, -0.058, -1.765, -1.735, 1.82, 1.84, 'alloy', 0.006)
@@ -424,6 +436,17 @@ def cockpit():
     m.box(-0.001, 0.001, -1.568, -1.566, 2.575, 2.625, 'red')
     m.tube([(0, -1.6, 2.63), (0, -1.56, 2.72)], 0.008, 'gasket', 6)
     return m
+
+
+def power_lever():
+    """The power lever, standing at idle, about its pivot (L.POWER_LEVER): the game leans it forward with the throttle. Bigger
+    than the others, with a fat black knob and a white band, so it can be seen from the seat and from the corner of an eye."""
+    p = Mesh()
+    p.box(-0.005, 0.005, -0.009, 0.009, 0, 0.13, 'alloy')
+    p.bevel_box(-0.03, 0.03, -0.022, 0.022, 0.12, 0.168, 'gasket', 0.012, 2)
+    p.bevel_box(-0.031, 0.031, -0.023, 0.023, 0.138, 0.148, 'ivory', 0.004)
+    m = Mesh()
+    return m.add(p, Matrix.Translation(L.POWER_LEVER) @ Matrix.Rotation(math.radians(L.LEVER_IDLE_DEG), 4, 'X'))
 
 
 def hatch():

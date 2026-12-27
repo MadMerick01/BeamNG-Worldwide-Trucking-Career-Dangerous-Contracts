@@ -506,6 +506,32 @@
     141.0
    ],
    [
+    "efj_lever",
+    "efj_power_lever",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    52
+   ],
+   [
     "efj_aspd",
     "efj_needle_speed",
     "c0fr",
@@ -1085,6 +1111,41 @@
     },
     "off": "efj_prop_still",
     "on": "efj_prop_blur_on"
+   },
+   "efj_prop_tip_still": {
+    "simpleFunction": {
+     "efj_blur": 1
+    },
+    "off": "efj_prop_tip_still",
+    "on": "efj_prop_tip_on"
+   },
+   "efj_prop_mid_still": {
+    "simpleFunction": {
+     "efj_blur_mid": 1
+    },
+    "off": "efj_prop_mid_still",
+    "on": "efj_prop_mid_on"
+   },
+   "efj_prop_mid_tip_still": {
+    "simpleFunction": {
+     "efj_blur_mid": 1
+    },
+    "off": "efj_prop_mid_tip_still",
+    "on": "efj_prop_mid_tip_on"
+   },
+   "efj_prop_full_still": {
+    "simpleFunction": {
+     "efj_blur_full": 1
+    },
+    "off": "efj_prop_full_still",
+    "on": "efj_prop_full_on"
+   },
+   "efj_prop_full_tip_still": {
+    "simpleFunction": {
+     "efj_blur_full": 1
+    },
+    "off": "efj_prop_full_tip_still",
+    "on": "efj_prop_full_tip_on"
    },
    "efj_blade": {
     "simpleFunction": {
