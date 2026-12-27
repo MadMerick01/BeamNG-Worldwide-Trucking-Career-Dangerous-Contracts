@@ -303,6 +303,7 @@ On a gamepad the right trigger is W.
 # rocketarc | Rocket: fly an arc to a landing site
 Instead of landing back where it took off, the rocket can fly a big arc and land somewhere else, up to {rocketRange} away: from New Zealand to Australia, say.
 On the Hire EF-4 Rocket tab, click a spot on the map under Landing site, before you hire it or while it stands on the ground. It lands at the town nearest your click, on its car park when the game knows one. The ring shows how far it can go. Clear takes the site away.
+Before you hire it, Confirm and go to the rocket under the map hires it in one press for {heliFee}, closes the map and puts you in the cockpit.
 The steps are the same as for any flight, with W for each one. The Arc flies the rest: up on Boost, over the top at about 370 km, back down through the air belly first and on to the town. A long arc takes about 16 minutes, hardly longer than going up and back.
 If the ground at the town has not loaded yet, it waits 2 km up until it has. Then it comes down and waits 40 m above the ground for your W to set it down.
 If it ends up too far from the town to reach it, it lands where it is instead.

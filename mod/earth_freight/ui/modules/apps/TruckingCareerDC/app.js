@@ -1826,6 +1826,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
+      // Confirm and go to the rocket, under the landing-site map once a site is picked: hires it in one press (no second
+      // Confirm hire) and closes the HUD's page, so the player is straight in the cockpit.
+      scope.rocketGo = function () {
+        var r = scope.data.heli && !scope.data.heli.hired && scope.data.heli.rocket
+        if (!r || !r.hireAllowed || !r.arc || !r.arc.site) return
+        core("hireHeli('rocket', true)")
+        scope.closeDesk()
+      }
       // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
       scope.rocketArc = function () {
         var h = scope.data && scope.data.heli

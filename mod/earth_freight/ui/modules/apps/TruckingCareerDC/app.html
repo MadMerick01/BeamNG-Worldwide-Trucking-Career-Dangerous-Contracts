@@ -2997,6 +2997,8 @@
               <button type="button" ng-if="rocketArc().canPick" ng-click="rocketClearSite()" data-ef-cab="tap" style="margin-left:6px;padding:1px 8px;">Clear</button></div>
             <div class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map></div>
             <div ng-if="rocketArc().feedback" role="status" style="font-size:13px;color:#f2c94c;">{{rocketArc().feedback}}</div>
+            <button type="button" ng-if="rocketArc().site" class="ef-rocket-go" ng-click="rocketGo()" ng-disabled="!data.heli.rocket.hireAllowed" data-ef-cab="departure" ng-style="{opacity: data.heli.rocket.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;background:#f2c94c;color:#0a0f15;font-weight:bold;border-color:#f2c94c;">Confirm and go to the rocket &middot; ${{data.heli.fee | number:0}}</button>
+            <div ng-if="rocketArc().site && data.heli.rocket.problem" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.heli.rocket.problem}}</div>
           </div>
         </div>
         <div ng-if="data.heli && !data.heli.hired && tab === 'heli'" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">

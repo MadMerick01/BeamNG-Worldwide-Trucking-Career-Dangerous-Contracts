@@ -268,6 +268,15 @@ do
   c.backArmed = false; c:backToCar(); T.check(c:backToCar(), 'standing on its legs is landed'); c:vehicleSpawned(); c:tick(0.1)
   T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
 end
+-- Confirm and go to the rocket, under the landing-site map: one press hires it. Only the rocket, and never past a problem.
+do
+  local c, _, g = game(true, heli.PACKHORSE)
+  g.configParts[heli.ROCKET.config] = { body = 'ef_rocket' }
+  T.check(not c:hireHeli('plane', true), 'not for the Jahash: it still asks')
+  T.check(c:hireHeli('rocket', true), 'hired in one press'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.eq(g.spawns[#g.spawns].config, heli.ROCKET.config, 'the rocket spawned')
+  c:vehicleSpawned(); c:tick(0.1); T.check(not c:hireHeli('rocket', true), 'not again while hired')
+end
 
 -- Back to my car from high up, straight above it (MadMerick, 26 Dec): Earth takes the craft down first, so the car never turns up in the sky.
 for _, craft in ipairs({ { 'rocket', heli.ROCKET, 'ef_rocket' }, { 'heli', heli.PACKHORSE, 'ef_packhorse' }, { 'plane', heli.JAHASH, 'ef_jahash' } }) do

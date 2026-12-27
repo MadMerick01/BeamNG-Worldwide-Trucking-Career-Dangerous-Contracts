@@ -5618,7 +5618,7 @@ function M.payInsurance() return cabAction('receipt', function() return ensure()
 function M.getOut() return safely(function() return ensure():getOut() end) end
 function M.refuel() return safely(function() return ensure():refuel() end) end
 -- which = 'plane' for the Jahash, 'rocket' for the rocket, or nothing for the helicopter.
-function M.hireHeli(which) return safely(function() return ensure():hireHeli(which) end) end
+function M.hireHeli(which, now) return safely(function() return ensure():hireHeli(which, now == true) end) end
 -- Called from inside the Hover Rhino when Thrust up or Thrust down is pressed or let go (earthFreightHover.lua).
 function M.rhinoThrust(which, held) return safely(function() return ensure():rhinoThrust(which, held) end) end
 function M.backToCar() return safely(function() return ensure():backToCar(false) end) end
