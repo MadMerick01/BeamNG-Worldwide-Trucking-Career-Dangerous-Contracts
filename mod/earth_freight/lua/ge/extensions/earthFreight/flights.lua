@@ -13,6 +13,7 @@ local places = require('earthFreight/places')
 local jobs = require('earthFreight/jobs')
 local trialRuns = require('earthFreight/trialRuns')
 local distanceUnits = require('earthFreight/distanceUnits')
+local kelpie = require('earthFreight/kelpie')
 local M = {}
 
 local dollars = pricing.dollars
@@ -25,6 +26,8 @@ M.SIGHTSEEING = { model = 'moonhawk', key = 'earth_freight_sightseeing',
 function M.attach(c)
   -- The race car is a hire too (trialRuns.lua).
   trialRuns.attach(c)
+  -- And the Kelpie, which comes out beside the truck instead of in its place (kelpie.lua).
+  kelpie.attach(c)
   -- The hire is one shipped with this mod (heli.HIRE: the Waler), or nil for the Bell 407.
   function c:shippedHire() return heli.HIRE end
   function c:flyingTruck() return self:shippedHire() == heli.FLYING_TRUCK end
@@ -41,6 +44,7 @@ function M.attach(c)
   function c:heliTab()
     if self.hire and self.hire.plane then return 'Hire EF-3 Jahash tab' end
     if self.hire and self.hire.rocket then return 'Hire EF-4 Rocket tab' end
+    if self.hire and self.hire.kelpie then return 'Hire EF-5 Kelpie tab' end
     return self:shippedHire() == heli.PACKHORSE and 'Hire EF-2 Waler tab' or 'Heli tab'
   end
 
@@ -136,6 +140,7 @@ function M.attach(c)
   function c:awayText()
     if self.hire and self.hire.trial then return 'You are in the race car. Press Back to my car on the Time Trials tab first.' end
     if self.hire and self.hire.sightseeing then return 'You are sightseeing. Press Return to your job first.' end
+    if self.hire and self.hire.kelpie then return 'You have the Kelpie out. Press Back to my car on the ' .. self:heliTab() .. ' first.' end
     return 'You are flying a hired ' .. self:craftName() .. '. Press Back to my car on the ' .. self:heliTab() .. ' first.'
   end
 
@@ -252,6 +257,7 @@ function M.attach(c)
   -- which goes back without asking and, with no teleport, swaps where the helicopter lies.
   function c:backToCar(forced)
     local h = self.hire
+    if h and h.kelpie then return self:kelpieBack(forced) end
     if not h or h.stage == 'spawning' or h.stage == 'swapping' then return false end
     if h.stage == 'teleporting' and not forced then
       self:awayFeedback('Teleporting back to your car. The terrain takes a few seconds to load.')
@@ -335,8 +341,10 @@ function M.attach(c)
     local h = self.hire
     if not h then
       if self.heliArmed and self:hireProblem(self.heliArmed) then self.heliArmed = false end
+      if self.kelpieArmed and self:kelpieProblem() then self.kelpieArmed = false end
       return
     end
+    if h.kelpie then return self:watchKelpie() end
     local sample = self.lastSample
     local vehicle = sample and sample.valid and sample.vehicle or nil
     local model = vehicle and vehicle.model
@@ -520,6 +528,11 @@ function M.attach(c)
       problem = self:hireProblem('rocket')
       out.rocket = { name = heli.ROCKET.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
         clearMetres = heli.CLEAR_METRES, arc = self:rocketSiteView(current) }
+      out.kelpie = self:kelpieView()
+      return out
+    end
+    if h.kelpie then
+      out.hired = self:kelpieHiredView()
       return out
     end
     local away = current and location.distance(current, h.spot)

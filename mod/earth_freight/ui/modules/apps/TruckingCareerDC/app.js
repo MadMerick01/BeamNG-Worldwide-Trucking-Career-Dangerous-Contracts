@@ -359,14 +359,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
-        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
+        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'boat', label: 'Hire EF-5 Kelpie' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
         { id: 'streetview', label: 'Street View' }, { id: 'freeroam', label: 'Freeroam' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
-        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane', 'rocket'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane', 'rocket', 'boat'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
@@ -436,7 +436,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.setTab(shown.indexOf(last) >= 0 ? last : shown[0])
       }
       // The help section for each tab, for the desk's ? button.
-      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', home: 'base',
+      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', boat: 'kelpie', home: 'base',
         streetview: 'extras', freeroam: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
@@ -471,7 +471,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // Truckers asking to join the player's corp, online.
         home: function (d) { return corpAsks(d) > 0 },
         relocate: function (d) { return !!(d.shipping && d.shipping.booking) },
-        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && d.beacon) },
+        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && !d.heli.hired.kelpie && d.beacon) },
         plane: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane && d.beacon) },
         rocket: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket && d.beacon) },
         // A new Mayday Rescue call, until the player has looked at it.
@@ -768,12 +768,32 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // The EF-4 rocket's cockpit, mission control's radio and its big moments, for the pilot (efRocketFlight.lua): played
       // here, flat, because high up the game's 3D sound loses them. Only the rocket's own sound files.
+      // Played here they don't follow the game's volume sliders, so the rocket has its own: Rocket sound on the rocket's tab,
+      // in steps of ROCKET_VOLUME_STEP and kept between games (MadMerick, 27 Dec: "too loud now"). Mission control stays
+      // clear over the engines: the loops play at ROCKET_LOOPS_SHARE of it.
+      var ROCKET_VOLUME_KEY = 'earthFreight.rocketVolume', ROCKET_VOLUME_DEFAULT = 0.4, ROCKET_VOLUME_STEP = 0.1, ROCKET_LOOPS_SHARE = 0.6
+      if (!kept.rocketVolume) {
+        kept.rocketVolume = { level: ROCKET_VOLUME_DEFAULT }
+        try {
+          var storedRocket = parseFloat(window.localStorage.getItem(ROCKET_VOLUME_KEY))
+          if (isFinite(storedRocket)) kept.rocketVolume.level = Math.max(0, Math.min(1, storedRocket))
+        } catch (e) {}
+      }
+      scope.rocketVolume = kept.rocketVolume
+      scope.rocketVolumePercent = function () { return Math.round(kept.rocketVolume.level * 100) }
+      scope.changeRocketVolume = function (way) {
+        var level = Math.round((kept.rocketVolume.level + (way > 0 ? 1 : -1) * ROCKET_VOLUME_STEP) * 10) / 10
+        kept.rocketVolume.level = Math.max(0, Math.min(1, level))
+        try { window.localStorage.setItem(ROCKET_VOLUME_KEY, String(kept.rocketVolume.level)) } catch (e) {}
+        applyRocketLoops()
+      }
       scope.$on('EarthFreightRocketSound', function (event, data) {
         var path = data && data.path
         if (typeof path !== 'string' || !/^\/vehicles\/ef_rocket\/sounds\/[a-z0-9_\/]+\.ogg$/.test(path) || path.indexOf('..') >= 0) return
         var volume = Number(data.volume)
         kept.rocketSounds = (kept.rocketSounds || 0) + 1
-        playRaceSound(path, isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1)
+        if (kept.rocketVolume.level <= 0) return
+        playRaceSound(path, (isFinite(volume) ? Math.max(0, Math.min(1, volume)) : 1) * kept.rocketVolume.level)
       })
       scope.rocketSounds = function () { return kept.rocketSounds || 0 }
       // And its loops, the engines' rumble, the wind, the re-entry roar and the cockpit's hum: Lua sends their loudness and pitch ten times a
@@ -781,15 +801,15 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var ROCKET_LOOPS = { rumble: '/vehicles/ef_rocket/sounds/rumble.ogg', wind: '/vehicles/ef_jahash/sounds/wind.ogg', plasma: '/vehicles/ef_rocket/sounds/plasma.ogg',
         hum: '/vehicles/ef_rocket/sounds/hum.ogg' }
       var ROCKET_LOOPS_QUIET = 1500
-      var rocketLoops = {}, rocketLoopsAt = 0
+      var rocketLoops = {}, rocketLoopsAt = 0, rocketLoopsLast = null
       var stopRocketLoops = function () {
         Object.keys(rocketLoops).forEach(function (name) { try { rocketLoops[name].pause() } catch (e) {} })
       }
-      scope.$on('EarthFreightRocketLoops', function (event, data) {
+      var applyRocketLoops = function () {
+        var data = rocketLoopsLast
         if (!data || typeof Audio === 'undefined') return
-        rocketLoopsAt = Date.now()
         Object.keys(ROCKET_LOOPS).forEach(function (name) {
-          var volume = Math.max(0, Math.min(1, Number(data[name]) || 0))
+          var volume = Math.max(0, Math.min(1, Number(data[name]) || 0)) * kept.rocketVolume.level * ROCKET_LOOPS_SHARE
           var rate = Math.max(0.5, Math.min(2, Number(data[name + 'Pitch']) || 1))
           var sound = rocketLoops[name]
           if (volume <= 0.01) { if (sound && sound.paused === false) { try { sound.pause() } catch (e) {} } return }
@@ -805,8 +825,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
             } catch (e) { soundFailed(ROCKET_LOOPS[name], e) }
           }
         })
+      }
+      scope.$on('EarthFreightRocketLoops', function (event, data) {
+        if (!data) return
+        rocketLoopsAt = Date.now(); rocketLoopsLast = data
+        applyRocketLoops()
       })
-      var checkRocketLoops = function () { if (rocketLoopsAt && Date.now() - rocketLoopsAt > ROCKET_LOOPS_QUIET) { rocketLoopsAt = 0; stopRocketLoops() } }
+      var checkRocketLoops = function () { if (rocketLoopsLast && Date.now() - rocketLoopsAt > ROCKET_LOOPS_QUIET) { rocketLoopsLast = null; stopRocketLoops() } }
       scope.rocketLoops = function () { return rocketLoops }
       loadSound(EMP_SOUND, 0.8)
       loadSound(GATE_SOUND, 0.7)
@@ -956,7 +981,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var autoOpen = [
         ['garage', function (d) { return !!d.carChange }], ['garage', function (d) { return !!d.partsChange }],
         ['garage', function (d) { return !!d.insurance }],
-        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket) }],
+        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && !d.heli.hired.kelpie) }],
+        ['boat', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.kelpie) }],
         ['plane', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane) }],
         ['rocket', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket) }],
         ['mayday', function (d) { return !!(d.mayday && d.mayday.running) }],
@@ -1870,6 +1896,9 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Heli flights: hire asks Lua to confirm, and so does Back to my car.
       scope.hireHeli = function () { if (scope.data.heli && scope.data.heli.hireAllowed) core('hireHeli()') }
       scope.hirePlane = function () { var p = scope.data.heli && scope.data.heli.plane; if (p && p.hireAllowed) core("hireHeli('plane')") }
+      // Hire EF-5 Kelpie (kelpie.lua): asks Lua to confirm, like the other hires. Then one button switches between the truck and the Kelpie.
+      scope.hireKelpie = function () { var k = scope.data.heli && scope.data.heli.kelpie; if (k && k.hireAllowed) core('hireKelpie()') }
+      scope.kelpieSwitch = function () { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed) core('kelpieSwitch()') }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
       // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
       scope.rocketArc = function () {
