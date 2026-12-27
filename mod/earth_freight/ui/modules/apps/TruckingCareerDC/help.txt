@@ -330,6 +330,12 @@ Your car stays where you left it. Back to my car takes you back to it, however f
 // No repairs or insurance once you set off. Give up loses the load and takes you back.
 // You get {desertRuns} paid drop at the shed every 24 hours. Failed or abandoned runs don't count, so try as often as you like until you make it. After a paid drop the contracts stay on the jobs board, but Take job is off and the card counts down the time to your next precursor drop.
 
+# kelpie | Kelpie
+The EF-5 Kelpie is our own tug barge. This is an early test version: it is in the game's own vehicle selector under Earth Freight, but it isn't in the career yet, so it can't be hired, bought or given jobs.
+Put it in water. W drives the twin water jets, up to about 200 km/h. S slows it down and then goes astern. A and D steer. It turns wide at speed and tight when slow.
+Slow down and press O to open the bow: the doors swing out and the ramp folds down. Drive a truck up onto the open deck, then press O again to raise the ramp and close the bow. With the bow open it goes no faster than a crawl. On a gamepad the X button opens and closes the bow.
+Out of the water the jets do nothing, so it can't drive on land.
+
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
 A depot is a real yard inside your base circle, with parking bays for your trucks and trailers. Buy a base first. Each layout's price depends on its size.

@@ -1,0 +1,105 @@
+-- The EF-5 Kelpie's driving maths (earthFreightKelpie/drive.lua) on flat water: a 527 t boat that turns about its middle,
+-- floating level. It reaches about 200 km/h, stops, goes astern, turns, leans into its turns, and does nothing out of water.
+local dir = (arg[0]:match('^(.*)[/\\]') or '.')
+local T = dofile(dir .. '/testlib.lua')
+package.path = dir .. '/../mod/earth_freight/lua/vehicle/?.lua;' .. package.path
+local drive = require('earthFreightKelpie/drive')
+local V = drive.vec
+local v, add, mul, dot, len = V.v, V.add, V.mul, V.dot, V.len
+
+local MASS, IZ, IX, IY = 527000, 6.5e7, 6e6, 6.4e7
+local DT = 1 / 60
+
+local function boat() return { s = drive.new(), vel = v(0, 0, 0), heading = 0, r = 0, x = 0, y = 0, t = 0 } end
+
+-- Forward is minus y at heading 0; a heading turns it to the left (about +z).
+local function axes(b) return v(-math.sin(b.heading), -math.cos(b.heading), 0), v(0, 0, 1) end
+
+local function run(b, stick, seconds, extra)
+  extra = extra or {}
+  local last
+  for _ = 1, math.floor(seconds / DT) do
+    local f, u = axes(b)
+    local I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }
+    local F, M, now = drive.update(b.s, stick, { vel = b.vel, w = v(0, 0, b.r), f = f, u = u, total = MASS, I = I, wet = extra.wet or 1, open = extra.open or 0 }, DT)
+    b.vel = add(b.vel, mul(v(F.x, F.y, 0), DT / MASS))
+    b.r = b.r + M.z / IZ * DT
+    b.heading = b.heading + b.r * DT
+    b.x, b.y, b.t = b.x + b.vel.x * DT, b.y + b.vel.y * DT, b.t + DT
+    last = { F = F, M = M, now = now }
+    if extra.until_ and extra.until_(b, now) then break end
+  end
+  return last
+end
+
+local function speed(b) local f = axes(b); return dot(b.vel, f) end
+local KMH = 3.6
+
+-- Full throttle: 100 km/h in under half a minute, and about 200 km/h at the top.
+local b = boat()
+local hundred
+run(b, { throttle = 1 }, 120, { until_ = function(x) if not hundred and speed(x) * KMH >= 100 then hundred = x.t end end })
+T.check(hundred and hundred < 25, '100 km/h in under 25 s (' .. tostring(hundred) .. ')')
+T.near(speed(b) * KMH, 200, 6, 'about 200 km/h at full throttle')
+T.check(drive.TOP * KMH > 199 and drive.TOP * KMH < 201, 'the top speed is set to 200 km/h')
+
+-- Let go: the water slows it down by itself.
+local was = speed(b)
+run(b, {}, 20)
+T.check(speed(b) < was * 0.75 and speed(b) > 0, 'it coasts down when let go')
+
+-- The brake: it stops, then goes astern no faster than REVERSE_TOP.
+run(b, { brake = 1 }, 200, { until_ = function(x) return speed(x) < 0 end })
+T.check(speed(b) <= 0 and b.t < 300, 'the brake stops it')
+run(b, { brake = 1 }, 120)
+T.near(speed(b) * KMH, -22, 1.5, 'astern at about 22 km/h')
+
+-- Steering right at speed turns it right (clockwise from above), in a wide circle at full speed.
+b = boat()
+run(b, { throttle = 1 }, 120)
+local start = b.heading
+local last = run(b, { throttle = 1, steer = 1 }, 10)
+T.check(b.heading < start - 0.3, 'right turns it right')
+T.check(b.r < 0, 'still turning right')
+local across = 2 * math.abs(speed(b) / b.r)
+T.check(across > 700 and across < 1100, 'a turn about 900 m across at full speed (' .. math.floor(across) .. ' m)')
+T.check(dot(last.M, axes(b)) > 0, 'it leans into a right turn')
+-- Slowly it turns tighter.
+b = boat()
+run(b, { throttle = 0.15 }, 60)
+run(b, { throttle = 0.15, steer = -1 }, 10)
+T.check(b.r > 0.15, 'slowly it turns sharply to the left')
+across = 2 * math.abs(speed(b) / b.r)
+T.check(across < 150, 'slowly the turn is tight (' .. math.floor(across) .. ' m)')
+-- Standing still the jets still swing it a little.
+b = boat()
+run(b, { steer = 1 }, 5)
+T.check(b.r < -0.03, 'it turns on the spot')
+
+-- Sliding sideways stops within a few seconds: the hull grips like a keel.
+b = boat()
+b.vel = v(8, 0, 0)
+run(b, {}, 3)
+T.check(math.abs(b.vel.x) < 0.2, 'the slide dies away')
+
+-- With the bow open it is slow.
+b = boat()
+run(b, { throttle = 1 }, 60, { open = 1 })
+T.near(speed(b) * KMH, drive.OPEN_TOP * KMH, 1, 'no faster than OPEN_TOP with the bow open')
+
+-- Out of the water nothing pushes it; half out it pushes less.
+b = boat()
+last = run(b, { throttle = 1, steer = 1 }, 2, { wet = 0 })
+T.eq(len(last.F) + len(last.M), 0, 'out of the water the jets do nothing')
+local half = boat()
+run(half, { throttle = 1 }, 5, { wet = drive.WET / 2 })
+local full = boat()
+run(full, { throttle = 1 }, 5)
+T.check(speed(half) < speed(full) * 0.6, 'half out of the water it pushes less')
+
+-- Bobbing is held down by the water.
+local s = drive.new()
+local F = drive.update(s, {}, { vel = v(0, 0, 2), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
+T.check(F.z < 0, 'rising, the water pulls it back')
+
+T.done('kelpie drive')
