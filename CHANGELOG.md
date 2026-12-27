@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 542 · 27 Dec 2026
+
+- **The rocket is quieter, with its own volume control.** Under the steps on the HUD, Rocket sound has a - and + to set it from off to 100%. It starts at 40% and is remembered next time. The game's own volume sliders don't reach the rocket's sounds, so use this instead. Mission control always stays clear over the engines.
+- Nothing to do to get it, and your saves still work.
+
 ## Build 541 · 27 Dec 2026
 
 - **Fixed: the EF-5 Kelpie no longer falls apart the moment it spawns.** Its bridge is also fitted out now, with radar, chart, engine and speed screens, the jet levers and a small wheel at the helm, and two chairs. Outside, the radar scanner turns and the jet nozzles swing as you steer.

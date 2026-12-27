@@ -1,2 +1,0 @@
-- **The rocket is quieter, with its own volume control.** Under the steps on the HUD, Rocket sound has a - and + to set it from off to 100%. It starts at 40% and is remembered next time. The game's own volume sliders don't reach the rocket's sounds, so use this instead. Mission control always stays clear over the engines.
-- Nothing to do to get it, and your saves still work.
