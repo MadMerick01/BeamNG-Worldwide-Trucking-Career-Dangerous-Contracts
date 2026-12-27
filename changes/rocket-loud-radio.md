@@ -1,3 +1,0 @@
-- **Mission control is much louder**, and the engines and wind go quieter while they talk, so you catch every word.
-- **Fixed:** above about 250 km the rocket went silent: no voice, no cockpit sounds, no engines. Everything now plays at any height.
-- Nothing to do to get it, and your saves still work.

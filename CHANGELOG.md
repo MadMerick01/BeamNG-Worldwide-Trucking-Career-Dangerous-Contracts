@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 539 · 27 Dec 2026
+
+- **Mission control is much louder**, and the engines and wind go quieter while they talk, so you catch every word.
+- **Fixed:** above about 250 km the rocket went silent: no voice, no cockpit sounds, no engines. Everything now plays at any height.
+- Nothing to do to get it, and your saves still work.
+
 ## Build 538 · 27 Dec 2026
 
 - **Dispatch has a new Freeroam tab**, in the More list right under Street View. Press its Freeroam button to drive anywhere with no job: it works just like Go sightseeing, saving your game and swapping your truck for a free car, and Return to your job brings your truck back. Your saves still work.
