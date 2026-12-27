@@ -130,6 +130,7 @@
     .ef-lic-bar { flex: 1; height: 6px; border-radius: 3px; background: #2a3744; overflow: hidden }
     .ef-lic-bar > span { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c9a227, #f2c94c) }
     .ef-height { display: flex; align-items: baseline; gap: 8px; font-size: 13px; color: #c9d6d2 } .ef-height b { font-size: 34px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums }
+    .ef-arcline { margin: 0 0 4px; font-size: 13px; color: #f5c542 } .ef-boost { padding: 0 5px; border-radius: 3px; background: #f2994a; color: #0a0f15; font-size: 12px }
     .ef-guide { margin: 2px 0 6px; padding: 3px 8px; border-radius: 4px; font-size: 13px; color: #0a0f15; background: #6fcf97 } .ef-guide b { font-size: 18px; margin-right: 6px }
     .ef-guide-soon { background: #f2c94c } .ef-guide-now { color: #fff; background: #c0392b }
     .ef-flight { margin-bottom: 4px; font-size: 14px; color: #fff }
@@ -383,6 +384,7 @@
       <button type="button" ng-click="copySupport()" class="ef-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : '☕ Buy MadMerick a coffee'}}</button>
     </div>
     <div ng-if="flightMode.name && flightMode.height" class="ef-height"><span>HEIGHT</span> <b>{{flightMode.height}}</b> <span>{{flightMode.way}}</span></div>
+    <div ng-if="flightMode.name && (flightMode.arc || flightMode.boost)" class="ef-arcline"><b ng-if="flightMode.boost" class="ef-boost">BOOST</b> {{flightMode.arc}}</div>
     <div ng-if="flightMode.name && flightMode.guide" class="ef-guide" ng-class="'ef-guide-' + flightMode.guide.state"><b>{{flightMode.guide.todo}}</b> <span>{{flightMode.guide.most}}</span></div>
     <div ng-if="flightMode.name && flightMode.saved" class="ef-guide ef-guide-now" role="alert"><b>ASSISTED TOOK OVER</b> <span>You were too fast to land. Press N to fly by hand again.</span></div>
     <div ng-if="flightMode.name && flightMode.power" class="ef-power" ng-class="{'ef-power-full': flightMode.power.full}" title="The power lever: W for more, S for less">
@@ -2971,6 +2973,14 @@
           <div style="margin-top:4px;font-size:13px;">It stands up where your car is, so park on flat, open ground first, with nothing within {{short(data.heli.rocket.clearMetres)}}.</div>
           <div ng-if="data.heli.rocket.problem" style="margin-top:6px;color:#f2c94c;">{{data.heli.rocket.problem}}</div>
           <button type="button" ng-click="hireRocket()" ng-disabled="!data.heli.rocket.hireAllowed" ng-style="data.heli.rocket.armed ? {background:'#f2c94c',color:'#0a0f15',fontWeight:'bold',borderColor:'#f2c94c'} : {opacity: data.heli.rocket.hireAllowed ? 1 : 0.5}" style="margin-top:6px;padding:7px 12px;">{{data.heli.rocket.armed ? 'Confirm hire' : 'Hire EF-4 Rocket'}}<span ng-if="!data.heli.rocket.armed"> &middot; ${{data.heli.fee | number:0}}</span></button>
+          <div ng-if="rocketArc()" class="ef-rocket-arc" style="margin-top:8px;">
+            <div style="font-weight:bold;color:#9ccbe8;">Landing site <button type="button" class="ef-q" ng-click="help('rocketarc')" data-ef-cab="open" title="How the Arc works" aria-label="How the Arc works">?</button></div>
+            <div ng-if="!rocketArc().site" style="font-size:13px;">Fly an arc of up to {{dist(rocketArc().mostMetres)}}: click a spot on the map and the rocket lands at the town nearest it. Leave it empty to go straight up and back.</div>
+            <div ng-if="rocketArc().site" style="font-size:13px;"><b>{{rocketArc().site.name}}</b><span style="color:#c9d6d2;">, {{rocketArc().site.region}}</span> &middot; {{dist(rocketArc().site.distanceMetres)}} {{rocketArc().site.direction}}<span ng-if="rocketArc().site.parked" style="color:#c9d6d2;"> &middot; its car park</span>
+              <button type="button" ng-if="rocketArc().canPick" ng-click="rocketClearSite()" data-ef-cab="tap" style="margin-left:6px;padding:1px 8px;">Clear</button></div>
+            <div class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map></div>
+            <div ng-if="rocketArc().feedback" role="status" style="font-size:13px;color:#f2c94c;">{{rocketArc().feedback}}</div>
+          </div>
         </div>
         <div ng-if="data.heli && !data.heli.hired && tab === 'heli'" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">
           <div style="font-weight:bold;color:#9ccbe8;">Hire a {{data.heli.craft}}</div>
@@ -3001,8 +3011,17 @@
             <b>I</b> starts the engine. <b>W</b> and <b>S</b> set the power, <b>F</b> and <b>G</b> the flaps, <b>A</b> and <b>D</b> steer, the <b>arrow keys</b> fly it. Pull back with the down arrow at about 110 km/h. <b>Space</b> brakes.
           </div>
           <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-rocket-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
-            <b>I</b> lights the engines. Hold <b>W</b> to climb. Let go and it comes home and waits above the ground. Hold <b>S</b> to land. The <b>arrow keys</b> lean it, <b>A</b> and <b>D</b> turn it, <b>N</b> flies it by hand.
+            <b>I</b> lights the engines. Hold <b>W</b> to climb<span ng-if="rocketArc().site">: with a landing site set, the Arc takes it from there</span>. Let go and it comes home and waits above the ground. Hold <b>S</b> to land. The <b>arrow keys</b> lean it, <b>A</b> and <b>D</b> turn it, <b>N</b> flies it by hand, and then <b>X</b> switches Boost.
           </div>
+          <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying' && rocketArc()" class="ef-rocket-arc" style="margin-top:8px;">
+            <div style="font-weight:bold;color:#9ccbe8;">Landing site <button type="button" class="ef-q" ng-click="help('rocketarc')" data-ef-cab="open" title="How the Arc works" aria-label="How the Arc works">?</button></div>
+            <div ng-if="!rocketArc().site" style="font-size:13px;">Fly an arc of up to {{dist(rocketArc().mostMetres)}}: click a spot on the map and the rocket lands at the town nearest it. Leave it empty to go straight up and back.</div>
+            <div ng-if="rocketArc().site" style="font-size:13px;"><b>{{rocketArc().site.name}}</b><span style="color:#c9d6d2;">, {{rocketArc().site.region}}</span> &middot; {{dist(rocketArc().site.distanceMetres)}} {{rocketArc().site.direction}}<span ng-if="rocketArc().site.parked" style="color:#c9d6d2;"> &middot; its car park</span>
+              <button type="button" ng-if="rocketArc().canPick" ng-click="rocketClearSite()" data-ef-cab="tap" style="margin-left:6px;padding:1px 8px;">Clear</button></div>
+            <div class="ef-jobsmap ef-rocketmap" earth-freight-jobs-map></div>
+            <div ng-if="rocketArc().feedback" role="status" style="font-size:13px;color:#f2c94c;">{{rocketArc().feedback}}</div>
+          </div>
+
           <div ng-if="data.heli.packhorse && !data.heli.hired.plane && !data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-packhorse-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
             <b>I</b> starts the engines. <b>W</b> and <b>S</b> climb and descend, <b>A</b> and <b>D</b> turn, the <b>arrow keys</b> lean it. Let go and it holds still.
           </div>

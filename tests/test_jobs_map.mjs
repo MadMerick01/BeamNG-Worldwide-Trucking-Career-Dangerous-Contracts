@@ -58,7 +58,7 @@ test('labels next to each other do not overlap', () => {
 test('the map is always on both job lists under a distance, square, and never under Contracts', () => {
   assert.ok(!html.includes('toggleJobsMap'), 'no Map button')
   assert.equal((html.match(/<div ng-if="mapMode\(\) && hasJobsMap\(data\)" class="ef-jobsmap" earth-freight-jobs-map><\/div>/g) || []).length, 2, 'the board and the town list')
-  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 4, "and Nearby's out of town, and the way on a job")
+  assert.equal((html.match(/earth-freight-jobs-map/g) || []).length, 6, "and Nearby's out of town, the way on a job, and the rocket's landing site twice")
   const r = app()
   assert.equal(r.scope.routeMap({ load: {}, nearbyMe: chamonix }), true, 'on a job out of town: a map of the way')
   assert.equal(r.scope.routeMap({ load: {}, town: {}, nearbyMe: chamonix }), false, 'in a town the jobs map shows instead')
@@ -177,4 +177,17 @@ test('World Tour fits the globe, wraps the Pacific crossing and keeps the active
   assert.ok(m.tourLegs(t, world).every(l => l.status === 'ahead'))
   t.done = t.stops.length
   assert.ok(m.tourLegs(t, world).every(l => l.status === 'done'))
+})
+
+test("the rocket's map turns a click back into the place under it, and draws its reach along great circles", () => {
+  for (const p of [{ latitude: -33.8688, longitude: 151.2093 }, { latitude: 51.5, longitude: -0.12 }, { latitude: -36.85, longitude: 174.76 }]) {
+    const q = m.project(p.latitude, p.longitude, 5), back = m.unproject(q.x, q.y, 5)
+    assert.ok(Math.abs(back.latitude - p.latitude) < 1e-9 && Math.abs(back.longitude - p.longitude) < 1e-9, 'back where it was')
+  }
+  assert.ok(Math.abs(m.unproject(256 * 32 + 10, 4000, 5).longitude - m.unproject(10, 4000, 5).longitude) < 1e-9, 'round the world it wraps')
+  const auckland = { latitude: -36.85, longitude: 174.76 }
+  for (const b of [0, 90, 200, 300]) {
+    const far = m.destination(auckland, b, 2500000)
+    assert.ok(Math.abs(m.metresBetween(auckland, far) - 2500000) < 50, 'the ring is 2,500 km out at ' + b)
+  }
 })

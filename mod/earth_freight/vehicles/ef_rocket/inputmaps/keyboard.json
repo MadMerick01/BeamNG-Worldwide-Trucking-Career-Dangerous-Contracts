@@ -43,6 +43,10 @@
     {
       "action": "efr_earth",
       "control": "b"
+    },
+    {
+      "action": "efr_boost",
+      "control": "x"
     }
   ]
 }

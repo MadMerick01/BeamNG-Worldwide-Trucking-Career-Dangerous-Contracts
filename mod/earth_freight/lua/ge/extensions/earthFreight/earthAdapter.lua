@@ -752,6 +752,28 @@ function M.new(environment)
     end
   end
 
+  -- The rocket's Arc (rocketSite.lua). The player's height above the ground under them, as Earth draws it far below, or nil
+  -- when Earth cannot say yet (its groundHeight, 1.13).
+  function a:heightAboveGround()
+    if not has('groundHeight') then return nil end
+    local ok, pose = call('pose')
+    if not ok or type(pose) ~= 'table' or not (location.finite(pose.x) and location.finite(pose.y) and location.finite(pose.z)) then return nil end
+    local got, z = call('groundHeight', pose.x, pose.y)
+    if got and location.finite(z) then return pose.z - z end
+  end
+  -- Whether the ground at a point can be landed on: the world round the player is loaded (Earth's ready) and so are the
+  -- buildings and kerbs within metres of the point (collisionReady, 1.12; an Earth without it goes by ready alone).
+  function a:groundReadyAt(point, metres)
+    if not location.valid(point) then return false end
+    local ok, ready = call('ready')
+    if not ok or ready ~= true then return false end
+    if not has('collisionReady') then return true end
+    local got, x, y = call('toGame', point.latitude, point.longitude)
+    if not got or not location.finite(x) or not location.finite(y) then return false end
+    local asked, colliders = call('collisionReady', x, y, metres or 60)
+    return asked and colliders ~= false
+  end
+
   -- Asks Earth for the car parks within metres of a point, as findStations does for petrol stations:
   -- done(list, finished, failed), each { name, category, lat, lon, ... }, nearest first. Earth's map
   -- data has car parks as points, so multi-storey and underground ones are left out by their kind.
