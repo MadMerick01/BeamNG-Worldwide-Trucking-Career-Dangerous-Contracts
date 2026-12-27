@@ -234,4 +234,44 @@ fly(r, { up = 1 }, 20); check(r.s.arc == nil and r.now.arc == nil, 'no site, no 
 -- Too far from the site low down: it gives up and lands where it is.
 r = falling(1800, 30); r.s.mode = 'assisted'; r.s.easy = false; flight.setSite(r.s, 40000, 0, true); r.s.arc = { phase = 'fall' }
 fly(r, {}, 5); check(r.s.arc == nil and r.s.arcMissed, 'too far: it lands here')
+
+-- The pilot's steps: every flight an Arc, no steering, and W (flight.press) gives the go for each step. pressAfter: the seconds
+-- the pilot takes to press once a step is asked, or nil for one who leaves the timed steps alone. The site is east and north of where it
+-- took off, or nil to come back there.
+local function stepped(east, north, pressAfter, curve)
+  local q = rocket(); q.s.steps = true
+  local out = { asked = {}, by = {}, at = {}, etas = {}, mostAsk = 0 }
+  local function off() return math.sqrt(((east or 0) - q.pos.x) ^ 2 + ((north or 0) - q.pos.y) ^ 2) end
+  local wander = { up = 1, forward = 1, right = -1, yaw = 1 }       -- the pilot's keys, which do nothing
+  fly(q, wander, 2600, function(p)
+    if east then flight.setSite(p.s, east - p.pos.x, north - p.pos.y, off() < 5000) else flight.drift(p.s, p.vel, DT) end
+    local ask = p.now.ask
+    if ask then
+      out.asked[ask] = (out.asked[ask] or 0) + DT
+      out.mostAsk = math.max(out.mostAsk, out.asked[ask])
+      local wait = flight.TIMED[ask] and pressAfter or not flight.TIMED[ask] and (pressAfter or 1)
+      if wait and out.asked[ask] >= wait then check(flight.press(p.s), 'a press is taken while asked') end
+    end
+    for name, by in pairs(p.now.passed) do if not out.by[name] then out.by[name], out.at[name] = by, p.t end end
+    if p.now.eta and math.floor(p.t) % 30 == 0 and not out.etas[math.floor(p.t)] then out.etas[math.floor(p.t)] = p.now.eta end
+    return p.now.landed
+  end, nil, curve or 1)
+  out.miss, out.t, out.fuel, out.hit, out.on = off(), q.t, q.s.fuel, q.hit, q.s.on
+  return out, q
+end
+for _, case in ipairs({ { nil, nil, 1.5, 'back home, pressing W' }, { nil, nil, nil, 'back home, never pressing' }, { -2030000, -740000, 2, '2,160 km, pressing W' }, { 900000, 300000, nil, '950 km, never pressing' } }) do
+  local got = stepped(case[1], case[2], case[3])
+  local order = {}
+  for _, name in ipairs(flight.STEPS) do order[#order + 1] = ('%s %s %.0f s'):format(name, tostring(got.by[name]), got.at[name] or -1) end
+  print(('steps %s: %.1f minutes, %.0f m off, %.0f%% fuel, hit %.1f m/s; %s'):format(case[4], got.t / 60, got.miss, got.fuel * 100, got.hit, table.concat(order, ', ')))
+  local etas = {}
+  for t, eta in pairs(got.etas) do etas[#etas + 1] = ('%d:%.0f'):format(t, t + eta - got.t) end
+  table.sort(etas); print('  landing time guessed, less the real one: ' .. table.concat(etas, ' '))
+  for t, eta in pairs(got.etas) do if t > got.at.cutoff + 30 then check(math.abs(t + eta - got.t) < 90, ('%s: at %d s the landing time is about right: %.0f s off'):format(case[4], t, t + eta - got.t)) end end
+  check(got.miss < 60 and got.hit < 1.6 and not got.on, case[4] .. ': it lands on the site, softly, and the engines stop: ' .. got.miss)
+  for _, name in ipairs(flight.STEPS) do
+    if case[3] then check(got.by[name] == 'you', case[4] .. ': the pilot gave the go for ' .. name)
+    elseif flight.TIMED[name] then check(got.by[name] == 'auto', case[4] .. ': ' .. name .. ' went by itself') end
+  end
+end
 print(('rocket flight: %d checks passed'):format(checks))

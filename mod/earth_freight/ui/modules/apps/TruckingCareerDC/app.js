@@ -2764,17 +2764,43 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         return { lever: at, made: made === null ? 0 : made, word: word, full: at >= 97, label: at < 0 ? 'REV' : at + '%' }
       }
       scope.flightMode = { craft: '', name: '', keys: '', height: '', way: '', guide: null, saved: false, power: null }
+      // The rocket's steps (efRocketFlight.lua): the list ticked off, the one to press W for, and what comes next and when.
+      function clockText (seconds) {
+        var t = Math.max(0, Math.round(seconds)), m = Math.floor(t / 60), sec = t % 60
+        return m + ':' + (sec < 10 ? '0' : '') + sec
+      }
+      function flightSteps (told) {
+        if (!told || !Array.isArray(told.list)) return null
+        var list = told.list.filter(function (st) { return st && typeof st.name === 'string' }).map(function (st) {
+          return { id: String(st.id), name: st.name, done: st.done === 'you' || st.done === 'auto' ? st.done : null }
+        })
+        var askId = typeof told.askId === 'string' ? told.askId : null
+        var ask = askId && typeof told.ask === 'string' ? told.ask : ''
+        var left = typeof told.left === 'number' ? told.left : null
+        var next = list.filter(function (st) { return !st.done })[0]
+        var words = []
+        if (!ask && next && typeof told.nextIn === 'number') words.push('Next: ' + next.name + ' in ' + clockText(told.nextIn))
+        else if (!ask && next && next.id !== 'ignite') words.push('Next: ' + next.name)
+        if (typeof told.eta === 'number') words.push('Landing' + (typeof told.to === 'string' && told.to ? ' at ' + told.to : '') + ' in about ' + Math.max(1, Math.round(told.eta / 60)) + ' min')
+        return { list: list, askId: askId, ask: ask, left: left, next: words.join(' \u00b7 ') }
+      }
       scope.$on('EarthFreightFlightMode', function (event, told) {
         var is = told && FLIGHT[told.mode], shown = scope.flightMode
         if (!is || Date.now() - leftAt < 400) return
         // The rocket also tells how high it is and which way it is going.
         var height = told.height || '', way = told.way || '', guide = told.guide || null, saved = told.saved === true
         var arc = typeof told.arc === 'string' ? told.arc : '', boost = told.boost === true
+        var steps = flightSteps(told.steps)
         // The Jahash also tells where its power lever is and how much power the engine makes, both in percent.
         var power = typeof told.power === 'number' ? flightPower(told.power, told.engine) : null
         if (shown.name === is[0] && shown.craft === told.craft && shown.height === height && shown.way === way &&
-          shown.saved === saved && shown.arc === arc && shown.boost === boost && JSON.stringify(shown.guide) === JSON.stringify(guide) && JSON.stringify(shown.power) === JSON.stringify(power)) return
-        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power; shown.arc = arc; shown.boost = boost })
+          shown.saved === saved && shown.arc === arc && shown.boost === boost && JSON.stringify(shown.steps) === JSON.stringify(steps) && JSON.stringify(shown.guide) === JSON.stringify(guide) && JSON.stringify(shown.power) === JSON.stringify(power)) return
+        scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power; shown.arc = arc; shown.boost = boost
+          // A new step to give the go for: a caution beep. Done: a latch.
+          var was = shown.steps
+          if (steps && steps.askId && (!was || was.askId !== steps.askId)) cabCue('caution')
+          else if (steps && was && was.askId && !steps.askId) cabCue('latch')
+          shown.steps = steps })
       })
       scope.$on('VehicleFocusChanged', function () {
         leftAt = Date.now()

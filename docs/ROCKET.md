@@ -24,6 +24,18 @@ A first flyable version, to learn how the game copes with 390 km of height befor
 - Assisted works out the fastest fall it can still stop from, `sqrt(2 * BRAKE * height)`, and lights the engines when it reaches it.
 - The ground is felt with a ray up to 6 km long. Higher than that it goes by the height it took off from.
 
+## The pilot's steps
+
+Every flight is an Arc (MadMerick, 27 Dec: "make it same for all flights, a level of interactability but not steering").
+With no site picked the site is where it took off (`s.home`), set at lift-off and moved on by `flight.drift` like any other.
+`s.steps` (on unless `handFlying`) zeroes the stick, and each step in `flight.STEPS` waits for `flight.press` (W, on its
+rising edge in the controller): ignite, liftoff, boost (from `BOOST_FROM`), cutoff (when the climb would coast; waiting, it
+holds the speed it needs), reentry (falling below `ARC_REENTRY * 1.3`), burn (lying belly first below `UPRIGHT * BURN_ASK`)
+and touchdown (waiting above the site). The `TIMED` ones go by themselves after `ASK_SECONDS`, and sooner when waiting would
+be unsafe: cutoff when the fuel is down to its reserve, reentry below `ARC_REENTRY`, the burn below `UPRIGHT * 0.6` or too
+fast for the air to stop it. Readings give `ask`, `askLeft`, `passed` (each step done by 'you' or 'auto'), `nextIn` and `eta`
+(the landing time, from the `DOWN` table, flown in tests). The HUD lists them under the height.
+
 ## Boost
 
 `BOOST` (1.5) times the push, burning fuel as much faster. By hand it was switched with `toggleBoost`, which has no key while by hand is off. Assisted uses it by itself when normal power is not enough: climbing above `BOOST_FROM` (12 km) and braking hard. Going straight up and back it saves only about 10 seconds, because most of the trip is coasting up and falling down, and that time is set by how high it goes.

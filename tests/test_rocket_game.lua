@@ -175,6 +175,8 @@ end
 
 -- ===== Flying it ====================================================================================================
 local g = game(); g.watch = dash
+-- First Assisted as it flies without the pilot's steps (kept for when flying by hand comes back): held on the stick.
+g.c.handFlying = true; g.c.reset()
 g.key('climb', 1); g.run(4)
 T.check(math.abs(g.height()) < 0.1 and g.up.z > 0.9999 and e('power') == 0 and e('down') > 0, 'it stands with its engines off')
 g.key('climb', 0); g.c.toggleEngines(); g.run(2)
@@ -192,29 +194,63 @@ T.check(g.hit < 1.8 and math.abs(g.height()) < 0.1 and g.up.z > 0.999, 'softly: 
 g.key('climb', 0); g.run(3); T.check(math.abs(g.height()) < 0.1 and g.vel:length() < 0.02, 'and stays there')
 g.c.toggleEngines(); g.run(25); T.check(e('power') == 0 and lit() == 0 and g.said.efRocketHud:find('Fuel 100%%'), 'full again')
 
--- To space, at a slow machine's 25 frames a second, and home without a touch.
-g.c.toggleEngines(); g.key('climb', 1)
-local flamesSeen = {}
-g.run(300, 1 / 25, function() flamesSeen[lit()] = true; if g.height() > 61 then T.eq(legsSeen(), 0, 'its legs are out of sight') elseif g.height() < 58 then T.eq(legsSeen(), 4, 'its legs still show') end return g.height() > 100000 end)
+-- The pilot's steps: to space, at a slow machine's 25 frames a second, and home, W giving the go for each step two seconds
+-- after it is asked, and the stick held over the whole way, which does nothing.
+g.c.handFlying = false; g.c.reset(); g.run(1)
+T.check(g.told.steps and g.told.steps.askId == 'ignite' and g.told.steps.ask:find('Press W', 1, true), 'the HUD asks for W to light the engines')
+T.eq(#g.told.steps.list, 7, 'and lists the seven steps')
+local asked, gave, flamesSeen, notes, askedFor = 0, {}, {}, {}, nil
+local function pilot(dt)
+  local st = g.told and g.told.steps
+  if st and st.askId and st.askId == askedFor then asked = asked + dt else asked = 0 end
+  askedFor = st and st.askId
+  g.key('climb', asked > 2 and 1 or 0)
+  for _, step in ipairs(st and st.list or {}) do if step.done and not gave[step.id] then gave[step.id] = step.done end end
+  if st and st.nextIn and st.eta and st.to == 'the launch pad' and gave.cutoff and not gave.reentry and st.eta > st.nextIn + 200 then notes.timed = true end
+  if g.vel.z > 0 and g.trail then notes.trail = math.max(notes.trail or 0, g.trail) end
+end
+g.key('pitch', 1); g.key('yaw', 1)
+local home = g.pos
 local hot, belly, burnt = 0, false, {}
-T.check(flamesSeen[7] or flamesSeen[9], 'a wide flame up high'); T.check(g.trail > 20000 and g.trail < 31000, 'its smoke stops in thin air')
-T.check(flamesSeen[5] and flamesSeen[7] and flamesSeen[9], 'and it spread on the way')
-g.key('climb', 0)
-g.run(1500, 1 / 25, function() hot = math.max(hot, e('glow')); burnt[lit()] = true; belly = belly or math.abs(g.up.z) < 0.1; return g.top > 2e5 and math.abs(g.height() - flight.HOVER) < 1 and g.vel:length() < 0.5 end)
-print(('top %.0f km, then %.1f m up and %.0f m from where it left'):format(g.top / 1000, g.height(), math.sqrt(g.pos.x ^ 2 + g.pos.y ^ 2)))
-T.check(g.top > 3.7e5 and g.top < 3.92e5 and belly and hot == 2, 'space, and back through the air belly first and glowing')
-T.check(math.abs(g.height() - flight.HOVER) < 2 and g.up.z > 0.99, 'waiting above the ground'); T.near(e('leg_3'), 0, 0.02, 'its legs straight'); T.eq(legsSeen(), 4, 'and back in sight'); T.eq(g.told.height, '40 m', 'the HUD shows how high'); T.eq(g.told.way, 'holding', 'and which way'); T.check((burnt[4] or burnt[5]), 'lit to land')
-g.key('climb', -1); g.run(60, nil, function() return e('down') > 0 end); g.key('climb', 0); g.run(4)
-T.check(g.hit < 1.8 and math.abs(g.height()) < 0.1 and g.up.z > 0.999, 'and down')
+T.check(g.run(1200, 1 / 25, function()
+  pilot(1 / 25); flamesSeen[lit()] = true; hot = math.max(hot, e('glow')); belly = belly or math.abs(g.up.z) < 0.1
+  if g.height() > 80 and g.vel.z > 0 then T.eq(legsSeen(), 0, 'its legs are out of sight') end
+  if g.height() < 1500 and g.top > 2e5 then burnt[lit()] = true end
+  return gave.touchdown and e('down') > 0 and e('w_engines') == 0
+end), 'it flies the whole way and lands')
+g.key('pitch', 0); g.key('yaw', 0); g.key('climb', 0); g.run(0.5)
+local function away() return math.sqrt((g.pos.x - home.x) ^ 2 + (g.pos.y - home.y) ^ 2) end
+print(('steps: top %.0f km, landed %.1f m from where it left at %.1f m/s'):format(g.top / 1000, away(), g.hit))
+for _, name in ipairs({ 'ignite', 'liftoff', 'boost', 'cutoff', 'reentry', 'burn', 'touchdown' }) do T.eq(gave[name], 'you', 'the pilot gave the go for ' .. name) end
+T.check(g.top > 3.6e5 and g.top < 3.92e5 and belly and hot == 2, 'space, and back through the air belly first and glowing')
+T.check(flamesSeen[7] or flamesSeen[9], 'a wide flame up high'); T.check(flamesSeen[5] and flamesSeen[6] or flamesSeen[8], 'and it spread on the way')
+T.check(notes.trail > 20000 and notes.trail < 31000, 'its smoke stops in thin air: ' .. tostring(notes.trail)); T.check(burnt[4] or burnt[5], 'lit to land')
+T.check(away() < 60, 'back where it took off, the stick never steering it')
+T.check(g.hit < 1.8 and g.up.z > 0.999 and legsSeen() == 4, 'softly, on its legs')
+T.check(g.said.efRocket:find('Engines off', 1, true) and g.told.steps.askId == 'ignite', 'the engines stop and W lights them again: ' .. g.said.efRocket .. ' ' .. tostring(g.told.steps.askId))
+T.check(notes.timed, 'between steps the HUD says what comes next, when, and when it lands')
 local marks = 0
 for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1; T.check(words:find('out of shape by 0.0', 1, true), words) end end
 T.check(seen.efr_km[2] > 250 and seen.efr_kmh[2] > 6000 and seen.efr_heat[2] > 1000 and seen.efr_g[2] > 5, 'the dials saw space and the fall')
 T.check(marks >= 24, 'every height is in the log, up and down: ' .. marks)
+-- A pilot who leaves the steps in the air alone: they go by themselves. The arrow keys still do nothing.
+asked = 0; g.top = 0
+g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1); g.key('climb', 1); g.run(0.2); g.key('climb', 0)
+local auto = {}
+T.check(g.run(1200, 1 / 25, function()
+  for _, step in ipairs(g.told.steps and g.told.steps.list or {}) do if step.done then auto[step.id] = step.done end end
+  if g.told.steps and g.told.steps.askId == 'touchdown' then g.key('climb', 1) end
+  return auto.touchdown and e('down') > 0 and e('w_engines') == 0
+end), 'it flies the whole way with only W for touchdown')
+g.key('climb', 0)
+for _, name in ipairs({ 'boost', 'cutoff', 'reentry', 'burn' }) do T.eq(auto[name], 'auto', name .. ' went by itself') end
+T.check(away() < 60 and g.hit < 1.8, 'and lands back home all the same')
+g.c.toggleEngines(); g.run(1)
 
 -- Flying by hand is switched off for now: N only says so.
 g.c.toggleMode(); g.run(1); T.check(not g.modes.hands and g.said.efRocket:find('Assisted only', 1, true), 'N stays in Assisted')
 -- By hand (its code kept for later), engines cut in the air, a reset, and someone else's copy.
-g.c.handFlying = true
+g.c.handFlying = true; g.c.reset(); g.c.toggleEngines()
 g.c.toggleMode(); g.run(1); T.eq(g.modes.hands, 'Rocket', 'by hand')
 T.eq(e('w_hand'), 1, 'its light'); g.c.setLever(0.5); g.run(4); T.check(g.height() > 20 and math.abs(e('power') - 0.5) < 0.02, 'the throttle axis')
 g.key('yaw', 1); g.run(2); g.key('yaw', 0)
