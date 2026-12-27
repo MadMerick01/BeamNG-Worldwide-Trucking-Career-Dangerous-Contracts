@@ -634,53 +634,26 @@
    {}
   ]
  },
- "efk_screen_radar": {
-  "name": "efk_screen_radar",
-  "mapTo": "efk_screen_radar",
+ "efk_screen_glow": {
+  "name": "efk_screen_glow",
+  "mapTo": "efk_screen_glow",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
   "Stages": [
    {
     "baseColorFactor": [
-     0.2478,
-     0.7977,
-     0.4236,
+     1.0,
+     0.7674,
+     0.3492,
      1
     ],
     "roughnessFactor": 0.3,
     "metallicFactor": 0.0,
     "emissiveFactor": [
-     0.2478,
-     0.7977,
-     0.4236
-    ]
-   },
-   {},
-   {},
-   {}
-  ]
- },
- "efk_screen_chart": {
-  "name": "efk_screen_chart",
-  "mapTo": "efk_screen_chart",
-  "class": "Material",
-  "version": 1.5,
-  "activeLayers": 1,
-  "Stages": [
-   {
-    "baseColorFactor": [
-     0.2478,
-     0.5371,
-     0.8543,
-     1
-    ],
-    "roughnessFactor": 0.3,
-    "metallicFactor": 0.0,
-    "emissiveFactor": [
-     0.2478,
-     0.5371,
-     0.8543
+     1.0,
+     0.7674,
+     0.3492
     ]
    },
    {},
@@ -753,6 +726,126 @@
     ],
     "roughnessFactor": 0.45,
     "metallicFactor": 0.3
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_screen_radar": {
+  "name": "efk_screen_radar",
+  "mapTo": "efk_screen_radar",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_radar.png",
+    "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_radar.png",
+    "emissiveFactor": [
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.15,
+    "metallicFactor": 0,
+    "useAnisotropic": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_screen_chart": {
+  "name": "efk_screen_chart",
+  "mapTo": "efk_screen_chart",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_chart.png",
+    "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_chart.png",
+    "emissiveFactor": [
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.15,
+    "metallicFactor": 0,
+    "useAnisotropic": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_screen_engines": {
+  "name": "efk_screen_engines",
+  "mapTo": "efk_screen_engines",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_engines.png",
+    "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_engines.png",
+    "emissiveFactor": [
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.15,
+    "metallicFactor": 0,
+    "useAnisotropic": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_screen_conning": {
+  "name": "efk_screen_conning",
+  "mapTo": "efk_screen_conning",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_conning.png",
+    "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_conning.png",
+    "emissiveFactor": [
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.15,
+    "metallicFactor": 0,
+    "useAnisotropic": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_screen_alarms": {
+  "name": "efk_screen_alarms",
+  "mapTo": "efk_screen_alarms",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_alarms.png",
+    "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_alarms.png",
+    "emissiveFactor": [
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.15,
+    "metallicFactor": 0,
+    "useAnisotropic": true
    },
    {},
    {},

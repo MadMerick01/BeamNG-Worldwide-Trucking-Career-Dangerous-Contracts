@@ -17,7 +17,7 @@ import math
 from pathlib import Path
 
 import kelpie_layout as L
-from kelpie_materials import COLOURS
+from kelpie_materials import COLOURS, SCREENS
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_kelpie'
@@ -296,7 +296,11 @@ def build():
              ['efk_door', 'efk_bowdoor_r', ref, left, rise, NONE, {**NONE, 'z': 1}, NONE, -360, 360, 0, -1],
              ['efk_ramp1', 'efk_ramp_1', ref, left, rise, NONE, {**NONE, 'x': 1}, NONE, -360, 360, 0, 1],
              # Piece two hangs on piece one: its frame is the trio that moves with piece one.
-             ['efk_ramp2', 'efk_ramp_2', 'r1q', 'r1qx', 'r1qy', NONE, {**NONE, 'x': 1}, NONE, -360, 360, 0, 1]]
+             ['efk_ramp2', 'efk_ramp_2', 'r1q', 'r1qx', 'r1qy', NONE, {**NONE, 'x': 1}, NONE, -360, 360, 0, 1],
+             # The radar scanner turns all the time; the jet nozzles swing with the helm (efKelpieDrive.lua).
+             ['efk_radar', 'efk_radar', ref, left, rise, NONE, {**NONE, 'z': 1}, NONE, -720, 720, 0, -1],
+             ['efk_jet', 'efk_jet_l', ref, left, rise, NONE, {**NONE, 'z': 1}, NONE, -30, 30, 0, 1],
+             ['efk_jet', 'efk_jet_r', ref, left, rise, NONE, {**NONE, 'z': 1}, NONE, -30, 30, 0, 1]]
 
     near_cam = [n[0] for n in nearest(('cam', *CAMERA), wheel, 6)]
     part = {
@@ -343,6 +347,12 @@ def materials():
             m['translucentZWrite'] = False
             m['doubleSided'] = True
         out[name] = m
+    for name in SCREENS:                 # the bridge screens' pictures, from kelpie_screens.py
+        key = 'efk_screen_' + name
+        path = f'/vehicles/ef_kelpie/textures/{key}.png'
+        out[key] = {'name': key, 'mapTo': key, 'class': 'Material', 'version': 1.5, 'activeLayers': 1,
+                    'Stages': [{'baseColorMap': path, 'emissiveMap': path, 'emissiveFactor': [1, 1, 1], 'roughnessFactor': 0.15,
+                                'metallicFactor': 0, 'useAnisotropic': True}, {}, {}, {}]}
     return out
 
 
