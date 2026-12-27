@@ -74,6 +74,7 @@ do
   T.check(c:view().town.delivery and not c:view().town.delivery.allowed, 'the Town tab says so too')
   -- 30 m off: still not.
   F.drive(c, a, location.destination(spot, 0, 30))
+  T.check(not c:view().load.business.town, 'a business stop says its own name on the dash')
   T.check(c:view().load.business.near, 'countdown shown'); T.check(not c:view().load.business.inZone, 'outside the circle')
   c.lastSample.heading = 0
   local point = c:view().load.point

@@ -4388,7 +4388,9 @@ function M.new(deps)
           distanceMetres = point.distanceMetres,
           -- In range whenever Deliver works: the marker's radius online can be smaller than the one delivery checks.
           near = point.near == true or problem == nil, inZone = point.inZone == true or problem == nil, door = point.door, id = b.id,
-          radiusMetres = point.radiusMetres, delivery = { allowed = problem == nil, problem = problem } }
+          radiusMetres = point.radiusMetres, delivery = { allowed = problem == nil, problem = problem },
+          -- A town job's stop is its drop-off point: the dash words its countdown that way.
+          town = b.type == 'town' or nil }
       end
     end
     -- A job that had JATO rockets fitted pays nothing (rockets.lua).
