@@ -3,10 +3,11 @@
 """
 # Each game material: (colour 0 to 1 in linear light, roughness, metallic, see-through 0 to 1,
 # lit). The procedural grime and plate patterns of the pictures are left out of this first version.
+# Painted Manly-ferry green over red antifouling (MadMerick, 27 Dec: "we have a lot of orange vehicles now").
 COLOURS = {
     'efk_hull_red': ((0.30, 0.035, 0.025), 0.6, 0.0, 1, 0), 'efk_hull_boot': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
-    'efk_hull_orange': ((0.78, 0.12, 0.012), 0.45, 0.0, 1, 0), 'efk_hull_sheer': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
-    'efk_orange': ((0.78, 0.12, 0.012), 0.42, 0.0, 1, 0), 'efk_charcoal': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
+    'efk_hull_green': ((0.012, 0.13, 0.05), 0.45, 0.0, 1, 0), 'efk_hull_sheer': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
+    'efk_green': ((0.012, 0.13, 0.05), 0.42, 0.0, 1, 0), 'efk_charcoal': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
     'efk_white': ((0.82, 0.82, 0.8), 0.45, 0.0, 1, 0), 'efk_roofgrey': ((0.42, 0.43, 0.43), 0.55, 0.0, 1, 0),
     'efk_deck': ((0.13, 0.135, 0.14), 0.75, 0.3, 1, 0), 'efk_grate': ((0.09, 0.09, 0.095), 0.7, 0.4, 1, 0),
     'efk_steel': ((0.32, 0.33, 0.34), 0.38, 0.85, 1, 0), 'efk_dark': ((0.05, 0.05, 0.055), 0.45, 0.6, 1, 0),

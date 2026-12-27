@@ -43,18 +43,18 @@
    {}
   ]
  },
- "efk_hull_orange": {
-  "name": "efk_hull_orange",
-  "mapTo": "efk_hull_orange",
+ "efk_hull_green": {
+  "name": "efk_hull_green",
+  "mapTo": "efk_hull_green",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
   "Stages": [
    {
     "baseColorFactor": [
-     0.8962,
-     0.3811,
      0.1121,
+     0.3959,
+     0.2478,
      1
     ],
     "roughnessFactor": 0.45,
@@ -87,18 +87,18 @@
    {}
   ]
  },
- "efk_orange": {
-  "name": "efk_orange",
-  "mapTo": "efk_orange",
+ "efk_green": {
+  "name": "efk_green",
+  "mapTo": "efk_green",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
   "Stages": [
    {
     "baseColorFactor": [
-     0.8962,
-     0.3811,
      0.1121,
+     0.3959,
+     0.2478,
      1
     ],
     "roughnessFactor": 0.42,

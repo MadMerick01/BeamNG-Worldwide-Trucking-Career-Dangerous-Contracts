@@ -117,7 +117,7 @@ def material(key, rgb, rough=0.5, metal=0.0, dirt=0.0, streak=0.0, emit=0.0, kin
         links.new(tr.outputs['BSDF'], mix.inputs[2])
         links.new(mix.outputs[0], out.inputs['Surface'])
     elif kind == 'hull':
-        # One paint scheme by height: red antifouling below the waterline, a charcoal boot-top, orange topsides
+        # One paint scheme by height: red antifouling below the waterline, a charcoal boot-top, ferry-green topsides
         # and a charcoal sheer band on the bulwark top.
         tc, sep = nodes.new('ShaderNodeTexCoord'), nodes.new('ShaderNodeSeparateXYZ')
         links.new(tc.outputs['Object'], sep.inputs['Vector'])
@@ -125,8 +125,8 @@ def material(key, rgb, rough=0.5, metal=0.0, dirt=0.0, streak=0.0, emit=0.0, kin
         below = math_node(nodes, links, 'LESS_THAN', z, -0.05)
         boot = math_node(nodes, links, 'LESS_THAN', z, 0.72)
         sheer = math_node(nodes, links, 'GREATER_THAN', z, 2.18 if key == 'hull' else 99.0)
-        orange, char, red = (0.78, 0.12, 0.012), (0.03, 0.032, 0.035), (0.30, 0.035, 0.025)
-        c = mix_rgb(nodes, links, boot, orange, char)
+        green, char, red = (0.012, 0.13, 0.05), (0.03, 0.032, 0.035), (0.30, 0.035, 0.025)
+        c = mix_rgb(nodes, links, boot, green, char)
         c = mix_rgb(nodes, links, sheer, c, char)
         base = mix_rgb(nodes, links, below, c, red)
         col, noise = grime(nodes, links, (0.5, 0.5, 0.5), 0, 0)
@@ -309,7 +309,7 @@ def material(key, rgb, rough=0.5, metal=0.0, dirt=0.0, streak=0.0, emit=0.0, kin
 def make_materials():
     material('hull', (1, 1, 1), kind='hull')
     material('hullbow', (1, 1, 1), kind='hull')
-    material('orange', (0.78, 0.12, 0.012), 0.42, dirt=0.9, streak=0.35)
+    material('green', (0.012, 0.13, 0.05), 0.42, dirt=0.9, streak=0.35)
     material('charcoal', (0.03, 0.032, 0.035), 0.5, dirt=0.6, streak=0.25)
     material('white', (0.82, 0.82, 0.8), 0.45, dirt=0.8, streak=0.3)
     material('roofgrey', (0.42, 0.43, 0.43), 0.55, dirt=1.0, streak=0.3)
@@ -569,7 +569,7 @@ def build_hull():
                 hw = hull_at(y)[0]
                 m.solid([(side * (hw - 0.22), y - 0.05, DECK), (side * (hw - 0.22), y + 0.05, DECK), (side * (hw - 0.22), y + 0.05, top(y) - 0.08),
                          (side * (hw - 0.22), y - 0.05, top(y) - 0.08), (side * (hw - 0.62), y - 0.05, DECK), (side * (hw - 0.62), y + 0.05, DECK)],
-                        [(0, 1, 2, 3), (0, 4, 5, 1), (3, 2, 5, 4), (0, 3, 4), (1, 5, 2)], 'orange')
+                        [(0, 1, 2, 3), (0, 4, 5, 1), (3, 2, 5, 4), (0, 3, 4), (1, 5, 2)], 'green')
                 y += 1.5
             # Steel cap rail.
             m.loft([[Vector((side * x, y, z)) for x, z in ((hull_at(y)[0] + 0.06, top(y)), (hull_at(y)[0] + 0.06, top(y) + 0.08),
@@ -663,7 +663,7 @@ def build_bow():
 def ramp_piece(mat_face):
     m = Mesh()
     hw, L = RAMP_W / 2, RAMP_SEC
-    m.box(-hw, hw, -L, 0, -0.3, 0.0, 'orange')
+    m.box(-hw, hw, -L, 0, -0.3, 0.0, 'green')
     m.box(-hw + 0.05, hw - 0.05, -L + 0.05, -0.05, -0.32, -0.29, mat_face)
     for i in range(int(L / 0.35)):
         y = -0.25 - i * 0.35
@@ -699,7 +699,7 @@ def build_ramp(pose):
         base = Vector((s * 2.7, BOW + 2.6, DECK + 0.25))
         lug = one.matrix_world @ Vector((s * 2.7, -1.5, 0.15))
         mid = base.lerp(lug, 0.55)
-        r.cyl(base, mid, 0.13, 'orange', 14)
+        r.cyl(base, mid, 0.13, 'green', 14)
         r.cyl(mid - (lug - base).normalized() * 0.2, lug, 0.07, 'chrome', 12)
         r.cbox(base - Vector((0, 0, 0.15)), (0.4, 0.5, 0.2), 'charcoal')
     r.to_object('efk_ramp_rams')
@@ -731,7 +731,7 @@ def build_deck_fittings():
             m.cyl((x, y + dy, DECK + 0.6), (x, y + dy, DECK + 0.66), 0.19, 'charcoal', 16)
     # Bulwark across the transom, carrying the boat's name.
     hw = hull_at(17.7)[0]
-    m.box(-hw, hw, 17.5, 17.72, DECK - 0.05, 2.3, 'orange')
+    m.box(-hw, hw, 17.5, 17.72, DECK - 0.05, 2.3, 'green')
     m.box(-hw - 0.06, hw + 0.06, 17.44, 17.78, 2.3, 2.38, 'charcoal')
     # Hanging tyre fenders down both sides of the waist.
     for side in (1, -1):
@@ -769,9 +769,9 @@ def build_house():
     t = 0.12
     xw = 4.3
     m = Mesh()
-    m.box(-xw, xw, H1_Y0, H1_Y0 + t, DECK, H1_Z, 'orange')
-    m.box(-xw, xw, H1_Y1 - t, H1_Y1, DECK, H1_Z, 'orange')
-    m.box(xw - t, xw, H1_Y0, H1_Y1, DECK, H1_Z, 'orange')
+    m.box(-xw, xw, H1_Y0, H1_Y0 + t, DECK, H1_Z, 'green')
+    m.box(-xw, xw, H1_Y1 - t, H1_Y1, DECK, H1_Z, 'green')
+    m.box(xw - t, xw, H1_Y0, H1_Y1, DECK, H1_Z, 'green')
     door(m, xw, 7.0, DECK, 1)
     door(m, -1.5, H1_Y0 - 0.06, DECK, 1) if False else None
     louvre(m, xw, 9.0, 13.8, 2.0, 3.7, 1)
@@ -784,7 +784,7 @@ def build_house():
     # Text across the front of the casing.
     m.to_object('efk_house1', bevel=0.025)
     r = Mesh()
-    r.box(-xw, -xw + t, H1_Y0, H1_Y1, DECK, H1_Z, 'orange')
+    r.box(-xw, -xw + t, H1_Y0, H1_Y1, DECK, H1_Z, 'green')
     door(r, -xw, 7.0, DECK, -1)
     louvre(r, -xw, 9.0, 13.8, 2.0, 3.7, -1)
     r.to_object('efk_house1_wall_r', bevel=0.025)
@@ -801,14 +801,14 @@ def build_house():
 
     # Crew deck house.
     h = Mesh()
-    h.box(-3.6, 3.6, H2_Y0, H2_Y1, H1_Z + 0.16, H2_Z, 'orange')
+    h.box(-3.6, 3.6, H2_Y0, H2_Y1, H1_Z + 0.16, H2_Z, 'green')
     h.box(-3.65, 3.65, H2_Y0 - 0.05, H2_Y1 + 0.05, H2_Z - 0.12, H2_Z, 'charcoal')
     for s in (1, -1):
         x = s * 3.6
         for y in (8.0, 9.4, 10.8):
             h.box(*sorted((x, x + s * 0.04)), y - 0.45, y + 0.45, 5.25, 6.15, 'darkglass')
         door(h, x, 12.5, H1_Z + 0.16, s)
-        h.torus((x + s * 0.12, 12.0 - 0.9, 5.4), (1, 0, 0), 0.32, 0.07, ['orange', 'letters'] * 4, 24, 8)   # lifebuoy
+        h.torus((x + s * 0.12, 12.0 - 0.9, 5.4), (1, 0, 0), 0.32, 0.07, ['green', 'letters'] * 4, 24, 8)   # lifebuoy
     for x in (-2.4, -0.8, 0.8, 2.4):
         h.box(x - 0.5, x + 0.5, H2_Y0 - 0.04, H2_Y0, 5.2, 6.1, 'darkglass')
     h.to_object('efk_house2', bevel=0.03)
@@ -821,7 +821,7 @@ def build_house():
         for y in (13.9, 15.0):
             lr.box(s * 3.9 - 0.4, s * 3.9 + 0.4, y - 0.35, y + 0.35, H1_Z + 0.16, H1_Z + 0.3, 'steel')
             lr.cyl((s * 3.9 - 0.45, y, H1_Z + 0.62), (s * 3.9 + 0.45, y, H1_Z + 0.62), 0.32, 'letters', 18)
-            lr.torus((s * 3.9, y, H1_Z + 0.62), (1, 0, 0), 0.32, 0.03, 'orange', 18, 6)
+            lr.torus((s * 3.9, y, H1_Z + 0.62), (1, 0, 0), 0.32, 0.03, 'green', 18, 6)
     lr.to_object('efk_liferafts', bevel=0.01)
 
 
@@ -868,7 +868,7 @@ def build_wheelhouse():
     bottom, top = wheelhouse_rings()
     GZ0, GZ1 = 7.55, 9.0
     m = Mesh()
-    band(m, bottom, top, WH_Z0, GZ0, 0.14, 'orange')
+    band(m, bottom, top, WH_Z0, GZ0, 0.14, 'green')
     band(m, bottom, top, GZ1, WH_Z1, 0.14, 'charcoal')
     lining = Mesh()
     band(lining, [Vector(p) for p in offset_ring(bottom, 0.14)], [Vector(p) for p in offset_ring(top, 0.14)], WH_Z0 + 0.04, GZ0, 0.03, 'interior')
@@ -963,7 +963,7 @@ def build_stacks():
         def rings(z0, z1, extra=0.0):
             return [[p + Vector((x, 0, 0)) for p in stack_ring(z, extra)] for z in (z0, z1)]
         m.loft(rings(H1_Z, 9.5), 'charcoal')
-        m.loft(rings(9.5, 10.25, 0.015), 'orange')
+        m.loft(rings(9.5, 10.25, 0.015), 'green')
         m.loft(rings(10.25, 11.0), 'charcoal')
         m.loft(rings(10.95, 11.08, 0.05), 'dark')
         top_y = STACK_Y + (11.0 - H1_Z) / 7.0 * 0.45
@@ -985,19 +985,19 @@ def build_aft_deck():
     m.cyl((-1.25, y, zc), (1.25, y, zc), 0.38, 'dark', 24)
     m.cyl((-1.1, y, zc), (1.1, y, zc), 0.5, 'steel', 24)
     for x in (-1.3, 1.3):
-        m.cyl((x - 0.05, y, zc), (x + 0.05, y, zc), 0.75, 'orange', 28)
+        m.cyl((x - 0.05, y, zc), (x + 0.05, y, zc), 0.75, 'green', 28)
         m.solid([(x - 0.15, y - 0.7, DECK), (x + 0.15, y - 0.7, DECK), (x + 0.15, y + 0.7, DECK), (x - 0.15, y + 0.7, DECK),
                  (x - 0.15, y - 0.25, zc + 0.3), (x + 0.15, y - 0.25, zc + 0.3), (x + 0.15, y + 0.25, zc + 0.3), (x - 0.15, y + 0.25, zc + 0.3)],
-                [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'orange')
-    m.cbox((1.95, y, zc - 0.2), (0.8, 0.9, 0.9), 'orange')
+                [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'green')
+    m.cbox((1.95, y, zc - 0.2), (0.8, 0.9, 0.9), 'green')
     m.cyl((1.5, y, zc - 0.2), (1.35, y, zc), 0.25, 'charcoal', 16)
     # Tow wire led aft over a stern roller.
     m.cyl((-2.0, STERN - 0.3, DECK + 1.05), (2.0, STERN - 0.3, DECK + 1.05), 0.2, 'steel', 20)
     m.beam((0.2, y + 0.4, zc + 0.3), (0.2, STERN - 0.3, DECK + 1.25), 0.06, 0.06, 'dark')
     # Towing hook on a frame over the deck.
     for s in (1, -1):
-        m.beam((s * 2.6, 15.6, DECK), (s * 2.6, 15.6, DECK + 2.3), 0.22, 0.22, 'orange')
-    m.beam((-2.6, 15.6, DECK + 2.3), (2.6, 15.6, DECK + 2.3), 0.25, 0.25, 'orange')
+        m.beam((s * 2.6, 15.6, DECK), (s * 2.6, 15.6, DECK + 2.3), 0.22, 0.22, 'green')
+    m.beam((-2.6, 15.6, DECK + 2.3), (2.6, 15.6, DECK + 2.3), 0.25, 0.25, 'green')
     m.cyl((0, 15.6, DECK + 2.15), (0, 15.6, DECK + 1.75), 0.08, 'dark', 10)
     m.torus((0, 15.6, DECK + 1.55), (1, 0, 0), 0.18, 0.05, 'dark', 16, 8)
     m.to_object('efk_aft_deck', bevel=0.02)
@@ -1016,9 +1016,9 @@ def build_thrusters():
         m.cyl((x, STERN + 1.74, zc), (x, STERN + 1.76, zc), 0.27, 'soot', 24)
         m.cyl((x, STERN - 0.2, zc + 0.5), (x, STERN + 0.9, zc + 0.5), 0.12, 'steel', 12)   # top fairing
         # Reversing deflector ring round the nozzle, on two arms with rams.
-        m.lathe((x, STERN + 1.55, zc), (0, 1, 0), [(0.48, 0.0), (0.6, 0.0), (0.6, 0.35), (0.48, 0.35)], 'orange', 28)
+        m.lathe((x, STERN + 1.55, zc), (0, 1, 0), [(0.48, 0.0), (0.6, 0.0), (0.6, 0.35), (0.48, 0.35)], 'green', 28)
         for k in (1, -1):
-            m.beam((x + k * 0.55, STERN + 0.9, zc), (x + k * 0.6, STERN + 1.6, zc), 0.08, 0.18, 'orange')
+            m.beam((x + k * 0.55, STERN + 0.9, zc), (x + k * 0.6, STERN + 1.6, zc), 0.08, 0.18, 'green')
             m.cyl((x + k * 0.5, STERN + 0.2, zc + 0.4), (x + k * 0.6, STERN + 1.3, zc + 0.12), 0.05, 'chrome', 10)
         # Intake grilles in the bottom ahead of the jets.
         zb = hull_at(15.0)[1]
@@ -1067,14 +1067,14 @@ def build_engine_room():
             rot = Matrix.Rotation(math.radians(-b * 32), 3, 'Y')
             c = Vector((x + b * 0.42, (y0 + y1) / 2, zb + 1.75))
             m.cbox(c, (0.55, y1 - y0 - 0.2, 0.7), 'engine', rot)
-            for i in range(6):                                                             # rocker covers, Earth Freight orange
+            for i in range(6):                                                             # rocker covers, Earth Freight green
                 yy = y0 + 0.45 + i * (y1 - y0 - 0.9) / 5
                 cc = Vector((x + b * 0.6, yy, zb + 2.08))
-                m.cbox(cc, (0.42, 0.62, 0.16), 'orange', rot)
+                m.cbox(cc, (0.42, 0.62, 0.16), 'green', rot)
                 m.cyl(cc + rot @ Vector((0, 0, 0.08)), cc + rot @ Vector((0, 0, 0.14)), 0.05, 'chrome', 8)
             m.cyl((x + b * 0.95, y0 + 0.2, zb + 1.6), (x + b * 0.95, y1 - 0.2, zb + 1.6), 0.09, 'steel', 12)   # exhaust manifold
         m.cyl((x, y1 + 0.1, zb + 1.0), (x, y1 + 0.35, zb + 1.0), 0.85, 'engine', 28)     # flywheel housing
-        m.box(x - 0.55, x + 0.55, y1 + 0.35, y1 + 1.4, zb, zb + 1.5, 'orange')            # reduction gearbox
+        m.box(x - 0.55, x + 0.55, y1 + 0.35, y1 + 1.4, zb, zb + 1.5, 'green')            # reduction gearbox
         m.cyl((x, y1 + 1.4, zb + 0.5), (x, H1_Y1 - 0.15, zb + 0.5), 0.12, 'chrome', 14)  # shaft aft to the thruster
         for b in (1, -1):                                                                  # turbochargers at the front
             t = Vector((x + b * 0.45, y0 - 0.35, zb + 2.2))
@@ -1261,7 +1261,7 @@ def build_world():
     for x in (-12, 12, 24, -24):
         q.cyl((x, QUAY_Y - 0.8, 1.0), (x, QUAY_Y - 0.8, 1.6), 0.25, 'charcoal', 16)
         q.cyl((x, QUAY_Y - 0.8, 1.6), (x, QUAY_Y - 0.8, 1.7), 0.35, 'charcoal', 16)
-    for i, (x, y, col) in enumerate(((-20, -40, 'orange'), (-20, -40, 'container'), (-17.5, -40, 'charcoal'), (20, -45, 'container'), (22.5, -45, 'orange'))):
+    for i, (x, y, col) in enumerate(((-20, -40, 'green'), (-20, -40, 'container'), (-17.5, -40, 'charcoal'), (20, -45, 'container'), (22.5, -45, 'green'))):
         q.box(x - 1.22, x + 1.22, y - 6.1, y + 6.1, 1.0 + (2.6 if i == 1 else 0), 3.6 + (2.6 if i == 1 else 0), 'white' if col == 'container' else col)
     q.box(-40, 40, -90, QUAY_Y, 1.0, 1.02, 'concrete')
     for x in (-3.4, 3.4):
@@ -1389,7 +1389,7 @@ def build(game=False):
 # so each is its own mesh with its origin on its hinge; everything else rides on the frame.
 MOVING = ('efk_bowdoor_l', 'efk_bowdoor_r', 'efk_ramp_1', 'efk_ramp_2')
 # The concept paints the hull by height in one material. The game's materials are one colour each, so the hull is cut at
-# those heights and each band gets its own: red antifouling below the waterline, a charcoal boot-top, orange topsides and
+# those heights and each band gets its own: red antifouling below the waterline, a charcoal boot-top, ferry-green topsides and
 # a charcoal sheer band on the bulwark tops.
 BANDS = (-0.05, 0.72, 2.18)
 def _select(obs, active=None):
@@ -1410,7 +1410,7 @@ def _paint_bands(ob):
     for z in BANDS:
         geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=(0, 0, z - shift), plane_no=(0, 0, 1))
-    for band in ('efk_hull_red', 'efk_hull_boot', 'efk_hull_orange', 'efk_hull_sheer'):
+    for band in ('efk_hull_red', 'efk_hull_boot', 'efk_hull_green', 'efk_hull_sheer'):
         if band not in bpy.data.materials:
             bpy.data.materials.new(band)
         ob.data.materials.append(bpy.data.materials[band])
@@ -1421,7 +1421,7 @@ def _paint_bands(ob):
             continue
         z = f.calc_center_median().z + shift
         band = ('efk_hull_red' if z < BANDS[0] else 'efk_hull_boot' if z < BANDS[1] else
-                'efk_hull_orange' if z < BANDS[2] or own == 'efk_hullbow' else 'efk_hull_sheer')
+                'efk_hull_green' if z < BANDS[2] or own == 'efk_hullbow' else 'efk_hull_sheer')
         f.material_index = index[band]
     bm.to_mesh(ob.data)
     bm.free()
