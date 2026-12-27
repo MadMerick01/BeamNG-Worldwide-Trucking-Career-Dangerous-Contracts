@@ -1039,10 +1039,13 @@ function M.attach(c)
   -- the player's car. The swap mends the old car, so its damage is frozen into the bill.
   -- What the player's car trades in for, less the repair its damage needs: the trade-in and repair.
   -- Both go by what the car is worth with its parts.
+  -- A yard car that moved to a higher licence's lot than the player holds trades in for all it cost (carYard.lua's
+  -- Return to dealer).
   function c:tradeIn(oldDamage)
     local worth = pricing.carWorth(self.ownedParts)
     local repair = pricing.repairCost(oldDamage, worth)
-    return math.max(0, math.floor((worth or pricing.DEFAULT_CAR_PRICE) * pricing.CAR_TRADE_IN_SHARE + 0.5) - repair), repair
+    local share = (self.yardRefund and self:yardRefund()) and 1 or pricing.CAR_TRADE_IN_SHARE
+    return math.max(0, math.floor((worth or pricing.DEFAULT_CAR_PRICE) * share + 0.5) - repair), repair
   end
 
   -- The damage the player's car has now, frozen into a car bill when it opens.

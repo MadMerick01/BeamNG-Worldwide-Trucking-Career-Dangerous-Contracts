@@ -1889,44 +1889,7 @@
         <div ng-if="data.refuel && data.refuel.warning && !data.refuel.problem && !data.refuel.full" role="note" style="margin:0 0 6px;font-size:13px;color:#f2c94c;" ng-style="data.refuel.roadside && {color: '#eb5757'}">&#9888; {{data.refuel.warning}}</div>
           <div ng-if="data.refuel && data.refuel.problem" style="margin:0 0 6px;font-size:13px;color:#f2c94c;">{{data.refuel.problem}}</div>
           <div ng-if="data.fuelFeedback" role="status" style="margin:0 0 6px;">{{data.fuelFeedback}}</div>
-        <div ng-if="!data.carChange && !data.partsChange && data.usedCars && !data.carYard" class="ef-yard">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <b style="flex:1;color:#f5c542;">Second-Hand Motors<span ng-if="data.usedCars.town"> &middot; {{data.usedCars.town}}</span></b>
-            <button type="button" ng-click="openUsedCars(false)" data-ef-cab="close">Close</button>
-          </div>
-          <small>Each town has different stock. Review deal brings the car out. You pay only when you confirm.</small>
-          <div ng-if="data.usedCars.oldName" style="margin:6px 0;">Trade-in &middot; {{data.usedCars.oldName}} &middot; ${{data.usedCars.tradeIn | number:0}}</div>
-          <div ng-if="usedLotUpgrade()" class="ef-yard-class">
-            <b>{{data.licence.id}} &rarr; {{data.licence.next.name}} ({{data.licence.next.id}})</b>
-            <small ng-if="!data.licence.ready">Drive {{distKm(data.licence.next.km - data.licence.km)}} more in your highest class. Licence costs ${{data.licence.next.price | number:0}}.</small>
-            <div ng-if="data.licence.ready">
-              <button type="button" class="ef-yard-buy" ng-if="!isConfirming('usedLicence', data.licence.next.price)" ng-disabled="!data.licence.canBuy" ng-click="askToPay('usedLicence', data.licence.next.price)" data-ef-cab="tap">Upgrade licence &middot; ${{data.licence.next.price | number:0}}</button>
-              <span ng-if="isConfirming('usedLicence', data.licence.next.price)">
-                <button type="button" class="ef-yard-buy" ng-disabled="!data.licence.canBuy" ng-click="cancelPay(); buyLicence()">Confirm licence &middot; ${{data.licence.next.price | number:0}}</button>
-                <button type="button" ng-click="cancelPay()" data-ef-cab="close">Cancel</button>
-              </span>
-              <small ng-if="!data.licence.canBuy">Insufficient funds</small>
-            </div>
-          </div>
-          <p ng-if="!data.usedCars.offers.length && !data.usedCars.problem">No second-hand cars here right now.</p>
-          <div ng-repeat="offer in data.usedCars.offers track by offer.slot" class="ef-yard-car">
-            <img ng-if="offer.preview" ng-src="{{offer.preview}}" alt="">
-            <div style="flex:1;min-width:135px;">
-              <div class="ef-yard-name">{{offer.name}}</div>
-              <small>{{distKm(offer.km)}} &middot; {{offer.share}}% of new <b ng-if="offer.share < 80 && !offer.sold" class="ef-yard-lot-ok">Good deal</b></small>
-              <div ng-if="offer.licence" ng-class="{'ef-yard-lot-lock': offer.licence.over}">{{offer.licence.name}} ({{offer.licence.id}}) licence</div>
-              <div>Asking price &middot; ${{offer.price | number:0}}</div>
-              <div ng-if="!offer.sold">
-                <b class="ef-yard-lot-ok">You pay ${{offer.cost | number:0}} after trade-in</b>
-                <div ng-if="offer.keepCost != null"><small>Keep both for ${{offer.keepCost | number:0}}</small></div>
-                <div ng-if="offer.short" style="color:#eb5757;">${{offer.short | number:0}} short</div>
-              </div>
-            </div>
-            <button type="button" class="ef-yard-buy" ng-click="buyUsedCar(offer)" ng-disabled="!offer.allowed">{{offer.sold ? 'Bought' : offer.licence.over ? 'Needs ' + offer.licence.id : 'Review deal'}}</button>
-          </div>
-          <div ng-if="data.usedCars.problem" class="ef-yard-lot-lock">{{data.usedCars.problem}}</div>
-          <div ng-if="data.carFeedback" role="status">{{data.carFeedback}}</div>
-        </div>
+
         <div ng-if="!data.carChange && !data.partsChange && data.carYard" class="ef-yard">
           <div style="display:flex;gap:8px;align-items:baseline;"><span style="flex:1;min-width:0;font-weight:bold;color:#f5c542;">{{data.carYard.trailerYard ? 'Trailer Yard' : data.carYard.aircraftYard ? 'Aircraft yard' : 'Car yard'}}<span ng-if="data.carYard.licence" style="font-weight:normal;color:#c9d6d2;"> &middot; your licence: {{data.carYard.licence.name}} ({{data.carYard.licence.id}})</span></span><button type="button" ng-if="!data.carYard.trailerYard && !data.carYard.aircraftYard && data.licence.rules" ng-click="toggle('licencerules')" data-ef-cab="tap" aria-expanded="{{isOpen('licencerules')}}" title="Every licence in order: what each lets you drive" style="padding:3px 10px;">Licence rules</button><button type="button" class="ef-q" ng-click="help(data.carYard.trailerYard ? 'cars' : data.carYard.aircraftYard ? 'aircraft' : 'yard')" data-ef-cab="open" title="How this works" aria-label="How this works">?</button><button type="button" ng-click="openCarYard(false)" data-ef-cab="close" style="padding:3px 10px;">Close</button></div>
           <div ng-if="!data.carYard.trailerYard && !data.carYard.aircraftYard && data.licence.rules && isOpen('licencerules')" class="ef-licrules" style="margin:6px 0;padding:8px 10px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
@@ -1978,7 +1941,7 @@
             <div ng-if="data.carYard.empty" style="margin-top:6px;color:#c9d6d2;">The game's car list can't be read right now. Try again in a moment.</div>
             <div class="ef-yard-lots">
               <button type="button" ng-repeat="d in data.carYard.dealers track by d.id" class="ef-yard-lot ef-yard-{{d.id}}" ng-class="{'ef-yard-lot-on': yardDealer(data.carYard).id === d.id, 'ef-yard-locked': !d.held}" ng-click="pickDealer(d)" data-ef-cab="pin" aria-pressed="{{yardDealer(data.carYard).id === d.id}}">
-                <span class="ef-yard-lot-top"><b class="ef-yard-badge">{{d.class}}</b><span class="ef-yard-count">{{d.cars.length || 0}} {{(d.cars.length || 0) === 1 ? 'car' : 'cars'}}</span></span>
+                <span class="ef-yard-lot-top"><b class="ef-yard-badge">{{d.class}}</b><span class="ef-yard-count">{{d.trailers ? 'Trailers' : (d.cars.length || 0) + ' ' + ((d.cars.length || 0) === 1 ? 'car' : 'cars')}}</span></span>
                 <b class="ef-yard-lot-name">{{d.name}}</b>
                 <small>{{d.blurb}}</small>
                 <small ng-if="d.held" class="ef-yard-lot-ok">{{d.mine ? 'Your licence' : 'Open to you'}}</small>
@@ -1999,7 +1962,11 @@
                   <small ng-if="!data.licence.canBuy">Insufficient funds</small>
                 </div>
               </div>
-              <div ng-if="!yardDealer(data.carYard).cars.length" style="margin:4px 0;font-size:12px;color:#7d8b88;">Nothing on this lot right now.</div>
+              <div ng-if="yardDealer(data.carYard).trailers" style="margin:4px 0;font-size:13px;color:#c9d6d2;">
+                A {{yardDealer(data.carYard).className}} licence lets you tow any trailer up to {{yardDealer(data.carYard).tow}} loaded behind the car or ute you drive, goosenecks too. Every trailer is at the Trailer Yard.
+                <div style="margin-top:6px;"><button type="button" class="ef-yard-buy" ng-click="openTrailerYard()" ng-disabled="data.garageLocked" data-ef-cab="open">Open the Trailer Yard</button></div>
+              </div>
+              <div ng-if="!yardDealer(data.carYard).trailers && !yardDealer(data.carYard).cars.length" style="margin:4px 0;font-size:12px;color:#7d8b88;">Nothing on this lot right now.</div>
               <div ng-repeat="car in yardDealer(data.carYard).cars track by car.index" class="ef-yard-car">
                 <img ng-if="car.preview" ng-src="{{car.preview}}" alt="">
                 <div style="flex:1;min-width:0;">
@@ -2009,7 +1976,7 @@
                 <button type="button" ng-click="buyYardCar(car)" ng-disabled="!car.allowed" ng-style="car.allowed ? {background:'#f5c542',color:'#0a0f15',fontWeight:'bold',borderColor:'#f5c542'} : {}" class="ef-yard-buy">{{car.over ? 'Needs ' + yardDealer(data.carYard).class : 'Review deal'}}</button>
               </div>
             </div>
-            <div ng-if="data.carYard.oldName" style="margin-top:8px;font-size:13px;color:#c9d6d2;">Your {{data.carYard.oldName}} trades in for ${{data.carYard.tradeIn | number:0}}.</div>
+            <div ng-if="data.carYard.oldName" style="margin-top:8px;font-size:13px;color:#c9d6d2;">Your {{data.carYard.oldName}} trades in for ${{data.carYard.tradeIn | number:0}}.<span ng-if="data.carYard.refund" style="color:#6fcf97;"> Return to dealer: that's all it cost, because the yard now sells it for a higher licence than yours.</span></div>
           </div>
           <div ng-if="data.carYard.problem" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.carYard.problem}}</div>
           <div ng-if="data.carFeedback" role="status" style="margin-top:4px;">{{data.carFeedback}}</div>
@@ -2019,7 +1986,6 @@
           <div class="ef-gph">Shop</div>
           <div class="ef-shop ef-shop-strip">
             <button type="button" class="ef-tile" ng-click="openCarYard(true)" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-6h10v6"/><path d="M7 18h10"/></svg><b>Car yard</b><small>Every car new, by licence</small></button>
-            <button type="button" class="ef-tile" ng-click="openUsedCars(true)" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg><b>Used lot</b><small>Second hand, this town's own</small></button>
             <button type="button" class="ef-tile" ng-click="openTrailerYard()" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v11H2zM5 16v4"/><circle cx="14" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg><b>Trailer Yard</b><small>Trailers and dollies</small></button>
             <button type="button" class="ef-tile" ng-click="openAircraftYard()" ng-disabled="data.garageLocked" data-ef-cab="open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h9M14 4h8M6 5v4M18 4v5"/><path d="M3 12c0-2 1.500-3 4-3h13v7H6c-2 0-3-2-3-4z"/><path d="M3 13h4V9"/><circle cx="8" cy="18.500" r="1.500"/><circle cx="17" cy="18.500" r="1.500"/></svg><b>Aircraft yard</b><small>Fly freight, with a Pilot licence</small></button>
             <button type="button" class="ef-tile" ng-click="openPartsMenu()" ng-disabled="data.garageLocked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg><b>Parts counter</b><small>Buy parts, or fit cargo boxes</small></button>
