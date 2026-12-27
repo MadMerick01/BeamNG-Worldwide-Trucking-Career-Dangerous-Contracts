@@ -1,1 +1,0 @@
-- **Confirm and go to the rocket:** on the Hire EF-4 Rocket tab, once you've clicked a landing site on the map, a yellow button under the map hires the rocket in one press, closes the map and puts you straight in the cockpit. No more scrolling back up to Hire EF-4 Rocket and Confirm hire. Your saves still work.

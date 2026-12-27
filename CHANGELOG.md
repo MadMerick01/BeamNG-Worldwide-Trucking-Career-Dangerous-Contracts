@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 536 · 27 Dec 2026
+
+- **Confirm and go to the rocket:** on the Hire EF-4 Rocket tab, once you've clicked a landing site on the map, a yellow button under the map hires the rocket in one press, closes the map and puts you straight in the cockpit. No more scrolling back up to Hire EF-4 Rocket and Confirm hire. Your saves still work.
+
 ## Build 535 · 27 Dec 2026
 
 - **Mission control now talks you through every rocket flight on the radio.** An Australian voice, crackly with radio hiss, calls each pre-flight switch, the countdown, ignition and lift-off, Boost, engine cut-off, the top of the arc, re-entry and the glow, the landing burn and touchdown. Your call sign is Rapide.
