@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the EF-3 Jahash's instrument picture for MadMerick's bush plane: dial faces, warning lights and the placard,
+"""Draws the EF-3 Jahash's instrument picture for MadMerick's bush plane: dial faces, warning lights, the placard, the radios and
+the names of the switches,
 laid out by tools/blender/jahash_gauges.py, whose needles the scales match.
 
     python tools/make_jahash_dials.py [out_dir]
@@ -75,11 +76,63 @@ def words():
     yield p
 
 
+def radios():
+    """The faces of the radio and the transponder: lit digits in their windows, and the names of the buttons. The model
+    adds the knobs."""
+    digits, glass = (120, 235, 140), (6, 12, 9)
+    p = W.Pen('comnav')
+    p.box(0, 0, p.w, p.h, (30, 32, 36), (70, 72, 76), 3, 8)
+    for x0, title, use, standby in ((150, 'COM', '118.300', '121.500'), (470, 'NAV', '110.90', '113.40')):
+        p.box(x0, 30, x0 + 290, 112, glass, (10, 10, 10), 3, 4)
+        p.text(x0 + 10, 50, title, 18, W.DIM, 'lm')
+        p.text(x0 + 70, 86, use, 30, digits, 'mm')
+        p.text(x0 + 150, 86, '<>', 18, W.DIM, 'mm')
+        p.text(x0 + 222, 86, standby, 26, tuple(round(c * 0.7) for c in digits), 'mm')
+        p.text(x0 + 145, 140, title + ' USE    STBY', 16, W.DIM)
+    p.text(70, 40, 'EF-RADIO', 16, W.DIM)
+    p.text(70, 150, 'VOL', 16, W.DIM)
+    yield p
+    p = W.Pen('xpdr')
+    p.box(0, 0, p.w, p.h, (30, 32, 36), (70, 72, 76), 3, 8)
+    p.box(150, 26, 440, 104, glass, (10, 10, 10), 3, 4)
+    p.text(164, 46, 'ALT', 18, W.AMBER, 'lm')
+    p.text(300, 72, '7000', 46, W.AMBER)
+    p.text(410, 46, 'FL 021', 15, W.DIM, 'rm')
+    for i in range(8):
+        x = 470 + i * 38
+        p.box(x, 34, x + 30, 74, (54, 56, 60), (90, 92, 96), 2, 4)
+        p.text(x + 15, 54, str(i), 22)
+    for i, t in enumerate(('IDENT', 'VFR', 'ON', 'ALT')):
+        x = 470 + i * 76
+        p.box(x, 96, x + 66, 128, (54, 56, 60), (90, 92, 96), 2, 4)
+        p.text(x + 33, 112, t, 15)
+    p.text(70, 40, 'XPDR', 18, W.DIM)
+    p.text(295, 140, 'TRANSPONDER', 16, W.DIM)
+    yield p
+
+
+def strip(name, items):
+    """A black strip with a name spread evenly over each of items' places."""
+    p = W.Pen(name)
+    p.box(0, 0, p.w, p.h, (8, 8, 9), (60, 60, 60), 2, 6)
+    for i, t in enumerate(items):
+        p.text(p.w * (i + 0.5) / len(items), p.h / 2 + 1, t, 26 if len(t) < 9 else 21)
+    return p
+
+
+def labels():
+    yield strip('switches', G.SWITCHES)
+    for i, row in enumerate(G.BREAKERS):
+        yield strip(f'breakers{i}', row)
+    for i, (t, _a, _b) in enumerate(G.KNOBS):
+        yield strip(f'knob{i}', (t,))
+
+
 if __name__ == '__main__':
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     target.mkdir(parents=True, exist_ok=True)
     sheet = Image.new('RGB', (G.DIAL_SIZE, G.DIAL_SIZE), W.FACE)
-    for pen in [*dials(), slip(), W.ball(), *words()]:
+    for pen in [*dials(), slip(), W.ball(), *words(), *radios(), *labels()]:
         pen.onto(sheet)
     sheet.save(target / NAME, compress_level=9)
     print(f'{NAME}: {sheet.size[0]} px, {(target / NAME).stat().st_size // 1024} KB')

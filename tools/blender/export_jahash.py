@@ -214,6 +214,9 @@ def build():
         else:
             pile('efj_body' if kind == 'Gear mount' else 'efj_leg_' + k).add(ob, swap=INNER)
     for ob in groups['05']:
+        middle = sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
+        if base(ob) in ('Trim', 'Tube') and 0.2 < abs(middle.x) < 0.7 and -1.7 < middle.y < -1.45 and 1.8 < middle.z < 2.0:
+            continue                    # the .blend's fixed yokes: the moving ones (details.yoke) take their place
         if base(ob) not in dash.OLD:
             pile('efj_cockpit').add(ob, swap={**INNER, 'rubber': 'seat', **({'cabin': 'deck'} if base(ob) == 'Footwell' else {})})
     for ob in groups['06']:
@@ -358,6 +361,8 @@ def render(objects, out_dir, names):
         bevel = ob.modifiers.new('edge', 'BEVEL')
         bevel.width = 0.015
     objects['efj_prop_blur'].hide_render = True
+    for part in ('metal', 'grip', 'mark'):      # the yokes stand in the middle of their travel, as the game shows them
+        bpy.data.materials[MATERIALS[f'yoke{L.YOKE_PLACES // 2}_{part}'][0]].node_tree.nodes['Principled BSDF'].inputs['Alpha'].default_value = 1
     wear()
     # The dials' picture, which the model file leaves to the game's materials file, and the needles in a gentle left turn.
     m = bpy.data.materials[MATERIALS['dial'][0]]
