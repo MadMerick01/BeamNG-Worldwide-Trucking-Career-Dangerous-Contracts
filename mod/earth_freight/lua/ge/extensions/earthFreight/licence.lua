@@ -7,8 +7,8 @@
 -- KM are career totals: the km driven in earlier classes carry over. A player's km only grow
 -- while they drive their highest class (for Heavy Combination, Medium Rigid counts as well as
 -- Heavy Rigid, as in the real rule), so nobody can drive a car up to the road train number.
--- Each step from one licence to the next is about 1.47 times the one before: 100 km from Learner to Car,
--- and 4,500 km in all for Road Train Master (MadMerick, 24 Dec; before that the top was 1,850 km).
+-- The numbers are MadMerick's (27 Dec): 100 km from Learner to Car, and 4,500 km in all for Road Train Master
+-- (24 Dec; before that the top was 1,850 km).
 --
 -- Driving the km makes the player eligible; they buy the licence for its price (MadMerick, 18 Dec), and
 -- a card congratulates them and says what they can now drive. Until they buy it their km stop at its
@@ -21,13 +21,13 @@ M.CLASSES = {
   { id = 'L', name = 'Learner', km = 0, price = 0 },
   { id = 'C', name = 'Car', km = 100, price = 1000 },
   -- Large Car keeps the id LC it had as Light Commercial, so saved licences carry over (MadMerick, 27 Dec).
-  { id = 'LC', name = 'Large Car', km = 247, price = 2500 },
-  { id = 'TrC', name = 'Trailer', km = 350, price = 3500 },
-  { id = 'LR', name = 'Light Rigid', km = 465, price = 5000 },
-  { id = 'MR', name = 'Medium Rigid', km = 786, price = 10000 },
-  { id = 'HR', name = 'Heavy Rigid', km = 1258, price = 20000 },
-  { id = 'HC', name = 'Heavy Combination', km = 1956, price = 40000 },
-  { id = 'MC', name = 'Multi Combination', km = 2984, price = 75000 },
+  { id = 'LC', name = 'Large Car', km = 250, price = 2500 },
+  { id = 'TrC', name = 'Trailer', km = 400, price = 3500 },
+  { id = 'LR', name = 'Light Rigid', km = 600, price = 5000 },
+  { id = 'MR', name = 'Medium Rigid', km = 850, price = 10000 },
+  { id = 'HR', name = 'Heavy Rigid', km = 1250, price = 20000 },
+  { id = 'HC', name = 'Heavy Combination', km = 2000, price = 40000 },
+  { id = 'MC', name = 'Multi Combination', km = 3000, price = 75000 },
   { id = 'RT', name = 'Road Train Master', km = 4500, price = 150000 },
 }
 

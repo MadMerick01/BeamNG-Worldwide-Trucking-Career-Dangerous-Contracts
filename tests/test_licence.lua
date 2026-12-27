@@ -6,7 +6,7 @@ local function class(rig) return L.CLASSES[L.classify(rig)].id end
 -- The ladder: Car at 100 km up to Road Train Master at 4,500 km, each step about 1.47 times the one before.
 local km = {}
 for _, c in ipairs(L.CLASSES) do km[#km + 1] = c.id .. '=' .. c.km end
-T.eq(table.concat(km, ' '), 'L=0 C=100 LC=247 TrC=350 LR=465 MR=786 HR=1258 HC=1956 MC=2984 RT=4500', 'the ladder')
+T.eq(table.concat(km, ' '), 'L=0 C=100 LC=250 TrC=400 LR=600 MR=850 HR=1250 HC=2000 MC=3000 RT=4500', 'the ladder')
 
 -- Which class a rig is.
 T.eq(class({ kg = 1700 }), 'L', 'a small car is a Learner')
@@ -49,7 +49,7 @@ T.eq(class({ kg = 6000, body = 'Van' }), 'LR', 'up to a Light Rigid')
 -- The classes were split again on 20 Dec: a save from before is raised, once, to cover what the player owns.
 local kept = { class = 'C', km = 120 }
 T.eq(L.keep(kept, L.index('LC')).id, 'LC', 'a Car licence with a van becomes Large Car')
-T.eq(kept.class .. ' ' .. kept.km, 'LC 247', 'with the km of its class')
+T.eq(kept.class .. ' ' .. kept.km, 'LC 250', 'with the km of its class')
 kept = { class = 'C', km = 300 }
 L.keep(kept, L.index('LC'))
 T.eq(kept.km, 300, 'km driven toward the next licence are kept')
@@ -74,17 +74,17 @@ T.eq(L.buy(s), nil, 'and there is nothing more to buy')
 T.eq(L.drive(s, L_, 500), nil, 'a Learner car no longer counts')
 T.eq(s.km, 100, 'so the km stay put')
 T.eq(L.drive(s, LC, 500), nil, 'nor does a rig above the licence')
-T.eq(L.drive(s, C, 147).id, 'LC', 'Large Car is ready at 247 km in all')
-local t = { class = 'LC', km = 247 }
-T.eq(L.drive(t, LC, 103).id, 'TrC', 'Trailer is ready at 350 km in all')
+T.eq(L.drive(s, C, 150).id, 'LC', 'Large Car is ready at 250 km in all')
+local t = { class = 'LC', km = 250 }
+T.eq(L.drive(t, LC, 150).id, 'TrC', 'Trailer is ready at 400 km in all')
 L.buy(t)
 T.eq(L.drive(t, LC, 50), nil, 'a Large Car no longer counts for a Trailer licence')
-T.eq(L.drive(t, TrC, 115).id, 'LR', 'a car with a trailer counts toward Light Rigid')
-s = { class = 'HR', km = 1258 }
-T.eq(L.drive(s, MR, 697), nil, 'with Heavy Rigid, a Medium Rigid still counts')
+T.eq(L.drive(t, TrC, 200).id, 'LR', 'a car with a trailer counts toward Light Rigid')
+s = { class = 'HR', km = 1250 }
+T.eq(L.drive(s, MR, 749), nil, 'with Heavy Rigid, a Medium Rigid still counts')
 T.eq(L.drive(s, MR, 1).id, 'HC', 'toward Heavy Combination')
 T.eq(L.drive(s, MR, 2000), nil, 'and km saved up past it')
-T.eq(s.km, 1956, 'do not count, so no class is skipped')
+T.eq(s.km, 2000, 'do not count, so no class is skipped')
 T.eq(L.drive({ class = 'RT', km = 4500 }, 10, 10), nil, 'nothing past the top')
 T.eq(L.drive(s, HC, -5), nil, 'no km back')
 for i = 2, #L.CLASSES do T.check(L.CLASSES[i].price > L.CLASSES[i - 1].price, L.CLASSES[i].id .. ' costs more than the class below') end
@@ -92,21 +92,21 @@ for i = 2, #L.CLASSES do T.check(L.CLASSES[i].price > L.CLASSES[i - 1].price, L.
 -- A career from before licences: the class of the biggest rig owned, with its km up to the next number.
 local e = L.existing(1500, HC)
 T.eq(e.class, 'HC', 'a semi owner gets Heavy Combination')
-T.eq(e.km, 1956, 'with at least its number')
+T.eq(e.km, 2000, 'with at least its number')
 e = L.existing(1500, C)
-T.eq(e.class .. ' ' .. e.km, 'C 247', 'a car owner who drove far gets Car, ready to move up')
+T.eq(e.class .. ' ' .. e.km, 'C 250', 'a car owner who drove far gets Car, ready to move up')
 e = L.existing(40, L_)
 T.eq(e.class .. ' ' .. e.km, 'L 40', 'a new player keeps their km')
 T.eq(L.clean({ class = 'XX', km = 3 }), nil, 'an unknown class is dropped')
 T.eq(L.clean({ class = 'MC', km = 3100 }).km, 3100, 'a good one is kept')
-T.eq(L.clean({ class = 'HC', km = 950 }).km, 1956, 'one saved before the numbers went up starts from its class\'s new number')
+T.eq(L.clean({ class = 'HC', km = 950 }).km, 2000, 'one saved before the numbers went up starts from its class\'s new number')
 
 -- Locks and the HUD's view.
 T.eq(L.problem('C', C), nil, 'a Car licence covers a car')
 T.check(L.problem('C', HC, 'to buy this'):find('Heavy Combination %(HC%) licence to buy this') ~= nil, 'and says what is needed')
-local v = L.view({ class = 'LR', km = 600 }, HC)
-T.eq(v.next.id .. ' ' .. v.next.km, 'MR 786', 'the next class')
-T.near(v.share, (600 - 465) / (786 - 465), 1e-9, 'the bar to it')
+local v = L.view({ class = 'LR', km = 700 }, HC)
+T.eq(v.next.id .. ' ' .. v.next.km, 'MR 850', 'the next class')
+T.near(v.share, (700 - 600) / (850 - 600), 1e-9, 'the bar to it')
 T.eq(v.rig.allowed, false, 'the semi is not allowed')
 T.eq(#v.badges, 10, 'every badge')
 T.eq(v.badges[5].held, true, 'LR held')
@@ -337,7 +337,7 @@ do
   old.ownedParts = { id = 1, model = 'van', parts = {} }
   L.attach(old)
   T.eq(old:licence().class, 'LC', 'the van keeps its driver')
-  T.eq(old.profile.progression.licence.km, 247, 'at the start of Large Car')
+  T.eq(old.profile.progression.licence.km, 250, 'at the start of Large Car')
   T.eq(old.profile.progression.licenceRules, L.RULES, 'checked once')
   T.check(toasts[1] and toasts[1]:find('Large Car %(LC%) licence free') ~= nil, 'and a note says why')
   old.profile.progression.licence = { class = 'C', km = 150 }
