@@ -1,4 +1,6 @@
 - **The rocket sounds much bigger.** The engines light with a crack and a roar, the hold-downs clunk as you leave the pad, and you hear a sonic boom on the way up. At engine cut-off the engines wind down, and in space the frame creaks now and then as it cools. Re-entry roars and crackles louder as the glow builds. Before landing the legs whine out and lock with a clunk, and after touchdown the engines wind down and the tanks hiss as they vent. Other players online hear these too.
 - Mission control now counts you down out loud from ten, then calls the ignition.
 - Every coast warning now has its own radio call: tank pressure, stale air, fogged windows and the slow roll.
+- **Mission control is much louder**, and the engines and wind go quieter while they talk, so you catch every word.
+- **Fixed:** in space the voice lines and cockpit sounds went silent. They now play at any height.
 - Nothing to do to get it, and your saves still work.
