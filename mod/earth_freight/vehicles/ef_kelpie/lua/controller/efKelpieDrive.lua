@@ -13,6 +13,8 @@ local bow = require('earthFreightKelpie/bow')
 
 local STEP = 1 / 2000            -- one physics step
 local OPEN_BELOW = 3             -- m/s: the bow opens only this slowly
+local RADAR_TURN = 144           -- degrees a second the radar scanner turns (24 rpm)
+local JET_TURN = 25              -- degrees the jet nozzles swing at full helm
 local BOTTOM = { k = true, bl = true, br = true }   -- the hull nodes whose wetting says how much it floats
 local SOUNDS = {
   engine = '/vehicles/ef_packhorse/sounds/turbine.ogg', motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg',
@@ -23,6 +25,7 @@ local s, nodes, bottom, struts, cids = nil, nil, {}, {}, {}
 local moving, set, weighed = nil, nil, 0
 local lastF, lastU, lastS, ours, greeted
 local sounds, lastOpen, quiet = {}, 0, 0
+local radar = 0
 
 local function say(words, seconds) if gui and gui.message then gui.message('Kelpie: ' .. words, seconds or 5, 'efKelpie') end end
 local function value(name) return tonumber(electrics.values[name]) or 0 end
@@ -150,6 +153,10 @@ local function updateGFX(dt)
   end
   local open = value('efk_open')
   place(open)
+  -- The radar scanner turns, and the jet nozzles swing with the helm (their meshes' props in ef_kelpie.jbeam).
+  radar = (radar + dt * RADAR_TURN) % 360
+  electrics.values.efk_radar = radar
+  electrics.values.efk_jet = value('steering_input') * JET_TURN
 
   local list = nodeList(dt)
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()

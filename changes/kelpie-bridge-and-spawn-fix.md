@@ -1,0 +1,1 @@
+- **Fixed: the EF-5 Kelpie no longer falls apart the moment it spawns.** Its bridge is also fitted out now, with radar, chart, engine and speed screens, the jet levers and a small wheel at the helm, and two chairs. Outside, the radar scanner turns and the jet nozzles swing as you steer.

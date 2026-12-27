@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kelpie_layout as L  # noqa: E402
+import kelpie_screens  # noqa: E402
 
 import bpy
 import bmesh
@@ -334,8 +335,9 @@ def make_materials():
     material('interior', (0.55, 0.56, 0.54), 0.6, dirt=0.6)
     material('panel', (0.11, 0.115, 0.12), 0.55, dirt=0.5)
     material('fabric', (0.06, 0.062, 0.07), 0.95)
-    material('screen_radar', (0.1, 0.95, 0.3), kind='screen', emit=1.6)
-    material('screen_chart', (0.1, 0.45, 1.0), kind='screen', emit=1.6)
+    for key, path in kelpie_screens.write_all(TEX_DIR).items():
+        image_material('screen_' + key, path)
+    material('screen_glow', (1.0, 0.55, 0.1), 0.3, emit=2.0)
     material('ceiling_light', (1.0, 0.93, 0.8), 0.3, emit=12)
     material('container', (0.03, 0.18, 0.36), 0.5, kind='container')
     material('truckpaint', (0.85, 0.85, 0.83), 0.3, dirt=0.4)
@@ -634,6 +636,24 @@ def build_bow():
             pts = [bow_point(u, tz, side) for u in us[:-2]]
             for a, b in zip(pts, pts[1:]):
                 m.beam(a + Vector((side * 0.1, 0, 0)), b + Vector((side * 0.1, 0, 0)), 0.22, 0.3 if tz < 0.5 else 0.2, 'rubber')
+        # A ferry's anchor in its pocket low on the bow, and a porthole high up, both on the door.
+        def out_at(u, t):
+            p = bow_point(u, t, side)
+            n = (bow_point(u + 0.01, t, side) - p).cross(bow_point(u, t + 0.01, side) - p).normalized()
+            return p, (n if n.x * side > 0 else -n)
+        p, n = out_at(0.62, 0.3)
+        up = Vector((0, 0, 1))
+        along = n.cross(up).normalized()
+        m.solid([p + along * a + up * b + n * c for c in (-0.02, 0.03) for a, b in ((-0.45, -0.4), (0.45, -0.4), (0.45, 0.4), (-0.45, 0.4))],
+                [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'charcoal')
+        a0 = p + n * 0.06 + up * 0.3
+        m.beam(a0, a0 - up * 0.55, 0.08, 0.06, 'dark', n)                                   # shank
+        m.beam(a0 - up * 0.55 + along * 0.3 + up * 0.12, a0 - up * 0.55, 0.09, 0.06, 'dark', n)   # flukes
+        m.beam(a0 - up * 0.55 - along * 0.3 + up * 0.12, a0 - up * 0.55, 0.09, 0.06, 'dark', n)
+        m.torus(a0 + up * 0.06, n, 0.07, 0.02, 'dark', 12, 6)
+        p, n = out_at(0.2, 0.78)
+        m.torus(p + n * 0.03, n, 0.2, 0.035, 'chrome', 20, 8)
+        m.cyl(p, p + n * 0.025, 0.19, 'darkglass', 20)
         ob = m.to_object(f'efk_bowdoor_{"l" if side > 0 else "r"}', bevel=0.03)
         piv = Vector((*L.door_hinge(side), 0))
         for v in ob.data.vertices:
@@ -925,7 +945,16 @@ def build_mast():
     m.cbox((0, 10.1, z + 6.25), (0.16, 0.16, 0.25), 'lamp')
     # Radar scanners.
     m.cyl((0, 10.0, z + 2.0), (0, 10.0, z + 2.35), 0.2, 'white', 16)
-    m.beam((-1.4, 9.9, z + 2.45), (1.4, 10.1, z + 2.45), 0.22, 0.25, 'white')
+    # The scanner turns (efKelpieDrive.lua): its own object, its origin on its spindle.
+    sc = Mesh()
+    sc.beam((-1.4, 10.0, z + 2.5), (1.4, 10.0, z + 2.5), 0.2, 0.24, 'white')
+    sc.beam((-1.36, 9.88, z + 2.5), (1.36, 9.88, z + 2.5), 0.03, 0.18, 'dark')
+    sc.cyl((0, 10.0, z + 2.35), (0, 10.0, z + 2.4), 0.12, 'dark', 14)
+    ob = sc.to_object('efk_radar', bevel=0.01)
+    piv = Vector((0, 10.0, z + 2.4))
+    for vv in ob.data.vertices:
+        vv.co -= piv
+    ob.location = piv
     m.cyl((-1.8, 8.2, z), (-1.8, 8.2, z + 0.45), 0.08, 'white', 10)
     m.cyl((-1.8, 8.2, z + 0.45), (-1.8, 8.2, z + 0.75), 0.42, 'white', 24)
     # Searchlights and horns on the front of the roof.
@@ -1012,14 +1041,24 @@ def build_thrusters():
     for s in (1, -1):
         x = s * 2.3
         m.cyl((x, STERN - 0.3, zc), (x, STERN + 1.3, zc), 0.68, 'steel', 28, 0.5)          # jet housing
-        m.cyl((x, STERN + 1.3, zc), (x, STERN + 1.75, zc), 0.4, 'chrome', 24, 0.33)        # steering nozzle
-        m.cyl((x, STERN + 1.74, zc), (x, STERN + 1.76, zc), 0.27, 'soot', 24)
-        m.cyl((x, STERN - 0.2, zc + 0.5), (x, STERN + 0.9, zc + 0.5), 0.12, 'steel', 12)   # top fairing
-        # Reversing deflector ring round the nozzle, on two arms with rams.
-        m.lathe((x, STERN + 1.55, zc), (0, 1, 0), [(0.48, 0.0), (0.6, 0.0), (0.6, 0.35), (0.48, 0.35)], 'green', 28)
+        # The steering nozzle and its reversing deflector turn with the helm (efKelpieDrive.lua): their own object,
+        # its origin on the nozzle's pivot.
+        j = Mesh()
+        j.cyl((x, STERN + 1.3, zc), (x, STERN + 1.75, zc), 0.4, 'chrome', 24, 0.33)
+        j.cyl((x, STERN + 1.74, zc), (x, STERN + 1.76, zc), 0.27, 'soot', 24)
+        j.lathe((x, STERN + 1.55, zc), (0, 1, 0), [(0.48, 0.0), (0.6, 0.0), (0.6, 0.35), (0.48, 0.35)], 'green', 28)
         for k in (1, -1):
-            m.beam((x + k * 0.55, STERN + 0.9, zc), (x + k * 0.6, STERN + 1.6, zc), 0.08, 0.18, 'green')
-            m.cyl((x + k * 0.5, STERN + 0.2, zc + 0.4), (x + k * 0.6, STERN + 1.3, zc + 0.12), 0.05, 'chrome', 10)
+            j.beam((x + k * 0.42, STERN + 1.3, zc), (x + k * 0.6, STERN + 1.6, zc), 0.08, 0.18, 'green')
+        for k in (1, -1):
+            j.cyl((x, STERN + 1.28, zc + k * 0.38), (x, STERN + 1.32, zc + k * 0.38), 0.07, 'dark', 10)   # pivot pins
+        ob = j.to_object('efk_jet_' + ('l' if s > 0 else 'r'), bevel=0.01)
+        piv = Vector((x, STERN + 1.3, zc))
+        for vv in ob.data.vertices:
+            vv.co -= piv
+        ob.location = piv
+        m.cyl((x, STERN - 0.2, zc + 0.5), (x, STERN + 0.9, zc + 0.5), 0.12, 'steel', 12)   # top fairing
+        for k in (1, -1):                                   # the steering rams, to the nozzle's pivot
+            m.cyl((x + k * 0.5, STERN + 0.2, zc + 0.4), (x + k * 0.42, STERN + 1.25, zc + 0.12), 0.05, 'chrome', 10)
         # Intake grilles in the bottom ahead of the jets.
         zb = hull_at(15.0)[1]
         m.box(x - 0.55, x + 0.55, 13.2, 16.4, hull_at(16.4)[1] - 0.03, hull_at(13.2)[1] + 0.02, 'dark')
@@ -1030,6 +1069,34 @@ def build_thrusters():
              (-0.08, 10.0, KEEL - 0.35), (0.08, 10.0, KEEL - 0.35), (0.08, 14.6, hull_at(14.6)[1] - 0.35), (-0.08, 14.6, hull_at(14.6)[1] - 0.35)],
             [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'hull')
     m.to_object('efk_thrusters', bevel=0.01)
+
+
+def build_details():
+    """Small things round the boat: a flag staff at the stern, mushroom vents on the roofs, fire hose boxes and
+    extinguishers on the house, a horn and lights on the stacks' platform."""
+    m = Mesh()
+    fx, fy = 4.1, 17.35
+    m.cyl((fx, fy, 2.38), (fx, fy, 5.6), 0.03, 'white', 8)
+    m.cyl((fx, fy, 5.6), (fx, fy, 5.65), 0.05, 'chrome', 8)
+    flag = [(fx, fy + 0.02, 5.55), (fx, fy + 1.3, 5.45), (fx, fy + 1.3, 4.75), (fx, fy + 0.02, 4.85)]
+    m.solid([Vector(q) + Vector((dx, 0, 0)) for dx in (-0.006, 0.006) for q in flag],
+            [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'green')
+    band_ = [(fx, fy + 0.02, 5.25), (fx, fy + 1.3, 5.15), (fx, fy + 1.3, 5.02), (fx, fy + 0.02, 5.12)]
+    m.solid([Vector(q) + Vector((dx, 0, 0)) for dx in (-0.009, 0.009) for q in band_],
+            [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'white')
+    for x, y, zz in ((-3.6, 6.6, H1_Z + 0.12), (3.6, 6.6, H1_Z + 0.12), (-3.6, 14.9, H1_Z + 0.12), (2.0, 12.9, H2_Z),
+                     (-2.0, 12.9, H2_Z)):
+        m.cyl((x, y, zz), (x, y, zz + 0.45), 0.09, 'white', 12)
+        m.lathe((x, y, zz + 0.45), (0, 0, 1), [(0.0, 0.0), (0.24, 0.0), (0.24, 0.04), (0.16, 0.16), (0.0, 0.2)], 'white', 18)
+    for s in (1, -1):
+        x = s * (L.H1_X + 0.01)
+        m.box(*sorted((x, x + s * 0.18)), 12.0, 12.6, 1.6, 2.4, 'red')                      # fire hose box
+        m.box(*sorted((x + s * 0.18, x + s * 0.19)), 12.05, 12.55, 1.65, 2.35, 'white')
+        m.cyl((x + s * 0.12, 10.9, 1.5), (x + s * 0.12, 10.9, 2.05), 0.08, 'red', 12)      # extinguisher on a bracket
+        m.box(*sorted((x, x + s * 0.05)), 10.82, 10.98, 1.7, 1.8, 'dark')
+        m.cyl((s * 1.2, 14.3, H1_Z + 0.12), (s * 1.2, 14.3, H1_Z + 0.5), 0.04, 'steel', 8)   # air horns
+        m.cyl((s * 1.2, 14.3, H1_Z + 0.55), (s * 1.2, 13.7, H1_Z + 0.55), 0.04, 'chrome', 10, 0.12)
+    m.to_object('efk_details', bevel=0.008)
 
 
 def build_hull_text():
@@ -1105,57 +1172,221 @@ def build_engine_room():
 
 
 # --- Wheelhouse inside -----------------------------------------------------------------------------------------------
+TEX_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'mod', 'earth_freight', 'vehicles', 'ef_kelpie', 'textures')
+
+
+def image_material(key, path):
+    """A lit screen showing a picture from kelpie_screens.py."""
+    m = bpy.data.materials.new('efk_' + key)
+    nodes, links, p = _nodes(m)
+    tex = nodes.new('ShaderNodeTexImage')
+    tex.image = bpy.data.images.load(os.path.abspath(path))
+    links.new(tex.outputs['Color'], p.inputs['Base Color'])
+    links.new(tex.outputs['Color'], p.inputs['Emission Color'])
+    p.inputs['Emission Strength'].default_value = 1.4
+    p.inputs['Roughness'].default_value = 0.15
+    MATS[key] = m
+
+
+def screen(name, corners, key):
+    """A screen's picture on a flat quad: corners bottom-left, bottom-right, top-right, top-left as seen from in front."""
+    me = bpy.data.meshes.new(name)
+    me.from_pydata([tuple(c) for c in corners], [], [(0, 1, 2, 3)])
+    uv = me.uv_layers.new(name='UVMap')
+    for loop, c in zip(me.polygons[0].loop_indices, ((1, 0), (0, 0), (0, 1), (1, 1))):   # seen from aft, so mirrored
+        uv.data[loop].uv = c
+    me.materials.append(MATS[key])
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def gauge(m, c, normal, r, mat_face='letters'):
+    """A round dial on a panel: rim, face and needle, facing along normal."""
+    n = Vector(normal).normalized()
+    c = Vector(c)
+    m.cyl(c, c + n * 0.025, r + 0.012, 'chrome', 20)
+    m.cyl(c + n * 0.025, c + n * 0.028, r, mat_face, 20)
+    side = n.cross(Vector((0, 0, 1)))
+    side = side.normalized() if side.length > 1e-6 else Vector((1, 0, 0))
+    up = side.cross(n).normalized()
+    tip = c + n * 0.031 + (side * 0.5 + up * 0.6).normalized() * r * 0.8
+    m.beam(c + n * 0.031, tip, 0.006, 0.003, 'red', n)
+
+
+def chair(m, x, y, z, joystick):
+    """A helm chair on a column, with armrests; joystick puts the jets' stick on the right arm."""
+    for a in range(5):
+        q = math.radians(a * 72 + 18)
+        m.beam((x, y, z + 0.04), (x + math.cos(q) * 0.33, y + math.sin(q) * 0.33, z + 0.02), 0.05, 0.04, 'dark')
+    m.cyl((x, y, z), (x, y, z + 0.06), 0.09, 'dark', 12)
+    m.cyl((x, y, z + 0.06), (x, y, z + 0.5), 0.045, 'chrome', 12)
+    m.cyl((x, y, z + 0.5), (x, y, z + 0.56), 0.12, 'dark', 14)
+    m.cbox((x, y, z + 0.62), (0.56, 0.54, 0.12), 'fabric')
+    m.cbox((x, y + 0.02, z + 0.69), (0.5, 0.46, 0.04), 'fabric')
+    back = Matrix.Rotation(math.radians(-10), 3, 'X')
+    m.cbox((x, y + 0.3, z + 1.02), (0.52, 0.11, 0.62), 'fabric', back)
+    m.cbox((x, y + 0.36, z + 1.44), (0.3, 0.1, 0.18), 'fabric', back)                 # headrest
+    m.beam((x, y + 0.32, z + 1.3), (x, y + 0.35, z + 1.37), 0.03, 0.03, 'chrome')
+    for s in (1, -1):
+        m.beam((x + s * 0.32, y + 0.2, z + 0.66), (x + s * 0.32, y + 0.2, z + 0.86), 0.04, 0.04, 'dark')
+        m.cbox((x + s * 0.32, y - 0.02, z + 0.88), (0.1, 0.5, 0.06), 'fabric')
+        m.cbox((x + s * 0.32, y - 0.24, z + 0.92), (0.12, 0.14, 0.05), 'panel')           # control pod
+        if joystick and s < 0:
+            m.cyl((x + s * 0.32, y - 0.24, z + 0.945), (x + s * 0.32, y - 0.26, z + 1.04), 0.012, 'chrome', 8)
+            m.cyl((x + s * 0.32, y - 0.26, z + 1.04), (x + s * 0.32, y - 0.265, z + 1.1), 0.022, 'rubber', 10)
+        else:
+            for k in range(3):
+                m.cyl((x + s * 0.32 - 0.03 + k * 0.03, y - 0.24, z + 0.945), (x + s * 0.32 - 0.03 + k * 0.03, y - 0.24, z + 0.955), 0.01,
+                      ('nav_green', 'lamp', 'red')[k], 8)
+
+
 def build_bridge():
+    """The wheelhouse inside: a sloped console with four screens and dials, the helm pedestal with the jet levers and a
+    small wheel, two chairs, an overhead panel, side consoles, blinds, the chart table and the back door."""
     m = Mesh()
     z = WH_Z0 + 0.04
-    # Console across the front, following the slope of the glass.
-    m.box(-3.2, 3.2, 7.55, 8.35, z, z + 0.85, 'panel')
-    m.solid([(-3.2, 8.35, z + 0.85), (3.2, 8.35, z + 0.85), (3.2, 7.55, z + 0.85), (-3.2, 7.55, z + 0.85),
-             (-3.2, 8.35, z + 0.95), (3.2, 8.35, z + 0.95), (3.2, 7.7, z + 1.15), (-3.2, 7.7, z + 1.15)],
-            [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'panel')
-    for i in range(40):                                   # rows of switches along the console
-        x = -3.0 + i * 0.154
-        if abs(x) < 0.8:
-            continue
-        m.cbox((x, 8.3, z + 0.93), (0.05, 0.05, 0.03), ('nav_green', 'nav_red', 'chrome', 'lamp')[i % 4])
-    for x in (-3.21, 3.21):
-        m.box(x - 0.02, x + 0.02, 7.5, 8.4, z, z + 1.17, 'dark')
-    for i in range(12):
-        m.cbox((-1.05 + i * 0.19, 7.72, WH_Z1 - 0.47), (0.06, 0.06, 0.05), ('chrome', 'nav_green', 'lamp')[i % 3])
-    # Centre pedestal with the two big engine throttles and the thruster joysticks.
-    m.box(-0.75, 0.75, 8.35, 9.05, z, z + 0.95, 'panel')
-    for s, knob in ((1, 'nav_green'), (-1, 'nav_red')):
-        base = Vector((s * 0.3, 8.7, z + 0.95))
-        tip = base + Vector((0, -0.18, 0.32))
-        m.beam(base, tip, 0.05, 0.05, 'chrome')
-        m.cbox(tip + Vector((0, 0, 0.04)), (0.16, 0.1, 0.08), knob)
-        m.cyl((s * 0.55, 8.9, z + 0.95), (s * 0.55, 8.9, z + 1.15), 0.025, 'dark', 8)
-        m.cyl((s * 0.55, 8.9, z + 1.15), (s * 0.55, 8.9, z + 1.25), 0.045, 'rubber', 10)
-    m.torus((0, 8.3, z + 1.25), (0, -0.45, 1), 0.22, 0.025, 'rubber', 24, 8)          # small helm wheel
-    # Captain's chair.
-    m.cyl((0, 9.9, z), (0, 9.9, z + 0.45), 0.08, 'chrome', 12)
-    m.cyl((0, 9.9, z), (0, 9.9, z + 0.05), 0.35, 'dark', 16)
-    m.cbox((0, 9.9, z + 0.6), (0.62, 0.6, 0.18), 'fabric')
-    m.cbox((0, 10.22, z + 1.05), (0.6, 0.15, 0.85), 'fabric')
+    X0, X1 = -3.1, 3.1
+    # Console: a cabinet with a sloped instrument face and a shelf along the glass.
+    m.box(X0, X1, 7.5, 8.18, z, z + 0.72, 'panel')
+    m.box(X0, X1, 8.12, 8.19, z, z + 0.1, 'dark')                                       # kick strip
+    for x in (-2.4, -1.2, 1.2, 2.4):                                                    # cupboard doors and handles
+        m.box(x - 0.5, x + 0.5, 8.18, 8.19, z + 0.14, z + 0.66, 'interior')
+        m.box(x + 0.38, x + 0.42, 8.19, 8.21, z + 0.32, z + 0.48, 'chrome')
+    B, F = Vector((0, 8.2, z + 0.72)), Vector((0, 7.62, z + 1.05))                      # bottom and top of the slope
+    along = (F - B).normalized()
+    normal = Vector((0, -along.z, along.y)) * -1
+    if normal.z < 0:
+        normal = -normal
+    m.solid([(X0, B.y, B.z), (X1, B.y, B.z), (X1, F.y, F.z), (X0, F.y, F.z),
+             (X0, B.y, z + 0.7), (X1, B.y, z + 0.7), (X1, F.y, z + 0.7), (X0, F.y, z + 0.7)],
+            [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'panel')
+    m.box(X0, X1, 7.48, 7.64, z + 1.03, z + 1.08, 'panel')                              # shelf
+    m.box(X0, X1, 7.47, 7.49, z + 1.03, z + 1.11, 'dark')                               # lip at the glass
+    m.cyl((X0, 8.22, z + 0.72), (X1, 8.22, z + 0.72), 0.035, 'rubber', 12)             # padded edge
+    L_ = (F - B).length
+
+    def on_slope(x, t, lift=0.0):
+        p = B + along * (t * L_) + normal * lift
+        return Vector((x, p.y, p.z))
+    screens = ((-2.35, 'screen_chart'), (-1.25, 'screen_radar'), (1.25, 'screen_conning'), (2.35, 'screen_engines'))
+    for i, (x, key) in enumerate(screens):
+        hw = 0.46
+        a, b = on_slope(x - hw - 0.04, 0.2, 0.0), on_slope(x + hw + 0.04, 0.94, 0.0)
+        # The bezel: a dark frame standing a little proud of the slope.
+        for (x0, x1, t0, t1) in ((x - hw - 0.04, x + hw + 0.04, 0.2, 0.26), (x - hw - 0.04, x + hw + 0.04, 0.88, 0.94),
+                                 (x - hw - 0.04, x - hw, 0.2, 0.94), (x + hw, x + hw + 0.04, 0.2, 0.94)):
+            p0, p1 = on_slope(x0, t0), on_slope(x1, t1)
+            m.solid([on_slope(x0, t0), on_slope(x1, t0), on_slope(x1, t1), on_slope(x0, t1),
+                     on_slope(x0, t0, 0.025), on_slope(x1, t0, 0.025), on_slope(x1, t1, 0.025), on_slope(x0, t1, 0.025)],
+                    [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'dark')
+        m.solid([on_slope(x - hw, 0.26), on_slope(x + hw, 0.26), on_slope(x + hw, 0.88), on_slope(x - hw, 0.88),
+                 on_slope(x - hw, 0.26, 0.012), on_slope(x + hw, 0.26, 0.012), on_slope(x + hw, 0.88, 0.012), on_slope(x - hw, 0.88, 0.012)],
+                [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'darkglass')
+        screen(f'efk_screen_{i}', [on_slope(x - hw + 0.01, 0.27, 0.014), on_slope(x + hw - 0.01, 0.27, 0.014),
+                                    on_slope(x + hw - 0.01, 0.87, 0.014), on_slope(x - hw + 0.01, 0.87, 0.014)], key)
+        for k in range(6):                                                              # soft keys under each screen
+            m.cbox(on_slope(x - 0.3 + k * 0.12, 0.12, 0.008), (0.07, 0.035, 0.016), 'dark')
+    # The middle of the console: three dials, a row of switches and push buttons.
+    for k, x in enumerate((-0.38, 0.0, 0.38)):
+        gauge(m, on_slope(x, 0.62, 0.0), normal, 0.11)
+    for k in range(9):
+        x = -0.48 + k * 0.12
+        p = on_slope(x, 0.18, 0.0)
+        m.cbox(p, (0.05, 0.05, 0.02), 'dark')
+        m.cyl(p, p + normal * 0.045 + along * 0.015, 0.006, 'chrome', 6)                 # toggle
+        m.cyl(on_slope(x, 0.32, 0.0), on_slope(x, 0.32, 0.014), 0.018, ('nav_green', 'lamp', 'red', 'nav_green')[k % 4], 10)
+    # The compass in its binnacle on the shelf, and a pair of VHF handsets in clips.
+    m.lathe((0, 7.56, z + 1.08), (0, 0, 1), [(0.0, 0.0), (0.13, 0.0), (0.13, 0.05), (0.1, 0.09), (0.0, 0.1)], 'dark', 24)
+    m.lathe((0, 7.56, z + 1.18), (0, 0, 1), [(0.0, 0.0), (0.095, 0.0), (0.085, 0.05), (0.05, 0.085), (0.0, 0.095)], 'glass', 24)
+    for x in (-3.0, 2.85):
+        m.cbox((x, 7.57, z + 1.15), (0.08, 0.06, 0.16), 'dark')
+        m.cbox((x + 0.02, 7.6, z + 1.15), (0.045, 0.04, 0.2), 'charcoal')
+    # The helm pedestal: two T-handled jet levers in a slotted quadrant (port red, starboard green), an emergency stop,
+    # a small screen and the wheel on a raked column.
+    m.box(-0.5, 0.5, 8.4, 8.95, z, z + 0.78, 'panel')
+    m.solid([(-0.5, 8.4, z + 0.78), (0.5, 8.4, z + 0.78), (0.5, 8.95, z + 0.78), (-0.5, 8.95, z + 0.78),
+             (-0.5, 8.4, z + 0.98), (0.5, 8.4, z + 0.98), (0.5, 8.95, z + 0.84), (-0.5, 8.95, z + 0.84)],
+            [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'panel')
+    top = lambda x, y: Vector((x, y, z + 0.98 + (y - 8.4) * (0.84 - 0.98) / 0.55))
+    for s, knob in ((1, 'red'), (-1, 'nav_green')):
+        x = s * 0.25
+        m.cbox(top(x, 8.72) + Vector((0, 0, 0.005)), (0.05, 0.36, 0.012), 'dark')         # slot
+        base = top(x, 8.66)
+        tip = base + Vector((0, -0.12, 0.26))
+        m.beam(base, tip, 0.03, 0.03, 'chrome')
+        m.cyl(tip + Vector((-0.07, 0, 0)), tip + Vector((0.07, 0, 0)), 0.022, knob, 12)
+    m.cyl(top(0.0, 8.86), top(0.0, 8.86) + Vector((0, 0, 0.03)), 0.04, 'yellow', 14)
+    m.cyl(top(0.0, 8.86) + Vector((0, 0, 0.03)), top(0.0, 8.86) + Vector((0, 0, 0.06)), 0.035, 'red', 14)
+    screen('efk_screen_4', [top(-0.14, 8.6) + Vector((0, 0, 0.004)), top(0.14, 8.6) + Vector((0, 0, 0.004)),
+                            top(0.14, 8.45) + Vector((0, 0, 0.004)), top(-0.14, 8.45) + Vector((0, 0, 0.004))], 'screen_alarms')
+    col0, col1 = Vector((0, 8.42, z + 0.7)), Vector((0, 8.3, z + 1.18))
+    m.cyl(col0, col1, 0.045, 'dark', 12)
+    m.torus(col1, (0, -0.35, 1), 0.2, 0.02, 'rubber', 28, 8)                              # the wheel, with spokes
+    m.cyl(col1 - Vector((0, -0.35, 1)).normalized() * 0.01, col1 + Vector((0, -0.35, 1)).normalized() * 0.04, 0.045, 'chrome', 14)
+    ax = Vector((0, -0.35, 1)).normalized()
+    s1 = ax.cross(Vector((1, 0, 0))).normalized()
+    s2 = ax.cross(s1).normalized()
+    for k in range(3):
+        q = math.radians(90 + k * 120)
+        m.beam(col1, col1 + (s1 * math.cos(q) + s2 * math.sin(q)) * 0.19, 0.02, 0.012, 'chrome', ax)
+    chair(m, 0.0, 9.85, z, True)
+    chair(m, 1.75, 9.6, z, False)
+    # Side consoles under the side windows, each with a radio stack and a grab rail.
     for s in (1, -1):
-        m.cbox((s * 0.36, 9.85, z + 0.85), (0.08, 0.5, 0.06), 'dark')
-    # Overhead panel and a chart table at the back.
-    m.box(-1.2, 1.2, 7.7, 8.3, WH_Z1 - 0.45, WH_Z1 - 0.12, 'panel')
-    m.box(-3.4, -2.0, 10.8, 11.5, z, z + 0.95, 'wood')
-    m.to_object('efk_bridge', bevel=0.01)
-    # Screens: each its own object so its picture fills it.
-    for i, (x, mat) in enumerate(((-2.2, 'screen_chart'), (-1.1, 'screen_radar'), (1.1, 'screen_chart'), (2.2, 'screen_radar'))):
-        s = Mesh()
-        a, b = Vector((x - 0.45, 8.2, z + 0.99)), Vector((x + 0.45, 7.78, z + 1.16))
-        s.solid([(a.x, a.y, a.z), (b.x, a.y, a.z), (b.x, b.y, b.z), (a.x, b.y, b.z),
-                 (a.x, a.y - 0.0, a.z + 0.012), (b.x, a.y, a.z + 0.012), (b.x, b.y, b.z + 0.012), (a.x, b.y, b.z + 0.012)],
-                [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat)
-        s.to_object(f'efk_screen_{i}')
-    s = Mesh()
-    s.box(-1.0, 1.0, 7.72, 7.74, WH_Z1 - 0.42, WH_Z1 - 0.16, 'screen_radar')
-    s.to_object('efk_screen_overhead')
+        x0, x1 = sorted((s * 3.3, s * 3.78))
+        m.box(x0, x1, 8.5, 10.7, z, z + 0.82, 'panel')
+        m.box(x0 - 0.01, x1 + 0.01, 8.48, 10.72, z + 0.82, z + 0.86, 'dark')
+        for k in range(3):
+            y = 8.8 + k * 0.6
+            m.cbox((s * 3.55, y, z + 0.93), (0.36, 0.42, 0.14), 'dark')
+            m.cbox((s * 3.55 - s * 0.181, y, z + 0.93), (0.004, 0.3, 0.06), 'screen_glow')
+            for j in range(3):
+                m.cyl((s * 3.55 - s * 0.18, y - 0.14 + j * 0.05, z + 0.9), (s * 3.55 - s * 0.2, y - 0.14 + j * 0.05, z + 0.9), 0.012, 'chrome', 8)
+        m.cyl((s * 3.25, 8.6, z + 1.0), (s * 3.25, 10.6, z + 1.0), 0.018, 'chrome', 8)
+        for y in (8.6, 10.6):
+            m.cyl((s * 3.25, y, z + 0.86), (s * 3.25, y, z + 1.0), 0.015, 'chrome', 8)
+    # Overhead: a panel tilted down at the helm with the alarm screen, two radios and the wiper switches, and a grab rail.
+    tilt = Matrix.Rotation(math.radians(-35), 3, 'X')
+    oc = Vector((0, 7.95, WH_Z1 - 0.3))
+    m.cbox(oc, (2.4, 0.42, 0.06), 'panel', tilt)
+    face = tilt @ Vector((0, 0, -1))
+    ax_y = tilt @ Vector((0, 1, 0))
+    for x in (-0.85, 0.85):
+        m.cbox(oc + Vector((x, 0, 0)) + face * 0.06, (0.5, 0.26, 0.08), 'dark', tilt)
+        m.cbox(oc + Vector((x - 0.08, 0, 0)) + face * 0.101 + ax_y * 0.04, (0.22, 0.07, 0.004), 'screen_glow', tilt)
+        for j in range(3):
+            p = oc + Vector((x + 0.08 + j * 0.06, 0, 0)) + face * 0.1 - ax_y * 0.05
+            m.cyl(p, p + face * 0.02, 0.014, 'chrome', 8)
+    cs = [oc + Vector((x, 0, 0)) + face * 0.032 + ax_y * y for x, y in ((-0.3, -0.15), (0.3, -0.15), (0.3, 0.15), (-0.3, 0.15))]
+    screen('efk_screen_5', [cs[0], cs[1], cs[2], cs[3]], 'screen_alarms')
+    for k in range(10):
+        p = oc + Vector((-1.1 + k * 0.05 + (0 if k < 5 else 1.7), 0, 0)) + face * 0.035 - ax_y * 0.12
+        m.cyl(p, p + face * 0.03 + ax_y * 0.01, 0.005, 'chrome', 6)
+    m.cyl((-1.5, 8.35, WH_Z1 - 0.4), (1.5, 8.35, WH_Z1 - 0.4), 0.018, 'chrome', 8)
+    for x in (-1.5, 1.5):
+        m.cyl((x, 8.35, WH_Z1 - 0.4), (x, 8.35, WH_Z1 - 0.12), 0.015, 'chrome', 8)
+    # Roller blinds rolled up along the top of the front windows, out of the driver's view.
+    m.box(-3.3, 3.3, 6.96, 7.1, 8.86, 8.98, 'panel')
+    # Floor: a ribbed rubber mat in front of the console.
+    m.box(-2.9, 2.9, 8.25, 10.4, z, z + 0.012, 'rubber')
+    for k in range(20):
+        y = 8.32 + k * 0.105
+        m.box(-2.85, 2.85, y, y + 0.03, z + 0.012, z + 0.02, 'dark')
+    # Chart table with a chart and an angle lamp, a fire extinguisher, and the door at the back.
+    m.box(-3.5, -2.0, 10.75, 11.55, z, z + 0.92, 'wood')
+    m.box(-3.4, -2.1, 10.85, 11.45, z + 0.92, z + 0.925, 'letters')
+    m.cyl((-2.2, 11.4, z + 0.92), (-2.25, 11.3, z + 1.3), 0.012, 'chrome', 8)
+    m.cyl((-2.25, 11.3, z + 1.3), (-2.45, 11.1, z + 1.35), 0.012, 'chrome', 8)
+    m.cyl((-2.45, 11.1, z + 1.35), (-2.48, 11.06, z + 1.26), 0.06, 'dark', 12, 0.03)
+    m.cyl((2.9, 11.62, z + 0.25), (2.9, 11.62, z + 0.75), 0.075, 'red', 14)
+    m.cyl((2.9, 11.62, z + 0.75), (2.9, 11.62, z + 0.82), 0.03, 'dark', 8)
+    m.box(0.6, 1.5, 11.66, 11.7, z, z + 2.0, 'charcoal')
+    m.box(1.35, 1.42, 11.62, 11.66, z + 0.95, z + 1.08, 'chrome')
+    m.to_object('efk_bridge', bevel=0.006)
     li = Mesh()
-    li.box(-0.8, 0.8, 9.6, 10.0, WH_Z1 - 0.14, WH_Z1 - 0.12, 'ceiling_light')
+    for y in (9.0, 10.6):
+        li.box(-0.7, 0.7, y - 0.2, y + 0.2, WH_Z1 - 0.14, WH_Z1 - 0.12, 'ceiling_light')
     li.to_object('efk_bridge_light')
 
 
@@ -1378,6 +1609,7 @@ def build(game=False):
     build_aft_deck()
     build_thrusters()
     build_hull_text()
+    build_details()
     build_bridge()
     if not game:
         build_engine_room()
@@ -1387,7 +1619,7 @@ def build(game=False):
 # --- The game's model --------------------------------------------------------------------------------------------------
 # What the game draws, by mesh (make_kelpie_jbeam.py hangs each on its nodes). The bow doors and the two ramp pieces turn,
 # so each is its own mesh with its origin on its hinge; everything else rides on the frame.
-MOVING = ('efk_bowdoor_l', 'efk_bowdoor_r', 'efk_ramp_1', 'efk_ramp_2')
+MOVING = ('efk_bowdoor_l', 'efk_bowdoor_r', 'efk_ramp_1', 'efk_ramp_2', 'efk_radar', 'efk_jet_l', 'efk_jet_r')
 # The concept paints the hull by height in one material. The game's materials are one colour each, so the hull is cut at
 # those heights and each band gets its own: red antifouling below the waterline, a charcoal boot-top, ferry-green topsides and
 # a charcoal sheer band on the bulwark tops.
@@ -1518,6 +1750,10 @@ def export_dae(path):
     text_ = re.sub(r'(<float_array[^>]*>)([^<]*)', lambda a: a[1] + ' '.join(f'{round(float(n), 4):g}' for n in a[2].split()), text_)
     with open(path, 'w', encoding='utf-8') as f:
         f.write(text_)
+    # The exporter copies the screens' pictures beside the model; the game reads them from textures/.
+    for name in os.listdir(os.path.dirname(path)):
+        if name.startswith('efk_screen_') and name.endswith('.png'):
+            os.remove(os.path.join(os.path.dirname(path), name))
 
 
 if __name__ == '__main__':

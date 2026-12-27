@@ -15,12 +15,13 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kelpie_layout as L  # noqa: E402
-from kelpie_materials import COLOURS  # noqa: E402
+from kelpie_materials import COLOURS, SCREENS  # noqa: E402
 
 VIEWS = {   # camera, target, lens
     'front': ((-26, -44, 7), (0, -4, 2.6), 36),
     'stern': ((24, 38, 9), (0, 6, 3.5), 36),
     'bow': ((14, -42, 5), (0, -18, 1.8), 34),
+    'bridge': ((0, 9.75, 8.25), (0, 0, 7.0), 18),          # the driver camera's place
 }
 
 
@@ -45,6 +46,15 @@ def main():
                 if glow:
                     p.inputs['Emission Color'].default_value = (*rgb, 1)
                     p.inputs['Emission Strength'].default_value = 2.0
+        elif key.startswith('efk_screen_') and key[len('efk_screen_'):] in SCREENS:     # pictures, as in the game
+            m.use_nodes = True
+            nt = m.node_tree
+            p = nt.nodes.get('Principled BSDF')
+            tex = nt.nodes.new('ShaderNodeTexImage')
+            tex.image = bpy.data.images.load(os.path.join(os.path.dirname(dae), 'textures', key + '.png'))
+            nt.links.new(tex.outputs['Color'], p.inputs['Base Color'])
+            nt.links.new(tex.outputs['Color'], p.inputs['Emission Color'])
+            p.inputs['Emission Strength'].default_value = 1.4
     # The moving parts, as the game turns them: each about its own origin, piece two on piece one.
     doors, a1, a2 = L.ramp_pose(open_)
     d1, d2 = a1 - L.RAMP1_SHUT, a2 - L.RAMP2_SHUT

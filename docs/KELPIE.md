@@ -11,7 +11,8 @@ game's own vehicle selector (Earth Freight, EF-5, a Boat). It isn't in the caree
 | Sizes, hull shape and the bow's hinges, shared by the model and the frame | [kelpie_layout.py](../tools/blender/kelpie_layout.py) |
 | Model and concept pictures (Blender 4.5 for the model: Blender 5 has no Collada exporter) | `blender -b --factory-startup -P tools/blender/build_kelpie.py -- export mod/earth_freight/vehicles/ef_kelpie/ef_kelpie.dae` |
 | Frame, materials and configuration | `python tools/blender/make_kelpie_jbeam.py`, colours in [kelpie_materials.py](../tools/blender/kelpie_materials.py) |
-| Selector pictures, and a check that the moving parts swing right | `blender -b --factory-startup -P tools/blender/kelpie_preview.py -- ef_kelpie.dae default.jpg [open] [front/stern/bow]` |
+| Bridge screen pictures (radar, chart, engines, conning, alarms), drawn in plain Python into `vehicles/ef_kelpie/textures/` | `python tools/blender/kelpie_screens.py` (the model export runs it too) |
+| Selector pictures, and a check that the moving parts swing right | `blender -b --factory-startup -P tools/blender/kelpie_preview.py -- ef_kelpie.dae default.jpg [open] [front/stern/bow/bridge]` |
 | Driving maths, with every setting at the top | [drive.lua](../mod/earth_freight/lua/vehicle/earthFreightKelpie/drive.lua) |
 | Where the doors and ramp are as the bow opens | [bow.lua](../mod/earth_freight/lua/vehicle/earthFreightKelpie/bow.lua) |
 | Game glue: controls, water, pushing the nodes, the bow, sounds | [efKelpieDrive.lua](../mod/earth_freight/vehicles/ef_kelpie/lua/controller/efKelpieDrive.lua) |
@@ -58,3 +59,9 @@ game's own vehicle selector (Earth Freight, EF-5, a Boat). It isn't in the caree
 - The ramp's hydraulic rams and the jets' turning nozzles don't move, so they are left out or fixed for now.
 - Its own engine sound: it uses the Waler's turbine, pitched down.
 - Not yet driven in the game: every setting is a starting value to tune.
+
+## Small moving parts
+
+Besides the bow, three meshes turn by props on the hull's frame nodes: `efk_radar` (electrics `efk_radar`, 24 rpm all the
+time) and the two jet nozzles `efk_jet_l` and `efk_jet_r` (electrics `efk_jet`, the helm times 25 degrees). Their origins sit on
+their spindles, so they turn in place.
