@@ -1,6 +1,7 @@
 """The materials of MadMerick's EF-3 Jahash, shared by the game's model and its main.materials.json."""
 
 from jahash_gauges import LAMPS
+from jahash_layout import YOKE_PLACES
 
 # key: (material name in the game, linear colour, roughness, metallic, alpha, glow strength)
 MATERIALS = {
@@ -33,6 +34,10 @@ MATERIALS = {
     'blur_mid_tip': ('efj_prop_mid_tip_still', (0.95, 0.55, 0.03), 0.6, 0, 0.3, 0),
     'blur_full': ('efj_prop_full_still', (0.03, 0.03, 0.035), 0.6, 0, 0.2, 0),
     'blur_full_tip': ('efj_prop_full_tip_still', (1.0, 0.62, 0.05), 0.6, 0, 0.45, 0),
+    # Each of the yoke's places has its own metal, grip and mark, unseen until the game swaps in the real ones for the one
+    # place that is shown (YOKES in make_jahash_jbeam.py).
+    **{f'yoke{k}_{part}': (f'efj_yoke{k}_{part}', rgb, 0.5, 0, 0, 0) for k in range(YOKE_PLACES)
+       for part, rgb in (('metal', (0.48, 0.54, 0.59)), ('grip', (0.007, 0.011, 0.015)), ('mark', (0.90, 0.86, 0.74)))},
     'dial': ('efj_dials', (0.5, 0.5, 0.5), 0.35, 0, 1, 0),                      # every instrument face and label
     'mark': ('efj_gauge_mark', (0.85, 0.85, 0.80), 0.5, 0, 1, 0.5),
     'needle': ('efj_gauge_needle', (0.95, 0.25, 0.02), 0.5, 0, 1, 0.6),

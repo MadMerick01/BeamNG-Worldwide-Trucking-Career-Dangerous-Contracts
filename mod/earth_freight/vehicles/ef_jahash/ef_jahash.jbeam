@@ -532,6 +532,708 @@
     52
    ],
    [
+    "efj_flap_lever",
+    "efj_flap_lever",
+    "wr1rb",
+    "wr0rb",
+    "wr1rt",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 1,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -44
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l0",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r0",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l1",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r1",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l2",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r2",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l3",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r3",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l4",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r4",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l5",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r5",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l6",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r6",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l7",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r7",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l8",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r8",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l9",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r9",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l10",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r10",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l11",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r11",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_l12",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
+    "efj_aileron",
+    "efj_yoke_r12",
+    "c0fr",
+    "c0fl",
+    "c0rr",
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 1,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    -360,
+    360,
+    0,
+    -45
+   ],
+   [
     "efj_aspd",
     "efj_needle_speed",
     "c0fr",
@@ -1146,6 +1848,279 @@
     },
     "off": "efj_prop_full_tip_still",
     "on": "efj_prop_full_tip_on"
+   },
+   "efj_yoke0_metal": {
+    "simpleFunction": {
+     "efj_yoke_0": 1
+    },
+    "off": "efj_yoke0_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke0_grip": {
+    "simpleFunction": {
+     "efj_yoke_0": 1
+    },
+    "off": "efj_yoke0_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke0_mark": {
+    "simpleFunction": {
+     "efj_yoke_0": 1
+    },
+    "off": "efj_yoke0_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke1_metal": {
+    "simpleFunction": {
+     "efj_yoke_1": 1
+    },
+    "off": "efj_yoke1_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke1_grip": {
+    "simpleFunction": {
+     "efj_yoke_1": 1
+    },
+    "off": "efj_yoke1_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke1_mark": {
+    "simpleFunction": {
+     "efj_yoke_1": 1
+    },
+    "off": "efj_yoke1_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke2_metal": {
+    "simpleFunction": {
+     "efj_yoke_2": 1
+    },
+    "off": "efj_yoke2_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke2_grip": {
+    "simpleFunction": {
+     "efj_yoke_2": 1
+    },
+    "off": "efj_yoke2_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke2_mark": {
+    "simpleFunction": {
+     "efj_yoke_2": 1
+    },
+    "off": "efj_yoke2_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke3_metal": {
+    "simpleFunction": {
+     "efj_yoke_3": 1
+    },
+    "off": "efj_yoke3_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke3_grip": {
+    "simpleFunction": {
+     "efj_yoke_3": 1
+    },
+    "off": "efj_yoke3_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke3_mark": {
+    "simpleFunction": {
+     "efj_yoke_3": 1
+    },
+    "off": "efj_yoke3_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke4_metal": {
+    "simpleFunction": {
+     "efj_yoke_4": 1
+    },
+    "off": "efj_yoke4_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke4_grip": {
+    "simpleFunction": {
+     "efj_yoke_4": 1
+    },
+    "off": "efj_yoke4_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke4_mark": {
+    "simpleFunction": {
+     "efj_yoke_4": 1
+    },
+    "off": "efj_yoke4_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke5_metal": {
+    "simpleFunction": {
+     "efj_yoke_5": 1
+    },
+    "off": "efj_yoke5_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke5_grip": {
+    "simpleFunction": {
+     "efj_yoke_5": 1
+    },
+    "off": "efj_yoke5_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke5_mark": {
+    "simpleFunction": {
+     "efj_yoke_5": 1
+    },
+    "off": "efj_yoke5_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke6_metal": {
+    "simpleFunction": {
+     "efj_yoke_6": 1
+    },
+    "off": "efj_yoke6_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke6_grip": {
+    "simpleFunction": {
+     "efj_yoke_6": 1
+    },
+    "off": "efj_yoke6_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke6_mark": {
+    "simpleFunction": {
+     "efj_yoke_6": 1
+    },
+    "off": "efj_yoke6_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke7_metal": {
+    "simpleFunction": {
+     "efj_yoke_7": 1
+    },
+    "off": "efj_yoke7_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke7_grip": {
+    "simpleFunction": {
+     "efj_yoke_7": 1
+    },
+    "off": "efj_yoke7_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke7_mark": {
+    "simpleFunction": {
+     "efj_yoke_7": 1
+    },
+    "off": "efj_yoke7_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke8_metal": {
+    "simpleFunction": {
+     "efj_yoke_8": 1
+    },
+    "off": "efj_yoke8_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke8_grip": {
+    "simpleFunction": {
+     "efj_yoke_8": 1
+    },
+    "off": "efj_yoke8_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke8_mark": {
+    "simpleFunction": {
+     "efj_yoke_8": 1
+    },
+    "off": "efj_yoke8_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke9_metal": {
+    "simpleFunction": {
+     "efj_yoke_9": 1
+    },
+    "off": "efj_yoke9_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke9_grip": {
+    "simpleFunction": {
+     "efj_yoke_9": 1
+    },
+    "off": "efj_yoke9_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke9_mark": {
+    "simpleFunction": {
+     "efj_yoke_9": 1
+    },
+    "off": "efj_yoke9_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke10_metal": {
+    "simpleFunction": {
+     "efj_yoke_10": 1
+    },
+    "off": "efj_yoke10_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke10_grip": {
+    "simpleFunction": {
+     "efj_yoke_10": 1
+    },
+    "off": "efj_yoke10_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke10_mark": {
+    "simpleFunction": {
+     "efj_yoke_10": 1
+    },
+    "off": "efj_yoke10_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke11_metal": {
+    "simpleFunction": {
+     "efj_yoke_11": 1
+    },
+    "off": "efj_yoke11_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke11_grip": {
+    "simpleFunction": {
+     "efj_yoke_11": 1
+    },
+    "off": "efj_yoke11_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke11_mark": {
+    "simpleFunction": {
+     "efj_yoke_11": 1
+    },
+    "off": "efj_yoke11_mark",
+    "on": "efj_ivory"
+   },
+   "efj_yoke12_metal": {
+    "simpleFunction": {
+     "efj_yoke_12": 1
+    },
+    "off": "efj_yoke12_metal",
+    "on": "efj_alloy"
+   },
+   "efj_yoke12_grip": {
+    "simpleFunction": {
+     "efj_yoke_12": 1
+    },
+    "off": "efj_yoke12_grip",
+    "on": "efj_gasket"
+   },
+   "efj_yoke12_mark": {
+    "simpleFunction": {
+     "efj_yoke_12": 1
+    },
+    "off": "efj_yoke12_mark",
+    "on": "efj_ivory"
    },
    "efj_blade": {
     "simpleFunction": {

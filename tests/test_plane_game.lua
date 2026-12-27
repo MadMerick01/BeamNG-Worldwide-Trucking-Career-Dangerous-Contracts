@@ -123,6 +123,11 @@ do
   T.eq(made, count, 'nothing is left over')
   for name in dae:gmatch('<material id="([%w_]+)%-material"') do T.check(looks[name], name .. ' is in the materials') end
   for name, glow in pairs(part.glowMap) do T.check(looks[name] and looks[glow.on] and dae:find(name, 1, true), name .. ' is swapped for a real one') end
+  -- Each place the controller shows a yoke in has a yoke in the model, and there are no others.
+  for k = 0, 13 do
+    local glow = part.glowMap['efj_yoke' .. k .. '_metal']
+    T.eq(glow ~= nil and glow.simpleFunction['efj_yoke_' .. k] ~= nil, k < 13, 'yoke place ' .. k)
+  end
 
   local source = read(BASE .. 'lua/controller/efPlaneFlight.lua')
   local actions, keys, orders = readJson(BASE .. 'input_actions_ef_jahash.json'), readJson(BASE .. 'inputmaps/keyboard.json'), {}
@@ -458,6 +463,24 @@ do
   g.run(8)
   T.check(g.volume.spool_down < 0.02 and g.volume.prop_flat > 0.2, 'and back at idle it whups again')
   g.c.setBrake(0); g.run(2, { lever = -1 }); T.check(electrics.values.efj_lever < 0, 'in reverse the lever goes behind idle')
+end
+
+-- The yokes follow the elevator and the ailerons, and the flap lever goes to the notch at once.
+do
+  local g = running({ fuel = 200 })
+  local function shownPlace()
+    local at, count = nil, 0
+    for k = 0, 12 do if electrics.values['efj_yoke_' .. k] == 1 then at, count = k, count + 1 end end
+    T.eq(count, 1, 'one yoke place is seen at a time'); return at
+  end
+  T.eq(shownPlace(), 6, 'hands off on the ground, the yoke stands in the middle')
+  g.c.toggleAssists(); g.run(1, { pitch = 1, roll = 1 })
+  T.check(shownPlace() >= 11, 'pulled back, it slides back (' .. shownPlace() .. ')'); T.check(electrics.values.efj_aileron > 0.8, 'and turns with the ailerons')
+  g.run(1, { pitch = -1 }); T.check(shownPlace() <= 1, 'pushed, it slides forward')
+  g.c.moveFlaps(1); g.step(); T.eq(electrics.values.efj_flap_lever, 0.5, 'the flap lever goes to half at once')
+  T.check(electrics.values.efj_flap < 0.1, 'while the flaps follow')
+  g.c.moveFlaps(1); g.step(); T.eq(electrics.values.efj_flap_lever, 1, 'and to full')
+  g.c.moveFlaps(-1); g.c.moveFlaps(-1); g.step(); T.eq(electrics.values.efj_flap_lever, 0, 'and back up')
 end
 
 -- The rest of the glue.

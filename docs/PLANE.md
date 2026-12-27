@@ -767,7 +767,9 @@ Levers, switches, pedals and both sticks move with the controls. The clickable o
 - The power lever (`efj_power_lever`) leans 26° back at idle and 26° forward at full, and behind idle in reverse, by the electrics value `efj_lever`. A scale beside it marks each quarter, red at full and yellow for reverse.
 - The propeller blur has three layers of disc and yellow tip ring: the first comes in at 500 rpm, the second at 35% power and the third at 75% (`efj_blur`, `efj_blur_mid`, `efj_blur_full`).
 - The career HUD shows the lever in percent with a bar, and the engine's own power as a mark on it (`power` and `engine` in `EarthFreightFlightMode`).
-- Not built: moving yokes and pedals, a battery switch, a trim gauge and clickable switches.
+- Two yokes slide 6 cm either way with the elevator and turn 45° either way with the ailerons. A part can only be moved by one value, so each yoke is drawn in 13 places along its travel, each turning with `efj_aileron`; only the place nearest `efj_elevator` is seen, by swapping in real materials while `efj_yoke_k` is 1.
+- The flap lever (`efj_flap_lever`) goes to the chosen notch at once, 0, 0.5 or 1, and leans 44° from up to full. The flaps follow at their own speed.
+- Not built: moving pedals, a battery switch, a trim gauge and clickable switches.
 
 ### Sound
 

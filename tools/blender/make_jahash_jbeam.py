@@ -124,7 +124,13 @@ PROPS = [('efj_prop', 'efj_prop', 'y', -1),                                     
          ('efj_elevator', 'efj_elevator', 'x', L.ELEVATOR_DEG),
          ('efj_rudder', 'efj_rudder_l', 'z', L.RUDDER_DEG), ('efj_rudder', 'efj_rudder_r', 'z', L.RUDDER_DEG),
          ('efj_hatch', 'efj_hatch', 'x', L.HATCH_OPEN_DEG),
-         ('efj_lever', 'efj_power_lever', 'x', L.LEVER_TRAVEL_DEG)]                     # 0 at idle, 1 at full, below 0 in reverse
+         ('efj_lever', 'efj_power_lever', 'x', L.LEVER_TRAVEL_DEG),                     # 0 at idle, 1 at full, below 0 in reverse
+         ('efj_flap_lever', 'efj_flap_lever', 'x', -L.FLAP_LEVER_TRAVEL_DEG)]           # 0 up, 0.5 half, 1 full
+# The yokes turn with the ailerons, clockwise from the seat for a right roll, at each of their places.
+PROPS += [('efj_aileron', f'efj_yoke_{side}{k}', 'y', -L.YOKE_TURN_DEG) for k in range(L.YOKE_PLACES) for side in 'lr']
+# Only the place nearest the elevator's is seen: its materials are swapped for the real ones while efj_yoke_k is 1.
+YOKES = [(f'yoke{k}_{part}', f'efj_yoke_{k}', MATERIALS[real][0]) for k in range(L.YOKE_PLACES)
+         for part, real in (('metal', 'alloy'), ('grip', 'gasket'), ('mark', 'ivory'))]
 
 
 def hinge_nodes(mesh):
@@ -136,7 +142,7 @@ def hinge_nodes(mesh):
         return right, (inner if side == 'r' else outer), right[:-1] + 't'
     if mesh.startswith(('efj_elevator', 'efj_rudder')):
         return 'erb', 'elb', 'ert'
-    ring = {'efj_prop': 'n1', 'efj_hatch': 't1', 'efj_power_lever': 'c0'}[mesh]
+    ring = 'c0' if mesh.startswith(('efj_power_lever', 'efj_flap_lever', 'efj_yoke')) else {'efj_prop': 'n1', 'efj_hatch': 't1'}[mesh]
     return ring + 'fr', ring + 'fl', ring + 'rr'
 
 
@@ -421,7 +427,7 @@ def build():
                     for axis, way, needles in (('y', -1, G.NEEDLES + [G.HORIZON, G.SLIP]), ('x', 1, [G.WINGS])) for name, value, per, *_ in needles],
         # Up to speed, the blades give way to a blur. 'off' is each mesh's own material: the game puts that back itself.
         'glowMap': {MATERIALS[key][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[key][0], 'on': on}
-                    for key, value, on in BLURS + [('blade', 'efj_blur', UNSEEN), ('blade_tip', 'efj_blur', UNSEEN)]}
+                    for key, value, on in BLURS + YOKES + [('blade', 'efj_blur', UNSEEN), ('blade_tip', 'efj_blur', UNSEEN)]}
                    | {MATERIALS['glass'][0]: {'simpleFunction': {'efj_lost_glass': 1}, 'off': MATERIALS['glass'][0], 'on': CRACKED}}
                    # A lit warning light shows its place on the dials' picture.
                    | {MATERIALS[f'lamp{i}'][0]: {'simpleFunction': {value: 1}, 'off': MATERIALS[f'lamp{i}'][0], 'on': MATERIALS['dial'][0]}

@@ -417,8 +417,12 @@ def cockpit():
     back = y0 - reach * 0.62 * math.sin(math.radians(L.LEVER_IDLE_DEG))
     m.box(x0, x0 + 0.01, back + 0.006, back + 0.028, 1.734, 1.738, 'yellow')
     m.box(-0.079, -0.071, -1.8, -1.6, 1.734, 1.7365, 'gasket')
-    m.tube([(-0.075, -1.73, 1.73), (-0.075, -1.75, 1.83)], 0.006, 'alloy', 6)
-    m.bevel_box(-0.092, -0.058, -1.765, -1.735, 1.82, 1.84, 'alloy', 0.006)
+    # The flap lever moves, so it is a mesh of its own (flap_lever()). Beside it, a mark for each notch: UP, HALF, FULL.
+    fx, (_, fy, _) = -0.095, L.FLAP_LEVER
+    for i in range(3):
+        a = math.radians(L.FLAP_LEVER_UP_DEG - L.FLAP_LEVER_TRAVEL_DEG * i / 2)
+        y = fy - 0.07 * math.sin(a)
+        m.box(fx - (0.006 if i == 1 else 0.0), fx + 0.008, y - 0.003, y + 0.003, 1.734, 1.739, 'ivory')
     m.cylinder((0.125, -1.55, 1.66), 0.085, 0.022, 'x', 'gasket', 24)
     for i in range(8):
         a = i * math.pi / 4
@@ -447,6 +451,34 @@ def power_lever():
     p.bevel_box(-0.031, 0.031, -0.023, 0.023, 0.138, 0.148, 'ivory', 0.004)
     m = Mesh()
     return m.add(p, Matrix.Translation(L.POWER_LEVER) @ Matrix.Rotation(math.radians(L.LEVER_IDLE_DEG), 4, 'X'))
+
+
+def flap_lever():
+    """The flap lever, standing at flaps up, about its pivot (L.FLAP_LEVER): the game pulls it back a notch at a time. Its
+    knob is a white wing, as on most aircraft, so it is told from the power lever by touch and at a glance."""
+    p = Mesh()
+    p.box(-0.004, 0.004, -0.006, 0.006, 0, 0.11, 'alloy')
+    p.bevel_box(-0.026, 0.026, -0.016, 0.016, 0.1, 0.118, 'ivory', 0.006, 2)
+    p.bevel_box(-0.026, 0.026, 0.004, 0.022, 0.104, 0.114, 'ivory', 0.004)      # its trailing edge
+    return Mesh().add(p, Matrix.Translation(L.FLAP_LEVER) @ Matrix.Rotation(math.radians(L.FLAP_LEVER_UP_DEG), 4, 'X'))
+
+
+def yoke(s, k):
+    """One yoke at its k-th place along its travel (0 pushed fully forward), for the seat on side s (1 the pilot's, on the
+    left): the shaft out of the column, the boss, the bar and two horns with black grips, and a white mark on top so its
+    turn shows. Drawn upright, in place."""
+    x, y0, z = s * L.YOKE[0], L.YOKE[1], L.YOKE[2]
+    y = y0 - L.YOKE_SLIDE + 2 * L.YOKE_SLIDE * k / (L.YOKE_PLACES - 1)
+    metal, grip, mark = (f'yoke{k}_{part}' for part in ('metal', 'grip', 'mark'))
+    m = Mesh()
+    m.cylinder((x, (y - 0.03 + -1.72) / 2, z), 0.017, abs(y - 0.03 + 1.72), 'y', metal, 12)
+    m.cylinder((x, y - 0.012, z), 0.035, 0.03, 'y', metal, 16)
+    m.cylinder((x, y - 0.03, z + 0.031), 0.008, 0.004, 'y', mark, 8)
+    m.tube([(x - 0.13, y, z - 0.01), (x - 0.05, y, z - 0.035), (x + 0.05, y, z - 0.035), (x + 0.13, y, z - 0.01)], 0.012, metal, 8)
+    for k2 in (-1, 1):
+        m.tube([(x + k2 * 0.13, y, z - 0.012), (x + k2 * 0.15, y, z + 0.02), (x + k2 * 0.15, y, z + 0.09)], 0.017, grip, 10)
+    m.bevel_box(x - 0.012, x + 0.012, y + 0.004, y + 0.012, z + 0.022, z + 0.04, mark, 0.003)
+    return m
 
 
 def hatch():

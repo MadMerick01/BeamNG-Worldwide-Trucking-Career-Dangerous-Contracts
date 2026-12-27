@@ -17,6 +17,7 @@ local LEVER_REST = 0.08          -- a sprung stick this near its middle leaves t
 local SLIP_MOST = 20             -- degrees the slip ball can roll, as in jahash_gauges.py
 local OUT = 0.033                -- a main leg hanging this much (m) further than when parked empty is off the ground
 local NOTCHES = { 0, 0.5, 1 }
+local YOKE_PLACES = 13           -- the places each yoke can stand in along its travel, as YOKE_PLACES in jahash_layout.py
 -- Where the frame is measured from: a node near the middle, and its place in the model (aft and up).
 local MIDDLE = 'c1fc'
 
@@ -167,6 +168,9 @@ local function show(dt)
   electrics.values.efj_blur_mid = blur and share >= sound.BLUR_MID and 1 or 0
   electrics.values.efj_blur_full = blur and share >= sound.BLUR_FULL and 1 or 0
   falling, powerSeen = sound.falling(falling, powerSeen, share, dt), share
+  -- The yokes slide with the elevator: only the place nearest it is seen, and it turns with the ailerons by itself.
+  local place = math.floor((clamp(shown('efj_elevator'), -1, 1) + 1) / 2 * (YOKE_PLACES - 1) + 0.5)
+  for k = 0, YOKE_PLACES - 1 do electrics.values['efj_yoke_' .. k] = k == place and 1 or 0 end
   showDamage()
   local starting = shown('efj_starting') > 0
   local hatch = shown('efj_hatch')
@@ -277,7 +281,7 @@ local function init()
   fresh()
   lever, notch, flap = 0, 1, 0
   for _, name in ipairs({ 'efj_pitch', 'efj_roll', 'efj_yaw', 'efj_lever' }) do addInput(name) end
-  for _, name in ipairs({ 'prop', 'blur', 'blur_mid', 'blur_full', 'lever', 'flap', 'aileron', 'elevator', 'rudder', 'hatch', 'steer', 'rpm', 'ng', 'power', 'starting', 'stall' }) do
+  for _, name in ipairs({ 'prop', 'blur', 'blur_mid', 'blur_full', 'lever', 'flap_lever', 'flap', 'aileron', 'elevator', 'rudder', 'hatch', 'steer', 'rpm', 'ng', 'power', 'starting', 'stall' }) do
     electrics.values['efj_' .. name] = 0
   end
 end
@@ -526,6 +530,7 @@ local function updateGFX(dt)
   local e = electrics.values
   e.efj_elevator, e.efj_aileron, e.efj_rudder = round(surfaces.elevator, 0.01), round(surfaces.aileron, 0.01), round(surfaces.rudder, 0.01)
   e.efj_flap, e.efj_steer = round(flap, 0.01), round(steer, 0.01)
+  e.efj_flap_lever = NOTCHES[notch]        -- the lever goes to the notch at once; the flaps follow
   e.efj_rpm, e.efj_ng, e.efj_power = round(run.rpm, 5), round(run.ng, 0.01), round(power / parts.engine.MAX_POWER, 0.01)
   e.efj_starting = run.starting and 1 or 0
   -- The power lever in the cockpit: idle to full, and back behind idle in reverse.

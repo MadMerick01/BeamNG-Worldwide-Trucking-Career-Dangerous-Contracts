@@ -234,6 +234,10 @@ def build():
     pile('efj_cabin').take(details.cabin())
     pile('efj_cockpit').take(details.cockpit())
     pile('efj_power_lever').take(details.power_lever())
+    pile('efj_flap_lever').take(details.flap_lever())
+    for k in range(L.YOKE_PLACES):
+        for side, s in (('l', 1), ('r', -1)):
+            pile(f'efj_yoke_{side}{k}').take(details.yoke(s, k))
     pile('efj_hatch').take(details.hatch())
 
     # The blur: a disc and its yellow tip ring for each layer (BLURS in make_jahash_jbeam.py), a little apart, seen from both
@@ -263,7 +267,9 @@ def build():
         poly.material_index = k
     blur = bpy.data.objects.new('efj_prop_blur', disc)
 
-    origins = {**L.SURFACES, 'efj_prop': L.PROP_HUB, 'efj_hatch': L.HATCH_HINGE, 'efj_power_lever': L.POWER_LEVER}
+    origins = {**L.SURFACES, 'efj_prop': L.PROP_HUB, 'efj_hatch': L.HATCH_HINGE, 'efj_power_lever': L.POWER_LEVER, 'efj_flap_lever': L.FLAP_LEVER,
+               **{f'efj_yoke_{side}{k}': (s * L.YOKE[0], L.YOKE[1] - L.YOKE_SLIDE + 2 * L.YOKE_SLIDE * k / (L.YOKE_PLACES - 1), L.YOKE[2])
+                  for k in range(L.YOKE_PLACES) for side, s in (('l', 1), ('r', -1))}}
     objects = [p.to_object(origins.get(name, (0, 0, 0))) for name, p in piles.items()]
     scene.collection.objects.link(blur)
     objects += [blur, dash.finish(lining, 'efj_lining', (0, 0, 0))] + dash.build()
