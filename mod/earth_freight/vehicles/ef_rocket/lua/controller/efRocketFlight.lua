@@ -44,8 +44,8 @@ local STEP_WORDS = {
   ignite = { 'Ignition', 'Press W to light the engines.', 'engines lit.' },
   liftoff = { 'Lift-off', 'Press W to lift off.', 'lift-off!' },
   boost = { 'Boost', 'Press W for Boost.', 'Boost on: the engines push half as hard again.' },
-  cutoff = { 'Engine cut-off', 'Press W to cut the engines and coast.', 'engines off. Coasting over the top, about 370 km up. Nothing to do now: enjoy the view.' },
-  reentry = { 'Re-entry', 'Press W to turn belly first for re-entry.', 'belly first. The heat tiles and your window face the Earth, so the glow outside the glass is normal.' },
+  cutoff = { 'Engine cut-off', 'Press W to cut the engines and coast.', 'engines off. It turns belly first, your window facing the Earth, and coasts over the top, about 370 km up. Nothing to do now: enjoy the view.' },
+  reentry = { 'Re-entry', 'Press W to begin re-entry.', 're-entry. The heat tiles under your window take the heat, so the glow outside the glass is normal.' },
   burn = { 'Landing burn', 'Press W to stand up on the engines and brake.', 'standing up on the engines and braking for the landing.' },
   touchdown = { 'Touchdown', 'Press W to set it down.', 'setting it down.' },
 }
