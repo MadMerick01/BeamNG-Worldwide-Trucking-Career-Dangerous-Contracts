@@ -4,6 +4,8 @@
 # Each game material: (colour 0 to 1 in linear light, roughness, metallic, see-through 0 to 1,
 # lit). The procedural grime and plate patterns of the pictures are left out of this first version.
 # Painted Manly-ferry green over red antifouling (MadMerick, 27 Dec: "we have a lot of orange vehicles now").
+# The bridge screens show pictures (kelpie_screens.py): make_kelpie_jbeam.py writes their materials apart.
+SCREENS = ('radar', 'chart', 'engines', 'conning', 'alarms')
 COLOURS = {
     'efk_hull_red': ((0.30, 0.035, 0.025), 0.6, 0.0, 1, 0), 'efk_hull_boot': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
     'efk_hull_green': ((0.012, 0.13, 0.05), 0.45, 0.0, 1, 0), 'efk_hull_sheer': ((0.03, 0.032, 0.035), 0.5, 0.0, 1, 0),
@@ -19,7 +21,7 @@ COLOURS = {
     'efk_lamp': ((1.0, 0.95, 0.85), 0.2, 0.0, 1, 1), 'efk_lamp_off': ((0.85, 0.85, 0.8), 0.1, 0.3, 1, 0),
     'efk_red': ((0.5, 0.01, 0.01), 0.4, 0.0, 1, 0), 'efk_interior': ((0.55, 0.56, 0.54), 0.6, 0.0, 1, 0),
     'efk_panel': ((0.11, 0.115, 0.12), 0.55, 0.0, 1, 0), 'efk_fabric': ((0.06, 0.062, 0.07), 0.95, 0.0, 1, 0),
-    'efk_screen_radar': ((0.05, 0.6, 0.15), 0.3, 0.0, 1, 1), 'efk_screen_chart': ((0.05, 0.25, 0.7), 0.3, 0.0, 1, 1),
+    'efk_screen_glow': ((1.0, 0.55, 0.1), 0.3, 0.0, 1, 1),
     'efk_ceiling_light': ((1.0, 0.93, 0.8), 0.3, 0.0, 1, 1), 'efk_wood': ((0.25, 0.14, 0.06), 0.8, 0.0, 1, 0),
     'efk_engine': ((0.06, 0.085, 0.085), 0.45, 0.3, 1, 0),
 }

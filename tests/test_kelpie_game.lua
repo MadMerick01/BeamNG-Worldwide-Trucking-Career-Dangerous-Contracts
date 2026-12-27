@@ -37,6 +37,19 @@ for i = 2, #part.props do
   T.check(x.x > a.x + 1 and math.abs(x.y - a.y) + math.abs(x.z - a.z) < 1e-6, p[2] .. ' goes by a node to its left')
   T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' goes by a node above')
 end
+-- The bridge screens show pictures, and every picture a material names is there.
+local screens = 0
+for name, m in pairs(skins) do
+  for _, stage in ipairs(m.Stages or {}) do
+    for _, key in ipairs({ 'baseColorMap', 'emissiveMap' }) do
+      if stage[key] then
+        screens = screens + 1
+        T.check(io.open(BASE .. stage[key]:gsub('^/vehicles/ef_kelpie/', ''), 'rb'), name .. ' has its picture ' .. stage[key])
+      end
+    end
+  end
+end
+T.check(screens >= 10, 'the bridge has its screens (' .. screens .. ')')
 local actions = readJson(BASE .. 'input_actions_ef_kelpie.json')
 for _, name in ipairs({ 'keyboard', 'xidevice' }) do
   for _, b in ipairs(readJson(BASE .. 'inputmaps/' .. name .. '.json').bindings) do T.check(actions[b.action], b.action .. ' is an action') end
@@ -98,7 +111,7 @@ local first, second = bow.swing(1, at.r120, 1), bow.swing(2, at.r200, 1)
 T.near((second.z - first.z) / (first.y - second.y), -math.tan(math.rad(bow.RAMP1_OPEN)), 0.01, 'the two pieces are in one line, sloping down')
 local props = bow.props(1)
 T.near(props.efk_door, 108, 1e-9, 'the doors swing 108 degrees')
-for i = 2, #part.props do T.check(part.props[i][1]:match('^efk_'), part.props[i][2] .. ' is turned by the bow') end
+for i = 2, #part.props do T.check(part.props[i][1]:match('^efk_'), part.props[i][2] .. ' is turned by the Kelpie') end
 
 -- ===== The pretend game =============================================================================================
 local lengths, said, sounds = {}, {}, {}
@@ -175,6 +188,13 @@ end
 T.check(checked > 300, 'the ramp is held by its struts (' .. checked .. ')')
 T.check(worst < 1e-9, 'every strut is set to the ramp open')
 T.check(#sounds >= 2, 'it sounds')
+-- The radar turns by itself and the jet nozzles swing with the helm.
+local r0 = electrics.values.efk_radar
+electrics.values.steering_input = 1
+c.updateGFX(1 / 60)
+T.check(electrics.values.efk_radar ~= r0, 'the radar turns')
+T.near(electrics.values.efk_jet, 25, 1e-9, 'full helm swings the jets 25 degrees')
+electrics.values.steering_input = 0
 -- It closes again, and a reset leaves it shut.
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
