@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 526 · 27 Dec 2026
+
+- **The Jahash's power is much easier to see and hear.** The HUD shows the power setting in large numbers with a bar, and says when the engine is spooling up, winding down or at full power.
+- The big black power lever between the Jahash's seats now moves with the power, forward for more and back behind idle when you reverse. Other players see it move too.
+- The Jahash's engine sounds different all the way from idle to full: a hollow whup at idle, a rasping roar at full power, and a falling whistle when you pull the power back.
+- The Jahash's propeller blur gets thicker, and its yellow tip ring brighter, as the power rises.
+- **The Jahash now has yokes that move.** They slide forward and back as you push and pull, and turn as you roll. The white flap lever between the seats moves to the notch you pick, and the flaps follow.
+- Delete the old ZIP before installing the new one if you install it by hand. Your saves still work.
+
 ## Build 525 · 27 Dec 2026
 
 - **Garage and freight sounds** bring repairs, cargo loading, trailer coupling and roadside finds to life. Choose Classic or Off under Career sounds on the start page to skip the new effects. Existing saves still work.
