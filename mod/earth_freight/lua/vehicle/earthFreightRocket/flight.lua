@@ -342,13 +342,20 @@ local function arcStep(s, body, dt)
       if off > M.ARC_FIX and s.fuel > M.ARC_RESERVE * 0.5 then a.fixing = true elseif off < 1 then a.fixing = false end
       if a.vel then a.gap = sub(a.gap, flatv(sub(vel, a.vel))) end      -- what it has gained since
       a.vel = vel
-      if a.fixing and off > 0.5 then
-        local wantU = mul(gap, 1 / off)
-        local throttle = clamp(off * body.total / M.THRUST, 0.03, 1) * clamp((dot(body.u, wantU) - 0.95) / 0.04, 0, 1)
-        return v(0, 0, 1), wantU, throttle, false
+      -- It lies belly first the whole coast, its front, with the heat tiles and the cabin's windows, facing the Earth and its
+      -- engines level along a.lie (MadMerick, 27 Dec: in the coast the cockpit faced space and it swung back and forth). A burn
+      -- to put it right only turns it about the upright to where it must push, and it stays that way after.
+      if not a.lie then
+        local top = flatv(body.u)
+        a.lie = len(top) > 0.1 and unit(top) or unit(mul(s.heading, -1))
       end
-      a.fixing = false
-      return s.heading, v(0, 0, 1), 0, false
+      local throttle = 0
+      if a.fixing and off > 0.5 then
+        a.lie = mul(gap, 1 / off)
+        throttle = clamp(off * body.total / M.THRUST, 0.03, 1) * clamp((dot(body.u, a.lie) - 0.95) / 0.04, 0, 1)
+      else a.fixing = false end
+      s.heading = mul(a.lie, -1)          -- so the fall goes on lying the same way
+      return v(0, 0, -1), a.lie, throttle, false
     end
   end
   -- The fall: Assisted's way home, aimed at the site. It waits high up until the ground there is ready. Too far off or short

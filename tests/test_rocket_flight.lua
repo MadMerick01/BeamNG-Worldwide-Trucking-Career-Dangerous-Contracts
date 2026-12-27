@@ -240,7 +240,7 @@ fly(r, {}, 5); check(r.s.arc == nil and r.s.arcMissed, 'too far: it lands here')
 -- took off, or nil to come back there.
 local function stepped(east, north, pressAfter, curve)
   local q = rocket(); q.s.steps = true
-  local out = { asked = {}, by = {}, at = {}, etas = {}, mostAsk = 0 }
+  local out = { asked = {}, by = {}, at = {}, etas = {}, mostAsk = 0, facing = 1, spin = 0 }
   local function off() return math.sqrt(((east or 0) - q.pos.x) ^ 2 + ((north or 0) - q.pos.y) ^ 2) end
   local wander = { up = 1, forward = 1, right = -1, yaw = 1 }       -- the pilot's keys, which do nothing
   fly(q, wander, 2600, function(p)
@@ -253,6 +253,10 @@ local function stepped(east, north, pressAfter, curve)
       if wait and out.asked[ask] >= wait then check(flight.press(p.s), 'a press is taken while asked') end
     end
     for name, by in pairs(p.now.passed) do if not out.by[name] then out.by[name], out.at[name] = by, p.t end end
+    -- Coasting, once it has turned: its front faces the Earth, and it holds still.
+    if p.now.arc == 'coast' and out.at.cutoff and p.t > out.at.cutoff + 40 and not p.s.arc.fixing then
+      out.facing, out.spin = math.min(out.facing, -p.f.z), math.max(out.spin, len(p.w))
+    end
     if p.now.eta and math.floor(p.t) % 30 == 0 and not out.etas[math.floor(p.t)] then out.etas[math.floor(p.t)] = p.now.eta end
     return p.now.landed
   end, nil, curve or 1)
@@ -268,6 +272,8 @@ for _, case in ipairs({ { nil, nil, 1.5, 'back home, pressing W' }, { nil, nil, 
   for t, eta in pairs(got.etas) do etas[#etas + 1] = ('%d:%.0f'):format(t, t + eta - got.t) end
   table.sort(etas); print('  landing time guessed, less the real one: ' .. table.concat(etas, ' '))
   for t, eta in pairs(got.etas) do if t > got.at.cutoff + 30 then check(math.abs(t + eta - got.t) < 90, ('%s: at %d s the landing time is about right: %.0f s off'):format(case[4], t, t + eta - got.t)) end end
+  print(('  coasting: its front %.3f down at the least, turning %.4f rad/s at the most'):format(got.facing, got.spin))
+  check(got.facing > 0.98 and got.spin < 0.02, case[4] .. ': coasting, its front and windows face the Earth, held still')
   check(got.miss < 60 and got.hit < 1.6 and not got.on, case[4] .. ': it lands on the site, softly, and the engines stop: ' .. got.miss)
   for _, name in ipairs(flight.STEPS) do
     if case[3] then check(got.by[name] == 'you', case[4] .. ': the pilot gave the go for ' .. name)

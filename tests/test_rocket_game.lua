@@ -255,6 +255,7 @@ local function pilot(dt)
   g.key('climb', asked > 2 and 1 or 0)
   for _, step in ipairs(st and st.list or {}) do if step.done and not gave[step.id] then gave[step.id] = step.done end end
   if st and st.nextIn and st.eta and st.to == 'the launch pad' and gave.cutoff and not gave.reentry and st.eta > st.nextIn + 200 then notes.timed = true end
+  if gave.cutoff and not gave.reentry and g.height() > 250000 then notes.facing = math.min(notes.facing or 1, -g.front.z); notes.spin = math.max(notes.spin or 0, g.w:length()) end
   if g.vel.z > 0 and g.trail then notes.trail = math.max(notes.trail or 0, g.trail) end
 end
 g.key('pitch', 1); g.key('yaw', 1)
@@ -276,6 +277,7 @@ T.check(notes.trail > 20000 and notes.trail < 31000, 'its smoke stops in thin ai
 T.check(away() < 60, 'back where it took off, the stick never steering it')
 T.check(g.hit < 1.8 and g.up.z > 0.999 and legsSeen() == 4, 'softly, on its legs')
 T.check(g.said.efRocket:find('Engines off', 1, true) and g.told.steps.askId == 'ignite', 'the engines stop and W lights them again: ' .. g.said.efRocket .. ' ' .. tostring(g.told.steps.askId))
+T.check(notes.facing > 0.98 and notes.spin < 0.02, ('coasting high up, the window faces the Earth (%.3f), held still (%.4f rad/s)'):format(notes.facing, notes.spin))
 T.check(notes.timed, 'between steps the HUD says what comes next, when, and when it lands')
 T.eq(notes.counted, 1, 'the countdown went down to one')
 T.eq(#jobs, 3, 'three small jobs in the coast')
