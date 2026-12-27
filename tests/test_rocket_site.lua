@@ -9,6 +9,8 @@ local flight = require('earthFreightRocket/flight')
 
 T.eq(site.MOST_METRES, flight.ARC_MOST, 'the map and the rocket agree how far it goes')
 T.eq(site.ASK_SECONDS, flight.ASK_SECONDS, 'the help page and the rocket agree how long a step waits')
+local cockpit = require('earthFreightRocket/cockpit')
+T.eq(site.COUNT_SECONDS, cockpit.COUNT, 'and how long the countdown is'); T.eq(site.JOB_SECONDS, cockpit.JOB_SECONDS, 'and how long a coast job waits')
 
 local auckland = { latitude = -36.8485, longitude = 174.7633 }
 local sydney = { latitude = -33.8688, longitude = 151.2093 }

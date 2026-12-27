@@ -25,6 +25,21 @@ HULL = {'beamSpring': 2.0e7, 'beamDamp': 9000, 'beamDeform': 'FLT_MAX', 'beamStr
 FINS = {'beamSpring': 1.2e7, 'beamDamp': 4000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 FEET = {'beamSpring': 6.0e6, 'beamDamp': 700, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 LEGS = {'beamSpring': 2.4e5, 'beamDamp': 10000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+# The overhead switches the pilots can click (earthFreightRocket/cockpit.lua's checks and coast jobs): its id there to its words
+# on the panel. Each is a box round a trio of light nodes, held to the nearest frame nodes, as the Waler's are.
+SWITCHES = {'batt1': 'BATT 1', 'busa': 'BUS A', 'cabin': 'CABIN', 'arm': 'ARM', 'fans': 'FANS', 'comms': 'COMMS',
+            'vent': 'VENT', 'o2': 'O2', 'heat': 'HEAT', 'rcsb': 'RCS B'}
+CLICK_KG, CLICK_ARM, CLICK_SIZE = 2, 0.3, 0.1
+CLICKS = {'beamSpring': 1e5, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+
+
+def switch_at(words):
+    """Where a switch on the overhead panel is, as build_rocket.py's overhead() draws it, a little out from the panel."""
+    for r, row in enumerate(G.OVER_ROWS):
+        if words in row:
+            c = row.index(words)
+            return G.on_over(-G.OVER_HALF + 2 * G.OVER_HALF * (c + .5) / len(row), 1 - (r + .5) / len(G.OVER_ROWS), .03)
+    raise KeyError(words)
 
 
 def build():
@@ -94,7 +109,29 @@ def build():
             tri(feet[m], feet[(m + 1) % 4], f's{j}', (x0, y0, .5))
         tri(feet[0], feet[1], feet[2], (x0, y0, 1))
         tri(feet[0], feet[2], feet[3], (x0, y0, 1))
+    frame = [n for n, v in nodes.items() if v[4] == 'efr_frame']
+    for name, words in SWITCHES.items():
+        x, y, z = switch_at(words)
+        trio = [(f'k_{name}', x, y, z), (f'k_{name}_x', x + CLICK_ARM, y, z), (f'k_{name}_y', x, y, z + CLICK_ARM)]
+        for n, *p in trio:
+            node(n, *p, CLICK_KG, 'efr_switches')
+        near = sorted(frame, key=lambda n: dist(nodes[n][:3], (x, y, z)))[:5]
+        beam(CLICKS, (trio[0][0], trio[1][0]), (trio[0][0], trio[2][0]), (trio[1][0], trio[2][0]), *((n[0], f) for n in trio for f in near))
     return nodes, beams, triangles
+
+
+def clicks():
+    """The sections that make the overhead switches clickable."""
+    none = {'x': 0, 'y': 0, 'z': 0}
+    triggers = [['id', 'label', 'idRef:', 'idX:', 'idY:', 'type', 'size', 'baseRotation', 'rotation', 'translation', 'baseTranslation']]
+    links, events = [['triggerId:triggers', 'action', 'targetEventId:events']], [['id', 'title', 'desc']]
+    for name, words in SWITCHES.items():
+        k = f'k_{name}'
+        triggers.append([k, words, k, k + '_x', k + '_y', 'box', {'x': CLICK_SIZE, 'y': CLICK_SIZE, 'z': CLICK_SIZE}, none, none, none, none])
+        links.append([k, 'action0', 'flip_' + name])
+        events.append(['flip_' + name, 'Switch ' + words, 'Flips the ' + words + ' switch on the overhead panel',
+                       {'onDown': f"local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('{name}') end"}])
+    return {'triggers': triggers, 'triggerEventLinks': links, 'events': events}
 
 
 def jbeam(nodes, beams, triangles):
@@ -102,6 +139,8 @@ def jbeam(nodes, beams, triangles):
     group = None
     for name, (x, y, z, kilos, g) in nodes.items():
         if g != group:
+            if g == 'efr_switches':                 # out of the way of everything: only there to be clicked
+                rows.append({'collision': False, 'selfCollision': False})
             rows.append({'group': g})
             group = g
         rows.append([name, x, y, z, {'nodeWeight': kilos}])
@@ -141,7 +180,7 @@ def jbeam(nodes, beams, triangles):
                   ['efr_power', 'POINTLIGHT', 'a0', 'r0_2', 'a1', still, still, still, 0, 0, 0, 1,
                    {'lightBrightness': 6, 'lightRange': 90, 'lightColor': {'r': 255, 'g': 150, 'b': 70, 'a': 255}, 'lightAttenuation': {'x': 0, 'y': 1, 'z': 1},
                     'lightCastShadows': False, 'flareName': 'vehicleDefaultLightflare', 'flareScale': 0, 'lightScaling': {'brightnessMaxInput': 1}}]],
-        'glowMap': glow, 'nodes': rows, 'beams': links,
+        'glowMap': glow, 'nodes': rows, 'beams': links, **clicks(),
         'triangles': [['id1:', 'id2:', 'id3:'], {'dragCoef': 0, 'liftCoef': 0}, *map(list, triangles)]}}
 
 

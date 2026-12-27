@@ -2782,7 +2782,22 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (!ask && next && typeof told.nextIn === 'number') words.push('Next: ' + next.name + ' in ' + clockText(told.nextIn))
         else if (!ask && next && next.id !== 'ignite') words.push('Next: ' + next.name)
         if (typeof told.eta === 'number') words.push('Landing' + (typeof told.to === 'string' && told.to ? ' at ' + told.to : '') + ' in about ' + Math.max(1, Math.round(told.eta / 60)) + ' min')
-        return { list: list, askId: askId, ask: ask, left: left, next: words.join(' \u00b7 ') }
+        // The cockpit's switches (earthFreightRocket/cockpit.lua): the pre-flight checks on the pad, and a job in the coast.
+        var key = typeof told.key === 'string' ? told.key : 'W'
+        var checks = Array.isArray(told.checks) ? told.checks.filter(function (ck) { return ck && typeof ck.id === 'string' && typeof ck.switch === 'string' }).map(function (ck) {
+          return { id: ck.id, switch: ck.switch, name: typeof ck.name === 'string' ? ck.name : '', done: ck.done === true, now: ck.now === true }
+        }) : null
+        var j = told.job
+        var job = j && typeof j.id === 'string' && typeof j.switch === 'string'
+          ? { id: j.id, switch: j.switch, light: typeof j.light === 'string' ? j.light : '', ask: typeof j.ask === 'string' ? j.ask : '', left: typeof j.left === 'number' ? j.left : null } : null
+        return { list: list, askId: askId, ask: ask, key: key, left: left, next: words.join(' \u00b7 '), checks: checks && checks.length ? checks : null, job: job }
+      }
+      // A switch clicked on the HUD: the rocket flips it as if it were clicked in the cockpit.
+      scope.rocketSwitch = function (id) {
+        if (!/^[a-z0-9]+$/.test(String(id)) || typeof bngApi === 'undefined') return
+        var command = "local c = controller.getController('efRocketFlight') if c then c.flip('" + id + "') end"
+        if (bngApi.activeObjectLua) bngApi.activeObjectLua(command)
+        else if (bngApi.engineLua) bngApi.engineLua('local v = be:getPlayerVehicle(0) if v then v:queueLuaCommand(' + JSON.stringify(command) + ') end')
       }
       scope.$on('EarthFreightFlightMode', function (event, told) {
         var is = told && FLIGHT[told.mode], shown = scope.flightMode
@@ -2798,7 +2813,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.$evalAsync(function () { shown.craft = told.craft; shown.name = is[0]; shown.keys = is[1]; shown.height = height; shown.way = way; shown.guide = guide; shown.saved = saved; shown.power = power; shown.arc = arc; shown.boost = boost
           // A new step to give the go for: a caution beep. Done: a latch.
           var was = shown.steps
-          if (steps && steps.askId && (!was || was.askId !== steps.askId)) cabCue('caution')
+          if (steps && steps.askId && steps.askId !== 'countdown' && (!was || was.askId !== steps.askId)) cabCue('caution')
           else if (steps && was && was.askId && !steps.askId) cabCue('latch')
           shown.steps = steps })
       })
