@@ -138,6 +138,10 @@
     .ef-ask { margin-top: 4px; padding: 4px 8px; border-radius: 4px; background: #f5c542; color: #0a0f15; font-size: 15px; font-weight: bold }
     .ef-ask b { display: inline-block; margin-right: 6px; padding: 0 7px; border: 2px solid #0a0f15; border-radius: 4px } .ef-ask em { float: right; font-style: normal }
     .ef-stepnext { margin-top: 3px; font-size: 13px; color: #c9d6d2 }
+    .ef-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 4px } .ef-checks button { padding: 4px 6px; font-size: 12px; text-align: left; background: #1c2a34; color: #c9d6d2; border: 1px solid #4d6f86; border-radius: 4px }
+    .ef-checks .ef-now { background: #f5c542; color: #0a0f15; border-color: #f5c542 } .ef-checks .ef-done { background: #23493a; color: #9fe0bd; border-color: #23493a }
+    .ef-job { margin-top: 4px; padding: 4px 8px; border-radius: 4px; background: #f2994a; color: #0a0f15; font-size: 13px } .ef-job b { display: block; font-size: 14px; text-transform: uppercase }
+    .ef-job button { margin-top: 3px; padding: 3px 10px; font-weight: bold; background: #0a0f15; color: #f5c542; border: 1px solid #0a0f15; border-radius: 4px } .ef-job em { float: right; margin-top: 6px; font-style: normal }
     .ef-guide-soon { background: #f2c94c } .ef-guide-now { color: #fff; background: #c0392b }
     .ef-flight { margin-bottom: 4px; font-size: 14px; color: #fff }
     .ef-power { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; color: #c9d6d2 }
@@ -393,7 +397,9 @@
     <div ng-if="flightMode.name && (flightMode.arc || flightMode.boost)" class="ef-arcline"><b ng-if="flightMode.boost" class="ef-boost">BOOST</b> {{flightMode.arc}}</div>
     <div ng-if="flightMode.name && flightMode.steps" class="ef-steps">
       <div class="ef-steplist"><span ng-repeat="st in flightMode.steps.list" ng-class="{'ef-done': st.done, 'ef-auto': st.done === 'auto', 'ef-now': st.id === flightMode.steps.askId}" title="{{st.done === 'auto' ? 'It did this by itself' : st.done ? 'You gave the go' : ''}}">{{st.done ? '&#10003; ' : ''}}{{st.name}}</span></div>
-      <div ng-if="flightMode.steps.ask" class="ef-ask" role="alert"><b>W</b> {{flightMode.steps.ask}} <em ng-if="flightMode.steps.left != null">{{flightMode.steps.left}} s</em></div>
+      <div ng-if="flightMode.steps.ask" class="ef-ask" role="alert"><b ng-if="flightMode.steps.key">{{flightMode.steps.key}}</b> {{flightMode.steps.ask}} <em ng-if="flightMode.steps.left != null">{{flightMode.steps.left}} s</em></div>
+      <div ng-if="flightMode.steps.checks" class="ef-checks"><button type="button" ng-repeat="ck in flightMode.steps.checks" ng-click="rocketSwitch(ck.id)" ng-disabled="ck.done" ng-class="{'ef-done': ck.done, 'ef-now': ck.now}" title="Click to switch it on, or click it on the panel above the windscreen">{{ck.done ? '&#10003; ' : ''}}<b>{{ck.switch}}</b> {{ck.name}}</button></div>
+      <div ng-if="flightMode.steps.job" class="ef-job" role="alert"><b>{{flightMode.steps.job.light}}</b> {{flightMode.steps.job.ask}} <button type="button" ng-click="rocketSwitch(flightMode.steps.job.id)" title="Or click it on the panel above the windscreen">Switch on {{flightMode.steps.job.switch}}</button> <em ng-if="flightMode.steps.job.left != null">{{flightMode.steps.job.left}} s</em></div>
       <div ng-if="flightMode.steps.next" class="ef-stepnext">{{flightMode.steps.next}}</div>
     </div>
     <div ng-if="flightMode.name && flightMode.guide" class="ef-guide" ng-class="'ef-guide-' + flightMode.guide.state"><b>{{flightMode.guide.todo}}</b> <span>{{flightMode.guide.most}}</span></div>
@@ -3022,7 +3028,7 @@
             <b>I</b> starts the engine. <b>W</b> and <b>S</b> set the power, <b>F</b> and <b>G</b> the flaps, <b>A</b> and <b>D</b> steer, the <b>arrow keys</b> fly it. Pull back with the down arrow at about 110 km/h. <b>Space</b> brakes.
           </div>
           <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying'" class="ef-rocket-keys" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
-            <b>W</b> lights the engines, and after that <b>W</b> gives the go for each step: lift-off, Boost, engine cut-off, re-entry, the landing burn and touchdown. The steps show on the HUD. The rocket flies itself, <span ng-if="rocketArc().site">to your landing site</span><span ng-if="!rocketArc().site">up to space and back to where it took off</span>, and can't be steered. If you don't press W in time for a step in the air, it does it by itself.
+            First click the pre-flight check switches on the HUD, or on the panel above the windscreen, then press <b>W</b> to start the countdown to lift-off. After that <b>W</b> gives the go for each step: Boost, engine cut-off, re-entry, the landing burn and touchdown. While it coasts, now and then a warning asks you to click a switch. The steps show on the HUD. The rocket flies itself, <span ng-if="rocketArc().site">to your landing site</span><span ng-if="!rocketArc().site">up to space and back to where it took off</span>, and can't be steered. If you don't press W in time for a step in the air, it does it by itself.
           </div>
           <div ng-if="data.heli.hired.rocket && data.heli.hired.stage === 'flying' && rocketArc()" class="ef-rocket-arc" style="margin-top:8px;">
             <div style="font-weight:bold;color:#9ccbe8;">Landing site <button type="button" class="ef-q" ng-click="help('rocketarc')" data-ef-cab="open" title="How the Arc works" aria-label="How the Arc works">?</button></div>

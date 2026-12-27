@@ -3,7 +3,9 @@
 
     python tools/make_rocket_sounds.py [out_dir]
 
-Needs numpy and ffmpeg. The rumble joins up with itself. Its wind and landing thump are the Jahash's (make_jahash_sounds.py).
+Needs numpy and ffmpeg. The rumble and the cockpit's hum join up with themselves. Its wind and landing thump are the
+Jahash's (make_jahash_sounds.py). The rest are the cockpit's switches (earthFreightRocket/cockpit.lua): a click, the start-up
+sounds of the pre-flight checks, the countdown's beep, the chime of a job in the coast and what its switch does.
 """
 import sys
 from pathlib import Path
@@ -34,8 +36,127 @@ def alarm():
     return np.concatenate([np.concatenate([tone(1050), tone(780), np.zeros(n // 2)]) for _ in range(3)])
 
 
+def _t(seconds):
+    return np.arange(int(RATE * seconds)) / RATE
+
+
+def _edge(t, rise=.005, fall=.02):
+    """Soft ends, so nothing clicks but what should."""
+    return np.clip(np.minimum(t / rise, (t[-1] - t) / fall), 0, 1)
+
+
+def _sweep(t, f0, f1, power=1.0):
+    """A tone gliding from f0 to f1 Hz over t, slowly first when power > 1."""
+    k = (t / t[-1]) ** power
+    return np.sin(2 * np.pi * np.cumsum(f0 + (f1 - f0) * k) / RATE)
+
+
+def switch():
+    """A toggle switch thrown: a hard snap and the ring of its spring."""
+    t = _t(.14)
+    snap = noise(len(t), 1500, 9000) * np.exp(-t / .004)
+    ring = np.sin(2 * np.pi * 2600 * t) * np.exp(-t / .02) * .5 + np.sin(2 * np.pi * 900 * t) * np.exp(-t / .03) * .3
+    late = np.where(t > .035, noise(len(t), 2000, 8000) * np.exp(-np.maximum(t - .035, 0) / .003) * .5, 0)
+    return snap + ring + late
+
+
+def power():
+    """Batteries on: a relay's clunk, then the electrics whining up and settling into a hum."""
+    t = _t(2.4)
+    clunk = (np.sin(2 * np.pi * 70 * t) * .9 + noise(len(t), 100, 1500) * .5) * np.exp(-t / .05)
+    rise = np.clip(t / 1.4, 0, 1)
+    whine = _sweep(t, 180, 760, .6) * rise * .35 * np.clip((2.4 - t) / .6, 0, 1)
+    hum = (np.sin(2 * np.pi * 100 * t) + .5 * np.sin(2 * np.pi * 200 * t) + .25 * np.sin(2 * np.pi * 400 * t)) * np.clip((t - .2) / 1.2, 0, 1) * .3
+    return clunk + whine + hum
+
+
+def computer():
+    """The flight computers starting: a run of beeps going up, quick chirps of data, and a last double beep."""
+    t, out = _t(1.9), np.zeros(int(RATE * 1.9))
+    def beep(at, f, length=.08, level=.6):
+        i, n = int(at * RATE), int(length * RATE)
+        u = np.arange(n) / RATE
+        out[i:i + n] += np.sin(2 * np.pi * f * u) * _edge(u, .004, .01) * level
+    for k, f in enumerate((660, 880, 1100, 1320)):
+        beep(.05 + k * .13, f)
+    rng = np.random.default_rng(7)
+    for k in range(18):
+        beep(.62 + k * .045, rng.choice((1800, 2200, 2600, 3000, 2400)), .03, .25)
+    beep(1.55, 1760, .07); beep(1.68, 1760, .1)
+    return out + noise(len(t), 3000, 9000) * .02
+
+
+def cabin():
+    """Air rushing in: a hiss that swells and settles, with a low whoosh under it."""
+    t = _t(2.6)
+    shape = np.clip(t / .35, 0, 1) * np.clip((2.6 - t) / 1.2, 0, 1) ** 1.5
+    return (noise(len(t), 1500, 9000, -.2) * .7 + noise(len(t), 60, 500) * .5) * shape
+
+
+def pumps():
+    """The fuel pumps spinning up: a whine climbing to a scream, a rumble of flow growing under it."""
+    t = _t(3.4)
+    rise = np.clip(t / 3.0, 0, 1)
+    tone = _sweep(t, 60, 1150, 1.6)
+    whine = (tone + .4 * _sweep(t, 120, 2300, 1.6) + .2 * _sweep(t, 180, 3450, 1.6)) * (.2 + .6 * rise)
+    flow = noise(len(t), 80, 900, -.3) * rise ** 1.5 * .6
+    return (whine + flow) * np.clip((3.4 - t) / .5, 0, 1)
+
+
+def hum(seconds=4):
+    """The cockpit's electrics and fans while the rocket is awake. Every tone fits a whole number of times, so it loops."""
+    t = _t(seconds)
+    mains = np.sin(2 * np.pi * 100 * t) + .45 * np.sin(2 * np.pi * 200 * t) + .3 * np.sin(2 * np.pi * 400 * t) + .1 * np.sin(2 * np.pi * 800 * t)
+    return mains * .5 + noise(len(t), 150, 2500, -.4) * .5
+
+
+def tick():
+    """The countdown's beep, each second."""
+    t = _t(.16)
+    return (np.sin(2 * np.pi * 1000 * t) + .2 * np.sin(2 * np.pi * 3000 * t)) * _edge(t, .004, .03)
+
+
+def chime():
+    """A job in the coast: a soft two-note chime, high then low."""
+    t, out = _t(1.4), np.zeros(int(RATE * 1.4))
+    for at, f in ((0, 1318), (.28, 988)):
+        u = np.clip(t - at, 0, None)
+        out += np.where(t >= at, (np.sin(2 * np.pi * f * u) + .3 * np.sin(4 * np.pi * f * u)) * np.exp(-u / .35) * np.clip(u / .004, 0, 1), 0)
+    return out
+
+
+def fans():
+    """Fans spinning up: blades thrumming faster and the air growing to a steady rush."""
+    t = _t(2.6)
+    rise = np.clip(t / 1.6, 0, 1)
+    blades = _sweep(t, 25, 140, .7) * .4 * rise
+    return (blades + noise(len(t), 250, 3000, -.3) * (.15 + .6 * rise)) * np.clip((2.6 - t) / .7, 0, 1)
+
+
+def radio():
+    """The radio opening to mission control: a burst of static, the two beeps of an open line, and static fading out."""
+    t = _t(1.6)
+    static = noise(len(t), 400, 4000) * (np.exp(-t / .12) * .8 + np.where(t > .75, .25 * np.clip((1.6 - t) / .8, 0, 1), 0))
+    beeps = sum(np.where((t > a) & (t < a + .22), np.sin(2 * np.pi * 2525 * t) * .6, 0) for a in (.2, .48))
+    return static + beeps
+
+
+def puffs():
+    """Small thrusters firing: four short, sharp puffs of gas."""
+    t = _t(1.3)
+    out = np.zeros(len(t))
+    for k in range(4):
+        u = t - .05 - k * .27
+        out += np.where(u > 0, noise(len(t), 400, 7000, -.2) * np.exp(-np.maximum(u, 0) / .045) * np.clip(u / .003, 0, 1), 0)
+    return out
+
+
 if __name__ == '__main__':
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
     target.mkdir(parents=True, exist_ok=True)
     save('rumble.ogg', rumble(6), target)
     save('alarm.ogg', alarm(), target)
+    save('hum.ogg', hum(), target)
+    for name, make in (('switch', switch), ('power', power), ('computer', computer), ('cabin', cabin), ('pumps', pumps),
+                       ('tick', tick), ('chime', chime), ('fans', fans), ('radio', radio), ('puffs', puffs)):
+        save(name + '.ogg', make(), target, loop=False)

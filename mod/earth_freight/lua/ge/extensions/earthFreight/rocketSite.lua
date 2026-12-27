@@ -10,6 +10,8 @@ local M = {}
 
 M.MOST_METRES = 2500000          -- as far as the Arc goes (ARC_MOST in lua/vehicle/earthFreightRocket/flight.lua)
 M.ASK_SECONDS = 10               -- a step in the air waits this long for the pilot's W (ASK_SECONDS in flight.lua)
+M.COUNT_SECONDS = 10             -- the countdown from W to lift-off (COUNT in earthFreightRocket/cockpit.lua)
+M.JOB_SECONDS = 60               -- a job in the coast waits this long for its switch (JOB_SECONDS in cockpit.lua)
 M.LEAST_METRES = 5000            -- nearer than this there is nothing to fly an arc for
 M.SNAP_METRES = 50000            -- a click this far from every town picks nothing
 M.SEND_SECONDS = 0.25

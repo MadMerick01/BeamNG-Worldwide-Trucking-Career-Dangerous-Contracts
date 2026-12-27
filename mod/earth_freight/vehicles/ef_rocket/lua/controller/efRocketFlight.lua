@@ -21,8 +21,16 @@ local SOUNDS = {
   rumble = '/vehicles/ef_rocket/sounds/rumble.ogg', wind = '/vehicles/ef_jahash/sounds/wind.ogg',
   thump = '/vehicles/ef_jahash/sounds/gear_thump.ogg', alarm = '/vehicles/ef_rocket/sounds/alarm.ogg',
 }
+-- The cockpit's switches (earthFreightRocket/cockpit.lua): a click for each, the pre-flight checks' start-up sounds, the hum
+-- they leave, the countdown's beeps, the coast jobs' chime and what their switches do. tools/make_rocket_sounds.py makes them.
+for _, name in ipairs({ 'switch', 'power', 'computer', 'cabin', 'pumps', 'hum', 'tick', 'chime', 'fans', 'radio', 'puffs' }) do
+  SOUNDS[name] = '/vehicles/ef_rocket/sounds/' .. name .. '.ogg'
+end
+local HUM = { batt1 = 0.15, busa = 0.22, cabin = 0.3, arm = 0.38 }   -- how loud the hum is once each check is done
 
 local flight, s
+local cockpit, cp                -- the switches, and the state of this rocket's
+local shots, hum = {}, nil       -- one-shot sounds by name, and the hum's loop
 local nodes, cids, rest, weighed = nil, {}, {}, 0
 local lastF, lastU, lastS
 local ours, greeted, replay = false, false, false
@@ -50,6 +58,7 @@ local STEP_WORDS = {
   touchdown = { 'Touchdown', 'Press W to set it down.', 'setting it down.' },
 }
 local justReset = false
+local countdown, switchNews      -- set further down, with the switches
 local lastUp, toldAsk, toldPassed, quietAt = 0, nil, {}, -10
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
@@ -273,9 +282,21 @@ local function stepsView(now)
   for _, name in ipairs(flight.STEPS) do
     list[#list + 1] = { id = name, name = STEP_WORDS[name][1], done = now.passed and now.passed[name] or nil }
   end
-  return { list = list, askId = now.ask, ask = now.ask and STEP_WORDS[now.ask][2] or nil, left = now.askLeft and math.ceil(now.askLeft) or nil,
+  local out = { list = list, askId = now.ask, ask = now.ask and STEP_WORDS[now.ask][2] or nil, key = 'W', left = now.askLeft and math.ceil(now.askLeft) or nil,
     nextIn = now.nextIn and math.floor(now.nextIn) or nil, eta = now.eta and math.floor(now.eta) or nil,
     to = s.home and 'the launch pad' or siteName }
+  -- The cockpit's switches: on the pad the checks and the countdown take the place of Ignition's W, and in the coast a job.
+  local view = cockpit.view(cp)
+  out.job = view.job
+  if view.count then
+    out.askId, out.ask, out.key, out.left, out.count = 'countdown', 'Countdown to lift-off. Press S to hold it.', '', view.count, view.count
+  elseif now.ask == 'ignite' then
+    out.checks = view.checks
+    out.ask = view.ready and 'Checks done. Press W to start the ' .. cockpit.COUNT .. '-second countdown.'
+      or 'Pre-flight checks: click each switch below in turn, here or on the panel above the windscreen.'
+    if not view.ready then out.key = '' end
+  end
+  return out
 end
 
 -- Tells the career's dash which flight mode is on, and how high it is (EarthFreightFlightMode in app.js).
@@ -305,16 +326,19 @@ local function stepNews(now, height)
           .. ' Sit back: it asks for W at each new step.'
       end
       if by == 'auto' then words = words .. ' (It did this by itself.)' end
-      say(words, name == 'cutoff' and 10 or 7)
+      if not (name == 'ignite' and cp.count) then say(words, name == 'cutoff' and 10 or 7) end
     elseif not by then toldPassed[name] = nil end
   end
   if now.ask ~= toldAsk then
     toldAsk = now.ask
-    if now.ask and now.ask ~= 'ignite' and now.ask ~= 'touchdown' then
+    if now.ask and now.ask ~= 'ignite' and now.ask ~= 'touchdown' and not cp.count then
       say(STEP_WORDS[now.ask][2] .. (now.askLeft and string.format(' If you don\'t, it does it by itself in %.0f s.', now.askLeft) or ''), 6)
     end
   end
-  if now.landed and not toldPassed.landed then toldPassed.landed = true; say('down. Engines off, and it refuels while it stands. Press W to light them again.', 8) end
+  if now.landed and not toldPassed.landed then
+    toldPassed.landed = true
+    say('down. Engines off and every switch safe, and it refuels while it stands. For another flight, do the pre-flight checks again.', 8)
+  end
   if not now.landed then toldPassed.landed = nil end
 end
 
@@ -328,6 +352,74 @@ local function arcNews(now, height)
   elseif phase == 'wait' then say('waiting ' .. far(flight.ARC_WAIT) .. ' up until the ground at the landing site has loaded.', 8)
   elseif phase == 'done' then say('over the landing site' .. (siteName and (' at ' .. siteName) or '') .. (s.steps and '. Press W to set it down.' or '. Hold S to set it down.'), 10)
   elseif phase == 'missed' then say('too far from the landing site to reach it now, so it is landing here.' .. (s.steps and ' Press W to set it down.' or ' Hold S to set it down.'), 10) end
+end
+
+-- The cockpit's switches --------------------------------------------------------------------------------------------------
+-- A sound from the cockpit, once.
+local function play(name, volume)
+  if shots[name] == nil then nodeList(); shots[name] = source(name, 'AudioDefault3D', 'a3') or false end
+  if shots[name] then obj:setVolume(shots[name], volume or 1); obj:playSFX(shots[name]) end
+end
+
+-- The hum the checks leave behind them, louder with each one: 0 is quiet.
+local function setHum(level)
+  if level > 0 and hum == nil then
+    nodeList(); hum = source('hum', 'AudioDefaultLoop3D', 'a3') or false
+    if hum then obj:setVolumePitchCT(hum, 0, 1, 0, 0); obj:playSFX(hum) end
+  end
+  if hum then obj:setVolumePitchCT(hum, level, 0.9 + 0.3 * level, 0, 0) end
+end
+
+-- W on the pad: the countdown, once the checks are done.
+countdown = function()
+  if not cp.count and (s.ask ~= 'ignite' or not onGround) then return say('not ready to launch yet: it lights its engines on the ground, after the checks.', 5) end
+  local started = cockpit.startCount(cp)
+  if started == 'counting' then return say('the countdown is running. Press S to hold it.', 4) end
+  if started == 'checks' then
+    local nxt = cockpit.nextCheck(cp)
+    return say('pre-flight checks first. ' .. nxt.ask .. ' Click it on the HUD, or on the panel above the windscreen.', 8)
+  end
+  play('tick')
+  say(string.format('countdown started: lift-off in %d seconds. Press S to hold it.', cockpit.COUNT), 3)
+end
+
+-- A switch clicked, in the cockpit or on the HUD, by its id in cockpit.lua.
+local function flip(id)
+  if not flight or not cp or v.mpVehicleType == 'R' then return end
+  if not s.steps then return say('the switches only work on the pilot\'s steps.', 4) end
+  local did, item = cockpit.flip(cp, tostring(id), not s.on and onGround)
+  if not did then return end
+  play('switch')
+  if did == 'check' then
+    play(item.sound); setHum(HUM[item.id] or 0.3)
+    local nxt = cockpit.nextCheck(cp)
+    say(item.done .. (nxt and ' Next: ' .. nxt.ask or ' All checks done. Press W to start the countdown.'), 8)
+  elseif did == 'first' then say('not yet. First: ' .. item.ask, 6)
+  elseif did == 'job' then play(item.sound); say(item.done, 8)
+  elseif did == 'already' then say(item.switch .. ' is on already.', 4)
+  elseif cp.job then say('not that one. ' .. cp.job.ask, 6)
+  else say(item.switch .. ': nothing to do with it right now.', 4) end
+end
+
+-- The countdown and the coast jobs as time goes by: beeps, the engines lighting, lift-off, a job's light coming on.
+switchNews = function(now, dt)
+  if not s.steps then return end
+  local coast = now.arc == 'coast' and not now.ask
+  for _, ev in ipairs(cockpit.update(cp, dt, { coast = coast, nextIn = now.nextIn, landed = now.landed })) do
+    local what = ev[1]
+    if what == 'tick' then
+      play('tick', ev[2] <= 3 and 1 or 0.7)
+      if ev[2] > cockpit.IGNITE_AT then say(string.format('%d...', ev[2]), 1.5) end
+    elseif what == 'ignite' then flight.press(s); say('ignition! ' .. cockpit.IGNITE_AT .. '...', 2)
+    elseif what == 'liftoff' then flight.press(s)
+    elseif what == 'job' then
+      play('chime')
+      say(ev[2].light .. '. ' .. ev[2].ask .. ' Click ' .. ev[2].switch .. ' on the HUD, or on the panel above the windscreen.', 10)
+      log('I', 'efRocketFlight', 'coast job ' .. ev[2].id)
+    elseif what == 'missed' then
+      say(ev[2].light .. ': no answer, so mission control sorted it out from the ground.', 7)
+    elseif what == 'safed' then setHum(0) end
+  end
 end
 
 -- The dash's needles and lights (tools/blender/rocket_gauges.py lists them). push = the engines' and the air's, N for each kg.
@@ -375,6 +467,8 @@ local function init()
   if not ok or type(mod) ~= 'table' then log('E', 'efRocketFlight', 'could not load the flight maths: ' .. tostring(mod)); return end
   flight, s = mod, mod.new()
   s.steps = not M.handFlying
+  cockpit = require('earthFreightRocket/cockpit')
+  cp = cockpit.new()
   for _, name in ipairs({ 'efr_climb', 'efr_pitch', 'efr_roll', 'efr_yaw' }) do addInput(name) end
   fresh()
 end
@@ -388,6 +482,8 @@ local function reset()
   s = flight.new()
   s.on, s.mode, s.site, replay = on, mode, site, true
   s.steps = not M.handFlying
+  if cp then cp.count, cp.lit = nil, nil end       -- a countdown doesn't carry on through a reset
+  if hum then obj:playSFX(hum) end
   fresh()
   justReset = true
 end
@@ -407,7 +503,8 @@ local function updateGFX(dt)
   if not isOurs() then return show(dt) end
   if not greeted then
     greeted = true
-    say(s.steps and 'press W to light the engines. After that W gives the go for each step of the flight.' or 'press I to light the engines, then hold W to climb.', 12)
+    say(s.steps and 'first the pre-flight checks: click the switches on the HUD, or on the panel above the windscreen, top to bottom. Then press W to start the countdown. After lift-off W gives the go for each step of the flight.'
+      or 'press I to light the engines, then hold W to climb.', 14)
   end
   local pos, vel = obj:getPosition(), obj:getVelocity()
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
@@ -435,17 +532,25 @@ local function updateGFX(dt)
 
   if justReset then
     justReset = false
-    if s.steps and below and height < SET_DOWN then s.on = false end
+    -- Put down by the ground, every switch is off again, ready for the next flight's checks.
+    if s.steps and below and height < SET_DOWN then s.on = false; cp = cockpit.new(); setHum(0) end
   end
   local legs = legsDown(u)
   local was = onGround
   onGround = legs >= 2 and vel:length() < 8
   -- Resting on something one-sided: with the pilot holding it down and nothing moving, it has landed.
   local up = value('efr_climb')
-  -- W pressed: the go for the step asked for now.
-  if s.steps and up > 0.5 and lastUp <= 0.5 and not flight.press(s) and not onGround and clock - quietAt > 6 then
-    quietAt = clock
-    say('nothing to do right now: the Arc is flying. It asks for W at the next step.', 4)
+  -- W pressed: on the pad it starts the countdown once the checks are done, and after that it is the go for the step asked
+  -- for now. S on the pad holds the countdown.
+  if s.steps and up > 0.5 and lastUp <= 0.5 then
+    if s.ask == 'ignite' or cp.count then countdown()
+    elseif not flight.press(s) and not onGround and clock - quietAt > 6 then
+      quietAt = clock
+      say((cp.job and 'not W this time: ' .. cp.job.ask or 'nothing to do right now: the Arc is flying. It asks for W at the next step.'), 5)
+    end
+  end
+  if s.steps and up < -0.5 and lastUp >= -0.5 and cockpit.hold(cp) then
+    play('switch'); say('countdown held. Press W to start it again from ' .. cockpit.COUNT .. '.', 6)
   end
   lastUp = up
   still = (up < 0 or s.landingGo) and legs >= 1 and vel:length() < 0.3 and still + dt or 0
@@ -479,6 +584,7 @@ local function updateGFX(dt)
   note(pos, height, now.speed, now, dt)
   tellMode(height, now.climb, u, now, dt)
   arcNews(now, height)
+  switchNews(now, dt)
   stepNews(now, height)
   show(dt)
 end
@@ -496,8 +602,8 @@ local function toggleEngines()
     return say('engines off. It refuels while it stands.', 4)
   end
   if s.fuel <= 0.01 then return say('the tank is empty.', 4) end
+  if s.steps then return countdown() end        -- on the pilot's steps, the engines light at the end of the countdown
   s.on, replay = true, true
-  if s.steps then return end            -- stepNews asks for lift-off
   if s.site and s.mode == 'assisted' then
     return say('engines lit. Hold W to lift off and the Arc flies you to ' .. (siteName or 'the landing site') .. '.', 10)
   end
@@ -544,6 +650,7 @@ M.toggleEngines = toggleEngines
 M.toggleMode = toggleMode
 M.toggleBoost = toggleBoost
 M.setSite = setSite
+M.flip = flip
 M.setLever = function(place) leverAxis = clamp(tonumber(place) or 0, 0, 1) end      -- a joystick's throttle, when flying by hand
 
 return M

@@ -1651,6 +1651,283 @@
     }
    ],
    {
+    "collision": false,
+    "selfCollision": false
+   },
+   {
+    "group": "efr_switches"
+   },
+   [
+    "k_batt1",
+    0.4333,
+    -1.5228,
+    23.211818703542114,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_batt1_x",
+    0.7333,
+    -1.5228,
+    23.211818703542114,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_batt1_y",
+    0.4333,
+    -1.5228,
+    23.511818703542115,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_busa",
+    0.0867,
+    -1.5228,
+    23.211818703542114,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_busa_x",
+    0.3867,
+    -1.5228,
+    23.211818703542114,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_busa_y",
+    0.0867,
+    -1.5228,
+    23.511818703542115,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_cabin",
+    0.4333,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_cabin_x",
+    0.7333,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_cabin_y",
+    0.4333,
+    -1.3095,
+    23.791818703542113,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_arm",
+    -0.26,
+    -1.4161,
+    23.35181870354211,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_arm_x",
+    0.04,
+    -1.4161,
+    23.35181870354211,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_arm_y",
+    -0.26,
+    -1.4161,
+    23.651818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_fans",
+    -0.0867,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_fans_x",
+    0.2133,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_fans_y",
+    -0.0867,
+    -1.3095,
+    23.791818703542113,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_comms",
+    -0.26,
+    -1.5228,
+    23.211818703542114,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_comms_x",
+    0.04,
+    -1.5228,
+    23.211818703542114,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_comms_y",
+    -0.26,
+    -1.5228,
+    23.511818703542115,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_vent",
+    -0.4333,
+    -1.4161,
+    23.35181870354211,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_vent_x",
+    -0.1333,
+    -1.4161,
+    23.35181870354211,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_vent_y",
+    -0.4333,
+    -1.4161,
+    23.651818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_o2",
+    0.26,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_o2_x",
+    0.56,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_o2_y",
+    0.26,
+    -1.3095,
+    23.791818703542113,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_heat",
+    -0.26,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_heat_x",
+    0.04,
+    -1.3095,
+    23.491818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_heat_y",
+    -0.26,
+    -1.3095,
+    23.791818703542113,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_rcsb",
+    0.26,
+    -1.4161,
+    23.35181870354211,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_rcsb_x",
+    0.56,
+    -1.4161,
+    23.35181870354211,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   [
+    "k_rcsb_y",
+    0.26,
+    -1.4161,
+    23.651818703542112,
+    {
+     "nodeWeight": 2
+    }
+   ],
+   {
     "group": ""
    }
   ],
@@ -3376,6 +3653,1221 @@
    [
     "s4",
     "r1_5"
+   ],
+   {
+    "beamSpring": 100000.0,
+    "beamDamp": 50,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "k_batt1",
+    "k_batt1_x"
+   ],
+   [
+    "k_batt1",
+    "k_batt1_y"
+   ],
+   [
+    "k_batt1_x",
+    "k_batt1_y"
+   ],
+   [
+    "k_batt1",
+    "n0"
+   ],
+   [
+    "k_batt1",
+    "n1"
+   ],
+   [
+    "k_batt1",
+    "r3_0"
+   ],
+   [
+    "k_batt1",
+    "r3_1"
+   ],
+   [
+    "k_batt1",
+    "a3"
+   ],
+   [
+    "k_batt1_x",
+    "n0"
+   ],
+   [
+    "k_batt1_x",
+    "n1"
+   ],
+   [
+    "k_batt1_x",
+    "r3_0"
+   ],
+   [
+    "k_batt1_x",
+    "r3_1"
+   ],
+   [
+    "k_batt1_x",
+    "a3"
+   ],
+   [
+    "k_batt1_y",
+    "n0"
+   ],
+   [
+    "k_batt1_y",
+    "n1"
+   ],
+   [
+    "k_batt1_y",
+    "r3_0"
+   ],
+   [
+    "k_batt1_y",
+    "r3_1"
+   ],
+   [
+    "k_batt1_y",
+    "a3"
+   ],
+   [
+    "k_busa",
+    "k_busa_x"
+   ],
+   [
+    "k_busa",
+    "k_busa_y"
+   ],
+   [
+    "k_busa_x",
+    "k_busa_y"
+   ],
+   [
+    "k_busa",
+    "n0"
+   ],
+   [
+    "k_busa",
+    "r3_0"
+   ],
+   [
+    "k_busa",
+    "n1"
+   ],
+   [
+    "k_busa",
+    "n3"
+   ],
+   [
+    "k_busa",
+    "a3"
+   ],
+   [
+    "k_busa_x",
+    "n0"
+   ],
+   [
+    "k_busa_x",
+    "r3_0"
+   ],
+   [
+    "k_busa_x",
+    "n1"
+   ],
+   [
+    "k_busa_x",
+    "n3"
+   ],
+   [
+    "k_busa_x",
+    "a3"
+   ],
+   [
+    "k_busa_y",
+    "n0"
+   ],
+   [
+    "k_busa_y",
+    "r3_0"
+   ],
+   [
+    "k_busa_y",
+    "n1"
+   ],
+   [
+    "k_busa_y",
+    "n3"
+   ],
+   [
+    "k_busa_y",
+    "a3"
+   ],
+   [
+    "k_cabin",
+    "k_cabin_x"
+   ],
+   [
+    "k_cabin",
+    "k_cabin_y"
+   ],
+   [
+    "k_cabin_x",
+    "k_cabin_y"
+   ],
+   [
+    "k_cabin",
+    "n0"
+   ],
+   [
+    "k_cabin",
+    "n1"
+   ],
+   [
+    "k_cabin",
+    "n3"
+   ],
+   [
+    "k_cabin",
+    "r3_0"
+   ],
+   [
+    "k_cabin",
+    "r3_1"
+   ],
+   [
+    "k_cabin_x",
+    "n0"
+   ],
+   [
+    "k_cabin_x",
+    "n1"
+   ],
+   [
+    "k_cabin_x",
+    "n3"
+   ],
+   [
+    "k_cabin_x",
+    "r3_0"
+   ],
+   [
+    "k_cabin_x",
+    "r3_1"
+   ],
+   [
+    "k_cabin_y",
+    "n0"
+   ],
+   [
+    "k_cabin_y",
+    "n1"
+   ],
+   [
+    "k_cabin_y",
+    "n3"
+   ],
+   [
+    "k_cabin_y",
+    "r3_0"
+   ],
+   [
+    "k_cabin_y",
+    "r3_1"
+   ],
+   [
+    "k_arm",
+    "k_arm_x"
+   ],
+   [
+    "k_arm",
+    "k_arm_y"
+   ],
+   [
+    "k_arm_x",
+    "k_arm_y"
+   ],
+   [
+    "k_arm",
+    "n0"
+   ],
+   [
+    "k_arm",
+    "n3"
+   ],
+   [
+    "k_arm",
+    "r3_0"
+   ],
+   [
+    "k_arm",
+    "n1"
+   ],
+   [
+    "k_arm",
+    "a3"
+   ],
+   [
+    "k_arm_x",
+    "n0"
+   ],
+   [
+    "k_arm_x",
+    "n3"
+   ],
+   [
+    "k_arm_x",
+    "r3_0"
+   ],
+   [
+    "k_arm_x",
+    "n1"
+   ],
+   [
+    "k_arm_x",
+    "a3"
+   ],
+   [
+    "k_arm_y",
+    "n0"
+   ],
+   [
+    "k_arm_y",
+    "n3"
+   ],
+   [
+    "k_arm_y",
+    "r3_0"
+   ],
+   [
+    "k_arm_y",
+    "n1"
+   ],
+   [
+    "k_arm_y",
+    "a3"
+   ],
+   [
+    "k_fans",
+    "k_fans_x"
+   ],
+   [
+    "k_fans",
+    "k_fans_y"
+   ],
+   [
+    "k_fans_x",
+    "k_fans_y"
+   ],
+   [
+    "k_fans",
+    "n0"
+   ],
+   [
+    "k_fans",
+    "n3"
+   ],
+   [
+    "k_fans",
+    "n1"
+   ],
+   [
+    "k_fans",
+    "r3_0"
+   ],
+   [
+    "k_fans",
+    "a3"
+   ],
+   [
+    "k_fans_x",
+    "n0"
+   ],
+   [
+    "k_fans_x",
+    "n3"
+   ],
+   [
+    "k_fans_x",
+    "n1"
+   ],
+   [
+    "k_fans_x",
+    "r3_0"
+   ],
+   [
+    "k_fans_x",
+    "a3"
+   ],
+   [
+    "k_fans_y",
+    "n0"
+   ],
+   [
+    "k_fans_y",
+    "n3"
+   ],
+   [
+    "k_fans_y",
+    "n1"
+   ],
+   [
+    "k_fans_y",
+    "r3_0"
+   ],
+   [
+    "k_fans_y",
+    "a3"
+   ],
+   [
+    "k_comms",
+    "k_comms_x"
+   ],
+   [
+    "k_comms",
+    "k_comms_y"
+   ],
+   [
+    "k_comms_x",
+    "k_comms_y"
+   ],
+   [
+    "k_comms",
+    "n0"
+   ],
+   [
+    "k_comms",
+    "r3_0"
+   ],
+   [
+    "k_comms",
+    "n3"
+   ],
+   [
+    "k_comms",
+    "r3_7"
+   ],
+   [
+    "k_comms",
+    "a3"
+   ],
+   [
+    "k_comms_x",
+    "n0"
+   ],
+   [
+    "k_comms_x",
+    "r3_0"
+   ],
+   [
+    "k_comms_x",
+    "n3"
+   ],
+   [
+    "k_comms_x",
+    "r3_7"
+   ],
+   [
+    "k_comms_x",
+    "a3"
+   ],
+   [
+    "k_comms_y",
+    "n0"
+   ],
+   [
+    "k_comms_y",
+    "r3_0"
+   ],
+   [
+    "k_comms_y",
+    "n3"
+   ],
+   [
+    "k_comms_y",
+    "r3_7"
+   ],
+   [
+    "k_comms_y",
+    "a3"
+   ],
+   [
+    "k_vent",
+    "k_vent_x"
+   ],
+   [
+    "k_vent",
+    "k_vent_y"
+   ],
+   [
+    "k_vent_x",
+    "k_vent_y"
+   ],
+   [
+    "k_vent",
+    "n0"
+   ],
+   [
+    "k_vent",
+    "n3"
+   ],
+   [
+    "k_vent",
+    "r3_0"
+   ],
+   [
+    "k_vent",
+    "n1"
+   ],
+   [
+    "k_vent",
+    "r3_7"
+   ],
+   [
+    "k_vent_x",
+    "n0"
+   ],
+   [
+    "k_vent_x",
+    "n3"
+   ],
+   [
+    "k_vent_x",
+    "r3_0"
+   ],
+   [
+    "k_vent_x",
+    "n1"
+   ],
+   [
+    "k_vent_x",
+    "r3_7"
+   ],
+   [
+    "k_vent_y",
+    "n0"
+   ],
+   [
+    "k_vent_y",
+    "n3"
+   ],
+   [
+    "k_vent_y",
+    "r3_0"
+   ],
+   [
+    "k_vent_y",
+    "n1"
+   ],
+   [
+    "k_vent_y",
+    "r3_7"
+   ],
+   [
+    "k_o2",
+    "k_o2_x"
+   ],
+   [
+    "k_o2",
+    "k_o2_y"
+   ],
+   [
+    "k_o2_x",
+    "k_o2_y"
+   ],
+   [
+    "k_o2",
+    "n0"
+   ],
+   [
+    "k_o2",
+    "n1"
+   ],
+   [
+    "k_o2",
+    "n3"
+   ],
+   [
+    "k_o2",
+    "r3_0"
+   ],
+   [
+    "k_o2",
+    "a3"
+   ],
+   [
+    "k_o2_x",
+    "n0"
+   ],
+   [
+    "k_o2_x",
+    "n1"
+   ],
+   [
+    "k_o2_x",
+    "n3"
+   ],
+   [
+    "k_o2_x",
+    "r3_0"
+   ],
+   [
+    "k_o2_x",
+    "a3"
+   ],
+   [
+    "k_o2_y",
+    "n0"
+   ],
+   [
+    "k_o2_y",
+    "n1"
+   ],
+   [
+    "k_o2_y",
+    "n3"
+   ],
+   [
+    "k_o2_y",
+    "r3_0"
+   ],
+   [
+    "k_o2_y",
+    "a3"
+   ],
+   [
+    "k_heat",
+    "k_heat_x"
+   ],
+   [
+    "k_heat",
+    "k_heat_y"
+   ],
+   [
+    "k_heat_x",
+    "k_heat_y"
+   ],
+   [
+    "k_heat",
+    "n0"
+   ],
+   [
+    "k_heat",
+    "n3"
+   ],
+   [
+    "k_heat",
+    "n1"
+   ],
+   [
+    "k_heat",
+    "r3_0"
+   ],
+   [
+    "k_heat",
+    "a3"
+   ],
+   [
+    "k_heat_x",
+    "n0"
+   ],
+   [
+    "k_heat_x",
+    "n3"
+   ],
+   [
+    "k_heat_x",
+    "n1"
+   ],
+   [
+    "k_heat_x",
+    "r3_0"
+   ],
+   [
+    "k_heat_x",
+    "a3"
+   ],
+   [
+    "k_heat_y",
+    "n0"
+   ],
+   [
+    "k_heat_y",
+    "n3"
+   ],
+   [
+    "k_heat_y",
+    "n1"
+   ],
+   [
+    "k_heat_y",
+    "r3_0"
+   ],
+   [
+    "k_heat_y",
+    "a3"
+   ],
+   [
+    "k_rcsb",
+    "k_rcsb_x"
+   ],
+   [
+    "k_rcsb",
+    "k_rcsb_y"
+   ],
+   [
+    "k_rcsb_x",
+    "k_rcsb_y"
+   ],
+   [
+    "k_rcsb",
+    "n0"
+   ],
+   [
+    "k_rcsb",
+    "n1"
+   ],
+   [
+    "k_rcsb",
+    "r3_0"
+   ],
+   [
+    "k_rcsb",
+    "n3"
+   ],
+   [
+    "k_rcsb",
+    "a3"
+   ],
+   [
+    "k_rcsb_x",
+    "n0"
+   ],
+   [
+    "k_rcsb_x",
+    "n1"
+   ],
+   [
+    "k_rcsb_x",
+    "r3_0"
+   ],
+   [
+    "k_rcsb_x",
+    "n3"
+   ],
+   [
+    "k_rcsb_x",
+    "a3"
+   ],
+   [
+    "k_rcsb_y",
+    "n0"
+   ],
+   [
+    "k_rcsb_y",
+    "n1"
+   ],
+   [
+    "k_rcsb_y",
+    "r3_0"
+   ],
+   [
+    "k_rcsb_y",
+    "n3"
+   ],
+   [
+    "k_rcsb_y",
+    "a3"
+   ]
+  ],
+  "triggers": [
+   [
+    "id",
+    "label",
+    "idRef:",
+    "idX:",
+    "idY:",
+    "type",
+    "size",
+    "baseRotation",
+    "rotation",
+    "translation",
+    "baseTranslation"
+   ],
+   [
+    "k_batt1",
+    "BATT 1",
+    "k_batt1",
+    "k_batt1_x",
+    "k_batt1_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_busa",
+    "BUS A",
+    "k_busa",
+    "k_busa_x",
+    "k_busa_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_cabin",
+    "CABIN",
+    "k_cabin",
+    "k_cabin_x",
+    "k_cabin_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_arm",
+    "ARM",
+    "k_arm",
+    "k_arm_x",
+    "k_arm_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_fans",
+    "FANS",
+    "k_fans",
+    "k_fans_x",
+    "k_fans_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_comms",
+    "COMMS",
+    "k_comms",
+    "k_comms_x",
+    "k_comms_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_vent",
+    "VENT",
+    "k_vent",
+    "k_vent_x",
+    "k_vent_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_o2",
+    "O2",
+    "k_o2",
+    "k_o2_x",
+    "k_o2_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_heat",
+    "HEAT",
+    "k_heat",
+    "k_heat_x",
+    "k_heat_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ],
+   [
+    "k_rcsb",
+    "RCS B",
+    "k_rcsb",
+    "k_rcsb_x",
+    "k_rcsb_y",
+    "box",
+    {
+     "x": 0.1,
+     "y": 0.1,
+     "z": 0.1
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    },
+    {
+     "x": 0,
+     "y": 0,
+     "z": 0
+    }
+   ]
+  ],
+  "triggerEventLinks": [
+   [
+    "triggerId:triggers",
+    "action",
+    "targetEventId:events"
+   ],
+   [
+    "k_batt1",
+    "action0",
+    "flip_batt1"
+   ],
+   [
+    "k_busa",
+    "action0",
+    "flip_busa"
+   ],
+   [
+    "k_cabin",
+    "action0",
+    "flip_cabin"
+   ],
+   [
+    "k_arm",
+    "action0",
+    "flip_arm"
+   ],
+   [
+    "k_fans",
+    "action0",
+    "flip_fans"
+   ],
+   [
+    "k_comms",
+    "action0",
+    "flip_comms"
+   ],
+   [
+    "k_vent",
+    "action0",
+    "flip_vent"
+   ],
+   [
+    "k_o2",
+    "action0",
+    "flip_o2"
+   ],
+   [
+    "k_heat",
+    "action0",
+    "flip_heat"
+   ],
+   [
+    "k_rcsb",
+    "action0",
+    "flip_rcsb"
+   ]
+  ],
+  "events": [
+   [
+    "id",
+    "title",
+    "desc"
+   ],
+   [
+    "flip_batt1",
+    "Switch BATT 1",
+    "Flips the BATT 1 switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('batt1') end"
+    }
+   ],
+   [
+    "flip_busa",
+    "Switch BUS A",
+    "Flips the BUS A switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('busa') end"
+    }
+   ],
+   [
+    "flip_cabin",
+    "Switch CABIN",
+    "Flips the CABIN switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('cabin') end"
+    }
+   ],
+   [
+    "flip_arm",
+    "Switch ARM",
+    "Flips the ARM switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('arm') end"
+    }
+   ],
+   [
+    "flip_fans",
+    "Switch FANS",
+    "Flips the FANS switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('fans') end"
+    }
+   ],
+   [
+    "flip_comms",
+    "Switch COMMS",
+    "Flips the COMMS switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('comms') end"
+    }
+   ],
+   [
+    "flip_vent",
+    "Switch VENT",
+    "Flips the VENT switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('vent') end"
+    }
+   ],
+   [
+    "flip_o2",
+    "Switch O2",
+    "Flips the O2 switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('o2') end"
+    }
+   ],
+   [
+    "flip_heat",
+    "Switch HEAT",
+    "Flips the HEAT switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('heat') end"
+    }
+   ],
+   [
+    "flip_rcsb",
+    "Switch RCS B",
+    "Flips the RCS B switch on the overhead panel",
+    {
+     "onDown": "local c = controller.getController('efRocketFlight') if c and v.mpVehicleType ~= 'R' then c.flip('rcsb') end"
+    }
    ]
   ],
   "triangles": [

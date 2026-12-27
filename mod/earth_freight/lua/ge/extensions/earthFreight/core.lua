@@ -4726,6 +4726,7 @@ function M.new(deps)
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
       rocketRange = distanceUnits.metres(require('earthFreight/rocketSite').MOST_METRES, '%d'),
       rocketAskSeconds = require('earthFreight/rocketSite').ASK_SECONDS,
+      rocketCountSeconds = require('earthFreight/rocketSite').COUNT_SECONDS, rocketJobSeconds = require('earthFreight/rocketSite').JOB_SECONDS,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),

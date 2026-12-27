@@ -38,6 +38,14 @@ for i = 2, #part.props do
   T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' stands up')
 end
 for i = 2, #part.props do T.check(part.props[i][2] == 'POINTLIGHT' or model:find('name="' .. part.props[i][2] .. '"', 1, true), part.props[i][2] .. ' is in the model') end
+-- The overhead switches the pilots can click: each a box on nodes of its own, flipping a switch the cockpit knows.
+local cockpit, clickable = require('earthFreightRocket/cockpit'), {}
+for i = 2, #part.triggers do for j = 3, 5 do T.check(at[part.triggers[i][j]], part.triggers[i][1] .. ' stands on nodes') end end
+for i = 2, #part.events do
+  local id = part.events[i][4].onDown:match("flip%('(%w+)'%)")
+  T.check(cockpit.byId[id], tostring(id) .. ' is a switch'); clickable[id] = true
+end
+for _, list in ipairs({ cockpit.CHECKS, cockpit.JOBS }) do for _, k in ipairs(list) do T.check(clickable[k.id], k.switch .. ' can be clicked') end end
 local actions = readJson(BASE .. 'input_actions_ef_rocket.json')
 for _, name in ipairs({ 'keyboard', 'xidevice', '0405044f', '1002346e' }) do
   local used = {}
@@ -148,6 +156,11 @@ local function game(remote)
     X, Y, Z = vec3(1, 0, 0), vec3(0, 1, 0), vec3(0, 0, 1)
     c.reset()
   end
+  -- The pre-flight checks, W for the countdown, and lift-off ten seconds later.
+  function g.launch()
+    for _, id in ipairs({ 'batt1', 'busa', 'cabin', 'arm' }) do c.flip(id) end
+    g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(11)
+  end
   g.c, g.height = c, function() return pos.z - mid.z end
   return g
 end
@@ -203,11 +216,40 @@ g.c.toggleEngines(); g.run(25); T.check(e('power') == 0 and lit() == 0 and g.sai
 -- The pilot's steps: to space, at a slow machine's 25 frames a second, and home, W giving the go for each step two seconds
 -- after it is asked, and the stick held over the whole way, which does nothing.
 g.c.handFlying = false; g.c.reset(); g.run(1)
-T.check(g.told.steps and g.told.steps.askId == 'ignite' and g.told.steps.ask:find('Press W', 1, true), 'the HUD asks for W to light the engines')
-T.eq(#g.told.steps.list, 7, 'and lists the seven steps')
+local function heard(name) for _, path in ipairs(g.sounds) do if path:find('/' .. name .. '.ogg', 1, true) then return true end end end
+T.check(g.told.steps and g.told.steps.askId == 'ignite' and g.told.steps.ask:find('Pre-flight checks', 1, true) and g.told.steps.key == '', 'the HUD asks for the pre-flight checks')
+T.eq(#g.told.steps.list, 7, 'and lists the seven steps'); T.eq(#g.told.steps.checks, 4, 'and the four checks')
+T.check(g.told.steps.checks[1].now and g.told.steps.checks[1].switch == 'BATT 1', 'BATT 1 first')
+g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1)
+T.check(g.said.efRocket:find('pre-flight checks first', 1, true) and g.said.efRocket:find('BATT 1', 1, true), 'W before the checks says what to do: ' .. g.said.efRocket)
+T.eq(lit(), 0, 'and lights nothing')
+g.c.flip('arm'); T.check(g.said.efRocket:find('First: Switch on BATT 1', 1, true), 'out of turn it says which comes first')
+g.c.flip('fans'); T.check(g.said.efRocket:find('nothing to do', 1, true), 'a coast switch does nothing on the pad')
+for i, id in ipairs({ 'batt1', 'busa', 'cabin', 'arm' }) do
+  g.c.flip(id); g.run(0.5)
+  T.check(g.told.steps.checks[i].done and heard(({ 'power', 'computer', 'cabin', 'pumps' })[i]), id .. ' is done, with its sound')
+end
+T.check(heard('hum') and heard('switch') and g.loops['/vehicles/ef_rocket/sounds/hum.ogg'][1] > 0.3, 'the switches click and leave a hum')
+T.check(g.said.efRocket:find('All checks done', 1, true) and g.told.steps.ask:find('Press W to start', 1, true) and g.told.steps.key == 'W', 'then W for the countdown')
+g.c.flip('busa'); T.check(g.said.efRocket:find('on already', 1, true), 'a check done stays done')
+-- The countdown, held with S and started again.
+g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(3)
+T.check(g.told.steps.askId == 'countdown' and g.told.steps.count == 7 and heard('tick'), 'the countdown runs: ' .. tostring(g.told.steps.count))
+g.key('climb', -1); g.run(0.2); g.key('climb', 0); g.run(1)
+T.check(g.told.steps.askId == 'ignite' and lit() == 0 and g.said.efRocket:find('countdown held', 1, true), 'S holds it')
 local asked, gave, flamesSeen, notes, askedFor = 0, {}, {}, {}, nil
+local jobs, jobFor = {}, 0
 local function pilot(dt)
   local st = g.told and g.told.steps
+  -- The coast jobs: the first one done after three seconds, the others left alone.
+  if st and st.job then
+    if not jobs[st.job.id] then jobs[#jobs + 1] = st.job.id; jobs[st.job.id] = { said = g.said.efRocket }; jobFor = 0 end
+    jobFor = jobFor + dt
+    if #jobs == 1 and jobFor > 3 then g.c.flip(st.job.id); jobs[st.job.id].done = g.said.efRocket end
+    T.check(gave.cutoff and not gave.reentry, 'jobs come in the coast')
+  end
+  if g.said.efRocket and g.said.efRocket:find('mission control sorted it out', 1, true) then notes.missed = true end
+  if st and st.count then notes.counted = math.min(notes.counted or 99, st.count) end
   if st and st.askId and st.askId == askedFor then asked = asked + dt else asked = 0 end
   askedFor = st and st.askId
   g.key('climb', asked > 2 and 1 or 0)
@@ -237,13 +279,19 @@ T.check(g.hit < 1.8 and g.up.z > 0.999 and legsSeen() == 4, 'softly, on its legs
 T.check(g.said.efRocket:find('Engines off', 1, true) and g.told.steps.askId == 'ignite', 'the engines stop and W lights them again: ' .. g.said.efRocket .. ' ' .. tostring(g.told.steps.askId))
 T.check(notes.facing > 0.98 and notes.spin < 0.02, ('coasting high up, the window faces the Earth (%.3f), held still (%.4f rad/s)'):format(notes.facing, notes.spin))
 T.check(notes.timed, 'between steps the HUD says what comes next, when, and when it lands')
+T.eq(notes.counted, 1, 'the countdown went down to one')
+T.eq(#jobs, 3, 'three small jobs in the coast')
+T.check(jobs[jobs[1]].said:find('Click', 1, true) and jobs[jobs[1]].done and not jobs[jobs[1]].done:find('Click', 1, true), 'each says which switch to click, and doing it says so')
+T.check(notes.missed, 'one left alone is sorted out from the ground')
+T.check(heard('chime'), 'a chime as a job comes up')
+T.check(g.told.steps.checks and not g.told.steps.checks[1].done and g.told.steps.key == '', 'down, every switch is off again for the next flight')
 local marks = 0
 for _, words in ipairs(g.logged) do if words:find('past') then marks = marks + 1; T.check(words:find('out of shape by 0.0', 1, true), words) end end
 T.check(seen.efr_km[2] > 250 and seen.efr_kmh[2] > 6000 and seen.efr_heat[2] > 1000 and seen.efr_g[2] > 5, 'the dials saw space and the fall')
 T.check(marks >= 24, 'every height is in the log, up and down: ' .. marks)
 -- A pilot who leaves the steps in the air alone: they go by themselves. The arrow keys still do nothing.
 asked = 0; g.top = 0
-g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1); g.key('climb', 1); g.run(0.2); g.key('climb', 0)
+g.launch()
 local auto = {}
 T.check(g.run(1200, 1 / 25, function()
   for _, step in ipairs(g.told.steps and g.told.steps.list or {}) do if step.done then auto[step.id] = step.done end end
@@ -283,13 +331,13 @@ g.c.setSite(nil); g.c.toggleEngines(); g.run(0.5)
 -- Teleported out of a flight, by Back to my car or Earth's map: it stands there with its engines off, ready for the next.
 for _, up in ipairs({ 0.02, 1, 3 }) do
   g = game(); g.run(1)
-  for _ = 1, 2 do g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1) end
+  g.launch()
   g.run(15); T.check(g.height() > 1000 and lit() > 0, 'on its way up')
   g.teleport(up); g.run(6)
   T.check(math.abs(g.height()) < 0.1 and g.vel:length() < 0.05 and lit() == 0, 'it stands: ' .. g.height()); T.eq(g.told.steps.askId, 'ignite', 'and W lights it again')
 end
 -- A reset high up leaves them lit, so it still comes home.
-g.key('climb', 1); g.run(0.2); g.key('climb', 0); g.run(1); g.teleport(5000); g.run(1); T.check(e('w_engines') == 1, 'still lit up high')
+g.launch(); g.teleport(5000); g.run(1); T.check(e('w_engines') == 1, 'still lit up high')
 g = game(true); electrics.values.efr_power = 0.8; g.run(1); T.eq(g.pushes, 0, 'another player\'s copy is not pushed'); T.check(lit() == 4 or lit() == 5, 'but it burns'); electrics.values.efr_legs_away = 1; g.run(1); T.eq(legsSeen(), 0, 'and puts its legs away')
 for name in pairs(scale) do T.check(seen[name] and (seen[name][2] > seen[name][1] or name == 'efr_w_fuel'), name .. ' moves') end
 T.done('test_rocket_game')
