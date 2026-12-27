@@ -12,7 +12,7 @@ for id, line in pairs(R.LINES) do
   T.check(f, id .. ' has its sound file'); if f then f:close() end
   T.check(type(line[1]) == 'string' and line[2] > 1 and line[2] < 6, id .. ' has its words and length')
 end
-T.eq(n, 26, 'twenty-six calls')
+T.eq(n, 36, "thirty-six calls")
 
 local function run(r, seconds, dt)
   local heard = {}
