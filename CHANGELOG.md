@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 534 · 27 Dec 2026
+
+- **In the coast the EF-4 rocket now lies belly first with its window facing the Earth, and holds still.** Before, it faced space and swung back and forth while it made small corrections. When it needs to correct its course it now turns slowly on the spot and fires without tipping over. The Re-entry step now reads "Press W to begin re-entry", because it is already lying belly first by then. Your saves still work.
+
 ## Build 533 · 27 Dec 2026
 
 - **The EF-4 rocket now has pre-flight checks and a countdown.** Before each flight, click four switches in turn, BATT 1, BUS A, CABIN and ARM, on the HUD or on the switch panel above the windscreen. Each wakes up more of the rocket with its own start-up sound and a growing hum. Then press W to start a 10-second countdown: the engines light just before nought and it lifts off at nought. Press S to hold the countdown before the engines light.
