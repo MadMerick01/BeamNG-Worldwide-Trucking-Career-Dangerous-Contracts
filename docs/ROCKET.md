@@ -12,8 +12,9 @@ A first flyable version, to learn how the game copes with 390 km of height befor
 | Frame and materials | `python tools/blender/make_rocket_jbeam.py` |
 | Dash: places, scales and lights | [rocket_gauges.py](../tools/blender/rocket_gauges.py), drawn by `tools/make_rocket_dials.py` |
 | The cockpit round the dash: side screens, overhead switches, keypad, couches, hatch | `sides`, `overhead`, `pedestal`, `seat` and `walls` in `build_rocket.py`, placed by `rocket_gauges.py` |
+| Pre-flight checks, countdown and coast jobs | [cockpit.lua](../mod/earth_freight/lua/vehicle/earthFreightRocket/cockpit.lua), clicked by `SWITCHES` in `make_rocket_jbeam.py` or the HUD |
 | Pictures and sound | `tools/make_rocket_textures.py`, `tools/make_rocket_sounds.py` |
-| Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua) |
+| Tests | [test_rocket_flight.lua](../tests/test_rocket_flight.lua), [test_rocket_game.lua](../tests/test_rocket_game.lua), [test_rocket_cockpit.lua](../tests/test_rocket_cockpit.lua) |
 
 ## How it flies
 
@@ -36,6 +37,23 @@ and touchdown (waiting above the site). The `TIMED` ones go by themselves after 
 be unsafe: cutoff when the fuel is down to its reserve, reentry below `ARC_REENTRY`, the burn below `UPRIGHT * 0.6` or too
 fast for the air to stop it. Readings give `ask`, `askLeft`, `passed` (each step done by 'you' or 'auto'), `nextIn` and `eta`
 (the landing time, from the `DOWN` table, flown in tests). The HUD lists them under the height.
+
+## The switches
+
+MadMerick, 27 Dec: "preflight checks and countdown, and also buttons to press on coast, not too busy, no scoring for now and
+no bar timing. There should be instructions for player", and "the preflight buttons can have various startup/hum sounds that
+preface the rocket ignition".
+
+- **Pre-flight checks:** `CHECKS` in `cockpit.lua`, four overhead switches in turn (BATT 1, BUS A, CABIN, ARM). Each plays its
+  own start-up sound and turns up the cockpit's hum (`HUM` in `efRocketFlight.lua`). Out of turn, it says which comes first.
+- **Countdown:** with the checks done, W (or I) starts `COUNT` seconds, a beep each second. At `IGNITE_AT` it presses the
+  ignite step and at nought lift-off, so both count as the pilot's. S holds it until the engines light.
+- **Coast jobs:** `JOBS`, `JOB_COUNT` of them a flight, from `JOB_FIRST` seconds into the coast and then every `JOB_GAP`, none
+  with less than `JOB_MARGIN` to re-entry. A chime, a warning on the HUD and the switch to click. Left for `JOB_SECONDS`, or
+  when re-entry comes, it goes by itself. Nothing is scored and nothing changes the flight.
+- After landing every switch is off again (`safed`), and the hum stops. A reset by the ground does the same.
+- Each switch can be clicked in the cockpit (a box round three light nodes held to the frame, like the Waler's) or on the
+  HUD, which sends `flip(id)` to the controller.
 
 ## Boost
 

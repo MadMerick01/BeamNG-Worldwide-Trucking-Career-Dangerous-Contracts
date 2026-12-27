@@ -1660,7 +1660,7 @@ test('Rocket: its own buttons in the Shop and beside Relocate hire it, and its h
   assert.equal(a.scope.tabAlert('rocket'), true, 'a beacon marks it'); assert.equal(a.scope.tabAlert('heli'), false)
   const tile = html.slice(html.indexOf('ef-shop-strip">'), html.indexOf('Parking bays<span>'))
   assert.match(tile, /ng-if="data\.heli\.rocket && !data\.heli\.hired"[^>]*ng-click="hireRocket\(\)" ng-disabled="!data\.heli\.rocket\.hireAllowed"/, 'a tile in the Shop')
-  assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm hire' : 'Hire EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,300}lights the engines/)
+  assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm hire' : 'Hire EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,400}pre-flight check switches/)
 })
 test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {
   const a = app()
@@ -3101,7 +3101,21 @@ test('the dash shows the flight mode in the Waler and the Jahash, and how to cha
   assert.equal(a.scope.flightMode.steps.list[2].done, 'auto', 'a step done by itself')
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', steps: { list, askId: 'cutoff', ask: 'Press W to cut the engines and coast.', left: 7, eta: 1990, to: 'Bondi' } })
   assert.equal(a.scope.flightMode.steps.ask + ' ' + a.scope.flightMode.steps.left, 'Press W to cut the engines and coast. 7', 'the step to press W for, and its seconds left')
-  assert.match(html, /ng-if="flightMode\.steps\.ask" class="ef-ask" role="alert"><b>W<\/b> \{\{flightMode\.steps\.ask\}\}/, 'shown under the height')
+  assert.equal(a.scope.flightMode.steps.key, 'W', 'W unless told otherwise')
+  assert.match(html, /ng-if="flightMode\.steps\.ask" class="ef-ask" role="alert"><b ng-if="flightMode\.steps\.key">\{\{flightMode\.steps\.key\}\}<\/b> \{\{flightMode\.steps\.ask\}\}/, 'shown under the height')
+  // The pre-flight checks: buttons that flip the rocket's switches, and a job in the coast with its switch.
+  const checks = [{ id: 'batt1', switch: 'BATT 1', name: 'Batteries', done: true }, { id: 'busa', switch: 'BUS A', name: 'Flight computers', now: true }]
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', steps: { list, askId: 'ignite', ask: 'Pre-flight checks: click each switch below in turn.', key: '', checks } })
+  assert.equal(a.scope.flightMode.steps.key, '', 'no key for the checks')
+  assert.equal(JSON.stringify(a.scope.flightMode.steps.checks.map(ck => [ck.switch, ck.done, ck.now])), JSON.stringify([['BATT 1', true, false], ['BUS A', false, true]]), 'the checks, done and next')
+  assert.match(html, /ng-repeat="ck in flightMode\.steps\.checks" ng-click="rocketSwitch\(ck\.id\)"/, 'each a button')
+  a.commands.length = 0
+  a.scope.rocketSwitch('busa'); a.scope.rocketSwitch("x') os.exit() --")
+  assert.equal(a.commands.length, 1, 'only a plain switch id goes to the game')
+  assert.match(a.commands[0], /queueLuaCommand\("local c = controller\.getController\('efRocketFlight'\) if c then c\.flip\('busa'\) end"\)/, 'and the rocket flips it')
+  a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'arc', steps: { list, job: { id: 'fans', switch: 'FANS', light: 'Cabin warm', ask: 'Switch on FANS to cool it.', left: 42 } } })
+  assert.equal([a.scope.flightMode.steps.job.light, a.scope.flightMode.steps.job.switch, a.scope.flightMode.steps.job.left, a.scope.flightMode.steps.checks].join('/'), 'Cabin warm/FANS/42/', 'a job in the coast')
+  assert.match(html, /ng-click="rocketSwitch\(flightMode\.steps\.job\.id\)"/, 'with its button')
   assert.match(html, /ng-repeat="st in flightMode\.steps\.list"/, 'with the list of steps')
   a.handlers.EarthFreightFlightMode({}, { craft: 'Rocket', mode: 'steady', height: '388 km', way: 'climbing 540 km/h' })
   assert.equal(a.scope.flightMode.height + ', ' + a.scope.flightMode.way, '388 km, climbing 540 km/h', 'how high the rocket is')
