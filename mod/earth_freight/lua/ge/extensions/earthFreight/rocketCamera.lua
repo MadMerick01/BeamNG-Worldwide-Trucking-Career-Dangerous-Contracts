@@ -2,9 +2,8 @@
 -- a ball on a string. Going straight up the string hangs straight down, so the camera has no side to be on and spins about.
 -- Here the string always lies flat, behind the rocket's front, and swings round slowly when the rocket turns. The player's own
 -- turning and zooming of the camera work as ever. Only this player's screen changes, and only for this rocket.
---
--- It also gives the cockpit a view of the Earth. Falling belly first the cockpit's windows face space, so until the rocket
--- stands up again the cockpit camera looks from outside, above the nose, along the hull to the Earth below. A key turns it off.
+-- (Its cockpit faces the ground as it falls belly first, behind tempered glass in the heat tiles, so the cockpit camera needs
+-- nothing from here.)
 local M = {}
 
 M.MODEL = 'ef_rocket'
@@ -34,33 +33,16 @@ function M.steady(cam, data)
   cam.lockCamera = false         -- or it turns about whenever the rocket drifts the other way
 end
 
-M.ON, M.OFF = 0.6, 0.35            -- how far up its front points when the Earth view starts, and when it ends
-
--- Puts the cockpit's camera outside while the front points up at space.
-function M.earth(cam, data, look)
-  local f, u = data.veh:getDirectionVector(), data.veh:getDirectionVectorUp()
-  cam.efEarth = f.z > (cam.efEarth and M.OFF or M.ON)
-  if not cam.efEarth then return end
-  local at, ref = data.pos, cam.refNodes and cam.refNodes.ref and data.veh:getNodePosition(cam.refNodes.ref)
-  local lx, ly, lz = u.y * f.z - u.z * f.y, u.z * f.x - u.x * f.z, u.x * f.y - u.y * f.x         -- to its left
-  local function out(x) return f[x] * 14 + u[x] * 21 + (x == 'x' and lx or x == 'y' and ly or lz) * 5 end
-  local x, y, z = out('x'), out('y'), out('z')
-  data.res.pos:set(at.x + (ref and ref.x or 0) + x, at.y + (ref and ref.y or 0) + y, at.z + (ref and ref.z or 0) + z)
-  -- At a point just above the engines.
-  data.res.rot = look(u.x * 2 - x, u.y * 2 - y, u.z * 2 - z)
-end
-
 local function defaults()
   return {
     vehicle = function() return getPlayerVehicle(0) end,
     cameras = function(id) return core_camera and core_camera.getCameraDataById and core_camera.getCameraDataById(id) end,
-    look = function(x, y, z) return quatFromDir(vec3(x, y, z):normalized(), vec3(0, 0, 1)) end,
   }
 end
 
 function M.new(environment)
   local env = environment or defaults()
-  local c = { earthView = true }
+  local c = {}
   -- Has each frame of this camera go through before (ahead of the camera's own work) or after.
   local function wrap(cam, before, after)
     local own = cam.update
@@ -83,10 +65,6 @@ function M.new(environment)
           wrap(cam, function(self, data)
             -- While it settles after a reset the camera goes its own way.
             if self.cameraResetted == 0 and not self.target then pcall(M.steady, self, data) else self.efX = nil end
-          end)
-        elseif name == 'driver' or name == 'onboard.driver' or tostring(name):find('^occupant%.') then
-          wrap(cam, nil, function(self, data)
-            if c.earthView then M.earth(self, data, env.look) else self.efEarth = nil end
           end)
         end
       end

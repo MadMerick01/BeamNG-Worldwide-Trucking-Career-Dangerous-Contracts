@@ -5,6 +5,8 @@
 local M = {}
 M.type = 'auxiliary'
 M.defaultOrder = 60
+-- Flying by hand is switched off for now (MadMerick, 27 Dec): it flies in Assisted only. Its code stays, for when it comes back.
+M.handFlying = false
 
 local STEP = 1 / 2000            -- one physics step
 local PRESSED = 0.02             -- metres a leg is pushed in by when it carries weight
@@ -32,12 +34,22 @@ local watch, alarm, savedAt = {}, nil, nil       -- the rescue: its look ahead, 
 local SAVED_SECONDS = 8
 local glowNow, flicker = 0, 0
 local burning, flameList, legList = 0, nil, nil  -- the flame shown now, and the props that are switched
-local earthView = true            -- whether the cockpit camera shows the Earth while its windows face space
 local heat, gNow = 15, 1          -- the belly's heat (degrees C) and the G-force, as the dials show them
 -- The landing site for the Arc, from the career (earthFreight/rocketSite.lua): its name, its height above the ground as the game
 -- last measured it and when, and the Arc's phase last told to the pilot.
 local siteName, above, aboveAt, toldPhase = nil, nil, nil, nil
 local SITE_FRESH = 2              -- seconds a height from the career is good for
+-- The pilot's steps (flight.STEPS): what each is called, what the pilot is asked, and what it says once done. W gives the go.
+local STEP_WORDS = {
+  ignite = { 'Ignition', 'Press W to light the engines.', 'engines lit.' },
+  liftoff = { 'Lift-off', 'Press W to lift off.', 'lift-off!' },
+  boost = { 'Boost', 'Press W for Boost.', 'Boost on: the engines push half as hard again.' },
+  cutoff = { 'Engine cut-off', 'Press W to cut the engines and coast.', 'engines off. Coasting over the top, about 370 km up. Nothing to do now: enjoy the view.' },
+  reentry = { 'Re-entry', 'Press W to turn belly first for re-entry.', 'belly first. The heat tiles and your window face the Earth, so the glow outside the glass is normal.' },
+  burn = { 'Landing burn', 'Press W to stand up on the engines and brake.', 'standing up on the engines and braking for the landing.' },
+  touchdown = { 'Touchdown', 'Press W to set it down.', 'setting it down.' },
+}
+local lastUp, toldAsk, toldPassed, quietAt = 0, nil, {}, -10
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 local function round(x, step) return math.floor(x / step + 0.5) * step end      -- online, every value that changes is sent
@@ -253,6 +265,18 @@ local function hud(height, now, u, dt)
     help and ' ' .. help.todo .. '.' or ''), 1.5, 'efRocketHud')
 end
 
+-- The steps for the dash: each one's name and whether it is done (by you or by itself), the one asked for now with its seconds
+-- left, and the seconds to the next one and to landing.
+local function stepsView(now)
+  local list = {}
+  for _, name in ipairs(flight.STEPS) do
+    list[#list + 1] = { id = name, name = STEP_WORDS[name][1], done = now.passed and now.passed[name] or nil }
+  end
+  return { list = list, askId = now.ask, ask = now.ask and STEP_WORDS[now.ask][2] or nil, left = now.askLeft and math.ceil(now.askLeft) or nil,
+    nextIn = now.nextIn and math.floor(now.nextIn) or nil, eta = now.eta and math.floor(now.eta) or nil,
+    to = s.home and 'the launch pad' or siteName }
+end
+
 -- Tells the career's dash which flight mode is on, and how high it is (EarthFreightFlightMode in app.js).
 local toldMode, toldWait = nil, 0
 local function tellMode(height, climb, u, now, dt)
@@ -263,7 +287,34 @@ local function tellMode(height, climb, u, now, dt)
   toldMode, toldWait = mode, 0
   guihooks.trigger('EarthFreightFlightMode', { craft = 'Rocket', mode = mode, height = far(math.max(0, height)), way = way(climb),
     guide = guide(height, climb, u), saved = savedAt and clock - savedAt < SAVED_SECONDS and s.mode == 'assisted' or nil,
-    arc = arcWords(now), boost = now.boosting or (s.boost and s.mode ~= 'assisted') or nil })
+    arc = arcWords(now), boost = now.boosting or (s.boost and s.mode ~= 'assisted') or nil, steps = s.steps and stepsView(now) or nil })
+end
+
+-- Tells the pilot, once, each step asked for and each step done, and writes them to the log.
+local function stepNews(now, height)
+  if not s.steps then return end
+  for _, name in ipairs(flight.STEPS) do
+    local by = now.passed and now.passed[name]
+    if by and not toldPassed[name] then
+      toldPassed[name] = by
+      log('I', 'efRocketFlight', string.format('step %s by %s, %.0f m up', name, by, height))
+      local words = STEP_WORDS[name][3]
+      if name == 'liftoff' then
+        words = words .. (s.home and ' Up to space and back down to this spot.' or ' The Arc flies you to ' .. (siteName or 'the landing site') .. '.')
+          .. ' Sit back: it asks for W at each new step.'
+      end
+      if by == 'auto' then words = words .. ' (It did this by itself.)' end
+      say(words, name == 'cutoff' and 10 or 7)
+    elseif not by then toldPassed[name] = nil end
+  end
+  if now.ask ~= toldAsk then
+    toldAsk = now.ask
+    if now.ask and now.ask ~= 'ignite' and now.ask ~= 'touchdown' then
+      say(STEP_WORDS[now.ask][2] .. (now.askLeft and string.format(' If you don\'t, it does it by itself in %.0f s.', now.askLeft) or ''), 6)
+    end
+  end
+  if now.landed and not toldPassed.landed then toldPassed.landed = true; say('down. Engines off, and it refuels while it stands. Press W to light them again.', 8) end
+  if not now.landed then toldPassed.landed = nil end
 end
 
 -- Tells the pilot, once, as the Arc moves on, and writes it to the log.
@@ -272,10 +323,10 @@ local function arcNews(now, height)
   if phase == toldPhase then return end
   toldPhase = phase
   if phase then log('I', 'efRocketFlight', string.format('Arc %s %.0f m up, %.0f m from the site, %.0f%% fuel', phase, height, flight.siteDistance(s) or -1, s.fuel * 100)) end
-  if phase == 'coast' then say('engines off. Coasting over the top to the landing site.', 6)
+  if phase == 'coast' and not s.steps then say('engines off. Coasting over the top to the landing site.', 6)
   elseif phase == 'wait' then say('waiting ' .. far(flight.ARC_WAIT) .. ' up until the ground at the landing site has loaded.', 8)
-  elseif phase == 'done' then say('over the landing site' .. (siteName and (' at ' .. siteName) or '') .. '. Hold S to set it down.', 10)
-  elseif phase == 'missed' then say('too far from the landing site to reach it now, so it is landing here. Hold S to set it down.', 10) end
+  elseif phase == 'done' then say('over the landing site' .. (siteName and (' at ' .. siteName) or '') .. (s.steps and '. Press W to set it down.' or '. Hold S to set it down.'), 10)
+  elseif phase == 'missed' then say('too far from the landing site to reach it now, so it is landing here.' .. (s.steps and ' Press W to set it down.' or ' Hold S to set it down.'), 10) end
 end
 
 -- The dash's needles and lights (tools/blender/rocket_gauges.py lists them). push = the engines' and the air's, N for each kg.
@@ -314,6 +365,7 @@ local function fresh()
   for leg = 1, FEET do electrics.values['efr_leg_' .. leg] = 0 end
   for _, name in ipairs({ 'power', 'thrust', 'glow', 'air', 'down', 'flicker', 'legs_away' }) do electrics.values['efr_' .. name] = 0 end
   above, aboveAt, toldPhase = nil, nil, nil
+  lastUp, toldAsk, toldPassed = 0, nil, {}
   electrics.values.efr_down, standing = 1, 1
 end
 
@@ -321,6 +373,7 @@ local function init()
   local ok, mod = pcall(require, 'earthFreightRocket/flight')
   if not ok or type(mod) ~= 'table' then log('E', 'efRocketFlight', 'could not load the flight maths: ' .. tostring(mod)); return end
   flight, s = mod, mod.new()
+  s.steps = not M.handFlying
   for _, name in ipairs({ 'efr_climb', 'efr_pitch', 'efr_roll', 'efr_yaw' }) do addInput(name) end
   fresh()
 end
@@ -331,6 +384,7 @@ local function reset()
   local on, mode, site = s.on, s.mode, s.site
   s = flight.new()
   s.on, s.mode, s.site, replay = on, mode, site, true
+  s.steps = not M.handFlying
   fresh()
 end
 
@@ -349,7 +403,7 @@ local function updateGFX(dt)
   if not isOurs() then return show(dt) end
   if not greeted then
     greeted = true
-    say('press I to light the engines, then hold W to climb.', 12)
+    say(s.steps and 'press W to light the engines. After that W gives the go for each step of the flight.' or 'press I to light the engines, then hold W to climb.', 12)
   end
   local pos, vel = obj:getPosition(), obj:getVelocity()
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
@@ -380,7 +434,13 @@ local function updateGFX(dt)
   onGround = legs >= 2 and vel:length() < 8
   -- Resting on something one-sided: with the pilot holding it down and nothing moving, it has landed.
   local up = value('efr_climb')
-  still = up < 0 and legs >= 1 and vel:length() < 0.3 and still + dt or 0
+  -- W pressed: the go for the step asked for now.
+  if s.steps and up > 0.5 and lastUp <= 0.5 and not flight.press(s) and not onGround and clock - quietAt > 6 then
+    quietAt = clock
+    say('nothing to do right now: the Arc is flying. It asks for W at the next step.', 4)
+  end
+  lastUp = up
+  still = (up < 0 or s.landingGo) and legs >= 1 and vel:length() < 0.3 and still + dt or 0
   if still > 0.5 then onGround = true end
   if onGround then startZ = base.z - (below or feet) end
   if onGround ~= was then electrics.values.efr_down = onGround and round(clamp(-vel.z / 3, 0.1, 1), 0.05) or 0 end
@@ -402,7 +462,7 @@ local function updateGFX(dt)
   e.efr_thrust = round(now.power * (now.boosting and flight.BOOST or 1), 0.01)
   e.efr_glow = glowNow > 1.5 and 2 or glowNow > 0.4 and 1 or 0
   e.efr_air = round(now.air, 1)
-  if now.fuel < 0.12 and not warned and not onGround then warned = true; say('fuel is low. Let go of W and let it bring you down.', 8) end
+  if now.fuel < 0.12 and not warned and not onGround then warned = true; say(s.steps and 'fuel is low.' or 'fuel is low. Let go of W and let it bring you down.', 8) end
   if now.fuel > 0.2 then warned = false end
   showDash(pos, height, f, u, math.sqrt(F.x * F.x + F.y * F.y + F.z * F.z) / total, now, dt)
   showLegs(height, u)
@@ -411,6 +471,7 @@ local function updateGFX(dt)
   note(pos, height, now.speed, now, dt)
   tellMode(height, now.climb, u, now, dt)
   arcNews(now, height)
+  stepNews(now, height)
   show(dt)
 end
 
@@ -428,14 +489,16 @@ local function toggleEngines()
   end
   if s.fuel <= 0.01 then return say('the tank is empty.', 4) end
   s.on, replay = true, true
+  if s.steps then return end            -- stepNews asks for lift-off
   if s.site and s.mode == 'assisted' then
-    return say('engines lit. Hold W to lift off and the Arc flies you to ' .. (siteName or 'the landing site') .. '. Press N to fly by hand.', 10)
+    return say('engines lit. Hold W to lift off and the Arc flies you to ' .. (siteName or 'the landing site') .. '.', 10)
   end
   say('engines lit. Hold W to climb, for as long as you dare. Let go and it comes home by itself. Hold S to set it down.', 10)
 end
 
 local function toggleMode()
   if not flight or v.mpVehicleType == 'R' then return end
+  if not M.handFlying then return say('this test version flies in Assisted only.', 4) end
   s.mode = s.mode == 'assisted' and 'simulation' or 'assisted'
   leverAxis = nil
   if s.arc then
@@ -450,7 +513,7 @@ end
 -- by themselves.
 local function toggleBoost()
   if not flight or v.mpVehicleType == 'R' then return end
-  if s.mode == 'assisted' then s.boost = false; return say('Assisted uses Boost by itself when it needs it. Press N to fly by hand and switch it yourself.', 5) end
+  if s.mode == 'assisted' then s.boost = false; return say('Assisted uses Boost by itself when it needs it.', 5) end
   s.boost = not s.boost
   say(s.boost and 'Boost on: half as much push again, and fuel goes half as fast again.' or 'Boost off.', 4)
 end
@@ -466,22 +529,11 @@ local function setSite(east, north, ready, high, name)
   above, aboveAt = tonumber(high), tonumber(high) and clock or nil
 end
 
--- The Earth view in the cockpit (rocketCamera.lua), on or off.
-local function toggleEarthView()
-  if not flight or v.mpVehicleType == 'R' then return end
-  earthView = not earthView
-  if obj.queueGameEngineLua then
-    obj:queueGameEngineLua(string.format('if earthFreight_core and earthFreight_core.rocketEarthView then earthFreight_core.rocketEarthView(%s) end', tostring(earthView)))
-  end
-  say(earthView and 'the cockpit shows the Earth while it falls belly first.' or 'the cockpit keeps to its windows.', 4)
-end
-
 M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggleEngines = toggleEngines
 M.toggleMode = toggleMode
-M.toggleEarthView = toggleEarthView
 M.toggleBoost = toggleBoost
 M.setSite = setSite
 M.setLever = function(place) leverAxis = clamp(tonumber(place) or 0, 0, 1) end      -- a joystick's throttle, when flying by hand

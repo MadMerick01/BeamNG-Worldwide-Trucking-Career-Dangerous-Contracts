@@ -4725,6 +4725,7 @@ function M.new(deps)
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
       rocketRange = distanceUnits.metres(require('earthFreight/rocketSite').MOST_METRES, '%d'),
+      rocketAskSeconds = require('earthFreight/rocketSite').ASK_SECONDS,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
@@ -5709,11 +5710,6 @@ function M.builderDropKey()
 end
 -- The time trial's timing runs on the simulation's time step, so pausing and slow motion don't change a time.
 local packhorseDetail, rocketCamera
--- The rocket's key for its Earth view in the cockpit (efRocketFlight.lua).
-function M.rocketEarthView(on)
-  rocketCamera = rocketCamera or require('earthFreight/rocketCamera').new()
-  rocketCamera.earthView = on ~= false
-end
 function M.onUpdate(dtReal, dtSim)
   return safely(function()
     packhorseDetail = packhorseDetail or require('earthFreight/packhorseDetail').new()

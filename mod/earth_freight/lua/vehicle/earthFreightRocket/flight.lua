@@ -49,6 +49,29 @@ M.ARC_MOST, M.ARC_TOP, M.ARC_REENTRY, M.ARC_SHORT = 2500000, 370000, 70000, 40
 M.ARC_TURN_FROM, M.ARC_FLAT, M.ARC_LEAN, M.ARC_GAIN = 800, 30000, math.rad(78), 0.4
 M.ARC_FIX, M.ARC_GLIDE, M.ARC_NEAR, M.ARC_WAIT, M.ARC_BRAKE, M.ARC_RESERVE = 25, 70, 150, 2000, 18, 0.2
 M.ARC_GIVE_UP = 15000            -- metres from the site, low down, past which it lands where it is
+-- The pilot's steps (MadMerick, 27 Dec: every flight the same, no steering, W to engage each new manoeuvre). With s.steps on,
+-- every flight is an Arc, to the site picked or back to where it took off, the stick does nothing and each step waits for
+-- the pilot's go (M.press, W). The timed ones go by themselves after ASK_SECONDS, or sooner when waiting would be unsafe, so it
+-- never leaves its course. The rest wait as long as it takes.
+M.STEPS = { 'ignite', 'liftoff', 'boost', 'cutoff', 'reentry', 'burn', 'touchdown' }
+M.TIMED = { boost = true, cutoff = true, reentry = true, burn = true }
+M.ASK_SECONDS = 10
+M.BURN_ASK = 1.5                 -- the landing burn is asked for this many times UPRIGHT up
+-- About how many seconds it takes from each height (m) in the fall to standing on the ground, the pilot quick to press:
+-- flown in tests/test_rocket_flight.lua. From re-entry, ARC_REENTRY * 1.3 up, the first.
+M.DOWN = { { 91000, 235 }, { 80000, 230 }, { 60000, 222 }, { 40000, 213 }, { 30000, 207 }, { 20000, 195 }, { 15000, 173 },
+  { 10000, 137 }, { 7000, 109 }, { 5000, 87 }, { 3000, 66 }, { 2000, 48 }, { 0, 5 } }
+function M.downSeconds(height)
+  local d = M.DOWN
+  if height >= d[1][1] then return d[1][2] end
+  for i = 2, #d do
+    if height >= d[i][1] then
+      local a, b = d[i - 1], d[i]
+      return b[2] + (a[2] - b[2]) * (height - b[1]) / (a[1] - b[1])
+    end
+  end
+  return d[#d][2]
+end
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
@@ -63,8 +86,28 @@ function M.air(z) return M.RHO * math.exp(-math.max(-500, z) / M.AIR_SCALE) end
 -- Its engines off on the ground. mode: 'assisted' or 'simulation'.
 function M.new()
   return { on = false, power = 0, fuel = 1, mode = 'assisted', lever = 0, belly = false, returning = false, heading = nil, ground = nil, most = 0, easy = false, landing = false, aim = 0,
-    boost = false, boosting = false, brake = M.BRAKE, site = nil, arc = nil }
+    boost = false, boosting = false, brake = M.BRAKE, site = nil, arc = nil, steps = false, passed = {}, wasOn = false }
 end
+
+-- The pilot's go for the step asked for now (s.ask). False when nothing is asked.
+function M.press(s)
+  if not s.ask then return false end
+  s.go = true
+  return true
+end
+
+-- Whether step name may go ahead: the pilot pressed W, or it is timed and has waited ASK_SECONDS, or must is true. Until then
+-- it is the step asked for (s.ask, and s.askFor seconds so far).
+local function asked(s, name, dt, must)
+  if s.passed[name] then return true end
+  if s.asking ~= name then s.asking, s.askFor, s.go = name, 0, false end
+  s.ask, s.askFor = name, s.askFor + dt
+  local by = s.go and 'you' or (must or M.TIMED[name] and s.askFor >= M.ASK_SECONDS) and 'auto' or nil
+  if not by then return false end
+  s.passed[name], s.ask, s.asking, s.askFor, s.go = by, nil, nil, nil, false
+  return true
+end
+M.asked = asked
 
 -- The most it may fall at, height metres above the ground, and still stop at HOVER, braking at brake (default BRAKE).
 function M.safeFall(height, brake) return math.sqrt(2 * (brake or M.BRAKE) * math.max(0, height - M.HOVER)) end
@@ -240,17 +283,18 @@ local function arcStep(s, body, dt)
   local dir = d > 1 and mul(toGo, 1 / d) or (s.heading or v(0, 1, 0))
   local across = flatv(vel)
   local g = M.gravity(body.z)
-  a.want = nil
+  a.want, a.nextIn, a.eta = nil, nil, nil
+  if a.phase == 'climb' and not s.passed.boost and height < M.BOOST_FROM then a.nextIn = (M.BOOST_FROM - height) / math.max(1, vel.z) end
   if a.phase == 'climb' then
-    if s.fuel < M.ARC_RESERVE then a.phase = 'coast'
+    if s.fuel < M.ARC_RESERVE then a.phase = 'coast'; if s.steps then asked(s, 'cutoff', dt, true) end
     elseif height < M.ARC_TURN_FROM then
-      return s.heading, v(0, 0, 1), 1, height > M.BOOST_FROM
+      return s.heading, v(0, 0, 1), 1, false
     else
       local need, up = M.arcNeed(d, height, vel.z, false)
       local goal = add(mul(dir, need), v(0, 0, up))
       local gap = sub(goal, vel)
-      -- Fast enough along the way it has to go: it coasts from here.
-      if height > M.ARC_FLAT and dot(gap, unit(goal)) < 2 then a.phase = 'coast'
+      -- Fast enough along the way it has to go: it coasts from here. Waiting for the pilot it keeps that speed.
+      if height > M.ARC_FLAT and dot(gap, unit(goal)) < 2 and (not s.steps or asked(s, 'cutoff', dt)) then a.phase = 'coast'
       else
         local push = add(mul(gap, M.ARC_GAIN), v(0, 0, settle(body.z, len(across))))
         -- Lean no more than the air allows: straight up low down, all of ARC_LEAN from ARC_FLAT.
@@ -261,7 +305,7 @@ local function arcStep(s, body, dt)
           push = add(mul(flat, math.sin(most)), v(0, 0, math.cos(most)))
           push = mul(push, len(gap) * M.ARC_GAIN + g)
         end
-        local boost = height > M.BOOST_FROM
+        local boost = height > M.BOOST_FROM and (not s.steps or asked(s, 'boost', dt))
         local wantU = unit(push)
         local thrust = M.THRUST * (boost and M.BOOST or 1)
         local wantF = unit(sub(dir, mul(wantU, dot(dir, wantU))))
@@ -280,7 +324,10 @@ local function arcStep(s, body, dt)
       if seen > 0.2 and seen < 3 then a.k = (a.k or 1) + (seen - (a.k or 1)) * math.min(1, dt / 30) end
     end
     a.lastVz = vel.z
-    if vel.z < 0 and height < M.ARC_REENTRY * 1.3 then a.phase = 'fall'
+    local sg = settle(body.z, len(across), a.k)
+    a.nextIn = math.max(0, (vel.z + math.sqrt(math.max(0, vel.z * vel.z + 2 * sg * (height - M.ARC_REENTRY * 1.3)))) / sg)
+    a.eta = a.nextIn + M.DOWN[1][2]
+    if vel.z < 0 and height < M.ARC_REENTRY * 1.3 and (not s.steps or asked(s, 'reentry', dt, height < M.ARC_REENTRY)) then a.phase = 'fall'
     else
       -- Where it would come down now, once a second: the speed across that puts that on the site.
       a.lookAt = (a.lookAt or 0) - dt
@@ -309,6 +356,8 @@ local function arcStep(s, body, dt)
   if height < M.UPRIGHT and (d > M.ARC_GIVE_UP or s.fuel < M.ARC_RESERVE * 0.5) then s.arc, s.arcMissed = nil, true; return nil end
   s.returning = s.returning or vel.z < -20
   s.brake = M.ARC_BRAKE
+  if not s.passed.burn and height > M.UPRIGHT * M.BURN_ASK then a.nextIn = (height - M.UPRIGHT * M.BURN_ASK) / math.max(1, -vel.z) end
+  a.eta = M.downSeconds(height)
   a.want = mul(dir, math.min(M.ARC_GLIDE, math.sqrt(2 * 0.8 * d)))
   if s.belly or height > M.UPRIGHT then
     -- Lying belly first. Fast across, it lies across the way it goes, so the air brakes that too. Slower, it slides the way its
@@ -338,6 +387,29 @@ function M.update(s, stick, body, dt)
   -- Taking over while it lies down: the way that needs the least turning.
   if not s.heading then s.heading = math.abs(u.z) < 0.9 and unit(v(-u.x, -u.y, 0)) or v(0, -1, 0) end
   local assisted = s.mode == 'assisted'
+  -- The pilot's steps: no steering, and W gives the go (M.press).
+  s.ask = nil
+  if s.steps then
+    assisted = true
+    if s.on and not s.wasOn then s.passed = { ignite = s.passed.ignite or 'you' } end
+    if not s.on and body.onGround and s.fuel > 0.01 and asked(s, 'ignite', dt) then s.on = true; s.passed = { ignite = s.passed.ignite } end
+    s.wasOn = s.on
+    -- Down: the engines stop and it fills up again for the next flight.
+    if s.landingGo and body.onGround then
+      s.on, s.wasOn, s.landingGo, s.landed, s.arcDone, s.arcMissed = false, false, false, true, nil, nil
+      s.passed = {}
+    end
+    if s.on then s.landed = nil end
+    -- Lift-off: every flight is an Arc, back to where it took off when no site is picked.
+    if s.on and body.onGround and not s.arc and not s.landingGo and asked(s, 'liftoff', dt) then
+      if not s.site then M.setSite(s, 0, 0, true); s.home = true end
+      s.arc, s.arcDone, s.arcMissed = { phase = 'climb' }, nil, nil
+    end
+    -- Waiting above the site, or where it gave up: set it down.
+    if (s.arcDone or s.arcMissed) and not s.arc and not body.onGround and not s.landingGo and body.height < M.HOVER * 1.5 and math.abs(climb) < 2
+      and asked(s, 'touchdown', dt) then s.landingGo = true end
+    stick = { up = s.landingGo and -1 or 0, forward = 0, right = 0, yaw = 0 }
+  end
   local wantF, wantU, spin, throttle
   local tooHigh = M.coast(body.z, climb + s.power * M.THRUST / body.total * M.SPOOL) > M.CEILING
   local boost = s.boost and not assisted       -- by hand, the pilot's switch
@@ -345,7 +417,7 @@ function M.update(s, stick, body, dt)
 
   -- The Arc: with a landing site set, it starts as Assisted lifts off. Flying by hand leaves it waiting for Assisted again.
   if not s.site then s.arc = nil end
-  if assisted and s.site and not s.arc and s.on and body.onGround and stick.up > 0.05 then s.arc, s.arcDone, s.arcMissed = { phase = 'climb' }, nil, nil end
+  if assisted and not s.steps and s.site and not s.arc and s.on and body.onGround and stick.up > 0.05 then s.arc, s.arcDone, s.arcMissed = { phase = 'climb' }, nil, nil end
   local arcF, arcU, arcThrottle, arcBoost
   if assisted and s.arc then
     if body.onGround and s.arc.phase == 'fall' then s.arc = nil
@@ -398,14 +470,19 @@ function M.update(s, stick, body, dt)
     if stick.up > 0.05 and tooHigh then aim = nil end
     -- Belly first while it falls through the air fast and high.
     local brakes = body.height > M.AIR_BRAKES or -climb < math.sqrt(2 * 22 * math.max(1, body.height - 150))
-    if s.belly then s.belly = s.returning and body.height > M.UPRIGHT and brakes and climb < 0
+    -- The landing burn waits for the pilot, lying belly first, unless it is getting too low or too fast.
+    local holding = s.steps and s.arc and s.arc.phase == 'fall' and s.belly and not s.passed.burn
+    if holding and body.height < M.UPRIGHT * M.BURN_ASK then holding = not asked(s, 'burn', dt, body.height < M.UPRIGHT * 0.6 or not brakes) end
+    if s.belly then s.belly = s.returning and (body.height > M.UPRIGHT or holding) and brakes and climb < 0
+      if not s.belly and s.steps and s.arc then s.passed.burn = s.passed.burn or 'auto' end
     else s.belly = s.returning and body.height > M.BELLY_FROM and climb < -M.BELLY_SPEED and brakes end
     if s.belly then
       aim = nil
       local lean = add(mul(ahead, -stick.forward * 0.35), mul(right, stick.right * 0.35))   -- the stick slides it a little
       -- Aimed at a site, its nose tipped towards it slides it that way.
       if want then lean = mul(ahead, clamp(dot(sub(want, v(vel.x, vel.y, 0)), ahead) * 0.02, -0.35, 0.35)) end
-      wantF = unit(add(v(0, 0, 1), lean)); wantU = unit(sub(mul(ahead, -1), mul(wantF, dot(mul(ahead, -1), wantF))))
+      -- Its front, with the tiles and the cabin's tempered glass, faces the ground: the pilots look down at the Earth.
+      wantF = unit(sub(v(0, 0, -1), lean)); wantU = unit(sub(mul(ahead, -1), mul(wantF, dot(mul(ahead, -1), wantF))))
     else
       local tilt = rho < 0.02 and M.TILT_SPACE or M.TILT
       wantF, wantU = leaning(ahead, stick, tilt, body.height < 20000 and (stick.up <= 0.05 or body.height < 500), vel, want)
@@ -452,7 +529,12 @@ function M.update(s, stick, body, dt)
   if carried then T = steer(body, wantF, wantU, spin) end
   s.most = math.max(s.most, body.z)
   local flux = 0.5 * rho * speed ^ 3
+  if not s.ask then s.asking, s.askFor, s.go = nil, nil, false end
+  if s.home and not s.arc then s.home = nil; if s.arcDone or s.arcMissed or body.onGround then s.site = nil end end
   return F, T, {
+    ask = s.ask, askLeft = s.ask and M.TIMED[s.ask] and math.max(0, M.ASK_SECONDS - s.askFor) or nil,
+    passed = s.passed,
+    nextIn = s.arc and s.arc.nextIn or nil, eta = s.arc and s.arc.eta or nil, landed = s.landed,
     power = s.power, fuel = s.fuel, lever = s.lever, easy = s.easy, belly = s.belly, returning = s.returning, air = len(air) / body.total,
     glow = flux > M.GLOW_FLUX[2] and 2 or flux > M.GLOW_FLUX[1] and 1 or 0, speed = speed, climb = climb, flux = flux,
     boosting = s.boosting, arc = s.arc and s.arc.phase or nil, waiting = s.arc and s.arc.phase == 'fall' and not s.arc.ready or nil,
