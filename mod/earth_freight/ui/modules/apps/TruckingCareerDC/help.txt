@@ -24,6 +24,7 @@ While BeamNG.Earth loads the world, a title card with the road train photo and t
 It fades away by itself once your car is ready and the world has finished freezing as it loads. Press Show the game in its corner to skip it.
 
 # hud | The dash and Dispatch
+Use Career sounds to switch between Simulation, Classic and Off. Simulation gives deliveries, parts purchases and World Tour milestones their own sounds. Classic plays the cash register. Cab controls and warnings are separate.
 The dash in the top corner shows your money, fuel and car on its top line, your licence under them, and in the middle where you're going: the job's drop-off with how far, which way and what it pays, or the nearest pickup point.
 Under that is one big button for the one thing to do next: Deliver, Open jobs board, a bill to pay or undo, or a licence that is ready to buy. Beside it, Dispatch opens every page of the game.
 Its bottom line shows other news waiting for you, such as low fuel, a trailer that isn't hitched or a shortage nearby. Press it to go there.

@@ -75,7 +75,7 @@ end
 
 -- Save the payment count alongside the career balance. Older tour saves
 -- collect any outstanding tenths together on their next driving sample.
-local function sponsor(c, t)
+local function sponsor(c, t, checkpointCue)
   local earned = progress(t)
   local winner = earned == steps and not t.prizePaid
   local amount = math.max(0, earned - t.paid) * reward
@@ -83,7 +83,7 @@ local function sponsor(c, t)
   t.paid = math.max(t.paid, earned)
   if winner then t.prizePaid = true end
   c:addMoney(amount + (winner and prize or 0))
-  c:cashSound()
+  c:cashSound(winner and 'finish' or checkpointCue or 'relay')
   if winner then
     c:toast('success', 'World Tour complete · +' .. dollars(prize) .. ' prize',
       dollars(steps * reward) .. ' sponsorship earned · ' .. dollars(steps * reward + prize) .. ' total', 10)
@@ -102,7 +102,9 @@ local function reach(c, i, point)
   if nextStop and nextStop.sea then t.port = geo.copy(point) end
   c.profile.progression.worldTour = t
   c.tourSnap = nil
-  if (nextStop and route[i].sea) or not sponsor(c, t) then c:cashSound() end
+  -- A checkpoint and its sponsorship are one audible event.
+  local cue = not nextStop and 'finish' or route[i].sea and 'ferry' or 'checkpoint'
+  if (nextStop and route[i].sea) or not sponsor(c, t, cue) then c:cashSound(cue) end
   c:showFlash('delivered', nextStop and 'WORLD TOUR • ' .. route[i].name or 'WORLD TOUR COMPLETE',
     nextStop and ((nextStop.sea and 'Free crossing to ' or 'Next checkpoint: ') .. nextStop.name)
       or 'You finished in ' .. route[i].name .. '!  +' .. dollars(prize) .. ' finish prize')

@@ -2989,7 +2989,7 @@ test('Cab cues follow user clicks and confirmed results, independently of existi
 
 test('Cab sound files are packaged PCM and existing delivery and EMP controls stay untagged', () => {
   const assets = [...source.matchAll(/: '(\d\d-[a-z-]+)'/g)].map(m => m[1])
-  assert.equal(assets.length, 15)
+  assert.equal(assets.length, 21)
   for (const id of assets) {
     const wav = readFileSync(new URL('../mod/earth_freight/ui/modules/apps/TruckingCareerDC/cab/' + id + '.wav', import.meta.url))
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
@@ -3112,4 +3112,28 @@ test('the Condition and Fuel boxes open repairs and refuelling, and the Fuel box
   assert.equal(a.scope.refuelLit(a.scope.data), false, 'not with a full tank')
   a.state({ state: 'READY', refuel: { allowed: true, full: false, atPump: false, cost: 90 } })
   assert.equal(a.scope.refuelLit(a.scope.data), false, 'not away from a pump')
+})
+
+test('Career sounds follow new payments once, with independent classic and silent modes', () => {
+  const played = [], settings = new Map()
+  const storage = { getItem: k => settings.get(k), setItem: (k, v) => settings.set(k, v) }
+  class Audio {
+    constructor(src) { this.src = src }
+    play() { played.push(this.src.split('/').pop()) }
+  }
+  const a = app(storage, [], { Audio })
+  const pay = (cashSound, cashCue) => a.state({state: 'READY', cashSound, cashCue})
+  pay(1, 'finish')
+  pay(2, 'freight')
+  pay(2, 'freight')
+  pay(3, 'parts')
+  pay(4, 'unknown')
+  a.scope.cycleCareerAudio()
+  pay(5, 'checkpoint')
+  a.scope.cycleCareerAudio()
+  pay(6, 'relay')
+  assert.equal(settings.get('earthFreight.careerAudio'), 'Off')
+  a.scope.cycleCareerAudio()
+  pay(7, 'finish')
+  assert.deepEqual(played, ['19-freight.wav', '17-parts.wav', 'cha_ching.wav', 'cha_ching.wav', '21-finish.wav'])
 })
