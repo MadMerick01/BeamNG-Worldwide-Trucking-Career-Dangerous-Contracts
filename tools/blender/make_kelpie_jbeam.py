@@ -43,7 +43,7 @@ FRAME = {'beamSpring': 100000000, 'beamDamp': 20000, 'beamDeform': 20000000, 'be
 STRUT = {'beamSpring': 30000000, 'beamDamp': 6000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 NONE = {'x': 0, 'y': 0, 'z': 0}
-CAMERA = (0.0, 9.45, 8.4)         # the helmsman's eyes, in the captain's chair leaning forward (build_kelpie.py's build_bridge)
+CAMERA = (0.0, 9.3, 8.55)        # the helmsman's eyes, in the captain's chair leaning forward (build_kelpie.py's build_bridge)
 # On the wheelhouse roof, standing at the rail: all round, over the bow ramp and the deck. The game's camera key cycles to it.
 FLYBRIDGE = (0.0, 8.6, L.WH_ROOF + 1.75)
 
@@ -361,7 +361,6 @@ def materials():
             m['translucent'] = True
             m['translucentBlendOp'] = 'LerpAlpha'
             m['translucentZWrite'] = False
-            m['doubleSided'] = True
         out[name] = m
     for name in SCREENS:                 # the bridge screens' pictures, from kelpie_screens.py
         key = 'efk_screen_' + name

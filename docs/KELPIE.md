@@ -12,7 +12,7 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 | Sizes, hull shape and the bow's hinges, shared by the model and the frame | [kelpie_layout.py](../tools/blender/kelpie_layout.py) |
 | Model and concept pictures (Blender 4.5 for the model: Blender 5 has no Collada exporter) | `blender -b --factory-startup -P tools/blender/build_kelpie.py -- export mod/earth_freight/vehicles/ef_kelpie/ef_kelpie.dae` |
 | Frame, materials and configuration | `python tools/blender/make_kelpie_jbeam.py`, colours in [kelpie_materials.py](../tools/blender/kelpie_materials.py) |
-| Bridge screen pictures (radar, chart, engines, conning, alarms), drawn in plain Python into `vehicles/ef_kelpie/textures/` | `python tools/blender/kelpie_screens.py` (the model export runs it too) |
+| Bridge screen pictures (radar, chart, engines, conning, alarms, and the controls card over the helm), drawn in plain Python into `vehicles/ef_kelpie/textures/` | `python tools/blender/kelpie_screens.py` (the model export runs it too) |
 | Selector pictures, and a check that the moving parts swing right | `blender -b --factory-startup -P tools/blender/kelpie_preview.py -- ef_kelpie.dae default.jpg [open] [front/stern/bow/bridge]` |
 | Driving maths, with every setting at the top | [drive.lua](../mod/earth_freight/lua/vehicle/earthFreightKelpie/drive.lua) |
 | Where the doors and ramp are as the bow opens | [bow.lua](../mod/earth_freight/lua/vehicle/earthFreightKelpie/bow.lua) |
@@ -77,7 +77,7 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 - Buying it in the career, and jobs by sea.
 - The procedural rust, grime and deck-plate patterns of the concept pictures: the game model is in plain colours.
 - The ramp's hydraulic rams and the jets' turning nozzles don't move, so they are left out or fixed for now.
-- Its own engine sound: it uses the Waler's turbine, pitched down.
+- Its own engine sound: two big diesels, made from scratch by `tools/make_kelpie_sounds.py` (numpy and ffmpeg) into `vehicles/ef_kelpie/sounds/diesel.ogg`. The game raises its pitch with the throttle.
 - Not yet driven in the game: every setting is a starting value to tune.
 
 ## Small moving parts
@@ -99,10 +99,17 @@ their spindles, so they turn in place.
 
 ## Autopilot and walking the deck
 
-K (`efk_hold`, gamepad Y) hands the helm to `drive.holdStick`: the throttle and brake as they were, and the helm steering
-back onto the course it had (`drive.course`, clockwise from north). A firm touch of the stick (`drive.letsGo`) by a
-seated driver takes it back; with nobody seated it keeps sailing. U (`efk_walk`) turns the autopilot on and asks the
-game for walking mode on the deck amidships (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
+K (`efk_hold`, gamepad Y) hands the helm to `drive.holdStick`: the jets' power as it is (not the throttle key, which is
+often let go right after), and the helm steering back onto the course it had (`drive.course`, clockwise from north). A
+firm touch of the stick (`drive.letsGo`) by a seated driver takes it back, but only once the stick has been let go after
+K, so holding W through K doesn't switch it straight off. With nobody seated it keeps sailing. U (`efk_walk`) turns the autopilot on and asks the
+game for walking mode on the open deck ahead of the engine casing, to port of where a truck parks (`DECK_SPOT`: put
+inside the casing, the walker fell through the hull) (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
 past the game's stopped-only rule). The game's walker measures its speed against what it stands on, so it can walk a
 moving deck. The game's own get-in key still only works once the boat is slow, so the hire tab's Take the Kelpie's
 wheel is the way back under way. Cameras: `driver` in the captain's chair and `flybridge` on the wheelhouse roof.
+
+The windows are a light tint like the Jahash's, one-sided: the first, pale and two-sided, looked milky from inside, since
+each pane is a thin box and you looked through four faces. The keys are on a card over the helm (`efk_screen_5`, the
+overhead panel tilted to face the chair) and on the dash banner while at the wheel; `kelpie_preview.py ... bridge` and
+`... controls` render the view from the chair.

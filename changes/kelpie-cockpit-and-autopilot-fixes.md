@@ -1,0 +1,4 @@
+- **Fixed: the Kelpie's autopilot and walking the deck.** K now keeps the boat going even if you were holding W when you pressed it, and U puts you on the open deck instead of under the boat.
+- The Kelpie's wheelhouse windows are clear now, so you can see the bow and where you're going.
+- The Kelpie has a low diesel rumble instead of a turbine whine.
+- The Kelpie's keys are on a card above the wheel and on the dash while you're at the wheel.

@@ -21,7 +21,8 @@ VIEWS = {   # camera, target, lens
     'front': ((-26, -44, 7), (0, -4, 2.6), 36),
     'stern': ((24, 38, 9), (0, 6, 3.5), 36),
     'bow': ((14, -42, 5), (0, -18, 1.8), 34),
-    'bridge': ((0, 9.75, 8.25), (0, 0, 7.0), 18),          # the driver camera's place
+    'bridge': ((0, 9.3, 8.55), (0, 0, 6.6), 16),           # the driver camera's place
+    'controls': ((0, 9.3, 8.55), (0, 7.95, 8.8), 20),      # looking up from there at the controls card
 }
 
 
@@ -98,7 +99,7 @@ def main():
     scene.camera = cam
     scene.render.engine = 'CYCLES'
     scene.cycles.samples, scene.cycles.use_denoising = 48, True
-    scene.render.resolution_x, scene.render.resolution_y = 500, 281
+    scene.render.resolution_x, scene.render.resolution_y = (1000, 562) if view == 'bridge' else (500, 281)
     scene.view_settings.view_transform = 'AgX'
     scene.render.image_settings.file_format = 'JPEG'
     scene.render.filepath = out
