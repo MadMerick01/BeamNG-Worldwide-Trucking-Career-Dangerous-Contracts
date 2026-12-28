@@ -208,6 +208,7 @@ obj = {
   setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
   getPosition = function() return vec3(0, 0, 0) end,
   getSimTime = function() return simTime end,
+  getId = function() return 77 end,
   queueGameEngineLua = function(_, code) engine[#engine + 1] = code end,
 }
 local c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
@@ -233,6 +234,13 @@ c.updateGFX(1 / 60)
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
 T.eq(electrics.values.efk_open, 1, 'the bow opens')
+local function toldBow(open)
+  for i = #engine, 1, -1 do
+    local m = engine[i]:match('kelpieBow%(77, (%a+)%)')
+    if m then return m == tostring(open) end
+  end
+end
+T.eq(toldBow(true), true, 'the hire is told the bow is open, so the sea goes calm for loading')
 T.near(electrics.values.efk_door, 108, 1e-6, 'the doors are open')
 T.near(electrics.values.efk_ramp1, bow.RAMP1_OPEN - bow.RAMP1_SHUT, 1e-6, 'piece one is down')
 T.near(electrics.values.efk_ramp2, bow.RAMP2_OPEN - bow.RAMP2_SHUT, 1e-6, 'piece two is out')
@@ -284,6 +292,7 @@ T.check(electrics.values.efk_radar ~= r0, 'the radar turns')
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
 T.eq(electrics.values.efk_open, 0, 'the bow closes')
+T.eq(toldBow(false), true, 'and that it is shut, so the swell comes back')
 c.toggle(); for _ = 1, 60 do c.updateGFX(1 / 60) end
 c.reset()
 T.eq(electrics.values.efk_open, 0, 'a reset shuts it')

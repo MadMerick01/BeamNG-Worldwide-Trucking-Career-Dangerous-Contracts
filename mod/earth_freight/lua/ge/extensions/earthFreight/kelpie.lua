@@ -287,24 +287,13 @@ function M.attach(c)
     return true
   end
 
-  -- Rolling or standing waves, from the hire card (rolling unless switched off). Standing ones always line up with the
-  -- boat; rolling ones need the sync below.
-  function c:kelpieWaveRoll(on)
+  -- Calm for loading (MadMerick, 29 Dec: "when the player opens the bow ramp the waves stop... when the doors close the
+  -- swell 0.6m starts again"): the Kelpie says when its bow starts to open and when it is shut again
+  -- (efKelpieDrive.lua), and the swell fades out or back in over swell.FADE seconds.
+  function c:kelpieBow(id, open)
     local h = self.hire
-    if not h or not h.kelpie or h.stage ~= 'out' then return false end
-    h.swellRoll, h.swellAt = on and true or false, nil
-    self:kelpieSwell()
-    return true
-  end
-
-  -- The sync slider (swell.ROLL_PERIOD): moves the Kelpie's idea of where the rolling crests are until it rises with
-  -- the ones on screen.
-  function c:kelpieWaveSync(seconds)
-    local h = self.hire
-    seconds = swell.sync(seconds)
-    if not seconds or not h or not h.kelpie or h.stage ~= 'out' then return false end
-    h.swellSync, h.swellAt = seconds, nil
-    self:kelpieSwell()
+    if not h or not h.kelpie or h.boatId ~= id then return false end
+    h.bowOpen = open and true or false
     return true
   end
 
@@ -381,9 +370,18 @@ function M.attach(c)
   function c:kelpieSwell()
     local h = self.hire
     if h.stage ~= 'out' or h.swellOff or not self.adapter.swellOn then return end
+    -- How much of the swell is on: fading to 0 while the bow is open, back to 1 once it shuts; set every tick while it
+    -- fades, so the sea goes calm smoothly.
+    local level, want = h.swellLevel or 1, h.bowOpen and 0 or 1
+    if level ~= want then
+      local dt = self.clock - (h.swellTick or self.clock)
+      level = want > level and math.min(want, level + dt / swell.FADE) or math.max(want, level - dt / swell.FADE)
+      h.swellAt = nil
+    end
+    h.swellLevel, h.swellTick = level, self.clock
     if h.swellAt and self.clock - h.swellAt < swell.EVERY then return end
     h.swellAt = self.clock
-    local waves = swell.shaderWaves(nil, h.swellScale or 1, h.swellRoll ~= false)
+    local waves = swell.shaderWaves(nil, (h.swellScale or swell.DEFAULT) * level, true)
     local count, took, grid = self.adapter:swellOn(waves)
     if not took then
       h.swellOff = true
@@ -395,7 +393,7 @@ function M.attach(c)
       self.diag:event('kelpie_swell', string.format('%d water objects, drawn every %s m', count, tostring(grid)))
     end
     h.swellSent = true
-    if self.garage.vehicleLuaIn then self.garage:vehicleLuaIn(h.boatId, swell.command(waves, h.swellSync or 0)) end
+    if self.garage.vehicleLuaIn then self.garage:vehicleLuaIn(h.boatId, swell.command(waves, 0)) end
   end
 
   -- The Hire EF-5 Kelpie tab: before hiring.
@@ -415,9 +413,9 @@ function M.attach(c)
       backAllowed = h.stage == 'out', switchAllowed = h.stage == 'out',
       apartMetres = apart, carried = (h.stage == 'out' and self:kelpieCarried()) or nil,
       switchMetres = M.SWITCH_METRES, feedback = self.kelpieFeedback,
-      waves = h.swellScale or 1, wavesMost = swell.MOST, wavesOff = h.swellOff or nil,
-      wavesRoll = h.swellRoll ~= false, wavesSync = h.swellSync or 0, wavesPeriod = swell.ROLL_PERIOD,
-      waveMetres = math.floor(swell.WAVES[1].height * (h.swellScale or 1) * 2 * 10 + 0.5) / 10 }
+      waves = h.swellScale or swell.DEFAULT, wavesMost = swell.MOST, wavesOff = h.swellOff or nil,
+      wavesCalm = h.bowOpen or nil,
+      waveMetres = math.floor(swell.WAVES[1].height * (h.swellScale or swell.DEFAULT) * 2 * 10 + 0.5) / 10 }
   end
 end
 

@@ -1,0 +1,1 @@
+- **The Kelpie's sea now always has a gentle 0.6 m rolling swell, and goes calm while the bow ramp is open so you can drive a truck on.** The swell comes back once the bow shuts. The Sync slider and the Rolling box are gone.

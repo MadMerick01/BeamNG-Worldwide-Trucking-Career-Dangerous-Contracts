@@ -153,3 +153,10 @@ worked against the horizon, so the boat only tilted about three quarters as much
 as the waves pass and the boat sails through them, and how fast the surface rises. `update()` aims for that tilt (plus
 the bow lift and the lean into turns) and damps only against moving differently from the water, heave included. On flat
 water it behaves as before.
+
+A 0.6 m rolling swell, calm for loading (MadMerick, 29 Dec): in game, rolling waves drift out of step with the boat as
+the shader's clock and the Kelpie's sim time run at slightly different rates, and a sync can't hold it; at 0.6 m crest
+to trough (`swell.DEFAULT`, a quarter of `WAVES`' heights) it doesn't show. So the swell always rolls at that size, and
+the Sync slider and the Rolling box are gone (the Waves slider stays, for testing). When the bow starts to open the
+Kelpie tells the hire (`earthFreight_core.kelpieBow(id, true)`), and the swell fades to calm over `swell.FADE` (5 s),
+about the time the ramp takes; once it is shut again (`false`) the swell fades back in.

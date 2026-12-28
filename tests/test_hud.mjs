@@ -1743,15 +1743,9 @@ test('Kelpie: its tab hires it, then one button switches between the truck and t
   a.scope.kelpieWaves('99'); a.scope.kelpieWaves('x')
   assert.equal(a.commands.length, sent2, 'only sizes it can take')
   // Rolling or standing, and the sync for rolling waves.
-  assert.match(html, /ef-kelpie-waves[^]{0,2500}type="checkbox"[^]{0,200}ng-change="kelpieWaveRoll\(kelpieWaveRolling\)"[^]{0,200}Rolling/, 'a rolling switch')
-  assert.match(html, /ef-kelpie-wave-sync[^]{0,400}type="range"[^]{0,300}ng-change="kelpieWaveSync\(kelpieWaveSyncAt\)"/, 'a sync slider')
-  a.scope.kelpieWaveRoll(false)
-  assert.equal(a.commands.at(-1), fixed('kelpieWaveRoll(false)'), 'standing sent')
-  a.scope.kelpieWaveSync('6.2')
-  assert.equal(a.commands.at(-1), fixed('kelpieWaveSync(6.2)'), 'sync sent')
-  const sent3 = a.commands.length
-  a.scope.kelpieWaveSync('50')
-  assert.equal(a.commands.length, sent3, 'only a sync it can take')
+  // No sync or rolling switch now; the card says the sea is calm while the bow is open.
+  assert.doesNotMatch(html, /kelpieWaveSync|kelpieWaveRoll/, 'no sync slider')
+  assert.match(html, /ef-kelpie-waves[^]{0,2000}calm for loading/, 'calm for loading')
   assert.equal(a.scope.helpFor('boat'), 'kelpie', 'its own help')
 })
 test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {
