@@ -24,8 +24,10 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 - The hull is 20 stations of eight nodes each: the deck's edges and middle, the sides at the bow doors' split height
   (0.72 m), the bilges and the keel. Its skin is one closed set of triangles in the pressure group `efk_hull`, facing out,
   and the game floats it by itself. The top of that skin is the deck a truck stands on.
-- `make_kelpie_jbeam.py` works out how much hull is under the drawn waterline (585 m³) and makes the empty boat weigh 90%
-  of that, 527 t, so a loaded truck sinks it the rest of the way. The weight is low, and leaned along the boat so its
+- `make_kelpie_jbeam.py` works out how much hull is under the drawn waterline (585 m³) and makes the empty boat weigh
+  115% of that in fresh water, 673 t. The game's water holds a hull up harder than real water: at 90% (527 t) it rode
+  0.4 m high, the antifouling and the jets out of the water. Under way `drive.RISE` lifts it about 0.6 m at full speed
+  and the bow lifts 1.5°, so the stern doesn't squat. The weight is low, and leaned along the boat so its
   middle sits over the middle of the hull under water: it floats level.
 - Bulwarks and the engine-room casing are collision triangles on frame nodes, so a truck can't drive off the side or
   through the house. The frame's beams are very stiff and take a beaching at speed before they bend.
@@ -82,9 +84,10 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 
 ## Small moving parts
 
-Besides the bow, three meshes turn by props on the hull's frame nodes: `efk_radar` (electrics `efk_radar`, 24 rpm all the
-time) and the two jet nozzles `efk_jet_l` and `efk_jet_r` (electrics `efk_jet`, the helm times 25 degrees). Their origins sit on
-their spindles, so they turn in place.
+Besides the bow, the radar scanner `efk_radar` turns by a prop on the hull's frame nodes (electrics `efk_radar`, 24 rpm
+all the time), on its own post at the front of the wheelhouse roof. Its origin sits on its spindle, so it turns in place.
+The jets are inside the hull: MadMerick liked the transom better without nozzles (29 Dec), and the wheelhouse has no
+glass, for a clear view from the wheel.
 
 ## Lessons from the first drives
 
@@ -104,7 +107,9 @@ often let go right after), and the helm steering back onto the course it had (`d
 firm touch of the stick (`drive.letsGo`) by a seated driver takes it back, but only once the stick has been let go after
 K, so holding W through K doesn't switch it straight off. With nobody seated it keeps sailing. U (`efk_walk`) turns the autopilot on and asks the
 game for walking mode on the open deck ahead of the engine casing, to port of where a truck parks (`DECK_SPOT`: put
-inside the casing, the walker fell through the hull) (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
+inside the casing, the walker fell through the hull). The game sets a new walker down clear of every vehicle's
+bounding box (`spawn.safeTeleport`), which holds the whole deck, so for 2.5 s after U the controller puts it back on the
+deck spot with `setPosRot` whenever it is more than 1.5 m away (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
 past the game's stopped-only rule). The game's walker measures its speed against what it stands on, so it can walk a
 moving deck. The game's own get-in key still only works once the boat is slow, so the hire tab's Take the Kelpie's
 wheel is the way back under way. Cameras: `driver` in the captain's chair and `flybridge` on the wheelhouse roof.
@@ -113,3 +118,30 @@ The windows are a light tint like the Jahash's, one-sided: the first, pale and t
 each pane is a thin box and you looked through four faces. The keys are on a card over the helm (`efk_screen_5`, the
 overhead panel tilted to face the chair) and on the dash banner while at the wheel; `kelpie_preview.py ... bridge` and
 `... controls` render the view from the chair.
+
+## The swell
+
+MadMerick wants the Kelpie to go up and over real rolling waves (29 Dec). While a Kelpie is hired,
+[swell.lua](../mod/earth_freight/lua/ge/extensions/earthFreight/swell.lua) turns on the game's own vertex waves in
+every WaterBlock and WaterPlane (the water shader lifts a point by the sum of `waveMagnitude * sin(time * waveSpeed +
+x * waveDir.x + y * waveDir.y)`): a 70 m swell 1.1 m high, a 46 m cross swell and a 24 m sea. They stand still
+(`waveSpeed` 0), so the Kelpie and the picture agree without the shader's clock. The hire (`c:kelpieSwell`) puts them
+back on every 2 s, as BeamNG.Earth makes new sea tiles, tells the Kelpie the same waves (`efKelpieDrive.swell`), and
+puts each water object's own waves back when the hire ends. The Kelpie lifts each node by `drive.SWELL_STIFF` (0.6 g)
+per metre the swell's surface is above the still water there, about what the game's water gives, so it rides up the
+crests and drops into the troughs.
+
+If the game makes the waves' directions one long (6.3 m crest to crest, too short to ride), it is noticed by reading
+them back, logged as `kelpie_swell_off`, and the water goes back to how it was. `kelpie_swell` logs how many water
+objects took it and how finely they are drawn (`gridElementSize`): waves much shorter than a few grid steps don't show.
+Only the Kelpie feels the swell; other vehicles still feel flat water.
+
+The Waves slider on the hired card (`c:kelpieWaves`, MadMerick, 29 Dec, for testing) scales every wave from 0 (calm) to `swell.MOST` (4) times the heights above, at once on the sea and the Kelpie.
+
+Rolling waves (MadMerick, 29 Dec, "do they roll through like real waves?"): by default the waves now move. Each has a
+`waveSpeed` of `beats * 2π / swell.ROLL_PERIOD` (13.4 s; the 70 m swell passes every 6.7 s, like a real one), so all
+three repeat every 13.4 s. A wave with speed runs from its bearing. The shader runs them on its own clock (`elapsedTime`,
+which Lua can't read; it does use world coordinates, `mul(modelMat, undulateData)`, so the frozen pattern lines up across
+tiles). The Kelpie uses `obj:getSimTime()` plus a sync from the hired card's Sync slider (0 to 13.4 s), which the
+player slides until the boat rises as each crest reaches it. The Rolling box switches back to standing waves, which
+need no clock. Whether the two clocks keep step (pausing, slow motion) is to be seen in game.

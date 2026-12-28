@@ -11,6 +11,7 @@ local location = require('earthFreight/location')
 local pricing = require('earthFreight/pricing')
 local heli = require('earthFreight/heli')
 local distanceUnits = require('earthFreight/distanceUnits')
+local swell = require('earthFreight/swell')
 local M = {}
 
 local dollars = pricing.dollars
@@ -275,6 +276,38 @@ function M.attach(c)
     return ok == true
   end
 
+  -- The wave-size slider on the hire tab (MadMerick, 29 Dec: "control wave size from small to huge, so we can test"):
+  -- 0 is calm, 1 the swell as made, swell.MOST the biggest. The sea and the Kelpie take it at once.
+  function c:kelpieWaves(scale)
+    local h = self.hire
+    scale = swell.scale(scale)
+    if not scale or not h or not h.kelpie or h.stage ~= 'out' then return false end
+    h.swellScale, h.swellAt = scale, nil
+    self:kelpieSwell()
+    return true
+  end
+
+  -- Rolling or standing waves, from the hire card (rolling unless switched off). Standing ones always line up with the
+  -- boat; rolling ones need the sync below.
+  function c:kelpieWaveRoll(on)
+    local h = self.hire
+    if not h or not h.kelpie or h.stage ~= 'out' then return false end
+    h.swellRoll, h.swellAt = on and true or false, nil
+    self:kelpieSwell()
+    return true
+  end
+
+  -- The sync slider (swell.ROLL_PERIOD): moves the Kelpie's idea of where the rolling crests are until it rises with
+  -- the ones on screen.
+  function c:kelpieWaveSync(seconds)
+    local h = self.hire
+    seconds = swell.sync(seconds)
+    if not seconds or not h or not h.kelpie or h.stage ~= 'out' then return false end
+    h.swellSync, h.swellAt = seconds, nil
+    self:kelpieSwell()
+    return true
+  end
+
   -- Back to my car with the Kelpie out (flights.lua's backToCar): the first press asks to confirm; then the player is put
   -- in their truck, where it stands, and the Kelpie is taken away. Not with the truck on board, as it would fall in.
   function c:kelpieBack(forced)
@@ -315,6 +348,7 @@ function M.attach(c)
   function c:kelpieDone(gone)
     local h = self.hire
     if h.boatId and not gone then self.garage:removeVehicle(h.boatId) end
+    if self.adapter.swellOff then self.adapter:swellOff() end
     self.hire, self.kelpieFeedback = nil, nil
     self:showFlash('delivered', 'BACK IN YOUR TRUCK', gone and 'The Kelpie is gone, so your hire is over.'
       or 'The Kelpie has gone back. Your truck is just as you left it.')
@@ -338,6 +372,30 @@ function M.attach(c)
     if self.garage.exists and not self.garage:exists(h.boatId) and vehicle and vehicle.id == h.carId then
       return self:kelpieDone(true)
     end
+    self:kelpieSwell()
+  end
+
+  -- The swell (swell.lua): the sea rolls while the Kelpie is out, and the Kelpie is told the same waves, every
+  -- swell.EVERY seconds as BeamNG.Earth makes new sea tiles. If the game won't take long waves, the water goes back to
+  -- how it was and the Kelpie sails on flat water.
+  function c:kelpieSwell()
+    local h = self.hire
+    if h.stage ~= 'out' or h.swellOff or not self.adapter.swellOn then return end
+    if h.swellAt and self.clock - h.swellAt < swell.EVERY then return end
+    h.swellAt = self.clock
+    local waves = swell.shaderWaves(nil, h.swellScale or 1, h.swellRoll ~= false)
+    local count, took, grid = self.adapter:swellOn(waves)
+    if not took then
+      h.swellOff = true
+      self.adapter:swellOff()
+      self.diag:event('kelpie_swell_off', string.format('%d water objects, long waves not taken', count or 0), 'W')
+      return
+    end
+    if not h.swellSent then
+      self.diag:event('kelpie_swell', string.format('%d water objects, drawn every %s m', count, tostring(grid)))
+    end
+    h.swellSent = true
+    if self.garage.vehicleLuaIn then self.garage:vehicleLuaIn(h.boatId, swell.command(waves, h.swellSync or 0)) end
   end
 
   -- The Hire EF-5 Kelpie tab: before hiring.
@@ -356,7 +414,10 @@ function M.attach(c)
     return { kelpie = true, stage = h.stage, aboard = aboard, backArmed = self.backArmed,
       backAllowed = h.stage == 'out', switchAllowed = h.stage == 'out',
       apartMetres = apart, carried = (h.stage == 'out' and self:kelpieCarried()) or nil,
-      switchMetres = M.SWITCH_METRES, feedback = self.kelpieFeedback }
+      switchMetres = M.SWITCH_METRES, feedback = self.kelpieFeedback,
+      waves = h.swellScale or 1, wavesMost = swell.MOST, wavesOff = h.swellOff or nil,
+      wavesRoll = h.swellRoll ~= false, wavesSync = h.swellSync or 0, wavesPeriod = swell.ROLL_PERIOD,
+      waveMetres = math.floor(swell.WAVES[1].height * (h.swellScale or 1) * 2 * 10 + 0.5) / 10 }
   end
 end
 

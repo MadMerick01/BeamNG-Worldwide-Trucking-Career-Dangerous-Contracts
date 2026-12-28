@@ -40,7 +40,7 @@ FONT = {
     ' ': '00000 00000 00000 00000 00000 00000 00000',
 }
 # The controls card (efKelpieDrive.lua's keys): what MadMerick asked for in the wheelhouse, 28 Dec.
-KEYS = (('W', 'JETS AHEAD'), ('S', 'SLOW, ASTERN'), ('A D', 'STEER'), ('O', 'BOW RAMP < 11 KM/H'),
+KEYS = (('W', 'AHEAD'), ('S', 'SLOW, ASTERN'), ('A D', 'STEER'), ('O', 'BOW RAMP < 11 KM/H'),
         ('K', 'AUTOPILOT'), ('U', 'WALK THE DECK'), ('C', 'CAMERA VIEWS'), ('', 'STEER TO CANCEL'))
 
 

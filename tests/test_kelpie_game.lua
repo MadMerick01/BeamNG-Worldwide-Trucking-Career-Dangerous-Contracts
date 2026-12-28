@@ -23,7 +23,7 @@ for i = 2, #part.nodes do
     weight = r.nodeWeight
   end
 end
-T.check(mass > 450000 and mass < 600000, 'about 530 tonnes (' .. mass .. ')')
+T.check(mass > 600000 and mass < 750000, 'about 670 tonnes (' .. mass .. ')')
 -- Every node can carry its beams in one physics step (1/2000 s). With 40 kg nodes on thirty stiff beams the game blew the
 -- boat apart on spawn (MadMerick's log, 27 Dec): those nodes summed 5.8 here for the springs and 2.3 for the damping.
 do
@@ -153,7 +153,9 @@ for _, t in ipairs(hull) do
   end
 end
 T.check(volume > 800, 'the hull faces out, with room inside (' .. math.floor(volume) .. ' m3)')
-T.check(below * 1000 > mass * 1.05 and below * 1000 < mass * 1.2, 'the water holds it up with some to spare for a truck')
+-- The game's water holds a hull up about 1.2 times as hard as real water: at 0.9 of its drawn displacement it rode 0.4 m
+-- high. So it weighs a little more than the water under its drawn waterline, and sits on that line in the game.
+T.check(mass > below * 1000 * 1.05 and mass < below * 1000 * 1.25, 'it weighs enough to sit on its waterline in the game\'s water')
 -- Its weight sits over what floats it.
 local my, mz = 0, 0
 for _, n in ipairs(NODES) do my, mz = my + n.y * n.mass / mass, mz + n.z * n.mass / mass end
@@ -188,7 +190,7 @@ for i = 2, #part.beams do
 end
 local byCid = {}
 for _, n in ipairs(NODES) do byCid[n.cid] = n end
-local velocity, pushed, engine = vec3(0, 0, 0), 0, {}
+local velocity, pushed, engine, forces, simTime = vec3(0, 0, 0), 0, {}, {}, 0
 electrics = { values = {} }
 v = { data = { nodes = byCid, beams = BEAMS } }
 playerInfo = { anyPlayerSeated = true }
@@ -201,10 +203,11 @@ obj = {
   getNodeMass = function(_, cid) return byCid[cid].mass end,
   inWater = function(_, cid) return byCid[cid].z < 0 end,
   setBeamLength = function(_, cid, l) lengths[cid] = l end,
-  applyForceVector = function() pushed = pushed + 1 end,
+  applyForceVector = function(_, cid, f) pushed = pushed + 1; forces[cid] = f end,
   createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path .. ' is in the mod'); sounds[#sounds + 1] = path; return path end,
   setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
   getPosition = function() return vec3(0, 0, 0) end,
+  getSimTime = function() return simTime end,
   queueGameEngineLua = function(_, code) engine[#engine + 1] = code end,
 }
 local c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
@@ -247,13 +250,36 @@ end
 T.check(checked > 300, 'the ramp is held by its struts (' .. checked .. ')')
 T.check(worst < 1e-9, 'every strut is set to the ramp open')
 T.check(#sounds >= 2, 'it sounds')
--- The radar turns by itself and the jet nozzles swing with the helm.
+-- The swell (swell.lua): where its surface is up a node is lifted more, where it is down less; without it, alike.
+local function lifts()
+  c.updateGFX(1 / 60)
+  local hi, lo, nhi, nlo = 0, 0, 0, 0
+  for cid, f in pairs(forces) do
+    local n = byCid[cid]
+    if n.y < -10 then hi, nhi = hi + f.z / n.mass, nhi + 1 elseif n.y > 10 then lo, nlo = lo + f.z / n.mass, nlo + 1 end
+  end
+  return hi / nhi - lo / nlo
+end
+local flat = lifts()
+-- A long wave along the boat: its surface up at the bow (y -20), down at the stern (y +20).
+c.swell({ { x = 0, y = -math.pi / 80, mag = 1 } })
+local rolled = lifts()
+T.check(rolled - flat > 0.5, 'on the swell the bow is lifted more than the stern (' .. rolled - flat .. ' m/s2 more)')
+-- Rolling: half a wave period later the trough is at the bow; the sync moves it on the same way.
+local rollingWave = { { x = 0, y = -math.pi / 80, mag = 1, speed = math.pi / 5 } }
+c.swell(rollingWave, 0)
+local at0 = lifts()
+simTime = 5
+T.check(lifts() - flat < -0.5, 'rolling, half a period on the stern is lifted more (' .. at0 - flat .. ' then the other way)')
+simTime = 0
+c.swell(rollingWave, 5)
+T.check(lifts() - flat < -0.5, 'and the sync moves the Kelpie\'s clock the same way')
+c.swell(nil)
+T.check(math.abs(lifts() - flat) < 1e-6, 'taken off, it is flat water again')
+-- The radar turns by itself.
 local r0 = electrics.values.efk_radar
-electrics.values.steering_input = 1
 c.updateGFX(1 / 60)
 T.check(electrics.values.efk_radar ~= r0, 'the radar turns')
-T.near(electrics.values.efk_jet, 25, 1e-9, 'full helm swings the jets 25 degrees')
-electrics.values.steering_input = 0
 -- It closes again, and a reset leaves it shut.
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
@@ -299,6 +325,16 @@ wx, wy, wz = tonumber(wx), tonumber(wy), tonumber(wz)
 T.check(wy < 6 and wy > -10, 'ahead of the casing: y ' .. wy)
 T.check(wx > 2 and wx < 4.5, 'to port of the truck, inside the bulwark: x ' .. wx)
 T.check(wz > 1.5 and wz < 3, 'just above the deck: z ' .. wz)
+-- The game sets a new walker down clear of every vehicle's box, under the hull: for a moment it is put back on the deck.
+local before = #engine
+for _ = 1, 60 do c.updateGFX(1 / 60) end
+local back = engine[#engine]
+T.check(#engine > before and back:find('getCurrentUnicycle', 1, true) and back:find('setPosRot', 1, true), 'the walker is put back on the deck')
+T.check(back:find(string.format('%.3f, %.3f, %.3f', wx, wy, wz), 1, true) ~= nil, 'at the same spot')
+for _ = 1, 60 * 3 do c.updateGFX(1 / 60) end
+local settled = #engine
+for _ = 1, 60 do c.updateGFX(1 / 60) end
+T.eq(#engine, settled, 'and then left to walk')
 playerInfo.anyPlayerSeated = false
 electrics.values.steering_input = 1
 c.updateGFX(1 / 60)

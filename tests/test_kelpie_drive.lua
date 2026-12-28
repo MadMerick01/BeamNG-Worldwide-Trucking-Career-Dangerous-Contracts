@@ -101,6 +101,11 @@ T.check(speed(half) < speed(full) * 0.6, 'half out of the water it pushes less')
 local s = drive.new()
 local F = drive.update(s, {}, { vel = v(0, 0, 2), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
 T.check(F.z < 0, 'rising, the water pulls it back')
+-- Fast, the water lifts the hull a little; standing still it doesn't.
+local still = drive.update(drive.new(), {}, { vel = v(0, 0, 0), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
+local fast = drive.update(drive.new(), {}, { vel = v(0, -drive.TOP, 0), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
+T.eq(still.z, 0, 'no lift standing still')
+T.near(fast.z / MASS / 9.81, drive.RISE, 1e-9, 'flat out the water carries this share of it')
 
 -- The autopilot steers back onto its course, settles instead of weaving, and lets the driver take the helm back.
 local north = { throttle = 0.6, brake = 0, course = 0 }
@@ -112,5 +117,14 @@ T.check(math.abs(drive.holdStick(north, v(0, 1, 0), v(0, 0, 0.3)).steer) > 0.3 a
   'on course but turning left it steers right to stop the turn')
 T.check(drive.letsGo({ throttle = 0, brake = 0, steer = 0.5 }) and not drive.letsGo({ throttle = 0.1, brake = 0, steer = 0 }),
   'a firm touch of the stick takes the helm back, a nudge does not')
+
+-- The swell's surface, the same sum the game's water shader makes.
+local wave = { { x = 2 * math.pi / 40, y = 0, mag = 1.5 } }
+T.near(drive.swellHeight(wave, 10, 99), 1.5, 1e-9, 'a quarter wave on, a crest')
+T.near(drive.swellHeight(wave, 30, 0), -1.5, 1e-9, 'three quarters on, a trough')
+T.eq(drive.swellHeight(nil, 1, 2), 0, 'no swell, still water')
+local roll = { { x = 2 * math.pi / 40, y = 0, mag = 1.5, speed = math.pi } }
+T.near(drive.swellHeight(roll, 10, 0, 1), -1.5, 1e-9, 'rolling, the crest has moved on a second later')
+T.near(drive.swellHeight(roll, 10, 0, 2), 1.5, 1e-9, 'and comes round again')
 
 T.done('kelpie drive')

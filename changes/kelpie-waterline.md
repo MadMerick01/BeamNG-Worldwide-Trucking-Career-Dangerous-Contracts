@@ -1,0 +1,1 @@
+- **The Kelpie now sits on its waterline instead of riding high.** It rises a little as it speeds up, so its jets sit half in the water at rest and come clear under way, instead of the other way round.

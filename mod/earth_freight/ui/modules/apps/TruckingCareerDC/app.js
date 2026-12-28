@@ -1900,6 +1900,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.hireKelpie = function () { var k = scope.data.heli && scope.data.heli.kelpie; if (k && k.hireAllowed) core('hireKelpie()') }
       scope.kelpieSwitch = function () { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed) core('kelpieSwitch()') }
       // The Kelpie's own controls on its card, the same as its keys (efKelpieDrive.lua): the bow, the autopilot, stepping out on deck.
+      // The wave-size slider (swell.lua): 0 calm to wavesMost, sent as the slider moves.
+      scope.kelpieWaves = function (value) { var h = scope.data.heli && scope.data.heli.hired; var n = Number(value); if (h && h.kelpie && isFinite(n) && n >= 0 && n <= (h.wavesMost || 4)) core('kelpieWaves(' + n + ')') }
+      scope.kelpieWaveRoll = function (on) { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie) core('kelpieWaveRoll(' + (on ? 'true' : 'false') + ')') }
+      scope.kelpieWaveSync = function (value) { var h = scope.data.heli && scope.data.heli.hired; var n = Number(value); if (h && h.kelpie && isFinite(n) && n >= 0 && n <= (h.wavesPeriod || 13.4)) core('kelpieWaveSync(' + n + ')') }
       scope.kelpieControl = function (which) { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed && (which === 'bow' || which === 'hold' || which === 'walk')) core("kelpieControl('" + which + "')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
       // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.

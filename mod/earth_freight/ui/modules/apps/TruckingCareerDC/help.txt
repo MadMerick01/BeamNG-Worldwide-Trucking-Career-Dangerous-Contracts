@@ -344,6 +344,9 @@ Press K for the autopilot: it holds your course and throttle until you press K a
 The camera key cycles to a view from the wheelhouse roof, which sees all round and over the bow ramp.
 The Kelpie hired card on the Boat tab lists all its keys, with buttons for the bow ramp, the autopilot and walking the deck, so you can try each one.
 In the wheelhouse the keys are on the panel above the wheel, and on the banner at the top of the dash while you're at the wheel.
+While a Kelpie is out the sea rolls with a long swell, and the Kelpie rides up and over it. The sea goes calm again when you hand it back.
+The Waves slider on the Kelpie's hire card sets the swell from calm to huge.
+The waves roll past like a real swell. If the Kelpie isn't rising as each crest reaches it, move the Sync slider on the hire card until it does. Untick Rolling to make the waves stand still.
 From the driver's seat you look over the helm: the screens show the radar, the chart, the engines and your speed, and the jet levers and wheel sit in front of you.
 
 # base | Bases, corps and turf

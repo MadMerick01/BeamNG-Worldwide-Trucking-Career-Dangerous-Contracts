@@ -7,6 +7,7 @@
 -- call that fails, fall back to reading Earth's internals: each source is tried in turn and any
 -- missing or changed one is skipped, so Earth updates only break Earth Freight if every way changes.
 local location = require('earthFreight/location')
+local swell = require('earthFreight/swell')
 local M = {}
 -- Earth's GPS destination counts as the one asked for within this many metres.
 M.GPS_MATCH_METRES = 100
@@ -707,6 +708,19 @@ function M.new(environment)
         end
       end
     end
+  end
+
+  -- The Kelpie's swell (swell.lua): rolls the game's water while a Kelpie is out, and puts its own waves back after.
+  -- Returns how many water objects it set and whether the game took the long waves.
+  local swellSaved = {}
+  function a:swellOn(waves)
+    if not (scenetree and scenetree.findClassObjects) then return 0, false end
+    local ok, count, took, grid = pcall(swell.apply, scenetree, swellSaved, waves)
+    if not ok then return 0, false end
+    return count, took, grid
+  end
+  function a:swellOff()
+    if scenetree and scenetree.findObject then pcall(swell.restore, scenetree, swellSaved) end
   end
 
   -- Hire EF-5 Kelpie (kelpie.lua): how deep the water is at points within radius of (x, y), from the water BeamNG.Earth
