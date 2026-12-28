@@ -1,5 +1,16 @@
 {
   "bindings": [
-    { "action": "efk_bow", "control": "o" }
+    {
+      "action": "efk_bow",
+      "control": "o"
+    },
+    {
+      "action": "efk_hold",
+      "control": "k"
+    },
+    {
+      "action": "efk_walk",
+      "control": "u"
+    }
   ]
 }

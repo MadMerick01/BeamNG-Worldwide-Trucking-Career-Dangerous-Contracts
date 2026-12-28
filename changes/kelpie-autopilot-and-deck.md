@@ -1,0 +1,1 @@
+- **New: walk the Kelpie's deck while it sails.** Press K for an autopilot that holds your course and speed, and U to step out onto the deck. Take the Kelpie's wheel on the hire tab puts you back at the helm. The camera key now also has a view from the wheelhouse roof, and the bridge view sits further forward with a wider angle.

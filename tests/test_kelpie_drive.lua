@@ -102,4 +102,15 @@ local s = drive.new()
 local F = drive.update(s, {}, { vel = v(0, 0, 2), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
 T.check(F.z < 0, 'rising, the water pulls it back')
 
+-- The autopilot steers back onto its course, settles instead of weaving, and lets the driver take the helm back.
+local north = { throttle = 0.6, brake = 0, course = 0 }
+local stick = drive.holdStick(north, v(-math.sin(0.1), math.cos(0.1), 0), v(0, 0, 0))
+T.check(stick.steer > 0 and stick.throttle == 0.6, 'pointing left of its course it steers right, at the throttle it took')
+T.check(drive.holdStick(north, v(math.sin(0.1), math.cos(0.1), 0), v(0, 0, 0)).steer < 0, 'and right of it, left')
+T.eq(drive.holdStick(north, v(0, -1, 0), v(0, 0, 0)).steer ~= 0, true, 'facing the other way it turns')
+T.check(math.abs(drive.holdStick(north, v(0, 1, 0), v(0, 0, 0.3)).steer) > 0.3 and drive.holdStick(north, v(0, 1, 0), v(0, 0, 0.3)).steer > 0,
+  'on course but turning left it steers right to stop the turn')
+T.check(drive.letsGo({ throttle = 0, brake = 0, steer = 0.5 }) and not drive.letsGo({ throttle = 0.1, brake = 0, steer = 0 }),
+  'a firm touch of the stick takes the helm back, a nudge does not')
+
 T.done('kelpie drive')

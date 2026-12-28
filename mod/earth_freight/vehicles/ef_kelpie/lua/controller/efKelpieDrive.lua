@@ -26,6 +26,7 @@ local moving, set, weighed = nil, nil, 0
 local lastF, lastU, lastS, ours, greeted
 local sounds, lastOpen, quiet = {}, 0, 0
 local radar = 0
+local held = nil                 -- the autopilot: { throttle, brake, course } while it has the helm
 
 local function say(words, seconds) if gui and gui.message then gui.message('Kelpie: ' .. words, seconds or 5, 'efKelpie') end end
 local function value(name) return tonumber(electrics.values[name]) or 0 end
@@ -33,11 +34,9 @@ local function vec(t) return vec3(t.x, t.y, t.z) end
 local function spot(n) return n.pos or { x = n.posX, y = n.posY, z = n.posZ } end
 local function role(name) return type(name) == 'string' and name:match('^h%d+(%a+)$') or nil end
 
-local function isOurs()
-  if v.mpVehicleType == 'R' then return false end
-  if ours == nil then ours = not playerInfo or playerInfo.anyPlayerSeated == true end
-  return ours
-end
+-- Ours to sail, not another player's copy. It keeps sailing with nobody at the wheel, on the autopilot.
+local function isOurs() return v.mpVehicleType ~= 'R' end
+local function seated() return not playerInfo or playerInfo.anyPlayerSeated == true end
 
 local function nodeList(dt)
   weighed = weighed + (dt or 0)
@@ -124,7 +123,7 @@ end
 
 -- A reset puts every node back where it was built, so the struts go back to their shut lengths too.
 local function reset()
-  set = nil
+  set, held = nil, nil
   place(0)
   init()
 end
@@ -140,6 +139,34 @@ local function toggle()
   end
   moving = 1 - to
   say(moving == 1 and 'opening the bow doors and lowering the ramp.' or 'raising the ramp and closing the bow.', 4)
+end
+
+-- The autopilot: K takes the throttle and course as they are and holds them; K again, or the stick, gives them back.
+local function hold()
+  if not s or v.mpVehicleType == 'R' then return end
+  if held then
+    held = nil
+    say('autopilot off: the helm is yours.', 3)
+    return
+  end
+  held = { throttle = value('throttle_input'), brake = value('brake_input'),
+    course = drive.course(obj:getDirectionVector():normalized()) }
+  say(string.format('autopilot on: holding %03d degrees at this throttle. K or the stick takes it back.',
+    math.floor(math.deg(held.course) % 360 + 0.5)), 5)
+end
+
+-- U: step out onto the deck and walk about, with the autopilot holding the course. The game's walking takes over; get
+-- back to the wheel with Take the Kelpie's wheel on the hire tab, or the game's own get-in key once it is slow.
+local function stepOut()
+  if not s or v.mpVehicleType == 'R' or not seated() then return end
+  if not held then hold() end
+  local cid = cids.h10dc or cids.h9dc
+  if not cid then return end
+  local p = obj:getPosition() + obj:getNodePosition(cid) + obj:getDirectionVectorUp():normalized() * 1.2
+  obj:queueGameEngineLua(string.format('local p = vec3(%.3f, %.3f, %.3f) '
+    .. 'if multiplayer_vehicleSync and multiplayer_vehicleSync.requestWalkingMode then multiplayer_vehicleSync.requestWalkingMode(true, p, nil, true) '
+    .. 'elseif gameplay_walk then gameplay_walk.setWalkingMode(true, p, nil, true) end', p.x, p.y, p.z))
+  say('on deck. The autopilot has the helm; mind your footing at speed.', 5)
 end
 
 local function updateGFX(dt)
@@ -165,9 +192,10 @@ local function updateGFX(dt)
   if lastF then w = (lastF:cross(f) + lastU:cross(u) + lastS:cross(side)) * (0.5 / dt) end
   lastF, lastU, lastS = f, u, side
   if not isOurs() then return hear(open, value('efk_power'), value('efk_speed'), dt) end
-  if not greeted then
+  if not greeted and seated() then
     greeted = true
-    say('W for the jets, S to slow down and go astern, A and D to steer. O opens the bow ramp.', 10)
+    say('W for the jets, S to slow down and go astern, A and D to steer. O opens the bow ramp, K holds the course,'
+      .. ' U steps out on deck.', 10)
   end
 
   local wet = 0
@@ -178,6 +206,13 @@ local function updateGFX(dt)
   local total, mid, I = drive.massProperties(points)
   if not total then return end
   local stick = { throttle = value('throttle_input'), brake = value('brake_input'), steer = value('steering_input') }
+  if held and seated() and drive.letsGo(stick) then
+    held = nil
+    say('autopilot off: the helm is yours.', 3)
+  end
+  if held then stick = drive.holdStick(held, f, w) end
+  electrics.values.efk_hold = held and 1 or 0
+  electrics.values.efk_jet = stick.steer * JET_TURN
   local body = { vel = obj:getVelocity(), w = w, f = f, u = u, total = total, I = I, wet = wet, open = open }
   local F, T, now = drive.update(s, stick, body, dt)
   s.speed = now.speed
@@ -199,5 +234,7 @@ M.init = init
 M.reset = reset
 M.updateGFX = updateGFX
 M.toggle = toggle
+M.hold = hold
+M.stepOut = stepOut
 
 return M

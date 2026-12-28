@@ -1,5 +1,7 @@
 // The EF-5 Kelpie's own controls (MadMerick's tug barge, docs/KELPIE.md). It drives with the game's own throttle, brake
-// and steering; this is the bow, read by lua/controller/efKelpieDrive.lua.
+// and steering; these are the bow, the autopilot and stepping out on deck, read by lua/controller/efKelpieDrive.lua.
 {
-"efk_bow" :{"order": 0.01, "onDown":"local c = controller.getController('efKelpieDrive') if c then c.toggle() end", "title":"Kelpie: bow doors and ramp", "desc":"Open the bow and lower the ramp, or raise it and close the bow"}
+"efk_bow" :{"order": 0.01, "onDown":"local c = controller.getController('efKelpieDrive') if c then c.toggle() end", "title":"Kelpie: bow doors and ramp", "desc":"Open the bow and lower the ramp, or raise it and close the bow"},
+"efk_hold" :{"order": 0.02, "onDown":"local c = controller.getController('efKelpieDrive') if c then c.hold() end", "title":"Kelpie: autopilot", "desc":"Hold the course and throttle as they are, or give the helm back"},
+"efk_walk" :{"order": 0.03, "onDown":"local c = controller.getController('efKelpieDrive') if c then c.stepOut() end", "title":"Kelpie: step out on deck", "desc":"Walk the deck while the autopilot holds the course"}
 }

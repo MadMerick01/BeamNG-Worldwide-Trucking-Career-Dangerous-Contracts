@@ -96,3 +96,13 @@ their spindles, so they turn in place.
   also needs struts to the bow, or it swings across that face and the ramp flops.
 - Nodes must carry their beams in one 1/2000 s step: 40 kg nodes on thirty stiff beams blew the boat apart on spawn.
   `test_kelpie_game.lua` checks all three.
+
+## Autopilot and walking the deck
+
+K (`efk_hold`, gamepad Y) hands the helm to `drive.holdStick`: the throttle and brake as they were, and the helm steering
+back onto the course it had (`drive.course`, clockwise from north). A firm touch of the stick (`drive.letsGo`) by a
+seated driver takes it back; with nobody seated it keeps sailing. U (`efk_walk`) turns the autopilot on and asks the
+game for walking mode on the deck amidships (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
+past the game's stopped-only rule). The game's walker measures its speed against what it stands on, so it can walk a
+moving deck. The game's own get-in key still only works once the boat is slow, so the hire tab's Take the Kelpie's
+wheel is the way back under way. Cameras: `driver` in the captain's chair and `flybridge` on the wheelhouse roof.
