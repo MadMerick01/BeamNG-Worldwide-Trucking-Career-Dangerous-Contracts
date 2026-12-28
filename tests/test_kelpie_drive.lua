@@ -127,4 +127,29 @@ local roll = { { x = 2 * math.pi / 40, y = 0, mag = 1.5, speed = math.pi } }
 T.near(drive.swellHeight(roll, 10, 0, 1), -1.5, 1e-9, 'rolling, the crest has moved on a second later')
 T.near(drive.swellHeight(roll, 10, 0, 2), 1.5, 1e-9, 'and comes round again')
 
+-- The sea under the boat: heading north (+y in these sums), on a wave running along y.
+local north = { x = 0, y = 1, z = 0 }
+local yWave = { { x = 0, y = 2 * math.pi / 40, mag = 1, speed = 0 } }
+local face = drive.sea(yWave, 0, 0, 0, north, { x = 0, y = 0, z = 0 })   -- phase 0: surface rising ahead
+T.check(face.pitch > 0.1, 'on the face of a wave the bow is meant to be up (' .. face.pitch .. ')')
+T.near(face.roll, 0, 1e-9, 'and level across')
+T.near(drive.sea(yWave, 0, 20, 0, north, nil).pitch, -face.pitch, 1e-9, 'on the back of it, bow down')
+local xWave = { { x = 2 * math.pi / 40, y = 0, mag = 1, speed = 0 } }
+T.check(drive.sea(xWave, 0, 0, 0, north, nil).roll < -0.1, 'surface higher to the right (east), it leans left')
+local moving = drive.sea(yWave, 0, 0, 0, north, { x = 0, y = 5, z = 0 })
+T.check(moving.rise > 0 and moving.pitchRate == 0, 'sailing up the face the surface rises under it')
+T.check(drive.sea(yWave, 0, 10, 0, north, { x = 0, y = 5, z = 0 }).pitchRate < 0, 'and over the crest the bow comes down')
+T.eq(drive.sea(nil, 0, 0, 0, north).pitch, 0, 'no swell, the horizon')
+-- update() aims for the wave's tilt: on a wave face, with the boat level, it is pushed bow up; on flat water, not.
+local function pitchPush(sea)
+  local s = drive.new()
+  local body = { vel = { x = 0, y = 0, z = 0 }, w = { x = 0, y = 0, z = 0 }, f = { x = 0, y = -1, z = 0 }, u = { x = 0, y = 0, z = 1 },
+    total = 600000, I = { 1e8, 0, 0, 0, 1e8, 0, 0, 0, 1e8 }, wet = 1, open = false, sea = sea }
+  local _, T = drive.update(s, { throttle = 0, brake = 0, steer = 0 }, body, 1 / 60)
+  return -T.x   -- about right (-x here), + bow up
+end
+T.near(pitchPush(nil), 0, 1e-3, 'level on flat water, left alone')
+T.check(pitchPush({ pitch = 0.2 }) > 1e6, 'on a wave face, tipped bow up')
+T.check(pitchPush({ pitch = 0, pitchRate = 0.1 }) > 1e6, 'and helped to follow the wave as it tips, not held back')
+
 T.done('kelpie drive')

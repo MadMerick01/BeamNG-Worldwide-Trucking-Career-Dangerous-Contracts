@@ -259,7 +259,10 @@ local function updateGFX(dt)
   end
   if held then stick = drive.holdStick(held, f, w) end
   electrics.values.efk_hold = held and 1 or 0
-  local body = { vel = obj:getVelocity(), w = w, f = f, u = u, total = total, I = I, wet = wet, open = open }
+  local vel = obj:getVelocity()
+  local here = waves and obj:getPosition() + vec(mid)
+  local sea = here and drive.sea(waves, here.x, here.y, (obj.getSimTime and obj:getSimTime() or 0) + waveSync, f, vel)
+  local body = { vel = vel, w = w, f = f, u = u, total = total, I = I, wet = wet, open = open, sea = sea }
   local F, T, now = drive.update(s, stick, body, dt)
   s.speed = now.speed
   local push, alpha = drive.rigidPush(F, T, total, I)

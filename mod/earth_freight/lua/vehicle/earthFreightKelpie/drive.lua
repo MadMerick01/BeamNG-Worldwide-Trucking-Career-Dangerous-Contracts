@@ -41,6 +41,33 @@ function M.new() return { power = 0, jet = 0 } end
 
 -- How far the swell's surface is above the still water at x, y (m) at time t (s): waves = { { x, y (wave numbers), mag,
 -- speed } }, the same sum the game's water shader makes (swell.lua). Standing waves have speed 0.
+-- The swell under the boat (MadMerick, 29 Dec: let it ride the waves better): at x, y, time t, for a boat heading along
+-- f (its forward direction) moving at vel, the surface's tilt along and across the boat (pitch: + surface higher ahead,
+-- so bow up; roll: + leaning right, so surface higher to the left) and how fast those change, and how fast the surface
+-- rises (m/s), all as the boat feels them as it moves. update() trims and damps against these, not the horizon, so the
+-- boat tips up the face of a wave and down its back, and on flat water it is as steady as before.
+function M.sea(waves, x, y, t, f, vel)
+  local s = { pitch = 0, roll = 0, pitchRate = 0, rollRate = 0, rise = 0 }
+  if not waves then return s end
+  local fl = math.sqrt(f.x * f.x + f.y * f.y)
+  if fl < 1e-6 then return s end
+  local ax, ay = f.x / fl, f.y / fl                        -- ahead, flat
+  local rx, ry = ay, -ax                                   -- to the right: ahead turned clockwise
+  local along, across, dAlong, dAcross = 0, 0, 0, 0
+  for _, w in ipairs(waves) do
+    local phase = x * w.x + y * w.y + (w.speed or 0) * (t or 0)
+    local seen = (w.speed or 0) + w.x * (vel and vel.x or 0) + w.y * (vel and vel.y or 0)   -- how fast the phase passes
+    local c, sn = math.cos(phase), math.sin(phase)
+    local ka, kr = w.x * ax + w.y * ay, w.x * rx + w.y * ry
+    along, across = along + w.mag * c * ka, across + w.mag * c * kr
+    dAlong, dAcross = dAlong - w.mag * sn * ka * seen, dAcross - w.mag * sn * kr * seen
+    s.rise = s.rise + w.mag * c * seen
+  end
+  s.pitch, s.roll = math.atan(along), -math.atan(across)
+  s.pitchRate, s.rollRate = dAlong / (1 + along * along), -dAcross / (1 + across * across)
+  return s
+end
+
 function M.swellHeight(waves, x, y, t)
   local h = 0
   for _, w in ipairs(waves or {}) do h = h + w.mag * math.sin(x * w.x + y * w.y + (w.speed or 0) * (t or 0)) end
@@ -99,7 +126,8 @@ function M.update(s, stick, body, dt)
   local drag = speed >= 0 and M.ACCEL * (speed / top) ^ 2 or -M.ACCEL * M.REVERSE_SHARE * (speed / M.REVERSE_TOP) ^ 2
   local ahead = (M.ACCEL * s.power - drag) * wet
   local across = -slide * M.SIDE_GRIP * wet
-  local bob = (-body.vel.z * M.HEAVE_DAMP + M.RISE * 9.81 * clamp(speed / M.TOP, 0, 1) ^ 2) * wet
+  local sea = body.sea or {}
+  local bob = (-(body.vel.z - (sea.rise or 0)) * M.HEAVE_DAMP + M.RISE * 9.81 * clamp(speed / M.TOP, 0, 1) ^ 2) * wet
   local F = mul(add(add(mul(flatF, ahead), mul(side, across)), v(0, 0, bob)), body.total)
 
   -- Turning: the jets swing the stern to hold the rate asked for.
@@ -114,10 +142,12 @@ function M.update(s, stick, body, dt)
   local right = cross(f, u)
   local roll = -math.asin(clamp(right.z, -1, 1))           -- + = leaning right
   local lean = clamp(-rate * speed / 9.81 * M.LEAN, -M.LEAN_MOST, M.LEAN_MOST)
-  local rolling = mul(f, about(f) * (M.LEAN_GAIN * (lean - roll) - M.ROLL_DAMP * dot(body.w, f)) * wet)
+  local rolling = mul(f, about(f) * (M.LEAN_GAIN * (lean + (sea.roll or 0) - roll)
+    - M.ROLL_DAMP * (dot(body.w, f) - (sea.rollRate or 0))) * wet)
   local pitch = math.asin(clamp(f.z, -1, 1))               -- + = bow up
   local lift = M.BOW_UP * clamp(speed / M.TOP, 0, 1)
-  local pitching = mul(right, about(right) * (M.PITCH_GAIN * (lift - pitch) - M.PITCH_DAMP * dot(body.w, right)) * wet)
+  local pitching = mul(right, about(right) * (M.PITCH_GAIN * (lift + (sea.pitch or 0) - pitch)
+    - M.PITCH_DAMP * (dot(body.w, right) - (sea.pitchRate or 0))) * wet)
   now.rate, now.lean, now.jet = rate, lean, -steer
   return F, add(add(yaw, rolling), pitching), now
 end

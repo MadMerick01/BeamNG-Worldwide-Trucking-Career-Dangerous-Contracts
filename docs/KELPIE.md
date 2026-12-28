@@ -145,3 +145,11 @@ which Lua can't read; it does use world coordinates, `mul(modelMat, undulateData
 tiles). The Kelpie uses `obj:getSimTime()` plus a sync from the hired card's Sync slider (0 to 13.4 s), which the
 player slides until the boat rises as each crest reaches it. The Rolling box switches back to standing waves, which
 need no clock. Whether the two clocks keep step (pausing, slow motion) is to be seen in game.
+
+Riding the waves (MadMerick, 29 Dec, "less damping may let the boat ride the waves better"): heave was already
+following the swell (its natural period is about 2.6 s, the waves' 6.7 s), but the trim and the roll and pitch damping
+worked against the horizon, so the boat only tilted about three quarters as much as the waves, and late.
+`drive.sea` now works out the surface's tilt along and across the boat under its centre, how fast that tilt changes
+as the waves pass and the boat sails through them, and how fast the surface rises. `update()` aims for that tilt (plus
+the bow lift and the lean into turns) and damps only against moving differently from the water, heave included. On flat
+water it behaves as before.
