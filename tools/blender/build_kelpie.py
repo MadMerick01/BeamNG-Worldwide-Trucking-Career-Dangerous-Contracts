@@ -894,7 +894,6 @@ def build_wheelhouse():
     band(lining, [Vector(p) for p in offset_ring(bottom, 0.14)], [Vector(p) for p in offset_ring(top, 0.14)], WH_Z0 + 0.04, GZ0, 0.03, 'interior')
     lining.to_object('efk_wheelhouse_lining')
     # Window posts at every corner and between panes.
-    g = Mesh()
     lo, hi = ring_at(bottom, top, GZ0), ring_at(bottom, top, GZ1)
     n = len(lo)
     for i in range(n):
@@ -904,9 +903,7 @@ def build_wheelhouse():
         for q in range(k + (0 if True else 1)):
             a0, a1 = lo[i].lerp(lo[j], q / k), hi[i].lerp(hi[j], q / k)
             m.beam((*a0, GZ0), (*a1, GZ1), 0.11, 0.16, 'charcoal')
-        il, ih = offset_ring(lo, 0.06), offset_ring(hi, 0.06)
-        v = [(*lo[i], GZ0), (*lo[j], GZ0), (*il[j], GZ0), (*il[i], GZ0), (*hi[i], GZ1), (*hi[j], GZ1), (*ih[j], GZ1), (*ih[i], GZ1)]
-        g.solid(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'glass')
+        # No glass in the frames (MadMerick, 29 Dec: open windows see better): the wheelhouse is open between its posts.
     # Roof with a sun visor all round, and a floor.
     roof = [(p.x, p.y) for p in offset_ring(ring_at(bottom, top, WH_ROOF), -0.35)]
     m.prism(roof, WH_Z1 - 0.02, WH_ROOF, 'roofgrey')
@@ -923,7 +920,6 @@ def build_wheelhouse():
         y = 7.3 - 0.38 * (8.7 - WH_Z0) / (WH_Z1 - WH_Z0) - 0.03
         m.beam((x, y, 7.75), (x + 0.35, y - 0.06, 8.7), 0.02, 0.02, 'dark')
     m.to_object('efk_wheelhouse', bevel=0.025)
-    g.to_object('efk_wheelhouse_glass')
     # Rail round the roof.
     r = Mesh()
     rp = [Vector((p[0], p[1], WH_ROOF)) for p in offset_ring([Vector(q) for q in roof], 0.12)]
@@ -1616,7 +1612,7 @@ def build(game=False):
     build_mast()
     build_stacks()
     build_aft_deck()
-    build_thrusters()
+    # No jets on the transom (MadMerick, 29 Dec: "the boat looks better without them"): it drives as before.
     build_hull_text()
     build_details()
     build_bridge()
@@ -1628,7 +1624,7 @@ def build(game=False):
 # --- The game's model --------------------------------------------------------------------------------------------------
 # What the game draws, by mesh (make_kelpie_jbeam.py hangs each on its nodes). The bow doors and the two ramp pieces turn,
 # so each is its own mesh with its origin on its hinge; everything else rides on the frame.
-MOVING = ('efk_bowdoor_l', 'efk_bowdoor_r', 'efk_ramp_1', 'efk_ramp_2', 'efk_radar', 'efk_jet_l', 'efk_jet_r')
+MOVING = ('efk_bowdoor_l', 'efk_bowdoor_r', 'efk_ramp_1', 'efk_ramp_2', 'efk_radar')
 # The concept paints the hull by height in one material. The game's materials are one colour each, so the hull is cut at
 # those heights and each band gets its own: red antifouling below the waterline, a charcoal boot-top, ferry-green topsides and
 # a charcoal sheer band on the bulwark tops.

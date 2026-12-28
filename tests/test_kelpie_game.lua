@@ -249,13 +249,10 @@ end
 T.check(checked > 300, 'the ramp is held by its struts (' .. checked .. ')')
 T.check(worst < 1e-9, 'every strut is set to the ramp open')
 T.check(#sounds >= 2, 'it sounds')
--- The radar turns by itself and the jet nozzles swing with the helm.
+-- The radar turns by itself.
 local r0 = electrics.values.efk_radar
-electrics.values.steering_input = 1
 c.updateGFX(1 / 60)
 T.check(electrics.values.efk_radar ~= r0, 'the radar turns')
-T.near(electrics.values.efk_jet, 25, 1e-9, 'full helm swings the jets 25 degrees')
-electrics.values.steering_input = 0
 -- It closes again, and a reset leaves it shut.
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
@@ -301,6 +298,16 @@ wx, wy, wz = tonumber(wx), tonumber(wy), tonumber(wz)
 T.check(wy < 6 and wy > -10, 'ahead of the casing: y ' .. wy)
 T.check(wx > 2 and wx < 4.5, 'to port of the truck, inside the bulwark: x ' .. wx)
 T.check(wz > 1.5 and wz < 3, 'just above the deck: z ' .. wz)
+-- The game sets a new walker down clear of every vehicle's box, under the hull: for a moment it is put back on the deck.
+local before = #engine
+for _ = 1, 60 do c.updateGFX(1 / 60) end
+local back = engine[#engine]
+T.check(#engine > before and back:find('getCurrentUnicycle', 1, true) and back:find('setPosRot', 1, true), 'the walker is put back on the deck')
+T.check(back:find(string.format('%.3f, %.3f, %.3f', wx, wy, wz), 1, true) ~= nil, 'at the same spot')
+for _ = 1, 60 * 3 do c.updateGFX(1 / 60) end
+local settled = #engine
+for _ = 1, 60 do c.updateGFX(1 / 60) end
+T.eq(#engine, settled, 'and then left to walk')
 playerInfo.anyPlayerSeated = false
 electrics.values.steering_input = 1
 c.updateGFX(1 / 60)

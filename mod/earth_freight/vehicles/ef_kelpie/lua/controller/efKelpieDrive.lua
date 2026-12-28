@@ -14,7 +14,7 @@ local bow = require('earthFreightKelpie/bow')
 local STEP = 1 / 2000            -- one physics step
 local OPEN_BELOW = 3             -- m/s: the bow opens only this slowly
 local RADAR_TURN = 144           -- degrees a second the radar scanner turns (24 rpm)
-local JET_TURN = 25              -- degrees the jet nozzles swing at full helm
+local PLACE_FOR, PLACE_EVERY = 2.5, 0.2   -- seconds: how long, and how often, U puts the walker back on the deck
 local BOTTOM = { k = true, bl = true, br = true }   -- the hull nodes whose wetting says how much it floats
 local SOUNDS = {
   engine = '/vehicles/ef_kelpie/sounds/diesel.ogg', motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg',
@@ -26,9 +26,10 @@ local moving, set, weighed = nil, nil, 0
 local lastF, lastU, lastS, ours, greeted
 local sounds, lastOpen, quiet = {}, 0, 0
 local radar = 0
+local placing = nil              -- U: { left, next } while the walker is being put on the deck
 local held = nil                 -- the autopilot: { throttle, brake, course, free } while it has the helm
 local DECK_SPOT = { y = 2.5, out = 0.65, up = 1.0 }  -- U puts you here: open deck ahead of the engine casing, to port
-local KEYS = 'W jets ahead, S slow and astern, A and D steer, O bow ramp, K autopilot, U walk the deck, C cameras.'
+local KEYS = 'W ahead, S slow and astern, A and D steer, O bow ramp, K autopilot, U walk the deck, C cameras.'
 
 local function say(words, seconds) if gui and gui.message then gui.message('Kelpie: ' .. words, seconds or 5, 'efKelpie') end end
 local function value(name) return tonumber(electrics.values[name]) or 0 end
@@ -175,16 +176,38 @@ local function deckNodes()
   return centre, edge
 end
 
+-- Where U puts the walker, in the world: the open deck ahead of the engine casing, beside where a truck parks.
+local function deckSpot()
+  local centre, edge = deckNodes()
+  if not centre then return nil end
+  local a, b = obj:getNodePosition(centre), obj:getNodePosition(edge)
+  return obj:getPosition() + a + (b - a) * DECK_SPOT.out + obj:getDirectionVectorUp():normalized() * DECK_SPOT.up
+end
+
+-- The game puts a new walker somewhere clear of every vehicle's box (spawn.safeTeleport), and the Kelpie's box holds its
+-- whole deck: it came out under the hull (MadMerick, 29 Dec). So for a moment after U, the walker is put straight back
+-- on the deck wherever the game left it.
+local function placeWalker(dt)
+  if not placing then return end
+  placing.left, placing.next = placing.left - dt, placing.next - dt
+  if placing.left <= 0 then placing = nil return end
+  if placing.next > 0 then return end
+  placing.next = PLACE_EVERY
+  local p = deckSpot()
+  if not p then return end
+  obj:queueGameEngineLua(string.format('local u = gameplay_walk and gameplay_walk.getCurrentUnicycle and gameplay_walk.getCurrentUnicycle(0) '
+    .. 'if u then local p = vec3(%.3f, %.3f, %.3f) if (u:getPosition() - p):length() > 1.5 then u:setPosRot(p.x, p.y, p.z, 0, 0, 0, 1) end end',
+    p.x, p.y, p.z))
+end
+
 -- U: step out onto the deck and walk about, with the autopilot holding the course. The game's walking takes over; get
 -- back to the wheel with Take the Kelpie's wheel on the hire tab, or the game's own get-in key once it is slow.
 local function stepOut()
   if not s or v.mpVehicleType == 'R' or not seated() then return end
   if not held then hold() end
-  -- The open deck ahead of the engine casing, beside where a truck parks: inside the casing the walker fell through.
-  local centre, edge = deckNodes()
-  if not centre then return end
-  local a, b = obj:getNodePosition(centre), obj:getNodePosition(edge)
-  local p = obj:getPosition() + a + (b - a) * DECK_SPOT.out + obj:getDirectionVectorUp():normalized() * DECK_SPOT.up
+  local p = deckSpot()
+  if not p then return end
+  placing = { left = PLACE_FOR, next = PLACE_EVERY }
   obj:queueGameEngineLua(string.format('local p = vec3(%.3f, %.3f, %.3f) '
     .. 'if multiplayer_vehicleSync and multiplayer_vehicleSync.requestWalkingMode then multiplayer_vehicleSync.requestWalkingMode(true, p, nil, true) '
     .. 'elseif gameplay_walk then gameplay_walk.setWalkingMode(true, p, nil, true) end', p.x, p.y, p.z))
@@ -202,10 +225,10 @@ local function updateGFX(dt)
   end
   local open = value('efk_open')
   place(open)
-  -- The radar scanner turns, and the jet nozzles swing with the helm (their meshes' props in ef_kelpie.jbeam).
+  -- The radar scanner turns (its mesh's prop in ef_kelpie.jbeam).
   radar = (radar + dt * RADAR_TURN) % 360
   electrics.values.efk_radar = radar
-  electrics.values.efk_jet = value('steering_input') * JET_TURN
+  placeWalker(dt)
 
   local list = nodeList(dt)
   local f, u = obj:getDirectionVector():normalized(), obj:getDirectionVectorUp():normalized()
@@ -234,7 +257,6 @@ local function updateGFX(dt)
   end
   if held then stick = drive.holdStick(held, f, w) end
   electrics.values.efk_hold = held and 1 or 0
-  electrics.values.efk_jet = stick.steer * JET_TURN
   local body = { vel = obj:getVelocity(), w = w, f = f, u = u, total = total, I = I, wet = wet, open = open }
   local F, T, now = drive.update(s, stick, body, dt)
   s.speed = now.speed

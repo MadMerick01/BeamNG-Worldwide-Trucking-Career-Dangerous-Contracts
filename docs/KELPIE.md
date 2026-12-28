@@ -27,7 +27,7 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 - `make_kelpie_jbeam.py` works out how much hull is under the drawn waterline (585 m³) and makes the empty boat weigh
   115% of that in fresh water, 673 t. The game's water holds a hull up harder than real water: at 90% (527 t) it rode
   0.4 m high, the antifouling and the jets out of the water. Under way `drive.RISE` lifts it about 0.6 m at full speed
-  and the bow lifts 1.5°, so the stern doesn't squat and the jets' nozzles, their middles on the waterline, come clear. The weight is low, and leaned along the boat so its
+  and the bow lifts 1.5°, so the stern doesn't squat. The weight is low, and leaned along the boat so its
   middle sits over the middle of the hull under water: it floats level.
 - Bulwarks and the engine-room casing are collision triangles on frame nodes, so a truck can't drive off the side or
   through the house. The frame's beams are very stiff and take a beaching at speed before they bend.
@@ -84,9 +84,10 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 
 ## Small moving parts
 
-Besides the bow, three meshes turn by props on the hull's frame nodes: `efk_radar` (electrics `efk_radar`, 24 rpm all the
-time) and the two jet nozzles `efk_jet_l` and `efk_jet_r` (electrics `efk_jet`, the helm times 25 degrees). Their origins sit on
-their spindles, so they turn in place.
+Besides the bow, the radar scanner `efk_radar` turns by a prop on the hull's frame nodes (electrics `efk_radar`, 24 rpm
+all the time), on its own post at the front of the wheelhouse roof. Its origin sits on its spindle, so it turns in place.
+The jets are inside the hull: MadMerick liked the transom better without nozzles (29 Dec), and the wheelhouse has no
+glass, for a clear view from the wheel.
 
 ## Lessons from the first drives
 
@@ -106,7 +107,9 @@ often let go right after), and the helm steering back onto the course it had (`d
 firm touch of the stick (`drive.letsGo`) by a seated driver takes it back, but only once the stick has been let go after
 K, so holding W through K doesn't switch it straight off. With nobody seated it keeps sailing. U (`efk_walk`) turns the autopilot on and asks the
 game for walking mode on the open deck ahead of the engine casing, to port of where a truck parks (`DECK_SPOT`: put
-inside the casing, the walker fell through the hull) (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
+inside the casing, the walker fell through the hull). The game sets a new walker down clear of every vehicle's
+bounding box (`spawn.safeTeleport`), which holds the whole deck, so for 2.5 s after U the controller puts it back on the
+deck spot with `setPosRot` whenever it is more than 1.5 m away (`gameplay_walk.setWalkingMode`, or BeamMP's `requestWalkingMode`, forced
 past the game's stopped-only rule). The game's walker measures its speed against what it stands on, so it can walk a
 moving deck. The game's own get-in key still only works once the boat is slow, so the hire tab's Take the Kelpie's
 wheel is the way back under way. Cameras: `driver` in the captain's chair and `flybridge` on the wheelhouse roof.
