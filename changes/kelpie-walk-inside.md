@@ -1,1 +1,0 @@
-- **You can now walk inside the Kelpie: in through the open doorway at the front of the house, up the stairs between the engines, through the crew house and up to the bridge.** There are open doorways into the engine room at the sides too, and a new doorway at the back of the wheelhouse.

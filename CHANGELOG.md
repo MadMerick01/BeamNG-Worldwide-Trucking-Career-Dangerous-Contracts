@@ -6,6 +6,12 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 550 · 28 Dec 2026
+
+- **The Kelpie's sea now always has a gentle 0.6 m rolling swell, and goes calm while the bow ramp is open so you can drive a truck on.** The swell comes back once the bow shuts. The Sync slider and the Rolling box are gone.
+- **The Kelpie now pitches and rolls with the swell, tipping its bow up each wave face and down the back, instead of staying stiffly level.** It is just as steady as before on calm water.
+- **You can now walk inside the Kelpie: in through the open doorway at the front of the house, up the stairs between the engines, through the crew house and up to the bridge.** There are open doorways into the engine room at the sides too, and a new doorway at the back of the wheelhouse.
+
 ## Build 549 · 28 Dec 2026
 
 - **Fixed: U now puts you on the Kelpie's deck instead of under the boat.**
