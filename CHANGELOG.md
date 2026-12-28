@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 551 · 28 Dec 2026
+
+- **Sharper hull finish.** Added hull plate seams, engine-room service runs, fastened access plates, clear deck stencils, and towing-winch cable grooves.
+
 ## Build 550 · 28 Dec 2026
 
 - **The Kelpie's sea now always has a gentle 0.6 m rolling swell, and goes calm while the bow ramp is open so you can drive a truck on.** The swell comes back once the bow shuts. The Sync slider and the Rolling box are gone.
