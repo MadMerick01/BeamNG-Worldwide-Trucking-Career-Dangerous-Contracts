@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 548 · 28 Dec 2026
+
+- **Fixed: the Kelpie's autopilot and walking the deck.** K now keeps the boat going even if you were holding W when you pressed it, and U puts you on the open deck instead of under the boat.
+- The Kelpie's wheelhouse windows are clear now, so you can see the bow and where you're going.
+- The Kelpie has a low diesel rumble instead of a turbine whine.
+- The Kelpie's keys are on a card above the wheel and on the dash while you're at the wheel.
+- The Kelpie's radar scanner now turns on its own post at the front of the roof, instead of through the mast.
+
 ## Build 547 · 28 Dec 2026
 
 - **New: walk the Kelpie's deck while it sails.** Press K for an autopilot that holds your course and speed, and U to step out onto the deck. Take the Kelpie's wheel on the hire tab puts you back at the helm. The camera key now also has a view from the wheelhouse roof, and the bridge view sits further forward with a wider angle.
