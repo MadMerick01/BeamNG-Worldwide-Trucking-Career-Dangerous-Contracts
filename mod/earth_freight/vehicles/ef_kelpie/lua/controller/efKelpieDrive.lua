@@ -17,7 +17,7 @@ local RADAR_TURN = 144           -- degrees a second the radar scanner turns (24
 local JET_TURN = 25              -- degrees the jet nozzles swing at full helm
 local BOTTOM = { k = true, bl = true, br = true }   -- the hull nodes whose wetting says how much it floats
 local SOUNDS = {
-  engine = '/vehicles/ef_packhorse/sounds/turbine.ogg', motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg',
+  engine = '/vehicles/ef_kelpie/sounds/diesel.ogg', motor = '/vehicles/ef_packhorse/sounds/ramp_motor.ogg',
   latch = '/vehicles/ef_packhorse/sounds/ramp_latch.ogg',
 }
 
@@ -26,7 +26,9 @@ local moving, set, weighed = nil, nil, 0
 local lastF, lastU, lastS, ours, greeted
 local sounds, lastOpen, quiet = {}, 0, 0
 local radar = 0
-local held = nil                 -- the autopilot: { throttle, brake, course } while it has the helm
+local held = nil                 -- the autopilot: { throttle, brake, course, free } while it has the helm
+local DECK_SPOT = { y = 2.5, out = 0.65, up = 1.0 }  -- U puts you here: open deck ahead of the engine casing, to port
+local KEYS = 'W jets ahead, S slow and astern, A and D steer, O bow ramp, K autopilot, U walk the deck, C cameras.'
 
 local function say(words, seconds) if gui and gui.message then gui.message('Kelpie: ' .. words, seconds or 5, 'efKelpie') end end
 local function value(name) return tonumber(electrics.values[name]) or 0 end
@@ -108,7 +110,8 @@ local function hear(open, power, speed, dt)
   local engine = source('engine', true)
   if engine then
     local load = math.abs(power)
-    obj:setVolumePitchCT(engine, 0.25 + 0.55 * load, 0.45 + 0.35 * load + 0.25 * math.min(1, math.abs(speed) / drive.TOP), 0, 0)
+    -- The diesels (tools/make_kelpie_sounds.py): a slow idle rumble, rising to about 1150 rpm flat out.
+    obj:setVolumePitchCT(engine, 0.45 + 0.5 * load, 0.8 + 0.5 * load + 0.15 * math.min(1, math.abs(speed) / drive.TOP), 0, 0)
   end
 end
 
@@ -149,10 +152,27 @@ local function hold()
     say('autopilot off: the helm is yours.', 3)
     return
   end
-  held = { throttle = value('throttle_input'), brake = value('brake_input'),
-    course = drive.course(obj:getDirectionVector():normalized()) }
+  -- What the jets are doing now, so letting go of W after K keeps it going. The stick takes the helm back only once
+  -- it has been let go: holding W while pressing K doesn't switch it straight off again.
+  local power = s.power or 0
+  held = { throttle = math.max(value('throttle_input'), power > 0.02 and power or 0),
+    brake = power < -0.02 and math.min(1, -power / drive.REVERSE_SHARE) or 0,
+    course = drive.course(obj:getDirectionVector():normalized()), free = false }
   say(string.format('autopilot on: holding %03d degrees at this throttle. K or the stick takes it back.',
     math.floor(math.deg(held.course) % 360 + 0.5)), 5)
+end
+
+-- The deck's centre and port edge nodes at the station nearest DECK_SPOT.y, where they were built.
+local function deckNodes()
+  local best, centre, edge
+  for _, n in pairs(v.data.nodes) do
+    local station = type(n.name) == 'string' and n.name:match('^h(%d+)dc$')
+    if station and cids['h' .. station .. 'dl'] then
+      local d = math.abs(spot(n).y - DECK_SPOT.y)
+      if not best or d < best then best, centre, edge = d, n.cid, cids['h' .. station .. 'dl'] end
+    end
+  end
+  return centre, edge
 end
 
 -- U: step out onto the deck and walk about, with the autopilot holding the course. The game's walking takes over; get
@@ -160,9 +180,11 @@ end
 local function stepOut()
   if not s or v.mpVehicleType == 'R' or not seated() then return end
   if not held then hold() end
-  local cid = cids.h10dc or cids.h9dc
-  if not cid then return end
-  local p = obj:getPosition() + obj:getNodePosition(cid) + obj:getDirectionVectorUp():normalized() * 1.2
+  -- The open deck ahead of the engine casing, beside where a truck parks: inside the casing the walker fell through.
+  local centre, edge = deckNodes()
+  if not centre then return end
+  local a, b = obj:getNodePosition(centre), obj:getNodePosition(edge)
+  local p = obj:getPosition() + a + (b - a) * DECK_SPOT.out + obj:getDirectionVectorUp():normalized() * DECK_SPOT.up
   obj:queueGameEngineLua(string.format('local p = vec3(%.3f, %.3f, %.3f) '
     .. 'if multiplayer_vehicleSync and multiplayer_vehicleSync.requestWalkingMode then multiplayer_vehicleSync.requestWalkingMode(true, p, nil, true) '
     .. 'elseif gameplay_walk then gameplay_walk.setWalkingMode(true, p, nil, true) end', p.x, p.y, p.z))
@@ -192,11 +214,10 @@ local function updateGFX(dt)
   if lastF then w = (lastF:cross(f) + lastU:cross(u) + lastS:cross(side)) * (0.5 / dt) end
   lastF, lastU, lastS = f, u, side
   if not isOurs() then return hear(open, value('efk_power'), value('efk_speed'), dt) end
-  if not greeted and seated() then
-    greeted = true
-    say('W for the jets, S to slow down and go astern, A and D to steer. O opens the bow ramp, K holds the course,'
-      .. ' U steps out on deck.', 10)
-  end
+  -- The keys, each time someone takes the wheel.
+  local sitting = seated()
+  if sitting and not greeted then say(KEYS, 12) end
+  greeted = sitting
 
   local wet = 0
   for _, cid in ipairs(bottom) do if obj:inWater(cid) then wet = wet + 1 end end
@@ -206,7 +227,8 @@ local function updateGFX(dt)
   local total, mid, I = drive.massProperties(points)
   if not total then return end
   local stick = { throttle = value('throttle_input'), brake = value('brake_input'), steer = value('steering_input') }
-  if held and seated() and drive.letsGo(stick) then
+  if held and not held.free and not drive.letsGo(stick) then held.free = true end
+  if held and held.free and seated() and drive.letsGo(stick) then
     held = nil
     say('autopilot off: the helm is yours.', 3)
   end

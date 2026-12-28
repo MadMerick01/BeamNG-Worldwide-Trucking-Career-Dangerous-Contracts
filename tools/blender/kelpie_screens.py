@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the pictures on the EF-5 Kelpie's bridge screens (docs/KELPIE.md): radar, chart, engines, conning and the alarm
-panel. Plain Python, no libraries: build_kelpie.py and make_kelpie_jbeam.py both call write_all().
+"""Draws the pictures on the EF-5 Kelpie's bridge screens (docs/KELPIE.md): radar, chart, engines, conning, the alarm
+panel, and the controls card over the helm. Plain Python, no libraries: build_kelpie.py and make_kelpie_jbeam.py both call write_all().
 
     python tools/blender/kelpie_screens.py [folder]
 """
@@ -11,7 +11,37 @@ import zlib
 from pathlib import Path
 
 W, H = 512, 352
-SCREENS = ('radar', 'chart', 'engines', 'conning', 'alarms')
+SCREENS = ('radar', 'chart', 'engines', 'conning', 'alarms', 'keys')
+SIZES = {'keys': (768, 240)}
+
+# A 5 by 7 pixel font for the controls card: each letter is 7 rows of 5 bits, the top row first.
+FONT = {
+    'A': '01110 10001 10001 11111 10001 10001 10001', 'B': '11110 10001 10001 11110 10001 10001 11110',
+    'C': '01110 10001 10000 10000 10000 10001 01110', 'D': '11110 10001 10001 10001 10001 10001 11110',
+    'E': '11111 10000 10000 11110 10000 10000 11111', 'F': '11111 10000 10000 11110 10000 10000 10000',
+    'G': '01110 10001 10000 10111 10001 10001 01111', 'H': '10001 10001 10001 11111 10001 10001 10001',
+    'I': '01110 00100 00100 00100 00100 00100 01110', 'J': '00111 00010 00010 00010 00010 10010 01100',
+    'K': '10001 10010 10100 11000 10100 10010 10001', 'L': '10000 10000 10000 10000 10000 10000 11111',
+    'M': '10001 11011 10101 10101 10001 10001 10001', 'N': '10001 11001 10101 10011 10001 10001 10001',
+    'O': '01110 10001 10001 10001 10001 10001 01110', 'P': '11110 10001 10001 11110 10000 10000 10000',
+    'Q': '01110 10001 10001 10001 10101 10010 01101', 'R': '11110 10001 10001 11110 10100 10010 10001',
+    'S': '01111 10000 10000 01110 00001 00001 11110', 'T': '11111 00100 00100 00100 00100 00100 00100',
+    'U': '10001 10001 10001 10001 10001 10001 01110', 'V': '10001 10001 10001 10001 10001 01010 00100',
+    'W': '10001 10001 10001 10101 10101 10101 01010', 'X': '10001 10001 01010 00100 01010 10001 10001',
+    'Y': '10001 10001 01010 00100 00100 00100 00100', 'Z': '11111 00001 00010 00100 01000 10000 11111',
+    '0': '01110 10001 10011 10101 11001 10001 01110', '1': '00100 01100 00100 00100 00100 00100 01110',
+    '2': '01110 10001 00001 00010 00100 01000 11111', '3': '11110 00001 00001 01110 00001 00001 11110',
+    '4': '00010 00110 01010 10010 11111 00010 00010', '5': '11111 10000 11110 00001 00001 10001 01110',
+    '6': '00110 01000 10000 11110 10001 10001 01110', '7': '11111 00001 00010 00100 01000 01000 01000',
+    '8': '01110 10001 10001 01110 10001 10001 01110', '9': '01110 10001 10001 01111 00001 00010 01100',
+    '/': '00001 00010 00010 00100 01000 01000 10000', '<': '00010 00100 01000 10000 01000 00100 00010',
+    ':': '00000 01100 01100 00000 01100 01100 00000', '-': '00000 00000 00000 11111 00000 00000 00000',
+    '.': '00000 00000 00000 00000 00000 01100 01100', ',': '00000 00000 00000 00000 01100 00100 01000',
+    ' ': '00000 00000 00000 00000 00000 00000 00000',
+}
+# The controls card (efKelpieDrive.lua's keys): what MadMerick asked for in the wheelhouse, 28 Dec.
+KEYS = (('W', 'JETS AHEAD'), ('S', 'SLOW, ASTERN'), ('A D', 'STEER'), ('O', 'BOW RAMP < 11 KM/H'),
+        ('K', 'AUTOPILOT'), ('U', 'WALK THE DECK'), ('C', 'CAMERA VIEWS'), ('', 'STEER TO CANCEL'))
 
 
 class Canvas:
@@ -96,6 +126,17 @@ class Canvas:
         """A row of n short dashes standing in for small words."""
         for i in range(n):
             self.rect(x + i * (h * 1.6), y, x + i * (h * 1.6) + h * (1.0 + (i * 7 % 3) * 0.2), y + h * 0.6, rgb)
+
+    def words(self, text, x, y, scale, rgb):
+        """Capital letters in FONT, scale pixels to a font pixel; returns where the next letter would go."""
+        for ch in text.upper():
+            rows = FONT.get(ch, FONT[' ']).split()
+            for r, bits in enumerate(rows):
+                for c, bit in enumerate(bits):
+                    if bit == '1':
+                        self.rect(x + c * scale, y + r * scale, x + (c + 1) * scale, y + (r + 1) * scale, rgb)
+            x += 6 * scale
+        return x
 
     def png(self, path):
         raw = b''.join(b'\x00' + bytes(max(0, min(255, int(c))) for p in self.px[y * self.w:(y + 1) * self.w] for c in p)
@@ -232,6 +273,21 @@ def alarms():
             c.rect(x0, y0, x0 + 74, y0 + 72, (34, 38, 44))
             c.rect(x0 + 6, y0 + 6, x0 + 68, y0 + 40, rgb)
             c.text(x0 + 8, y0 + 50, 4, (200, 205, 210), 6)
+    return c
+
+
+def keys():
+    w, h = SIZES['keys']
+    c = Canvas(w, h, (14, 18, 24))
+    c.frame(3, 3, w - 3, h - 3, (60, 150, 200), 3)
+    c.words('KELPIE CONTROLS', 18, 14, 3, (120, 200, 240))
+    c.rect(18, 42, w - 18, 44, (60, 90, 110))
+    for i, (key, what) in enumerate(KEYS):
+        x0, y0 = 18 + (i // 4) * (w // 2), 56 + (i % 4) * 44
+        if key:
+            right = c.words(key, x0 + 6, y0 + 4, 3, (255, 200, 60))
+            c.frame(x0, y0, max(right - 3, x0 + 30), y0 + 31, (255, 200, 60), 2)
+        c.words(what, x0 + 84, y0 + 6, 3, (225, 232, 238))
     return c
 
 

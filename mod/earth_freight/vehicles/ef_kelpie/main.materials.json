@@ -404,10 +404,10 @@
   "Stages": [
    {
     "baseColorFactor": [
-     0.7674,
-     0.8434,
-     0.8434,
-     0.25
+     0.1897,
+     0.2348,
+     0.2478,
+     0.22
     ],
     "roughnessFactor": 0.02,
     "metallicFactor": 0.0
@@ -418,8 +418,7 @@
   ],
   "translucent": true,
   "translucentBlendOp": "LerpAlpha",
-  "translucentZWrite": false,
-  "doubleSided": true
+  "translucentZWrite": false
  },
  "efk_darkglass": {
   "name": "efk_darkglass",
@@ -838,6 +837,30 @@
    {
     "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_alarms.png",
     "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_alarms.png",
+    "emissiveFactor": [
+     1,
+     1,
+     1
+    ],
+    "roughnessFactor": 0.15,
+    "metallicFactor": 0,
+    "useAnisotropic": true
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_screen_keys": {
+  "name": "efk_screen_keys",
+  "mapTo": "efk_screen_keys",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorMap": "/vehicles/ef_kelpie/textures/efk_screen_keys.png",
+    "emissiveMap": "/vehicles/ef_kelpie/textures/efk_screen_keys.png",
     "emissiveFactor": [
      1,
      1,

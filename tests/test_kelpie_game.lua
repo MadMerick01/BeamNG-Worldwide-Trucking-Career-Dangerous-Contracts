@@ -274,10 +274,31 @@ electrics.values.steering_input = 0.6
 c.updateGFX(1 / 60)
 electrics.values.steering_input = 0
 T.eq(electrics.values.efk_hold, 0, 'the stick takes the helm back')
+-- Holding W while pressing K (MadMerick, 28 Dec: "i dont think autopilot K is working"): it stays on, and keeps going
+-- after W is let go.
+electrics.values.throttle_input = 1
+for _ = 1, 60 do c.updateGFX(1 / 60) end
+c.hold()
+for _ = 1, 30 do c.updateGFX(1 / 60) end
+T.eq(electrics.values.efk_hold, 1, 'W held through K: the autopilot stays on')
+electrics.values.throttle_input = 0
+for _ = 1, 60 * 3 do c.updateGFX(1 / 60) end
+T.eq(electrics.values.efk_hold, 1, 'still on once W is let go')
+T.check(electrics.values.efk_power > 0.5, 'and the jets keep going (' .. tostring(electrics.values.efk_power) .. ')')
+electrics.values.throttle_input = 1
+c.updateGFX(1 / 60)
+electrics.values.throttle_input = 0
+T.eq(electrics.values.efk_hold, 0, 'W pressed again takes the helm back')
 -- U: out onto the deck, with the autopilot on, and nobody at the wheel it keeps going.
 c.stepOut()
 T.check(engine[#engine] and engine[#engine]:find('setWalkingMode%(true') and engine[#engine]:find('requestWalkingMode%(true'),
   'it asks the game to walk on deck, alone or in multiplayer')
+local wx, wy, wz = engine[#engine]:match('vec3%(([%-%d%.]+), ([%-%d%.]+), ([%-%d%.]+)%)')
+wx, wy, wz = tonumber(wx), tonumber(wy), tonumber(wz)
+-- On the open deck ahead of the engine casing (inside it the walker fell through the hull), to port of a parked truck.
+T.check(wy < 6 and wy > -10, 'ahead of the casing: y ' .. wy)
+T.check(wx > 2 and wx < 4.5, 'to port of the truck, inside the bulwark: x ' .. wx)
+T.check(wz > 1.5 and wz < 3, 'just above the deck: z ' .. wz)
 playerInfo.anyPlayerSeated = false
 electrics.values.steering_input = 1
 c.updateGFX(1 / 60)

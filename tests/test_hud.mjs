@@ -1730,6 +1730,7 @@ test('Kelpie: its tab hires it, then one button switches between the truck and t
     a.scope.kelpieControl(which)
     assert.equal(a.commands.at(-1), fixed("kelpieControl('" + which + "')"), which + ' sent')
   }
+  assert.match(html, /ef-kelpie-banner-keys[^]{0,400}<b>K<\/b> autopilot[^]{0,100}<b>U<\/b> walk the deck/, 'the keys at the wheel, on the banner too')
   const sent = a.commands.length
   a.scope.kelpieControl('sink')
   assert.equal(a.commands.length, sent, 'only its own controls')

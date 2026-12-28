@@ -943,15 +943,19 @@ def build_mast():
     for s in (1, -1):
         m.cbox((s * 1.6, 10.2, z + 3.35), (0.14, 0.14, 0.2), 'lamp')
     m.cbox((0, 10.1, z + 6.25), (0.16, 0.16, 0.25), 'lamp')
-    # Radar scanners.
-    m.cyl((0, 10.0, z + 2.0), (0, 10.0, z + 2.35), 0.2, 'white', 16)
+    # The radar on its own pedestal at the front of the roof: inside the tripod its 2.8 m scanner swept through the legs
+    # (MadMerick, 28 Dec). Here it turns clear of the front leg (1.7 m away at its height) and above the horns, the
+    # searchlights, the dome and the rail.
+    RY, RZ = 7.5, z + 1.3
+    m.cyl((0, RY, z), (0, RY, RZ - 0.15), 0.09, 'white', 12)
+    m.cyl((0, RY, RZ - 0.35), (0, RY, RZ - 0.1), 0.2, 'white', 16)
     # The scanner turns (efKelpieDrive.lua): its own object, its origin on its spindle.
     sc = Mesh()
-    sc.beam((-1.4, 10.0, z + 2.5), (1.4, 10.0, z + 2.5), 0.2, 0.24, 'white')
-    sc.beam((-1.36, 9.88, z + 2.5), (1.36, 9.88, z + 2.5), 0.03, 0.18, 'dark')
-    sc.cyl((0, 10.0, z + 2.35), (0, 10.0, z + 2.4), 0.12, 'dark', 14)
+    sc.beam((-1.4, RY, RZ + 0.1), (1.4, RY, RZ + 0.1), 0.2, 0.24, 'white')
+    sc.beam((-1.36, RY - 0.12, RZ + 0.1), (1.36, RY - 0.12, RZ + 0.1), 0.03, 0.18, 'dark')
+    sc.cyl((0, RY, RZ - 0.1), (0, RY, RZ - 0.02), 0.12, 'dark', 14)
     ob = sc.to_object('efk_radar', bevel=0.01)
-    piv = Vector((0, 10.0, z + 2.4))
+    piv = Vector((0, RY, RZ - 0.02))
     for vv in ob.data.vertices:
         vv.co -= piv
     ob.location = piv
@@ -1188,12 +1192,13 @@ def image_material(key, path):
     MATS[key] = m
 
 
-def screen(name, corners, key):
-    """A screen's picture on a flat quad: corners bottom-left, bottom-right, top-right, top-left as seen from in front."""
+def screen(name, corners, key, uvs=((1, 0), (0, 0), (0, 1), (1, 1))):
+    """A screen's picture on a flat quad: corners bottom-left, bottom-right, top-right, top-left as seen from in front.
+    The console's screens are seen from aft, so their pictures are mirrored; uvs straight for words, which must read."""
     me = bpy.data.meshes.new(name)
     me.from_pydata([tuple(c) for c in corners], [], [(0, 1, 2, 3)])
     uv = me.uv_layers.new(name='UVMap')
-    for loop, c in zip(me.polygons[0].loop_indices, ((1, 0), (0, 0), (0, 1), (1, 1))):   # seen from aft, so mirrored
+    for loop, c in zip(me.polygons[0].loop_indices, uvs):
         uv.data[loop].uv = c
     me.materials.append(MATS[key])
     ob = bpy.data.objects.new(name, me)
@@ -1347,7 +1352,7 @@ def build_bridge():
         for y in (8.6, 10.6):
             m.cyl((s * 3.25, y, z + 0.86), (s * 3.25, y, z + 1.0), 0.015, 'chrome', 8)
     # Overhead: a panel tilted down at the helm with the alarm screen, two radios and the wiper switches, and a grab rail.
-    tilt = Matrix.Rotation(math.radians(-35), 3, 'X')
+    tilt = Matrix.Rotation(math.radians(35), 3, 'X')      # its face down and aft, to the helm
     oc = Vector((0, 7.95, WH_Z1 - 0.3))
     m.cbox(oc, (2.4, 0.42, 0.06), 'panel', tilt)
     face = tilt @ Vector((0, 0, -1))
@@ -1358,14 +1363,18 @@ def build_bridge():
         for j in range(3):
             p = oc + Vector((x + 0.08 + j * 0.06, 0, 0)) + face * 0.1 - ax_y * 0.05
             m.cyl(p, p + face * 0.02, 0.014, 'chrome', 8)
-    cs = [oc + Vector((x, 0, 0)) + face * 0.032 + ax_y * y for x, y in ((-0.3, -0.15), (0.3, -0.15), (0.3, 0.15), (-0.3, 0.15))]
-    screen('efk_screen_5', [cs[0], cs[1], cs[2], cs[3]], 'screen_alarms')
+    # The controls card (kelpie_screens.py's keys), right over the helm (MadMerick, 28 Dec: "i need to see keys/instructions
+    # in the cockpit"). Seen from the chair, looking forward and up: its bottom edge is the forward one (-ax_y), and the
+    # driver's left is +x. Corners bottom-left, bottom-right, top-right, top-left as the driver sees them, words the right way.
+    cs = [oc + Vector((x, 0, 0)) + face * 0.032 + ax_y * y for x, y in ((0.56, -0.175), (-0.56, -0.175), (-0.56, 0.175), (0.56, 0.175))]
+    screen('efk_screen_5', cs, 'screen_keys', ((0, 0), (1, 0), (1, 1), (0, 1)))
     for k in range(10):
         p = oc + Vector((-1.1 + k * 0.05 + (0 if k < 5 else 1.7), 0, 0)) + face * 0.035 - ax_y * 0.12
         m.cyl(p, p + face * 0.03 + ax_y * 0.01, 0.005, 'chrome', 6)
-    m.cyl((-1.5, 8.35, WH_Z1 - 0.4), (1.5, 8.35, WH_Z1 - 0.4), 0.018, 'chrome', 8)
+    # The grab rail sits aft of the card and high, out of the line from the chair to it.
+    m.cyl((-1.5, 8.8, WH_Z1 - 0.22), (1.5, 8.8, WH_Z1 - 0.22), 0.018, 'chrome', 8)
     for x in (-1.5, 1.5):
-        m.cyl((x, 8.35, WH_Z1 - 0.4), (x, 8.35, WH_Z1 - 0.12), 0.015, 'chrome', 8)
+        m.cyl((x, 8.8, WH_Z1 - 0.22), (x, 8.8, WH_Z1 - 0.12), 0.015, 'chrome', 8)
     # Roller blinds rolled up along the top of the front windows, out of the driver's view.
     m.box(-3.3, 3.3, 6.96, 7.1, 8.86, 8.98, 'panel')
     # Floor: a ribbed rubber mat in front of the console.
