@@ -423,6 +423,15 @@ function M.new(environment)
     return true
   end
 
+  -- Runs Lua inside the vehicle with this id, the player's or not (the Kelpie's controls on its hire card, kelpie.lua).
+  function g:vehicleLuaIn(id, command)
+    local ok, vehicle = pcall(env.objectById, id)
+    if not ok or not vehicle then return false, 'vehicle_gone' end
+    local queued, why = pcall(function() vehicle:queueLuaCommand(command) end)
+    if not queued then return false, 'lua_failed', tostring(why) end
+    return true
+  end
+
   -- Makes the player vehicle look used: the game's part condition is set to this many kilometres,
   -- with the paint faded to look (1 is new). Only the looks change. Returns true once queued.
   function g:wear(km, look)

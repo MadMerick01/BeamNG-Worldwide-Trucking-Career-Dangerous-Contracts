@@ -1899,6 +1899,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // Hire EF-5 Kelpie (kelpie.lua): asks Lua to confirm, like the other hires. Then one button switches between the truck and the Kelpie.
       scope.hireKelpie = function () { var k = scope.data.heli && scope.data.heli.kelpie; if (k && k.hireAllowed) core('hireKelpie()') }
       scope.kelpieSwitch = function () { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed) core('kelpieSwitch()') }
+      // The Kelpie's own controls on its card, the same as its keys (efKelpieDrive.lua): the bow, the autopilot, stepping out on deck.
+      scope.kelpieControl = function (which) { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed && (which === 'bow' || which === 'hold' || which === 'walk')) core("kelpieControl('" + which + "')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
       // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
       scope.rocketArc = function () {
