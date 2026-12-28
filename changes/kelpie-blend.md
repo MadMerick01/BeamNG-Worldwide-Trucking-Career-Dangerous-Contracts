@@ -1,0 +1,1 @@
+- **The Kelpie's Blender model is now in the mod's source, next to the Jahash's, for anyone who wants to edit it.** Nothing changes in the game.
