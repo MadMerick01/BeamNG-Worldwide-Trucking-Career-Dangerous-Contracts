@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 546 · 28 Dec 2026
+
+- **Fixed: the EF-5 Kelpie should float now instead of sitting on the sea floor.** The game's water couldn't push on its hull, so it sank in any water shallower than its own height.
+
 ## Build 545 · 28 Dec 2026
 
 - **Fixed: the EF-5 Kelpie floats now, and its bow ramp no longer flops about.** Its hull used to cave in once it was in the sea, so the bow came off and the boat sank. The second piece of the bow ramp is held firmly again, too.
