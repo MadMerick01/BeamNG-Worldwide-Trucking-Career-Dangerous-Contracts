@@ -22,11 +22,29 @@ M.LEAN, M.LEAN_MOST = 0.5, math.rad(10)     -- leans into a turn by this share o
 M.LEAN_GAIN, M.ROLL_DAMP = 1.2, 1.6         -- per second squared, and per second
 M.BOW_UP, M.PITCH_GAIN, M.PITCH_DAMP = math.rad(3), 0.6, 1.6   -- the bow lifts this much at full speed
 M.HEAVE_DAMP = 0.7               -- per second: the water's hold on bobbing up and down
+M.HOLD_GAIN = 1.5                -- the autopilot's helm per radian off its course
+M.HOLD_DAMP = 1.2                -- and per rad/s it is already turning, so it settles without weaving
+M.HOLD_LET_GO = 0.15             -- the driver's stick past this takes the helm back
 M.WET = 0.3                      -- with this share of the hull's bottom in water or more, the jets and the water work fully
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
 function M.new() return { power = 0, jet = 0 } end
+
+-- The course it points on, in radians clockwise from north (+y), from its forward vector f.
+function M.course(f) return math.atan2(f.x, f.y) end
+
+-- The autopilot (MadMerick, 28 Dec: walk the deck under way): held = { throttle, brake, course } as they were when it took
+-- over. It keeps the throttle and steers back onto the course; w is the turn rate in the world's axes (w.z + = left).
+function M.holdStick(held, f, w)
+  local off = (held.course - M.course(f) + math.pi) % (2 * math.pi) - math.pi     -- + = the course is to the right
+  return { throttle = held.throttle, brake = held.brake, steer = clamp(M.HOLD_GAIN * off + M.HOLD_DAMP * w.z, -1, 1) }
+end
+
+-- Whether the driver's stick takes the helm back from the autopilot.
+function M.letsGo(stick)
+  return math.abs(stick.throttle) > M.HOLD_LET_GO or math.abs(stick.brake) > M.HOLD_LET_GO or math.abs(stick.steer) > M.HOLD_LET_GO
+end
 
 -- The highest speed the jets reach at full throttle now.
 function M.top(open) return M.TOP + (M.OPEN_TOP - M.TOP) * clamp(open or 0, 0, 1) end

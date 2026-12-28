@@ -257,6 +257,24 @@ function M.attach(c)
     return ok == true
   end
 
+  -- The Kelpie's controls on its hire card, the same as its keys: 'bow' (O), 'hold' (K, the autopilot) and 'walk' (U, step
+  -- out on deck). They run in the Kelpie itself (efKelpieDrive.lua), which answers on screen. Walking needs you aboard.
+  local CONTROLS = { bow = 'toggle', hold = 'hold', walk = 'stepOut' }
+  function c:kelpieControl(which)
+    local h = self.hire
+    local call = CONTROLS[which]
+    if not call or not h or not h.kelpie or h.stage ~= 'out' then return false end
+    if which == 'walk' and not self:kelpieAboard() then
+      self.kelpieFeedback = 'Take the Kelpie\'s wheel first, then step out on deck.'
+      return false
+    end
+    if not (self.garage and self.garage.vehicleLuaIn) then return false end
+    local ok = self.garage:vehicleLuaIn(h.boatId, string.format(
+      "local c = controller.getController('efKelpieDrive') if c and c.%s then c.%s() end", call, call))
+    self.kelpieFeedback = not ok and 'Could not reach the Kelpie. Try again in a moment.' or nil
+    return ok == true
+  end
+
   -- Back to my car with the Kelpie out (flights.lua's backToCar): the first press asks to confirm; then the player is put
   -- in their truck, where it stands, and the Kelpie is taken away. Not with the truck on board, as it would fall in.
   function c:kelpieBack(forced)

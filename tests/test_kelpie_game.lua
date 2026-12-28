@@ -188,7 +188,7 @@ for i = 2, #part.beams do
 end
 local byCid = {}
 for _, n in ipairs(NODES) do byCid[n.cid] = n end
-local velocity, pushed = vec3(0, 0, 0), 0
+local velocity, pushed, engine = vec3(0, 0, 0), 0, {}
 electrics = { values = {} }
 v = { data = { nodes = byCid, beams = BEAMS } }
 playerInfo = { anyPlayerSeated = true }
@@ -204,6 +204,8 @@ obj = {
   applyForceVector = function() pushed = pushed + 1 end,
   createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path .. ' is in the mod'); sounds[#sounds + 1] = path; return path end,
   setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
+  getPosition = function() return vec3(0, 0, 0) end,
+  queueGameEngineLua = function(_, code) engine[#engine + 1] = code end,
 }
 local c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
 c.init()
@@ -260,6 +262,32 @@ c.toggle(); for _ = 1, 60 do c.updateGFX(1 / 60) end
 c.reset()
 T.eq(electrics.values.efk_open, 0, 'a reset shuts it')
 T.eq(electrics.values.efk_ramp1, 0, 'with the ramp up')
+-- K: the autopilot takes the throttle as it is and keeps it with the driver's hands off; a firm touch gives it back.
+electrics.values.throttle_input = 0.6
+c.updateGFX(1 / 60)
+c.hold()
+electrics.values.throttle_input = 0
+for _ = 1, 60 * 5 do c.updateGFX(1 / 60) end
+T.eq(electrics.values.efk_hold, 1, 'the autopilot has the helm')
+T.check(electrics.values.efk_power > 0.5, 'and keeps the throttle (' .. tostring(electrics.values.efk_power) .. ')')
+electrics.values.steering_input = 0.6
+c.updateGFX(1 / 60)
+electrics.values.steering_input = 0
+T.eq(electrics.values.efk_hold, 0, 'the stick takes the helm back')
+-- U: out onto the deck, with the autopilot on, and nobody at the wheel it keeps going.
+c.stepOut()
+T.check(engine[#engine] and engine[#engine]:find('setWalkingMode%(true') and engine[#engine]:find('requestWalkingMode%(true'),
+  'it asks the game to walk on deck, alone or in multiplayer')
+playerInfo.anyPlayerSeated = false
+electrics.values.steering_input = 1
+c.updateGFX(1 / 60)
+T.eq(electrics.values.efk_hold, 1, 'with nobody at the wheel the autopilot keeps the helm')
+electrics.values.steering_input = 0
+playerInfo.anyPlayerSeated = true
+c.hold()
+T.eq(electrics.values.efk_hold == 1 and 'still' or 'off', 'still', 'K hands it back on the next frame')
+c.updateGFX(1 / 60)
+T.eq(electrics.values.efk_hold, 0, 'K hands the helm back')
 -- Another player's copy pushes nothing and opens nothing by itself, but follows the bow it is told.
 v.mpVehicleType = 'R'
 c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')

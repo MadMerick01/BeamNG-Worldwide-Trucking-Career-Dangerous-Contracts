@@ -43,7 +43,9 @@ FRAME = {'beamSpring': 100000000, 'beamDamp': 20000, 'beamDeform': 20000000, 'be
 STRUT = {'beamSpring': 30000000, 'beamDamp': 6000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 NONE = {'x': 0, 'y': 0, 'z': 0}
-CAMERA = (0.0, 9.75, 8.25)        # the helmsman's eyes, in the captain's chair (build_kelpie.py's build_bridge)
+CAMERA = (0.0, 9.45, 8.4)         # the helmsman's eyes, in the captain's chair leaning forward (build_kelpie.py's build_bridge)
+# On the wheelhouse roof, standing at the rail: all round, over the bow ramp and the deck. The game's camera key cycles to it.
+FLYBRIDGE = (0.0, 8.6, L.WH_ROOF + 1.75)
 
 
 def ring(i, y):
@@ -312,6 +314,7 @@ def build():
              ['efk_jet', 'efk_jet_r', ref, left, rise, NONE, {**NONE, 'z': 1}, NONE, -30, 30, 0, 1]]
 
     near_cam = [n[0] for n in nearest(('cam', *CAMERA), wheel, 6)]
+    near_top = [n[0] for n in nearest(('cam', *FLYBRIDGE), wheel, 6)]
     part = {
         'information': {'authors': 'MadMerick', 'name': 'EF-5 Kelpie Tug Barge', 'value': 3800000},
         'slotType': 'main',
@@ -320,7 +323,8 @@ def build():
         'camerasInternal': [
             ['type', 'x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:', 'id5:', 'id6:'],
             {'nodeWeight': 1.5}, {'beamSpring': 500, 'beamDamp': 60}, {'selfCollision': False}, {'collision': False},
-            ['driver', *CAMERA, 70, *near_cam, {'isInside': True, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}],
+            ['driver', *CAMERA, 80, *near_cam, {'isInside': True, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}],
+            ['flybridge', *FLYBRIDGE, 80, *near_top, {'isInside': False, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}],
         ],
         'controller': [['fileName'], ['efKelpieDrive', {}]],
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'], ['efk_body', ['efk_frame']], ['efk_glass', ['efk_frame']]],

@@ -232,6 +232,7 @@ function F.garage()
   -- Lua run in the player vehicle (the flying truck's hover).
   g.vehicleLuas = {}
   function g:vehicleLua(command) self.vehicleLuas[#self.vehicleLuas + 1] = { command = command, model = self.model }; return true end
+  function g:vehicleLuaIn(id, command) self.vehicleLuas[#self.vehicleLuas + 1] = { command = command, id = id }; return true end
   g.wears = {}
   function g:wear(km, look) self.wears[#self.wears + 1] = { km = km, look = look, model = self.model }; return true end
   -- Walking mode: getOut puts the player on foot, carAway metres from the car, in unicycle 99;

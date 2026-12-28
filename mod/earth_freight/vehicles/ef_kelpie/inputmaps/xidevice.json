@@ -1,5 +1,12 @@
 {
   "bindings": [
-    { "action": "efk_bow", "control": "btn_x" }
+    {
+      "action": "efk_bow",
+      "control": "btn_x"
+    },
+    {
+      "action": "efk_hold",
+      "control": "btn_y"
+    }
   ]
 }

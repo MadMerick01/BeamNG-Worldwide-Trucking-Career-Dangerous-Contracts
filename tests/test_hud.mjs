@@ -1722,7 +1722,17 @@ test('Kelpie: its tab hires it, then one button switches between the truck and t
   a.scope.backToCar()
   assert.equal(a.commands.at(-1), fixed('backToCar()'), 'back sent')
   assert.match(html, /ef-hire-kelpie[^]{0,2500}'Confirm hire' : 'Hire EF-5 Kelpie'/)
-  assert.match(html, /ef-kelpie-hired[^]{0,3000}Back in my truck/)
+  assert.match(html, /ef-kelpie-hired[^]{0,6000}Back in my truck/)
+  // Its controls card: every key, and buttons that send the same controls into the Kelpie.
+  for (const k of ['W', 'S', 'A / D', 'O', 'K', 'U', 'C']) assert.match(html, new RegExp('ef-kelpie-keys[^]{0,4000}>' + k + '</span>'), k + ' listed')
+  for (const which of ['bow', 'hold', 'walk']) {
+    assert.match(html, new RegExp("ng-click=\"kelpieControl\\('" + which + "'\\)\""), which + ' button')
+    a.scope.kelpieControl(which)
+    assert.equal(a.commands.at(-1), fixed("kelpieControl('" + which + "')"), which + ' sent')
+  }
+  const sent = a.commands.length
+  a.scope.kelpieControl('sink')
+  assert.equal(a.commands.length, sent, 'only its own controls')
   assert.equal(a.scope.helpFor('boat'), 'kelpie', 'its own help')
 })
 test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {

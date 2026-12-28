@@ -113,6 +113,25 @@ do
   T.eq(c.pendingCar, nil, 'no bill after'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'nothing more paid')
 end
 
+-- The controls card: its buttons run the Kelpie's own controls in the Kelpie, and walking the deck needs you aboard.
+do
+  local c, a, g = game()
+  T.check(not c:kelpieControl('bow'), 'nothing to control before the hire')
+  c:hireKelpie(); c:hireKelpie()
+  local id = g.boats[1].id
+  T.check(c:kelpieControl('bow'), 'the bow from the truck')
+  local last = g.vehicleLuas[#g.vehicleLuas]
+  T.eq(last.id, id, 'run in the Kelpie'); T.check(last.command:find('c.toggle()', 1, true) ~= nil, last.command)
+  T.check(c:kelpieControl('hold') and g.vehicleLuas[#g.vehicleLuas].command:find('c.hold()', 1, true) ~= nil, 'the autopilot')
+  local n = #g.vehicleLuas
+  T.check(not c:kelpieControl('walk'), 'no walking the deck from the truck'); T.eq(#g.vehicleLuas, n, 'nothing sent')
+  T.check(c:view().heli.hired.feedback:find('wheel first', 1, true) ~= nil, 'says why')
+  T.check(not c:kelpieControl('sink'), 'only its own controls')
+  c:kelpieSwitch(); c:vehicleSwitched(1, id); c:tick(0.1)
+  T.check(c:kelpieControl('walk') and g.vehicleLuas[#g.vehicleLuas].command:find('c.stepOut()', 1, true) ~= nil, 'aboard, out on deck')
+  T.eq(c:view().heli.hired.feedback, nil, 'no complaint')
+end
+
 -- Ending it from the truck: straight away, once confirmed.
 do
   local c, a, g = game()

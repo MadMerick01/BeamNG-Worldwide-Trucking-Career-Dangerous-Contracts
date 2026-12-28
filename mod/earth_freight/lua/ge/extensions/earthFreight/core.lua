@@ -5633,6 +5633,11 @@ function M.backToCar() return safely(function() return ensure():backToCar(false)
 -- Hire EF-5 Kelpie, and Take the Kelpie's wheel / Back in my truck (kelpie.lua).
 function M.hireKelpie() return safely(function() return ensure():hireKelpie() end) end
 function M.kelpieSwitch() return safely(function() return ensure():kelpieSwitch() end) end
+-- The Kelpie's controls on its hire card: 'bow', 'hold' (autopilot) or 'walk' (step out on deck).
+function M.kelpieControl(which)
+  if which ~= 'bow' and which ~= 'hold' and which ~= 'walk' then return false end
+  return safely(function() return ensure():kelpieControl(which) end)
+end
 function M.goSightseeing() return safely(function() return ensure():goSightseeing() end) end
 -- Time Trials (trialRuns.lua).
 function M.raceTrack(track) return safely(function() return ensure():raceTrack(id(track)) end) end
