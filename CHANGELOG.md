@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 545 · 28 Dec 2026
+
+- **Fixed: the EF-5 Kelpie floats now, and its bow ramp no longer flops about.** Its hull used to cave in once it was in the sea, so the bow came off and the boat sank. The second piece of the bow ramp is held firmly again, too.
+
 ## Build 544 · 27 Dec 2026
 
 - **You can now hire the EF-5 Kelpie tug barge** to practise sailing it and driving your truck onto it. Park within 300 m of the sea, a lake or a wide river, then press Hire EF-5 Kelpie on the new tab beside Relocate and Confirm hire. It costs the same as the other hires. The Kelpie comes out in the nearest water deep enough for it, with its bow pointing at you, and **your truck stays where it is** instead of being swapped out.

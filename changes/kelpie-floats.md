@@ -1,1 +1,0 @@
-- **Fixed: the EF-5 Kelpie floats now, and its bow ramp no longer flops about.** Its hull used to cave in once it was in the sea, so the bow came off and the boat sank. The second piece of the bow ramp is held firmly again, too.
