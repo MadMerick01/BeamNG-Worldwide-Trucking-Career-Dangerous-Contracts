@@ -1,0 +1,1 @@
+- **Fixed: the EF-5 Kelpie should float now instead of sitting on the sea floor.** The game's water couldn't push on its hull, so it sank in any water shallower than its own height.
