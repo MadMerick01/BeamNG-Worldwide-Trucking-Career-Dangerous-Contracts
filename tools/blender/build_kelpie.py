@@ -332,6 +332,8 @@ def make_materials():
     material('lamp_off', (0.85, 0.85, 0.8), 0.1, 0.3)
     material('red', (0.5, 0.01, 0.01), 0.4)
     material('engine', (0.06, 0.085, 0.085), 0.45, 0.3, dirt=1.2)
+    material('seam', (0.018, 0.055, 0.028), 0.72, metal=0.15, dirt=0.35)
+    material('hose', (0.16, 0.018, 0.012), 0.78, metal=0.0, dirt=0.4)
     material('interior', (0.55, 0.56, 0.54), 0.6, dirt=0.6)
     material('panel', (0.11, 0.115, 0.12), 0.55, dirt=0.5)
     material('fabric', (0.06, 0.062, 0.07), 0.95)
@@ -1191,6 +1193,58 @@ def build_details():
     m.to_object('efk_details', bevel=0.008)
 
 
+def build_finish_details():
+    """Subtle plate joints, service runs and working-deck labels, kept clear of doors and routes."""
+    seam = Mesh()
+    # Fine welded panel joints on the green topsides. They follow the hull flare and stop at both paint breaks.
+    for side in (-1, 1):
+        for y in (-14.5, -11.5, -8.5, -5.5, -2.5, 0.5, 3.5, 6.5, 9.5, 12.5, 15.0):
+            lo, hi = 0.83, 1.98
+            x0 = side * (hull_at(y)[0] - FLARE * (DECK - lo) / (DECK - KEEL) + 0.012)
+            x1 = side * (hull_at(y)[0] - FLARE * (DECK - hi) / (DECK - KEEL) + 0.012)
+            seam.cyl((x0, y, lo), (x1, y, hi), 0.012, 'seam', 6)
+        # Continuous, restrained weld lines along the sheer-side plating.
+        for z in (0.86, 1.96):
+            for a, b in zip(range(-16, 17, 2), range(-14, 19, 2)):
+                if b > 17:
+                    continue
+                xa = side * (hull_at(a)[0] - FLARE * (DECK - z) / (DECK - KEEL) + 0.014)
+                xb = side * (hull_at(b)[0] - FLARE * (DECK - z) / (DECK - KEEL) + 0.014)
+                seam.cyl((xa, a, z), (xb, b, z), 0.009, 'seam', 6)
+    seam.to_object('efk_hull_plate_seams')
+
+    gear = Mesh()
+    # Three protected conduits follow the engine casing's outer shoulders, above the side doorways.
+    # Small clamps make the run read as serviceable shipboard wiring at close range.
+    for side in (-1, 1):
+        x = side * (L.H1_X + 0.085)
+        for z, mat, radius in ((3.83, 'dark', 0.035), (3.94, 'steel', 0.025), (4.05, 'hose', 0.022)):
+            gear.cyl((x, 8.05, z), (x, 13.72, z), radius, mat, 8)
+        for y in (8.2, 9.2, 10.2, 11.2, 12.2, 13.2):
+            gear.box(x - 0.035, x + 0.035, y - 0.05, y + 0.05, 3.78, 4.1, 'charcoal')
+        # Small service access plates with four corner fasteners, away from the louvres and openings.
+        for y in (8.45, 13.35):
+            gear.box(*sorted((side * 4.315, side * 4.34)), y - 0.28, y + 0.28, 1.45, 1.82, 'green')
+            for yy in (y - 0.21, y + 0.21):
+                for z in (1.52, 1.75):
+                    gear.cyl((side * 4.35, yy, z), (side * 4.38, yy, z), 0.025, 'steel', 8)
+
+    # Add fairlead rollers and segmented cable grooves to the aft towing winch.
+    wy, wz = 16.65, DECK + 0.85
+    for x in (-1.0, -0.72, -0.44, -0.16, 0.12, 0.4, 0.68, 0.96):
+        gear.torus((x, wy, wz), (1, 0, 0), 0.505, 0.014, 'dark', 12, 6)
+    for x in (-2.1, 2.1):
+        gear.cyl((x, 16.05, DECK + 0.12), (x, 16.05, DECK + 0.72), 0.12, 'steel', 12)
+        gear.cyl((x - 0.2, 16.05, DECK + 0.72), (x + 0.2, 16.05, DECK + 0.72), 0.11, 'dark', 12)
+    # Restrained green-deck stencils communicate vehicle loading lanes and working zones.
+    for side in (-1, 1):
+        text('KEEP CLEAR', 0.24, Vector((side * 3.72, 10.0, DECK + 0.025)), FACE_UP, mat='letters', extrude=0.002,
+             name=f'efk_txt_keepclear_{side}', shear=0)
+        text('TOW LINE', 0.22, Vector((side * 2.85, 14.2, H1_Z + 0.19)), FACE_UP, mat='yellow', extrude=0.002,
+             name=f'efk_txt_towline_{side}', shear=0)
+    gear.to_object('efk_service_details', bevel=0.004)
+
+
 def build_hull_text():
     for s, cols in ((1, FACE_LEFT), (-1, FACE_RIGHT)):
         x = s * (HW + 0.012)
@@ -1646,7 +1700,9 @@ def setup_render(draft):
     except Exception as e:
         print('GPU not used:', e)
     scene.cycles.samples = 24 if draft else 160
-    scene.cycles.use_denoising = True
+    # Some packaged headless Blender builds omit OpenImageDenoise. Draft preview
+    # renders still work there without denoising; final renders keep it enabled.
+    scene.cycles.use_denoising = bool(not draft and bpy.app.build_options.openimagedenoise)
     scene.cycles.max_bounces = 8
     scene.render.resolution_x, scene.render.resolution_y = (960, 540) if draft else (1920, 1080)
     scene.view_settings.view_transform = 'AgX'
@@ -1712,6 +1768,7 @@ def build(game=False):
     # No jets on the transom (MadMerick, 29 Dec: "the boat looks better without them"): it drives as before.
     build_hull_text()
     build_details()
+    build_finish_details()
     build_bridge()
     build_engine_room()                # in the game too, now players walk in (MadMerick, 29 Dec), with stair one
     if not game:
@@ -1866,6 +1923,12 @@ if __name__ == '__main__':
         build(game=True)
         game_model()
         export_dae(os.path.abspath(args[1]))
+        sys.exit(0)
+    if args and args[0] == 'blend':
+        build()
+        build_world()
+        build_ramp('up')
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[1]))
         sys.exit(0)
     out = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'renders')
     os.makedirs(out, exist_ok=True)
