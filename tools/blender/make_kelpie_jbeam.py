@@ -26,8 +26,10 @@ OUT = ROOT / 'mod' / 'earth_freight' / 'vehicles' / 'ef_kelpie'
 STATION_Y = [-17, -15, -13, -11, -9, -7, -5, -3, -1, 1, 3, 5, 7, 9, 11, 12.5, 14, 15.5, 17, 18]
 DECK_Z = L.DECK + 0.02            # the deck plating's top, where tyres sit
 BULWARK_TOP = (2.5, 2.3)          # forward of y = 5.5, and aft of it
-# The empty boat floats with this share of its hull below the drawn waterline under water: a loaded truck sinks it the rest.
-FLOAT_SHARE = 0.9
+# The empty boat weighs this share of the water its hull holds below the drawn waterline. The game's water holds a hull
+# up harder than real water does: at 0.9 it rode 0.4 m high in the game, the red antifouling out of the water and the jets
+# above it (MadMerick, 28 Dec). At this it sits near the line, a truck a little below.
+FLOAT_SHARE = 1.15
 WATER = 1000                      # kg per cubic metre
 # Mass shares of each station's nodes (scaled to the empty weight): the engines and ballast are low, so it sits upright.
 RING_KG = {'k': 2.2, 'bl': 1.8, 'br': 1.8, 'wl': 1.0, 'wr': 1.0, 'dl': 0.7, 'dr': 0.7, 'dc': 0.7}

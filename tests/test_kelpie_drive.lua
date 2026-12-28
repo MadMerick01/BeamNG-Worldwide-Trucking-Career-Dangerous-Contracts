@@ -101,6 +101,11 @@ T.check(speed(half) < speed(full) * 0.6, 'half out of the water it pushes less')
 local s = drive.new()
 local F = drive.update(s, {}, { vel = v(0, 0, 2), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
 T.check(F.z < 0, 'rising, the water pulls it back')
+-- Fast, the water lifts the hull a little; standing still it doesn't.
+local still = drive.update(drive.new(), {}, { vel = v(0, 0, 0), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
+local fast = drive.update(drive.new(), {}, { vel = v(0, -drive.TOP, 0), w = v(0, 0, 0), f = v(0, -1, 0), u = v(0, 0, 1), total = MASS, I = { IX, 0, 0, 0, IY, 0, 0, 0, IZ }, wet = 1 }, DT)
+T.eq(still.z, 0, 'no lift standing still')
+T.near(fast.z / MASS / 9.81, drive.RISE, 1e-9, 'flat out the water carries this share of it')
 
 -- The autopilot steers back onto its course, settles instead of weaving, and lets the driver take the helm back.
 local north = { throttle = 0.6, brake = 0, course = 0 }

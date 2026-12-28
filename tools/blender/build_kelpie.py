@@ -1041,7 +1041,7 @@ def build_aft_deck():
 def build_thrusters():
     """Twin big water jets out of the transom, for the speed MadMerick wants (about 200 km/h in the game)."""
     m = Mesh()
-    zc = -0.35
+    zc = -0.05                          # the nozzles' middle at the waterline: half in at rest, clear once under way
     for s in (1, -1):
         x = s * 2.3
         m.cyl((x, STERN - 0.3, zc), (x, STERN + 1.3, zc), 0.68, 'steel', 28, 0.5)          # jet housing

@@ -24,8 +24,10 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 - The hull is 20 stations of eight nodes each: the deck's edges and middle, the sides at the bow doors' split height
   (0.72 m), the bilges and the keel. Its skin is one closed set of triangles in the pressure group `efk_hull`, facing out,
   and the game floats it by itself. The top of that skin is the deck a truck stands on.
-- `make_kelpie_jbeam.py` works out how much hull is under the drawn waterline (585 m³) and makes the empty boat weigh 90%
-  of that, 527 t, so a loaded truck sinks it the rest of the way. The weight is low, and leaned along the boat so its
+- `make_kelpie_jbeam.py` works out how much hull is under the drawn waterline (585 m³) and makes the empty boat weigh
+  115% of that in fresh water, 673 t. The game's water holds a hull up harder than real water: at 90% (527 t) it rode
+  0.4 m high, the antifouling and the jets out of the water. Under way `drive.RISE` lifts it about 0.6 m at full speed
+  and the bow lifts 1.5°, so the stern doesn't squat and the jets' nozzles, their middles on the waterline, come clear. The weight is low, and leaned along the boat so its
   middle sits over the middle of the hull under water: it floats level.
 - Bulwarks and the engine-room casing are collision triangles on frame nodes, so a truck can't drive off the side or
   through the house. The frame's beams are very stiff and take a beaching at speed before they bend.

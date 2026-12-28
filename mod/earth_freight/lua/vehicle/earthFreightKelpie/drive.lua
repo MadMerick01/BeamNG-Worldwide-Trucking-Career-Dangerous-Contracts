@@ -20,7 +20,10 @@ M.TURN_G = 7.0                   -- m/s2 sideways at most when fast: at 200 km/h
 M.TURN_GAIN = 2.5                -- how firmly the jets hold the turn asked for
 M.LEAN, M.LEAN_MOST = 0.5, math.rad(10)     -- leans into a turn by this share of a banked turn's angle, up to LEAN_MOST
 M.LEAN_GAIN, M.ROLL_DAMP = 1.2, 1.6         -- per second squared, and per second
-M.BOW_UP, M.PITCH_GAIN, M.PITCH_DAMP = math.rad(3), 0.6, 1.6   -- the bow lifts this much at full speed
+M.BOW_UP, M.PITCH_GAIN, M.PITCH_DAMP = math.rad(1.5), 0.6, 1.6   -- the bow lifts this much at full speed
+-- The water under the hull lifts it as it speeds up, this share of its weight at full speed (with the square of the
+-- speed): it rides about 0.6 m higher flat out, so the stern doesn't squat and drown the jets (MadMerick, 28 Dec).
+M.RISE = 0.4
 M.HEAVE_DAMP = 0.7               -- per second: the water's hold on bobbing up and down
 M.HOLD_GAIN = 1.5                -- the autopilot's helm per radian off its course
 M.HOLD_DAMP = 1.2                -- and per rad/s it is already turning, so it settles without weaving
@@ -83,7 +86,7 @@ function M.update(s, stick, body, dt)
   local drag = speed >= 0 and M.ACCEL * (speed / top) ^ 2 or -M.ACCEL * M.REVERSE_SHARE * (speed / M.REVERSE_TOP) ^ 2
   local ahead = (M.ACCEL * s.power - drag) * wet
   local across = -slide * M.SIDE_GRIP * wet
-  local bob = -body.vel.z * M.HEAVE_DAMP * wet
+  local bob = (-body.vel.z * M.HEAVE_DAMP + M.RISE * 9.81 * clamp(speed / M.TOP, 0, 1) ^ 2) * wet
   local F = mul(add(add(mul(flatF, ahead), mul(side, across)), v(0, 0, bob)), body.total)
 
   -- Turning: the jets swing the stern to hold the rate asked for.

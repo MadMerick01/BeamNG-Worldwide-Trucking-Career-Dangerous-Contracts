@@ -23,7 +23,7 @@ for i = 2, #part.nodes do
     weight = r.nodeWeight
   end
 end
-T.check(mass > 450000 and mass < 600000, 'about 530 tonnes (' .. mass .. ')')
+T.check(mass > 600000 and mass < 750000, 'about 670 tonnes (' .. mass .. ')')
 -- Every node can carry its beams in one physics step (1/2000 s). With 40 kg nodes on thirty stiff beams the game blew the
 -- boat apart on spawn (MadMerick's log, 27 Dec): those nodes summed 5.8 here for the springs and 2.3 for the damping.
 do
@@ -153,7 +153,9 @@ for _, t in ipairs(hull) do
   end
 end
 T.check(volume > 800, 'the hull faces out, with room inside (' .. math.floor(volume) .. ' m3)')
-T.check(below * 1000 > mass * 1.05 and below * 1000 < mass * 1.2, 'the water holds it up with some to spare for a truck')
+-- The game's water holds a hull up about 1.2 times as hard as real water: at 0.9 of its drawn displacement it rode 0.4 m
+-- high. So it weighs a little more than the water under its drawn waterline, and sits on that line in the game.
+T.check(mass > below * 1000 * 1.05 and mass < below * 1000 * 1.25, 'it weighs enough to sit on its waterline in the game\'s water')
 -- Its weight sits over what floats it.
 local my, mz = 0, 0
 for _, n in ipairs(NODES) do my, mz = my + n.y * n.mass / mass, mz + n.z * n.mass / mass end
