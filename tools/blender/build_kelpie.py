@@ -777,6 +777,40 @@ def louvre(m, x, y0, y1, z0, z1, side):
         z += 0.11
 
 
+def holed(m, x0, x1, y0, y1, z0, z1, hole, mat):
+    """A slab with a rectangular hole (hx0, hx1, hy0, hy1) through it, for a stairwell."""
+    hx0, hx1, hy0, hy1 = hole
+    m.box(x0, x1, y0, hy0, z0, z1, mat)
+    m.box(x0, x1, hy1, y1, z0, z1, mat)
+    m.box(x0, hx0, hy0, hy1, z0, z1, mat)
+    m.box(hx1, x1, hy0, hy1, z0, z1, mat)
+
+
+def stairs(m, foot, top, width, mat='steel', tread='grate'):
+    """An open steel stair straight along x or y: foot and top are the middles of its bottom and top edges (x, y, z).
+    Its treads sit on the slope that make_kelpie_jbeam.py's collision ramp runs along, a little above it."""
+    foot, top = Vector(foot), Vector(top)
+    flat = Vector((top.x - foot.x, top.y - foot.y, 0))
+    run, rise = flat.length, top.z - foot.z
+    ahead = flat.normalized()
+    side = Vector((-ahead.y, ahead.x, 0)) * (width / 2)
+    n = max(2, round(rise / 0.19))
+    for i in range(n):
+        a = foot + ahead * (run * i / n)
+        b = foot + ahead * (run * (i + 1) / n)
+        z = foot.z + rise * (i + 1) / n
+        lo, hi = a - side, b + side
+        m.box(min(lo.x, hi.x), max(lo.x, hi.x), min(lo.y, hi.y), max(lo.y, hi.y), z - 0.05, z, tread)
+        m.box(min(lo.x, hi.x), max(lo.x, hi.x), min(lo.y, hi.y), max(lo.y, hi.y), z - 0.06, z - 0.05, mat)
+    for s in (1, -1):
+        p0, p1 = foot + side * s * 1.04, top + side * s * 1.04
+        m.beam(p0 + Vector((0, 0, 0.05)), p1 + Vector((0, 0, -0.1)), 0.06, 0.24, mat)          # stringer
+        m.cyl(p0 + Vector((0, 0, 0.95)), p1 + Vector((0, 0, 0.95)), 0.025, 'yellow', 8)        # handrail
+        for t in (0.15, 0.5, 0.85):
+            p = p0.lerp(p1, t)
+            m.cyl(p, p + Vector((0, 0, 0.95)), 0.02, 'yellow', 8)
+
+
 def door(m, x, y, z, side, mat='charcoal'):
     """A steel door in a side wall (x = wall face), opening outward."""
     m.box(*sorted((x, x + side * 0.06)), y - 0.42, y + 0.42, z, z + 2.0, mat)
@@ -789,28 +823,47 @@ def build_house():
     t = 0.12
     xw = 4.3
     m = Mesh()
-    m.box(-xw, xw, H1_Y0, H1_Y0 + t, DECK, H1_Z, 'green')
+    # Open doorways, no doors (MadMerick, 29 Dec): one in the front wall onto the stair up, one in each side wall into the
+    # engine room's side aisles. Their sizes are kelpie_layout.py's, which the walker's floors and walls share.
+    fx, top = L.FRONT_DOOR_X, DECK + L.DOOR_H
+    sa, sb = L.SIDE_DOOR_Y
+    m.box(fx, xw, H1_Y0, H1_Y0 + t, DECK, H1_Z, 'green')
+    m.box(-xw, -fx, H1_Y0, H1_Y0 + t, DECK, H1_Z, 'green')
+    m.box(-fx, fx, H1_Y0, H1_Y0 + t, top, H1_Z, 'green')
     m.box(-xw, xw, H1_Y1 - t, H1_Y1, DECK, H1_Z, 'green')
-    m.box(xw - t, xw, H1_Y0, H1_Y1, DECK, H1_Z, 'green')
-    door(m, xw, 7.0, DECK, 1)
-    door(m, -1.5, H1_Y0 - 0.06, DECK, 1) if False else None
+
+    def side_wall(mesh, x0, x1):
+        mesh.box(x0, x1, H1_Y0, sa, DECK, H1_Z, 'green')
+        mesh.box(x0, x1, sa, sb, top, H1_Z, 'green')
+        mesh.box(x0, x1, sb, H1_Y1, DECK, H1_Z, 'green')
+    side_wall(m, xw - t, xw)
     louvre(m, xw, 9.0, 13.8, 2.0, 3.7, 1)
-    m.box(-xw - 0.05, xw + 0.05, H1_Y0 - 0.05, H1_Y1 + 0.05, H1_Z - 0.04, H1_Z + 0.12, 'charcoal')    # roof edge band
-    # Front wall door and windows into the crew mess, looking over the well deck.
-    m.box(-0.45, 0.45, H1_Y0 - 0.06, H1_Y0, DECK, DECK + 2.0, 'charcoal')
+    hole = (-L.HOLE1[0], L.HOLE1[0], L.HOLE1[1], L.HOLE1[2])
+    holed(m, -xw - 0.05, xw + 0.05, H1_Y0 - 0.05, H1_Y1 + 0.05, H1_Z - 0.04, H1_Z + 0.12, hole, 'charcoal')    # roof edge band
+    # Charcoal frames round the doorways.
+    for s in (1, -1):
+        m.box(s * fx - 0.06, s * fx + 0.06, H1_Y0 - 0.04, H1_Y0 + t + 0.02, DECK, top, 'charcoal')
+        for y in (sa, sb):
+            m.box(*sorted((s * (xw + 0.04), s * (xw - t - 0.02))), y - 0.06, y + 0.06, DECK, top, 'charcoal')
+        m.box(*sorted((s * (xw + 0.04), s * (xw - t - 0.02))), sa, sb, top, top + 0.1, 'charcoal')
+    m.box(-fx, fx, H1_Y0 - 0.04, H1_Y0 + t + 0.02, top, top + 0.1, 'charcoal')
+    # Windows either side of the front doorway, looking over the well deck.
     for x in (-2.6, -1.4, 1.4, 2.6):
         m.box(x - 0.42, x + 0.42, H1_Y0 - 0.04, H1_Y0, 2.5, 3.4, 'darkglass')
         m.box(x - 0.48, x + 0.48, H1_Y0 - 0.03, H1_Y0 + 0.01, 2.44, 3.46, 'charcoal')
     # Text across the front of the casing.
     m.to_object('efk_house1', bevel=0.025)
     r = Mesh()
-    r.box(-xw, -xw + t, H1_Y0, H1_Y1, DECK, H1_Z, 'green')
-    door(r, -xw, 7.0, DECK, -1)
+    side_wall(r, -xw, -xw + t)
     louvre(r, -xw, 9.0, 13.8, 2.0, 3.7, -1)
     r.to_object('efk_house1_wall_r', bevel=0.025)
     # Roof of the casing becomes the boat deck, with a walkway round the crew house.
     d = Mesh()
-    d.box(-4.6, 4.6, 5.6, 15.8, H1_Z, H1_Z + 0.16, 'roofgrey')
+    holed(d, -4.6, 4.6, 5.6, 15.8, H1_Z, H1_Z + 0.16, hole, 'roofgrey')
+    # A rail round the stairwell, open at its aft end where stair one comes up.
+    hx, hy0, hy1 = L.HOLE1
+    d.rail([(hx + 0.05, hy1 - 0.2, H1_Z + 0.16), (hx + 0.05, hy0 - 0.05, H1_Z + 0.16), (-hx - 0.05, hy0 - 0.05, H1_Z + 0.16),
+            (-hx - 0.05, hy1 - 0.2, H1_Z + 0.16)], 1.0, 'yellow', 1.4, 0.025)
     pts = [(4.55, 5.65), (4.55, 15.75), (-4.55, 15.75), (-4.55, 5.65)]
     d.rail([(x, y, H1_Z + 0.16) for x, y in pts + [pts[0]]], 1.05, 'white')
     for s in (1, -1):
@@ -820,14 +873,37 @@ def build_house():
     d.to_object('efk_boat_deck', bevel=0.02)
 
     # Crew deck house.
+    # Walls round a room you can walk into, and a roof with stair two's well behind the wheelhouse.
     h = Mesh()
-    h.box(-3.6, 3.6, H2_Y0, H2_Y1, H1_Z + 0.16, H2_Z, 'green')
-    h.box(-3.65, 3.65, H2_Y0 - 0.05, H2_Y1 + 0.05, H2_Z - 0.12, H2_Z, 'charcoal')
+    z0, tw, dz = H1_Z + 0.16, 0.12, H1_Z + 0.16 + L.DOOR_H
+    h.box(-3.6, 3.6, H2_Y0, H2_Y0 + tw, z0, H2_Z - 0.12, 'green')
+    h.box(-3.6, 3.6, H2_Y1 - tw, H2_Y1, z0, H2_Z - 0.12, 'green')
+    for s in (1, -1):
+        x0, x1 = sorted((s * 3.6, s * (3.6 - tw)))
+        h.box(x0, x1, H2_Y0, 12.08, z0, H2_Z - 0.12, 'green')                   # side doorways open at y 12.5
+        h.box(x0, x1, 12.08, 12.92, dz, H2_Z - 0.12, 'green')
+        h.box(x0, x1, 12.92, H2_Y1, z0, H2_Z - 0.12, 'green')
+        li0, li1 = sorted((s * (3.6 - tw), s * (3.6 - tw - 0.02)))
+        h.box(li0, li1, H2_Y0 + tw, 12.08, z0, H2_Z - 0.12, 'interior')
+        h.box(li0, li1, 12.92, H2_Y1 - tw, z0, H2_Z - 0.12, 'interior')
+    h.box(-3.48, 3.48, H2_Y0 + tw, H2_Y0 + tw + 0.02, z0, H2_Z - 0.12, 'interior')
+    h.box(-3.48, 3.48, H2_Y1 - tw - 0.02, H2_Y1 - tw, z0, H2_Z - 0.12, 'interior')
+    jx0, jx1, jy0, jy1 = L.HOLE2
+    holed(h, -3.65, 3.65, H2_Y0 - 0.05, H2_Y1 + 0.05, H2_Z - 0.12, H2_Z, (jx0, jx1, jy0, jy1), 'charcoal')
+    holed(h, -3.48, 3.48, H2_Y0 + tw, H2_Y1 - tw, H2_Z - 0.14, H2_Z - 0.12, (jx0, jx1, jy0, jy1), 'interior')   # ceiling
+    for y in (8.6, 10.6):
+        h.box(-0.5, 0.5, y - 0.15, y + 0.15, H2_Z - 0.16, H2_Z - 0.14, 'ceiling_light')
+    # Stair two, across the back of the room up to the roof behind the wheelhouse, and the rails round its well and that roof.
+    stairs(h, (jx0, (jy0 + jy1) / 2, H1_Z + 0.16), (jx1, (jy0 + jy1) / 2, H2_Z), jy1 - jy0 - 0.12)
+    h.rail([(jx1 - 0.2, jy0 - 0.05, H2_Z), (jx0 - 0.05, jy0 - 0.05, H2_Z), (jx0 - 0.05, jy1 + 0.02, H2_Z)], 1.0, 'yellow', 1.4, 0.025)
+    h.rail([(3.55, 11.85, H2_Z), (3.55, H2_Y1 - 0.05, H2_Z), (-3.55, H2_Y1 - 0.05, H2_Z), (-3.55, 11.85, H2_Z)], 1.0, 'white', 1.4, 0.025)
     for s in (1, -1):
         x = s * 3.6
         for y in (8.0, 9.4, 10.8):
             h.box(*sorted((x, x + s * 0.04)), y - 0.45, y + 0.45, 5.25, 6.15, 'darkglass')
-        door(h, x, 12.5, H1_Z + 0.16, s)
+        h.box(*sorted((s * 3.64, s * 3.46)), 12.02, 12.08, z0, dz, 'charcoal')                 # doorway frame
+        h.box(*sorted((s * 3.64, s * 3.46)), 12.92, 12.98, z0, dz, 'charcoal')
+        h.box(*sorted((s * 3.64, s * 3.46)), 12.02, 12.98, dz, dz + 0.08, 'charcoal')
         h.torus((x + s * 0.12, 12.0 - 0.9, 5.4), (1, 0, 0), 0.32, 0.07, ['green', 'letters'] * 4, 24, 8)   # lifebuoy
     for x in (-2.4, -0.8, 0.8, 2.4):
         h.box(x - 0.5, x + 0.5, H2_Y0 - 0.04, H2_Y0, 5.2, 6.1, 'darkglass')
@@ -859,7 +935,10 @@ def offset_ring(ring, d):
 
 def wheelhouse_rings():
     hx, y0, y1, c, cr = 4.0, 7.3, 11.8, 0.7, 0.45
-    bottom = [(hx - c, y0), (hx, y0 + c), (hx, y1 - cr), (hx - cr, y1), (-hx + cr, y1), (-hx, y1 - cr), (-hx, y0 + c), (-hx + c, y0)]
+    # The back doorway's sides are corners of their own, so the wall below the windows can leave it open.
+    dx0, dx1 = L.BACK_DOOR_X
+    bottom = [(hx - c, y0), (hx, y0 + c), (hx, y1 - cr), (hx - cr, y1), (dx1, y1), (dx0, y1), (-hx + cr, y1), (-hx, y1 - cr),
+              (-hx, y0 + c), (-hx + c, y0)]
     # counter-clockwise seen from above: reverse if needed
     area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(bottom, bottom[1:] + bottom[:1]))
     if area < 0:
@@ -873,12 +952,23 @@ def ring_at(bottom, top, z):
     return [a.lerp(b, t) for a, b in zip(bottom, top)]
 
 
-def band(m, bottom, top, z0, z1, t, mat):
-    """A wall all round the wheelhouse between two heights, t thick."""
+def doorway(bottom):
+    """Which side of the wheelhouse ring is the back doorway."""
+    dx0, dx1 = L.BACK_DOOR_X
+    for i, p in enumerate(bottom):
+        q = bottom[(i + 1) % len(bottom)]
+        if abs(p.y - q.y) < 1e-6 and {round(p.x, 3), round(q.x, 3)} == {round(dx0, 3), round(dx1, 3)}:
+            return i
+
+
+def band(m, bottom, top, z0, z1, t, mat, skip=None):
+    """A wall all round the wheelhouse between two heights, t thick, leaving out side skip."""
     o0, o1 = ring_at(bottom, top, z0), ring_at(bottom, top, z1)
     i0, i1 = offset_ring(o0, t), offset_ring(o1, t)
     n = len(o0)
     for i in range(n):
+        if i == skip:
+            continue
         j = (i + 1) % n
         v = [(*o0[i], z0), (*o0[j], z0), (*i0[j], z0), (*i0[i], z0), (*o1[i], z1), (*o1[j], z1), (*i1[j], z1), (*i1[i], z1)]
         m.solid(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], mat)
@@ -888,10 +978,11 @@ def build_wheelhouse():
     bottom, top = wheelhouse_rings()
     GZ0, GZ1 = 7.55, 9.0
     m = Mesh()
-    band(m, bottom, top, WH_Z0, GZ0, 0.14, 'green')
+    gap = doorway(bottom)
+    band(m, bottom, top, WH_Z0, GZ0, 0.14, 'green', gap)
     band(m, bottom, top, GZ1, WH_Z1, 0.14, 'charcoal')
     lining = Mesh()
-    band(lining, [Vector(p) for p in offset_ring(bottom, 0.14)], [Vector(p) for p in offset_ring(top, 0.14)], WH_Z0 + 0.04, GZ0, 0.03, 'interior')
+    band(lining, [Vector(p) for p in offset_ring(bottom, 0.14)], [Vector(p) for p in offset_ring(top, 0.14)], WH_Z0 + 0.04, GZ0, 0.03, 'interior', gap)
     lining.to_object('efk_wheelhouse_lining')
     # Window posts at every corner and between panes.
     lo, hi = ring_at(bottom, top, GZ0), ring_at(bottom, top, GZ1)
@@ -1084,8 +1175,9 @@ def build_details():
     band_ = [(fx, fy + 0.02, 5.25), (fx, fy + 1.3, 5.15), (fx, fy + 1.3, 5.02), (fx, fy + 0.02, 5.12)]
     m.solid([Vector(q) + Vector((dx, 0, 0)) for dx in (-0.009, 0.009) for q in band_],
             [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], 'white')
-    for x, y, zz in ((-3.6, 6.6, H1_Z + 0.12), (3.6, 6.6, H1_Z + 0.12), (-3.6, 14.9, H1_Z + 0.12), (2.0, 12.9, H2_Z),
-                     (-2.0, 12.9, H2_Z)):
+    # The two on the crew house roof sit in its back corners, clear of stair two's well and the back doorway.
+    for x, y, zz in ((-3.6, 6.6, H1_Z + 0.12), (3.6, 6.6, H1_Z + 0.12), (-3.6, 14.9, H1_Z + 0.12), (3.15, 13.15, H2_Z),
+                     (-3.15, 13.15, H2_Z)):
         m.cyl((x, y, zz), (x, y, zz + 0.45), 0.09, 'white', 12)
         m.lathe((x, y, zz + 0.45), (0, 0, 1), [(0.0, 0.0), (0.24, 0.0), (0.24, 0.04), (0.16, 0.16), (0.0, 0.2)], 'white', 18)
     for s in (1, -1):
@@ -1158,9 +1250,12 @@ def build_engine_room():
         # Catwalk rail beside each engine.
         m.rail([(x + s * 1.05, y0 - 0.6, zb), (x + s * 1.05, y1 + 1.4, zb)], 0.95, 'yellow', 1.3, 0.025)
     # Switchboard, extinguishers, pipe runs, ceiling lights.
-    m.box(3.6, 4.15, 6.6, 8.6, DECK + 0.08, 3.4, 'roofgrey')
+    m.box(3.6, 4.15, 13.4, 15.2, DECK + 0.08, 3.4, 'roofgrey')         # aft, clear of the side doorway
     for i in range(6):
-        m.cbox((3.58, 6.9 + i * 0.3, 2.9), (0.03, 0.12, 0.12), 'nav_green' if i % 3 else 'nav_red')
+        m.cbox((3.58, 13.6 + i * 0.3, 2.9), (0.03, 0.12, 0.12), 'nav_green' if i % 3 else 'nav_red')
+    # Stair one: in at the front doorway, up between the engines into the crew house (MadMerick, 29 Dec).
+    hx, hy0, hy1 = L.HOLE1
+    stairs(m, (0, L.STAIR1_FOOT, DECK + 0.08), (0, hy1, H1_Z + 0.16), 2 * hx - 0.12)
     for y in (8.6, 13.0):
         m.cyl((3.95, y, DECK + 0.08), (3.95, y, DECK + 0.75), 0.13, 'red', 16)
     for z, mat in ((3.6, 'red'), (3.75, 'yellow'), (3.9, 'steel')):
@@ -1378,16 +1473,18 @@ def build_bridge():
     for k in range(20):
         y = 8.32 + k * 0.105
         m.box(-2.85, 2.85, y, y + 0.03, z + 0.012, z + 0.02, 'dark')
-    # Chart table with a chart and an angle lamp, a fire extinguisher, and the door at the back.
+    # Chart table with a chart and an angle lamp, a fire extinguisher, and the back doorway.
     m.box(-3.5, -2.0, 10.75, 11.55, z, z + 0.92, 'wood')
     m.box(-3.4, -2.1, 10.85, 11.45, z + 0.92, z + 0.925, 'letters')
     m.cyl((-2.2, 11.4, z + 0.92), (-2.25, 11.3, z + 1.3), 0.012, 'chrome', 8)
     m.cyl((-2.25, 11.3, z + 1.3), (-2.45, 11.1, z + 1.35), 0.012, 'chrome', 8)
     m.cyl((-2.45, 11.1, z + 1.35), (-2.48, 11.06, z + 1.26), 0.06, 'dark', 12, 0.03)
-    m.cyl((2.9, 11.62, z + 0.25), (2.9, 11.62, z + 0.75), 0.075, 'red', 14)
-    m.cyl((2.9, 11.62, z + 0.75), (2.9, 11.62, z + 0.82), 0.03, 'dark', 8)
-    m.box(0.6, 1.5, 11.66, 11.7, z, z + 2.0, 'charcoal')
-    m.box(1.35, 1.42, 11.62, 11.66, z + 0.95, z + 1.08, 'chrome')
+    m.cyl((-1.2, 11.62, z + 0.25), (-1.2, 11.62, z + 0.75), 0.075, 'red', 14)
+    m.cyl((-1.2, 11.62, z + 0.25 + 0.5), (-1.2, 11.62, z + 0.82), 0.03, 'dark', 8)
+    # The back doorway is open (MadMerick, 29 Dec): a charcoal frame round it, out onto the roof where stair two comes up.
+    dx0, dx1 = L.BACK_DOOR_X
+    for x in (dx0, dx1):
+        m.box(x - 0.05, x + 0.05, 11.6, 11.85, z, z + L.DOOR_H, 'charcoal')
     m.to_object('efk_bridge', bevel=0.006)
     li = Mesh()
     for y in (9.0, 10.6):
@@ -1616,8 +1713,8 @@ def build(game=False):
     build_hull_text()
     build_details()
     build_bridge()
+    build_engine_room()                # in the game too, now players walk in (MadMerick, 29 Dec), with stair one
     if not game:
-        build_engine_room()
         build_truck(-15.6)
 
 

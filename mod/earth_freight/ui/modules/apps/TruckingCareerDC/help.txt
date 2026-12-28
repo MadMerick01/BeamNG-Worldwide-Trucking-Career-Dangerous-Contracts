@@ -347,6 +347,7 @@ In the wheelhouse the keys are on the panel above the wheel, and on the banner a
 While a Kelpie is out the sea rolls with a long swell, and the Kelpie rides up and over it. The sea goes calm again when you hand it back.
 The Waves slider on the Kelpie's hire card sets the swell from calm to huge, for testing. It starts at 0.6 m; bigger waves can look out of step with the boat.
 The sea goes calm while the Kelpie's bow ramp is open, so you can drive a truck on, and the swell comes back once it shuts.
+Walk inside the Kelpie: go in at the open doorway in the front of the house, up the stairs between the engines into the crew house, up the stairs at its back onto the roof, and in at the back of the wheelhouse.
 From the driver's seat you look over the helm: the screens show the radar, the chart, the engines and your speed, and the jet levers and wheel sit in front of you.
 
 # base | Bases, corps and turf

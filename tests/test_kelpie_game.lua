@@ -61,6 +61,58 @@ for i = 2, #part.props do
   T.check(x.x > a.x + 1 and math.abs(x.y - a.y) + math.abs(x.z - a.z) < 1e-6, p[2] .. ' goes by a node to its left')
   T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' goes by a node above')
 end
+-- Walking inside (MadMerick, 29 Dec): the walker stands on collision triangles, so the stairs are ramps it can climb,
+-- the doorways have no wall across them, and the stairwells are open.
+do
+  local tris = {}
+  for _, r in ipairs(part.triangles) do
+    if type(r) == 'table' and r[1] and r[1] ~= 'id1:' then tris[#tris + 1] = r end
+  end
+  local function has(a, b, c)
+    for _, t in ipairs(tris) do
+      local s = { [t[1]] = true, [t[2]] = true, [t[3]] = true }
+      if s[a] and s[b] and s[c] then return true end
+    end
+  end
+  for _, st in ipairs({ { 'stair one', 'is1l', 'ih1' }, { 'stair two', 'ik0', 'ij0' } }) do
+    local foot, top = at[st[2]], at[st[3]]
+    T.check(foot and top, st[1] .. ' has its nodes')
+    local run = math.sqrt((top.x - foot.x) ^ 2 + (top.y - foot.y) ^ 2)
+    local slope = math.deg(math.atan((top.z - foot.z) / run))
+    T.check(slope > 20 and slope < 36, st[1] .. ' is a stair the walker can climb (' .. string.format('%.0f', slope) .. ' degrees)')
+  end
+  T.check(has('is1l', 'is1r', 'ih3') or has('is1l', 'ih3', 'ih1'), 'stair one is a ramp')
+  T.check(has('ik0', 'ik1', 'ij1') or has('ik0', 'ij1', 'ij0'), 'stair two is a ramp')
+  T.check(has('w0b', 'w1b', 'w3b'), 'the wheelhouse has a floor')
+  -- Nothing across a doorway: no triangle has a corner low in the doorway's span and one above it on the other side.
+  local function across(x0, x1, y, wide)
+    for _, t in ipairs(tris) do
+      local a, b, c = at[t[1]], at[t[2]], at[t[3]]
+      if a and b and c and math.abs(a.y - y) < 0.01 and math.abs(b.y - y) < 0.01 and math.abs(c.y - y) < 0.01 then
+        local lo, hi = math.min(a.x, b.x, c.x), math.max(a.x, b.x, c.x)
+        if lo < x0 + 0.01 and hi > x1 - 0.01 and math.min(a.z, b.z, c.z) < 3 then return true end
+      end
+    end
+  end
+  T.check(not across(-0.5, 0.5, 6.0), 'the casing\'s front doorway is open')
+  T.check(not across(2.5, 3.4, 11.7), 'the wheelhouse\'s back doorway is open')
+  -- The stairwells: no floor triangle over the middle of either.
+  local function covered(x, y, z)
+    for _, t in ipairs(tris) do
+      local a, b, c = at[t[1]], at[t[2]], at[t[3]]
+      if a and b and c and math.abs(a.z - z) < 0.01 and math.abs(b.z - z) < 0.01 and math.abs(c.z - z) < 0.01 then
+        local d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+        local l1 = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / d
+        local l2 = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / d
+        if l1 >= 0 and l2 >= 0 and l1 + l2 <= 1 then return true end
+      end
+    end
+  end
+  T.check(not covered(0, 9.5, at.ih0.z), 'stair one\'s well is open')
+  T.check(covered(3, 9.5, at.ih0.z), 'beside it, the crew house has its floor')
+  T.check(not covered(0.4, 12.7, at.ij0.z), 'stair two\'s well is open')
+  T.check(covered(3.0, 12.7, at.ij0.z), 'and there is roof to step off onto, by the back doorway')
+end
 -- The bridge screens show pictures, and every picture a material names is there.
 local screens = 0
 for name, m in pairs(skins) do

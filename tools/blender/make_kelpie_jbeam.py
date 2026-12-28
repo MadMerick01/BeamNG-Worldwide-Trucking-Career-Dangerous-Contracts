@@ -188,6 +188,60 @@ def displaced(frame, tris):
     return vol, [m / vol for m in mid[:2]]
 
 
+# Walking inside (MadMerick, 29 Dec: "walk into the lower decks and up stairs to the bridge, leave doorways open"): the
+# walker stands on collision triangles, so the way in and up is triangles too, on light nodes of their own. In at the
+# casing's front doorway onto STAIR1, up between the engines to the boat deck inside the crew house; or in at a side
+# doorway to the engine room's side aisles. Then STAIR2 up across the back of the crew house onto its roof behind the
+# wheelhouse, and in at the wheelhouse's back doorway. kelpie_layout.py has the sizes, which build_kelpie.py shares.
+def inside():
+    """Nodes and triangles of the walk inside: (nodes, floors, walls)."""
+    Z1, Z2, ZW, top = L.H1_Z, L.WH_Z0, L.WH_Z0 + 0.85, L.DECK + L.DOOR_H
+    X, Y0 = L.H1_X, L.H1_Y0
+    (fx,), (sa, sb) = (L.FRONT_DOOR_X,), L.SIDE_DOOR_Y
+    hx, hy0, hy1 = L.HOLE1
+    jx0, jx1, jy0, jy1 = L.HOLE2
+    dx0, dx1 = L.BACK_DOOR_X
+    n = [('ifl_b', fx, Y0, DECK_Z), ('ifl_t', fx, Y0, top), ('ifl_u', fx, Y0, Z1),
+         ('ifr_b', -fx, Y0, DECK_Z), ('ifr_t', -fx, Y0, top), ('ifr_u', -fx, Y0, Z1)]
+    for s, side in ((1, 'l'), (-1, 'r')):
+        for k, y in (('a', sa), ('b', sb)):
+            n += [(f'is{side}{k}_b', s * X, y, DECK_Z), (f'is{side}{k}_t', s * X, y, top), (f'is{side}{k}_u', s * X, y, Z1)]
+    n += [('ih0', hx, hy0, Z1), ('ih1', hx, hy1, Z1), ('ih2', -hx, hy0, Z1), ('ih3', -hx, hy1, Z1),
+          ('is1l', hx, L.STAIR1_FOOT, DECK_Z), ('is1r', -hx, L.STAIR1_FOOT, DECK_Z),
+          ('ij0', jx1, jy0, Z2), ('ij1', jx1, jy1, Z2), ('ij2', jx0, jy0, Z2), ('ij3', jx0, jy1, Z2),
+          ('ik0', jx0, jy0, Z1), ('ik1', jx0, jy1, Z1),
+          ('ia0', 3.6, L.H2_Y1, Z2), ('ia1', -3.6, L.H2_Y1, Z2),
+          ('iw0t', 3.9, 7.4, ZW), ('iw1t', 3.9, 11.7, ZW), ('iw2t', -3.9, 7.4, ZW), ('iw3t', -3.9, 11.7, ZW),
+          ('id0b', dx0, 11.7, Z2), ('id0t', dx0, 11.7, ZW), ('id1b', dx1, 11.7, Z2), ('id1t', dx1, 11.7, ZW),
+          ('ir0', 3.6, L.H2_Y1, Z2 + 1.0), ('ir1', -3.6, L.H2_Y1, Z2 + 1.0)]
+
+    def quad(a, b, c, d):
+        return [[a, b, c], [a, c, d]]
+
+    def ring(outer, inner):
+        out = []
+        for i in range(4):
+            j = (i + 1) % 4
+            out += [[outer[i], outer[j], inner[j]], [outer[i], inner[j], inner[i]]]
+        return out
+    floors = ring(['c0t', 'c2t', 'c3t', 'c1t'], ['ih0', 'ih2', 'ih3', 'ih1'])         # the boat deck, its stairwell open
+    floors += quad('is1l', 'is1r', 'ih3', 'ih1')                                        # stair one
+    floors += quad('w0b', 'w1b', 'w3b', 'w2b')                                          # the wheelhouse floor
+    floors += ring(['w1b', 'w3b', 'ia1', 'ia0'], ['ij0', 'ij2', 'ij3', 'ij1'])          # behind it, its stairwell open
+    floors += quad('ik0', 'ik1', 'ij1', 'ij0')                                          # stair two
+    walls = quad('c0b', 'ifl_b', 'ifl_u', 'c0t') + quad('ifl_t', 'ifr_t', 'ifr_u', 'ifl_u') + quad('ifr_b', 'c2b', 'c2t', 'ifr_u')
+    for side, (fwd, aft) in (('l', ('c0', 'c1')), ('r', ('c2', 'c3'))):
+        a, b = f'is{side}a', f'is{side}b'
+        walls += quad(fwd + 'b', a + '_b', a + '_u', fwd + 't') + quad(a + '_t', b + '_t', b + '_u', a + '_u')
+        walls += quad(b + '_b', aft + 'b', aft + 't', b + '_u')
+    walls += quad('c1b', 'c3b', 'c3t', 'c1t')                                           # the casing's back wall
+    # The wheelhouse below its windows, with the back doorway; the rail round the roof behind it.
+    walls += quad('w0b', 'w2b', 'iw2t', 'iw0t') + quad('w0b', 'w1b', 'iw1t', 'iw0t') + quad('w2b', 'w3b', 'iw3t', 'iw2t')
+    walls += quad('w3b', 'id0b', 'id0t', 'iw3t') + quad('id1b', 'w1b', 'iw1t', 'id1t')
+    walls += quad('w1b', 'ia0', 'ir0', 'iw1t') + quad('ia0', 'ia1', 'ir1', 'ir0') + quad('ia1', 'w3b', 'iw3t', 'ir1')
+    return n, floors, walls
+
+
 def nearest(node, pool, n):
     return sorted(pool, key=lambda p: (p[1] - node[1]) ** 2 + (p[2] - node[2]) ** 2 + (p[3] - node[3]) ** 2)[:n]
 
@@ -197,6 +251,8 @@ def build():
     hull = [n for s in stations for n in s]
     bow, house, bulwark = bow_nodes(), house_nodes(), bulwark_nodes()
     ramp, rows, trio = ramp_nodes()
+    walk, walk_floors, walk_walls = inside()
+    house = house + walk                                # light nodes, weighed as the wheelhouse's
     up = ('aup', 0.0, L.BOW, 2.6)                       # above h0dc: the props' frame says which way is up
     frame = {n[0]: n[1:] for n in hull + bow + house + bulwark + ramp + trio + [up]}
 
@@ -245,6 +301,12 @@ def build():
     casing = [n for n in house if n[0][0] == 'c']
     wheel = [n for n in house if n[0][0] == 'w']
     beams += itertools.combinations([n[0] for n in casing], 2)
+    # The walk's nodes: each to the frame nodes nearest it, and to its nearest neighbours.
+    for n in walk:
+        beams += [(n[0], h[0]) for h in nearest(n, hull + casing + wheel, 6)]
+        beams += [(n[0], h[0]) for h in nearest(n, [w for w in walk if w[0] != n[0]], 3)]
+        # and across the boat, as the frame nodes nearest a wall's top can all lie in that wall
+        beams += [(n[0], h[0]) for h in nearest(n, [h for h in hull + casing + wheel if abs(h[1] - n[1]) > 2], 2)]
     beams += [(c[0], h[0]) for c in casing if c[0].endswith('b') for h in nearest(c, hull, 6)]
     beams += itertools.combinations([n[0] for n in wheel], 2)
     beams += [(w[0], c[0]) for w in wheel for c in casing if c[0].endswith('t')]
@@ -278,11 +340,9 @@ def build():
             a, b = f'u{i}{side}', f'u{i + 1}{side}'
             if a in frame and b in frame:
                 walls += [[f'h{i}d{side}', f'h{i + 1}d{side}', b], [f'h{i}d{side}', b, a]]
-    # The casing's four walls and roof (c0 = +x fwd, c1 = +x aft, c2 = -x fwd, c3 = -x aft).
-    for q in (('c0', 'c1'), ('c1', 'c3'), ('c3', 'c2'), ('c2', 'c0')):
-        a, b = q
-        walls += [[a + 'b', b + 'b', b + 't'], [a + 'b', b + 't', a + 't']]
-    walls += [['c0t', 'c1t', 'c3t'], ['c0t', 'c3t', 'c2t']]
+    # The casing's walls with their doorways, its roof (the boat deck) with the stairwell, the stairs and the wheelhouse
+    # floor: inside(). c0 = +x fwd, c1 = +x aft, c2 = -x fwd, c3 = -x aft.
+    walls += walk_walls + walk_floors
     ramp_tris = []
     for k in (1, 2):
         g = rows[k]
