@@ -2,6 +2,8 @@
 
 The game's model, with Blender 4.5 (Blender 5 has no Collada exporter):
     blender --background --factory-startup --python tools/blender/build_kelpie.py -- export mod/earth_freight/vehicles/ef_kelpie/ef_kelpie.dae
+The editable .blend beside the Jahash's (tools/blender/EF-5 Kelpie.blend), with Blender 4.5:
+    blender --background --factory-startup --python tools/blender/build_kelpie.py -- blend "tools/blender/EF-5 Kelpie.blend"
 The concept pictures, with Blender 4.5 or 5:
     blender --background --factory-startup --python tools/blender/build_kelpie.py -- <render_dir> [shot ...] [draft]
 
@@ -1693,7 +1695,7 @@ def render(out_dir, names, draft, sun):
 
 
 def build(game=False):
-    """The whole boat. game = for the game's model: no truck, and no engine room, which nobody can see in there."""
+    """The whole boat. game = for the game's model: no stand-in truck."""
     global FONT, GAME
     GAME = game
     for f in ('C:/Windows/Fonts/ariblk.ttf', 'C:/Windows/Fonts/arialbd.ttf'):
@@ -1866,6 +1868,14 @@ if __name__ == '__main__':
         build(game=True)
         game_model()
         export_dae(os.path.abspath(args[1]))
+        sys.exit(0)
+    if args and args[0] == 'blend':
+        # An editable .blend of the boat as the game has it, every part its own object, the screens' pictures packed in
+        # (MadMerick, 29 Dec: tools/blender/EF-5 Kelpie.blend, beside the Jahash's).
+        build(game=True)
+        build_ramp('up')
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(args[1]), compress=True)
         sys.exit(0)
     out = args[0] if args else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'renders')
     os.makedirs(out, exist_ok=True)

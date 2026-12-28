@@ -11,6 +11,7 @@ player's truck (see [The hire](#the-hire)). It can't be bought or given jobs yet
 | --- | --- |
 | Sizes, hull shape and the bow's hinges, shared by the model and the frame | [kelpie_layout.py](../tools/blender/kelpie_layout.py) |
 | Model and concept pictures (Blender 4.5 for the model: Blender 5 has no Collada exporter) | `blender -b --factory-startup -P tools/blender/build_kelpie.py -- export mod/earth_freight/vehicles/ef_kelpie/ef_kelpie.dae` |
+| Editable Blender file of the boat as the game has it, walk-in decks included, screens packed in: [EF-5 Kelpie.blend](../tools/blender/EF-5%20Kelpie.blend) | `blender -b --factory-startup -P tools/blender/build_kelpie.py -- blend "tools/blender/EF-5 Kelpie.blend"` (build_kelpie.py stays the source: rebuild it after changing the script) |
 | Frame, materials and configuration | `python tools/blender/make_kelpie_jbeam.py`, colours in [kelpie_materials.py](../tools/blender/kelpie_materials.py) |
 | Bridge screen pictures (radar, chart, engines, conning, alarms, and the controls card over the helm), drawn in plain Python into `vehicles/ef_kelpie/textures/` | `python tools/blender/kelpie_screens.py` (the model export runs it too) |
 | Selector pictures, and a check that the moving parts swing right | `blender -b --factory-startup -P tools/blender/kelpie_preview.py -- ef_kelpie.dae default.jpg [open] [front/stern/bow/bridge]` |
