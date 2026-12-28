@@ -329,9 +329,12 @@ def build():
         'beams': [['id1:', 'id2:'], dict(FRAME)] + frame_beams
                  + [dict(STRUT)] + ramp_beams + struts
                  + [dict(FRAME)],
-        'triangles': [['id1:', 'id2:', 'id3:'], {'groundModel': 'metal', 'dragCoef': 0, 'liftCoef': 0},
+        # The hull keeps the game's own triangle drag: the game's water forces work through it, and with dragCoef 0 the
+        # hull sat on the sea floor (MadMerick, 28 Dec), where the flat_top_barge that does float leaves it alone. What
+        # stands above the water makes no air forces.
+        'triangles': [['id1:', 'id2:', 'id3:'], {'groundModel': 'metal'},
                       {'pressureGroup': 'efk_hull'}] + skin
-                     + [{'pressureGroup': ''}] + walls + ramp_tris,
+                     + [{'pressureGroup': '', 'dragCoef': 0, 'liftCoef': 0}] + walls + ramp_tris,
     }
     every = hull + bow + house + bulwark + ramp + trio + [up]
     total = sum(kg[n[0]] for n in every)

@@ -88,8 +88,10 @@ their spindles, so they turn in place.
 
 ## Lessons from the first drives
 
-- The hull's pressure group has no `pressurePSI`. With 2 psi the hull caved in once it was in the sea, the bow tore off and
-  it sank, the way other modders' boats implode. Working barges set no pressure: the water does the floating.
+- The hull's triangles keep the game's default `dragCoef`. The game's water forces go through triangle drag, and with
+  `dragCoef: 0` the Kelpie sat on the sea floor in 3 m of water, with or without pressure. The flat_top_barge, which floats,
+  leaves both alone. (BeamNG's pressurePSI is over the outside air, PSItoPascal in `lua/vehicle/ve_utils.lua`, so 2 psi
+  was never a vacuum; it stays gone, as on the barge.)
 - Every node must be held in all three directions. The ramp's nodes lie in one face, so the trio that carries piece two
   also needs struts to the bow, or it swings across that face and the ramp flops.
 - Nodes must carry their beams in one 1/2000 s step: 40 kg nodes on thirty stiff beams blew the boat apart on spawn.

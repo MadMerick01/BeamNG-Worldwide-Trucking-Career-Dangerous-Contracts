@@ -13328,9 +13328,7 @@
     "id3:"
    ],
    {
-    "groundModel": "metal",
-    "dragCoef": 0,
-    "liftCoef": 0
+    "groundModel": "metal"
    },
    {
     "pressureGroup": "efk_hull"
@@ -14956,7 +14954,9 @@
     "h0br"
    ],
    {
-    "pressureGroup": ""
+    "pressureGroup": "",
+    "dragCoef": 0,
+    "liftCoef": 0
    },
    [
     "h0dl",

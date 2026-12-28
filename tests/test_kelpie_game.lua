@@ -115,6 +115,8 @@ local hull, group = {}, nil
 for i = 2, #part.triangles do
   local r = part.triangles[i]
   if r[1] then if group == 'efk_hull' then hull[#hull + 1] = r end
+  elseif r.dragCoef ~= nil and group == nil then
+    T.check(r.dragCoef > 0, 'the water can hold the hull up')
   elseif r.pressureGroup ~= nil then
     group = r.pressureGroup
     -- No pressure of its own: the water floats it, as on the barges that do float. With pressurePSI 2 the hull caved in
