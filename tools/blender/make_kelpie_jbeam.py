@@ -45,7 +45,7 @@ STRUT = {'beamSpring': 30000000, 'beamDamp': 6000, 'beamDeform': 'FLT_MAX', 'bea
 NONE = {'x': 0, 'y': 0, 'z': 0}
 CAMERA = (0.0, 9.3, 8.55)        # the helmsman's eyes, in the captain's chair leaning forward (build_kelpie.py's build_bridge)
 # On the wheelhouse roof, standing at the rail: all round, over the bow ramp and the deck. The game's camera key cycles to it.
-FLYBRIDGE = (0.0, 8.6, L.WH_ROOF + 1.75)
+FLYBRIDGE = (2.4, 8.8, L.WH_ROOF + 1.75)   # to port of the radar, which turns 1.4 m round at the roof front
 
 
 def ring(i, y):

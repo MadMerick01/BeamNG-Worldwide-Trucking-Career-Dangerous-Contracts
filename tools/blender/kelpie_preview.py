@@ -23,6 +23,7 @@ VIEWS = {   # camera, target, lens
     'bow': ((14, -42, 5), (0, -18, 1.8), 34),
     'bridge': ((0, 9.3, 8.55), (0, 0, 6.6), 16),           # the driver camera's place
     'controls': ((0, 9.3, 8.55), (0, 7.95, 8.8), 20),      # looking up from there at the controls card
+    'mast': ((9, 0, 14), (0, 9, 11), 40),                  # the wheelhouse roof: the radar clear of the mast
 }
 
 

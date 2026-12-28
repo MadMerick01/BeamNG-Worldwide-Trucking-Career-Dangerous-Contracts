@@ -943,15 +943,19 @@ def build_mast():
     for s in (1, -1):
         m.cbox((s * 1.6, 10.2, z + 3.35), (0.14, 0.14, 0.2), 'lamp')
     m.cbox((0, 10.1, z + 6.25), (0.16, 0.16, 0.25), 'lamp')
-    # Radar scanners.
-    m.cyl((0, 10.0, z + 2.0), (0, 10.0, z + 2.35), 0.2, 'white', 16)
+    # The radar on its own pedestal at the front of the roof: inside the tripod its 2.8 m scanner swept through the legs
+    # (MadMerick, 28 Dec). Here it turns clear of the front leg (1.7 m away at its height) and above the horns, the
+    # searchlights, the dome and the rail.
+    RY, RZ = 7.5, z + 1.3
+    m.cyl((0, RY, z), (0, RY, RZ - 0.15), 0.09, 'white', 12)
+    m.cyl((0, RY, RZ - 0.35), (0, RY, RZ - 0.1), 0.2, 'white', 16)
     # The scanner turns (efKelpieDrive.lua): its own object, its origin on its spindle.
     sc = Mesh()
-    sc.beam((-1.4, 10.0, z + 2.5), (1.4, 10.0, z + 2.5), 0.2, 0.24, 'white')
-    sc.beam((-1.36, 9.88, z + 2.5), (1.36, 9.88, z + 2.5), 0.03, 0.18, 'dark')
-    sc.cyl((0, 10.0, z + 2.35), (0, 10.0, z + 2.4), 0.12, 'dark', 14)
+    sc.beam((-1.4, RY, RZ + 0.1), (1.4, RY, RZ + 0.1), 0.2, 0.24, 'white')
+    sc.beam((-1.36, RY - 0.12, RZ + 0.1), (1.36, RY - 0.12, RZ + 0.1), 0.03, 0.18, 'dark')
+    sc.cyl((0, RY, RZ - 0.1), (0, RY, RZ - 0.02), 0.12, 'dark', 14)
     ob = sc.to_object('efk_radar', bevel=0.01)
-    piv = Vector((0, 10.0, z + 2.4))
+    piv = Vector((0, RY, RZ - 0.02))
     for vv in ob.data.vertices:
         vv.co -= piv
     ob.location = piv

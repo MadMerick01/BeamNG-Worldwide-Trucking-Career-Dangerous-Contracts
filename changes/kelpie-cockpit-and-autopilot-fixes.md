@@ -2,3 +2,4 @@
 - The Kelpie's wheelhouse windows are clear now, so you can see the bow and where you're going.
 - The Kelpie has a low diesel rumble instead of a turbine whine.
 - The Kelpie's keys are on a card above the wheel and on the dash while you're at the wheel.
+- The Kelpie's radar scanner now turns on its own post at the front of the roof, instead of through the mast.
