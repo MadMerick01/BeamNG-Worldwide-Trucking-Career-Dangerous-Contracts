@@ -5639,14 +5639,11 @@ function M.kelpieWaves(scale)
   if not scale then return false end
   return safely(function() return ensure():kelpieWaves(scale) end)
 end
--- Rolling or standing waves, and the rolling waves' sync, on the Kelpie's hire card.
-function M.kelpieWaveRoll(on)
-  return safely(function() return ensure():kelpieWaveRoll(on == true) end)
-end
-function M.kelpieWaveSync(seconds)
-  seconds = tonumber(seconds)
-  if not seconds then return false end
-  return safely(function() return ensure():kelpieWaveSync(seconds) end)
+-- The Kelpie saying its bow is opening (true) or shut again (false): the sea goes calm for loading.
+function M.kelpieBow(id, open)
+  id = tonumber(id)
+  if not id then return false end
+  return safely(function() return ensure():kelpieBow(id, open == true) end)
 end
 -- The Kelpie's controls on its hire card: 'bow', 'hold' (autopilot) or 'walk' (step out on deck).
 function M.kelpieControl(which)

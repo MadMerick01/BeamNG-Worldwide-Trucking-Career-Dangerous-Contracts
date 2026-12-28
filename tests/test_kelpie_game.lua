@@ -61,6 +61,58 @@ for i = 2, #part.props do
   T.check(x.x > a.x + 1 and math.abs(x.y - a.y) + math.abs(x.z - a.z) < 1e-6, p[2] .. ' goes by a node to its left')
   T.check(y.z > a.z + 1 and math.abs(y.x - a.x) + math.abs(y.y - a.y) < 1e-6, p[2] .. ' goes by a node above')
 end
+-- Walking inside (MadMerick, 29 Dec): the walker stands on collision triangles, so the stairs are ramps it can climb,
+-- the doorways have no wall across them, and the stairwells are open.
+do
+  local tris = {}
+  for _, r in ipairs(part.triangles) do
+    if type(r) == 'table' and r[1] and r[1] ~= 'id1:' then tris[#tris + 1] = r end
+  end
+  local function has(a, b, c)
+    for _, t in ipairs(tris) do
+      local s = { [t[1]] = true, [t[2]] = true, [t[3]] = true }
+      if s[a] and s[b] and s[c] then return true end
+    end
+  end
+  for _, st in ipairs({ { 'stair one', 'is1l', 'ih1' }, { 'stair two', 'ik0', 'ij0' } }) do
+    local foot, top = at[st[2]], at[st[3]]
+    T.check(foot and top, st[1] .. ' has its nodes')
+    local run = math.sqrt((top.x - foot.x) ^ 2 + (top.y - foot.y) ^ 2)
+    local slope = math.deg(math.atan((top.z - foot.z) / run))
+    T.check(slope > 20 and slope < 36, st[1] .. ' is a stair the walker can climb (' .. string.format('%.0f', slope) .. ' degrees)')
+  end
+  T.check(has('is1l', 'is1r', 'ih3') or has('is1l', 'ih3', 'ih1'), 'stair one is a ramp')
+  T.check(has('ik0', 'ik1', 'ij1') or has('ik0', 'ij1', 'ij0'), 'stair two is a ramp')
+  T.check(has('w0b', 'w1b', 'w3b'), 'the wheelhouse has a floor')
+  -- Nothing across a doorway: no triangle has a corner low in the doorway's span and one above it on the other side.
+  local function across(x0, x1, y, wide)
+    for _, t in ipairs(tris) do
+      local a, b, c = at[t[1]], at[t[2]], at[t[3]]
+      if a and b and c and math.abs(a.y - y) < 0.01 and math.abs(b.y - y) < 0.01 and math.abs(c.y - y) < 0.01 then
+        local lo, hi = math.min(a.x, b.x, c.x), math.max(a.x, b.x, c.x)
+        if lo < x0 + 0.01 and hi > x1 - 0.01 and math.min(a.z, b.z, c.z) < 3 then return true end
+      end
+    end
+  end
+  T.check(not across(-0.5, 0.5, 6.0), 'the casing\'s front doorway is open')
+  T.check(not across(2.5, 3.4, 11.7), 'the wheelhouse\'s back doorway is open')
+  -- The stairwells: no floor triangle over the middle of either.
+  local function covered(x, y, z)
+    for _, t in ipairs(tris) do
+      local a, b, c = at[t[1]], at[t[2]], at[t[3]]
+      if a and b and c and math.abs(a.z - z) < 0.01 and math.abs(b.z - z) < 0.01 and math.abs(c.z - z) < 0.01 then
+        local d = (b.y - c.y) * (a.x - c.x) + (c.x - b.x) * (a.y - c.y)
+        local l1 = ((b.y - c.y) * (x - c.x) + (c.x - b.x) * (y - c.y)) / d
+        local l2 = ((c.y - a.y) * (x - c.x) + (a.x - c.x) * (y - c.y)) / d
+        if l1 >= 0 and l2 >= 0 and l1 + l2 <= 1 then return true end
+      end
+    end
+  end
+  T.check(not covered(0, 9.5, at.ih0.z), 'stair one\'s well is open')
+  T.check(covered(3, 9.5, at.ih0.z), 'beside it, the crew house has its floor')
+  T.check(not covered(0.4, 12.7, at.ij0.z), 'stair two\'s well is open')
+  T.check(covered(3.0, 12.7, at.ij0.z), 'and there is roof to step off onto, by the back doorway')
+end
 -- The bridge screens show pictures, and every picture a material names is there.
 local screens = 0
 for name, m in pairs(skins) do
@@ -208,6 +260,7 @@ obj = {
   setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
   getPosition = function() return vec3(0, 0, 0) end,
   getSimTime = function() return simTime end,
+  getId = function() return 77 end,
   queueGameEngineLua = function(_, code) engine[#engine + 1] = code end,
 }
 local c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
@@ -233,6 +286,13 @@ c.updateGFX(1 / 60)
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
 T.eq(electrics.values.efk_open, 1, 'the bow opens')
+local function toldBow(open)
+  for i = #engine, 1, -1 do
+    local m = engine[i]:match('kelpieBow%(77, (%a+)%)')
+    if m then return m == tostring(open) end
+  end
+end
+T.eq(toldBow(true), true, 'the hire is told the bow is open, so the sea goes calm for loading')
 T.near(electrics.values.efk_door, 108, 1e-6, 'the doors are open')
 T.near(electrics.values.efk_ramp1, bow.RAMP1_OPEN - bow.RAMP1_SHUT, 1e-6, 'piece one is down')
 T.near(electrics.values.efk_ramp2, bow.RAMP2_OPEN - bow.RAMP2_SHUT, 1e-6, 'piece two is out')
@@ -284,6 +344,7 @@ T.check(electrics.values.efk_radar ~= r0, 'the radar turns')
 c.toggle()
 for _ = 1, 60 * (bow.SECONDS + 1) do c.updateGFX(1 / 60) end
 T.eq(electrics.values.efk_open, 0, 'the bow closes')
+T.eq(toldBow(false), true, 'and that it is shut, so the swell comes back')
 c.toggle(); for _ = 1, 60 do c.updateGFX(1 / 60) end
 c.reset()
 T.eq(electrics.values.efk_open, 0, 'a reset shuts it')

@@ -24,6 +24,11 @@ M.ROLL_PERIOD = 13.4             -- seconds before all three waves are back wher
 M.CLASSES = { 'WaterBlock', 'WaterPlane' }
 M.EVERY = 2                      -- seconds between putting the swell back on (BeamNG.Earth makes new sea tiles)
 M.MOST = 4                       -- the wave-size slider on the hire tab: 0 (calm) to this many times WAVES' heights
+-- The swell as sailed (MadMerick, 29 Dec: "0.6 waves look really good... always have 0.6 rolling waves on"): a quarter
+-- of WAVES' heights, 0.6 m crest to trough. Bigger rolling waves drift out of step with the boat: the shader's clock and
+-- the Kelpie's sim time don't run at quite the same rate, and at this size it doesn't show.
+M.DEFAULT = 0.25
+M.FADE = 5                       -- seconds for the sea to go calm when the bow opens, and to come back when it shuts
 
 -- A wave size from the slider, as a number from 0 to MOST, or nil.
 function M.scale(x)

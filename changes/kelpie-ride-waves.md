@@ -1,0 +1,1 @@
+- **The Kelpie now pitches and rolls with the swell, tipping its bow up each wave face and down the back, instead of staying stiffly level.** It is just as steady as before on calm water.

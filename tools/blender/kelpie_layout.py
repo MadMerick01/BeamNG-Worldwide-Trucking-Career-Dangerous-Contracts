@@ -16,6 +16,14 @@ RAMP_W, RAMP_SEC = 6.4, 2.9       # two-piece folding ramp: width, and the lengt
 H1_Y0, H1_Y1, H1_Z, H1_X = 6.0, 15.4, 4.2, 4.3    # engine-room casing
 H2_Y0, H2_Y1, H2_Z = 7.0, 13.5, 6.7               # crew deck house
 WH_Z0, WH_Z1, WH_ROOF = 6.7, 9.1, 9.32            # wheelhouse
+# Walking inside (MadMerick, 29 Dec): open doorways, no doors, and two stairs up to the bridge.
+DOOR_H = 2.1                      # doorways this high
+FRONT_DOOR_X = 0.5                # the casing's front doorway, either side of the middle
+SIDE_DOOR_Y = (6.55, 7.45)        # its side doorways, into the engine room's side aisles
+STAIR1_FOOT = 6.6                 # stair one: from the main deck between the engines, aft up to the boat deck
+HOLE1 = (0.75, 7.3, 11.6)         # its stairwell in the boat deck: half width, forward and aft ends
+HOLE2 = (-1.6, 2.4, 12.0, 13.4)   # stair two's in the crew house roof behind the wheelhouse: x from, x to, y from, y to
+BACK_DOOR_X = (2.5, 3.4)          # the wheelhouse's back doorway, from that roof
 STACK_Y, STACK_X = 14.55, 2.65
 SPLIT_Z = 0.72                    # the bow doors sit on the fixed forefoot here
 

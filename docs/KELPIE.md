@@ -145,3 +145,38 @@ which Lua can't read; it does use world coordinates, `mul(modelMat, undulateData
 tiles). The Kelpie uses `obj:getSimTime()` plus a sync from the hired card's Sync slider (0 to 13.4 s), which the
 player slides until the boat rises as each crest reaches it. The Rolling box switches back to standing waves, which
 need no clock. Whether the two clocks keep step (pausing, slow motion) is to be seen in game.
+
+Riding the waves (MadMerick, 29 Dec, "less damping may let the boat ride the waves better"): heave was already
+following the swell (its natural period is about 2.6 s, the waves' 6.7 s), but the trim and the roll and pitch damping
+worked against the horizon, so the boat only tilted about three quarters as much as the waves, and late.
+`drive.sea` now works out the surface's tilt along and across the boat under its centre, how fast that tilt changes
+as the waves pass and the boat sails through them, and how fast the surface rises. `update()` aims for that tilt (plus
+the bow lift and the lean into turns) and damps only against moving differently from the water, heave included. On flat
+water it behaves as before.
+
+A 0.6 m rolling swell, calm for loading (MadMerick, 29 Dec): in game, rolling waves drift out of step with the boat as
+the shader's clock and the Kelpie's sim time run at slightly different rates, and a sync can't hold it; at 0.6 m crest
+to trough (`swell.DEFAULT`, a quarter of `WAVES`' heights) it doesn't show. So the swell always rolls at that size, and
+the Sync slider and the Rolling box are gone (the Waves slider stays, for testing). When the bow starts to open the
+Kelpie tells the hire (`earthFreight_core.kelpieBow(id, true)`), and the swell fades to calm over `swell.FADE` (5 s),
+about the time the ramp takes; once it is shut again (`false`) the swell fades back in.
+
+## Walking inside
+
+MadMerick wants to walk into the decks below and up stairs to the bridge, with open doorways and no doors (29 Dec). The
+walker stands only on collision triangles, so the walk is in the frame (`make_kelpie_jbeam.py`'s `inside()`, light
+nodes named `i…`, sizes in `kelpie_layout.py`) as well as the model:
+
+- The engine-room casing has an open doorway in its front wall and one in each side wall (`FRONT_DOOR_X`,
+  `SIDE_DOOR_Y`, 2.1 m high). The engine room is now in the game model too.
+- Stair one (about 33°) runs from just inside the front doorway, aft between the two engines, up through a well in the
+  boat deck (`HOLE1`) into the crew house. The side doorways lead to the engine room's side aisles.
+- The crew house is a room now: walls, a ceiling with lights, and open doorways in both sides onto the boat deck. Stair
+  two (about 32°) runs across its back, up through a well (`HOLE2`) onto its roof behind the wheelhouse, which has a
+  rail round it.
+- The wheelhouse has an open back doorway (`BACK_DOOR_X`) from that roof, a collision floor, and a wall up to the
+  window sills. The extinguisher moved and the roof vents moved into the corners to keep the way clear.
+
+The decks under the main deck are below the waterline, and the game draws its sea through a hull (and floats a walker
+there), so the walk stays above the main deck. The crew house walls have no collision yet, so a walker can pass
+through them.

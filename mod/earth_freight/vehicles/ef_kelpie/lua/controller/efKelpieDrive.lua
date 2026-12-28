@@ -27,6 +27,7 @@ local lastF, lastU, lastS, ours, greeted
 local sounds, lastOpen, quiet = {}, 0, 0
 local radar = 0
 local waves = nil                -- the swell the hire has put on the sea (swell.lua), or nil for flat water
+local told = false               -- whether the hire has been told the bow is open
 local waveSync = 0               -- added to the sim time to match the water shader's clock (the hire card's slider)
 local placing = nil              -- U: { left, next } while the walker is being put on the deck
 local held = nil                 -- the autopilot: { throttle, brake, course, free } while it has the helm
@@ -227,6 +228,14 @@ local function updateGFX(dt)
   end
   local open = value('efk_open')
   place(open)
+  -- The sea goes calm while the bow is open, for loading (the hire's swell.lua): tell it when it starts to open and
+  -- when it is shut again.
+  local loading = open > 0 or moving == 1
+  if isOurs() and loading ~= told then
+    told = loading
+    obj:queueGameEngineLua(string.format('if earthFreight_core and earthFreight_core.kelpieBow then earthFreight_core.kelpieBow(%d, %s) end',
+      obj:getId(), tostring(loading)))
+  end
   -- The radar scanner turns (its mesh's prop in ef_kelpie.jbeam).
   radar = (radar + dt * RADAR_TURN) % 360
   electrics.values.efk_radar = radar
@@ -259,7 +268,10 @@ local function updateGFX(dt)
   end
   if held then stick = drive.holdStick(held, f, w) end
   electrics.values.efk_hold = held and 1 or 0
-  local body = { vel = obj:getVelocity(), w = w, f = f, u = u, total = total, I = I, wet = wet, open = open }
+  local vel = obj:getVelocity()
+  local here = waves and obj:getPosition() + vec(mid)
+  local sea = here and drive.sea(waves, here.x, here.y, (obj.getSimTime and obj:getSimTime() or 0) + waveSync, f, vel)
+  local body = { vel = vel, w = w, f = f, u = u, total = total, I = I, wet = wet, open = open, sea = sea }
   local F, T, now = drive.update(s, stick, body, dt)
   s.speed = now.speed
   local push, alpha = drive.rigidPush(F, T, total, I)
