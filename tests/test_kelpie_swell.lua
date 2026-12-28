@@ -99,7 +99,20 @@ do
   T.eq(a.swells, 1, 'not every tick')
   c:tick(swell.EVERY)
   T.eq(a.swells, 2, 'put back on now and then, for new sea tiles')
+  -- The wave-size slider: the sea and the Kelpie take it at once, from calm to huge.
+  T.eq(c:kelpieWaves(2), true, 'bigger waves')
+  T.near(a.last[1].mag, swell.WAVES[1].height * 2, 1e-9, 'twice as high on the sea')
+  T.check(g.vehicleLuas[#g.vehicleLuas].command:find(string.format('mag=%.3f', swell.WAVES[1].height * 2), 1, true) ~= nil, 'and on the Kelpie')
+  T.eq(c:kelpieHiredView().waves, 2, 'the slider shows it')
+  T.eq(c:kelpieHiredView().waveMetres, math.floor(swell.WAVES[1].height * 4 * 10 + 0.5) / 10, 'and the crest-to-trough height')
+  c:kelpieWaves(99)
+  T.near(a.last[1].mag, swell.WAVES[1].height * swell.MOST, 1e-9, 'no bigger than huge')
+  c:kelpieWaves(0)
+  T.eq(a.last[1].mag, 0, 'calm'); T.eq(c:kelpieWaves('x'), false, 'not a size')
+  c:tick(swell.EVERY)
+  T.eq(a.last[1].mag, 0, 'and it stays as set')
   c:backToCar(false); c:backToCar(false)
+  T.eq(c:kelpieWaves(1), false, 'no hire, no slider')
   T.eq(c.hire, nil, 'the hire over'); T.check(a.offs >= 1, 'the sea flat again')
 end
 do

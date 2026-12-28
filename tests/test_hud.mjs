@@ -1734,6 +1734,14 @@ test('Kelpie: its tab hires it, then one button switches between the truck and t
   const sent = a.commands.length
   a.scope.kelpieControl('sink')
   assert.equal(a.commands.length, sent, 'only its own controls')
+  // The wave-size slider: calm to huge, sent as it moves.
+  assert.match(html, /ef-kelpie-waves[^]{0,800}type="range" min="0"[^]{0,200}ng-change="kelpieWaves\(kelpieWaveSize\)"/, 'a wave-size slider')
+  assert.match(html, /ef-kelpie-waves[^]{0,1200}Calm[^]{0,600}Huge/, 'from calm to huge')
+  a.scope.kelpieWaves('2.5')
+  assert.equal(a.commands.at(-1), fixed('kelpieWaves(2.5)'), 'wave size sent')
+  const sent2 = a.commands.length
+  a.scope.kelpieWaves('99'); a.scope.kelpieWaves('x')
+  assert.equal(a.commands.length, sent2, 'only sizes it can take')
   assert.equal(a.scope.helpFor('boat'), 'kelpie', 'its own help')
 })
 test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {

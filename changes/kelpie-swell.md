@@ -1,1 +1,2 @@
 - **New: the sea rolls with a long swell while you have a Kelpie out, and the Kelpie rides up and over the waves.** The sea goes calm again when you hand the Kelpie back.
+- A Waves slider on the Kelpie's hire card sets the swell anywhere from calm to huge.

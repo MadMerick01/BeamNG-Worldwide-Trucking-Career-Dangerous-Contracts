@@ -136,3 +136,4 @@ them back, logged as `kelpie_swell_off`, and the water goes back to how it was. 
 objects took it and how finely they are drawn (`gridElementSize`): waves much shorter than a few grid steps don't show.
 Only the Kelpie feels the swell; other vehicles still feel flat water.
 
+The Waves slider on the hired card (`c:kelpieWaves`, MadMerick, 29 Dec, for testing) scales every wave from 0 (calm) to `swell.MOST` (4) times the heights above, at once on the sea and the Kelpie.

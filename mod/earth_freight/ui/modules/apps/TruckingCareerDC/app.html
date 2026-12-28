@@ -3060,6 +3060,13 @@
             </div>
             <div style="margin-top:4px;font-size:12px;color:#c9d6d2;">The buttons do the same as the keys. Walking the deck works from the wheel; Take the Kelpie's wheel below brings you back. Sail up to the shore, open the bow, then get back in your truck and drive up the ramp.</div>
           </div>
+          <div class="ef-kelpie-waves" style="margin-top:6px;padding:6px 8px;border:1px solid #4d6f86;border-radius:6px;font-size:13px;">
+            <div style="font-weight:bold;color:#9ccbe8;">Waves <span style="font-weight:normal;color:#e6edf3;">{{data.heli.hired.waves == 0 ? 'calm' : (data.heli.hired.waveMetres + ' m crest to trough')}}</span></div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:3px;"><span style="font-size:12px;">Calm</span>
+              <input type="range" min="0" max="{{data.heli.hired.wavesMost || 4}}" step="0.25" ng-model="kelpieWaveSize" ng-init="kelpieWaveSize = data.heli.hired.waves" ng-change="kelpieWaves(kelpieWaveSize)" ng-disabled="data.heli.hired.wavesOff" aria-label="Wave size, from calm to huge" style="flex:1;min-width:0;">
+              <span style="font-size:12px;">Huge</span></div>
+            <div ng-if="data.heli.hired.wavesOff" style="margin-top:3px;font-size:12px;color:#f2c94c;">This game's water won't take long waves, so the sea stays calm.</div>
+          </div>
           <button type="button" ng-click="kelpieSwitch()" ng-disabled="!data.heli.hired.switchAllowed" data-ef-cab="tap" style="margin-top:8px;padding:7px 12px;">{{data.heli.hired.aboard ? 'Back in my truck' : 'Take the Kelpie\'s wheel'}}</button>
           <div ng-if="data.heli.hired.feedback" role="status" style="margin-top:4px;font-size:13px;color:#f2c94c;">{{data.heli.hired.feedback}}</div>
           <button type="button" ng-click="backToCar()" ng-disabled="!data.heli.hired.backAllowed" ng-style="data.heli.hired.backArmed ? {background:'#eb5757',color:'#0a0f15',fontWeight:'bold',borderColor:'#eb5757'} : {}" style="margin-top:8px;padding:7px 12px;">{{data.heli.hired.backArmed ? 'Confirm: back to my car' : 'Back to my car'}}</button>

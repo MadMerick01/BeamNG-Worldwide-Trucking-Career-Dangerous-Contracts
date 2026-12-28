@@ -17,14 +17,24 @@ M.WAVES = {
 }
 M.CLASSES = { 'WaterBlock', 'WaterPlane' }
 M.EVERY = 2                      -- seconds between putting the swell back on (BeamNG.Earth makes new sea tiles)
+M.MOST = 4                       -- the wave-size slider on the hire tab: 0 (calm) to this many times WAVES' heights
 
--- The waves as the shader takes them: dir is the wave number along x and y (radians per metre), mag the height.
-function M.shaderWaves(waves)
+-- A wave size from the slider, as a number from 0 to MOST, or nil.
+function M.scale(x)
+  x = tonumber(x)
+  if not x or x ~= x then return nil end
+  return math.max(0, math.min(M.MOST, x))
+end
+
+-- The waves as the shader takes them: dir is the wave number along x and y (radians per metre), mag the height,
+-- times scale (1 unless given).
+function M.shaderWaves(waves, scale)
   local out = {}
+  scale = scale or 1
   for i, w in ipairs(waves or M.WAVES) do
     local k = 2 * math.pi / w.length
     local b = math.rad(w.bearing)
-    out[i] = { x = k * math.sin(b), y = k * math.cos(b), mag = w.height }
+    out[i] = { x = k * math.sin(b), y = k * math.cos(b), mag = w.height * scale }
   end
   return out
 end

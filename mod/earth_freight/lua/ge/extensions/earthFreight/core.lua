@@ -5633,6 +5633,12 @@ function M.backToCar() return safely(function() return ensure():backToCar(false)
 -- Hire EF-5 Kelpie, and Take the Kelpie's wheel / Back in my truck (kelpie.lua).
 function M.hireKelpie() return safely(function() return ensure():hireKelpie() end) end
 function M.kelpieSwitch() return safely(function() return ensure():kelpieSwitch() end) end
+-- The Kelpie's wave-size slider on its hire card: 0 (calm) to swell.MOST.
+function M.kelpieWaves(scale)
+  scale = tonumber(scale)
+  if not scale then return false end
+  return safely(function() return ensure():kelpieWaves(scale) end)
+end
 -- The Kelpie's controls on its hire card: 'bow', 'hold' (autopilot) or 'walk' (step out on deck).
 function M.kelpieControl(which)
   if which ~= 'bow' and which ~= 'hold' and which ~= 'walk' then return false end
