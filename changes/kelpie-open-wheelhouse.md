@@ -1,2 +1,0 @@
-- **Fixed: U now puts you on the Kelpie's deck instead of under the boat.**
-- The Kelpie's wheelhouse has no glass now, so the view from the wheel is clear, and the jets are gone from the stern for a cleaner look. It drives the same.

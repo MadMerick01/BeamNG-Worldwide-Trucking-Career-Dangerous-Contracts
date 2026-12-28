@@ -1,1 +1,0 @@
-- **The Kelpie's swell now rolls past like real waves, so the boat rises and falls even when it is stopped.** If the boat is out of step with the crests you see, move the new Sync slider on the hire card until it matches. Untick Rolling to go back to waves that stand still.

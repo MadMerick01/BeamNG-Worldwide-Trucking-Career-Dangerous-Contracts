@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 549 · 28 Dec 2026
+
+- **Fixed: U now puts you on the Kelpie's deck instead of under the boat.**
+- The Kelpie's wheelhouse has no glass now, so the view from the wheel is clear, and the jets are gone from the stern for a cleaner look. It drives the same.
+- **The Kelpie's swell now rolls past like real waves, so the boat rises and falls even when it is stopped.** If the boat is out of step with the crests you see, move the new Sync slider on the hire card until it matches. Untick Rolling to go back to waves that stand still.
+- **New: the sea rolls with a long swell while you have a Kelpie out, and the Kelpie rides up and over the waves.** The sea goes calm again when you hand the Kelpie back.
+- A Waves slider on the Kelpie's hire card sets the swell anywhere from calm to huge.
+- **The Kelpie now sits on its waterline instead of riding high.** It rises a little as it speeds up, so its jets sit half in the water at rest and come clear under way, instead of the other way round.
+
 ## Build 548 · 28 Dec 2026
 
 - **Fixed: the Kelpie's autopilot and walking the deck.** K now keeps the boat going even if you were holding W when you pressed it, and U puts you on the open deck instead of under the boat.
