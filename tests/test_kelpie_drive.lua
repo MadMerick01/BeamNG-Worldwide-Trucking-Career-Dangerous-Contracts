@@ -118,4 +118,10 @@ T.check(math.abs(drive.holdStick(north, v(0, 1, 0), v(0, 0, 0.3)).steer) > 0.3 a
 T.check(drive.letsGo({ throttle = 0, brake = 0, steer = 0.5 }) and not drive.letsGo({ throttle = 0.1, brake = 0, steer = 0 }),
   'a firm touch of the stick takes the helm back, a nudge does not')
 
+-- The swell's surface, the same sum the game's water shader makes.
+local wave = { { x = 2 * math.pi / 40, y = 0, mag = 1.5 } }
+T.near(drive.swellHeight(wave, 10, 99), 1.5, 1e-9, 'a quarter wave on, a crest')
+T.near(drive.swellHeight(wave, 30, 0), -1.5, 1e-9, 'three quarters on, a trough')
+T.eq(drive.swellHeight(nil, 1, 2), 0, 'no swell, still water')
+
 T.done('kelpie drive')

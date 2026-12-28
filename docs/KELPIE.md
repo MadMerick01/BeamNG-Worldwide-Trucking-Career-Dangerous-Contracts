@@ -118,3 +118,21 @@ The windows are a light tint like the Jahash's, one-sided: the first, pale and t
 each pane is a thin box and you looked through four faces. The keys are on a card over the helm (`efk_screen_5`, the
 overhead panel tilted to face the chair) and on the dash banner while at the wheel; `kelpie_preview.py ... bridge` and
 `... controls` render the view from the chair.
+
+## The swell
+
+MadMerick wants the Kelpie to go up and over real rolling waves (29 Dec). While a Kelpie is hired,
+[swell.lua](../mod/earth_freight/lua/ge/extensions/earthFreight/swell.lua) turns on the game's own vertex waves in
+every WaterBlock and WaterPlane (the water shader lifts a point by the sum of `waveMagnitude * sin(time * waveSpeed +
+x * waveDir.x + y * waveDir.y)`): a 70 m swell 1.1 m high, a 46 m cross swell and a 24 m sea. They stand still
+(`waveSpeed` 0), so the Kelpie and the picture agree without the shader's clock. The hire (`c:kelpieSwell`) puts them
+back on every 2 s, as BeamNG.Earth makes new sea tiles, tells the Kelpie the same waves (`efKelpieDrive.swell`), and
+puts each water object's own waves back when the hire ends. The Kelpie lifts each node by `drive.SWELL_STIFF` (0.6 g)
+per metre the swell's surface is above the still water there, about what the game's water gives, so it rides up the
+crests and drops into the troughs.
+
+If the game makes the waves' directions one long (6.3 m crest to crest, too short to ride), it is noticed by reading
+them back, logged as `kelpie_swell_off`, and the water goes back to how it was. `kelpie_swell` logs how many water
+objects took it and how finely they are drawn (`gridElementSize`): waves much shorter than a few grid steps don't show.
+Only the Kelpie feels the swell; other vehicles still feel flat water.
+

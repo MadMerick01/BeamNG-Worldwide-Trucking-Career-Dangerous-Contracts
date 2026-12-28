@@ -26,6 +26,7 @@ local moving, set, weighed = nil, nil, 0
 local lastF, lastU, lastS, ours, greeted
 local sounds, lastOpen, quiet = {}, 0, 0
 local radar = 0
+local waves = nil                -- the swell the hire has put on the sea (swell.lua), or nil for flat water
 local placing = nil              -- U: { left, next } while the walker is being put on the deck
 local held = nil                 -- the autopilot: { throttle, brake, course, free } while it has the helm
 local DECK_SPOT = { y = 2.5, out = 0.65, up = 1.0 }  -- U puts you here: open deck ahead of the engine casing, to port
@@ -263,8 +264,15 @@ local function updateGFX(dt)
   local push, alpha = drive.rigidPush(F, T, total, I)
   push, alpha = vec(push) * dt, vec(alpha) * dt
   local m = vec(mid)
+  local base = waves and wet > 0 and obj:getPosition()
+  local lift = drive.SWELL_STIFF * 9.81 * wet * dt
   for i, n in ipairs(list) do
-    obj:applyForceVector(n.cid, (push + alpha:cross(points[i].pos - m)) * (n.mass / STEP))
+    local a = push + alpha:cross(points[i].pos - m)
+    if base then
+      local p = base + points[i].pos
+      a = a + vec3(0, 0, lift * drive.swellHeight(waves, p.x, p.y))
+    end
+    obj:applyForceVector(n.cid, a * (n.mass / STEP))
   end
   local e = electrics.values
   e.efk_power = math.floor(now.power * 100 + 0.5) / 100
@@ -280,5 +288,7 @@ M.updateGFX = updateGFX
 M.toggle = toggle
 M.hold = hold
 M.stepOut = stepOut
+-- The hire's swell.lua tells it the waves on the sea, or nil when they are taken off.
+M.swell = function(list) waves = type(list) == 'table' and #list > 0 and list or nil end
 
 return M

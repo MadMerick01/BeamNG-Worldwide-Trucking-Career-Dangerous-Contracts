@@ -24,6 +24,11 @@ M.BOW_UP, M.PITCH_GAIN, M.PITCH_DAMP = math.rad(1.5), 0.6, 1.6   -- the bow lift
 -- The water under the hull lifts it as it speeds up, this share of its weight at full speed (with the square of the
 -- speed): it rides about 0.6 m higher flat out, so the stern doesn't squat and drown the jets (MadMerick, 28 Dec).
 M.RISE = 0.4
+-- The swell (the hire's swell.lua rolls the sea): the game's water lifts the hull as if its surface were flat, so each
+-- node gets this much more lift, in g, per metre the swell's surface is above the still water where it is: about what
+-- the game's water gives per metre deeper (the boat sat 0.4 m high at 527 t, and settles 1 m deeper for 0.6 of its
+-- weight more). So it rides up each crest and drops into each trough.
+M.SWELL_STIFF = 0.6
 M.HEAVE_DAMP = 0.7               -- per second: the water's hold on bobbing up and down
 M.HOLD_GAIN = 1.5                -- the autopilot's helm per radian off its course
 M.HOLD_DAMP = 1.2                -- and per rad/s it is already turning, so it settles without weaving
@@ -33,6 +38,14 @@ M.WET = 0.3                      -- with this share of the hull's bottom in wate
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
 function M.new() return { power = 0, jet = 0 } end
+
+-- How far the swell's surface is above the still water at x, y (m): waves = { { x, y (wave numbers), mag } }, the same
+-- sum the game's water shader makes, at rest (swell.lua).
+function M.swellHeight(waves, x, y)
+  local h = 0
+  for _, w in ipairs(waves or {}) do h = h + w.mag * math.sin(x * w.x + y * w.y) end
+  return h
+end
 
 -- The course it points on, in radians clockwise from north (+y), from its forward vector f.
 function M.course(f) return math.atan2(f.x, f.y) end

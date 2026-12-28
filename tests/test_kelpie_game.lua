@@ -190,7 +190,7 @@ for i = 2, #part.beams do
 end
 local byCid = {}
 for _, n in ipairs(NODES) do byCid[n.cid] = n end
-local velocity, pushed, engine = vec3(0, 0, 0), 0, {}
+local velocity, pushed, engine, forces = vec3(0, 0, 0), 0, {}, {}
 electrics = { values = {} }
 v = { data = { nodes = byCid, beams = BEAMS } }
 playerInfo = { anyPlayerSeated = true }
@@ -203,7 +203,7 @@ obj = {
   getNodeMass = function(_, cid) return byCid[cid].mass end,
   inWater = function(_, cid) return byCid[cid].z < 0 end,
   setBeamLength = function(_, cid, l) lengths[cid] = l end,
-  applyForceVector = function() pushed = pushed + 1 end,
+  applyForceVector = function(_, cid, f) pushed = pushed + 1; forces[cid] = f end,
   createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path .. ' is in the mod'); sounds[#sounds + 1] = path; return path end,
   setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
   getPosition = function() return vec3(0, 0, 0) end,
@@ -249,6 +249,23 @@ end
 T.check(checked > 300, 'the ramp is held by its struts (' .. checked .. ')')
 T.check(worst < 1e-9, 'every strut is set to the ramp open')
 T.check(#sounds >= 2, 'it sounds')
+-- The swell (swell.lua): where its surface is up a node is lifted more, where it is down less; without it, alike.
+local function lifts()
+  c.updateGFX(1 / 60)
+  local hi, lo, nhi, nlo = 0, 0, 0, 0
+  for cid, f in pairs(forces) do
+    local n = byCid[cid]
+    if n.y < -10 then hi, nhi = hi + f.z / n.mass, nhi + 1 elseif n.y > 10 then lo, nlo = lo + f.z / n.mass, nlo + 1 end
+  end
+  return hi / nhi - lo / nlo
+end
+local flat = lifts()
+-- A long wave along the boat: its surface up at the bow (y -20), down at the stern (y +20).
+c.swell({ { x = 0, y = -math.pi / 80, mag = 1 } })
+local rolled = lifts()
+T.check(rolled - flat > 0.5, 'on the swell the bow is lifted more than the stern (' .. rolled - flat .. ' m/s2 more)')
+c.swell(nil)
+T.check(math.abs(lifts() - flat) < 1e-6, 'taken off, it is flat water again')
 -- The radar turns by itself.
 local r0 = electrics.values.efk_radar
 c.updateGFX(1 / 60)

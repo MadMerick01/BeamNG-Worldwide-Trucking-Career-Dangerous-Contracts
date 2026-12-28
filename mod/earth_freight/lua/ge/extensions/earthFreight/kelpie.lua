@@ -11,6 +11,7 @@ local location = require('earthFreight/location')
 local pricing = require('earthFreight/pricing')
 local heli = require('earthFreight/heli')
 local distanceUnits = require('earthFreight/distanceUnits')
+local swell = require('earthFreight/swell')
 local M = {}
 
 local dollars = pricing.dollars
@@ -315,6 +316,7 @@ function M.attach(c)
   function c:kelpieDone(gone)
     local h = self.hire
     if h.boatId and not gone then self.garage:removeVehicle(h.boatId) end
+    if self.adapter.swellOff then self.adapter:swellOff() end
     self.hire, self.kelpieFeedback = nil, nil
     self:showFlash('delivered', 'BACK IN YOUR TRUCK', gone and 'The Kelpie is gone, so your hire is over.'
       or 'The Kelpie has gone back. Your truck is just as you left it.')
@@ -338,6 +340,30 @@ function M.attach(c)
     if self.garage.exists and not self.garage:exists(h.boatId) and vehicle and vehicle.id == h.carId then
       return self:kelpieDone(true)
     end
+    self:kelpieSwell()
+  end
+
+  -- The swell (swell.lua): the sea rolls while the Kelpie is out, and the Kelpie is told the same waves, every
+  -- swell.EVERY seconds as BeamNG.Earth makes new sea tiles. If the game won't take long waves, the water goes back to
+  -- how it was and the Kelpie sails on flat water.
+  function c:kelpieSwell()
+    local h = self.hire
+    if h.stage ~= 'out' or h.swellOff or not self.adapter.swellOn then return end
+    if h.swellAt and self.clock - h.swellAt < swell.EVERY then return end
+    h.swellAt = self.clock
+    local waves = swell.shaderWaves()
+    local count, took, grid = self.adapter:swellOn(waves)
+    if not took then
+      h.swellOff = true
+      self.adapter:swellOff()
+      self.diag:event('kelpie_swell_off', string.format('%d water objects, long waves not taken', count or 0), 'W')
+      return
+    end
+    if not h.swellSent then
+      self.diag:event('kelpie_swell', string.format('%d water objects, drawn every %s m', count, tostring(grid)))
+    end
+    h.swellSent = true
+    if self.garage.vehicleLuaIn then self.garage:vehicleLuaIn(h.boatId, swell.command(waves)) end
   end
 
   -- The Hire EF-5 Kelpie tab: before hiring.
