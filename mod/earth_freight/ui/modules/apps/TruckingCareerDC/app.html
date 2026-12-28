@@ -3065,6 +3065,11 @@
             <div style="display:flex;align-items:center;gap:6px;margin-top:3px;"><span style="font-size:12px;">Calm</span>
               <input type="range" min="0" max="{{data.heli.hired.wavesMost || 4}}" step="0.25" ng-model="kelpieWaveSize" ng-init="kelpieWaveSize = data.heli.hired.waves" ng-change="kelpieWaves(kelpieWaveSize)" ng-disabled="data.heli.hired.wavesOff" aria-label="Wave size, from calm to huge" style="flex:1;min-width:0;">
               <span style="font-size:12px;">Huge</span></div>
+            <label style="display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;"><input type="checkbox" ng-model="kelpieWaveRolling" ng-init="kelpieWaveRolling = data.heli.hired.wavesRoll" ng-change="kelpieWaveRoll(kelpieWaveRolling)" ng-disabled="data.heli.hired.wavesOff"> Rolling (off: the waves stand still)</label>
+            <div ng-if="data.heli.hired.wavesRoll && !data.heli.hired.wavesOff" class="ef-kelpie-wave-sync" style="margin-top:3px;">
+              <div style="font-size:12px;">Sync: slide until the Kelpie rises as each crest reaches it</div>
+              <input type="range" min="0" max="{{data.heli.hired.wavesPeriod || 13.4}}" step="0.1" ng-model="kelpieWaveSyncAt" ng-init="kelpieWaveSyncAt = data.heli.hired.wavesSync" ng-change="kelpieWaveSync(kelpieWaveSyncAt)" aria-label="Sync the Kelpie with the rolling waves" style="width:100%;">
+            </div>
             <div ng-if="data.heli.hired.wavesOff" style="margin-top:3px;font-size:12px;color:#f2c94c;">This game's water won't take long waves, so the sea stays calm.</div>
           </div>
           <button type="button" ng-click="kelpieSwitch()" ng-disabled="!data.heli.hired.switchAllowed" data-ef-cab="tap" style="margin-top:8px;padding:7px 12px;">{{data.heli.hired.aboard ? 'Back in my truck' : 'Take the Kelpie\'s wheel'}}</button>

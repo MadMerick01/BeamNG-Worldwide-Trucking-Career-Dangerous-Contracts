@@ -137,3 +137,11 @@ objects took it and how finely they are drawn (`gridElementSize`): waves much sh
 Only the Kelpie feels the swell; other vehicles still feel flat water.
 
 The Waves slider on the hired card (`c:kelpieWaves`, MadMerick, 29 Dec, for testing) scales every wave from 0 (calm) to `swell.MOST` (4) times the heights above, at once on the sea and the Kelpie.
+
+Rolling waves (MadMerick, 29 Dec, "do they roll through like real waves?"): by default the waves now move. Each has a
+`waveSpeed` of `beats * 2π / swell.ROLL_PERIOD` (13.4 s; the 70 m swell passes every 6.7 s, like a real one), so all
+three repeat every 13.4 s. A wave with speed runs from its bearing. The shader runs them on its own clock (`elapsedTime`,
+which Lua can't read; it does use world coordinates, `mul(modelMat, undulateData)`, so the frozen pattern lines up across
+tiles). The Kelpie uses `obj:getSimTime()` plus a sync from the hired card's Sync slider (0 to 13.4 s), which the
+player slides until the boat rises as each crest reaches it. The Rolling box switches back to standing waves, which
+need no clock. Whether the two clocks keep step (pausing, slow motion) is to be seen in game.

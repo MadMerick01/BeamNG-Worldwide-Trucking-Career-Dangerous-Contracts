@@ -287,6 +287,27 @@ function M.attach(c)
     return true
   end
 
+  -- Rolling or standing waves, from the hire card (rolling unless switched off). Standing ones always line up with the
+  -- boat; rolling ones need the sync below.
+  function c:kelpieWaveRoll(on)
+    local h = self.hire
+    if not h or not h.kelpie or h.stage ~= 'out' then return false end
+    h.swellRoll, h.swellAt = on and true or false, nil
+    self:kelpieSwell()
+    return true
+  end
+
+  -- The sync slider (swell.ROLL_PERIOD): moves the Kelpie's idea of where the rolling crests are until it rises with
+  -- the ones on screen.
+  function c:kelpieWaveSync(seconds)
+    local h = self.hire
+    seconds = swell.sync(seconds)
+    if not seconds or not h or not h.kelpie or h.stage ~= 'out' then return false end
+    h.swellSync, h.swellAt = seconds, nil
+    self:kelpieSwell()
+    return true
+  end
+
   -- Back to my car with the Kelpie out (flights.lua's backToCar): the first press asks to confirm; then the player is put
   -- in their truck, where it stands, and the Kelpie is taken away. Not with the truck on board, as it would fall in.
   function c:kelpieBack(forced)
@@ -362,7 +383,7 @@ function M.attach(c)
     if h.stage ~= 'out' or h.swellOff or not self.adapter.swellOn then return end
     if h.swellAt and self.clock - h.swellAt < swell.EVERY then return end
     h.swellAt = self.clock
-    local waves = swell.shaderWaves(nil, h.swellScale or 1)
+    local waves = swell.shaderWaves(nil, h.swellScale or 1, h.swellRoll ~= false)
     local count, took, grid = self.adapter:swellOn(waves)
     if not took then
       h.swellOff = true
@@ -374,7 +395,7 @@ function M.attach(c)
       self.diag:event('kelpie_swell', string.format('%d water objects, drawn every %s m', count, tostring(grid)))
     end
     h.swellSent = true
-    if self.garage.vehicleLuaIn then self.garage:vehicleLuaIn(h.boatId, swell.command(waves)) end
+    if self.garage.vehicleLuaIn then self.garage:vehicleLuaIn(h.boatId, swell.command(waves, h.swellSync or 0)) end
   end
 
   -- The Hire EF-5 Kelpie tab: before hiring.
@@ -395,6 +416,7 @@ function M.attach(c)
       apartMetres = apart, carried = (h.stage == 'out' and self:kelpieCarried()) or nil,
       switchMetres = M.SWITCH_METRES, feedback = self.kelpieFeedback,
       waves = h.swellScale or 1, wavesMost = swell.MOST, wavesOff = h.swellOff or nil,
+      wavesRoll = h.swellRoll ~= false, wavesSync = h.swellSync or 0, wavesPeriod = swell.ROLL_PERIOD,
       waveMetres = math.floor(swell.WAVES[1].height * (h.swellScale or 1) * 2 * 10 + 0.5) / 10 }
   end
 end

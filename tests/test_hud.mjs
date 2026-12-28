@@ -1722,7 +1722,7 @@ test('Kelpie: its tab hires it, then one button switches between the truck and t
   a.scope.backToCar()
   assert.equal(a.commands.at(-1), fixed('backToCar()'), 'back sent')
   assert.match(html, /ef-hire-kelpie[^]{0,2500}'Confirm hire' : 'Hire EF-5 Kelpie'/)
-  assert.match(html, /ef-kelpie-hired[^]{0,6000}Back in my truck/)
+  assert.match(html, /ef-kelpie-hired[^]{0,9000}Back in my truck/)
   // Its controls card: every key, and buttons that send the same controls into the Kelpie.
   for (const k of ['W', 'S', 'A / D', 'O', 'K', 'U', 'C']) assert.match(html, new RegExp('ef-kelpie-keys[^]{0,4000}>' + k + '</span>'), k + ' listed')
   for (const which of ['bow', 'hold', 'walk']) {
@@ -1742,6 +1742,16 @@ test('Kelpie: its tab hires it, then one button switches between the truck and t
   const sent2 = a.commands.length
   a.scope.kelpieWaves('99'); a.scope.kelpieWaves('x')
   assert.equal(a.commands.length, sent2, 'only sizes it can take')
+  // Rolling or standing, and the sync for rolling waves.
+  assert.match(html, /ef-kelpie-waves[^]{0,2500}type="checkbox"[^]{0,200}ng-change="kelpieWaveRoll\(kelpieWaveRolling\)"[^]{0,200}Rolling/, 'a rolling switch')
+  assert.match(html, /ef-kelpie-wave-sync[^]{0,400}type="range"[^]{0,300}ng-change="kelpieWaveSync\(kelpieWaveSyncAt\)"/, 'a sync slider')
+  a.scope.kelpieWaveRoll(false)
+  assert.equal(a.commands.at(-1), fixed('kelpieWaveRoll(false)'), 'standing sent')
+  a.scope.kelpieWaveSync('6.2')
+  assert.equal(a.commands.at(-1), fixed('kelpieWaveSync(6.2)'), 'sync sent')
+  const sent3 = a.commands.length
+  a.scope.kelpieWaveSync('50')
+  assert.equal(a.commands.length, sent3, 'only a sync it can take')
   assert.equal(a.scope.helpFor('boat'), 'kelpie', 'its own help')
 })
 test('Rocket: a landing site for the Arc, picked on its map before the hire or on the ground, and cleared', () => {

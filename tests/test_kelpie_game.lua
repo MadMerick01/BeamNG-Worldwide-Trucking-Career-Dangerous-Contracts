@@ -190,7 +190,7 @@ for i = 2, #part.beams do
 end
 local byCid = {}
 for _, n in ipairs(NODES) do byCid[n.cid] = n end
-local velocity, pushed, engine, forces = vec3(0, 0, 0), 0, {}, {}
+local velocity, pushed, engine, forces, simTime = vec3(0, 0, 0), 0, {}, {}, 0
 electrics = { values = {} }
 v = { data = { nodes = byCid, beams = BEAMS } }
 playerInfo = { anyPlayerSeated = true }
@@ -207,6 +207,7 @@ obj = {
   createSFXSource2 = function(_, path) T.check(io.open(mod .. path:gsub('^/', '')), path .. ' is in the mod'); sounds[#sounds + 1] = path; return path end,
   setVolumePitchCT = function() end, setVolume = function() end, playSFX = function() end,
   getPosition = function() return vec3(0, 0, 0) end,
+  getSimTime = function() return simTime end,
   queueGameEngineLua = function(_, code) engine[#engine + 1] = code end,
 }
 local c = dofile(BASE .. 'lua/controller/efKelpieDrive.lua')
@@ -264,6 +265,15 @@ local flat = lifts()
 c.swell({ { x = 0, y = -math.pi / 80, mag = 1 } })
 local rolled = lifts()
 T.check(rolled - flat > 0.5, 'on the swell the bow is lifted more than the stern (' .. rolled - flat .. ' m/s2 more)')
+-- Rolling: half a wave period later the trough is at the bow; the sync moves it on the same way.
+local rollingWave = { { x = 0, y = -math.pi / 80, mag = 1, speed = math.pi / 5 } }
+c.swell(rollingWave, 0)
+local at0 = lifts()
+simTime = 5
+T.check(lifts() - flat < -0.5, 'rolling, half a period on the stern is lifted more (' .. at0 - flat .. ' then the other way)')
+simTime = 0
+c.swell(rollingWave, 5)
+T.check(lifts() - flat < -0.5, 'and the sync moves the Kelpie\'s clock the same way')
 c.swell(nil)
 T.check(math.abs(lifts() - flat) < 1e-6, 'taken off, it is flat water again')
 -- The radar turns by itself.

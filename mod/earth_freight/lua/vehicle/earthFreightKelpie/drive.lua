@@ -39,11 +39,11 @@ local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 
 function M.new() return { power = 0, jet = 0 } end
 
--- How far the swell's surface is above the still water at x, y (m): waves = { { x, y (wave numbers), mag } }, the same
--- sum the game's water shader makes, at rest (swell.lua).
-function M.swellHeight(waves, x, y)
+-- How far the swell's surface is above the still water at x, y (m) at time t (s): waves = { { x, y (wave numbers), mag,
+-- speed } }, the same sum the game's water shader makes (swell.lua). Standing waves have speed 0.
+function M.swellHeight(waves, x, y, t)
   local h = 0
-  for _, w in ipairs(waves or {}) do h = h + w.mag * math.sin(x * w.x + y * w.y) end
+  for _, w in ipairs(waves or {}) do h = h + w.mag * math.sin(x * w.x + y * w.y + (w.speed or 0) * (t or 0)) end
   return h
 end
 

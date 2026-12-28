@@ -123,5 +123,8 @@ local wave = { { x = 2 * math.pi / 40, y = 0, mag = 1.5 } }
 T.near(drive.swellHeight(wave, 10, 99), 1.5, 1e-9, 'a quarter wave on, a crest')
 T.near(drive.swellHeight(wave, 30, 0), -1.5, 1e-9, 'three quarters on, a trough')
 T.eq(drive.swellHeight(nil, 1, 2), 0, 'no swell, still water')
+local roll = { { x = 2 * math.pi / 40, y = 0, mag = 1.5, speed = math.pi } }
+T.near(drive.swellHeight(roll, 10, 0, 1), -1.5, 1e-9, 'rolling, the crest has moved on a second later')
+T.near(drive.swellHeight(roll, 10, 0, 2), 1.5, 1e-9, 'and comes round again')
 
 T.done('kelpie drive')
