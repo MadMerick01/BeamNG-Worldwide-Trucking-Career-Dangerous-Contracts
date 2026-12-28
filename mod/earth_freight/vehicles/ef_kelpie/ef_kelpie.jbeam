@@ -2101,7 +2101,7 @@
    {
     "beamSpring": 100000000,
     "beamDamp": 20000,
-    "beamDeform": 6000000,
+    "beamDeform": 20000000,
     "beamStrength": "FLT_MAX"
    },
    [
@@ -13242,10 +13242,82 @@
     "r222",
     "u1r"
    ],
+   [
+    "r1q",
+    "h0dc"
+   ],
+   [
+    "r1q",
+    "h1dc"
+   ],
+   [
+    "r1q",
+    "u0l"
+   ],
+   [
+    "r1q",
+    "u0r"
+   ],
+   [
+    "r1q",
+    "fn"
+   ],
+   [
+    "r1q",
+    "fk"
+   ],
+   [
+    "r1qx",
+    "h0dc"
+   ],
+   [
+    "r1qx",
+    "u0l"
+   ],
+   [
+    "r1qx",
+    "h1dc"
+   ],
+   [
+    "r1qx",
+    "u1l"
+   ],
+   [
+    "r1qx",
+    "h0dl"
+   ],
+   [
+    "r1qx",
+    "fsl"
+   ],
+   [
+    "r1qy",
+    "h0dc"
+   ],
+   [
+    "r1qy",
+    "h1dc"
+   ],
+   [
+    "r1qy",
+    "u0l"
+   ],
+   [
+    "r1qy",
+    "u0r"
+   ],
+   [
+    "r1qy",
+    "u1l"
+   ],
+   [
+    "r1qy",
+    "u1r"
+   ],
    {
     "beamSpring": 100000000,
     "beamDamp": 20000,
-    "beamDeform": 6000000,
+    "beamDeform": 20000000,
     "beamStrength": "FLT_MAX"
    }
   ],
@@ -13261,8 +13333,7 @@
     "liftCoef": 0
    },
    {
-    "pressureGroup": "efk_hull",
-    "pressurePSI": 2
+    "pressureGroup": "efk_hull"
    },
    [
     "h0dl",

@@ -74,6 +74,32 @@ for name, m in pairs(skins) do
   end
 end
 T.check(screens >= 10, 'the bridge has its screens (' .. screens .. ')')
+-- Every node is held in all three directions by its beams, so none can swing out of a flat face. The ramp's trio on four
+-- beams in the ramp's own plane let piece two flop about (MadMerick, 27 Dec).
+do
+  local pull = {}
+  for i = 2, #part.beams do
+    local r = part.beams[i]
+    if r[1] and r[1] ~= 'id1:' then
+      local a, z = at[r[1]], at[r[2]]
+      local d = { z.x - a.x, z.y - a.y, z.z - a.z }
+      local l = math.sqrt(d[1] ^ 2 + d[2] ^ 2 + d[3] ^ 2)
+      for _, name in ipairs({ r[1], r[2] }) do
+        local m = pull[name] or { 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+        for p = 1, 3 do for q = 1, 3 do m[(p - 1) * 3 + q] = m[(p - 1) * 3 + q] + d[p] * d[q] / (l * l) end end
+        pull[name] = m
+      end
+    end
+  end
+  local loose = {}
+  for name in pairs(at) do
+    local m = pull[name]
+    local det = m and (m[1] * (m[5] * m[9] - m[6] * m[8]) - m[2] * (m[4] * m[9] - m[6] * m[7]) + m[3] * (m[4] * m[8] - m[5] * m[7])) or 0
+    local tr = m and (m[1] + m[5] + m[9]) or 1
+    if det / (tr / 3) ^ 3 < 0.02 then loose[#loose + 1] = name end
+  end
+  T.eq(#loose, 0, 'every node is held every way (' .. table.concat(loose, ' ') .. ')')
+end
 local actions = readJson(BASE .. 'input_actions_ef_kelpie.json')
 for _, name in ipairs({ 'keyboard', 'xidevice' }) do
   for _, b in ipairs(readJson(BASE .. 'inputmaps/' .. name .. '.json').bindings) do T.check(actions[b.action], b.action .. ' is an action') end
@@ -89,7 +115,12 @@ local hull, group = {}, nil
 for i = 2, #part.triangles do
   local r = part.triangles[i]
   if r[1] then if group == 'efk_hull' then hull[#hull + 1] = r end
-  elseif r.pressureGroup ~= nil then group = r.pressureGroup end
+  elseif r.pressureGroup ~= nil then
+    group = r.pressureGroup
+    -- No pressure of its own: the water floats it, as on the barges that do float. With pressurePSI 2 the hull caved in
+    -- and the bow tore off in the sea (MadMerick, 27 Dec).
+    T.check(r.pressurePSI == nil and r.pressurePa == nil, 'the hull is not pressurised')
+  end
 end
 T.check(#hull > 300, 'a hull of triangles')
 local edges = {}

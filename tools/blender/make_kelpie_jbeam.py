@@ -37,11 +37,10 @@ HOUSE_KG, WHEELHOUSE_KG, BULWARK_KG = 2.0, 0.4, 0.15
 RAMP_KG, ANCHOR_KG = 260, 300
 
 # A beam pushed harder than its beamDeform (newtons) stays bent. The hull takes a beaching at speed before it gives.
-FRAME = {'beamSpring': 100000000, 'beamDamp': 20000, 'beamDeform': 6000000, 'beamStrength': 'FLT_MAX'}
+FRAME = {'beamSpring': 100000000, 'beamDamp': 20000, 'beamDeform': 20000000, 'beamStrength': 'FLT_MAX'}
 # The ramp's struts: efKelpieDrive.lua sets their lengths as it moves, so they hold it wherever it stands. A truck on it
 # bends them by a millimetre or two.
 STRUT = {'beamSpring': 30000000, 'beamDamp': 6000, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
-PRESSURE_PSI = 2                  # just enough to keep the hull's skin taut; the water does the floating
 
 NONE = {'x': 0, 'y': 0, 'z': 0}
 CAMERA = (0.0, 9.75, 8.25)        # the helmsman's eyes, in the captain's chair (build_kelpie.py's build_bridge)
@@ -263,6 +262,10 @@ def build():
     ramp_beams += [list(p) for p in itertools.combinations([n[0] for n in trio], 2)]
     ramp_beams += [[t[0], n[0]] for t in trio for n in nearest(t, piece[1], 4)]
     struts = [[n[0], h[0]] for k in (1, 2) for n in piece[k] for h in holders]
+    # The ramp's nodes lie in one flat face, and so does the trio, so beams among them cannot hold the trio across that
+    # face: on four beams alone it swung about and piece two flopped (MadMerick, 27 Dec). Struts to the bow's fixed
+    # nodes, set like the others, hold it.
+    struts += [[t[0], h[0]] for t in trio for h in nearest(t, holders, 6)]
 
     # Triangles: the hull (floats), then what only collides: bulwarks, the casing and the ramp's driving faces.
     walls = []
@@ -327,7 +330,7 @@ def build():
                  + [dict(STRUT)] + ramp_beams + struts
                  + [dict(FRAME)],
         'triangles': [['id1:', 'id2:', 'id3:'], {'groundModel': 'metal', 'dragCoef': 0, 'liftCoef': 0},
-                      {'pressureGroup': 'efk_hull', 'pressurePSI': PRESSURE_PSI}] + skin
+                      {'pressureGroup': 'efk_hull'}] + skin
                      + [{'pressureGroup': ''}] + walls + ramp_tris,
     }
     every = hull + bow + house + bulwark + ramp + trio + [up]
