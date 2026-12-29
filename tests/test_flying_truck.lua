@@ -269,6 +269,25 @@ do
   T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
 end
 
+-- The MX500 dirt bike (MadMerick, 29 Dec), in the Prototype Yard: its own button, the same price and rules, no beacons.
+do
+  local file = io.open(dir .. '/../mod/earth_freight/' .. heli.MX500.config); T.check(file ~= nil, 'the MX500 ships'); if file then file:close() end
+  local c, _, g, ac = game(true, heli.PACKHORSE)
+  g.configParts[heli.MX500.config] = { body = 'mx500' }
+  T.check(c:view().heli.bike.hireAllowed, 'on offer'); T.check(not c:hireHeli('bike'), 'the first press asks')
+  local v = c:view().heli
+  T.check(v.bike.armed and not v.plane.armed and not v.armed, 'only its own button'); T.check(v.feedback:find('MX500', 1, true), 'and names it')
+  T.check(c:hireHeli('bike'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid'); T.eq(g.spawns[#g.spawns].config, heli.MX500.config, 'the MX500 spawned')
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c:view().flash.title, 'MX500 HIRED', 'told so'); v = c:view().heli
+  T.eq(v.craft, 'MX500', 'named so'); T.check(v.hired.bike and not v.hired.plane and not v.hired.rocket, 'the HUD knows which')
+  T.check(c:awayText():find("hired MX500. Press Back to my car on the Mad Merick's Prototype Yard", 1, true) ~= nil, 'career buttons say so')
+  ac.height = function() return 200 end; c:tick(5); T.eq(c.hire.airborne, 0, 'a bike never finds a beacon')
+  ac.height = function() return 0.5 end
+  c:backToCar(); T.check(c:backToCar(), 'back to the car'); c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire, nil, 'the hire is over'); T.eq(g.model, 'pickup', 'in the pickup')
+end
+
 -- Back to my car from high up, straight above it (MadMerick, 26 Dec): Earth takes the craft down first, so the car never turns up in the sky.
 for _, craft in ipairs({ { 'rocket', heli.ROCKET, 'ef_rocket' }, { 'heli', heli.PACKHORSE, 'ef_packhorse' }, { 'plane', heli.JAHASH, 'ef_jahash' } }) do
   local which, stands = craft[1], craft[1] == 'rocket' and heli.STANDS or 0

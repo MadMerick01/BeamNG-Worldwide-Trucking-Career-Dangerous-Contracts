@@ -1,0 +1,472 @@
+{
+ "mx500_red": {
+  "name": "mx500_red",
+  "mapTo": "mx500_red",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.7176,
+     0.005,
+     0.0014,
+     1
+    ],
+    "roughnessFactor": 0.32,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_frame": {
+  "name": "mx500_frame",
+  "mapTo": "mx500_frame",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.6121,
+     0.0029,
+     0.0008,
+     1
+    ],
+    "roughnessFactor": 0.38,
+    "metallicFactor": 0.15
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_blue": {
+  "name": "mx500_blue",
+  "mapTo": "mx500_blue",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0063,
+     0.029,
+     0.3494,
+     1
+    ],
+    "roughnessFactor": 0.6,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_yellow": {
+  "name": "mx500_yellow",
+  "mapTo": "mx500_yellow",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.9565,
+     0.6121,
+     0.0039,
+     1
+    ],
+    "roughnessFactor": 0.4,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_gold": {
+  "name": "mx500_gold",
+  "mapTo": "mx500_gold",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.7931,
+     0.4009,
+     0.029,
+     1
+    ],
+    "roughnessFactor": 0.28,
+    "metallicFactor": 1.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_alloy": {
+  "name": "mx500_alloy",
+  "mapTo": "mx500_alloy",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.6121,
+     0.6121,
+     0.6462,
+     1
+    ],
+    "roughnessFactor": 0.32,
+    "metallicFactor": 1.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_alloy.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_chrome": {
+  "name": "mx500_chrome",
+  "mapTo": "mx500_chrome",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8324,
+     0.8324,
+     0.8727,
+     1
+    ],
+    "roughnessFactor": 0.06,
+    "metallicFactor": 1.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_case": {
+  "name": "mx500_case",
+  "mapTo": "mx500_case",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0707,
+     0.076,
+     0.0815,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.8
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_black": {
+  "name": "mx500_black",
+  "mapTo": "mx500_black",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0006,
+     0.0006,
+     0.0008,
+     1
+    ],
+    "roughnessFactor": 0.45,
+    "metallicFactor": 0.25
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_satin": {
+  "name": "mx500_satin",
+  "mapTo": "mx500_satin",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0002,
+     0.0002,
+     0.0002,
+     1
+    ],
+    "roughnessFactor": 0.7,
+    "metallicFactor": 0.1
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_rubber": {
+  "name": "mx500_rubber",
+  "mapTo": "mx500_rubber",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0002,
+     0.0002,
+     0.0002,
+     1
+    ],
+    "roughnessFactor": 0.92,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_white": {
+  "name": "mx500_white",
+  "mapTo": "mx500_white",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.8324,
+     0.8324,
+     0.7931,
+     1
+    ],
+    "roughnessFactor": 0.4,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_gaiter": {
+  "name": "mx500_gaiter",
+  "mapTo": "mx500_gaiter",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0094,
+     0.0474,
+     0.5789,
+     1
+    ],
+    "roughnessFactor": 0.55,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_steel": {
+  "name": "mx500_steel",
+  "mapTo": "mx500_steel",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.2684,
+     0.2793,
+     0.3017,
+     1
+    ],
+    "roughnessFactor": 0.35,
+    "metallicFactor": 1.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_chain": {
+  "name": "mx500_chain",
+  "mapTo": "mx500_chain",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0177,
+     0.0154,
+     0.0132,
+     1
+    ],
+    "roughnessFactor": 0.55,
+    "metallicFactor": 0.9
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_sideplate_l": {
+  "name": "mx500_sideplate_l",
+  "mapTo": "mx500_sideplate_l",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "roughnessFactor": 0.4,
+    "metallicFactor": 0.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_sideplate.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_sideplate_r": {
+  "name": "mx500_sideplate_r",
+  "mapTo": "mx500_sideplate_r",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "roughnessFactor": 0.4,
+    "metallicFactor": 0.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_sideplate.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_frontplate": {
+  "name": "mx500_frontplate",
+  "mapTo": "mx500_frontplate",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "roughnessFactor": 0.4,
+    "metallicFactor": 0.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_frontplate.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_shroud_l": {
+  "name": "mx500_shroud_l",
+  "mapTo": "mx500_shroud_l",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "roughnessFactor": 0.32,
+    "metallicFactor": 0.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_shroud_l.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_shroud_r": {
+  "name": "mx500_shroud_r",
+  "mapTo": "mx500_shroud_r",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "roughnessFactor": 0.32,
+    "metallicFactor": 0.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_shroud_r.color.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "mx500_seat": {
+  "name": "mx500_seat",
+  "mapTo": "mx500_seat",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     1.0,
+     1.0,
+     1.0,
+     1
+    ],
+    "roughnessFactor": 0.65,
+    "metallicFactor": 0.0,
+    "baseColorMap": "/vehicles/mx500/textures/mx500_seat.color.png",
+    "normalMap": "/vehicles/mx500/textures/mx500_seat.normal.png"
+   },
+   {},
+   {},
+   {}
+  ]
+ }
+}

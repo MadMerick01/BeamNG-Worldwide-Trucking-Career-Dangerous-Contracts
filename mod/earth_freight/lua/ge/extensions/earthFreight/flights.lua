@@ -36,6 +36,7 @@ function M.attach(c)
     if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.craft or 'helicopter' end
     if which == 'plane' then return heli.JAHASH.name end
     if which == 'rocket' then return heli.ROCKET.name end
+    if which == 'bike' then return heli.MX500.name end
     local shipped = self:shippedHire()
     return shipped and shipped.name or 'helicopter'
   end
@@ -49,6 +50,7 @@ function M.attach(c)
   function c:heliConfig(which)
     if which == 'plane' then return heli.JAHASH end
     if which == 'rocket' then return heli.ROCKET end
+    if which == 'bike' then return heli.MX500 end
     if self:shippedHire() then return self:shippedHire() end
     if self.heliFound == nil and self.garage and self.garage.configs then
       local list = self.garage:configs()
@@ -57,7 +59,7 @@ function M.attach(c)
     return self.heliFound or nil
   end
 
-  -- Why a helicopter (or the Jahash or the rocket, when which is 'plane' or 'rocket') cannot be hired now, or nil when it can.
+  -- Why a helicopter (or the Jahash, the rocket or the MX500, when which is 'plane', 'rocket' or 'bike') cannot be hired now, or nil when it can.
   function c:hireProblem(which)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.aircraft then
       return 'Heli flights are unavailable right now.'
@@ -142,9 +144,9 @@ function M.attach(c)
   end
 
   -- Hire helicopter: the first press asks to confirm. The helicopter takes the car's place where it
-  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead, 'rocket' the rocket.
+  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead, 'rocket' the rocket, 'bike' the MX500.
   function c:hireHeli(which)
-    which = (which == 'plane' or which == 'rocket') and which or 'heli'
+    which = (which == 'plane' or which == 'rocket' or which == 'bike') and which or 'heli'
     local problem = self:hireProblem(which)
     if problem then
       self.heliArmed, self.heliFeedback = false, problem
@@ -167,8 +169,9 @@ function M.attach(c)
       spot = location.copy(self.lastSample), carDamage = self:carDamageNow(),
       fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0,
       truck = config == heli.FLYING_TRUCK or nil, packhorse = config == heli.PACKHORSE or nil, plane = config == heli.JAHASH or nil,
-      rocket = config == heli.ROCKET or nil,
-      craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH or config == heli.ROCKET) and config.name or nil }
+      rocket = config == heli.ROCKET or nil, bike = config == heli.MX500 or nil,
+      craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH or config == heli.ROCKET
+        or config == heli.MX500) and config.name or nil }
     -- The car's weight and tank reading go with it.
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(config.model, config.config)
@@ -375,6 +378,13 @@ function M.attach(c)
             .. ' on Mad Merick\'s Prototype Yard, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
           return
         end
+        if h.bike then
+          self:showFlash('delivered', 'MX500 HIRED', 'Ride it like any bike: W is the gas, S the brake, A and D steer and'
+            .. ' the gears work as usual. Numpad 8, 2, 4 and 6 or a joystick lean the rider forward, back and to the sides, on'
+            .. ' the ground and in the air. Shift+N changes the riding help. Press Back to my car on Mad Merick\'s Prototype'
+            .. ' Yard when you are done.')
+          return
+        end
         if h.plane then
           self:showFlash('delivered', 'JAHASH HIRED', 'Press I to start the engine: it takes about 12 seconds. Press F for half flap, hold W for'
             .. ' full power, steer with A and D, and pull back with the down arrow at about 110 km/h. Let go and it flies level.'
@@ -461,7 +471,7 @@ function M.attach(c)
     if h.stage == 'flying' and h.truck and vehicle and model == h.model and self.clock - (h.startedAt or 0) >= heli.START_SECONDS then
       self:startFlyingTruck()
     end
-    if h.stage == 'flying' and not h.sightseeing then self:watchBeacons() end
+    if h.stage == 'flying' and not h.sightseeing and not h.bike then self:watchBeacons() end
   end
 
   -- Thrust up or Thrust down pressed (held) or let go in the Hover Rhino (earthFreightHover.lua): the HUD plays
@@ -525,6 +535,8 @@ function M.attach(c)
       problem = self:hireProblem('rocket')
       out.rocket = { name = heli.ROCKET.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
         clearMetres = heli.CLEAR_METRES, arc = self:rocketSiteView(current) }
+      problem = self:hireProblem('bike')
+      out.bike = { name = heli.MX500.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'bike' }
       out.kelpie = self:kelpieView()
       return out
     end
@@ -536,7 +548,7 @@ function M.attach(c)
     local heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading
     local bearing = away and away > 0 and location.bearing(current, h.spot) or nil
     local hired = {
-      stage = h.stage, plane = h.plane, rocket = h.rocket, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
+      stage = h.stage, plane = h.plane, rocket = h.rocket, bike = h.bike, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
       car = { distanceMetres = away, direction = bearing and location.compassPoint(bearing) or nil,
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
         near = away ~= nil and away <= heli.RETURN_METRES, radiusMetres = heli.RETURN_METRES },

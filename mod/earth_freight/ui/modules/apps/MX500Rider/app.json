@@ -1,0 +1,13 @@
+{
+  "domElement": "<mx500-rider></mx500-rider>",
+  "name": "MX500 Rider",
+  "types": ["ui.apps.categories.vehicle"],
+  "description": "Where the MX500 rider's weight is: forward, back, left or right, standing or sitting, and the riding help in use.",
+  "css": {"width": "170px", "height": "200px", "bottom": "200px", "right": "20px"},
+  "author": "MadMerick",
+  "version": "1.0",
+  "directive": "mx500Rider",
+  "appName": "MX500Rider",
+  "category": "MadMerick",
+  "isAuxiliary": false
+}

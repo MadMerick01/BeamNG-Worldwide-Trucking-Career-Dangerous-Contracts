@@ -1,0 +1,9 @@
+{
+ "Configuration": "Stock 1987",
+ "Config Type": "Factory",
+ "Value": 4200,
+ "Years": {
+  "min": 1987,
+  "max": 1987
+ }
+}

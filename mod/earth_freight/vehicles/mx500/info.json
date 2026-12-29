@@ -1,0 +1,29 @@
+{
+ "Name": "MX500",
+ "Brand": "Earth Freight",
+ "Type": "Car",
+ "Body Style": "Motorcycle",
+ "Derby Class": "N/A",
+ "Country": "Australia",
+ "Description": "A 1987-style 500 cc two-stroke motocross bike, built for big jumps.",
+ "Author": "MadMerick",
+ "Years": {
+  "min": 1987,
+  "max": 1987
+ },
+ "default_pc": "mx500",
+ "paints": {
+  "Race Red": {
+   "baseColor": [
+    0.78,
+    0.06,
+    0.04,
+    1.2
+   ],
+   "metallic": 0,
+   "roughness": 0.5,
+   "clearcoat": 1,
+   "clearcoatRoughness": 0.05
+  }
+ }
+}
