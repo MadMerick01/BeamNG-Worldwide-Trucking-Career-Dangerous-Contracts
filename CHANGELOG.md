@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 556 · 29 Dec 2026
+
+- **The Merick 500 dirt bike now idles with a real engine recording** instead of a made-up sound. The rest of its rev range still uses the made-up sound for now.
+
 ## Build 555 · 29 Dec 2026
 
 - **New in Mad Merick's Prototype Yard: the Merick 500 dirt bike.** It's an early test version of our own 1987-style 500 cc two-stroke motocross bike, built for big jumps. Hire it for $1,000, the same as the other prototypes. It takes your car's place, and Back to my car brings your car back.
