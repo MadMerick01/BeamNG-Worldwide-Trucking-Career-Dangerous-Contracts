@@ -370,8 +370,9 @@ def build():
              ['efk_ramp1', 'efk_ramp_1', ref, left, rise, NONE, {**NONE, 'x': 1}, NONE, -360, 360, 0, 1],
              # Piece two hangs on piece one: its frame is the trio that moves with piece one.
              ['efk_ramp2', 'efk_ramp_2', 'r1q', 'r1qx', 'r1qy', NONE, {**NONE, 'x': 1}, NONE, -360, 360, 0, 1],
-             # The radar scanner turns all the time (efKelpieDrive.lua).
-             ['efk_radar', 'efk_radar', ref, left, rise, NONE, {**NONE, 'z': 1}, NONE, -720, 720, 0, -1]]
+             # The radar scanner turns all the time (efKelpieDrive.lua). It hangs on the wheelhouse's own nodes, under it: on
+             # the bow's, 25 m away, the frame's small flexing there swung it off its post (MadMerick, 29 Dec).
+             ['efk_radar', 'efk_radar', 'w2b', 'w0b', 'w2t', NONE, {**NONE, 'z': 1}, NONE, -720, 720, 0, -1]]
 
     near_cam = [n[0] for n in nearest(('cam', *CAMERA), wheel, 6)]
     near_top = [n[0] for n in nearest(('cam', *FLYBRIDGE), wheel, 6)]

@@ -1,0 +1,2 @@
+- **Fixed: you can now get off the Kelpie's first stairs into the crew house.** The second staircase used to hang right over the top of the first one. There's now a landing between them.
+- Fixed: the Kelpie's radar scanner now stays on its post instead of floating off it.
