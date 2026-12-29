@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 552 · 29 Dec 2026
+
+- **Changing parts with a trailer hitched no longer wrecks your truck.** Changing a part, or undoing a parts bill, puts the truck down again under the trailer, and a heavy load like a full tanker could yank it hard enough to bill it as a write-off. For 15 seconds after that, the jolt isn't counted as damage on the truck or the trailer. Your saves still work.
+
 ## Build 551 · 28 Dec 2026
 
 - **Sharper hull finish.** Added hull plate seams, engine-room service runs, fastened access plates, clear deck stencils, and towing-winch cable grooves.
