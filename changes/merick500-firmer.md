@@ -1,0 +1,1 @@
+- **The Merick 500 dirt bike is firm again.** The last fix made it too soft: the back wheel could fold over and lie flat, the forks bent back and the rider slumped over the bars. The frame, forks and wheels are stiff again, the swingarm is braced so the back wheel stays upright, and the rider holds themselves up. It still spawns without falling apart.
