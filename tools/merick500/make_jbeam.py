@@ -49,8 +49,8 @@ def mirror(name, p, kilos, group, **extra):
     node(name + 'r', (-abs(p[0]), p[1], p[2]), kilos, group, **extra)
 
 
-RIGID = {'beamType': '|NORMAL', 'beamSpring': 1.2e6, 'beamDamp': 120, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
-JOINT = {'beamType': '|NORMAL', 'beamSpring': 1.5e6, 'beamDamp': 150, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+RIGID = {'beamType': '|NORMAL', 'beamSpring': 3.0e5, 'beamDamp': 25, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+JOINT = {'beamType': '|NORMAL', 'beamSpring': 4.0e5, 'beamDamp': 40, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 
 # ---------------------------------------------------------------- frame and engine (one stiff body, 70 kg)
@@ -65,9 +65,9 @@ mirror('ca', (0.07, -0.20, 0.36), 2.5, F)       # cradle, front bottom
 mirror('cb', (0.07, 0.10, 0.35), 2.5, F)        # cradle, rear bottom (330 mm ground clearance)
 mirror('pv', (0.085, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 2.0, F)   # swingarm pivots
 mirror('up', (0.08, 0.10, 0.80), 2.0, F)        # uprights behind the engine
-node('st', (0, 0.04, 0.80), 4.0, F)             # top of the shock
-mirror('ea', (0.09, -0.08, 0.50), 7.0, F)       # the engine: 30 kg, low in the cradle
-mirror('eb', (0.09, 0.04, 0.62), 7.0, F)
+node('st', (0, 0.04, 0.80), 6.0, F)             # top of the shock
+mirror('ea', (0.09, -0.08, 0.50), 5.5, F)       # the engine: 30 kg, low in the cradle
+mirror('eb', (0.09, 0.04, 0.62), 5.5, F)
 mirror('fp', (0.19, 0.10, 0.40), 4.0, F)        # foot pegs, with the rider's boots
 FRAME = [n for n in nodes]
 pairs(RIGID, FRAME, 0.55)
@@ -116,7 +116,7 @@ def ram_limits(side):
     return left, right      # mx_steer -1 (left) and +1 (right)
 
 
-STEER = {'beamSpring': 1.2e6, 'beamDamp': 400, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'inRate': 6, 'outRate': 6}
+STEER = {'beamSpring': 4.0e5, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'inRate': 6, 'outRate': 6}
 hydros = []
 for side in 'lr':
     at_left, at_right = ram_limits(side)
@@ -149,7 +149,7 @@ def suspension(a, b, travel, rate, preload, damp, rebound, progressive, name):
     short = travel / length
     sp = {'beamType': '|BOUNDED', 'beamSpring': rate, 'beamDamp': 0, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX',
           'beamPrecompression': round(1 + preload / (rate * length), 4), 'beamLongBound': 0.012, 'beamShortBound': round(short, 4),
-          'beamLimitSpring': 4.0e5, 'beamLimitDamp': 2500, 'boundZone': 0.03}
+          'beamLimitSpring': 2.0e5, 'beamLimitDamp': 1200, 'boundZone': 0.03}
     beam(sp, a, b, name=f'spring_{name}')
     # rising rate: a second spring takes over in the last 35% of the stroke (the Pro-Link's job at the rear)
     beam({'beamType': '|SUPPORT', 'beamSpring': progressive, 'beamDamp': 0, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX',
@@ -171,7 +171,7 @@ for side, sx in (('l', 1), ('r', -1)):
 pivot = G.SWINGARM_PIVOT
 arm_dir = [(r - p) / dist(G.REAR_AXLE, pivot) for r, p in zip(G.REAR_AXLE, pivot)]
 link_at = add(pivot, mul(arm_dir, 0.36), (0, 0, 0.05))
-node('lk', link_at, 4.0, S_)
+node('lk', link_at, 6.0, S_)
 node('am', add(pivot, mul(arm_dir, 0.45), (0, 0, 0.02)), 1.0, S_)
 for n in ('arl', 'arr', 'lk', 'am'):
     for p in ('pvl', 'pvr'):
@@ -277,8 +277,8 @@ beam(GUIDE, 'rkl', 'rkr')
 beam(GUIDE, 'relnl', 'relnr')
 
 LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
-POSE_RAM = {'beamSpring': 1.6e5, 'beamDamp': 1400, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
-            'breakGroup': 'mx_rider', 'inRate': 20, 'outRate': 20}
+POSE_RAM = {'beamSpring': 1.6e5, 'beamDamp': 500, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
+            'breakGroup': 'mx_rider', 'inRate': 6, 'outRate': 6}
 for r, frames in (('rhl', ('fpl', 'fpr', 'ttl', 'sbl')), ('rhr', ('fpr', 'fpl', 'ttr', 'sbr')),
                   ('rt', ('ht', 'sbl', 'sbr', 'ttl', 'ttr'))):
     for f in frames:
@@ -318,9 +318,9 @@ WHEEL = {
     'enableTreadReinfBeams': True, 'enableTirePeripheryReinfBeams': True, 'disableMeshBreaking': True,
     'disableHubMeshBreaking': True, 'enableHubcaps': False, 'axleBeams': [], 'selfCollision': False, 'collision': True,
     'hubNodeWeight': 0.10, 'hubNodeMaterial': '|NM_METAL', 'hubFrictionCoef': 0.5,
-    'hubTreadBeamSpring': 5.0e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 5.0e5, 'hubPeripheryBeamDamp': 1.0,
-    'hubSideBeamSpring': 5.0e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
-    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.6e5, 'wheelSideBeamDampExpansion': 20,
+    'hubTreadBeamSpring': 1.6e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 1.6e5, 'hubPeripheryBeamDamp': 1.0,
+    'hubSideBeamSpring': 1.6e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
+    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.0e5, 'wheelSideBeamDampExpansion': 20,
     'wheelSideTransitionZone': 0.06, 'wheelSideBeamPrecompression': 0.99,
     'wheelSideReinfBeamSpring': 9000, 'wheelSideReinfBeamDamp': 15,
     'wheelTreadBeamSpring': 50000, 'wheelTreadBeamDamp': 35, 'wheelTreadBeamPrecompression': 0.99,
@@ -329,7 +329,7 @@ WHEEL = {
     'wheelPeripheryReinfBeamSpring': 45000, 'wheelPeripheryReinfBeamDamp': 18, 'wheelPeripheryReinfBeamPrecompression': 0.99,
     'wheelSideBeamDeform': 'FLT_MAX', 'wheelSideBeamStrength': 'FLT_MAX', 'wheelTreadBeamDeform': 'FLT_MAX',
     'wheelTreadBeamStrength': 'FLT_MAX', 'wheelPeripheryBeamDeform': 'FLT_MAX', 'wheelPeripheryBeamStrength': 'FLT_MAX',
-    'nodeWeight': 0.10, 'nodeMaterial': '|NM_RUBBER', 'triangleCollision': False, 'dragCoef': 3,
+    'nodeWeight': 0.15, 'nodeMaterial': '|NM_RUBBER', 'triangleCollision': False, 'dragCoef': 3,
     # knobbly tyres: strong grip on dirt, a little less on tarmac
     'frictionCoef': 1.35, 'slidingFrictionCoef': 1.0, 'treadCoef': 0.45, 'noLoadCoef': 1.5, 'loadSensitivitySlope': 0.00018,
     'fullLoadCoef': 0.55, 'softnessCoef': 0.6, 'enableBrakeThermals': False,
@@ -454,6 +454,53 @@ def section():
     return {'merick500': part}
 
 
+# BeamNG moves every node in steps of 1/2000 s. A node shakes itself apart, and the game removes the vehicle as
+# unstable, when its springs are too stiff for its mass (the square root of k/m times the step past about 2) or its
+# dampers too strong (c times the step over m past about 1). These limits add up every beam, ram and end stop on a node,
+# as if all pulled the same way, and keep well inside both, so a bike that passes stays together (MadMerick, 30 Dec:
+# it came apart as it spawned).
+STEP_S = 1 / 2000
+MOST_STIFF = 1.2e7           # the stiffest node on the Jahash, which flies fine, is 1.05e7
+MOST_DAMP = 1.2              # c * step / m; the Jahash's landing gear reaches 1.7
+HUB_BEAMS, TYRE_BEAMS = 6, 12    # beams on one wheel node, counted from how the game builds a pressure wheel
+
+
+def steadiness():
+    k, c = {}, {}
+
+    def add_to(n, spring, damp):
+        k[n] = k.get(n, 0) + spring
+        c[n] = c.get(n, 0) + damp
+
+    def number(v):
+        return v if isinstance(v, (int, float)) else 0
+
+    for props, a, b, extra in beams:
+        q = {**props, **extra}
+        spring = number(q.get('beamSpring', 0)) + number(q.get('beamLimitSpring', 0))
+        damp = max(number(q.get('beamDamp', 0)), number(q.get('beamDampRebound', 0))) + number(q.get('beamLimitDamp', 0))
+        add_to(a, spring, damp); add_to(b, spring, damp)
+    for a, b, q in hydros:
+        add_to(a, number(q.get('beamSpring', 0)), number(q.get('beamDamp', 0)))
+        add_to(b, number(q.get('beamSpring', 0)), number(q.get('beamDamp', 0)))
+    out = []
+    for n in k:
+        m = nodes[n][3]
+        if k[n] / m > MOST_STIFF:
+            out.append(f'node {n}: {k[n]:.3g} N/m on {m} kg is too stiff')
+        if c[n] * STEP_S / m > MOST_DAMP:
+            out.append(f'node {n}: damping {c[n]:.0f} on {m} kg is too strong')
+    hub, tyre = WHEEL['hubNodeWeight'], WHEEL['nodeWeight']
+    hub_k = max(WHEEL['hubTreadBeamSpring'], WHEEL['hubPeripheryBeamSpring'], WHEEL['hubSideBeamSpring'])
+    tyre_k = max(WHEEL['wheelTreadBeamSpring'], WHEEL['wheelTreadReinfBeamSpring'], WHEEL['wheelPeripheryBeamSpring'],
+                 WHEEL['wheelPeripheryReinfBeamSpring'], WHEEL['wheelSideBeamSpringExpansion'])
+    if HUB_BEAMS * hub_k / hub > MOST_STIFF:
+        out.append(f'wheel hubs: {hub_k:.3g} N/m beams on {hub} kg nodes are too stiff')
+    if TYRE_BEAMS * tyre_k / tyre > MOST_STIFF:
+        out.append(f'tyres: {tyre_k:.3g} N/m beams on {tyre} kg nodes are too stiff')
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'merick500.jbeam').write_text(json.dumps(section(), indent=1))
@@ -466,18 +513,11 @@ def main():
     (OUT / 'merick500.pc').write_text(json.dumps({'format': 2, 'model': 'merick500', 'mainPartName': 'merick500', 'parts': {}, 'vars': {}}, indent=1))
     (OUT / 'info_merick500.json').write_text(json.dumps({'Configuration': 'Stock 1987', 'Config Type': 'Factory', 'Value': 4200,
                                                      'Years': {'min': 1987, 'max': 1987}}, indent=1))
-    stiff = {}
-    for props, a, b, extra in beams:
-        k = props.get('beamSpring', 0)
-        for n in (a, b):
-            stiff[n] = stiff.get(n, 0) + (k if isinstance(k, (int, float)) else 0)
-        c = props.get('beamDampRebound', props.get('beamDamp', 0))
-        for n in (a, b):
-            if c * 0.0005 / nodes[n][3] > 1.0:
-                print('WARNING: damping too strong for node', n, c, nodes[n][3])
-    for n, k in stiff.items():
-        if k / nodes[n][3] > 3.0e7:
-            print(f'WARNING: node {n} may shake: {k:.3g} N/m on {nodes[n][3]} kg')
+    problems = steadiness()
+    for line in problems:
+        print('UNSTEADY:', line)
+    if problems:
+        raise SystemExit('The bike would shake itself apart in the game (see UNSTEADY above).')
     mass = sum(n[3] for n in nodes.values())
     rider = sum(n[3] for k, n in nodes.items() if n[4].startswith('mx_rider'))
     print(f'{len(nodes)} nodes, {len(beams)} beams, {len(hydros)} hydros; {mass - rider:.1f} kg of bike nodes + wheels, '

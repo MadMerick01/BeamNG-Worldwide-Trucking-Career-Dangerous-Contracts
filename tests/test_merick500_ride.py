@@ -134,6 +134,29 @@ def main():
 
 
 class Ride(unittest.TestCase):
+    def test_nothing_jumps_at_spawn(self):
+        # The jbeam builds the rider standing: before the first frame every ram must ask for the length it was built at,
+        # or the body lurches as the bike appears (MadMerick, 30 Dec: it came apart as it spawned).
+        lua = LuaRuntime()
+        lua.execute(WORLD)
+        ride = lua.execute(LUA.read_text())
+        params = json.loads(JBEAM.read_text())['merick500']['merick500Ride']
+        ride.init(to_lua(lua, params))
+        e = lua.globals().electrics['values']
+        for link in params['links']:
+            self.assertAlmostEqual(e[link['e']], 0, places=3, msg=link['e'])
+
+    def test_every_node_is_steady(self):
+        # make_jbeam.py's own check: no node too stiff or too damped for its mass at the game's physics step.
+        import importlib.util
+        import sys
+        tools = Path(__file__).resolve().parents[1] / 'tools' / 'merick500'
+        sys.path.insert(0, str(tools))
+        spec = importlib.util.spec_from_file_location('merick500_jbeam', tools / 'make_jbeam.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(module.steadiness(), [])
+
     def test_steers_moves_the_rider_and_crashes(self):
         main()
 

@@ -29,7 +29,7 @@ local HELP = {                       -- stability: how hard the lean is held; ai
   [2] = { name = 'Arcade', stability = 1.0, foot = 0.8, air = 0.9, airRoll = 1.0 },
 }
 local help = 1
-local stand, fore, sideNow = 0, 0, 0            -- where the rider's body is now
+local stand, fore, sideNow = 1, 0, 0            -- where the rider's body is now: the jbeam builds them standing
 local ids = {}                       -- node ids by name
 local mass = 0
 local lastLean, lastPitch, leanRate, pitchRate = 0, 0, 0, 0
@@ -188,20 +188,20 @@ local function init(jbeamData)
     if n.name then ids[n.name] = n.cid end
     mass = mass + (n.nodeWeight or 0)
   end
-  stand, fore, sideNow = 0, 0, 0
+  stand, fore, sideNow = 1, 0, 0                -- as built: standing, so nothing jumps at spawn
   electrics.values.mx_steer, electrics.values.mx_crashed, electrics.values.mx_air = 0, 0, 0
-  electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 0
+  electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 1
   placeRider()
   resetHelmet()
 end
 
 local function reset()
   lastLean, lastPitch, leanRate, pitchRate = 0, 0, 0, 0
-  steerNow, airTime, downTime, crashFor = 0, 0, 0, LANDING, 0
+  steerNow, airTime, downTime, crashFor = 0, 0, LANDING, 0
   crashed, toldAir = false, false
-  stand, fore, sideNow = 0, 0, 0
+  stand, fore, sideNow = 1, 0, 0
   electrics.values.mx_steer, electrics.values.mx_crashed, electrics.values.mx_air = 0, 0, 0
-  electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 0
+  electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 1
   placeRider()
   resetHelmet()
 end
