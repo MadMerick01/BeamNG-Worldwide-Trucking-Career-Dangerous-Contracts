@@ -1,0 +1,1 @@
+- **Fixed: the Merick 500 dirt bike no longer falls apart and vanishes the moment it spawns.** Its frame and wheels were too stiff for how light they are, and the rider jumped from standing to sitting as the bike appeared. Both are fixed, so it now comes out standing still and ready to ride.
