@@ -101,4 +101,48 @@ do
   T.check(c.trailerOut ~= nil, 'out behind the car once it has settled')
 end
 
+-- A part change respawns the truck under its hitched tanker: the new truck comes down on the fifth
+-- wheel and the loaded tanker yanks it while it couples again. For CAR_RESPAWN_SETTLE_SECONDS that is
+-- not billed, on the truck or the tanker (reported after a part change wrecked a truck on a fuel run).
+do
+  local W = require('earthFreight/workshop')
+  local c, _, a, g = F.controller({ settle = true })
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  F.advance(c, W.SETTLE_SECONDS + 1)
+  c.trailer = { model = 'tanker', config = 'vehicles/tanker/empty.pc', maxKg = 34000, paid = 26000 }
+  T.check(c:spawnTrailer(), 'the tanker is out')
+  local id = c.trailerOut.id
+  c:couplerChanged(g.vehicleId, id, true)
+  F.advance(c, TR.HITCH_GRACE_SECONDS)
+  g.trailers[id].damage = 300; F.advance(c, 1.2)
+  T.eq(c:trailerDamage(), 300, 'a knock once hitched is billed')
+  -- The part change: the coupler drops with the respawn, then the game says the truck spawned.
+  c:couplerChanged(g.vehicleId, id, false)
+  g.damage = 0; c:vehicleSpawned(g.vehicleId)
+  F.advance(c, W.SETTLE_SECONDS + 2)
+  g.damage = 60000; g.trailers[id].damage = 300 + 50000
+  c:couplerChanged(g.vehicleId, id, true); F.advance(c, 1.2)
+  T.eq(c.lastDamage.damage, 0, 'the yank after the respawn is not billed on the truck')
+  T.eq(c:trailerDamage(), 300, 'nor on the tanker, which still owes its knock')
+  F.advance(c, TR.CAR_RESPAWN_SETTLE_SECONDS)
+  -- Bent that badly while settling, the tanker is mended where it stands, for free.
+  T.eq(g.trailers[id].damage, 0, 'the bent tanker is mended'); T.eq(c:trailerDamage(), 300, 'still owing its knock')
+  F.advance(c, TR.SETTLE_SECONDS + 1)
+  g.damage = 60000 + 2000; g.trailers[id].damage = 700; F.advance(c, 1.2)
+  T.eq(c.lastDamage.damage, 2000, 'a crash once settled is billed on the truck')
+  T.eq(c:trailerDamage(), 1000, 'and on the tanker')
+end
+
+-- With no trailer hitched, a respawned car settles for the usual SETTLE_SECONDS only.
+do
+  local W = require('earthFreight/workshop')
+  local c, _, a, g = F.controller({ settle = true })
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  F.advance(c, W.SETTLE_SECONDS + 1)
+  g.damage = 0; c:vehicleSpawned(g.vehicleId)
+  F.advance(c, W.SETTLE_SECONDS + 1)
+  g.damage = 1500; F.advance(c, 1.2)
+  T.eq(c.lastDamage.damage, 1500, 'a crash after the usual settle is billed')
+end
+
 T.done('Trailer settling')

@@ -4697,6 +4697,8 @@ function M.new(deps)
       online = self.mp ~= nil and self.mp.state == 'server',
       -- Backups on the start page (persistence.lua).
       backups = persistence.BACKUPS, backupMinutes = math.floor(persistence.BACKUP_EVERY / 60 + 0.5),
+      -- How long a part change under a hitched trailer is not billed as damage (trailers.lua).
+      respawnSettleSeconds = trailers.CAR_RESPAWN_SETTLE_SECONDS,
       -- What robbers and thieves take is kept off the help page on purpose (MadMerick): the alerts show the amount.
       robberMinKm = math.floor(roadRobber.MIN_JOB_METRES / 1000 + 0.5),
       thiefMinutes = math.floor(thief.HOUR_SECONDS / 60 + 0.5), thiefAwayKm = math.floor(thief.MIN_AWAY_METRES / 1000 + 0.5),

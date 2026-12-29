@@ -178,6 +178,7 @@ A trailer adds cargo space. Each load is shared between your car and the trailer
 Most trailers take a ball hitch, a gooseneck or a fifth wheel. The EU tankers are drawbar trailers: they hitch to a rigid truck's drawbar hitch (a pintle hook or towing jaw), not a fifth wheel.
 Back up slowly to a trailer and it hitches itself. It only adds space once it is hitched.
 A trailer coming out, and the jolt as it hitches, never adds to its repair. If it gets bent on the way and bounces on the hitch, it is fixed where it stands, for free, and hitches again.
+Changing your truck's parts with a trailer hitched puts the truck down again under it. For {respawnSettleSeconds} seconds after that, the trailer yanking on the truck while it couples again isn't billed as damage, on the truck or the trailer. Stand still until then.
 Open the Trailer Yard in the Garage. Press Review deal and stand still while your truck returns and the trailer comes out behind it. Confirm the purchase or undo it. Drive away without paying and the trailer is taken away.
 The yard includes mod trailers and dollies. Prices are estimates. Loads such as logs or steel coils are removed before the final bill.
 Trailers have their own slots: {trailerStartSlots} to start, {trailerBaseSlots} with a base or corp, and you can buy a {trailerBoughtSlots}th for {trailerSlotPrice}. A dolly takes no slot.

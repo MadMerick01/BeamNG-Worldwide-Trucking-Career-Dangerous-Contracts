@@ -713,8 +713,10 @@ function M.attach(c)
     if self.insured then self.insuredStash, self.insured = self.insured, nil end
     -- A respawn can put the camera back to the car's default, or on the free camera (camera.lua).
     if self.cameraSettle and self:playerCar(vehicleId) then self:cameraSettle() end
-    -- The new car drops onto its springs: see SETTLE_SECONDS.
-    self:startSettle()
+    -- The new car drops onto its springs: see SETTLE_SECONDS. Under a hitched rig it settles longer, and so
+    -- does the rig (trailers.lua's CAR_RESPAWN_SETTLE_SECONDS).
+    local rigSeconds = self.settleRigForCarRespawn and self:settleRigForCarRespawn()
+    self:startSettle(false, rigSeconds)
     -- Seen by a hire waiting for its vehicle, or for the car coming back: when the sightseeing car
     -- and the player's own car are both Moonhawks, the model alone does not tell them apart.
     if self.hire and (self.hire.stage == 'spawning' or self.hire.stage == 'swapping') then self.hire.respawned = true end
