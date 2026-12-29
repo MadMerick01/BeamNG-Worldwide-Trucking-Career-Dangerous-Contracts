@@ -86,6 +86,25 @@ function M.attach(c)
     return 'You have tested the ' .. name .. ' today. Each prototype can be tested once a day: test it again tomorrow.'
   end
 
+  -- What a test that has just ended pays: TEST_PAY once it ran TEST_SECONDS without a crash, paid into the career here.
+  -- Returns the words for the flash.
+  function c:payTest(h)
+    if not h or not h.test then return '' end
+    if h.crashed then return ' A crashed test pays nothing.' end
+    if self.clock - h.at < heli.TEST_SECONDS then
+      return ' The test was shorter than ' .. math.floor(heli.TEST_SECONDS / 60) .. ' minutes, so it paid nothing.'
+    end
+    self:addMoney(heli.TEST_PAY)
+    self.diag:event('prototype_test_paid', tostring(h.test))
+    return ' Thanks for testing the ' .. tostring(h.craft or h.name) .. ': you were paid ' .. dollars(heli.TEST_PAY) .. '.'
+  end
+
+  -- How long until a test running now has earned its pay, in seconds (0 once it has), or nil when it pays nothing.
+  function c:testLeft(h)
+    if not h or not h.test or h.crashed then return nil end
+    return math.max(0, heli.TEST_SECONDS - (self.clock - h.at))
+  end
+
   -- Marks a test as taken today, or (done false, when the prototype never turned up) gives the day back.
   function c:markTested(which, done)
     if not self.profile then return end
@@ -173,8 +192,9 @@ function M.attach(c)
     end
     if self.heliArmed ~= which then
       self.heliArmed = which
-      self.heliFeedback = 'Press Confirm test: ' .. dollars(heli.HIRE_FEE) .. ' to test the ' .. self:craftName(which) .. ' until you go back to your car.'
-        .. ' Each prototype can be tested once a day.'
+      self.heliFeedback = 'Press Confirm test: testing the ' .. self:craftName(which) .. ' is free. Test it for at least '
+        .. math.floor(heli.TEST_SECONDS / 60) .. ' minutes, then press Back to my car, and you are paid ' .. dollars(heli.TEST_PAY)
+        .. '. A crash pays nothing. Each prototype can be tested once a day.'
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'
         .. (which == 'plane' and ' It takes off from where your car stands: park at the start of about ' .. distanceUnits.metres(heli.RUNWAY_METRES)
           .. ' of straight, clear road first, facing along it.' or '')
@@ -202,7 +222,7 @@ function M.attach(c)
       self.diag:event('heli_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
-    self:spend(heli.HIRE_FEE, 'heli')
+    if heli.HIRE_FEE > 0 then self:spend(heli.HIRE_FEE, 'heli') end
     self:markTested(which)
     self.quote, self.lastDamage, self.heliFeedback = nil, nil, nil
     self.diag:event('heli_hired', tostring(config.model) .. '/' .. tostring(config.key))
@@ -288,7 +308,9 @@ function M.attach(c)
     end
     if not forced and not h.sightseeing and not self.backArmed then
       self.backArmed = true
+      local left = self:testLeft(h)
       self.heliFeedback = 'Press Confirm: the ' .. self:craftName() .. ' goes back and your test ends. You can test it again tomorrow.'
+        .. (left and left > 0 and ' Test it for ' .. math.ceil(left / 60) .. ' more minutes first to be paid ' .. dollars(heli.TEST_PAY) .. '.' or '')
       return false
     end
     self.backArmed = false
@@ -451,10 +473,10 @@ function M.attach(c)
         self.diag:event('sightseeing_missing', '', 'W')
       elseif self.clock - h.at >= heli.SPAWN_SECONDS then
         self.hire, self.ourRespawn = nil, nil
-        self:addMoney(heli.HIRE_FEE)
+        if heli.HIRE_FEE > 0 then self:addMoney(heli.HIRE_FEE) end
         if h.test then self:markTested(h.test, false) end
         self:applyWeight(true)
-        self.heliFeedback = 'The ' .. (h.craft or 'helicopter') .. ' did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded, and you can test it again today.'
+        self.heliFeedback = 'The ' .. (h.craft or 'helicopter') .. ' did not turn up. You can test it again today.'
         self.diag:event('heli_missing', '', 'W')
       end
       return
@@ -475,7 +497,7 @@ function M.attach(c)
         self.diag:event('sightseeing_returned', '')
       elseif back then
         self.hire = nil
-        self:showFlash('delivered', 'BACK IN YOUR CAR', 'Your car is just as you left it.'
+        self:showFlash('delivered', 'BACK IN YOUR CAR', 'Your car is just as you left it.' .. self:payTest(h)
           .. (self.beacon and ' Your beacon is on the Jobs page. Save to keep it.' or ''))
         self.diag:event('heli_returned', string.format('%.0f s up', h.airborne))
       elseif self.clock - h.swapAt >= heli.SPAWN_SECONDS then
@@ -562,6 +584,7 @@ function M.attach(c)
       modPage = heli.MOD_PAGE, name = config and config.name or nil, feedback = self.heliFeedback, picture = heli.picture(config),
       -- The Waler ships with this mod: the tab says which, and nothing needs installing.
       truck = self:flyingTruck() or nil, packhorse = self:shippedHire() == heli.PACKHORSE or nil, craft = self:craftName(),
+      testPay = heli.TEST_PAY, testMinutes = math.floor(heli.TEST_SECONDS / 60),
       beaconsOn = beacons.ON or nil, beaconPay = beacons.PAY, beaconMinutes = beacons.FIND_SECONDS / 60, beaconChance = beacons.FIND_CHANCE * 100,
       beaconHeight = beacons.MIN_HEIGHT, beaconKm = beacons.CAR_METRES / 1000,
     }
@@ -588,7 +611,7 @@ function M.attach(c)
     local heading = self.lastSample and location.finite(self.lastSample.heading) and self.lastSample.heading or self.heading
     local bearing = away and away > 0 and location.bearing(current, h.spot) or nil
     local hired = {
-      stage = h.stage, plane = h.plane, rocket = h.rocket, bike = h.bike, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
+      testLeft = self:testLeft(h), stage = h.stage, plane = h.plane, rocket = h.rocket, bike = h.bike, backArmed = self.backArmed, crashed = h.crashed or nil, backAllowed = h.stage == 'flying',
       car = { distanceMetres = away, direction = bearing and location.compassPoint(bearing) or nil,
         arrow = bearing and heading and (bearing - heading) % 360 or nil,
         near = away ~= nil and away <= heli.RETURN_METRES, radiusMetres = heli.RETURN_METRES },

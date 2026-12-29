@@ -8,10 +8,12 @@ local M = {}
 M.MOD_NAME = 'Revamped Bell 407'
 M.MOD_AUTHOR = 'stefan750'
 M.MOD_PAGE = 'https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/'
--- A test of a prototype costs HIRE_FEE and lasts until the player is back in their car. Each prototype can be tested
--- once a day, by the player's own calendar, so players try them all and pay from their career for it (MadMerick,
--- 30 Dec 2026; a hire was $1,000 as often as they liked before).
-M.HIRE_FEE = 5000
+-- Prototypes are tested, not hired (MadMerick, 30 Dec 2026; a hire was $1,000 as often as they liked before): a test is
+-- free to start (HIRE_FEE), and pays TEST_PAY into the career when the player comes back with Back to my car after at
+-- least TEST_SECONDS, without crashing, so players try them all. Each prototype can be tested once a day, by the
+-- player's own calendar.
+M.HIRE_FEE = 0
+M.TEST_PAY, M.TEST_SECONDS = 5000, 180
 
 -- The day a test counts for: the player's local date, so each prototype opens again at midnight.
 function M.today(now) return os.date('%Y-%m-%d', now) end

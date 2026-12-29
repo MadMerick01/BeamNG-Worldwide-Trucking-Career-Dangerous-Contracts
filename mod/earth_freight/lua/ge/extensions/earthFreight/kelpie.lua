@@ -174,8 +174,9 @@ function M.attach(c)
     end
     if not self.kelpieArmed then
       self.kelpieArmed = true
-      self.kelpieFeedback = 'Press Confirm test: ' .. dollars(heli.HIRE_FEE) .. ' to test the Kelpie until you go back to your car.'
-        .. ' Each prototype can be tested once a day.'
+      self.kelpieFeedback = 'Press Confirm test: testing the Kelpie is free. Test it for at least '
+        .. math.floor(heli.TEST_SECONDS / 60) .. ' minutes, then press Back to my car, and you are paid ' .. dollars(heli.TEST_PAY)
+        .. '. Each prototype can be tested once a day.'
         .. ' It comes out in the water ' .. whereText(spot) .. ' of you, ' .. M.depthText(spot.depth) .. ' deep, with its bow'
         .. ' towards you. Your truck stays where it is.'
       return false
@@ -185,7 +186,7 @@ function M.attach(c)
     local owned, boat = self.ownedParts, M.BOAT
     local h = { kelpie = true, stage = 'out', at = self.clock, model = boat.model, name = boat.name, craft = boat.name,
       carModel = owned.model, carId = owned.id, spot = location.copy(self.lastSample), water = spot,
-      airborne = 0, rolls = 0, placing = true }
+      airborne = 0, rolls = 0, placing = true, test = 'kelpie' }
     self.hire = h
     local ok, id, why = pcall(self.garage.spawnBoat, self.garage, boat.model, boat.config, spot.x, spot.y,
       spot.z + M.CENTRE_HEIGHT + M.DROP_METRES, spot.heading)
@@ -197,7 +198,7 @@ function M.attach(c)
       return false
     end
     h.boatId = id
-    self:spend(heli.HIRE_FEE, 'heli')
+    if heli.HIRE_FEE > 0 then self:spend(heli.HIRE_FEE, 'heli') end
     self:markTested('kelpie')
     self.kelpieFeedback = nil
     self.diag:event('kelpie_hired', string.format('%.0f m %s, %.1f m deep', spot.metres, tostring(spot.direction), spot.depth))
@@ -321,7 +322,9 @@ function M.attach(c)
     end
     if not forced and not self.backArmed then
       self.backArmed = true
+      local left = self:testLeft(h)
       self.kelpieFeedback = 'Press Confirm: the Kelpie goes back and your test ends. You can test it again tomorrow.'
+        .. (left and left > 0 and ' Test it for ' .. math.ceil(left / 60) .. ' more minutes first to be paid ' .. dollars(heli.TEST_PAY) .. '.' or '')
       return false
     end
     self.backArmed = false
@@ -341,8 +344,9 @@ function M.attach(c)
     if h.boatId and not gone then self.garage:removeVehicle(h.boatId) end
     if self.adapter.swellOff then self.adapter:swellOff() end
     self.hire, self.kelpieFeedback = nil, nil
-    self:showFlash('delivered', 'BACK IN YOUR TRUCK', gone and 'The Kelpie is gone, so your hire is over.'
-      or 'The Kelpie has gone back. Your truck is just as you left it.')
+    -- A Kelpie that is gone (sunk or removed) ended its test early: no pay.
+    self:showFlash('delivered', 'BACK IN YOUR TRUCK', gone and 'The Kelpie is gone, so your test is over and pays nothing.'
+      or 'The Kelpie has gone back. Your truck is just as you left it.' .. self:payTest(h))
     self.diag:event('kelpie_returned', gone and 'gone' or '')
     return true
   end
@@ -411,7 +415,7 @@ function M.attach(c)
     local h = self.hire
     local apart = self:kelpieApart()
     local aboard = self:kelpieAboard()
-    return { kelpie = true, stage = h.stage, aboard = aboard, backArmed = self.backArmed,
+    return { kelpie = true, testLeft = self:testLeft(h), stage = h.stage, aboard = aboard, backArmed = self.backArmed,
       backAllowed = h.stage == 'out', switchAllowed = h.stage == 'out',
       apartMetres = apart, carried = (h.stage == 'out' and self:kelpieCarried()) or nil,
       switchMetres = M.SWITCH_METRES, feedback = self.kelpieFeedback,

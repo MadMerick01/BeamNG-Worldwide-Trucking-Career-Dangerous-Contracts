@@ -3370,4 +3370,7 @@ test('each hire in the Prototype Yard has the vehicle selector picture beside it
   for (const expr of ['data.heli.picture', 'data.heli.plane.picture', 'data.heli.rocket.picture', 'data.heli.bike.picture', 'data.heli.kelpie.picture'])
     assert.ok(yard.includes(`<img class="ef-proto-pic" ng-if="${expr}" ng-src="{{${expr}}}"`), expr)
   assert.ok(!yard.slice(0, yard.indexOf('Kelpie hired')).includes('beacon'), 'and no beacon talk in the hire cards')
+  const top = yard.slice(0, yard.indexOf('ef-proto-card'))
+  assert.ok(top.includes('Testing is free') && top.includes('{{data.rules.testPay}}'), 'the Yard says tests pay')
+  assert.ok(top.includes(`ng-click="openLink('discord')"`) && top.includes('Give feedback on Discord'), 'and asks for feedback on Discord, above the list')
 })

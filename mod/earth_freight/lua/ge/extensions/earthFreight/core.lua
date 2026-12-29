@@ -4730,7 +4730,7 @@ function M.new(deps)
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
       recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
-      heliFee = dollars(heli.HIRE_FEE), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
+      heliFee = dollars(heli.HIRE_FEE), testPay = dollars(heli.TEST_PAY), testMinutes = math.floor(heli.TEST_SECONDS / 60), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
       -- Hire EF-5 Kelpie (kelpie.lua).
       kelpieSearchMetres = require('earthFreight/kelpie').SEARCH_METRES, kelpieMinDepth = require('earthFreight/kelpie').MIN_DEPTH,
       kelpieSwitchKm = require('earthFreight/kelpie').SWITCH_METRES / 1000,
