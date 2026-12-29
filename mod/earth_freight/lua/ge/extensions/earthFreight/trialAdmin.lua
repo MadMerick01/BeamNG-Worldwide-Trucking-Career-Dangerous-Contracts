@@ -1,6 +1,6 @@
 -- The Time Trials tab's admin card, for the server's admins only: every track and whether it's in the weekly prize
--- pick, buttons to put one in or take it out, delete a player track, and next week's three tracks picked by hand (the
--- random pick when not). The server sends wwtcTrialAdmin to admins and checks each change again (wwtcTrialAdminDo).
+-- pick, buttons to put one in or take it out, delete a player track, and next week's tracks picked by hand (the random
+-- pick when not): two car tracks and up to two bike tracks (three tracks before bike weeks). The server sends wwtcTrialAdmin to admins and checks each change again (wwtcTrialAdminDo).
 -- Attached by trialRuns.lua.
 local trials = require('earthFreight/trials')
 local M = {}
@@ -29,7 +29,9 @@ M.WEEK_MAX = 6
 -- up. times: how many times one of this week's tracks has.
 function M.clean(d)
   if type(d) ~= 'table' or type(d.tracks) ~= 'table' then return nil end
-  local out = { tracks = {}, perWeek = tonumber(d.perWeek) or 3, weekMax = math.min(M.WEEK_MAX, tonumber(d.weekMax) or M.WEEK_MAX),
+  local perWeek = tonumber(d.perWeek) or 3
+  local out = { tracks = {}, perWeek = perWeek, carPerWeek = tonumber(d.carPerWeek) or perWeek,
+    bikePerWeek = tonumber(d.bikePerWeek) or 0, weekMax = math.min(M.WEEK_MAX, tonumber(d.weekMax) or M.WEEK_MAX),
     paused = d.paused == true or nil, feedback = text(d.feedback, 200) }
   for i = 1, math.min(#d.tracks, M.MAX_TRACKS) do
     local t = d.tracks[i]
@@ -38,7 +40,7 @@ function M.clean(d)
     local length = id and tonumber(t.length)
     if name and length and length > 0 and length < 1e6 then
       local stars = tonumber(t.stars)
-      out.tracks[#out.tracks + 1] = { id = id, name = name, circuit = t.type == 'circuit' or nil,
+      out.tracks[#out.tracks + 1] = { id = id, name = name, circuit = t.type == 'circuit' or nil, bike = t.ride == 'bike' or nil,
         km = math.floor(length / 100 + 0.5) / 10, by = text(t.by, 32), made = t.made == true or nil,
         now = t.now == true or nil, nextWeek = t.nextWeek == true or nil, on = t.on == true or nil,
         stars = stars and stars >= 1 and stars <= 5 and stars or nil, votes = math.max(0, math.floor(tonumber(t.votes) or 0)),
@@ -49,6 +51,12 @@ function M.clean(d)
   local n = type(d.next) == 'table' and d.next or {}
   out.next = { week = tonumber(n.week), tracks = ids(n.tracks, 6), auto = ids(n.auto, 6), chosen = n.chosen == true or nil }
   return out
+end
+
+-- What next week needs, in words: 'Pick 2 car tracks and up to 2 bike tracks.' (or 'Pick 3 different tracks.').
+function M.needs(card)
+  if (card.bikePerWeek or 0) == 0 then return 'Pick ' .. card.carPerWeek .. ' different tracks.' end
+  return 'Pick ' .. card.carPerWeek .. ' car tracks and up to ' .. card.bikePerWeek .. ' bike tracks.'
 end
 
 function M.attach(c)
@@ -102,20 +110,23 @@ function M.attach(c)
     return true
   end
 
-  -- Next week's tracks, by hand: three different tracks from the card.
+  -- Next week's tracks, by hand: different tracks from the card, carPerWeek car tracks and up to bikePerWeek bike
+  -- tracks.
   function c:trialNext(list)
     if not self:trialAdminAllowed() or type(list) ~= 'table' then return false end
     local card = self.mp.trialAdmin
-    local chosen, seen = {}, {}
+    local chosen, seen, cars, bikes = {}, {}, 0, 0
     for i = 1, #list do
       local id = trackId(list[i])
-      if not id or seen[id] or not find(self, id) then
-        self.trialAdminFeedback = 'Pick ' .. card.perWeek .. ' different tracks.'
+      local t = id and find(self, id)
+      if not t or seen[id] then
+        self.trialAdminFeedback = M.needs(card)
         return false
       end
+      if t.bike then bikes = bikes + 1 else cars = cars + 1 end
       seen[id], chosen[#chosen + 1] = true, id
     end
-    if #chosen ~= card.perWeek then self.trialAdminFeedback = 'Pick ' .. card.perWeek .. ' different tracks.'; return false end
+    if cars ~= card.carPerWeek or bikes > card.bikePerWeek then self.trialAdminFeedback = M.needs(card); return false end
     self.trialDeleteArmed = nil
     if not (self.mp.trialAdminDo and self.mp:trialAdminDo({ action = 'next', tracks = chosen })) then
       self.trialAdminFeedback = 'Not connected to the server.'
@@ -149,7 +160,8 @@ function M.attach(c)
       for i, id in ipairs(list) do out[i] = { id = id, name = names[id] or (trials.BY_ID[id] and trials.BY_ID[id].name) or id } end
       return out
     end
-    return { tracks = rows, pool = pool, perWeek = card.perWeek, onWeek = onWeek, weekMax = card.weekMax,
+    return { tracks = rows, pool = pool, perWeek = card.perWeek, carPerWeek = card.carPerWeek, bikePerWeek = card.bikePerWeek,
+      needs = M.needs(card), onWeek = onWeek, weekMax = card.weekMax,
       weekFull = onWeek >= card.weekMax or nil, paused = card.paused, sending = self.trialAdminSending ~= nil or nil,
       feedback = self.trialAdminFeedback,
       next = { week = card.next.week, tracks = named(card.next.tracks), auto = named(card.next.auto), chosen = card.next.chosen } }

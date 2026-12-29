@@ -349,13 +349,22 @@ function M.attach(c)
     local vehicle = sample and sample.valid and sample.vehicle or nil
     local model = vehicle and vehicle.model
     if h.stage == 'spawning' then
-      if model and (model ~= h.carModel or (h.respawned and model == h.model)) then
+      -- A Time Trials swap (the race car for the bike, or back; trialRuns.lua's swapRide) waits for the new one itself.
+      local arrived = model and (model ~= h.carModel or (h.respawned and model == h.model))
+      if h.swapping then arrived = model and model == h.model end
+      if arrived then
         h.stage, h.heliId, h.respawned = 'flying', vehicle.id, nil
+        if h.swapping then
+          h.swapping, h.swapFrom = nil, nil
+          return
+        end
         -- The admin robber's car (adminRobber.lua) says its own.
         if h.admin then return end
         -- The race car (trialRuns.lua) goes on to the track's start.
         if h.trial then
-          self:showFlash('delivered', 'TIME TRIALS', 'Your game is saved. Taking the race car to the start. Teleports are free'
+          local where = self.venueRide and 'Taking the ' .. h.name .. ' to the motocross track.'
+            or ('Taking the ' .. h.name .. ' to the start.')
+          self:showFlash('delivered', 'TIME TRIALS', 'Your game is saved. ' .. where .. ' Teleports are free'
             .. ' while you race. Press Back to my car on the Time Trials tab when you are done.')
           return
         end
@@ -404,6 +413,13 @@ function M.attach(c)
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
           .. ' jobs on Mad Merick\'s Prototype Yard. Keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+      elseif h.swapping and self.clock - h.at >= heli.SPAWN_SECONDS then
+        -- The swap didn't happen: what was out is still out.
+        local was = h.swapFrom or {}
+        h.stage, h.swapping, h.swapFrom = 'flying', nil, nil
+        h.model, h.name, h.ride = was.model or h.model, was.name or h.name, was.ride or h.ride
+        self.trialFeedback = 'The swap did not happen. Try again.'
+        self.diag:event('trial_swap_missing', '', 'W')
       elseif self.clock - h.at >= heli.SPAWN_SECONDS and h.sightseeing then
         self.hire, self.ourRespawn = nil, nil
         self:applyWeight(true)

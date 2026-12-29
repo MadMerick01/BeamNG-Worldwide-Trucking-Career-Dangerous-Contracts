@@ -2066,6 +2066,10 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.raceTrack = function (track) {
         if (track && track.raceAllowed && /^[a-z0-9_]+$/.test(track.id)) core('raceTrack("' + track.id + '")')
       }
+      // A free ride at one of this week's motocross venues, on the Merick 500.
+      scope.freeRide = function (v) {
+        if (v && v.rideAllowed && /^[a-z0-9_]+$/.test(v.id)) core('freeRide("' + v.id + '")')
+      }
       // The race look on screen during a run: GO! when the lights go green, a pop when the gap to the best changes at a
       // checkpoint (the gap itself stays on), and the finish banner for a few seconds. Timed from when each state arrives.
       scope.raceFx = kept.raceFx = kept.raceFx || { show: true, now: 0 }
@@ -2117,6 +2121,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (!b || !b.open || ['builderDrop', 'builderMoveHere', 'builderUndo', 'builderTest', 'builderBack', 'builderSend', 'builderQuit'].indexOf(what) < 0) return
         core(what + '()')
       }
+      // Recommended for: the car or the bike, a label for the admins.
+      scope.builderRide = function (ride) {
+        var b = builder()
+        if (b && b.open && (ride === 'car' || ride === 'bike') && ride !== b.ride) core('builderRide("' + ride + '")')
+      }
       scope.builderType = function (kind) {
         var b = builder()
         if (b && b.open && (kind === 'sprint' || kind === 'circuit')) core('builderType("' + kind + '")')
@@ -2154,22 +2163,41 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         if (action === 'auto') { scope.adminNext.touched = false; return core('trialPool("auto")') }
         if (t && trackIdOk(t.id)) core('trialPool("' + action + '", "' + t.id + '")')
       }
-      // Next week on a track row picks it for next week, up to three; pressed again, it's unpicked.
+      // Next week on a track row picks it for next week, up to as many as the week takes (two car tracks and two bike
+      // tracks, or three before bike weeks); pressed again, it's unpicked.
       scope.adminPicked = function (t) { return !!t && scope.adminNext.ids.indexOf(t.id) >= 0 }
+      var adminCounts = function () {
+        var a = trialAdmin(), cars = 0, bikes = 0
+        if (!a) return { cars: 0, bikes: 0 }
+        scope.adminNext.ids.forEach(function (id) {
+          var t = a.tracks.filter(function (x) { return x.id === id })[0]
+          if (t && t.bike) bikes++
+          else cars++
+        })
+        return { cars: cars, bikes: bikes }
+      }
+      // Whether the tracks picked make a week: exactly the car tracks it takes and no more bike tracks than it has room for.
+      scope.adminNextOk = function () {
+        var a = trialAdmin()
+        if (!a) return false
+        var n = adminCounts()
+        return n.cars === (a.carPerWeek || a.perWeek || 3) && n.bikes <= (a.bikePerWeek || 0)
+      }
       scope.adminPick = function (t) {
         if (!t || !trackIdOk(t.id)) return
         var ids = scope.adminNext.ids
         var at = ids.indexOf(t.id)
         if (!scope.adminNext.touched) ids = []
         else ids = ids.slice()
+        var a = trialAdmin()
         if (at >= 0 && scope.adminNext.touched) ids.splice(at, 1)
-        else if (ids.length < 3) ids.push(t.id)
+        else if (ids.length < ((a && a.perWeek) || 3)) ids.push(t.id)
         scope.adminNext.ids = ids
         scope.adminNext.touched = true
       }
       scope.trialNext = function () {
-        var ids = scope.adminNext.ids.slice(0, 3)
-        if (!trialAdmin() || ids.length !== 3 || !ids.every(trackIdOk)) return
+        var ids = scope.adminNext.ids.slice(0, 4)
+        if (!trialAdmin() || !scope.adminNextOk() || !ids.every(trackIdOk)) return
         scope.adminNext.touched = false
         core('trialNext("' + ids.join('", "') + '")')
       }
