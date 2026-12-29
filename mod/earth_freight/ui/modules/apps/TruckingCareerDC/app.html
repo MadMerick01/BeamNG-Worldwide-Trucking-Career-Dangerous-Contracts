@@ -3021,7 +3021,7 @@
         </div>
       </div>
       <div ng-if="tab === 'prototype'">
-        <div class="ef-gpanel" style="margin-bottom:8px;"><div class="ef-gph">Mad Merick's Prototype Yard</div><div style="font-size:13px;color:#c9d6d2;">Test our prototypes and get paid for it. <b style="color:#f2c94c;">Testing is free. Test a prototype for at least {{data.rules.testMinutes}} minutes, then press Back to my car, and {{data.rules.testPay}} goes into your career money. You can test each prototype once a day, and a crash pays nothing.</b></div>
+        <div class="ef-gpanel" style="margin-bottom:8px;"><div class="ef-gph">Mad Merick's Prototype Yard</div><div style="font-size:13px;color:#c9d6d2;">Test our prototypes and get paid for it. <b style="color:#f2c94c;">Testing is free. Test a prototype for at least {{data.rules.testMinutes}} minutes, then press Back to my car, and {{data.rules.testPay}} goes into your career money. You can test each prototype once a day.</b></div>
           <div class="ef-proto-feedback" style="margin-top:6px;font-size:13px;color:#b4bcff;">Tell MadMerick what you think of each prototype, what works and what breaks, on Discord. <button type="button" ng-click="openLink('discord')" title="Opens the Discord invite in your browser and copies the link" style="padding:3px 10px;margin-left:4px;">Give feedback on Discord</button></div></div>
         <div ng-if="!data.heli" style="color:#c9d6d2;">Prototype hires open once you are in your car at your start or last save.</div>
         <div ng-if="data.heli.plane && !data.heli.hired && tab === 'prototype'" class="ef-proto-card ef-hire-plane" style="margin:0 0 8px;padding:10px;border:1px solid #4d6f86;border-radius:6px;">

@@ -194,7 +194,7 @@ function M.attach(c)
       self.heliArmed = which
       self.heliFeedback = 'Press Confirm test: testing the ' .. self:craftName(which) .. ' is free. Test it for at least '
         .. math.floor(heli.TEST_SECONDS / 60) .. ' minutes, then press Back to my car, and you are paid ' .. dollars(heli.TEST_PAY)
-        .. '. A crash pays nothing. Each prototype can be tested once a day.'
+        .. '. Each prototype can be tested once a day.'
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'
         .. (which == 'plane' and ' It takes off from where your car stands: park at the start of about ' .. distanceUnits.metres(heli.RUNWAY_METRES)
           .. ' of straight, clear road first, facing along it.' or '')
