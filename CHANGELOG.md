@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 564 · 29 Dec 2026
+
+- **The Merick 500 dirt bike is firm again.** The last fix made it too soft: the back wheel could fold over and lie flat, the forks bent back and the rider slumped over the bars. The frame, forks and wheels are stiff again, the swingarm is braced so the back wheel stays upright, and the rider holds themselves up. It still spawns without falling apart.
+
 ## Build 563 · 29 Dec 2026
 
 - **No more getting stuck with no vehicle.** If a prototype, time trial vehicle or sightseeing car disappears (for example, when the game deletes one that blew apart as it spawned), your own car now comes back by itself after a few seconds, with your job and fuel. A prototype test that ends this way pays nothing, but you can test that prototype again the same day. Your saves still work.
