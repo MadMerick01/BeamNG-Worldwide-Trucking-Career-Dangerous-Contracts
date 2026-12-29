@@ -66,13 +66,32 @@ function M.attach(c)
     end
     if not self:heliConfig(which) then return 'Install the ' .. heli.MOD_NAME .. ' mod to hire a helicopter.' end
     if self.hire then return self.hire.trial and self:awayText() or self.hire.sightseeing and 'Return to your job first.' or 'You already have a ' .. self:craftName() .. '.' end
-    local problem = self:leaveCarProblem('hire a ' .. self:craftName(which))
+    local problem = self:testedProblem(which, self:craftName(which)) or self:leaveCarProblem('test the ' .. self:craftName(which))
     if problem then return problem end
     if not self:canAfford(heli.HIRE_FEE) then
-      return 'Not enough money. A hire costs ' .. dollars(heli.HIRE_FEE) .. ': you need '
+      return 'Not enough money. A test costs ' .. dollars(heli.HIRE_FEE) .. ': you need '
         .. dollars(heli.HIRE_FEE - self.profile.progression.balance) .. ' more.'
     end
     return nil
+  end
+
+  -- Whether this prototype was tested today: each can be tested once a day (heli.HIRE_FEE).
+  function c:testedToday(which)
+    local tests = self.profile and self.profile.prototypeTests
+    return type(tests) == 'table' and tests[heli.testKey(which)] == heli.today(self.now())
+  end
+
+  function c:testedProblem(which, name)
+    if not self:testedToday(which) then return nil end
+    return 'You have tested the ' .. name .. ' today. Each prototype can be tested once a day: test it again tomorrow.'
+  end
+
+  -- Marks a test as taken today, or (done false, when the prototype never turned up) gives the day back.
+  function c:markTested(which, done)
+    if not self.profile then return end
+    local tests = type(self.profile.prototypeTests) == 'table' and self.profile.prototypeTests or {}
+    tests[heli.testKey(which)] = done ~= false and heli.today(self.now()) or nil
+    self.profile.prototypeTests = next(tests) and tests or nil
   end
 
   -- Why the player cannot leave their car for a helicopter or the sightseeing car, or nil.
@@ -154,7 +173,8 @@ function M.attach(c)
     end
     if self.heliArmed ~= which then
       self.heliArmed = which
-      self.heliFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the ' .. self:craftName(which) .. ' until you go back to your car.'
+      self.heliFeedback = 'Press Confirm test: ' .. dollars(heli.HIRE_FEE) .. ' to test the ' .. self:craftName(which) .. ' until you go back to your car.'
+        .. ' Each prototype can be tested once a day.'
         .. ' Your car waits here' .. (self.load and ' with its job' or '') .. '.'
         .. (which == 'plane' and ' It takes off from where your car stands: park at the start of about ' .. distanceUnits.metres(heli.RUNWAY_METRES)
           .. ' of straight, clear road first, facing along it.' or '')
@@ -171,7 +191,7 @@ function M.attach(c)
       truck = config == heli.FLYING_TRUCK or nil, packhorse = config == heli.PACKHORSE or nil, plane = config == heli.JAHASH or nil,
       rocket = config == heli.ROCKET or nil, bike = config == heli.MERICK500 or nil,
       craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH or config == heli.ROCKET
-        or config == heli.MERICK500) and config.name or nil }
+        or config == heli.MERICK500) and config.name or nil, test = which }
     -- The car's weight and tank reading go with it.
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(config.model, config.config)
@@ -183,6 +203,7 @@ function M.attach(c)
       return false
     end
     self:spend(heli.HIRE_FEE, 'heli')
+    self:markTested(which)
     self.quote, self.lastDamage, self.heliFeedback = nil, nil, nil
     self.diag:event('heli_hired', tostring(config.model) .. '/' .. tostring(config.key))
     return true
@@ -267,7 +288,7 @@ function M.attach(c)
     end
     if not forced and not h.sightseeing and not self.backArmed then
       self.backArmed = true
-      self.heliFeedback = 'Press Confirm: the ' .. self:craftName() .. ' goes back and your hire ends. Hiring again costs ' .. dollars(heli.HIRE_FEE) .. '.'
+      self.heliFeedback = 'Press Confirm: the ' .. self:craftName() .. ' goes back and your test ends. You can test it again tomorrow.'
       return false
     end
     self.backArmed = false
@@ -431,8 +452,9 @@ function M.attach(c)
       elseif self.clock - h.at >= heli.SPAWN_SECONDS then
         self.hire, self.ourRespawn = nil, nil
         self:addMoney(heli.HIRE_FEE)
+        if h.test then self:markTested(h.test, false) end
         self:applyWeight(true)
-        self.heliFeedback = 'The ' .. (h.craft or 'helicopter') .. ' did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded.'
+        self.heliFeedback = 'The ' .. (h.craft or 'helicopter') .. ' did not turn up. Your ' .. dollars(heli.HIRE_FEE) .. ' is refunded, and you can test it again today.'
         self.diag:event('heli_missing', '', 'W')
       end
       return

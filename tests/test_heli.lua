@@ -111,11 +111,11 @@ do
   for _, p in ipairs(places.list) do if p.name == 'St Clair' then stClair = p end end
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a truck job on board')
   local v = c:view().heli
-  T.check(v.installed and v.hireAllowed, 'a hire is on offer'); T.eq(v.fee, 1000, 'for $1,000')
+  T.check(v.installed and v.hireAllowed, 'a hire is on offer'); T.eq(v.fee, 5000, 'for $5,000 a test')
   T.check(not c:hireHeli(), 'the first press asks'); T.check(c:view().heli.armed, 'Confirm hire shown')
   T.check(c:view().heli.feedback:find('with its job', 1, true) ~= nil, 'says the job waits')
   local weights = #cargo.weights
-  T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'the test fee paid')
   T.eq(g.spawns[#g.spawns].config, HELI_CONFIG, 'the Bell 407 spawned'); T.eq(g.model, 'bell407', 'in place of the car')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c.hire.stage, 'flying', 'flying'); T.eq(c.pendingCar, nil, 'no car bill for the helicopter')
@@ -127,7 +127,7 @@ do
   T.check(c:tradeProblem(c:here()) ~= nil, 'no truck jobs from the helicopter')
   T.check(not c:view().repairQuoteAllowed, 'no repair quote for the helicopter')
   T.check(c:shippingProblem() ~= nil, 'no relocation')
-  T.check(not c:hireHeli(), 'no second hire'); T.eq(c.profile.progression.balance, 4000, 'nothing more paid')
+  T.check(not c:hireHeli(), 'no second hire'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'nothing more paid')
   -- The Heli tab: where you are, your car, the towns around and the nearest one's board, read-only.
   local hired = c:view().heli.hired
   T.eq(hired.here.name, 'Penrith', 'over Penrith'); T.check(hired.here.region ~= nil, 'its region')
@@ -275,7 +275,16 @@ do
   T.near(f.sets[#f.sets].litres, 30, 1e-9, 'its fuel put back')
   T.eq(cargo.weights[#cargo.weights].kg, c.load.kg, 'its job weight put back')
   T.check(c:view().saveAllowed, 'Save works again')
-  T.check(c:view().heli.hireAllowed, 'hiring again is offered'); T.eq(c:view().heli.fee, 1000, 'for another $1,000')
+  -- One test of each prototype a day: not again today, again tomorrow, and the day is kept in the save.
+  c.profile.progression.balance = 20000
+  local v = c:view().heli
+  T.check(not v.hireAllowed, 'not again today'); T.check(v.problem:find('tested the helicopter today', 1, true) ~= nil, 'told why: ' .. tostring(v.problem))
+  T.check(v.plane.hireAllowed and v.bike.hireAllowed, 'the other prototypes can still be tested today')
+  T.eq(c.profile.prototypeTests.heli, heli.today(c.now()), 'the day kept')
+  T.check(c:manualSave(), 'saved'); T.eq(c.profile.prototypeTests.heli, heli.today(c.now()), 'and in the save')
+  local today = c.now
+  c.now = function() return today() + 86400 end
+  T.check(c:view().heli.hireAllowed, 'tested again tomorrow'); T.eq(c:view().heli.fee, 5000, 'for another $5,000')
 end
 
 -- Back to my car far away: Earth teleports the helicopter back, then the car takes its place.
@@ -304,6 +313,7 @@ end
 do
   local c, a, g, ac = game()
   hire(c, g)
+  c.profile.progression.balance = 9000
   local before = c.profile.progression.balance
   a.pose = location.destination(F.PENRITH, 0, 8000); c:tick(0.1)
   g.damage = heli.CRASH_DAMAGE + 10; c:tick(0.1)
@@ -347,7 +357,7 @@ do
   local c, a, g = game()
   g.configParts[HELI_CONFIG] = nil
   c:hireHeli(); c:hireHeli()
-  T.eq(c.profile.progression.balance, 4000, 'paid')
+  T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'paid')
   F.advance(c, heli.SPAWN_SECONDS + 0.5)
   T.eq(c.hire, nil, 'given up'); T.eq(c.profile.progression.balance, 5000, 'refunded')
 end

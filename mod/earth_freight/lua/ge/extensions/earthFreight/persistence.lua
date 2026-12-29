@@ -388,6 +388,18 @@ function M.validate(s)
     -- Road or Rally tyres (trials.TYRES); anything else is forgotten, and Road is used.
     raceCar.tyres = (r.tyres == 'road' or r.tyres == 'rally') and r.tyres or nil
   end
+  -- The day each prototype in the Prototype Yard was last tested (heli.lua): one test of each a day. A key or day the
+  -- game doesn't know is dropped, not refused, so an odd save still loads.
+  local prototypeTests = nil
+  if type(s.prototypeTests) == 'table' then
+    for _, key in ipairs({ 'heli', 'plane', 'rocket', 'bike', 'kelpie' }) do
+      local day = s.prototypeTests[key]
+      if type(day) == 'string' and day:match('^%d%d%d%d%-%d%d%-%d%d$') then
+        prototypeTests = prototypeTests or {}
+        prototypeTests[key] = day
+      end
+    end
+  end
   -- The weekly Time Trials times (trialRuns.lua): this week's best and medals for each track, and each track's record.
   local trialTimes = nil
   if s.trials ~= nil then
@@ -513,6 +525,7 @@ function M.validate(s)
     trailer = trailer, spareTrailers = spareTrailers, train = train, extraTrailerSlot = s.extraTrailerSlot, property = home, infrastructure = infra, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
     corp = member, extraCarSlot = s.extraCarSlot, noRobbers = s.noRobbers, robbersOff = s.robbersOff, thiefClock = thiefClock,
     raiderCaught = caught, desertDone = done, specialRuns = runs, raceCar = raceCar, trials = trialTimes,
+    prototypeTests = prototypeTests,
   }
 end
 
@@ -679,7 +692,7 @@ function M.new(io, directory, now)
       extraTrailerSlot = candidate.extraTrailerSlot, property = candidate.property, infrastructure = candidate.infrastructure, storedCars = candidate.storedCars, commissionId = candidate.commissionId, rewardId = candidate.rewardId,
       corp = candidate.corp, extraCarSlot = candidate.extraCarSlot, noRobbers = candidate.noRobbers, robbersOff = candidate.robbersOff,
       thiefClock = candidate.thiefClock, raiderCaught = candidate.raiderCaught, desertDone = candidate.desertDone, specialRuns = candidate.specialRuns,
-      raceCar = candidate.raceCar, trials = candidate.trials,
+      raceCar = candidate.raceCar, trials = candidate.trials, prototypeTests = candidate.prototypeTests,
     }
     local clean, why = M.validate(prepared)
     if not clean then return nil, why end

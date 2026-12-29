@@ -8,8 +8,17 @@ local M = {}
 M.MOD_NAME = 'Revamped Bell 407'
 M.MOD_AUTHOR = 'stefan750'
 M.MOD_PAGE = 'https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/'
--- A hire lasts until the player is back in their car; hiring again costs the fee again.
-M.HIRE_FEE = 1000
+-- A test of a prototype costs HIRE_FEE and lasts until the player is back in their car. Each prototype can be tested
+-- once a day, by the player's own calendar, so players try them all and pay from their career for it (MadMerick,
+-- 30 Dec 2026; a hire was $1,000 as often as they liked before).
+M.HIRE_FEE = 5000
+
+-- The day a test counts for: the player's local date, so each prototype opens again at midnight.
+function M.today(now) return os.date('%Y-%m-%d', now) end
+-- Which prototype a hire of which is ('heli' for the Waler or the helicopter in its place), as the save keeps it.
+function M.testKey(which)
+  return (which == 'plane' or which == 'rocket' or which == 'bike' or which == 'kelpie') and which or 'heli'
+end
 -- A crash ends the hire, and costs this (or all the player's money, if less).
 M.CRASH_FEE = 1000
 -- This much new damage within CRASH_SECONDS is a crash: half of what BeamNG calls major. Knocks, scrapes and hard

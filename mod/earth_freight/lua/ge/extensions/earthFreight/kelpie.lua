@@ -133,10 +133,10 @@ function M.attach(c)
       return self.hire.trial and self:awayText() or self.hire.sightseeing and 'Return to your job first.'
         or 'You already have a ' .. self:craftName() .. '.'
     end
-    local problem = self:leaveCarProblem('hire the Kelpie')
+    local problem = self:testedProblem('kelpie', 'Kelpie') or self:leaveCarProblem('test the Kelpie')
     if problem then return problem end
     if not self:canAfford(heli.HIRE_FEE) then
-      return 'Not enough money. A hire costs ' .. dollars(heli.HIRE_FEE) .. ': you need '
+      return 'Not enough money. A test costs ' .. dollars(heli.HIRE_FEE) .. ': you need '
         .. dollars(heli.HIRE_FEE - self.profile.progression.balance) .. ' more.'
     end
     return nil
@@ -174,7 +174,8 @@ function M.attach(c)
     end
     if not self.kelpieArmed then
       self.kelpieArmed = true
-      self.kelpieFeedback = 'Press Confirm hire: ' .. dollars(heli.HIRE_FEE) .. ' for the Kelpie until you go back to your car.'
+      self.kelpieFeedback = 'Press Confirm test: ' .. dollars(heli.HIRE_FEE) .. ' to test the Kelpie until you go back to your car.'
+        .. ' Each prototype can be tested once a day.'
         .. ' It comes out in the water ' .. whereText(spot) .. ' of you, ' .. M.depthText(spot.depth) .. ' deep, with its bow'
         .. ' towards you. Your truck stays where it is.'
       return false
@@ -197,6 +198,7 @@ function M.attach(c)
     end
     h.boatId = id
     self:spend(heli.HIRE_FEE, 'heli')
+    self:markTested('kelpie')
     self.kelpieFeedback = nil
     self.diag:event('kelpie_hired', string.format('%.0f m %s, %.1f m deep', spot.metres, tostring(spot.direction), spot.depth))
     self:showFlash('delivered', 'KELPIE HIRED', 'It is in the water ' .. whereText(spot) .. ' of you, with its bow towards'
@@ -319,7 +321,7 @@ function M.attach(c)
     end
     if not forced and not self.backArmed then
       self.backArmed = true
-      self.kelpieFeedback = 'Press Confirm: the Kelpie goes back and your hire ends. Hiring again costs ' .. dollars(heli.HIRE_FEE) .. '.'
+      self.kelpieFeedback = 'Press Confirm: the Kelpie goes back and your test ends. You can test it again tomorrow.'
       return false
     end
     self.backArmed = false

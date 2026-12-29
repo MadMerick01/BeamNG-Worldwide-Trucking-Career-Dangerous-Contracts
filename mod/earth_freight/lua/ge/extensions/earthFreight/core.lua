@@ -4900,6 +4900,8 @@ function M.new(deps)
         vars = copy(self.profile.raceCar.vars),
         paints = copy(self.profile.raceCar.paints) } or nil,
       trials = copy(self.profile.trials),
+      -- The day each prototype was last tested: one test of each a day (heli.lua).
+      prototypeTests = copy(self.profile.prototypeTests),
     })
     if not saved then
       -- Nothing is lost: the last save is untouched and the session carries on, so Save can be tried again.
