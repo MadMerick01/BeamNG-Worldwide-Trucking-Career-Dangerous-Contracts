@@ -357,6 +357,35 @@ function M.attach(c)
     elseif self.hire and self.hire.sightseeing then self.sightseeingFeedback = text else self.heliFeedback = text end
   end
 
+  -- The hired vehicle is gone and the player has none: their own car is put down where the camera is, with its fuel and
+  -- the damage it had, and the hire ends once it is there (the 'swapping' stage, as for Back to my car). A test ended
+  -- this way pays nothing, and the prototype can be tested again today.
+  function c:hireLost()
+    local h, owned = self.hire, self.ownedParts
+    if not owned or not self.garage or not self.garage.spawnFirst then return false end
+    self.arrivingModel, self.arrivingValue = owned.model, owned.value
+    self.arrivingUsed = (owned.used or owned.paid) and { value = owned.value, km = owned.km, used = owned.used } or nil
+    self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
+    local ok, why, detail = self.garage:spawnFirst(owned.model, owned.config)
+    if not ok then
+      self.arrivingModel, self.arrivingValue, self.arrivingUsed = nil, nil, nil
+      h.goneAt = self.clock
+      self.diag:event('hire_lost_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
+      return false
+    end
+    local name = h.craft or h.name or 'vehicle'
+    if h.test then self:markTested(h.test, false) end
+    self.fuel = h.fuel and { vehicleId = owned.id, litres = h.fuel, restore = true } or nil
+    self.owedDamage, self.lastDamage, self.quote = h.carDamage or 0, nil, nil
+    h.stage, h.swapAt, h.respawned, h.lost, h.test, h.goneAt = 'swapping', self.clock, nil, true, nil, nil
+    self.backArmed, self.heliArmed = false, false
+    self:awayFeedback(nil)
+    self:showFlash('cancelled', 'BRINGING YOUR CAR BACK', 'The ' .. name .. ' is gone, so your own car is on its way, with'
+      .. ' your job and fuel.' .. (h.trial and '' or h.sightseeing and '' or ' You can test it again today.'))
+    self.diag:event('hire_lost', tostring(h.model), 'W')
+    return true
+  end
+
   -- The car takes the helicopter's place, with the parts, fuel and damage it had; like a reverted
   -- car it looks new, but its repair is still owed.
   function c:swapBack()
@@ -393,6 +422,13 @@ function M.attach(c)
     local sample = self.lastSample
     local vehicle = sample and sample.valid and sample.vehicle or nil
     local model = vehicle and vehicle.model
+    -- No vehicle at all: the hired one is gone. After a moment, the player's own car comes back for them.
+    if not vehicle and type(sample) == 'table' and sample.reason == 'vehicle_required' then
+      h.goneAt = h.goneAt or self.clock
+      if self.clock - h.goneAt >= heli.LOST_SECONDS then self:hireLost() end
+      return
+    end
+    h.goneAt = nil
     if h.stage == 'spawning' then
       -- A Time Trials swap (the race car for the bike, or back; trialRuns.lua's swapRide) waits for the new one itself.
       local arrived = model and (model ~= h.carModel or (h.respawned and model == h.model))

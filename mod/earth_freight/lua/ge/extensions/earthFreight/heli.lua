@@ -13,6 +13,10 @@ M.MOD_PAGE = 'https://www.beamng.com/threads/revamped-bell-407-with-weapons.9819
 -- least TEST_SECONDS, without crashing, so players try them all. Each prototype can be tested once a day, by the
 -- player's own calendar.
 M.HIRE_FEE = 0
+-- With no vehicle at all for LOST_SECONDS while away from their car (the game deleted the hired one, as BeamMP does with
+-- a vehicle that blows up as it spawns: MadMerick, 30 Dec 2026), the player's own car is put down for them and the
+-- hire ends, so nobody is left as a free camera with "Enter an active vehicle".
+M.LOST_SECONDS = 3
 M.TEST_PAY, M.TEST_SECONDS = 250, 180   -- $5,000 at first; $250 since MadMerick, 30 Dec 2026
 
 -- The day a test counts for: the player's local date, so each prototype opens again at midnight.

@@ -407,6 +407,26 @@ do
   T.eq(c.hire.crashed, true, 'crashed'); T.eq(c:view().heli.hired.testLeft, nil, 'nothing left to earn')
 end
 
+-- The hired vehicle is gone (MadMerick, 30 Dec 2026: the Merick 500 blew up as it spawned online and the game deleted it,
+-- leaving a free camera). After LOST_SECONDS with no vehicle, the player's own car comes back and the hire ends.
+for _, stage in ipairs({ 'flying', 'spawning' }) do
+  local c, a, g = game()
+  c:hireHeli(); c:hireHeli()
+  if stage == 'flying' then c:vehicleSpawned(); c:tick(0.1); T.eq(c.hire.stage, 'flying', 'flying') end
+  a.valid = false
+  F.advance(c, 1)
+  T.eq(#g.firsts, 0, stage .. ': not straight away')
+  T.check(c.hire ~= nil, 'still on the test for a moment')
+  F.advance(c, heli.LOST_SECONDS)
+  T.eq(#g.firsts, 1, stage .. ': the player\'s own car is put down'); T.eq(g.firsts[1].model, 'pickup', 'their pickup')
+  T.eq(c:view().flash.title, 'BRINGING YOUR CAR BACK', 'told so')
+  T.check(not c:testedToday('heli'), 'it can be tested again today')
+  a.valid = true
+  c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+  T.eq(c.hire, nil, stage .. ': the test is over'); T.eq(c:view().flash.title, 'BACK IN YOUR CAR', 'back in the car')
+  T.eq(c.ownedParts.model, 'pickup', 'still the player\'s car')
+end
+
 -- Off, as in the game: hours up high, every chance a hit, and still no beacon.
 do
   beacons.ON = false

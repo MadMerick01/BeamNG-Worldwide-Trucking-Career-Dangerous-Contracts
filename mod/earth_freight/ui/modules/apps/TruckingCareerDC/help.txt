@@ -221,6 +221,7 @@ Your car goes with you; cargo can't. Teleporting with a job on board cancels it 
 # heli | Helicopter
 Test our own helicopter, the EF-2 Waler, for free to fly anywhere and scout towns and their jobs. Open Mad Merick's Prototype Yard, then press Test EF-2 Waler and Confirm test. Stop your car first. The test lasts until you go back to your car.
 Testing a prototype in the Yard is free. Test it for at least {testMinutes} minutes, then press Back to my car, and {testPay} goes into your career money. You can test each prototype once a day, and each opens again at midnight. Tell MadMerick what you think on Discord: the button is at the top of the Yard.
+If the vehicle you're testing disappears, your own car comes back by itself after a few seconds, with your job and fuel.
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire. Only one hard hit counts as a crash. Small knocks and firm landings don't.
 Test EF-3 Jahash brings out our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
 Test EF-4 Rocket brings out our rocket, for the same price and with the same rules. It needs flat, open ground.
