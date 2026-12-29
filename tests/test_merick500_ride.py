@@ -137,6 +137,17 @@ class Ride(unittest.TestCase):
     def test_steers_moves_the_rider_and_crashes(self):
         main()
 
+    def test_visible_rider_meshes_follow_the_existing_physics_groups(self):
+        part = json.loads(JBEAM.read_text())['merick500']
+        flex = {entry[0]: entry[1] for entry in part['flexbodies'][1:]}
+        self.assertEqual(flex['merick500_rider_body'], ['mx_rider', 'mx_rider_upper'])
+        self.assertEqual(flex['merick500_rider_head'], ['mx_rider_helmet'])
+        for side in 'lr':
+            for limb, contact, base in [('arm', 'glove', 'mx_rider_upper'), ('leg', 'boot', 'mx_rider')]:
+                end = 'mx_rider_' + contact + side
+                self.assertEqual(flex['merick500_rider_' + contact + side], [end])
+                self.assertEqual(flex['merick500_rider_' + limb + side], [base, 'mx_rider_' + limb + side, end])
+
     def test_the_lean_stick_has_keys_and_sticks(self):
         folder = ROOT / 'vehicles/merick500'
         text = (folder / 'input_actions_merick500.json').read_text()

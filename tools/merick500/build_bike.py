@@ -10,6 +10,7 @@ no Collada exporter, so write_dae() below writes the file itself, with normals a
 Game axes: x is the bike's left, the front is -y, z is up, metres.
 """
 import json
+from shutil import copyfile
 import sys
 from math import atan2, cos, pi, radians, sin
 from pathlib import Path
@@ -55,6 +56,11 @@ MATS = {
     'merick500_satin': ((0.02, 0.02, 0.022), 0.7, 0.1, None, None),
     'merick500_rubber': ((0.022, 0.022, 0.022), 0.92, 0.0, None, None),
     'merick500_white': ((0.92, 0.92, 0.90), 0.4, 0.0, None, None),
+    'merick500_gear_navy': ((0.12, 0.28, 0.52), 0.68, 0.0, None, None),
+    'merick500_gear_charcoal': ((0.07, 0.08, 0.095), 0.76, 0.0, None, None),
+    'merick500_gear_helmet_red': ((0.86, 0.055, 0.025), 0.48, 0.0, None, None),
+    'merick500_gear_black': ((0.018, 0.020, 0.024), 0.76, 0.0, None, None),
+    'merick500_gear_white': ((0.82, 0.84, 0.83), 0.72, 0.0, None, None),
     'merick500_gaiter': ((0.12, 0.25, 0.78), 0.55, 0.0, None, None),
     'merick500_steel': ((0.55, 0.56, 0.58), 0.35, 1.0, None, None),
     'merick500_chain': ((0.16, 0.15, 0.14), 0.55, 0.9, None, None),
@@ -579,6 +585,147 @@ def forks():
     ff.finish('frontfender', 'merick500_forkupper', subsurf=2, solidify=0.004)
 
 
+# ------------------------------------------------------------------------------------------------ rider: articulated on the existing physical rider nodes
+def ellipsoid(part, c, scale, mat, rings=8, sides=12):
+    """A small game mesh ellipsoid built from low-sided rings."""
+    c, scale = Vector(c), Vector(scale)
+    rows = []
+    for i in range(1, rings):
+        a = -pi / 2 + pi * i / rings
+        rows.append([c + Vector((scale.x * cos(a) * cos(2*pi*j/sides),
+                                 scale.y * cos(a) * sin(2*pi*j/sides), scale.z * sin(a)))
+                     for j in range(sides)])
+    part.grid(rows, mat, caps=True)
+
+
+def rider():
+    """Racing kit in the standing pose. Sections are in millimetres, positive Y aft."""
+    blue, ink, black, white, red = ['merick500_gear_' + k for k in
+                                    ('navy', 'charcoal', 'black', 'white', 'helmet_red')]
+
+    def loft(part, sections, side=1, n=24):
+        # Each row sets the fabric colour up to the next seam. Alternate side
+        # panels share vertices with the cloth, including through joint bends.
+        rings = []
+        for z, x, y, width, depth, *_ in sections:
+            rings.append([Vector((side*x + width*cos(a), y + depth*sin(a), z)) / 1000
+                          for a in (2*pi*j/n for j in range(n))])
+        faces = part.grid(rings, sections[0][5])
+        for i, face in enumerate(faces):
+            row = sections[i//n]
+            panel = len(row) > 6 and side*cos(2*pi*(i % n + .5)/n) > .69
+            face.material_index = part.mi(row[6] if panel else row[5])
+
+    body, helmet = Part(), Part()
+    loft(body, [
+        (1145,0,163,90,69,ink), (1175,0,161,151,110,ink),
+        (1220,0,145,183,134,ink), (1260,0,121,179,136,black),
+        (1293,0,99,168,133,blue), (1305,0,93,178,139,blue),
+        (1321,0,84,169,132,blue), (1338,0,78,177,138,blue),
+        (1362,0,63,172,137,blue), (1425,0,19,187,154,blue),
+        (1490,0,-25,202,164,white), (1504,0,-35,207,165,red),
+        (1535,0,-55,214,163,white), (1600,0,-92,223,144,white),
+        (1635,0,-109,207,125,blue), (1660,0,-122,156,102,black),
+        (1682,0,-146,105,84,black), (1692,0,-149,85,70,black)])
+    for tag, s in [('l', 1), ('r', -1)]:
+        arms, legs, glove, boot = Part(), Part(), Part(), Part()
+        # Rounded deltoid, articulated elbow and tapered forearm.
+        loft(arms, [
+            (1410,312,6,40,42,ink), (1432,314,9,64,66,ink),
+            (1467,312,8,71,78,blue), (1490,303,-4,72,78,blue),
+            (1513,289,-17,74,81,white), (1524,282,-24,75,82,red),
+            (1550,265,-42,79,88,blue), (1599,228,-78,88,97,white),
+            (1634,205,-94,81,89,white), (1664,195,-102,60,68,white),
+            (1676,186,-103,32,36,white)], s)
+        grip = P('br'+tag) - X*s*.061 + Z*.01
+        elbow = Vector((s*.313,.012,1.462))
+        for t, u, r, q, mat in [(0,.29,.068,.073,ink),(.29,.36,.073,.071,white),
+                                (.36,.67,.071,.053,blue),(.67,.75,.053,.05,red),
+                                (.75,.89,.05,.044,black)]:
+            arms.tube([elbow.lerp(grip,t), elbow.lerp(grip,u)], 0, mat, 16, radii=[r,q])
+        ellipsoid(glove, grip+Y*.015+Z*.018, (.056,.057,.041), red, 9, 16)
+        for j in range(4):
+            p = grip + X*s*(j-1.5)*.023
+            glove.tube([p+Z*.036, p-Y*.029+Z*.02, p-Y*.031-Z*.01, p-Z*.028],
+                      .0115, black, 8)
+        ellipsoid(glove, grip-X*s*.044+Y*.022, (.019,.036,.029), ink)
+
+        loft(legs, [
+            (780,187,0,68,79,black), (860,181,-37,74,86,ink),
+            (900,177,-61,76,86,black), (935,173,-87,82,89,black),
+            (985,170,-108,89,102,ink,blue), (1030,165,-95,91,108,ink,white),
+            (1043,162,-85,92,111,ink,red), (1075,157,-56,94,122,ink,blue),
+            (1140,136,18,103,146,ink,blue), (1190,112,91,107,150,ink,blue),
+            (1235,95,135,97,116,ink), (1266,83,132,78,85,ink)], s)
+        # Boot shell, replaceable sole and stepped buckle straps.
+        loft(boot, [
+            (408,190,34,62,151,black), (431,190,34,68,155,white),
+            (438,190,34,69,155,ink), (466,190,35,68,150,ink),
+            (489,190,54,66,126,black), (516,190,96,64,85,white),
+            (549,190,92,66,79,ink), (585,190,79,61,74,ink,white),
+            (637,190,61,69,83,ink,white), (711,188,29,78,91,ink,white),
+            (781,185,-2,83,96,red), (803,184,-10,85,98,black),
+            (824,183,-18,81,91,black)], s)
+        for z,y,r in [(.565,.085,.064),(.64,.059,.069),(.713,.029,.078),(.766,.005,.083)]:
+            p = Vector((s*(.188+r), y, z))
+            boot.box(p, (.014,.098,.024), black)
+            boot.box(p+X*s*.009-Y*.023, (.012,.046,.015), white)
+
+        for piece, label in [(arms, 'arm'), (legs, 'leg'), (glove, 'glove'), (boot, 'boot')]:
+            piece.finish('rider_'+label+tag, 'merick500_rider_'+label+tag, smooth=46)
+
+    mx_helmet(helmet, red, black, white)
+    body.finish('rider_body', 'merick500_rider_body', smooth=46)
+    helmet.finish('rider_head', 'merick500_rider_head', smooth=46)
+
+
+def mx_helmet(part, red, black, white):
+    # Sweep from one cheek around the rear to the other. Shorter arcs
+    # between the jaw and brow leave the aperture open to the padded liner.
+    sections = [
+        (1667,202,88,112,180), (1681,216,107,143,180),
+        (1702,228,121,163,180), (1719,229,125,169,180),
+        (1742,222,129,164,180), (1754,207,130,146,180),
+        (1766,200,131,139,118), (1781,199,131,139,105),
+        (1824,199,132,140,105), (1840,200,133,141,112),
+        (1869,210,131,151,180), (1884,209,128,144,180),
+        (1910,203,115,122,180), (1930,199,87,91,180),
+        (1942,198,50,56,180), (1946,198,3,3,180)]
+    rings = []
+    for z, y, w, d, limit in sections:
+        ring = []
+        for j in range(-20,21):
+            a = radians(limit*j/20)
+            drop = max(0,-cos(a)) * max(0,1766-z)*.24
+            ring.append(Vector((w*sin(a), d*cos(a)-y, z-drop))/1000)
+        rings.append(ring)
+    faces = part.grid(rings, red, closed=False, caps=False)
+    for i,f in enumerate(faces):
+        row, col = divmod(i,40)
+        if row == 0 or (2 <= row <= 10 and abs(col-19.5)<4):
+            f.material_index = part.mi(black)
+        elif row in (2,11) and 4 < abs(col-19.5) < 12:
+            f.material_index = part.mi(white)
+    # Recessed lining and rubber beading around the opening.
+    part.grid([[Vector((p.x*.91, (p.y+.20)*.86-.20, p.z-.002)) for p in ring]
+               for ring in rings], black, closed=False, caps=False, flip=True)
+    for edge in (0,-1):
+        part.tube([r[edge] for r in rings[5:11]], .006, black, 10)
+    # Arched peak sweeps out from the temples.
+    peak = []
+    for y,w,z,curve in [(.174,.124,1.931,.077),(.252,.138,1.946,.065),
+                        (.331,.137,1.949,.036),(.403,.119,1.953,.021),(.448,.10,1.962,.016)]:
+        top = [Vector((w*t,-y+.026*t*t,z-curve*t*t)) for t in (j/10 for j in range(-10,11))]
+        peak.append(top+[p-Z*.009 for p in reversed(top)])
+    part.grid(peak,red)
+    for s in (-1,1):
+        ellipsoid(part,(s*.131,-.237,1.885),(.006,.013,.013),black)
+        ellipsoid(part,(s*.136,-.237,1.885),(.003,.006,.006),white)
+        for k in range(3):
+            p = Vector((s*(.016+.014*k),-.397+.005*k,1.713))
+            part.bar(p-Z*.009,p+Z*.011-X*s*.006,.009,.007,black,up=Y)
+
+
 def fork_lowers():
     t = Part()
     for s, sx in (('l', 1), ('r', -1)):
@@ -811,9 +958,9 @@ def write_dae(path):
 
 # ------------------------------------------------------------------------------------------------ pictures
 CAMS = {  # name: camera, target, lens
-    'default': ((2.7, -2.5, 1.35), (0, 0.02, 0.62), 40), 'right': ((-4.4, 0.0, 0.75), (0, 0.0, 0.66), 50),
-    'left': ((4.4, 0.0, 0.75), (0, 0.0, 0.66), 50), 'front': ((0.4, -4.4, 0.95), (0, 0.0, 0.66), 50),
-    'back': ((-1.6, 3.8, 1.2), (0, 0.0, 0.66), 50), 'top': ((0.0, 0.01, 4.4), (0, 0.0, 0.5), 45),
+    'default': ((2.7, -2.5, 1.7), (0, 0.02, 0.94), 34), 'right': ((-4.4, 0.0, 1.25), (0, 0.0, 1.0), 43),
+    'left': ((4.4, 0.0, 1.25), (0, 0.0, 1.0), 43), 'front': ((0.4, -4.4, 1.25), (0, 0.0, 1.0), 43),
+    'back': ((-1.6, 3.8, 1.6), (0, 0.0, 1.0), 43), 'top': ((0.0, 0.01, 4.4), (0, 0.0, 0.5), 45),
     'engine': ((-1.3, -0.4, 0.75), (0, -0.05, 0.55), 40),
 }
 
@@ -841,7 +988,8 @@ def pictures(views):
     scene.camera = cam
     scene.render.engine = 'CYCLES'
     scene.cycles.samples = 48
-    scene.cycles.use_denoising = True
+    # Keep the preview portable to Blender builds without OpenImageDenoise.
+    scene.cycles.use_denoising = False
     scene.cycles.device = 'CPU'
     scene.view_settings.view_transform = 'AgX'
     scene.render.resolution_x, scene.render.resolution_y = 1200, 760
@@ -854,6 +1002,9 @@ def pictures(views):
         cam.rotation_euler = (Vector(target) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
         scene.render.filepath = str(PREVIEWS / f'{name}.jpg')
         bpy.ops.render.render(write_still=True)
+        if name == 'default':
+            for image_name in ('default.jpg', 'merick500.jpg'):
+                copyfile(scene.render.filepath, OUT / image_name)
         print('wrote', scene.render.filepath)
 
 
@@ -865,6 +1016,7 @@ def main():
     exhaust()
     bodywork()
     forks()
+    rider()
     fork_lowers()
     swingarm()
     wheel('F', G.FRONT_AXLE, G.FRONT_RIM_R, G.FRONT_TYRE_R, G.FRONT_TYRE_W, G.HUB_HALF_F, 1, False)

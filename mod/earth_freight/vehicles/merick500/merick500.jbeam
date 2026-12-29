@@ -57,6 +57,42 @@
     }
    ]
   ],
+  "camerasInternal": [
+   [
+    "type",
+    "x",
+    "y",
+    "z",
+    "fov",
+    "id1:",
+    "id2:",
+    "id3:",
+    "id4:"
+   ],
+   {
+    "nodeWeight": 0.25,
+    "beamSpring": 12000,
+    "beamDamp": 42,
+    "collision": false,
+    "selfCollision": false
+   },
+   [
+    "driver",
+    0,
+    -0.375,
+    1.81,
+    85,
+    "rt",
+    "rsl",
+    "rsr",
+    "rsp",
+    {
+     "isInside": false,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX"
+    }
+   ]
+  ],
   "controller": [
    [
     "fileName"
@@ -82,8 +118,8 @@
      1.04
     ],
     "rt": [
-     0.0,
-     0.0,
+     0,
+     0,
      1.46
     ]
    },
@@ -137,92 +173,262 @@
      "e": "mx_p1",
      "node": "rhl",
      "frame": "fpl",
-     "rest": 0.6515,
-     "k": 0.422
+     "rest": 0.8638,
+     "k": 0.318
     },
     {
      "e": "mx_p2",
      "node": "rhl",
      "frame": "fpr",
-     "rest": 0.7181,
-     "k": 0.38
+     "rest": 0.915,
+     "k": 0.302
     },
     {
      "e": "mx_p3",
      "node": "rhl",
      "frame": "ttl",
-     "rest": 0.3035,
-     "k": 0.645
+     "rest": 0.3986,
+     "k": 0.561
     },
     {
      "e": "mx_p4",
      "node": "rhl",
      "frame": "sbl",
-     "rest": 0.488,
-     "k": 0.594
+     "rest": 0.6447,
+     "k": 0.466
     },
     {
      "e": "mx_p5",
      "node": "rhr",
      "frame": "fpr",
-     "rest": 0.6515,
-     "k": 0.422
+     "rest": 0.8638,
+     "k": 0.318
     },
     {
      "e": "mx_p6",
      "node": "rhr",
      "frame": "fpl",
-     "rest": 0.7181,
-     "k": 0.38
+     "rest": 0.915,
+     "k": 0.302
     },
     {
      "e": "mx_p7",
      "node": "rhr",
      "frame": "ttr",
-     "rest": 0.3035,
-     "k": 0.645
+     "rest": 0.3986,
+     "k": 0.561
     },
     {
      "e": "mx_p8",
      "node": "rhr",
      "frame": "sbr",
-     "rest": 0.488,
-     "k": 0.594
+     "rest": 0.6447,
+     "k": 0.466
     },
     {
      "e": "mx_p9",
      "node": "rt",
      "frame": "ht",
-     "rest": 0.4134,
-     "k": 0.868
+     "rest": 0.5758,
+     "k": 0.651
     },
     {
      "e": "mx_p10",
      "node": "rt",
      "frame": "sbl",
-     "rest": 0.8832,
-     "k": 0.484
+     "rest": 1.08,
+     "k": 0.403
     },
     {
      "e": "mx_p11",
      "node": "rt",
      "frame": "sbr",
-     "rest": 0.8832,
-     "k": 0.484
+     "rest": 1.08,
+     "k": 0.403
     },
     {
      "e": "mx_p12",
      "node": "rt",
      "frame": "ttl",
-     "rest": 0.5419,
-     "k": 0.636
+     "rest": 0.7545,
+     "k": 0.404
     },
     {
      "e": "mx_p13",
      "node": "rt",
      "frame": "ttr",
-     "rest": 0.5419,
-     "k": 0.636
+     "rest": 0.7545,
+     "k": 0.404
+    }
+   ],
+   "helmetLinks": [
+    {
+     "e": "mx_head1",
+     "offset": [
+      0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      0.0,
+      0.14,
+      -0.1200000000000001
+     ],
+     "rest": 0.205243757517738
+    },
+    {
+     "e": "mx_head2",
+     "offset": [
+      0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      0.19,
+      0.1,
+      -0.18500000000000005
+     ],
+     "rest": 0.2474873734152917
+    },
+    {
+     "e": "mx_head3",
+     "offset": [
+      0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      -0.19,
+      0.1,
+      -0.18500000000000005
+     ],
+     "rest": 0.34387497728098804
+    },
+    {
+     "e": "mx_head4",
+     "offset": [
+      0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      0.0,
+      0.24000000000000002,
+      -0.27
+     ],
+     "rest": 0.3763309713536743
+    },
+    {
+     "e": "mx_head5",
+     "offset": [
+      -0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      0.0,
+      0.14,
+      -0.1200000000000001
+     ],
+     "rest": 0.205243757517738
+    },
+    {
+     "e": "mx_head6",
+     "offset": [
+      -0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      0.19,
+      0.1,
+      -0.18500000000000005
+     ],
+     "rest": 0.34387497728098804
+    },
+    {
+     "e": "mx_head7",
+     "offset": [
+      -0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      -0.19,
+      0.1,
+      -0.18500000000000005
+     ],
+     "rest": 0.2474873734152917
+    },
+    {
+     "e": "mx_head8",
+     "offset": [
+      -0.075,
+      0.0,
+      0.010000000000000009
+     ],
+     "anchor": [
+      0.0,
+      0.24000000000000002,
+      -0.27
+     ],
+     "rest": 0.3763309713536743
+    },
+    {
+     "e": "mx_head9",
+     "offset": [
+      0,
+      -0.07500000000000001,
+      0.050000000000000044
+     ],
+     "anchor": [
+      0.0,
+      0.14,
+      -0.1200000000000001
+     ],
+     "rest": 0.274089401473315
+    },
+    {
+     "e": "mx_head10",
+     "offset": [
+      0,
+      -0.07500000000000001,
+      0.050000000000000044
+     ],
+     "anchor": [
+      0.19,
+      0.1,
+      -0.18500000000000005
+     ],
+     "rest": 0.3492134018046846
+    },
+    {
+     "e": "mx_head11",
+     "offset": [
+      0,
+      -0.07500000000000001,
+      0.050000000000000044
+     ],
+     "anchor": [
+      -0.19,
+      0.1,
+      -0.18500000000000005
+     ],
+     "rest": 0.3492134018046846
+    },
+    {
+     "e": "mx_head12",
+     "offset": [
+      0,
+      -0.07500000000000001,
+      0.050000000000000044
+     ],
+     "anchor": [
+      0.0,
+      0.24000000000000002,
+      -0.27
+     ],
+     "rest": 0.4490267252625394
     }
    ]
   },
@@ -480,6 +686,85 @@
     "merick500_frame",
     [
      "mx_frame"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_body",
+    [
+     "mx_rider",
+     "mx_rider_upper"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_glovel",
+    [
+     "mx_rider_glovel"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_bootl",
+    [
+     "mx_rider_bootl"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_arml",
+    [
+     "mx_rider_upper",
+     "mx_rider_arml",
+     "mx_rider_glovel"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_legl",
+    [
+     "mx_rider",
+     "mx_rider_legl",
+     "mx_rider_bootl"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_glover",
+    [
+     "mx_rider_glover"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_bootr",
+    [
+     "mx_rider_bootr"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_armr",
+    [
+     "mx_rider_upper",
+     "mx_rider_armr",
+     "mx_rider_glover"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_legr",
+    [
+     "mx_rider",
+     "mx_rider_legr",
+     "mx_rider_bootr"
+    ],
+    []
+   ],
+   [
+    "merick500_rider_head",
+    [
+     "mx_rider_helmet"
     ],
     []
    ],
@@ -984,31 +1269,145 @@
     "group": "mx_rider"
    },
    {
-    "nodeWeight": 15.0
+    "nodeWeight": 12
    },
    [
     "rhl",
     0.12,
-    0.2,
-    1.04
+    0.14,
+    1.26
    ],
    [
     "rhr",
     -0.12,
-    0.2,
-    1.04
+    0.14,
+    1.26
    ],
    {
-    "nodeWeight": 33.0
+    "group": "mx_rider_upper"
+   },
+   {
+    "nodeWeight": 24.5
    },
    [
     "rt",
     0.0,
-    0.0,
-    1.46
+    -0.06,
+    1.68
    ],
    {
-    "nodeWeight": 3.5
+    "nodeWeight": 2
+   },
+   [
+    "rsp",
+    0.0,
+    0.04,
+    1.53,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "rsl",
+    0.19,
+    -0.1,
+    1.615,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "rsr",
+    -0.19,
+    -0.1,
+    1.615,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_glovel"
+   },
+   {
+    "nodeWeight": 0.5
+   },
+   [
+    "glovel0",
+    0.339,
+    -0.2234,
+    1.2978,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "glovel1",
+    0.264,
+    -0.1884,
+    1.2978,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "glovel2",
+    0.339,
+    -0.1684,
+    1.3828,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_bootl"
+   },
+   [
+    "bootl0",
+    0.19,
+    0.1,
+    0.51,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "bootl1",
+    0.115,
+    0.135,
+    0.51,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "bootl2",
+    0.19,
+    0.155,
+    0.595,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_arml"
+   },
+   {
+    "nodeWeight": 1
+   },
+   [
+    "relnl",
+    0.313,
+    0.012,
+    1.462,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_legl"
+   },
+   {
+    "nodeWeight": 3
    },
    [
     "rkl",
@@ -1016,11 +1415,128 @@
     -0.1,
     0.96
    ],
+   {
+    "group": "mx_rider_glover"
+   },
+   {
+    "nodeWeight": 0.5
+   },
+   [
+    "glover0",
+    -0.339,
+    -0.2234,
+    1.2978,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "glover1",
+    -0.264,
+    -0.1884,
+    1.2978,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "glover2",
+    -0.339,
+    -0.1684,
+    1.3828,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_bootr"
+   },
+   [
+    "bootr0",
+    -0.19,
+    0.1,
+    0.51,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "bootr1",
+    -0.115,
+    0.135,
+    0.51,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "bootr2",
+    -0.19,
+    0.155,
+    0.595,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_armr"
+   },
+   {
+    "nodeWeight": 1
+   },
+   [
+    "relnr",
+    -0.313,
+    0.012,
+    1.462,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "group": "mx_rider_legr"
+   },
+   {
+    "nodeWeight": 3
+   },
    [
     "rkr",
     -0.17,
     -0.1,
     0.96
+   ],
+   {
+    "group": "mx_rider_helmet"
+   },
+   {
+    "nodeWeight": 0.5
+   },
+   [
+    "hml",
+    0.075,
+    -0.2,
+    1.81,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "hmr",
+    -0.075,
+    -0.2,
+    1.81,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "hmf",
+    0.0,
+    -0.275,
+    1.85,
+    {
+     "collision": false
+    }
    ]
   ],
   "beams": [
@@ -2900,21 +3416,149 @@
     "beamPrecompression": 1,
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "breakGroup": "mx_rider",
+    "breakGroup": "",
     "beamDampRebound": 0,
     "beamDampFast": 0,
     "beamDampReboundFast": 0,
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 300000.0,
-    "beamDamp": 900,
+    "beamSpring": 85000,
+    "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
     "rhl",
     "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 12000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rsl",
+    "rhl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200,
+    "beamDamp": 35,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rt",
+    "rhl"
+   ],
+   [
+    "rsp",
+    "rhl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 12000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rsr",
+    "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200,
+    "beamDamp": 35,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rt",
+    "rhr"
+   ],
+   [
+    "rsp",
+    "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 230000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rt",
+    "rsp"
+   ],
+   [
+    "rt",
+    "rsl"
+   ],
+   [
+    "rt",
+    "rsr"
+   ],
+   [
+    "rsp",
+    "rsl"
+   ],
+   [
+    "rsp",
+    "rsr"
+   ],
+   [
+    "rsl",
+    "rsr"
    ],
    {
     "beamPrecompression": 1,
@@ -2927,42 +3571,638 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 300000.0,
-    "beamDamp": 900,
+    "beamSpring": 180000,
+    "beamDamp": 75,
     "beamDeform": "FLT_MAX",
-    "beamStrength": 14000
+    "beamStrength": "FLT_MAX"
    },
    [
-    "rkl",
-    "ttl"
+    "glovel0",
+    "brl"
    ],
    [
-    "rkl",
+    "glovel0",
+    "bm"
+   ],
+   [
+    "glovel0",
+    "ctl"
+   ],
+   [
+    "glovel0",
+    "cbml"
+   ],
+   [
+    "glovel1",
+    "brl"
+   ],
+   [
+    "glovel1",
+    "bm"
+   ],
+   [
+    "glovel1",
+    "ctl"
+   ],
+   [
+    "glovel1",
+    "cbml"
+   ],
+   [
+    "glovel2",
+    "brl"
+   ],
+   [
+    "glovel2",
+    "bm"
+   ],
+   [
+    "glovel2",
+    "ctl"
+   ],
+   [
+    "glovel2",
+    "cbml"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "glovel0",
+    "glovel1"
+   ],
+   [
+    "glovel0",
+    "glovel2"
+   ],
+   [
+    "glovel1",
+    "glovel2"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "bootl0",
     "fpl"
    ],
    [
-    "rkl",
-    "eal"
+    "bootl0",
+    "cal"
    ],
    [
-    "rkl",
+    "bootl0",
+    "pvl"
+   ],
+   [
+    "bootl0",
     "sal"
    ],
    [
-    "rkr",
-    "ttr"
+    "bootl1",
+    "fpl"
    ],
    [
-    "rkr",
+    "bootl1",
+    "cal"
+   ],
+   [
+    "bootl1",
+    "pvl"
+   ],
+   [
+    "bootl1",
+    "sal"
+   ],
+   [
+    "bootl2",
+    "fpl"
+   ],
+   [
+    "bootl2",
+    "cal"
+   ],
+   [
+    "bootl2",
+    "pvl"
+   ],
+   [
+    "bootl2",
+    "sal"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "bootl0",
+    "bootl1"
+   ],
+   [
+    "bootl0",
+    "bootl2"
+   ],
+   [
+    "bootl1",
+    "bootl2"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 18000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnl",
+    "rsl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 85000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnl",
+    "glovel0"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200,
+    "beamDamp": 35,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnl",
+    "rhl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 18000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkl",
+    "rhl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 85000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkl",
+    "bootl0"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200,
+    "beamDamp": 35,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkl",
+    "rsl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "glover0",
+    "brr"
+   ],
+   [
+    "glover0",
+    "bm"
+   ],
+   [
+    "glover0",
+    "ctr"
+   ],
+   [
+    "glover0",
+    "cbmr"
+   ],
+   [
+    "glover1",
+    "brr"
+   ],
+   [
+    "glover1",
+    "bm"
+   ],
+   [
+    "glover1",
+    "ctr"
+   ],
+   [
+    "glover1",
+    "cbmr"
+   ],
+   [
+    "glover2",
+    "brr"
+   ],
+   [
+    "glover2",
+    "bm"
+   ],
+   [
+    "glover2",
+    "ctr"
+   ],
+   [
+    "glover2",
+    "cbmr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "glover0",
+    "glover1"
+   ],
+   [
+    "glover0",
+    "glover2"
+   ],
+   [
+    "glover1",
+    "glover2"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "bootr0",
     "fpr"
    ],
    [
-    "rkr",
-    "ear"
+    "bootr0",
+    "car"
    ],
    [
-    "rkr",
+    "bootr0",
+    "pvr"
+   ],
+   [
+    "bootr0",
     "sar"
+   ],
+   [
+    "bootr1",
+    "fpr"
+   ],
+   [
+    "bootr1",
+    "car"
+   ],
+   [
+    "bootr1",
+    "pvr"
+   ],
+   [
+    "bootr1",
+    "sar"
+   ],
+   [
+    "bootr2",
+    "fpr"
+   ],
+   [
+    "bootr2",
+    "car"
+   ],
+   [
+    "bootr2",
+    "pvr"
+   ],
+   [
+    "bootr2",
+    "sar"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "bootr0",
+    "bootr1"
+   ],
+   [
+    "bootr0",
+    "bootr2"
+   ],
+   [
+    "bootr1",
+    "bootr2"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 18000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnr",
+    "rsr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 85000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnr",
+    "glover0"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200,
+    "beamDamp": 35,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnr",
+    "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 18000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkr",
+    "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 85000,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkr",
+    "bootr0"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200,
+    "beamDamp": 35,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkr",
+    "rsr"
+   ],
+   [
+    "rkl",
+    "rkr"
+   ],
+   [
+    "relnl",
+    "relnr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 180000,
+    "beamDamp": 75,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "hml",
+    "hmr"
+   ],
+   [
+    "hml",
+    "hmf"
+   ],
+   [
+    "hmr",
+    "hmf"
    ],
    {
     "beamPrecompression": 1,
@@ -3020,8 +4260,8 @@
      "outRate": 20,
      "inputSource": "mx_p1",
      "inputFactor": 1,
-     "inLimit": 0.578,
-     "outLimit": 1.422
+     "inLimit": 0.682,
+     "outLimit": 1.318
     }
    ],
    [
@@ -3037,8 +4277,8 @@
      "outRate": 20,
      "inputSource": "mx_p2",
      "inputFactor": 1,
-     "inLimit": 0.62,
-     "outLimit": 1.38
+     "inLimit": 0.698,
+     "outLimit": 1.302
     }
    ],
    [
@@ -3054,8 +4294,8 @@
      "outRate": 20,
      "inputSource": "mx_p3",
      "inputFactor": 1,
-     "inLimit": 0.355,
-     "outLimit": 1.645
+     "inLimit": 0.439,
+     "outLimit": 1.561
     }
    ],
    [
@@ -3071,8 +4311,8 @@
      "outRate": 20,
      "inputSource": "mx_p4",
      "inputFactor": 1,
-     "inLimit": 0.406,
-     "outLimit": 1.594
+     "inLimit": 0.534,
+     "outLimit": 1.466
     }
    ],
    [
@@ -3088,8 +4328,8 @@
      "outRate": 20,
      "inputSource": "mx_p5",
      "inputFactor": 1,
-     "inLimit": 0.578,
-     "outLimit": 1.422
+     "inLimit": 0.682,
+     "outLimit": 1.318
     }
    ],
    [
@@ -3105,8 +4345,8 @@
      "outRate": 20,
      "inputSource": "mx_p6",
      "inputFactor": 1,
-     "inLimit": 0.62,
-     "outLimit": 1.38
+     "inLimit": 0.698,
+     "outLimit": 1.302
     }
    ],
    [
@@ -3122,8 +4362,8 @@
      "outRate": 20,
      "inputSource": "mx_p7",
      "inputFactor": 1,
-     "inLimit": 0.355,
-     "outLimit": 1.645
+     "inLimit": 0.439,
+     "outLimit": 1.561
     }
    ],
    [
@@ -3139,8 +4379,8 @@
      "outRate": 20,
      "inputSource": "mx_p8",
      "inputFactor": 1,
-     "inLimit": 0.406,
-     "outLimit": 1.594
+     "inLimit": 0.534,
+     "outLimit": 1.466
     }
    ],
    [
@@ -3156,8 +4396,8 @@
      "outRate": 20,
      "inputSource": "mx_p9",
      "inputFactor": 1,
-     "inLimit": 0.132,
-     "outLimit": 1.868
+     "inLimit": 0.349,
+     "outLimit": 1.651
     }
    ],
    [
@@ -3173,8 +4413,8 @@
      "outRate": 20,
      "inputSource": "mx_p10",
      "inputFactor": 1,
-     "inLimit": 0.516,
-     "outLimit": 1.484
+     "inLimit": 0.597,
+     "outLimit": 1.403
     }
    ],
    [
@@ -3190,8 +4430,8 @@
      "outRate": 20,
      "inputSource": "mx_p11",
      "inputFactor": 1,
-     "inLimit": 0.516,
-     "outLimit": 1.484
+     "inLimit": 0.597,
+     "outLimit": 1.403
     }
    ],
    [
@@ -3207,8 +4447,8 @@
      "outRate": 20,
      "inputSource": "mx_p12",
      "inputFactor": 1,
-     "inLimit": 0.364,
-     "outLimit": 1.636
+     "inLimit": 0.596,
+     "outLimit": 1.404
     }
    ],
    [
@@ -3224,8 +4464,212 @@
      "outRate": 20,
      "inputSource": "mx_p13",
      "inputFactor": 1,
-     "inLimit": 0.364,
-     "outLimit": 1.636
+     "inLimit": 0.596,
+     "outLimit": 1.404
+    }
+   ],
+   [
+    "hml",
+    "rt",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head1",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hml",
+    "rsl",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head2",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hml",
+    "rsr",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head3",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hml",
+    "rsp",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head4",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmr",
+    "rt",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head5",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmr",
+    "rsl",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head6",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmr",
+    "rsr",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head7",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmr",
+    "rsp",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head8",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmf",
+    "rt",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head9",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmf",
+    "rsl",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head10",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmf",
+    "rsr",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head11",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
+    }
+   ],
+   [
+    "hmf",
+    "rsp",
+    {
+     "beamSpring": 48000,
+     "beamDamp": 55,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "breakGroup": "",
+     "inputSource": "mx_head12",
+     "inputFactor": 1,
+     "inLimit": 0.35,
+     "outLimit": 1.65,
+     "inRate": 12,
+     "outRate": 12
     }
    ]
   ],
