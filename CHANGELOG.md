@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 555 · 29 Dec 2026
+
+- **New in Mad Merick's Prototype Yard: the Merick 500 dirt bike.** It's an early test version of our own 1987-style 500 cc two-stroke motocross bike, built for big jumps. Hire it for $1,000, the same as the other prototypes. It takes your car's place, and Back to my car brings your car back.
+- You don't see the Merick 500's rider, but their weight is real and moves the way a motocross rider's does. They stand on straights and jumps, sit into tight corners, lean forward on the gas and back on the brakes, and put their weight on the outside peg in turns.
+- Numpad 8, 2, 4 and 6 lean the rider forward, back and to the sides. A joystick or a controller's right stick does all four with one stick. In the air, lean back to lift the front and forward to drop it.
+- Shift+N switches the Merick 500's riding help between Realistic, Assisted and Arcade. The new Merick 500 Rider app (add it from UI Apps) shows where the rider's weight is and whether they're standing or sitting.
+- If you tried the separate dirt bike test ZIP (mx500-test-1.zip), delete it from your mods folder, as the bike is now part of this mod. Your saves still work.
+
 ## Build 553 · 29 Dec 2026
 
 - **Fixed: you can now get off the Kelpie's first stairs into the crew house.** The second staircase used to hang right over the top of the first one. There's now a landing between them.
