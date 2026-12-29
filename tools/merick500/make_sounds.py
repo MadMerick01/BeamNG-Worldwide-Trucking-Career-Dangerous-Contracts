@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Makes the Merick 500's sound from scratch: a 500 cc two-stroke single on an expansion chamber. No recordings are used.
 
-    python src/make_sounds.py
+    python tools/merick500/make_sounds.py
 
 Needs numpy. Writes short loops the game blends by revs and load (art/sound/blends/*.sfxBlend2D.json): the exhaust
 (the pipe's crack and ring, the bark when it comes on the pipe near 6000 rpm, and the ring-ding burble off the throttle)
@@ -80,6 +80,38 @@ def loop_frame(rpm):
     return n_fire, n, n_fire * RATE / n * 60
 
 
+def read_loop(name, rpm, kind):
+    with wave.open(str(MOD / SND / name / f'{rpm}{kind}.wav'), 'rb') as w:
+        if w.getframerate() != RATE or w.getsampwidth() != 2:
+            raise ValueError('Expected 44.1 kHz PCM16')
+        return np.frombuffer(w.readframes(w.getnframes()), '<i2')[::w.getnchannels()] / 32768.
+
+
+def recorded_bark(n, times, amps, rpm):
+    """Retrigger individual idle cracks at firing speed, keeping their acoustic pitch nearly fixed."""
+    idle = highpass(read_loop('exhaust', 1500, 'on'), 155)
+    length = int(RATE * .032)
+    strongest = np.argmax(abs(idle))
+    peaks = []
+    for centre in range(strongest % 1764, len(idle), 1764):
+        window = np.arange(centre-440, centre+440)
+        peak = window[np.argmax(abs(idle[window % len(idle)]))]
+        if abs(idle[peak % len(idle)]) > .35 * abs(idle[strongest]):
+            peaks.append(peak)
+    # Use a local seed so changes here cannot alter the engine or starter samples.
+    pick = np.random.default_rng(500 + rpm)
+    out = np.zeros(n)
+    offset = np.arange(length) - 145
+    taper = np.minimum(1, np.arange(length)/130) * np.cos(np.linspace(0, np.pi/2, length))**2
+    for t, amp in zip(times, amps):
+        speed = 1 + .16 * on_pipe(rpm) + pick.uniform(-.025, .025)
+        src = pick.choice(peaks) + offset * speed
+        idx = np.floor(src).astype(int)
+        grain = idle[idx % len(idle)] * (1-(src-idx)) + idle[(idx+1) % len(idle)] * (src-idx)
+        out[(round(t)+offset) % n] += grain * taper * amp
+    return out / max(out.std(), 1e-9)
+
+
 def exhaust(rpm, load):
     n_fire, n, real = loop_frame(rpm)
     gap = n / n_fire
@@ -111,8 +143,17 @@ def exhaust(rpm, load):
         env += a * np.exp(-d / (RATE * (0.0025 + 0.002 * load)))
     hiss = bandnoise(n, 250, 2500 + 3500 * pipe * load) * env
     y = y / (np.std(y) + 1e-12) + hiss * (0.35 + 0.45 * load)
+    if rpm > 1500:
+        crack = recorded_bark(n, times, amps, rpm)
+        blend = np.interp(rpm, [1500, 2600, 5600, 7700], [.95, .78, .49, .38])
+        y = (1-blend)*y + blend*crack
+        y = np.tanh(.56*y)
     y = lowpass(highpass(y, 45), 6500 if load > 0.5 else 4200)
     loud = (0.30 + 0.70 * load) * (0.55 + 0.45 * rpm / 7700) * (1 + 0.45 * pipe * load)
+    if rpm > 1500:
+        # Match the recorded tail on lift-off, with more body under engine braking.
+        loud = np.interp(rpm, [1500, 3000, 4600, 5900, 7100, 7700],
+                         [.074,.091,.115,.16,.174,.155] if load else [.048,.043,.047,.052,.054,.05])
     return y / (np.std(y) + 1e-12) * loud, real
 
 
@@ -204,43 +245,54 @@ def make_blend(name, maker):
         for y, real, rpm in items:
             rel = f'{SND}/{name}/{rpm}{kind}.wav'
             if (name, rpm) not in RECORDED:          # MadMerick's recording, cut by make_idle.py: left as it is
-                save_wav(MOD / rel, y / peak * 0.92)
+                if name == 'exhaust':
+                    # Preserve mono compatibility when BeamNG spatialises the exhaust.
+                    save_wav(MOD / rel, y * min(32768/32000, .94/max(abs(y))), width=0)
+                else:
+                    save_wav(MOD / rel, y / peak * .92)
             rows[kind].append([rel, real])
     blend = {'header': {'version': 1}, 'eventName': 'event:>Engine>default', 'samples': [rows['off'], rows['on']]}
     out = MOD / 'art/sound/blends' / f'merick500_{name}.sfxBlend2D.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(blend, indent=1))
     print('wrote', out, len(rows['off']) + len(rows['on']), 'loops')
-    return loops, peak
 
 
-def demo(loops_x, peak_x, loops_e, peak_e):
-    """A listen-to: idle, a blip, a pull through the revs on the throttle, then off it, like riding past."""
-    plan = [(1500, 0, 1.2), (2600, 1, 0.25), (1500, 0, 0.6)] + [(r, 1, 0.32) for r in ON_RPM[2:]] + \
-           [(r, 0, 0.35) for r in reversed(OFF_RPM[1:])] + [(1500, 0, 0.8)]
-    parts = []
-    for rpm, on, secs in plan:
-        kind = 'on' if on else 'off'
-        pick_x = min(loops_x[kind], key=lambda s: abs(s[2] - rpm))
-        pick_e = min(loops_e[kind], key=lambda s: abs(s[2] - rpm))
-        n = int(secs * RATE)
-        x = np.tile(pick_x[0], n // len(pick_x[0]) + 1)[:n] / peak_x
-        e = np.tile(pick_e[0], n // len(pick_e[0]) + 1)[:n] / peak_e
-        parts.append(x * 0.85 + e * 0.25)
-    fade = int(0.03 * RATE)
-    out = parts[0]
-    for p in parts[1:]:
-        ramp = np.linspace(0, 1, fade)
-        out = np.concatenate([out[:-fade], out[-fade:] * (1 - ramp) + p[:fade] * ramp, p[fade:]])
-    return out / np.max(np.abs(out)) * 0.9
+def demo():
+    """Offline audition of the actual files. Use gear ratios to set RPM after each shift."""
+    ratios = [16.16, 12.76, 10.55, 8.74, 7.25]
+    plan = [(0,1500,0),(1.35,1500,0),(1.55,2300,1)]
+    for gear, ratio in enumerate(ratios):
+        t = plan[-1][0] + 1.3 + gear*.11
+        plan.append((t,7100,1))
+        if gear+1 < len(ratios):
+            plan.extend([(t+.045,7050,0),(t+.135,7100*ratios[gear+1]/ratio,0),
+                         (t+.19,7100*ratios[gear+1]/ratio,1)])
+    plan.extend([(t+.09,7000,0),(t+3,1500,0),(t+4,1500,0)])
+    seconds, revs, loads = np.array(plan).T
+    clock = np.arange(int(seconds[-1]*RATE))/RATE
+    rpm = np.interp(clock, seconds, revs)
+    load = np.interp(clock, seconds, loads)
+    phase = np.cumsum(rpm)
+    mix = np.zeros_like(clock)
+    for kind, bank, gain in [('off',OFF_RPM,1-load), ('on',ON_RPM,load)]:
+        pos = np.interp(rpm, bank, np.arange(len(bank)))
+        for i, speed in enumerate(bank):
+            weight = np.maximum(0, 1-abs(pos-i))*gain
+            active = weight > 0
+            for name, level in [('exhaust',1), ('engine',.24)]:
+                x = read_loop(name, speed, kind)
+                mix[active] += level*weight[active]*np.interp(phase[active]/speed,
+                    np.arange(len(x)), x, period=len(x))
+    return mix*np.clip(np.minimum(clock, seconds[-1]-clock)/.04, 0, 1)
 
 
 def main():
-    loops_x, peak_x = make_blend('exhaust', exhaust)
-    loops_e, peak_e = make_blend('engine', engine)
+    make_blend('exhaust', exhaust)
+    make_blend('engine', engine)
     save_wav(MOD / SND / 'kickstart.wav', kickstart())
     save_wav(MOD / SND / 'shutoff.wav', shutoff())
-    save_wav(ROOT / 'dist' / 'merick500-sound-demo.wav', demo(loops_x, peak_x, loops_e, peak_e))
+    save_wav(ROOT / 'dist' / 'merick500-sound-demo.wav', demo(), width=0)
     print('wrote the kick start, the shut-off and dist/merick500-sound-demo.wav')
 
 

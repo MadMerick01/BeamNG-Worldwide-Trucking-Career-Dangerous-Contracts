@@ -1,5 +1,5 @@
 /* global angular */
-// Merick 500 Rider: shows where the Merick 500's (invisible) rider has put their weight, from the electrics merick500Ride.lua sets.
+// Merick 500 Rider: shows where the Merick 500 rider has put their weight, from the electrics merick500Ride.lua sets.
 // The dot moves up when the rider leans forward, down when they lean back, and sideways with them. A big ring means
 // standing, a small one sitting. By MadMerick.
 angular.module('beamng.apps').directive('merick500Rider', ['StreamsManager', function (StreamsManager) {

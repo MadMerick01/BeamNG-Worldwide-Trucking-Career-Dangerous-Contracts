@@ -197,25 +197,13 @@ suspension('st', 'lk', G.REAR_TRAVEL / LEV, REAR_WHEEL_RATE * LEV ** 2, 120 * LE
            3.2 * REAR_WHEEL_RATE * LEV ** 2, 'R')
 
 # ---------------------------------------------------------------- the rider (70 kg), thrown off in a crash
-# The rider isn't drawn, but their weight is real and moves: two hips and a chest (head and arms with it), each held
-# over the bike by rams to the frame. merick500Ride.lua works out where the body should be (standing or sitting, forwards or
-# back, left or right) and sets each ram's length through its own electric, mx_p1, mx_p2 and so on. Ram i's length is
-# rest * (1 + k * mx_pi). The knees stay clamped to the tank, as the article on body position says to.
+# The mesh is authored standing. The controller still measures stand from sitting.
 R_ = 'mx_rider'
-mirror('rh', (0.12, 0.20, 1.04), 15.0, R_)      # hips, on the seat
-node('rt', (0, 0.0, 1.46), 33.0, R_)            # chest, shoulders, head and arms
-mirror('rk', (0.17, -0.10, 0.96), 3.5, R_)      # knees, gripping the tank
-HOLD = {'beamType': '|NORMAL', 'beamSpring': 3.0e5, 'beamDamp': 900, 'beamDeform': 'FLT_MAX', 'beamStrength': 14000,
-        'breakGroup': 'mx_rider'}
-beam({**HOLD, 'beamStrength': 'FLT_MAX'}, 'rhl', 'rhr')
-for r, frames in (('rkl', ('ttl', 'fpl', 'eal', 'sal')), ('rkr', ('ttr', 'fpr', 'ear', 'sar'))):
-    for f in frames:
-        beam(HOLD, r, f)
-
+POSE = {'rhl': (.12, .20, 1.04), 'rhr': (-.12, .20, 1.04), 'rt': (0, 0, 1.46)}
 STAND_UP, STAND_FWD = 0.22, 0.06     # metres the hips rise, and move forwards over the pegs, standing up
 HIP_FWD, CHEST_FWD = 0.10, 0.24      # metres at full forward or back lean
 HIP_SIDE, CHEST_SIDE = 0.05, 0.17    # metres at full lean left or right
-POSE = {'rhl': P('rhl'), 'rhr': P('rhr'), 'rt': P('rt')}
+
 
 
 def pose(name, stand, fore, side):
@@ -227,6 +215,66 @@ def pose(name, stand, fore, side):
     drop = 0 if hip else 0.06 * max(fore, 0)       # leaning right forwards brings the shoulders down a little
     return (x - over, y - fwd, z + STAND_UP * stand - drop)
 
+
+# Keep the rider connected after mx_rider releases the bike. Only the pose
+# rams and the external grip/peg constraints belong to that break group.
+BONE = dict(RIGID, beamSpring=85000, beamDamp=105)
+GUIDE = dict(BONE, beamSpring=1200, beamDamp=35)
+CUFF = dict(BONE, beamSpring=180000, beamDamp=75)
+CONTACT = dict(CUFF, breakGroup=R_)
+UPPER_BODY = 'mx_rider_upper'
+RIDER_MESHES = {'body': [R_, UPPER_BODY]}
+
+for name in POSE:
+    node(name, pose(name, 1, 0, 0), 24.5 if name == 'rt' else 12,
+         UPPER_BODY if name == 'rt' else R_)
+beam(BONE, 'rhl', 'rhr')
+node('rsp', (0, .04, 1.53), 2, UPPER_BODY, collision=False)
+for tag, sign in [('l', 1), ('r', -1)]:
+    node('rs'+tag, (.19*sign, -.10, 1.615), 2, UPPER_BODY, collision=False)
+    beam(dict(BONE, beamSpring=12000), 'rs'+tag, 'rh'+tag)
+    beam(GUIDE, 'rt', 'rh'+tag)
+    beam(GUIDE, 'rsp', 'rh'+tag)
+pairs(dict(BONE, beamSpring=230000), ['rt','rsp','rsl','rsr'], 1)
+
+
+def contact(tag, sign, part, centre, anchors):
+    """Three non-collinear points keep a glove or boot together on release."""
+    group = 'mx_rider_' + part + tag
+    RIDER_MESHES[part+tag] = [group]
+    names = []
+    for i, offset in enumerate(((0,0,0), (-sign*.075,.035,0), (0,.055,.085))):
+        name = part + tag + str(i)
+        node(name, add(centre, offset), .5, group, collision=False)
+        for anchor in anchors:
+            beam(CONTACT, name, anchor)
+        names.append(name)
+    pairs(CUFF, names, 1)
+    return names[0], group
+
+
+for tag, sign in [('l', 1), ('r', -1)]:
+    hand, glove = contact(tag, sign, 'glove', add(P('br'+tag), (-sign*.061,0,.01)),
+                          ('br'+tag, 'bm', 'ct'+tag, 'cbm'+tag))
+    foot, boot = contact(tag, sign, 'boot', add(P('fp'+tag), (0,0,.11)),
+                         ('fp'+tag, 'ca'+tag, 'pv'+tag, 'sa'+tag))
+    arm, leg = 'mx_rider_arm'+tag, 'mx_rider_leg'+tag
+    node('reln'+tag, (.313*sign,.012,1.462), 1, arm, collision=False)
+    node('rk'+tag, (.17*sign,-.10,.96), 3, leg)
+    # Two links set reach. Softer diagonals bias the bend without forcing
+    # impossible reach at full steering lock or opposite lean.
+    for joint, root, end, pole in [('reln'+tag,'rs'+tag,hand,'rh'+tag),
+                                    ('rk'+tag,'rh'+tag,foot,'rs'+tag)]:
+        beam(dict(BONE, beamSpring=18000), joint, root)
+        beam(BONE, joint, end)
+        beam(GUIDE, joint, pole)
+    RIDER_MESHES['arm'+tag] = [UPPER_BODY, arm, glove]
+    RIDER_MESHES['leg'+tag] = [R_, leg, boot]
+
+
+# Lateral guides stop the knees folding through the tank or elbows collapsing inward.
+beam(GUIDE, 'rkl', 'rkr')
+beam(GUIDE, 'relnl', 'relnr')
 
 LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
 POSE_RAM = {'beamSpring': 1.6e5, 'beamDamp': 1400, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
@@ -243,6 +291,25 @@ for r, frames in (('rhl', ('fpl', 'fpr', 'ttl', 'sbl')), ('rhr', ('fpr', 'fpl', 
         LINKS.append({'e': name, 'node': r, 'frame': f, 'rest': round(rest, 4), 'k': k})
         hydros.append([r, f, {**POSE_RAM, 'inputSource': name, 'inputFactor': 1,
                               'inLimit': round(1 - k, 4), 'outLimit': round(1 + k, 4)}])
+
+
+# Separate helmet triangle, with its mass taken from the upper torso.
+# The driver camera stays on the torso so turning the shell cannot turn the view.
+HELMET = 'mx_rider_helmet'
+RIDER_MESHES['head'] = [HELMET]
+PIVOT = (0, -.20, 1.80)
+HEAD_LINKS = []
+for tip, pos in [('hml', (.075,-.20,1.81)), ('hmr', (-.075,-.20,1.81)), ('hmf', (0,-.275,1.85))]:
+    node(tip, pos, .5, HELMET, collision=False)
+    for anchor in ('rt', 'rsl', 'rsr', 'rsp'):
+        key = f'mx_head{len(HEAD_LINKS)+1}'
+        HEAD_LINKS.append({'e': key, 'offset': add(pos, mul(PIVOT,-1)),
+                           'anchor': add(P(anchor), mul(PIVOT,-1)), 'rest': dist(pos,P(anchor))})
+        hydros.append([tip, anchor, {'beamSpring': 48000, 'beamDamp': 55,
+                      'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'breakGroup': '',
+                      'inputSource': key, 'inputFactor': 1, 'inLimit': .35, 'outLimit': 1.65,
+                      'inRate': 12, 'outRate': 12}])
+pairs(CUFF, ['hml','hmr','hmf'], 1)
 
 
 # ---------------------------------------------------------------- wheels
@@ -331,13 +398,22 @@ def section():
                       ['$mx_help', 'range', '', 'Riding', 1, 0, 2, 'Riding help',
                        '0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.',
                        {'stepDis': 1}]],
+        # Eye level near the front of the aperture, just behind the chin vent.
+        # All four anchors move with the helmet, including after rider release.
+        'camerasInternal': [
+            ['type', 'x', 'y', 'z', 'fov', 'id1:', 'id2:', 'id3:', 'id4:'],
+            {'nodeWeight': 0.25, 'beamSpring': 12000, 'beamDamp': 42,
+             'collision': False, 'selfCollision': False},
+            ['driver', 0, -.375, 1.81, 85, 'rt', 'rsl', 'rsr', 'rsp',
+             {'isInside': False, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}],
+        ],
         'controller': [['fileName'], ['merick500Ride', {}]],
         'merick500Ride': {'maxLeanDeg': 46, 'help': '$mx_help', 'steerSign': 1,
                       'pose': {k: list(v) for k, v in POSE.items()},
                       'frame': {f: list(P(f)) for f in sorted({l['frame'] for l in LINKS})},
                       'move': {'standUp': STAND_UP, 'standFwd': STAND_FWD, 'hipFwd': HIP_FWD, 'chestFwd': CHEST_FWD,
                                'hipSide': HIP_SIDE, 'chestSide': CHEST_SIDE},
-                      'links': LINKS},
+                      'links': LINKS, 'helmetLinks': HEAD_LINKS},
         'vehicleController': {'calculateOptimalLoadShiftPoints': True, 'lowShiftDownRPM': [0, 0, 2800, 3000, 3000, 3000, 3000],
                               'lowShiftUpRPM': [0, 0, 5600, 5800, 5800, 5800], 'clutchLaunchStartRPM': 3800,
                               'clutchLaunchTargetRPM': 4800, 'transmissionGearChangeDelay': 0.25},
@@ -357,6 +433,7 @@ def section():
         'mainTank': {'energyType': 'gasoline', 'fuelCapacity': 9, 'startingFuelCapacity': 9},
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'],
                        ['merick500_frame', ['mx_frame'], []],
+                       *[['merick500_rider_'+part, groups, []] for part, groups in RIDER_MESHES.items()],
                        ['merick500_forkupper', ['mx_forkupper'], []],
                        ['merick500_forklower', ['mx_forklower'], []],
                        ['merick500_swingarm', ['mx_swingarm'], []],
@@ -366,7 +443,7 @@ def section():
                        ['merick500_tire_F', ['mx_tire_F'], []],
                        ['merick500_wheel_R', ['mx_wheel_R'], []],
                        ['merick500_tire_R', ['mx_tire_R'], []]],
-        # the rider has weight and leans the bike, but isn't drawn: only the bike is seen (MadMerick, 29 Dec)
+        # rider flexbodies above follow the moving hip/chest nodes, handlebar assembly and frame footpegs.
         'rails': rails,
         'slidenodes': slidenodes,
         'nodes': jnodes,
@@ -402,7 +479,7 @@ def main():
         if k / nodes[n][3] > 3.0e7:
             print(f'WARNING: node {n} may shake: {k:.3g} N/m on {nodes[n][3]} kg')
     mass = sum(n[3] for n in nodes.values())
-    rider = sum(n[3] for k, n in nodes.items() if n[4] == 'mx_rider')
+    rider = sum(n[3] for k, n in nodes.items() if n[4].startswith('mx_rider'))
     print(f'{len(nodes)} nodes, {len(beams)} beams, {len(hydros)} hydros; {mass - rider:.1f} kg of bike nodes + wheels, '
           f'{rider:.0f} kg rider; rear leverage {LEV:.2f}')
 

@@ -2,7 +2,7 @@
 --
 -- On the ground the rider picks a lean from the steering and turns the bars to reach it: steer into a lean that is too
 -- far over, away from one that isn't far enough, plus the steady turn the lean needs at this speed.
--- The rider isn't drawn but has real weight, and moves it the way the article on body position describes: standing on
+-- The visible rider follows the physical hips and chest, and moves the way the article on body position describes: standing on
 -- straights, bumps and jumps, sitting into tight corners and at low speed, forwards on the gas and up hills, back on the
 -- brakes and down hills, and over the outside peg in a turn. The lean stick (mx_fore and mx_side) adds to that, or takes
 -- over: push it and the rider's body goes that way, in the air too. Each ram that holds the body over the bike gets its
@@ -34,12 +34,65 @@ local ids = {}                       -- node ids by name
 local mass = 0
 local lastLean, lastPitch, leanRate, pitchRate = 0, 0, 0, 0
 local steerNow = 0
-local airTime, downTime, crashFor = 0, 0, 0
+local LANDING = 0.4
+local airTime, downTime, crashFor = 0, LANDING, 0
 local crashed, toldAir = false, false
 
 local function clamp(x, lo, hi) return math.max(lo, math.min(hi, x)) end
 local function value(name) return tonumber(electrics.values[name]) or 0 end
 local function toward(x, target, rate, dt) return x + clamp(target - x, -rate * dt, rate * dt) end
+
+-- Read only the local driver's view. Poll at most 30 times per second, with
+-- a timeout for camera switches, vehicle changes or unavailable camera APIs.
+local gazeAge, pollAge, yaw, nod = 1, 1, 0, 0
+local gazeYaw, gazePitch = 0, 0
+local readView = [[
+  local bike = be:getPlayerVehicle(0)
+  if not bike or bike:getID() ~= %d or not core_camera or not core_camera.getActiveCamName then return end
+  local mode = core_camera.getActiveCamName(0)
+  if mode ~= 'driver' or not getCameraForward then return end
+  local look, f, up = getCameraForward(), bike:getDirectionVector(), bike:getDirectionVectorUp()
+  if not look then return end
+  local right = f:cross(up):normalized()
+  local angle = math.atan2(look:dot(right), look:dot(f))
+  local elevation = math.asin(math.max(-1, math.min(1, look:dot(up))))
+  bike:queueLuaCommand(string.format("local c=controller.getController('merick500Ride'); if c and c.setGaze then c.setGaze(%%.6f,%%.6f) end", angle, elevation))
+]]
+
+local function setGaze(horizontal, vertical)
+  if crashed then return end
+  gazeAge = 0
+  gazeYaw = clamp(horizontal, -math.rad(55), math.rad(55))
+  gazePitch = clamp(vertical, -math.rad(18), math.rad(16))
+end
+
+local function helmetPose(dt, turn)
+  gazeAge, pollAge = gazeAge + dt, pollAge + dt
+  if not crashed and pollAge >= 1/30 and obj.queueGameEngineLua and cfg.bikeId then
+    pollAge = 0
+    obj:queueGameEngineLua(string.format(readView, cfg.bikeId))
+  end
+  local tracking = gazeAge < .15 and not crashed
+  local target = tracking and gazeYaw or math.rad(28)*turn
+  local blend = 1 - math.exp(-dt / (tracking and .065 or .16))
+  yaw = toward(yaw, yaw + (target-yaw)*blend, 4, dt)
+  nod = nod + ((tracking and gazePitch or 0)-nod)*blend
+  local c, s, cp, sp = math.cos(yaw), math.sin(yaw), math.cos(nod), math.sin(nod)
+  for _, link in ipairs(cfg.helmetLinks) do
+    -- In bike space forward is -Y. Pitch first, then yaw around local up.
+    local p, a = link.offset, link.anchor
+    local y = cp*p[2] + sp*p[3]
+    local dx = c*p[1] + s*y - a[1]
+    local dy = c*y - s*p[1] - a[2]
+    local dz = cp*p[3] - sp*p[2] - a[3]
+    electrics.values[link.e] = clamp((math.sqrt(dx*dx+dy*dy+dz*dz)/link.rest-1)/.65, -1, 1)
+  end
+end
+
+local function resetHelmet()
+  gazeAge, pollAge, yaw, nod = 1, 0, 0, 0
+  helmetPose(0, 0)
+end
 
 -- The lean stick: read like the game's own steering, smoothed for keys and joysticks alike.
 local function addInput(name)
@@ -121,6 +174,8 @@ local function init(jbeamData)
   jbeamData = jbeamData or {}
   cfg.maxLean = math.rad(tonumber(jbeamData.maxLeanDeg) or 46)
   cfg.steerSign = tonumber(jbeamData.steerSign) or 1
+  cfg.bikeId = objectId or (obj.getId and obj:getId())
+  cfg.helmetLinks = jbeamData.helmetLinks or {}
   cfg.links = jbeamData.links or {}
   cfg.pose, cfg.frame, cfg.move = jbeamData.pose or {}, jbeamData.frame or {}, jbeamData.move or {}
   for _, k in ipairs({ 'standUp', 'standFwd', 'hipFwd', 'chestFwd', 'hipSide', 'chestSide' }) do
@@ -137,16 +192,18 @@ local function init(jbeamData)
   electrics.values.mx_steer, electrics.values.mx_crashed, electrics.values.mx_air = 0, 0, 0
   electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 0
   placeRider()
+  resetHelmet()
 end
 
 local function reset()
   lastLean, lastPitch, leanRate, pitchRate = 0, 0, 0, 0
-  steerNow, airTime, downTime, crashFor = 0, 0, 0, 0, 0
+  steerNow, airTime, downTime, crashFor = 0, 0, 0, LANDING, 0
   crashed, toldAir = false, false
   stand, fore, sideNow = 0, 0, 0
   electrics.values.mx_steer, electrics.values.mx_crashed, electrics.values.mx_air = 0, 0, 0
   electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 0
   placeRider()
+  resetHelmet()
 end
 
 local function updateGFX(dt)
@@ -172,16 +229,26 @@ local function updateGFX(dt)
   local front = onGround('axl', 'axr', 0.347)
   local rear = onGround('arl', 'arr', 0.339)
   local flying = not front and not rear
-  airTime = flying and airTime + dt or 0
-  downTime = flying and 0 or downTime + dt
+  -- Only arm recovery after sustained flight. A short bounce pauses the
+  -- current recovery instead of restarting it or treating spawn as a jump.
+  if flying then
+    airTime = airTime + dt
+    if airTime >= .15 then downTime = 0 end
+  else
+    airTime = 0
+    downTime = math.min(LANDING, downTime + dt)
+  end
+  local t = downTime / LANDING
+  local recovery = t*t*(3-2*t)
 
   -- Crashes: lying on its side, or flipped past vertical, for a moment with a wheel on the ground.
   if not crashed then
-    local over = (math.abs(lean) > CRASH_LEAN and not flying) or math.abs(pitch) > CRASH_PITCH
+    local over = not flying and (math.abs(lean) > CRASH_LEAN or math.abs(pitch) > CRASH_PITCH)
     crashFor = over and crashFor + dt or 0
     if crashFor > CRASH_TIME then crash(math.abs(pitch) > CRASH_PITCH and 'flipped' or 'down on its side') end
   end
   if crashed then
+    helmetPose(dt, 0)
     steerNow = steerNow * (1 - k)
     electrics.values.mx_steer = steerNow
     return
@@ -189,14 +256,16 @@ local function updateGFX(dt)
 
   local wantLean, wantSteer = 0, 0
   local autoStand, autoFore, autoSide = 0, 0, 0
-  if airTime > 0.15 then
+  if flying then
     -- In the air: bars straight, standing. The stick moves the rider; in Assisted and Arcade that pitches and rolls the
     -- bike more than the body alone could, as a rider's legs and arms do. Arcade lets W and S pitch it too.
-    autoStand = 1
+    -- Flex slightly on descent (about 4 cm). Ramp assistance in after liftoff.
+    autoStand = airTime >= .15 and obj:getVelocity().z < -1 and .82 or 1
+    local airBlend = clamp(airTime / .15, 0, 1)
     local cmd = -pFore + (help == 2 and (throttle - brake) or 0)    -- + lifts the nose
-    local reach = mass * 1.0                                    -- newton-metres per unit, about one g at a metre
-    local pitchTorque = h.air * reach * (6 * cmd - 1.5 * pitchRate)
-    local rollTorque = h.airRoll * reach * (-4 * lean - 1.2 * leanRate + 3 * pSide)
+    local reach = mass * airBlend                                    -- newton-metres per unit, about one g at a metre
+    local pitchTorque = h.air * reach * (6 * cmd - 1.5 * clamp(pitchRate, -4, 4))
+    local rollTorque = h.airRoll * reach * (-4 * lean - 1.2 * clamp(leanRate, -4, 4) + 3 * pSide)
     if pitchTorque ~= 0 then
       twist('ht', 'sbl', u * (pitchTorque / (2 * PITCH_ARM)), dt)   -- head tube up, fender down
       twist('ht', 'sbr', u * (pitchTorque / (2 * PITCH_ARM)), dt)
@@ -220,25 +289,31 @@ local function updateGFX(dt)
       wantSteer = turn + (2.6 * (lean - wantLean) + 0.55 * leanRate) / v
       wantSteer = clamp(wantSteer, -0.45 * STEER_LOCK, 0.45 * STEER_LOCK)
     end
+    -- Centre the bars as the front lifts. Keep some steering authority
+    -- through first contact and restore the rest over the landing window.
+    if not front then wantSteer = wantSteer * .35 end
+    wantSteer = wantSteer * (.3 + .7 * recovery)
     if speed < -0.5 then wantSteer = -wantSteer * 0.5 end       -- rolling backwards
     -- The helper: a foot down when nearly stopped; in Assisted and Arcade it also helps hold the lean at speed.
     local share = math.max(h.foot * (1 - clamp((v - 0.5) / 2.5, 0, 1)), h.stability * (1 - 0.75 * ride))
     local hold = mass * G * 0.9                                 -- newton-metres per radian, what gravity tips it with
-    local torque = -share * (2.5 * hold * (lean - wantLean) + 0.35 * hold * leanRate)    -- + tips it right
+    local torque = -share * (.5 + .5 * recovery) * (2.5 * hold * (lean - wantLean) + 0.35 * hold * leanRate)    -- + tips it right
     twist('ht', 'cal', side * (torque / (2 * ROLL_ARM)), dt)
     twist('ht', 'car', side * (torque / (2 * ROLL_ARM)), dt)
     -- Where the rider puts themselves: stand above walking pace, sit into a tight corner or when slow.
     autoStand = (v > 4 and math.abs(steer) < 0.45) and 1 or 0
-    if downTime < 0.4 then autoStand = 1 end                    -- just landed: legs soak it up
+    if downTime < LANDING then autoStand = .82 + .18 * recovery end                    -- just landed: legs soak it up
     -- A 1987 bike is ridden a touch back. Forwards on the gas, up hills and into corners; back on the brakes, downhill.
     autoFore = -0.15 + 0.5 * throttle - 0.7 * brake + clamp(pitch * 2.5, -0.6, 0.6) + 0.3 * math.abs(steer)
-    if downTime < 0.3 then autoFore = autoFore * 0.3 end
+    autoFore = autoFore * (.3 + .7 * recovery)
     autoSide = -clamp(lean / cfg.maxLean, -1, 1) * 0.45 * ride  -- body over the outside peg, more upright than the bike
   end
 
   -- The stick adds to what the rider does by themselves, and takes over as it's pushed further.
   local wantFore = clamp(autoFore * (1 - 0.7 * math.abs(pFore)) + pFore, -1, 1)
   local wantSide = clamp(autoSide * (1 - 0.7 * math.abs(pSide)) + pSide, -1, 1)
+  -- Look into the intended turn even when the bars countersteer.
+  helmetPose(dt, flying and 0 or clamp(steer + .35*pSide, -1, 1))
   stand = toward(stand, autoStand, 2.5, dt)
   fore = toward(fore, wantFore, 4, dt)
   sideNow = toward(sideNow, wantSide, 4, dt)
@@ -252,6 +327,7 @@ end
 
 local function cycleHelp() setHelp((help + 1) % 3, true) end
 
+M.setGaze = setGaze
 M.init = init
 M.cycleHelp = cycleHelp
 M.setHelp = setHelp
