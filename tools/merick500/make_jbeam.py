@@ -36,11 +36,15 @@ def beam(props, a, b, **extra):
     beams.append((props, a, b, extra))
 
 
+def joined(a, b):
+    return any({a, b} == {x, y} for _, x, y, _ in beams)
+
+
 def pairs(props, names, reach):
     """Every pair closer than reach: a stiff, fully braced body."""
     for i, a in enumerate(names):
         for b in names[i + 1:]:
-            if dist(P(a), P(b)) < reach:
+            if dist(P(a), P(b)) < reach and not joined(a, b):   # a second beam only doubles the first
                 beam(props, a, b)
 
 
@@ -49,7 +53,7 @@ def mirror(name, p, kilos, group, **extra):
     node(name + 'r', (-abs(p[0]), p[1], p[2]), kilos, group, **extra)
 
 
-RIGID = {'beamType': '|NORMAL', 'beamSpring': 8.0e5, 'beamDamp': 60, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+RIGID = {'beamType': '|NORMAL', 'beamSpring': 6.5e5, 'beamDamp': 55, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 JOINT = {'beamType': '|NORMAL', 'beamSpring': 1.0e6, 'beamDamp': 80, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 
@@ -77,24 +81,27 @@ U_ = 'mx_forkupper'
 for s, tag, kg in ((G.TOP_S, 'ct', 1.5), (G.BOTTOM_S, 'cb_', 1.5)):
     mirror(tag.rstrip('_') + ('' if tag == 'ct' else 'm'), on_axis(s, G.OFFSET, G.FORK_HALF), kg, U_)
 # rail ends, just below the axle when the forks are fully out
-mirror('re', on_axis(G.AXLE_S - 0.06, G.OFFSET, G.FORK_HALF), 1.0, U_)
+mirror('re', on_axis(G.AXLE_S - 0.06, G.OFFSET, G.FORK_HALF), 1.4, U_)
 bar_mid = add(on_axis(G.TOP_S, G.OFFSET), (0, 0.06, 0.10))
 node('bm', bar_mid, 1.0, U_)
-mirror('br', add(bar_mid, (0.40, 0.03, 0.02)), 1.0, U_)
+mirror('br', add(bar_mid, (0.40, 0.03, 0.02)), 1.2, U_)
 UPPER = ['ctl', 'ctr', 'cbml', 'cbmr', 'rel', 'rer', 'bm', 'brl', 'brr']
-pairs(JOINT, UPPER, 2.0)
+FORK = dict(JOINT, beamSpring=4.0e5, beamDamp=40)   # light nodes: firmer than this and they shake apart
+pairs(FORK, UPPER, 2.0)
 for n in UPPER:          # held to the head tube at two points: it can only turn about the steering axis
-    beam(JOINT, n, 'hb')
-    beam(JOINT, n, 'ht')
+    beam(FORK, n, 'hb')
+    beam(FORK, n, 'ht')
 
 # steering rams: from the frame, square to the forks, to the top clamp
 STEER_ARM = 0.16
 for side, sx in (('l', 1), ('r', -1)):
     clamp = P('ct' + side)
     anchor = add(clamp, mul(G.N, -STEER_ARM))            # behind the clamp, along the forks' square
-    node('hs' + side, anchor, 2.0, F)
+    node('hs' + side, anchor, 3.0, F)
 for side in 'lr':
-    pairs(RIGID, ['hs' + side] + [n for n in FRAME if dist(P(n), P('hs' + side)) < 0.6], 0.6)
+    for n in FRAME:
+        if dist(P(n), P('hs' + side)) < 0.6 and not joined(n, 'hs' + side):
+            beam(RIGID, 'hs' + side, n)
 
 
 def turned(p, deg):
@@ -172,15 +179,15 @@ pivot = G.SWINGARM_PIVOT
 arm_dir = [(r - p) / dist(G.REAR_AXLE, pivot) for r, p in zip(G.REAR_AXLE, pivot)]
 link_at = add(pivot, mul(arm_dir, 0.36), (0, 0, 0.05))
 node('lk', link_at, 6.0, S_)
-node('am', add(pivot, mul(arm_dir, 0.45), (0, 0, 0.02)), 1.0, S_)
+node('am', add(pivot, mul(arm_dir, 0.45), (0, 0, 0.02)), 2.0, S_)
 # The arm's pivots, axle and link nearly share one plane, so on their own it could fold and lay the wheel flat
 # (MadMerick, 30 Dec). Two braces under the arm, wide and well below it, make it a box that can't twist.
 for side, sx in (('l', 1), ('r', -1)):
-    node('ab' + side, add(pivot, mul(arm_dir, 0.55), (sx * 0.075, 0, -0.13)), 1.2, S_, collision=False)
+    node('ab' + side, add(pivot, mul(arm_dir, 0.55), (sx * 0.075, 0, -0.13)), 1.5, S_, collision=False)
 ARM = ['arl', 'arr', 'lk', 'am', 'abl', 'abr']
 for n in ARM:
     for p in ('pvl', 'pvr'):
-        beam(JOINT, n, p)
+        beam(RIGID, n, p)
 pairs(JOINT, ARM, 2.0)
 
 
@@ -322,10 +329,10 @@ WHEEL = {
     'hasTire': True, 'numRays': 20, 'enableTireReinfBeams': False, 'enableTireLbeams': True, 'enableTireSideReinfBeams': True,
     'enableTreadReinfBeams': True, 'enableTirePeripheryReinfBeams': True, 'disableMeshBreaking': True,
     'disableHubMeshBreaking': True, 'enableHubcaps': False, 'axleBeams': [], 'selfCollision': False, 'collision': True,
-    'hubNodeWeight': 0.10, 'hubNodeMaterial': '|NM_METAL', 'hubFrictionCoef': 0.5,
-    'hubTreadBeamSpring': 3.0e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 3.0e5, 'hubPeripheryBeamDamp': 1.0,
-    'hubSideBeamSpring': 3.0e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
-    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.6e5, 'wheelSideBeamDampExpansion': 20,
+    'hubNodeWeight': 0.12, 'hubNodeMaterial': '|NM_METAL', 'hubFrictionCoef': 0.5,
+    'hubTreadBeamSpring': 2.0e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 2.0e5, 'hubPeripheryBeamDamp': 1.0,
+    'hubSideBeamSpring': 2.0e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
+    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.1e5, 'wheelSideBeamDampExpansion': 20,
     'wheelSideTransitionZone': 0.06, 'wheelSideBeamPrecompression': 0.99,
     'wheelSideReinfBeamSpring': 9000, 'wheelSideReinfBeamDamp': 15,
     'wheelTreadBeamSpring': 50000, 'wheelTreadBeamDamp': 35, 'wheelTreadBeamPrecompression': 0.99,
@@ -465,9 +472,45 @@ def section():
 # as if all pulled the same way, and keep well inside both, so a bike that passes stays together (MadMerick, 30 Dec:
 # it came apart as it spawned).
 STEP_S = 1 / 2000
-MOST_STIFF = 2.0e7           # under half of what came apart (5.3e7); the Jahash's stiffest node is 1.05e7
+MOST_STIFF = 1.2e7           # the stiffest node on the Jahash, which flies fine, is 1.05e7
 MOST_DAMP = 1.2              # c * step / m; the Jahash's landing gear reaches 1.7
 HUB_BEAMS, TYRE_BEAMS = 6, 12    # beams on one wheel node, counted from how the game builds a pressure wheel
+# The node sums above miss two light nodes beamed hard to each other, which shake against each other faster than
+# either does alone: test 3 passed them and still blew up (MadMerick, 30 Dec). So also find the body's fastest shake
+# and keep it times the step under 1. The bike that spawned fine measured 1.05, test 3 measured 1.65.
+MOST_WOBBLE = 1.0
+
+
+def fastest_wobble():
+    """omega * step of the body's fastest shake, by power iteration on its mass-scaled stiffness."""
+    names = list(nodes)
+    at = {n: i for i, n in enumerate(names)}
+    root = [nodes[n][3] ** -0.5 for n in names]
+    springs = []
+    for props, a, b, extra in beams:
+        spring = {**props, **extra}.get('beamSpring', 0)
+        if isinstance(spring, (int, float)) and spring > 0:
+            springs.append((at[a], at[b], spring))
+    springs += [(at[a], at[b], q['beamSpring']) for a, b, q in hydros if q.get('beamSpring')]
+    axes = []
+    for i, j, spring in springs:
+        d = [q - p for p, q in zip(P(names[i]), P(names[j]))]
+        length = sum(v * v for v in d) ** 0.5
+        if length > 1e-6:
+            axes.append((i, j, spring, [v / length for v in d]))
+    x = [[1.0 + 0.1 * ((i * 7 + k * 3) % 5), 0.5 - 0.2 * k, 0.3 * (i % 3)] for i in range(len(names)) for k in [0]]
+    value = 0
+    for _ in range(600):
+        y = [[0.0, 0.0, 0.0] for _ in names]
+        for i, j, spring, u in axes:
+            pull = spring * sum(u[k] * (x[j][k] * root[j] - x[i][k] * root[i]) for k in range(3))
+            for k in range(3):
+                y[i][k] -= pull * u[k] * root[i]
+                y[j][k] += pull * u[k] * root[j]
+        size = sum(v * v for p in y for v in p) ** 0.5
+        value = size / sum(v * v for p in x for v in p) ** 0.5
+        x = [[v / size for v in p] for p in y]
+    return value ** 0.5 * STEP_S
 
 
 def steadiness():
@@ -503,6 +546,9 @@ def steadiness():
         out.append(f'wheel hubs: {hub_k:.3g} N/m beams on {hub} kg nodes are too stiff')
     if TYRE_BEAMS * tyre_k / tyre > MOST_STIFF:
         out.append(f'tyres: {tyre_k:.3g} N/m beams on {tyre} kg nodes are too stiff')
+    wobble = fastest_wobble()
+    if wobble > MOST_WOBBLE:
+        out.append(f'fastest shake {wobble:.2f} rad per step: too stiff for its lightest nodes')
     return out
 
 
