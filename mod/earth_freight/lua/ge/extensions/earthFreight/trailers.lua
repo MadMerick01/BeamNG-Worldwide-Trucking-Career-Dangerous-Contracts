@@ -55,6 +55,14 @@ M.RETURN_DRIVER_SECONDS = 10
 -- each time it hitches it settles for SETTLE_SECONDS more.
 M.SETTLE_SECONDS = 4
 M.HITCH_GRACE_SECONDS = 90
+-- When the car respawns under a hitched rig (a part change in the game's parts menu, or the paid parts
+-- put back), the new car comes down on the fifth wheel and a loaded trailer yanks it about while it
+-- couples again. The car and each hitched trailer settle for this long instead (reported with a
+-- 34,000 L tanker, whose truck was billed as wrecked by a part change).
+M.CAR_RESPAWN_SETTLE_SECONDS = 15
+-- A trailer that came off the hitch this recently when the car respawned counts as hitched: the
+-- respawn itself can drop the coupler just before the game says the car spawned.
+M.RESPAWN_UNHITCH_SECONDS = 2
 -- A trailer that is bent more than this while it settles (a hard drop, or bouncing on the hitch)
 -- is mended where it stands, so a bent coupler cannot stop it hitching; at most MENDS times each
 -- time it comes out.
@@ -610,6 +618,23 @@ function M.attach(c)
     out.settleUntil = math.max(untilAt, out.settleUntil or untilAt)
     out.settleFrom = now
     out.settleCarried = keep and (out.damage or 0) or 0
+  end
+
+  -- The car respawned (see CAR_RESPAWN_SETTLE_SECONDS): each trailer still hitched to it, or that came
+  -- off with the respawn, settles for that long, keeping what it owes. Returns the seconds the car
+  -- should settle for, or nil when no trailer was hitched.
+  function c:settleRigForCarRespawn()
+    local out = self.trailerOut
+    if not out then return nil end
+    local now = self.clock or 0
+    local justOff = out.detachedAt and now - out.detachedAt <= M.RESPAWN_UNHITCH_SECONDS
+    if not out.hitched and not justOff then return nil end
+    self:settleTrailer(out, M.CAR_RESPAWN_SETTLE_SECONDS, true)
+    for _, el in ipairs(self.train or {}) do
+      if not el.out.hitched then break end
+      self:settleTrailer(el.out, M.CAR_RESPAWN_SETTLE_SECONDS, true)
+    end
+    return M.CAR_RESPAWN_SETTLE_SECONDS
   end
 
   -- Puts the game's damage reading of the trailer into out.damage. While it settles, the damage
