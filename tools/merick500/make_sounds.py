@@ -188,6 +188,10 @@ def save_wav(path, mono, width=0.004):
         w.writeframes(data.tobytes())
 
 
+# Loops made from a real recording (make_idle.py) instead of synthesised here.
+RECORDED = {('exhaust', 1500)}
+
+
 def make_blend(name, maker):
     loops = {'off': [], 'on': []}
     for kind, rpms, load in (('off', OFF_RPM, 0.0), ('on', ON_RPM, 1.0)):
@@ -199,7 +203,8 @@ def make_blend(name, maker):
     for kind, items in loops.items():
         for y, real, rpm in items:
             rel = f'{SND}/{name}/{rpm}{kind}.wav'
-            save_wav(MOD / rel, y / peak * 0.92)
+            if (name, rpm) not in RECORDED:          # MadMerick's recording, cut by make_idle.py: left as it is
+                save_wav(MOD / rel, y / peak * 0.92)
             rows[kind].append([rel, real])
     blend = {'header': {'version': 1}, 'eventName': 'event:>Engine>default', 'samples': [rows['off'], rows['on']]}
     out = MOD / 'art/sound/blends' / f'merick500_{name}.sfxBlend2D.json'

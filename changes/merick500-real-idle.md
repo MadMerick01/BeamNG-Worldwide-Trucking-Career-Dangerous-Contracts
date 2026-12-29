@@ -1,0 +1,1 @@
+- **The Merick 500 dirt bike now idles with a real engine recording** instead of a made-up sound. The rest of its rev range still uses the made-up sound for now.
