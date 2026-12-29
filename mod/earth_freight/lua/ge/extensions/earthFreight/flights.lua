@@ -40,12 +40,9 @@ function M.attach(c)
     return shipped and shipped.name or 'helicopter'
   end
 
-  -- The tab's name on the HUD (app.js, tabLabel), for messages.
+  -- The yard's name on the HUD for hired-vehicle messages.
   function c:heliTab()
-    if self.hire and self.hire.plane then return 'Hire EF-3 Jahash tab' end
-    if self.hire and self.hire.rocket then return 'Hire EF-4 Rocket tab' end
-    if self.hire and self.hire.kelpie then return 'Hire EF-5 Kelpie tab' end
-    return self:shippedHire() == heli.PACKHORSE and 'Hire EF-2 Waler tab' or 'Heli tab'
+    return "Mad Merick's Prototype Yard"
   end
 
   -- The Bell 407 config to hire, looked up once in the game's list; nil without the mod. The Waler ships with this one.
@@ -368,35 +365,35 @@ function M.attach(c)
           self:startFlyingTruck()
           self:showFlash('delivered', 'HOVER RHINO HIRED', 'Drive it like any truck: the accelerator, brake, steering and'
             .. ' gears work as usual, and it leans to turn. Bind Thrust up and Thrust down in Options, Controls to climb and'
-            .. ' drop. Scout the towns and their jobs on the Heli tab, and keep your eyes open for signal beacons.'
+            .. ' drop. Scout the towns and their jobs on Mad Merick\'s Prototype Yard, and keep your eyes open for signal beacons.'
             .. ' Press Back to my car there when you are done.')
           return
         end
         if h.packhorse then
           self:showFlash('delivered', 'WALER HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
             .. ' descend, A and D turn, and the arrow keys lean it. Let go and it holds still. Scout the towns and their jobs'
-            .. ' on the Hire EF-2 Waler tab, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+            .. ' on Mad Merick\'s Prototype Yard, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
           return
         end
         if h.plane then
           self:showFlash('delivered', 'JAHASH HIRED', 'Press I to start the engine: it takes about 12 seconds. Press F for half flap, hold W for'
             .. ' full power, steer with A and D, and pull back with the down arrow at about 110 km/h. Let go and it flies level.'
-            .. ' Land on a straight, clear road. Press Back to my car on the Hire EF-3 Jahash tab when you are done.')
+            .. ' Land on a straight, clear road. Press Back to my car on Mad Merick\'s Prototype Yard when you are done.')
           return
         end
         if h.rocket then
           local site = self.rocketSite
           self:showFlash('delivered', 'ROCKET HIRED', site and ('Press I to light the engines, then hold W to lift off: the Arc flies you to '
             .. site.name .. ' and waits above the ground there. Hold S to set it down. N flies it by hand.'
-            .. ' Press Back to my car on the Hire EF-4 Rocket tab when you are done.')
+            .. ' Press Back to my car on Mad Merick\'s Prototype Yard when you are done.')
             or ('Press I to light the engines, then hold W to climb, as far as space. Let go and it comes'
             .. ' home by itself and waits above the ground. Hold S to set it down. The arrow keys lean it.'
-            .. ' Pick a landing site on the Hire EF-4 Rocket tab to fly an arc instead.'
-            .. ' Press Back to my car on the Hire EF-4 Rocket tab when you are done.'))
+            .. ' Pick a landing site on Mad Merick\'s Prototype Yard to fly an arc instead.'
+            .. ' Press Back to my car on Mad Merick\'s Prototype Yard when you are done.'))
           return
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
-          .. ' jobs on the Heli tab. Keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+          .. ' jobs on Mad Merick\'s Prototype Yard. Keep your eyes open for signal beacons. Press Back to my car there when you are done.')
       elseif self.clock - h.at >= heli.SPAWN_SECONDS and h.sightseeing then
         self.hire, self.ourRespawn = nil, nil
         self:applyWeight(true)

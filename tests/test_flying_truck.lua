@@ -205,7 +205,7 @@ for _, online in ipairs({ true, false }) do
   for _, l in ipairs(g.vehicleLuas) do T.check(l.command ~= heli.START_COMMAND, 'no hover started in it') end
   T.eq(c:view().heli.hired.hum, nil, 'no Rhino hum'); T.check(not c:rhinoThrust('up', true), 'no thrust sounds')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
-  T.check(c:awayText():find('Hire EF-2 Waler tab', 1, true) ~= nil, 'career buttons say so')
+  T.check(c:awayText():find("Mad Merick's Prototype Yard", 1, true) ~= nil, 'career buttons say so')
   c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
   T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
 end
@@ -227,7 +227,7 @@ for _, online in ipairs({ true, false }) do
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c:view().flash.title, 'JAHASH HIRED', 'told so'); v = c:view().heli
   T.eq(v.craft, 'Jahash', 'named so'); T.check(v.hired.plane, 'the HUD knows which'); T.eq(v.plane, nil, 'no hiring while hired')
-  T.check(c:awayText():find('hired Jahash. Press Back to my car on the Hire EF-3 Jahash tab', 1, true) ~= nil, 'career buttons say so')
+  T.check(c:awayText():find('hired Jahash. Press Back to my car on the Mad Merick\'s Prototype Yard', 1, true) ~= nil, 'career buttons say so')
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   if online then
     c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
@@ -258,7 +258,7 @@ do
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c:view().flash.title, 'ROCKET HIRED', 'told so'); v = c:view().heli
   T.eq(v.craft, 'Rocket', 'named so'); T.check(v.hired.rocket and not v.hired.plane, 'the HUD knows which')
-  T.check(c:awayText():find('hired Rocket. Press Back to my car on the Hire EF-4 Rocket tab', 1, true) ~= nil, 'career buttons say so')
+  T.check(c:awayText():find("hired Rocket. Press Back to my car on the Mad Merick's Prototype Yard", 1, true) ~= nil, 'career buttons say so')
   ac.height = function() return nil end
   c:tick(1); local up = c.hire.airborne; c:tick(1); T.check(c.hire.airborne > up, 'far too high to feel the ground still counts as flying')
   g.damage = 90000; c:tick(1); T.check(c.hire and not c.hire.crashed, 'no crash in a rocket'); g.damage = 0

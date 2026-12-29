@@ -122,7 +122,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition and repairs, Fuel and Licence boxes, and Tow car to you and Recover rig beside it. Press a box or a button to open it underneath, and press it again to close it. Condition and repairs is where you get a repair quote and repair, and Fuel is where you refuel.
-The Garage shop has a Car yard for new vehicles, a Trailer Yard for trailers and dollies, an Aircraft yard and a Parts counter. Hire EF-2 Waler hires our helicopter and Hire EF-3 Jahash our bush plane. Your other cars wait in your Parking bays.
+The Garage shop has a Car yard for new vehicles, a Trailer Yard for trailers and dollies, a Parts counter and a link to Mad Merick's Prototype Yard. Hire the EF-2 Waler, EF-3 Jahash, EF-4 Rocket or EF-5 Kelpie there. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 In Buy parts, a parts bill box over the menu adds up your changes as you go. Press Pay, then Yes, pay, and the menu closes and you're back in your car. Press Undo and leave to put your old parts back and close the menu without paying. If you can't pay yet, the menu stays open so you can change the parts.
@@ -219,7 +219,7 @@ Relocate from the driver's seat: teleporting on foot leaves your truck behind, s
 Your car goes with you; cargo can't. Teleporting with a job on board cancels it for {abandonFee}.
 
 # heli | Heli and beacons
-Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout towns and their jobs. Press Hire EF-2 Waler in the Garage's Shop or beside Relocate, then Confirm hire. Stop your car first. The hire lasts until you go back to your car.
+Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout towns and their jobs. Open Mad Merick's Prototype Yard, then press Hire EF-2 Waler and Confirm hire. Stop your car first. The hire lasts until you go back to your car.
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire. Only one hard hit counts as a crash. Small knocks and firm landings don't.
 Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 Hire EF-3 Jahash hires our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
@@ -252,7 +252,7 @@ The cockpit view is a driver camera like a car's. To move your seat forward, bac
 Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
 
 # jahash | Jahash
-The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} with Hire EF-3 Jahash in the Garage's Shop or beside Relocate, then Confirm hire. It isn't for sale yet and can't carry jobs.
+The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} in Mad Merick's Prototype Yard, then Confirm hire. It isn't for sale yet and can't carry jobs.
 It takes the place of your car, so first park at the start of about {runwayMetres} m of straight, clear road, facing along it. Its wings are about 15 m across. Your car waits there until you press Back to my car. A crash costs {heliCrash} and ends the hire. Only one hard hit, or losing a wing or the tail, counts as a crash. Bumps and firm landings don't.
 Press I to start the engine and wait about 12 seconds. Hold W for more power and S for less. The power stays where you leave it.
 The HUD shows the power in large numbers with a bar. The white mark on the bar is the power the engine is making, which takes a couple of seconds to catch up. The big black power lever between the seats moves with it, and the propeller's blur thickens and its yellow tip ring brightens as the power rises.
@@ -276,7 +276,7 @@ A Moza AB6 base flies it as soon as you sit in it. A Thrustmaster A320 stick bes
 For any other joystick, sit in the Jahash, open Options, Controls, and bind your axes to the first Jahash controls under Vehicle Specific: the stick, the pedals and the power. Use the power lever for a throttle that stays where you put it, or the self-centring power axis for one that springs back. If an axis works backwards, tick Invert on it.
 
 # rocket | Rocket
-The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for sale and can't carry jobs. Hire it for {heliFee} with Hire EF-4 Rocket in the Garage's Shop or beside Relocate, then Confirm hire. It is also in the game's own vehicle selector, but then your own car comes back once you land away from where you started.
+The EF-4 is our own rocket, made for fun. This is an early test version, so it isn't for sale and can't carry jobs. Hire it for {heliFee} in Mad Merick's Prototype Yard, then Confirm hire. It is also in the game's own vehicle selector, but then your own car comes back once you land away from where you started.
 It takes the place of your car and stands up on its four legs, so first park on flat, open ground with nothing within about {rocketClearMetres} m. Your car waits there until you press Back to my car. The rocket can't be damaged, so there is no crash to pay for. You can press it from space too: the rocket is taken down to your car first.
 Every flight is the same: the rocket flies itself up to space, about 370 km up, close to as high as the Space Station, and back down. With no landing site picked, it lands where it took off. It can't be steered, so it never goes off course.
 Before each flight, do the pre-flight checks, one after another: BATT 1, BUS A, CABIN, the landing site and ARM. Click each switch on the HUD, or on the switch panel above the windscreen. The one to click next is yellow, and each wakes up a bit more of the rocket with its own sound. After CABIN a map opens to choose where to land: press Confirm to close it.
@@ -333,7 +333,7 @@ Your car stays where you left it. Back to my car takes you back to it, however f
 
 # kelpie | Kelpie
 The EF-5 Kelpie is our own tug barge. This is an early test version, so it can't be bought or given jobs yet, but you can hire it to practise sailing it and driving your truck onto it. It is also in the game's own vehicle selector under Earth Freight.
-To hire it, park within {kelpieSearchMetres} m of the sea, a lake or a wide river and press Hire EF-5 Kelpie beside Relocate, then Confirm hire. It costs {heliFee} until you go back to your car.
+To hire it, park within {kelpieSearchMetres} m of the sea, a lake or a wide river and press Hire EF-5 Kelpie in Mad Merick's Prototype Yard, then Confirm hire. It costs {heliFee} until you go back to your car.
 It comes out in the nearest water at least {kelpieMinDepth} m deep with room for it, its bow towards you. Your truck stays where it is. If there is no such water, the tab says how far away and how deep the nearest water is.
 Press Take the Kelpie's wheel to sail it, and Back in my truck to get back in your truck. Sail it up to the shore so the ramp reaches dry land, open the bow, then get back in your truck and drive up the ramp. You can switch back to your truck from up to {kelpieSwitchKm} km away.
 While the Kelpie is out, jobs, the garage and saving wait, as they do while you fly a hire.
@@ -343,7 +343,7 @@ Slow down and press O to open the bow: the doors swing out and the ramp folds do
 Out of the water the jets do nothing, so it can't drive on land.
 Press K for the autopilot: it holds your course and throttle until you press K again or steer, throttle or brake firmly. Press U to step out onto the deck and walk about while it sails on. Get back to the wheel with Take the Kelpie's wheel on the hire tab, or the game's own get-in key once it has slowed down. Walking is easiest at low speed.
 The camera key cycles to a view from the wheelhouse roof, which sees all round and over the bow ramp.
-The Kelpie hired card on the Boat tab lists all its keys, with buttons for the bow ramp, the autopilot and walking the deck, so you can try each one.
+The Kelpie hired card in Mad Merick's Prototype Yard lists all its keys, with buttons for the bow ramp, the autopilot and walking the deck, so you can try each one.
 In the wheelhouse the keys are on the panel above the wheel, and on the banner at the top of the dash while you're at the wheel.
 While a Kelpie is out the sea rolls with a long swell, and the Kelpie rides up and over it. The sea goes calm again when you hand it back.
 The Waves slider on the Kelpie's hire card sets the swell from calm to huge, for testing. It starts at 0.6 m; bigger waves can look out of step with the boat.
