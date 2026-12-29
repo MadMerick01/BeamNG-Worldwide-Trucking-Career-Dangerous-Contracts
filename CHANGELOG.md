@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 561 · 29 Dec 2026
+
+- **Mad Merick's Prototype Yard is now part of the Garage page.** Open it from its tile in the Garage's Shop. Garage and Prototype Yard buttons along the top switch between the two. The Relocate page is back to just relocating.
+- **"Don't ask questions" beacons are gone.** Flying a Waler, Jahash or rocket no longer finds signal beacons, and the Prototype Yard no longer mentions them. A beacon you already found or a package already on board can still be finished. Your saves still work.
+- **Each prototype now has its picture** beside its description in the Prototype Yard, the same picture the game's vehicle selector shows.
+- **Get paid to test prototypes.** Testing the Waler, Jahash, rocket, Merick 500 or Kelpie in the Prototype Yard is now free. Test one for at least 3 minutes, press Back to my car, and $250 goes into your career money. You can test each prototype once a day, and each opens again at midnight. The top of the Prototype Yard explains it.
+- The top of the Prototype Yard now asks for your feedback on each prototype, with a **Give feedback on Discord** button.
+
 ## Build 560 · 29 Dec 2026
 
 - **The Merick 500 joins Time Trials.** From Monday 4 January, each week has 2 car tracks and up to 2 bike tracks. This week keeps its 3 car tracks. Bike tracks are ridden on the Merick 500, free in Time Trials, and pay the same prizes as car tracks. A time on a bike track only counts on the Merick 500, and a time on a car track only counts in the race car.
