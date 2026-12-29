@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 562 · 29 Dec 2026
+
+- **Fixed: the Merick 500 dirt bike no longer falls apart and vanishes the moment it spawns.** Its frame and wheels were too stiff for how light they are, and the rider jumped from standing to sitting as the bike appeared. Both are fixed, so it now comes out standing still and ready to ride.
+
 ## Build 561 · 29 Dec 2026
 
 - **Mad Merick's Prototype Yard is now part of the Garage page.** Open it from its tile in the Garage's Shop. Garage and Prototype Yard buttons along the top switch between the two. The Relocate page is back to just relocating.
