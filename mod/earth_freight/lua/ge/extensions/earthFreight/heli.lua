@@ -13,7 +13,7 @@ M.MOD_PAGE = 'https://www.beamng.com/threads/revamped-bell-407-with-weapons.9819
 -- least TEST_SECONDS, without crashing, so players try them all. Each prototype can be tested once a day, by the
 -- player's own calendar.
 M.HIRE_FEE = 0
-M.TEST_PAY, M.TEST_SECONDS = 5000, 180
+M.TEST_PAY, M.TEST_SECONDS = 250, 180   -- $5,000 at first; $250 since MadMerick, 30 Dec 2026
 
 -- The day a test counts for: the player's local date, so each prototype opens again at midnight.
 function M.today(now) return os.date('%Y-%m-%d', now) end

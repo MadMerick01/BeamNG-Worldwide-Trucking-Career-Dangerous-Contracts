@@ -111,7 +111,7 @@ do
   for _, p in ipairs(places.list) do if p.name == 'St Clair' then stClair = p end end
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a truck job on board')
   local v = c:view().heli
-  T.check(v.installed and v.hireAllowed, 'a hire is on offer'); T.eq(v.fee, 0, 'free to test'); T.eq(v.testPay, 5000, 'and pays $5,000')
+  T.check(v.installed and v.hireAllowed, 'a hire is on offer'); T.eq(v.fee, 0, 'free to test'); T.eq(v.testPay, 250, 'and pays $250')
   T.check(not c:hireHeli(), 'the first press asks'); T.check(c:view().heli.armed, 'Confirm hire shown')
   T.check(c:view().heli.feedback:find('with its job', 1, true) ~= nil, 'says the job waits')
   local weights = #cargo.weights
@@ -284,7 +284,7 @@ do
   T.check(c:manualSave(), 'saved'); T.eq(c.profile.prototypeTests.heli, heli.today(c.now()), 'and in the save')
   local today = c.now
   c.now = function() return today() + 86400 end
-  T.check(c:view().heli.hireAllowed, 'tested again tomorrow'); T.eq(c:view().heli.testPay, 5000, 'for another $5,000')
+  T.check(c:view().heli.hireAllowed, 'tested again tomorrow'); T.eq(c:view().heli.testPay, 250, 'for another $250')
 end
 
 -- Back to my car far away: Earth teleports the helicopter back, then the car takes its place.
@@ -377,7 +377,7 @@ do
   T.eq(heli.picture(nil), nil, 'no config, no picture')
 end
 
--- A test pays $5,000 once it ran TEST_SECONDS and the player came back with Back to my car; a short one pays nothing.
+-- A test pays $250 once it ran TEST_SECONDS and the player came back with Back to my car; a short one pays nothing.
 local function testRun(seconds)
   local c, _, g, ac = game()
   hire(c, g)
@@ -391,8 +391,8 @@ local function testRun(seconds)
 end
 do
   local c, paid = testRun(heli.TEST_SECONDS + 5)
-  T.eq(paid, heli.TEST_PAY, 'a full test pays $5,000')
-  T.check(c:view().flash.text:find('you were paid $5,000', 1, true) ~= nil, 'and says so')
+  T.eq(paid, heli.TEST_PAY, 'a full test pays $250')
+  T.check(c:view().flash.text:find('you were paid $250', 1, true) ~= nil, 'and says so')
   local c2, paid2 = testRun(10)
   T.eq(paid2, 0, 'pressing Back to my car straight away pays nothing')
   T.check(c2:view().flash.text:find('paid nothing', 1, true) ~= nil, 'and says why')

@@ -318,7 +318,7 @@ do
   local c, a, g = game(true, heli.FLYING_TRUCK)
   local v = c:view().heli
   T.check(v.truck, 'the flying truck'); T.eq(v.craft, 'Hover Rhino', 'named so'); T.check(v.installed, 'nothing to install')
-  T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 0, 'free to test'); T.eq(v.testPay, 5000, 'and pays $5,000')
+  T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 0, 'free to test'); T.eq(v.testPay, 250, 'and pays $250')
   T.check(not c:hireHeli(), 'the first press asks')
   T.check(c:view().heli.feedback:find('Hover Rhino', 1, true) ~= nil, 'and says Hover Rhino')
   T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start')
