@@ -4,6 +4,10 @@ local heli = require('earthFreight/heli')
 heli.HIRE = nil                -- these are the Bell 407's rules, which the Waler's hire shares; test_flying_truck.lua hires the Waler
 local aircraft = require('earthFreight/aircraft')
 local beacons = require('earthFreight/beacons')
+-- Beacons are off in the game (MadMerick, 29 Dec 2026); these tests turn them on to keep the code that would find them
+-- working, and check below that none turns up while they're off.
+T.eq(beacons.ON, false, 'no "don\'t ask questions" beacons in the game')
+beacons.ON = true
 local jobs = require('earthFreight/jobs')
 local persistence = require('earthFreight/persistence')
 local places = require('earthFreight/places')
@@ -107,11 +111,11 @@ do
   for _, p in ipairs(places.list) do if p.name == 'St Clair' then stClair = p end end
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a truck job on board')
   local v = c:view().heli
-  T.check(v.installed and v.hireAllowed, 'a hire is on offer'); T.eq(v.fee, 1000, 'for $1,000')
+  T.check(v.installed and v.hireAllowed, 'a hire is on offer'); T.eq(v.fee, 0, 'free to test'); T.eq(v.testPay, 250, 'and pays $250')
   T.check(not c:hireHeli(), 'the first press asks'); T.check(c:view().heli.armed, 'Confirm hire shown')
   T.check(c:view().heli.feedback:find('with its job', 1, true) ~= nil, 'says the job waits')
   local weights = #cargo.weights
-  T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start')
   T.eq(g.spawns[#g.spawns].config, HELI_CONFIG, 'the Bell 407 spawned'); T.eq(g.model, 'bell407', 'in place of the car')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c.hire.stage, 'flying', 'flying'); T.eq(c.pendingCar, nil, 'no car bill for the helicopter')
@@ -123,7 +127,7 @@ do
   T.check(c:tradeProblem(c:here()) ~= nil, 'no truck jobs from the helicopter')
   T.check(not c:view().repairQuoteAllowed, 'no repair quote for the helicopter')
   T.check(c:shippingProblem() ~= nil, 'no relocation')
-  T.check(not c:hireHeli(), 'no second hire'); T.eq(c.profile.progression.balance, 4000, 'nothing more paid')
+  T.check(not c:hireHeli(), 'no second hire'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'nothing more paid')
   -- The Heli tab: where you are, your car, the towns around and the nearest one's board, read-only.
   local hired = c:view().heli.hired
   T.eq(hired.here.name, 'Penrith', 'over Penrith'); T.check(hired.here.region ~= nil, 'its region')
@@ -271,7 +275,16 @@ do
   T.near(f.sets[#f.sets].litres, 30, 1e-9, 'its fuel put back')
   T.eq(cargo.weights[#cargo.weights].kg, c.load.kg, 'its job weight put back')
   T.check(c:view().saveAllowed, 'Save works again')
-  T.check(c:view().heli.hireAllowed, 'hiring again is offered'); T.eq(c:view().heli.fee, 1000, 'for another $1,000')
+  -- One test of each prototype a day: not again today, again tomorrow, and the day is kept in the save.
+  c.profile.progression.balance = 20000
+  local v = c:view().heli
+  T.check(not v.hireAllowed, 'not again today'); T.check(v.problem:find('tested the helicopter today', 1, true) ~= nil, 'told why: ' .. tostring(v.problem))
+  T.check(v.plane.hireAllowed and v.bike.hireAllowed, 'the other prototypes can still be tested today')
+  T.eq(c.profile.prototypeTests.heli, heli.today(c.now()), 'the day kept')
+  T.check(c:manualSave(), 'saved'); T.eq(c.profile.prototypeTests.heli, heli.today(c.now()), 'and in the save')
+  local today = c.now
+  c.now = function() return today() + 86400 end
+  T.check(c:view().heli.hireAllowed, 'tested again tomorrow'); T.eq(c:view().heli.testPay, 250, 'for another $250')
 end
 
 -- Back to my car far away: Earth teleports the helicopter back, then the car takes its place.
@@ -300,6 +313,7 @@ end
 do
   local c, a, g, ac = game()
   hire(c, g)
+  c.profile.progression.balance = 9000
   local before = c.profile.progression.balance
   a.pose = location.destination(F.PENRITH, 0, 8000); c:tick(0.1)
   g.damage = heli.CRASH_DAMAGE + 10; c:tick(0.1)
@@ -343,9 +357,68 @@ do
   local c, a, g = game()
   g.configParts[HELI_CONFIG] = nil
   c:hireHeli(); c:hireHeli()
-  T.eq(c.profile.progression.balance, 4000, 'paid')
+  T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'paid')
   F.advance(c, heli.SPAWN_SECONDS + 0.5)
   T.eq(c.hire, nil, 'given up'); T.eq(c.profile.progression.balance, 5000, 'refunded')
+end
+
+-- Each hire in the Prototype Yard shows the picture the game's vehicle selector has for it (MadMerick, 30 Dec 2026).
+do
+  local c, _, g = game()
+  local v = c:view().heli
+  local dir = debug.getinfo(1, 'S').source:sub(2):match('(.*)/') or '.'
+  T.eq(v.picture, '/vehicles/bell407/civ.jpg', 'the Bell 407 from its own mod, when that is the hire')
+  T.eq(heli.picture(heli.PACKHORSE), '/vehicles/ef_packhorse/lifter.jpg', 'the Waler')
+  for _, pic in ipairs({ heli.picture(heli.PACKHORSE), heli.picture(heli.FLYING_TRUCK), v.plane.picture, v.rocket.picture, v.bike.picture, v.kelpie.picture }) do
+    local file = io.open(dir .. '/../mod/earth_freight' .. pic)
+    T.check(file ~= nil, pic .. ' ships'); if file then file:close() end
+  end
+  T.eq(v.plane.picture, '/vehicles/ef_jahash/empty.jpg', 'the config the hire spawns')
+  T.eq(heli.picture(nil), nil, 'no config, no picture')
+end
+
+-- A test pays $250 once it ran TEST_SECONDS and the player came back with Back to my car; a short one pays nothing.
+local function testRun(seconds)
+  local c, _, g, ac = game()
+  hire(c, g)
+  local before = c.profile.progression.balance
+  T.near(c:view().heli.hired.testLeft, heli.TEST_SECONDS, 1, 'the card counts down to the pay')
+  ac.ground = 0
+  F.advance(c, seconds)
+  c:backToCar(); c:backToCar(); c:vehicleSpawned(); c:tick(0.1); c:tick(0.1)
+  T.eq(c.hire, nil, 'back in the car')
+  return c, c.profile.progression.balance - before
+end
+do
+  local c, paid = testRun(heli.TEST_SECONDS + 5)
+  T.eq(paid, heli.TEST_PAY, 'a full test pays $250')
+  T.check(c:view().flash.text:find('you were paid $250', 1, true) ~= nil, 'and says so')
+  local c2, paid2 = testRun(10)
+  T.eq(paid2, 0, 'pressing Back to my car straight away pays nothing')
+  T.check(c2:view().flash.text:find('paid nothing', 1, true) ~= nil, 'and says why')
+end
+do
+  local c, a, g = game()
+  hire(c, g)
+  c.profile.progression.balance = 9000
+  F.advance(c, heli.TEST_SECONDS + 5)
+  a.pose = location.destination(F.PENRITH, 0, 8000); c:tick(0.1)
+  g.damage = heli.CRASH_DAMAGE + 10; c:tick(0.1)
+  T.eq(c.hire.crashed, true, 'crashed'); T.eq(c:view().heli.hired.testLeft, nil, 'nothing left to earn')
+end
+
+-- Off, as in the game: hours up high, every chance a hit, and still no beacon.
+do
+  beacons.ON = false
+  local c, _, g, ac = game()
+  hire(c, g)
+  ac.ground = 200
+  c.random = function() return 0 end
+  F.advance(c, beacons.FIND_SECONDS * 6 + 5)
+  T.check(c.hire.airborne > beacons.FIND_SECONDS * 5, 'the time up still counts')
+  T.eq(c.beacon, nil, 'but no beacon turns up')
+  T.eq(c:view().heli.beaconsOn, nil, 'and the hire card says nothing about the next chance')
+  beacons.ON = true
 end
 
 T.done('heli flights')

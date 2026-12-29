@@ -365,8 +365,8 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
-      scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
-        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'prototype'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+      scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage', 'prototype'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
@@ -377,12 +377,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.mainPages = scope.pages.filter(function (p) { return !p.minor })
       scope.minorPages = scope.pages.filter(function (p) { return p.minor })
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
-      // Keep every temporary vehicle hire on one dedicated yard page.
+      // Keep every temporary vehicle hire on one dedicated yard page, a tab of the Garage page.
       scope.tabLabel = function (t) { return t && t.id === 'prototype' ? 'Prototype Yard' : (t && t.label) }
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
       if (['heli', 'plane', 'rocket', 'boat'].indexOf(scope.tab) >= 0) scope.tab = kept.tab = 'prototype'
-      if (['heli', 'plane', 'rocket', 'boat'].indexOf(kept.pageTab.travel) >= 0) kept.pageTab.travel = 'prototype'
+      // The Prototype Yard is on the Garage page (its tile in the Shop), not Relocate's: Relocate is only for relocating.
+      if (['heli', 'plane', 'rocket', 'boat', 'prototype'].indexOf(kept.pageTab.travel) >= 0) kept.pageTab.travel = 'relocate'
       var seeMayday = function (call) {
         if (!call || typeof call.round !== 'number' || kept.maydaySeen === call.round) return
         kept.maydaySeen = call.round

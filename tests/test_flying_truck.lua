@@ -197,7 +197,7 @@ for _, online in ipairs({ true, false }) do
   local v = c:view().heli
   T.check(v.packhorse and not v.truck, 'the Waler, not the Rhino'); T.eq(v.craft, 'Waler', 'named so')
   T.check(v.installed and v.hireAllowed, 'nothing to install, on offer')
-  c:hireHeli(); T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  c:hireHeli(); T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start')
   T.eq(g.spawns[#g.spawns].config, heli.PACKHORSE.config, 'the Waler spawned')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c.hire.stage, 'flying', 'flying'); T.eq(c:view().flash.title, 'WALER HIRED', 'told so')
@@ -207,7 +207,7 @@ for _, online in ipairs({ true, false }) do
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   T.check(c:awayText():find("Mad Merick's Prototype Yard", 1, true) ~= nil, 'career buttons say so')
   c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
-  T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+  T.eq(c:view().flash.title, 'WALER CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 5000 - heli.CRASH_FEE, '$1,000 insurance')
 end
 
 -- MadMerick's Jahash, beside the Waler: its own button and confirmation, the same price and rules.
@@ -222,7 +222,7 @@ for _, online in ipairs({ true, false }) do
   T.check(not c:hireHeli(), 'pressing the other button only asks about the Waler'); v = c:view().heli
   T.check(v.armed and not v.plane.armed, 'one at a time'); T.eq(c.profile.progression.balance, 5000, 'nothing paid')
   c:hireHeli('plane'); c:watchHire(); T.check(c:view().heli.plane.armed, 'it waits for the second press')
-  T.check(c:hireHeli('plane'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.check(c:hireHeli('plane'), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start')
   T.eq(g.spawns[#g.spawns].config, heli.JAHASH.config, 'the Jahash spawned')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c:view().flash.title, 'JAHASH HIRED', 'told so'); v = c:view().heli
@@ -231,7 +231,7 @@ for _, online in ipairs({ true, false }) do
   T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c.ownedParts.model, 'pickup', 'the pickup is still the player\'s car')
   if online then
     c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
-    T.eq(c:view().flash.title, 'JAHASH CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+    T.eq(c:view().flash.title, 'JAHASH CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 5000 - heli.CRASH_FEE, '$1,000 insurance')
   else
     ac.height = function() return 0.9 end
     c:backToCar(); T.check(c:backToCar(), 'back to the car'); c:vehicleSpawned(); c:tick(0.1)
@@ -254,7 +254,7 @@ do
   T.check(c:view().heli.rocket.hireAllowed, 'on offer'); T.check(not c:hireHeli('rocket'), 'the first press asks')
   local v = c:view().heli
   T.check(v.rocket.armed and not v.plane.armed and not v.armed, 'only its own button'); T.check(v.feedback:find('open ground', 1, true), 'and says what it needs')
-  T.check(c:hireHeli('rocket'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid'); T.eq(g.spawns[#g.spawns].config, heli.ROCKET.config, 'the rocket spawned')
+  T.check(c:hireHeli('rocket'), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start'); T.eq(g.spawns[#g.spawns].config, heli.ROCKET.config, 'the rocket spawned')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c:view().flash.title, 'ROCKET HIRED', 'told so'); v = c:view().heli
   T.eq(v.craft, 'Rocket', 'named so'); T.check(v.hired.rocket and not v.hired.plane, 'the HUD knows which')
@@ -277,7 +277,7 @@ do
   T.check(c:view().heli.bike.hireAllowed, 'on offer'); T.check(not c:hireHeli('bike'), 'the first press asks')
   local v = c:view().heli
   T.check(v.bike.armed and not v.plane.armed and not v.armed, 'only its own button'); T.check(v.feedback:find('Merick 500', 1, true), 'and names it')
-  T.check(c:hireHeli('bike'), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid'); T.eq(g.spawns[#g.spawns].config, heli.MERICK500.config, 'the Merick 500 spawned')
+  T.check(c:hireHeli('bike'), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start'); T.eq(g.spawns[#g.spawns].config, heli.MERICK500.config, 'the Merick 500 spawned')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c:view().flash.title, 'MERICK 500 HIRED', 'told so'); v = c:view().heli
   T.eq(v.craft, 'Merick 500', 'named so'); T.check(v.hired.bike and not v.hired.plane and not v.hired.rocket, 'the HUD knows which')
@@ -318,10 +318,10 @@ do
   local c, a, g = game(true, heli.FLYING_TRUCK)
   local v = c:view().heli
   T.check(v.truck, 'the flying truck'); T.eq(v.craft, 'Hover Rhino', 'named so'); T.check(v.installed, 'nothing to install')
-  T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 1000, 'for $1,000')
+  T.check(v.hireAllowed, 'on offer'); T.eq(v.fee, 0, 'free to test'); T.eq(v.testPay, 250, 'and pays $250')
   T.check(not c:hireHeli(), 'the first press asks')
   T.check(c:view().heli.feedback:find('Hover Rhino', 1, true) ~= nil, 'and says Hover Rhino')
-  T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 4000, '$1,000 paid')
+  T.check(c:hireHeli(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start')
   T.eq(g.spawns[#g.spawns].config, heli.FLYING_TRUCK.config, 'the flying truck spawned'); T.eq(g.model, 'us_semi', 'in place of the car')
   c:vehicleSpawned(); c:tick(0.1)
   T.eq(c.hire.stage, 'flying', 'flying'); T.check(c.hire.truck, 'a truck hire')
@@ -345,7 +345,7 @@ do
   T.check(not c:rhinoThrust('sideways', true), 'nothing else'); T.eq(#sent, 2, 'nothing sent for it')
   -- A crash: the same insurance as the helicopter's.
   c:tick(0.1); g.damage = heli.CRASH_DAMAGE + 1; c:tick(0.1)
-  T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 3000, '$1,000 insurance')
+  T.eq(c:view().flash.title, 'HOVER RHINO CRASHED', 'crashed'); T.eq(c.profile.progression.balance, 5000 - heli.CRASH_FEE, '$1,000 insurance')
 end
 
 -- The player's own Waler loads and unloads only on the ground; other vehicles are not asked.

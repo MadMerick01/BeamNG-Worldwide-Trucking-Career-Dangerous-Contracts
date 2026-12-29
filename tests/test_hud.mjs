@@ -1259,8 +1259,8 @@ test('Freeroam has its own tab under Street View, and its button goes sightseein
 test('the desk has its pages down its side, each with its tabs along the top, and Time Trials, Land Race, Mayday Rescue, Street View and Radio have their own', () => {
   const a = app()
   const pg = id => a.scope.pages.find(p => p.id === id)
-  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage']],
-    ['Relocate', ['relocate', 'prototype']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
+  assert.deepEqual(JSON.parse(JSON.stringify(a.scope.pages.map(p => [p.label, p.tabs]))), [['Jobs', ['town', 'route']], ['Garage', ['garage', 'prototype']],
+    ['Relocate', ['relocate']], ['Base', ['home']], ['World Tour', ['tour']], ['Mayday Rescue', ['mayday']], ['Time Trials', ['trials']], ['Land Race', ['race']],
     ['Street View', ['streetview']], ['Freeroam', ['freeroam']], ['Radio', ['radio']], ['Stickman GPS', ['stickman_gps']]])
   assert.deepEqual([...a.scope.mainPages.map(p => p.label)], ['Jobs', 'Garage', 'Relocate', 'Base', 'World Tour', 'Mayday Rescue'], 'the main pages, big')
   assert.deepEqual([...a.scope.minorPages.map(p => p.label)], ['Time Trials', 'Land Race', 'Street View', 'Freeroam', 'Radio', 'Stickman GPS'], 'the extras, in the smaller More list')
@@ -1273,8 +1273,9 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
   assert.deepEqual([...a.scope.pageTabs('jobs').map(t => t.id)], ['town', 'route'], 'in a town: Town first')
   a.scope.setPage(pg('travel')); assert.equal(a.scope.tab, 'relocate', 'a page opens on its first tab')
-  a.scope.setTab('prototype'); a.scope.setPage(pg('garage')); a.scope.setPage(pg('travel'))
-  assert.equal(a.scope.tab, 'prototype', 'or the one the player last had there')
+  a.scope.setTab('prototype'); a.scope.setPage(pg('travel')); assert.equal(a.scope.tab, 'relocate', 'Relocate is only for relocating')
+  a.scope.setPage(pg('garage'))
+  assert.equal(a.scope.tab, 'prototype', 'the Prototype Yard is on the Garage page, which opens on the tab the player last had there')
   a.scope.setPage(pg('trials')); assert.equal(a.scope.tab, 'trials', 'Time Trials is its own page')
   a.scope.setPage(pg('race')); assert.equal(a.scope.tab, 'race', 'and so is Land Race')
   assert.equal(a.scope.pageShown(pg('mayday')), false, 'no Mayday call: no Mayday Rescue page')
@@ -1285,7 +1286,7 @@ test('the desk has its pages down its side, each with its tabs along the top, an
   a.scope.setPage(pg('streetview')); assert.equal(a.scope.tab, 'streetview', 'Street View is its own page')
   a.scope.setPage(pg('radio')); assert.equal(a.scope.tab, 'radio', 'and so is Radio')
   a.state({ state: 'READY', arrived: true, town: { jobs: [] } })
-  assert.equal(a.scope.pageOf('prototype'), 'travel')
+  assert.equal(a.scope.pageOf('prototype'), 'garage')
   assert.equal(a.scope.pageAlert(pg('jobs')), false, 'no jobs: no mark')
   a.state({ state: 'READY', arrived: true, town: { jobs: [{ allowed: true }] } })
   assert.equal(a.scope.pageAlert(pg('jobs')), true, 'a page is marked when one of its tabs is')
@@ -1696,7 +1697,7 @@ test('Waler: the Prototype Yard hires it, and the hired card shows its keys', ()
   const tile = html.slice(html.indexOf('ef-shop-strip">'), html.indexOf('Parking bays<span>'))
   assert.match(tile, /setTab\('prototype'\)/, 'the Garage links to the Prototype Yard')
   assert.doesNotMatch(tile, /ng-click="hireHeli\(\)"/, 'the Garage no longer hires it directly')
-  assert.match(html, /'Hire EF-2 Waler' : data\.heli\.truck/); assert.match(html, /ef-packhorse-keys[^]{0,300}arrow keys/)
+  assert.match(html, /'Test EF-2 Waler' : data\.heli\.truck/); assert.match(html, /ef-packhorse-keys[^]{0,300}arrow keys/)
   const keys = html.slice(html.indexOf('ef-rhino-keys'), html.indexOf('ef-rhino-keys') + 700)
   assert.match(keys, /Thrust up \(Hover Rhino\)/); assert.match(keys, /Thrust down \(Hover Rhino\)/); assert.match(keys, /Gameplay/)
 })
@@ -1716,7 +1717,7 @@ test('Jahash: its Prototype Yard button hires it, and its hired card shows its k
   const tile = html.slice(html.indexOf('ef-shop-strip">'), html.indexOf('Parking bays<span>'))
   assert.doesNotMatch(tile, /ng-click="hirePlane\(\)"/, 'the Garage has no direct hire button')
   assert.match(html, /ng-if="data\.heli\.plane && !data\.heli\.hired && tab === 'prototype'"[^]*?ng-click="hirePlane\(\)" ng-disabled="!data\.heli\.plane\.hireAllowed"/, 'the Prototype Yard hires it')
-  assert.match(html, /ef-hire-plane[^]{0,2500}'Confirm hire' : 'Hire EF-3 Jahash'/); assert.match(html, /ef-jahash-keys[^]{0,300}starts the engine/)
+  assert.match(html, /ef-hire-plane[^]{0,2500}'Confirm test' : 'Test EF-3 Jahash'/); assert.match(html, /ef-jahash-keys[^]{0,300}starts the engine/)
 })
 test('Merick 500: the Prototype Yard hires it, and its hired card shows its keys', () => {
   const a = app()
@@ -1748,7 +1749,7 @@ test('Rocket: the Prototype Yard hires it, and its hired card shows its keys', (
   const tile = html.slice(html.indexOf('ef-shop-strip">'), html.indexOf('Parking bays<span>'))
   assert.doesNotMatch(tile, /ng-click="hireRocket\(\)"/, 'the Garage has no direct hire button')
   assert.match(html, /ng-if="data\.heli\.rocket && !data\.heli\.hired && tab === 'prototype'"[^]*?ng-click="hireRocket\(\)" ng-disabled="!data\.heli\.rocket\.hireAllowed"/, 'the Prototype Yard hires it')
-  assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm hire' : 'Hire EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,400}pre-flight check switches/)
+  assert.match(html, /ef-hire-rocket[^]{0,2500}'Confirm test' : 'Test EF-4 Rocket'/); assert.match(html, /ef-rocket-keys[^]{0,400}pre-flight check switches/)
 })
 test('Kelpie: the Prototype Yard hires it, then one button switches between the truck and the Kelpie, and Back to my car ends it', () => {
   const a = app()
@@ -1765,7 +1766,7 @@ test('Kelpie: the Prototype Yard hires it, then one button switches between the 
   assert.equal(a.commands.at(-1), fixed('kelpieSwitch()'), 'switch sent')
   a.scope.backToCar()
   assert.equal(a.commands.at(-1), fixed('backToCar()'), 'back sent')
-  assert.match(html, /ef-hire-kelpie[^]{0,2500}'Confirm hire' : 'Hire EF-5 Kelpie'/)
+  assert.match(html, /ef-hire-kelpie[^]{0,2500}'Confirm test' : 'Test EF-5 Kelpie'/)
   assert.match(html, /ef-kelpie-hired[^]{0,9000}Back in my truck/)
   // Its controls card: every key, and buttons that send the same controls into the Kelpie.
   for (const k of ['W', 'S', 'A / D', 'O', 'K', 'U', 'C']) assert.match(html, new RegExp('ef-kelpie-keys[^]{0,4000}>' + k + '</span>'), k + ' listed')
@@ -3362,4 +3363,14 @@ test('Simulation uses one industrial channel, suppresses duplicates and keeps Cl
     assert.equal(wav.readUInt16LE(20), 1)
     assert.equal(wav.readUInt32LE(24), 44100)
   }
+})
+
+test('each hire in the Prototype Yard has the vehicle selector picture beside its description', () => {
+  const yard = html.slice(html.indexOf(`ng-if="tab === 'prototype'"`))
+  for (const expr of ['data.heli.picture', 'data.heli.plane.picture', 'data.heli.rocket.picture', 'data.heli.bike.picture', 'data.heli.kelpie.picture'])
+    assert.ok(yard.includes(`<img class="ef-proto-pic" ng-if="${expr}" ng-src="{{${expr}}}"`), expr)
+  assert.ok(!yard.slice(0, yard.indexOf('Kelpie hired')).includes('beacon'), 'and no beacon talk in the hire cards')
+  const top = yard.slice(0, yard.indexOf('ef-proto-card'))
+  assert.ok(top.includes('Testing is free') && top.includes('{{data.rules.testPay}}'), 'the Yard says tests pay')
+  assert.ok(top.includes(`ng-click="openLink('discord')"`) && top.includes('Give feedback on Discord'), 'and asks for feedback on Discord, above the list')
 })

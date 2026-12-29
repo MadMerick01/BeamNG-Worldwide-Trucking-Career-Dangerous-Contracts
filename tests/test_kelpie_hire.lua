@@ -76,7 +76,7 @@ do
   T.check(c:view().heli.kelpie.feedback:find('east of you', 1, true) ~= nil, 'says where: ' .. c:view().heli.kelpie.feedback)
   T.eq(c.profile.progression.balance, 5000, 'nothing paid yet')
   local spawns = #g.spawns
-  T.check(c:hireKelpie(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'the hire fee paid')
+  T.check(c:hireKelpie(), 'hired'); T.eq(c.profile.progression.balance, 5000 - heli.HIRE_FEE, 'free to start')
   local boat = g.boats[1]
   T.eq(boat.model, 'ef_kelpie', 'the Kelpie'); T.eq(boat.config, kelpie.BOAT.config, 'its config')
   T.eq(boat.z, 2 + kelpie.CENTRE_HEIGHT + kelpie.DROP_METRES, 'put down floating')

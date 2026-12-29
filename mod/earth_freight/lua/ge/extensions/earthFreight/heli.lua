@@ -8,8 +8,19 @@ local M = {}
 M.MOD_NAME = 'Revamped Bell 407'
 M.MOD_AUTHOR = 'stefan750'
 M.MOD_PAGE = 'https://www.beamng.com/threads/revamped-bell-407-with-weapons.98195/'
--- A hire lasts until the player is back in their car; hiring again costs the fee again.
-M.HIRE_FEE = 1000
+-- Prototypes are tested, not hired (MadMerick, 30 Dec 2026; a hire was $1,000 as often as they liked before): a test is
+-- free to start (HIRE_FEE), and pays TEST_PAY into the career when the player comes back with Back to my car after at
+-- least TEST_SECONDS, without crashing, so players try them all. Each prototype can be tested once a day, by the
+-- player's own calendar.
+M.HIRE_FEE = 0
+M.TEST_PAY, M.TEST_SECONDS = 250, 180   -- $5,000 at first; $250 since MadMerick, 30 Dec 2026
+
+-- The day a test counts for: the player's local date, so each prototype opens again at midnight.
+function M.today(now) return os.date('%Y-%m-%d', now) end
+-- Which prototype a hire of which is ('heli' for the Waler or the helicopter in its place), as the save keeps it.
+function M.testKey(which)
+  return (which == 'plane' or which == 'rocket' or which == 'bike' or which == 'kelpie') and which or 'heli'
+end
 -- A crash ends the hire, and costs this (or all the player's money, if less).
 M.CRASH_FEE = 1000
 -- This much new damage within CRASH_SECONDS is a crash: half of what BeamNG calls major. Knocks, scrapes and hard
@@ -36,7 +47,7 @@ M.START_SECONDS = 2
 -- The hire is MadMerick's own helicopter, the EF-2 Waler (25 Dec), shipped with this mod. It flies itself
 -- up from its own controller (vehicles/ef_packhorse/lua/controller/efHeliFlight.lua): the I key starts its engines.
 M.PACKHORSE = { model = 'ef_packhorse', key = 'lifter', config = 'vehicles/ef_packhorse/lifter.pc', name = 'Waler' }
--- What the Shop's Hire EF-2 Waler button and the tab beside Relocate hire, online or not. M.FLYING_TRUCK brings the
+-- What the Shop's Hire EF-2 Waler button and the Prototype Yard (a tab of the Garage page) hire, online or not. M.FLYING_TRUCK brings the
 -- Hover Rhino back, and nil the Bell 407.
 M.HIRE = M.PACKHORSE
 -- Hired beside it, by the Hire EF-3 Jahash button: MadMerick's own bush plane, empty, as a hire carries no freight. It
@@ -50,6 +61,13 @@ M.STANDS, M.CLEAR_METRES = 9, 30
 -- And the Merick 500, MadMerick's 1987-style 500 cc two-stroke dirt bike (tools/merick500), an early test version in the
 -- Prototype Yard: the same price and rules. It rides on the ground, so a hire of it never finds a beacon.
 M.MERICK500 = { model = 'merick500', key = 'merick500', config = 'vehicles/merick500/merick500.pc', name = 'Merick 500' }
+-- The picture the game's vehicle selector shows for a config: the JPG beside its .pc file. The Prototype Yard shows it
+-- beside each hire (MadMerick, 30 Dec 2026). Nil for a config the game holds no file for.
+function M.picture(config)
+  local path = config and config.config
+  if type(path) ~= 'string' or not path:match('%.pc$') then return nil end
+  return '/' .. path:gsub('%.pc$', '.jpg')
+end
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
 
