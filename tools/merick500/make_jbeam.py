@@ -49,25 +49,25 @@ def mirror(name, p, kilos, group, **extra):
     node(name + 'r', (-abs(p[0]), p[1], p[2]), kilos, group, **extra)
 
 
-RIGID = {'beamType': '|NORMAL', 'beamSpring': 3.0e5, 'beamDamp': 25, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
-JOINT = {'beamType': '|NORMAL', 'beamSpring': 4.0e5, 'beamDamp': 40, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+RIGID = {'beamType': '|NORMAL', 'beamSpring': 8.0e5, 'beamDamp': 60, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+JOINT = {'beamType': '|NORMAL', 'beamSpring': 1.0e6, 'beamDamp': 80, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 
 # ---------------------------------------------------------------- frame and engine (one stiff body, 70 kg)
 F = 'mx_frame'
-node('hb', on_axis(G.BOTTOM_S), 3.0, F)
-node('ht', on_axis(G.TOP_S), 3.0, F)
-mirror('tt', (0.08, -0.08, 0.93), 2.5, F)       # top tubes under the tank
-mirror('sa', (0.10, 0.28, 0.90), 2.0, F)        # seat rails
-mirror('sb', (0.09, 0.66, 0.88), 1.0, F)        # end of the rear fender
-node('dt', (0, -0.36, 0.62), 2.0, F)            # down tube
+node('hb', on_axis(G.BOTTOM_S), 4.0, F)
+node('ht', on_axis(G.TOP_S), 4.0, F)
+mirror('tt', (0.08, -0.08, 0.93), 3.5, F)       # top tubes under the tank
+mirror('sa', (0.10, 0.28, 0.90), 3.0, F)        # seat rails
+mirror('sb', (0.09, 0.66, 0.88), 2.0, F)        # end of the rear fender
+node('dt', (0, -0.36, 0.62), 3.0, F)            # down tube
 mirror('ca', (0.07, -0.20, 0.36), 2.5, F)       # cradle, front bottom
 mirror('cb', (0.07, 0.10, 0.35), 2.5, F)        # cradle, rear bottom (330 mm ground clearance)
-mirror('pv', (0.085, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 2.0, F)   # swingarm pivots
-mirror('up', (0.08, 0.10, 0.80), 2.0, F)        # uprights behind the engine
+mirror('pv', (0.085, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 3.0, F)   # swingarm pivots
+mirror('up', (0.08, 0.10, 0.80), 3.0, F)        # uprights behind the engine
 node('st', (0, 0.04, 0.80), 6.0, F)             # top of the shock
-mirror('ea', (0.09, -0.08, 0.50), 5.5, F)       # the engine: 30 kg, low in the cradle
-mirror('eb', (0.09, 0.04, 0.62), 5.5, F)
+mirror('ea', (0.09, -0.08, 0.50), 3.5, F)       # the engine: 30 kg, low in the cradle
+mirror('eb', (0.09, 0.04, 0.62), 3.5, F)
 mirror('fp', (0.19, 0.10, 0.40), 4.0, F)        # foot pegs, with the rider's boots
 FRAME = [n for n in nodes]
 pairs(RIGID, FRAME, 0.55)
@@ -92,7 +92,7 @@ STEER_ARM = 0.16
 for side, sx in (('l', 1), ('r', -1)):
     clamp = P('ct' + side)
     anchor = add(clamp, mul(G.N, -STEER_ARM))            # behind the clamp, along the forks' square
-    node('hs' + side, anchor, 1.0, F)
+    node('hs' + side, anchor, 2.0, F)
 for side in 'lr':
     pairs(RIGID, ['hs' + side] + [n for n in FRAME if dist(P(n), P('hs' + side)) < 0.6], 0.6)
 
@@ -116,7 +116,7 @@ def ram_limits(side):
     return left, right      # mx_steer -1 (left) and +1 (right)
 
 
-STEER = {'beamSpring': 4.0e5, 'beamDamp': 100, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'inRate': 6, 'outRate': 6}
+STEER = {'beamSpring': 8.0e5, 'beamDamp': 200, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'inRate': 6, 'outRate': 6}
 hydros = []
 for side in 'lr':
     at_left, at_right = ram_limits(side)
@@ -173,10 +173,15 @@ arm_dir = [(r - p) / dist(G.REAR_AXLE, pivot) for r, p in zip(G.REAR_AXLE, pivot
 link_at = add(pivot, mul(arm_dir, 0.36), (0, 0, 0.05))
 node('lk', link_at, 6.0, S_)
 node('am', add(pivot, mul(arm_dir, 0.45), (0, 0, 0.02)), 1.0, S_)
-for n in ('arl', 'arr', 'lk', 'am'):
+# The arm's pivots, axle and link nearly share one plane, so on their own it could fold and lay the wheel flat
+# (MadMerick, 30 Dec). Two braces under the arm, wide and well below it, make it a box that can't twist.
+for side, sx in (('l', 1), ('r', -1)):
+    node('ab' + side, add(pivot, mul(arm_dir, 0.55), (sx * 0.075, 0, -0.13)), 1.2, S_, collision=False)
+ARM = ['arl', 'arr', 'lk', 'am', 'abl', 'abr']
+for n in ARM:
     for p in ('pvl', 'pvr'):
         beam(JOINT, n, p)
-pairs(JOINT, ['arl', 'arr', 'lk', 'am'], 2.0)
+pairs(JOINT, ARM, 2.0)
 
 
 def rear_leverage():
@@ -218,7 +223,7 @@ def pose(name, stand, fore, side):
 
 # Keep the rider connected after mx_rider releases the bike. Only the pose
 # rams and the external grip/peg constraints belong to that break group.
-BONE = dict(RIGID, beamSpring=85000, beamDamp=105)
+BONE = dict(RIGID, beamSpring=200000, beamDamp=105)   # firm, so the rider holds themselves up
 GUIDE = dict(BONE, beamSpring=1200, beamDamp=35)
 CUFF = dict(BONE, beamSpring=180000, beamDamp=75)
 CONTACT = dict(CUFF, breakGroup=R_)
@@ -232,7 +237,7 @@ beam(BONE, 'rhl', 'rhr')
 node('rsp', (0, .04, 1.53), 2, UPPER_BODY, collision=False)
 for tag, sign in [('l', 1), ('r', -1)]:
     node('rs'+tag, (.19*sign, -.10, 1.615), 2, UPPER_BODY, collision=False)
-    beam(dict(BONE, beamSpring=12000), 'rs'+tag, 'rh'+tag)
+    beam(dict(BONE, beamSpring=60000), 'rs'+tag, 'rh'+tag)
     beam(GUIDE, 'rt', 'rh'+tag)
     beam(GUIDE, 'rsp', 'rh'+tag)
 pairs(dict(BONE, beamSpring=230000), ['rt','rsp','rsl','rsr'], 1)
@@ -265,7 +270,7 @@ for tag, sign in [('l', 1), ('r', -1)]:
     # impossible reach at full steering lock or opposite lean.
     for joint, root, end, pole in [('reln'+tag,'rs'+tag,hand,'rh'+tag),
                                     ('rk'+tag,'rh'+tag,foot,'rs'+tag)]:
-        beam(dict(BONE, beamSpring=18000), joint, root)
+        beam(dict(BONE, beamSpring=60000), joint, root)
         beam(BONE, joint, end)
         beam(GUIDE, joint, pole)
     RIDER_MESHES['arm'+tag] = [UPPER_BODY, arm, glove]
@@ -318,9 +323,9 @@ WHEEL = {
     'enableTreadReinfBeams': True, 'enableTirePeripheryReinfBeams': True, 'disableMeshBreaking': True,
     'disableHubMeshBreaking': True, 'enableHubcaps': False, 'axleBeams': [], 'selfCollision': False, 'collision': True,
     'hubNodeWeight': 0.10, 'hubNodeMaterial': '|NM_METAL', 'hubFrictionCoef': 0.5,
-    'hubTreadBeamSpring': 1.6e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 1.6e5, 'hubPeripheryBeamDamp': 1.0,
-    'hubSideBeamSpring': 1.6e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
-    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.0e5, 'wheelSideBeamDampExpansion': 20,
+    'hubTreadBeamSpring': 3.0e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 3.0e5, 'hubPeripheryBeamDamp': 1.0,
+    'hubSideBeamSpring': 3.0e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
+    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.6e5, 'wheelSideBeamDampExpansion': 20,
     'wheelSideTransitionZone': 0.06, 'wheelSideBeamPrecompression': 0.99,
     'wheelSideReinfBeamSpring': 9000, 'wheelSideReinfBeamDamp': 15,
     'wheelTreadBeamSpring': 50000, 'wheelTreadBeamDamp': 35, 'wheelTreadBeamPrecompression': 0.99,
@@ -460,7 +465,7 @@ def section():
 # as if all pulled the same way, and keep well inside both, so a bike that passes stays together (MadMerick, 30 Dec:
 # it came apart as it spawned).
 STEP_S = 1 / 2000
-MOST_STIFF = 1.2e7           # the stiffest node on the Jahash, which flies fine, is 1.05e7
+MOST_STIFF = 2.0e7           # under half of what came apart (5.3e7); the Jahash's stiffest node is 1.05e7
 MOST_DAMP = 1.2              # c * step / m; the Jahash's landing gear reaches 1.7
 HUB_BEAMS, TYRE_BEAMS = 6, 12    # beams on one wheel node, counted from how the game builds a pressure wheel
 
