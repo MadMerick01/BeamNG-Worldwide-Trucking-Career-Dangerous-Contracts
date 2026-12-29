@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 553 · 29 Dec 2026
+
+- **Fixed: you can now get off the Kelpie's first stairs into the crew house.** The second staircase used to hang right over the top of the first one. There's now a landing between them.
+- Fixed: the Kelpie's radar scanner now stays on its post instead of floating off it.
+
 ## Build 552 · 29 Dec 2026
 
 - **Changing parts with a trailer hitched no longer wrecks your truck.** Changing a part, or undoing a parts bill, puts the truck down again under the trailer, and a heavy load like a full tanker could yank it hard enough to bill it as a write-off. For 15 seconds after that, the jolt isn't counted as damage on the truck or the trailer. Your saves still work.
