@@ -1,4 +1,4 @@
-"""Where everything on the MX500 is, in metres, from the 1987 spec sheet (tools/mx500/specs-1987.md).
+"""Where everything on the Merick 500 is, in metres, from the 1987 spec sheet (tools/merick500/specs-1987.md).
 
 Game axes: x is the bike's left, y points back (the front is -y), z is up, the ground is z = 0.
 Every point is given with the bike standing unloaded, suspension fully out. The model and the frame both read this file.

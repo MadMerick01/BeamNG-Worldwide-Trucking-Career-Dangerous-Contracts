@@ -36,7 +36,7 @@ function M.attach(c)
     if self.hire and not self.hire.sightseeing and not self.hire.trial then return self.hire.craft or 'helicopter' end
     if which == 'plane' then return heli.JAHASH.name end
     if which == 'rocket' then return heli.ROCKET.name end
-    if which == 'bike' then return heli.MX500.name end
+    if which == 'bike' then return heli.MERICK500.name end
     local shipped = self:shippedHire()
     return shipped and shipped.name or 'helicopter'
   end
@@ -50,7 +50,7 @@ function M.attach(c)
   function c:heliConfig(which)
     if which == 'plane' then return heli.JAHASH end
     if which == 'rocket' then return heli.ROCKET end
-    if which == 'bike' then return heli.MX500 end
+    if which == 'bike' then return heli.MERICK500 end
     if self:shippedHire() then return self:shippedHire() end
     if self.heliFound == nil and self.garage and self.garage.configs then
       local list = self.garage:configs()
@@ -59,7 +59,7 @@ function M.attach(c)
     return self.heliFound or nil
   end
 
-  -- Why a helicopter (or the Jahash, the rocket or the MX500, when which is 'plane', 'rocket' or 'bike') cannot be hired now, or nil when it can.
+  -- Why a helicopter (or the Jahash, the rocket or the Merick 500, when which is 'plane', 'rocket' or 'bike') cannot be hired now, or nil when it can.
   function c:hireProblem(which)
     if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.aircraft then
       return 'Heli flights are unavailable right now.'
@@ -144,7 +144,7 @@ function M.attach(c)
   end
 
   -- Hire helicopter: the first press asks to confirm. The helicopter takes the car's place where it
-  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead, 'rocket' the rocket, 'bike' the MX500.
+  -- stands; the car, its job and its fuel wait for Back to my car. which = 'plane' hires the Jahash instead, 'rocket' the rocket, 'bike' the Merick 500.
   function c:hireHeli(which)
     which = (which == 'plane' or which == 'rocket' or which == 'bike') and which or 'heli'
     local problem = self:hireProblem(which)
@@ -169,9 +169,9 @@ function M.attach(c)
       spot = location.copy(self.lastSample), carDamage = self:carDamageNow(),
       fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0,
       truck = config == heli.FLYING_TRUCK or nil, packhorse = config == heli.PACKHORSE or nil, plane = config == heli.JAHASH or nil,
-      rocket = config == heli.ROCKET or nil, bike = config == heli.MX500 or nil,
+      rocket = config == heli.ROCKET or nil, bike = config == heli.MERICK500 or nil,
       craft = (config == heli.FLYING_TRUCK or config == heli.PACKHORSE or config == heli.JAHASH or config == heli.ROCKET
-        or config == heli.MX500) and config.name or nil }
+        or config == heli.MERICK500) and config.name or nil }
     -- The car's weight and tank reading go with it.
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
     local ok, why, detail = self.garage:spawnConfig(config.model, config.config)
@@ -379,7 +379,7 @@ function M.attach(c)
           return
         end
         if h.bike then
-          self:showFlash('delivered', 'MX500 HIRED', 'Ride it like any bike: W is the gas, S the brake, A and D steer and'
+          self:showFlash('delivered', 'MERICK 500 HIRED', 'Ride it like any bike: W is the gas, S the brake, A and D steer and'
             .. ' the gears work as usual. Numpad 8, 2, 4 and 6 or a joystick lean the rider forward, back and to the sides, on'
             .. ' the ground and in the air. Shift+N changes the riding help. Press Back to my car on Mad Merick\'s Prototype'
             .. ' Yard when you are done.')
@@ -536,7 +536,7 @@ function M.attach(c)
       out.rocket = { name = heli.ROCKET.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
         clearMetres = heli.CLEAR_METRES, arc = self:rocketSiteView(current) }
       problem = self:hireProblem('bike')
-      out.bike = { name = heli.MX500.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'bike' }
+      out.bike = { name = heli.MERICK500.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'bike' }
       out.kelpie = self:kelpieView()
       return out
     end

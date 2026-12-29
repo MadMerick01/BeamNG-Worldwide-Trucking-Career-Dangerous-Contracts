@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the MX500's sound from scratch: a 500 cc two-stroke single on an expansion chamber. No recordings are used.
+"""Makes the Merick 500's sound from scratch: a 500 cc two-stroke single on an expansion chamber. No recordings are used.
 
     python src/make_sounds.py
 
@@ -19,7 +19,7 @@ import numpy as np
 RATE = 44100
 ROOT = Path(__file__).resolve().parents[2]
 MOD = ROOT / 'mod' / 'earth_freight'
-SND = 'art/sound/mx500'
+SND = 'art/sound/merick500'
 rng = np.random.default_rng(500)
 
 ON_RPM = [1500, 2000, 2600, 3200, 3900, 4600, 5300, 5900, 6500, 7100, 7700]
@@ -202,7 +202,7 @@ def make_blend(name, maker):
             save_wav(MOD / rel, y / peak * 0.92)
             rows[kind].append([rel, real])
     blend = {'header': {'version': 1}, 'eventName': 'event:>Engine>default', 'samples': [rows['off'], rows['on']]}
-    out = MOD / 'art/sound/blends' / f'mx500_{name}.sfxBlend2D.json'
+    out = MOD / 'art/sound/blends' / f'merick500_{name}.sfxBlend2D.json'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(blend, indent=1))
     print('wrote', out, len(rows['off']) + len(rows['on']), 'loops')
@@ -235,8 +235,8 @@ def main():
     loops_e, peak_e = make_blend('engine', engine)
     save_wav(MOD / SND / 'kickstart.wav', kickstart())
     save_wav(MOD / SND / 'shutoff.wav', shutoff())
-    save_wav(ROOT / 'dist' / 'mx500-sound-demo.wav', demo(loops_x, peak_x, loops_e, peak_e))
-    print('wrote the kick start, the shut-off and dist/mx500-sound-demo.wav')
+    save_wav(ROOT / 'dist' / 'merick500-sound-demo.wav', demo(loops_x, peak_x, loops_e, peak_e))
+    print('wrote the kick start, the shut-off and dist/merick500-sound-demo.wav')
 
 
 if __name__ == '__main__':

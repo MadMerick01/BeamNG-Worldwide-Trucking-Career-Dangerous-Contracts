@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the MX500's frame, suspension, engine and rider (mx500.jbeam) and its configuration files, from geometry.py.
+"""Writes the Merick 500's frame, suspension, engine and rider (merick500.jbeam) and its configuration files, from geometry.py.
 
     python src/make_jbeam.py
 
-Built from scratch for MadMerick's classic dirt bike, modelled on the 1987 CR500R spec sheet (tools/mx500/specs-1987.md).
+Built from scratch for MadMerick's classic dirt bike, modelled on the 1987 CR500R spec sheet (tools/merick500/specs-1987.md).
 The frame is one stiff body. The forks are two legs sliding on rails, 305 mm of travel. The swingarm pivots on the
 frame and pushes a single shock through a rising-rate spring, 320 mm at the wheel. The rider is a weighted body that
-lua/controller/mx500Ride.lua moves (standing, sitting, leaning any way), and throws off the bike in a real crash.
+lua/controller/merick500Ride.lua moves (standing, sitting, leaning any way), and throws off the bike in a real crash.
 """
 import json
 import sys
@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import geometry as G  # noqa: E402
 from geometry import add, dist, mul, on_axis  # noqa: E402
 
-OUT = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/mx500'
+OUT = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/merick500'
 STEER_DEG = 32            # full lock each way
 
 nodes = {}                # name: (x, y, z, kilos, group, extra)
@@ -198,7 +198,7 @@ suspension('st', 'lk', G.REAR_TRAVEL / LEV, REAR_WHEEL_RATE * LEV ** 2, 120 * LE
 
 # ---------------------------------------------------------------- the rider (70 kg), thrown off in a crash
 # The rider isn't drawn, but their weight is real and moves: two hips and a chest (head and arms with it), each held
-# over the bike by rams to the frame. mx500Ride.lua works out where the body should be (standing or sitting, forwards or
+# over the bike by rams to the frame. merick500Ride.lua works out where the body should be (standing or sitting, forwards or
 # back, left or right) and sets each ram's length through its own electric, mx_p1, mx_p2 and so on. Ram i's length is
 # rest * (1 + k * mx_pi). The knees stay clamped to the tank, as the article on body position says to.
 R_ = 'mx_rider'
@@ -286,16 +286,16 @@ ENGINE = {
     'maxTorqueRating': 120, 'maxOverTorqueDamage': 200,
     # our own two-stroke sound (make_sounds.py): the pipe at the exhaust, clatter and intake at the engine
     'soundConfig': 'soundConfig', 'soundConfigExhaust': 'soundConfigExhaust',
-    'starterSample': 'art/sound/mx500/kickstart.wav', 'starterSampleExhaust': 'art/sound/mx500/kickstart.wav',
-    'shutOffSampleEngine': 'art/sound/mx500/shutoff.wav', 'shutOffSampleExhaust': 'art/sound/mx500/shutoff.wav',
+    'starterSample': 'art/sound/merick500/kickstart.wav', 'starterSampleExhaust': 'art/sound/merick500/kickstart.wav',
+    'shutOffSampleEngine': 'art/sound/merick500/shutoff.wav', 'shutOffSampleExhaust': 'art/sound/merick500/shutoff.wav',
     'starterVolume': 0.8, 'starterVolumeExhaust': 0.4, 'shutOffVolumeEngine': 0.7, 'shutOffVolumeExhaust': 0.7,
     'idleRPMStartRate': 0.6, 'idleRPMStartCoef': 1.4,
 }
-SOUND_ENGINE = {'sampleName': 'mx500_engine', 'mainGain': -4, 'onLoadGain': 1, 'offLoadGain': 0.6, 'minLoadMix': 0,
+SOUND_ENGINE = {'sampleName': 'merick500_engine', 'mainGain': -4, 'onLoadGain': 1, 'offLoadGain': 0.6, 'minLoadMix': 0,
                 'maxLoadMix': 1, 'intakeMuffling': 0.2, 'lowShelfGain': 0, 'lowShelfFreq': 200, 'eqLowGain': 0,
                 'eqLowFreq': 700, 'eqLowWidth': 0.1, 'eqHighGain': 0, 'eqHighFreq': 3000, 'eqHighWidth': 0.1,
                 'highShelfGain': 0, 'highShelfFreq': 6000, 'fundamentalFrequencyCylinderCount': 2, 'eqFundamentalGain': 0}
-SOUND_EXHAUST = {**SOUND_ENGINE, 'sampleName': 'mx500_exhaust', 'mainGain': 4, 'offLoadGain': 0.85, 'lowShelfGain': 2,
+SOUND_EXHAUST = {**SOUND_ENGINE, 'sampleName': 'merick500_exhaust', 'mainGain': 4, 'offLoadGain': 0.85, 'lowShelfGain': 2,
                  'eqFundamentalGain': 2}
 GEARS = [-1, 0, 16.16, 12.76, 10.55, 8.74, 7.25]       # engine turns per rear-wheel turn (specs-1987.md)
 FINAL = 14 / 48 * 48 / 14                              # kept in the gears above, so the chain is 1:1
@@ -323,7 +323,7 @@ def section():
     jhydros = [['id1:', 'id2:']] + hydros
 
     part = {
-        'information': {'authors': 'MadMerick', 'name': 'MX500 (1987 two-stroke motocross)', 'value': 4200},
+        'information': {'authors': 'MadMerick', 'name': 'Merick 500 (1987 two-stroke motocross)', 'value': 4200},
         'slotType': 'main',
         'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['car', 'cbr', 'cal', 'ttr']],
         'cameraExternal': {'distance': 3.6, 'distanceMin': 1.8, 'offset': {'x': 0, 'y': 0.1, 'z': 0.8}, 'fov': 65},
@@ -331,8 +331,8 @@ def section():
                       ['$mx_help', 'range', '', 'Riding', 1, 0, 2, 'Riding help',
                        '0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.',
                        {'stepDis': 1}]],
-        'controller': [['fileName'], ['mx500Ride', {}]],
-        'mx500Ride': {'maxLeanDeg': 46, 'help': '$mx_help', 'steerSign': 1,
+        'controller': [['fileName'], ['merick500Ride', {}]],
+        'merick500Ride': {'maxLeanDeg': 46, 'help': '$mx_help', 'steerSign': 1,
                       'pose': {k: list(v) for k, v in POSE.items()},
                       'frame': {f: list(P(f)) for f in sorted({l['frame'] for l in LINKS})},
                       'move': {'standUp': STAND_UP, 'standFwd': STAND_FWD, 'hipFwd': HIP_FWD, 'chestFwd': CHEST_FWD,
@@ -356,16 +356,16 @@ def section():
         'energyStorage': [['type', 'name'], ['fuelTank', 'mainTank']],
         'mainTank': {'energyType': 'gasoline', 'fuelCapacity': 9, 'startingFuelCapacity': 9},
         'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'],
-                       ['mx500_frame', ['mx_frame'], []],
-                       ['mx500_forkupper', ['mx_forkupper'], []],
-                       ['mx500_forklower', ['mx_forklower'], []],
-                       ['mx500_swingarm', ['mx_swingarm'], []],
-                       ['mx500_gaiters', ['mx_forkupper', 'mx_forklower'], []],
-                       ['mx500_shock', ['mx_frame', 'mx_swingarm'], []],
-                       ['mx500_wheel_F', ['mx_wheel_F'], []],
-                       ['mx500_tire_F', ['mx_tire_F'], []],
-                       ['mx500_wheel_R', ['mx_wheel_R'], []],
-                       ['mx500_tire_R', ['mx_tire_R'], []]],
+                       ['merick500_frame', ['mx_frame'], []],
+                       ['merick500_forkupper', ['mx_forkupper'], []],
+                       ['merick500_forklower', ['mx_forklower'], []],
+                       ['merick500_swingarm', ['mx_swingarm'], []],
+                       ['merick500_gaiters', ['mx_forkupper', 'mx_forklower'], []],
+                       ['merick500_shock', ['mx_frame', 'mx_swingarm'], []],
+                       ['merick500_wheel_F', ['mx_wheel_F'], []],
+                       ['merick500_tire_F', ['mx_tire_F'], []],
+                       ['merick500_wheel_R', ['mx_wheel_R'], []],
+                       ['merick500_tire_R', ['mx_tire_R'], []]],
         # the rider has weight and leans the bike, but isn't drawn: only the bike is seen (MadMerick, 29 Dec)
         'rails': rails,
         'slidenodes': slidenodes,
@@ -374,20 +374,20 @@ def section():
         'hydros': jhydros,
         'pressureWheels': pressure,
     }
-    return {'mx500': part}
+    return {'merick500': part}
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / 'mx500.jbeam').write_text(json.dumps(section(), indent=1))
+    (OUT / 'merick500.jbeam').write_text(json.dumps(section(), indent=1))
     (OUT / 'info.json').write_text(json.dumps({
-        'Name': 'MX500', 'Brand': 'Earth Freight', 'Type': 'Car', 'Body Style': 'Motorcycle', 'Derby Class': 'N/A',
+        'Name': '500', 'Brand': 'Merick', 'Type': 'Car', 'Body Style': 'Motorcycle', 'Derby Class': 'N/A',
         'Country': 'Australia', 'Description': 'A 1987-style 500 cc two-stroke motocross bike, built for big jumps.',
-        'Author': 'MadMerick', 'Years': {'min': 1987, 'max': 1987}, 'default_pc': 'mx500',
+        'Author': 'MadMerick', 'Years': {'min': 1987, 'max': 1987}, 'default_pc': 'merick500',
         'paints': {'Race Red': {'baseColor': [0.78, 0.06, 0.04, 1.2], 'metallic': 0, 'roughness': 0.5, 'clearcoat': 1,
                                 'clearcoatRoughness': 0.05}}}, indent=1))
-    (OUT / 'mx500.pc').write_text(json.dumps({'format': 2, 'model': 'mx500', 'mainPartName': 'mx500', 'parts': {}, 'vars': {}}, indent=1))
-    (OUT / 'info_mx500.json').write_text(json.dumps({'Configuration': 'Stock 1987', 'Config Type': 'Factory', 'Value': 4200,
+    (OUT / 'merick500.pc').write_text(json.dumps({'format': 2, 'model': 'merick500', 'mainPartName': 'merick500', 'parts': {}, 'vars': {}}, indent=1))
+    (OUT / 'info_merick500.json').write_text(json.dumps({'Configuration': 'Stock 1987', 'Config Type': 'Factory', 'Value': 4200,
                                                      'Years': {'min': 1987, 'max': 1987}}, indent=1))
     stiff = {}
     for props, a, b, extra in beams:

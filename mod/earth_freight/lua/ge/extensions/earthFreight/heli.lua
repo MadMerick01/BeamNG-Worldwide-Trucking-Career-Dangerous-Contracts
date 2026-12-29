@@ -47,9 +47,9 @@ M.RUNWAY_METRES = 300
 -- the game goes by is STANDS metres up, and it wants CLEAR_METRES of open ground all round.
 M.ROCKET = { model = 'ef_rocket', key = 'test', config = 'vehicles/ef_rocket/test.pc', name = 'Rocket' }
 M.STANDS, M.CLEAR_METRES = 9, 30
--- And the MX500, MadMerick's 1987-style 500 cc two-stroke dirt bike (tools/mx500), an early test version in the
+-- And the Merick 500, MadMerick's 1987-style 500 cc two-stroke dirt bike (tools/merick500), an early test version in the
 -- Prototype Yard: the same price and rules. It rides on the ground, so a hire of it never finds a beacon.
-M.MX500 = { model = 'mx500', key = 'mx500', config = 'vehicles/mx500/mx500.pc', name = 'MX500' }
+M.MERICK500 = { model = 'merick500', key = 'merick500', config = 'vehicles/merick500/merick500.pc', name = 'Merick 500' }
 M.START_COMMAND = 'if not extensions.earthFreightHover then extensions.load("earthFreightHover") end '
   .. 'if extensions.earthFreightHover then extensions.earthFreightHover.start() end'
 

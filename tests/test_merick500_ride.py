@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The MX500 dirt bike's riding (MadMerick's bike, tools/mx500): checks mx500Ride.lua in a pretend game: it loads, steers the right way, moves the rider's weight the right way, and
+"""The Merick 500 dirt bike's riding (MadMerick's bike, tools/merick500): checks merick500Ride.lua in a pretend game: it loads, steers the right way, moves the rider's weight the right way, and
 pushes the right way in the air at each level of riding help.
 
-    python -m unittest tests/test_mx500_ride.py
+    python -m unittest tests/test_merick500_ride.py
 """
 import json
 import math
@@ -15,8 +15,8 @@ except ImportError:
     from lupa import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[1] / 'mod' / 'earth_freight'
-LUA = ROOT / 'vehicles/mx500/lua/controller/mx500Ride.lua'
-JBEAM = ROOT / 'vehicles/mx500/mx500.jbeam'
+LUA = ROOT / 'vehicles/merick500/lua/controller/merick500Ride.lua'
+JBEAM = ROOT / 'vehicles/merick500/merick500.jbeam'
 
 WORLD = r'''
 vec3 = {}
@@ -89,7 +89,7 @@ def main():
     lua = LuaRuntime()
     lua.execute(WORLD)
     ride = lua.execute(LUA.read_text())
-    params = json.loads(JBEAM.read_text())['mx500']['mx500Ride']
+    params = json.loads(JBEAM.read_text())['merick500']['merick500Ride']
     params['help'] = 1
     ride.init(to_lua(lua, params))
     calm = dict(steering_input=0, throttle_input=0, brake_input=0, mx_fore_input=0, mx_side_input=0)
@@ -138,8 +138,8 @@ class Ride(unittest.TestCase):
         main()
 
     def test_the_lean_stick_has_keys_and_sticks(self):
-        folder = ROOT / 'vehicles/mx500'
-        text = (folder / 'input_actions_mx500.json').read_text()
+        folder = ROOT / 'vehicles/merick500'
+        text = (folder / 'input_actions_merick500.json').read_text()
         for action in ('mx_fore', 'mx_side', 'mx_fore_fwd', 'mx_fore_back', 'mx_side_left', 'mx_side_right', 'mx_help'):
             self.assertIn('"' + action + '"', text)
         keys = json.loads((folder / 'inputmaps/keyboard.json').read_text())['bindings']

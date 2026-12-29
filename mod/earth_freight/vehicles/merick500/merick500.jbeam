@@ -1,8 +1,8 @@
 {
- "mx500": {
+ "merick500": {
   "information": {
    "authors": "MadMerick",
-   "name": "MX500 (1987 two-stroke motocross)",
+   "name": "Merick 500 (1987 two-stroke motocross)",
    "value": 4200
   },
   "slotType": "main",
@@ -62,11 +62,11 @@
     "fileName"
    ],
    [
-    "mx500Ride",
+    "merick500Ride",
     {}
    ]
   ],
-  "mx500Ride": {
+  "merick500Ride": {
    "maxLeanDeg": 46,
    "help": "$mx_help",
    "steerSign": 1,
@@ -379,10 +379,10 @@
    "maxOverTorqueDamage": 200,
    "soundConfig": "soundConfig",
    "soundConfigExhaust": "soundConfigExhaust",
-   "starterSample": "art/sound/mx500/kickstart.wav",
-   "starterSampleExhaust": "art/sound/mx500/kickstart.wav",
-   "shutOffSampleEngine": "art/sound/mx500/shutoff.wav",
-   "shutOffSampleExhaust": "art/sound/mx500/shutoff.wav",
+   "starterSample": "art/sound/merick500/kickstart.wav",
+   "starterSampleExhaust": "art/sound/merick500/kickstart.wav",
+   "shutOffSampleEngine": "art/sound/merick500/shutoff.wav",
+   "shutOffSampleExhaust": "art/sound/merick500/shutoff.wav",
    "starterVolume": 0.8,
    "starterVolumeExhaust": 0.4,
    "shutOffVolumeEngine": 0.7,
@@ -391,7 +391,7 @@
    "idleRPMStartCoef": 1.4
   },
   "soundConfig": {
-   "sampleName": "mx500_engine",
+   "sampleName": "merick500_engine",
    "mainGain": -4,
    "onLoadGain": 1,
    "offLoadGain": 0.6,
@@ -412,7 +412,7 @@
    "eqFundamentalGain": 0
   },
   "soundConfigExhaust": {
-   "sampleName": "mx500_exhaust",
+   "sampleName": "merick500_exhaust",
    "mainGain": 4,
    "onLoadGain": 1,
    "offLoadGain": 0.85,
@@ -477,35 +477,35 @@
     "nonFlexMaterials"
    ],
    [
-    "mx500_frame",
+    "merick500_frame",
     [
      "mx_frame"
     ],
     []
    ],
    [
-    "mx500_forkupper",
+    "merick500_forkupper",
     [
      "mx_forkupper"
     ],
     []
    ],
    [
-    "mx500_forklower",
+    "merick500_forklower",
     [
      "mx_forklower"
     ],
     []
    ],
    [
-    "mx500_swingarm",
+    "merick500_swingarm",
     [
      "mx_swingarm"
     ],
     []
    ],
    [
-    "mx500_gaiters",
+    "merick500_gaiters",
     [
      "mx_forkupper",
      "mx_forklower"
@@ -513,7 +513,7 @@
     []
    ],
    [
-    "mx500_shock",
+    "merick500_shock",
     [
      "mx_frame",
      "mx_swingarm"
@@ -521,28 +521,28 @@
     []
    ],
    [
-    "mx500_wheel_F",
+    "merick500_wheel_F",
     [
      "mx_wheel_F"
     ],
     []
    ],
    [
-    "mx500_tire_F",
+    "merick500_tire_F",
     [
      "mx_tire_F"
     ],
     []
    ],
    [
-    "mx500_wheel_R",
+    "merick500_wheel_R",
     [
      "mx_wheel_R"
     ],
     []
    ],
    [
-    "mx500_tire_R",
+    "merick500_tire_R",
     [
      "mx_tire_R"
     ],

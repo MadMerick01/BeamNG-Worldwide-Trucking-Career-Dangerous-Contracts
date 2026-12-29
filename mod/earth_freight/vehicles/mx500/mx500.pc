@@ -1,7 +1,0 @@
-{
- "format": 2,
- "model": "mx500",
- "mainPartName": "mx500",
- "parts": {},
- "vars": {}
-}

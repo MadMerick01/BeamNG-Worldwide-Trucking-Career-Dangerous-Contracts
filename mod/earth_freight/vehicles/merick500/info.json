@@ -1,6 +1,6 @@
 {
- "Name": "MX500",
- "Brand": "Earth Freight",
+ "Name": "500",
+ "Brand": "Merick",
  "Type": "Car",
  "Body Style": "Motorcycle",
  "Derby Class": "N/A",
@@ -11,7 +11,7 @@
   "min": 1987,
   "max": 1987
  },
- "default_pc": "mx500",
+ "default_pc": "merick500",
  "paints": {
   "Race Red": {
    "baseColor": [

@@ -1,7 +1,7 @@
 {
- "mx500_red": {
-  "name": "mx500_red",
-  "mapTo": "mx500_red",
+ "merick500_red": {
+  "name": "merick500_red",
+  "mapTo": "merick500_red",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -21,9 +21,9 @@
    {}
   ]
  },
- "mx500_frame": {
-  "name": "mx500_frame",
-  "mapTo": "mx500_frame",
+ "merick500_frame": {
+  "name": "merick500_frame",
+  "mapTo": "merick500_frame",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -43,9 +43,9 @@
    {}
   ]
  },
- "mx500_blue": {
-  "name": "mx500_blue",
-  "mapTo": "mx500_blue",
+ "merick500_blue": {
+  "name": "merick500_blue",
+  "mapTo": "merick500_blue",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -65,9 +65,9 @@
    {}
   ]
  },
- "mx500_yellow": {
-  "name": "mx500_yellow",
-  "mapTo": "mx500_yellow",
+ "merick500_yellow": {
+  "name": "merick500_yellow",
+  "mapTo": "merick500_yellow",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -87,9 +87,9 @@
    {}
   ]
  },
- "mx500_gold": {
-  "name": "mx500_gold",
-  "mapTo": "mx500_gold",
+ "merick500_gold": {
+  "name": "merick500_gold",
+  "mapTo": "merick500_gold",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -109,9 +109,9 @@
    {}
   ]
  },
- "mx500_alloy": {
-  "name": "mx500_alloy",
-  "mapTo": "mx500_alloy",
+ "merick500_alloy": {
+  "name": "merick500_alloy",
+  "mapTo": "merick500_alloy",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -125,16 +125,16 @@
     ],
     "roughnessFactor": 0.32,
     "metallicFactor": 1.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_alloy.color.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_alloy.color.png"
    },
    {},
    {},
    {}
   ]
  },
- "mx500_chrome": {
-  "name": "mx500_chrome",
-  "mapTo": "mx500_chrome",
+ "merick500_chrome": {
+  "name": "merick500_chrome",
+  "mapTo": "merick500_chrome",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -154,9 +154,9 @@
    {}
   ]
  },
- "mx500_case": {
-  "name": "mx500_case",
-  "mapTo": "mx500_case",
+ "merick500_case": {
+  "name": "merick500_case",
+  "mapTo": "merick500_case",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -176,9 +176,9 @@
    {}
   ]
  },
- "mx500_black": {
-  "name": "mx500_black",
-  "mapTo": "mx500_black",
+ "merick500_black": {
+  "name": "merick500_black",
+  "mapTo": "merick500_black",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -198,9 +198,9 @@
    {}
   ]
  },
- "mx500_satin": {
-  "name": "mx500_satin",
-  "mapTo": "mx500_satin",
+ "merick500_satin": {
+  "name": "merick500_satin",
+  "mapTo": "merick500_satin",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -220,9 +220,9 @@
    {}
   ]
  },
- "mx500_rubber": {
-  "name": "mx500_rubber",
-  "mapTo": "mx500_rubber",
+ "merick500_rubber": {
+  "name": "merick500_rubber",
+  "mapTo": "merick500_rubber",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -242,9 +242,9 @@
    {}
   ]
  },
- "mx500_white": {
-  "name": "mx500_white",
-  "mapTo": "mx500_white",
+ "merick500_white": {
+  "name": "merick500_white",
+  "mapTo": "merick500_white",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -264,9 +264,9 @@
    {}
   ]
  },
- "mx500_gaiter": {
-  "name": "mx500_gaiter",
-  "mapTo": "mx500_gaiter",
+ "merick500_gaiter": {
+  "name": "merick500_gaiter",
+  "mapTo": "merick500_gaiter",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -286,9 +286,9 @@
    {}
   ]
  },
- "mx500_steel": {
-  "name": "mx500_steel",
-  "mapTo": "mx500_steel",
+ "merick500_steel": {
+  "name": "merick500_steel",
+  "mapTo": "merick500_steel",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -308,9 +308,9 @@
    {}
   ]
  },
- "mx500_chain": {
-  "name": "mx500_chain",
-  "mapTo": "mx500_chain",
+ "merick500_chain": {
+  "name": "merick500_chain",
+  "mapTo": "merick500_chain",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -330,9 +330,9 @@
    {}
   ]
  },
- "mx500_sideplate_l": {
-  "name": "mx500_sideplate_l",
-  "mapTo": "mx500_sideplate_l",
+ "merick500_sideplate_l": {
+  "name": "merick500_sideplate_l",
+  "mapTo": "merick500_sideplate_l",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -346,16 +346,16 @@
     ],
     "roughnessFactor": 0.4,
     "metallicFactor": 0.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_sideplate.color.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_sideplate.color.png"
    },
    {},
    {},
    {}
   ]
  },
- "mx500_sideplate_r": {
-  "name": "mx500_sideplate_r",
-  "mapTo": "mx500_sideplate_r",
+ "merick500_sideplate_r": {
+  "name": "merick500_sideplate_r",
+  "mapTo": "merick500_sideplate_r",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -369,16 +369,16 @@
     ],
     "roughnessFactor": 0.4,
     "metallicFactor": 0.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_sideplate.color.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_sideplate.color.png"
    },
    {},
    {},
    {}
   ]
  },
- "mx500_frontplate": {
-  "name": "mx500_frontplate",
-  "mapTo": "mx500_frontplate",
+ "merick500_frontplate": {
+  "name": "merick500_frontplate",
+  "mapTo": "merick500_frontplate",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -392,16 +392,16 @@
     ],
     "roughnessFactor": 0.4,
     "metallicFactor": 0.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_frontplate.color.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_frontplate.color.png"
    },
    {},
    {},
    {}
   ]
  },
- "mx500_shroud_l": {
-  "name": "mx500_shroud_l",
-  "mapTo": "mx500_shroud_l",
+ "merick500_shroud_l": {
+  "name": "merick500_shroud_l",
+  "mapTo": "merick500_shroud_l",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -415,16 +415,16 @@
     ],
     "roughnessFactor": 0.32,
     "metallicFactor": 0.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_shroud_l.color.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_shroud_l.color.png"
    },
    {},
    {},
    {}
   ]
  },
- "mx500_shroud_r": {
-  "name": "mx500_shroud_r",
-  "mapTo": "mx500_shroud_r",
+ "merick500_shroud_r": {
+  "name": "merick500_shroud_r",
+  "mapTo": "merick500_shroud_r",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -438,16 +438,16 @@
     ],
     "roughnessFactor": 0.32,
     "metallicFactor": 0.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_shroud_r.color.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_shroud_r.color.png"
    },
    {},
    {},
    {}
   ]
  },
- "mx500_seat": {
-  "name": "mx500_seat",
-  "mapTo": "mx500_seat",
+ "merick500_seat": {
+  "name": "merick500_seat",
+  "mapTo": "merick500_seat",
   "class": "Material",
   "version": 1.5,
   "activeLayers": 1,
@@ -461,8 +461,8 @@
     ],
     "roughnessFactor": 0.65,
     "metallicFactor": 0.0,
-    "baseColorMap": "/vehicles/mx500/textures/mx500_seat.color.png",
-    "normalMap": "/vehicles/mx500/textures/mx500_seat.normal.png"
+    "baseColorMap": "/vehicles/merick500/textures/merick500_seat.color.png",
+    "normalMap": "/vehicles/merick500/textures/merick500_seat.normal.png"
    },
    {},
    {},

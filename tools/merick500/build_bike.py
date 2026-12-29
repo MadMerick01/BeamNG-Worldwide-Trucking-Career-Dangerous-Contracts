@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the MX500's model (mx500.dae), its game materials and its pictures, from numbers alone.
+"""Builds the Merick 500's model (merick500.dae), its game materials and its pictures, from numbers alone.
 
     pip install bpy && python src/textures.py && python src/build_bike.py [preview views...]
 
@@ -23,9 +23,9 @@ sys.path.insert(0, str(HERE))
 import geometry as G  # noqa: E402
 import make_jbeam as J  # noqa: E402
 
-OUT = HERE.parents[1] / 'mod/earth_freight/vehicles/mx500'
-PREVIEWS = HERE.parents[1] / 'dist' / 'mx500-previews'
-TEX = '/vehicles/mx500/textures/'
+OUT = HERE.parents[1] / 'mod/earth_freight/vehicles/merick500'
+PREVIEWS = HERE.parents[1] / 'dist' / 'merick500-previews'
+TEX = '/vehicles/merick500/textures/'
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 VIEWS = ARGS or ['default', 'right', 'left', 'front', 'back', 'top', 'engine']
 
@@ -43,27 +43,27 @@ UA, NA = Vector(G.U), Vector(G.N)        # up the forks, and square to them, for
 
 # name: sRGB colour, roughness, metal, colour picture, normal picture
 MATS = {
-    'mx500_red': ((0.86, 0.09, 0.05), 0.32, 0.0, None, None),
-    'mx500_frame': ((0.80, 0.07, 0.04), 0.38, 0.15, None, None),
-    'mx500_blue': ((0.10, 0.20, 0.62), 0.6, 0.0, None, None),
-    'mx500_yellow': ((0.98, 0.80, 0.08), 0.4, 0.0, None, None),
-    'mx500_gold': ((0.90, 0.66, 0.20), 0.28, 1.0, None, None),
-    'mx500_alloy': ((0.80, 0.80, 0.82), 0.32, 1.0, 'mx500_alloy.color.png', None),
-    'mx500_chrome': ((0.92, 0.92, 0.94), 0.06, 1.0, None, None),
-    'mx500_case': ((0.30, 0.31, 0.32), 0.45, 0.8, None, None),
-    'mx500_black': ((0.035, 0.035, 0.04), 0.45, 0.25, None, None),
-    'mx500_satin': ((0.02, 0.02, 0.022), 0.7, 0.1, None, None),
-    'mx500_rubber': ((0.022, 0.022, 0.022), 0.92, 0.0, None, None),
-    'mx500_white': ((0.92, 0.92, 0.90), 0.4, 0.0, None, None),
-    'mx500_gaiter': ((0.12, 0.25, 0.78), 0.55, 0.0, None, None),
-    'mx500_steel': ((0.55, 0.56, 0.58), 0.35, 1.0, None, None),
-    'mx500_chain': ((0.16, 0.15, 0.14), 0.55, 0.9, None, None),
-    'mx500_sideplate_l': ((1, 1, 1), 0.4, 0.0, 'mx500_sideplate.color.png', None),
-    'mx500_sideplate_r': ((1, 1, 1), 0.4, 0.0, 'mx500_sideplate.color.png', None),
-    'mx500_frontplate': ((1, 1, 1), 0.4, 0.0, 'mx500_frontplate.color.png', None),
-    'mx500_shroud_l': ((1, 1, 1), 0.32, 0.0, 'mx500_shroud_l.color.png', None),
-    'mx500_shroud_r': ((1, 1, 1), 0.32, 0.0, 'mx500_shroud_r.color.png', None),
-    'mx500_seat': ((1, 1, 1), 0.65, 0.0, 'mx500_seat.color.png', 'mx500_seat.normal.png'),
+    'merick500_red': ((0.86, 0.09, 0.05), 0.32, 0.0, None, None),
+    'merick500_frame': ((0.80, 0.07, 0.04), 0.38, 0.15, None, None),
+    'merick500_blue': ((0.10, 0.20, 0.62), 0.6, 0.0, None, None),
+    'merick500_yellow': ((0.98, 0.80, 0.08), 0.4, 0.0, None, None),
+    'merick500_gold': ((0.90, 0.66, 0.20), 0.28, 1.0, None, None),
+    'merick500_alloy': ((0.80, 0.80, 0.82), 0.32, 1.0, 'merick500_alloy.color.png', None),
+    'merick500_chrome': ((0.92, 0.92, 0.94), 0.06, 1.0, None, None),
+    'merick500_case': ((0.30, 0.31, 0.32), 0.45, 0.8, None, None),
+    'merick500_black': ((0.035, 0.035, 0.04), 0.45, 0.25, None, None),
+    'merick500_satin': ((0.02, 0.02, 0.022), 0.7, 0.1, None, None),
+    'merick500_rubber': ((0.022, 0.022, 0.022), 0.92, 0.0, None, None),
+    'merick500_white': ((0.92, 0.92, 0.90), 0.4, 0.0, None, None),
+    'merick500_gaiter': ((0.12, 0.25, 0.78), 0.55, 0.0, None, None),
+    'merick500_steel': ((0.55, 0.56, 0.58), 0.35, 1.0, None, None),
+    'merick500_chain': ((0.16, 0.15, 0.14), 0.55, 0.9, None, None),
+    'merick500_sideplate_l': ((1, 1, 1), 0.4, 0.0, 'merick500_sideplate.color.png', None),
+    'merick500_sideplate_r': ((1, 1, 1), 0.4, 0.0, 'merick500_sideplate.color.png', None),
+    'merick500_frontplate': ((1, 1, 1), 0.4, 0.0, 'merick500_frontplate.color.png', None),
+    'merick500_shroud_l': ((1, 1, 1), 0.32, 0.0, 'merick500_shroud_l.color.png', None),
+    'merick500_shroud_r': ((1, 1, 1), 0.32, 0.0, 'merick500_shroud_r.color.png', None),
+    'merick500_seat': ((1, 1, 1), 0.65, 0.0, 'merick500_seat.color.png', 'merick500_seat.normal.png'),
 }
 PIECES = {}       # flexbody name: its objects
 
@@ -294,7 +294,7 @@ def game_materials():
 # ------------------------------------------------------------------------------------------------ the frame
 def frame():
     t = Part()
-    red = 'mx500_frame'
+    red = 'merick500_frame'
     head0, head1 = P('hb') - UA * 0.03, P('ht') + UA * 0.025
     t.tube([head0, head1], 0.027, red, 20)
     # backbone: off the top of the head tube, back over the engine, splitting into the seat rails
@@ -314,13 +314,13 @@ def frame():
         t.tube(lower, 0.011, red, 12)
         # pivot plates and the pivot bolt
         t.box((sx * 0.088, 0.125, 0.45), (0.012, 0.10, 0.17), red)
-        t.tube([(sx * 0.096, 0.12, 0.44), (sx * 0.112, 0.12, 0.44)], 0.017, 'mx500_steel', 16)
+        t.tube([(sx * 0.096, 0.12, 0.44), (sx * 0.112, 0.12, 0.44)], 0.017, 'merick500_steel', 16)
         # foot peg bracket and the toothed peg, folded down
         peg = P('fp' + ('l' if sx > 0 else 'r'))
         t.box((sx * 0.092, peg.y, peg.z + 0.02), (0.025, 0.06, 0.05), red)
-        t.box((peg.x - sx * 0.035, peg.y, peg.z), (0.085, 0.05, 0.018), 'mx500_steel')
+        t.box((peg.x - sx * 0.035, peg.y, peg.z), (0.085, 0.05, 0.018), 'merick500_steel')
         for k in range(5):
-            t.box((peg.x - sx * (0.0 + k * 0.016), peg.y, peg.z + 0.012), (0.004, 0.05, 0.008), 'mx500_steel')
+            t.box((peg.x - sx * (0.0 + k * 0.016), peg.y, peg.z + 0.012), (0.004, 0.05, 0.008), 'merick500_steel')
         # engine mounts
         t.box((sx * 0.075, -0.30, 0.55), (0.008, 0.06, 0.05), red)
         t.box((sx * 0.08, 0.09, 0.70), (0.008, 0.05, 0.05), red)
@@ -328,15 +328,15 @@ def frame():
     t.box(mid('hb', 'ht') + Y * 0.05 - Z * 0.02, (0.012, 0.09, 0.16), red)
     # shock mount on the backbone
     t.box(P('st') + Z * 0.06, (0.05, 0.05, 0.04), red)
-    t.finish('frame', 'mx500_frame', bevel=0.003, segments=1)
+    t.finish('frame', 'merick500_frame', bevel=0.003, segments=1)
 
 
 def engine():
     case = Part()
-    blk, cs = 'mx500_satin', 'mx500_case'
+    blk, cs = 'merick500_satin', 'merick500_case'
     case.box((0, -0.04, 0.455), (0.19, 0.33, 0.22), blk)
     case.box((0, -0.13, 0.52), (0.17, 0.12, 0.12), blk)
-    case.finish('crankcase', 'mx500_frame', bevel=0.025, segments=3)
+    case.finish('crankcase', 'merick500_frame', bevel=0.025, segments=3)
     covers = Part()
     # right: the clutch cover, a big round dome; left: the ignition cover and the sprocket cover
     covers.lathe((-0.095, -0.02, 0.45), (-1, 0, 0), [(0.0, 0.034), (0.07, 0.033), (0.098, 0.022), (0.105, 0.0), (0.10, -0.004)], cs, 40)
@@ -345,8 +345,8 @@ def engine():
     for k in range(8):
         a = 2 * pi * k / 8
         covers.tube([(-0.12, -0.02 + 0.092 * cos(a), 0.45 + 0.092 * sin(a)), (-0.127, -0.02 + 0.092 * cos(a), 0.45 + 0.092 * sin(a))],
-                    0.006, 'mx500_steel', 8)
-    covers.finish('covers', 'mx500_frame', bevel=0.004, segments=2)
+                    0.006, 'merick500_steel', 8)
+    covers.finish('covers', 'merick500_frame', bevel=0.004, segments=2)
 
     # the cylinder, leaning forwards 12 degrees, and its water-cooled head
     tilt = Vector((0, -sin(radians(12)), cos(radians(12))))
@@ -354,45 +354,45 @@ def engine():
     base = Vector((0, -0.13, 0.575))
     cyl = Part()
     cyl.box(base + tilt * 0.06, (0.13, 0.125, 0.13), blk, (X, side, tilt))
-    cyl.box(base + tilt * 0.14, (0.145, 0.14, 0.045), 'mx500_black', (X, side, tilt))
+    cyl.box(base + tilt * 0.14, (0.145, 0.14, 0.045), 'merick500_black', (X, side, tilt))
     cyl.box(base + tilt * 0.02 + side * 0.068, (0.07, 0.05, 0.07), blk, (X, side, tilt))       # exhaust port flange
-    cyl.finish('cylinder', 'mx500_frame', bevel=0.012, segments=2)
+    cyl.finish('cylinder', 'merick500_frame', bevel=0.012, segments=2)
     fins = Part()
     for k in range(4):
-        fins.box(base + tilt * (0.125 + k * 0.012), (0.15, 0.145, 0.004), 'mx500_black', (X, side, tilt))
-    fins.tube([base + tilt * 0.165, base + tilt * 0.19], 0.011, 'mx500_white', 12)                  # spark plug cap
+        fins.box(base + tilt * (0.125 + k * 0.012), (0.15, 0.145, 0.004), 'merick500_black', (X, side, tilt))
+    fins.tube([base + tilt * 0.165, base + tilt * 0.19], 0.011, 'merick500_white', 12)                  # spark plug cap
     fins.tube([base + tilt * 0.17 - side * 0.04, base + tilt * 0.18 - side * 0.09 + Z * 0.0, (0, -0.06, 0.86)], 0.012,
-              'mx500_rubber', 10)                                                                    # coolant hose up
-    fins.finish('head', 'mx500_frame')
+              'merick500_rubber', 10)                                                                    # coolant hose up
+    fins.finish('head', 'merick500_frame')
 
     carb = Part()
-    carb.box((0, 0.035, 0.62), (0.07, 0.07, 0.08), 'mx500_alloy')
-    carb.tube([(0, 0.035, 0.565), (0, 0.035, 0.535)], 0.025, 'mx500_alloy', 16)                       # float bowl
-    carb.tube([(0, -0.01, 0.615), (0, 0.0, 0.62)], 0.035, 'mx500_rubber', 16)
-    carb.tube(spline([(0, 0.07, 0.625), (0, 0.11, 0.66), (0, 0.16, 0.70)], 4), 0.036, 'mx500_rubber', 16)  # boot to the airbox
-    carb.tube(spline([(0.02, 0.03, 0.665), (0.03, -0.05, 0.80), (0.02, -0.25, 1.06), (-0.15, -0.34, 1.20)], 6), 0.004, 'mx500_black', 6)
-    carb.finish('carb', 'mx500_frame', bevel=0.006, segments=2)
+    carb.box((0, 0.035, 0.62), (0.07, 0.07, 0.08), 'merick500_alloy')
+    carb.tube([(0, 0.035, 0.565), (0, 0.035, 0.535)], 0.025, 'merick500_alloy', 16)                       # float bowl
+    carb.tube([(0, -0.01, 0.615), (0, 0.0, 0.62)], 0.035, 'merick500_rubber', 16)
+    carb.tube(spline([(0, 0.07, 0.625), (0, 0.11, 0.66), (0, 0.16, 0.70)], 4), 0.036, 'merick500_rubber', 16)  # boot to the airbox
+    carb.tube(spline([(0.02, 0.03, 0.665), (0.03, -0.05, 0.80), (0.02, -0.25, 1.06), (-0.15, -0.34, 1.20)], 6), 0.004, 'merick500_black', 6)
+    carb.finish('carb', 'merick500_frame', bevel=0.006, segments=2)
 
     # levers: kickstart (right), gear lever (left), rear brake pedal (right)
     lev = Part()
-    lev.bar((-0.12, 0.03, 0.47), (-0.155, 0.17, 0.57), 0.016, 0.02, 'mx500_alloy')
-    lev.tube([(-0.155, 0.17, 0.57), (-0.20, 0.17, 0.57)], 0.009, 'mx500_rubber', 10)
-    lev.bar((0.11, 0.0, 0.43), (0.15, -0.13, 0.415), 0.014, 0.014, 'mx500_steel')
-    lev.tube([(0.15, -0.13, 0.415), (0.19, -0.13, 0.415)], 0.008, 'mx500_rubber', 10)
-    lev.bar((-0.12, 0.10, 0.40), (-0.16, -0.08, 0.37), 0.014, 0.02, 'mx500_steel')
-    lev.box((-0.175, -0.08, 0.37), (0.04, 0.03, 0.01), 'mx500_steel')
-    lev.finish('levers', 'mx500_frame', bevel=0.003, segments=1)
+    lev.bar((-0.12, 0.03, 0.47), (-0.155, 0.17, 0.57), 0.016, 0.02, 'merick500_alloy')
+    lev.tube([(-0.155, 0.17, 0.57), (-0.20, 0.17, 0.57)], 0.009, 'merick500_rubber', 10)
+    lev.bar((0.11, 0.0, 0.43), (0.15, -0.13, 0.415), 0.014, 0.014, 'merick500_steel')
+    lev.tube([(0.15, -0.13, 0.415), (0.19, -0.13, 0.415)], 0.008, 'merick500_rubber', 10)
+    lev.bar((-0.12, 0.10, 0.40), (-0.16, -0.08, 0.37), 0.014, 0.02, 'merick500_steel')
+    lev.box((-0.175, -0.08, 0.37), (0.04, 0.03, 0.01), 'merick500_steel')
+    lev.finish('levers', 'merick500_frame', bevel=0.003, segments=1)
 
     # radiators, either side of the down tube, behind the shrouds, with their hoses
     rad = Part()
     for sx in (1, -1):
         c = Vector((sx * 0.085, -0.25, 0.75))
         tilt_r = Vector((0, -0.25, 1)).normalized()
-        rad.box(c, (0.045, 0.13, 0.22), 'mx500_black', (X, tilt_r.cross(X).normalized(), tilt_r))
+        rad.box(c, (0.045, 0.13, 0.22), 'merick500_black', (X, tilt_r.cross(X).normalized(), tilt_r))
         for k in range(10):
-            rad.box(c + Vector((sx * 0.024, 0, -0.10 + k * 0.022)), (0.004, 0.125, 0.004), 'mx500_steel')
-        rad.tube(spline([c + Vector((0, 0.06, -0.10)), (sx * 0.06, -0.15, 0.56), (sx * 0.04, -0.05, 0.47)], 4), 0.011, 'mx500_rubber', 10)
-    rad.finish('radiators', 'mx500_frame', bevel=0.004, segments=1)
+            rad.box(c + Vector((sx * 0.024, 0, -0.10 + k * 0.022)), (0.004, 0.125, 0.004), 'merick500_steel')
+        rad.tube(spline([c + Vector((0, 0.06, -0.10)), (sx * 0.06, -0.15, 0.56), (sx * 0.04, -0.05, 0.47)], 4), 0.011, 'merick500_rubber', 10)
+    rad.finish('radiators', 'merick500_frame', bevel=0.004, segments=1)
 
 
 def exhaust():
@@ -402,19 +402,19 @@ def exhaust():
                    (-0.142, 0.18, 0.645), (-0.136, 0.25, 0.71)], 6)
     table = [(0, 0.022), (0.08, 0.026), (0.22, 0.042), (0.38, 0.055), (0.55, 0.058), (0.72, 0.046), (0.86, 0.028), (1.0, 0.017)]
     radii = [interp(table, i / (len(path) - 1)) for i in range(len(path))]
-    t.tube(path, 0, 'mx500_black', 24, radii=radii)
-    t.finish('pipe', 'mx500_frame')
+    t.tube(path, 0, 'merick500_black', 24, radii=radii)
+    t.finish('pipe', 'merick500_frame')
     s = Part()
     can = [Vector((-0.133, 0.27, 0.722)), Vector((-0.12, 0.70, 0.845))]
     d = (can[1] - can[0]).normalized()
     s.lathe(can[0], d, [(0.0, -0.002), (0.018, 0.0), (0.040, 0.03), (0.044, 0.06), (0.044, 0.40), (0.040, 0.43), (0.040, 0.446)],
-            'mx500_white', 28)
-    s.lathe(can[0], d, [(0.040, 0.43), (0.043, 0.432), (0.043, 0.452), (0.016, 0.455), (0.0, 0.455)], 'mx500_alloy', 28)
-    s.tube([can[0] + d * 0.45, can[0] + d * 0.49], 0.012, 'mx500_steel', 12, caps=False)
+            'merick500_white', 28)
+    s.lathe(can[0], d, [(0.040, 0.43), (0.043, 0.432), (0.043, 0.452), (0.016, 0.455), (0.0, 0.455)], 'merick500_alloy', 28)
+    s.tube([can[0] + d * 0.45, can[0] + d * 0.49], 0.012, 'merick500_steel', 12, caps=False)
     for k in (0.06, 0.38):
-        s.torus(can[0] + d * k, d, 0.045, 0.003, 'mx500_alloy', 28, 6)
-    s.bar(can[0] + d * 0.25 + Z * 0.04, (-0.10, 0.50, 0.87), 0.006, 0.02, 'mx500_steel')
-    s.finish('silencer', 'mx500_frame', smooth=40)
+        s.torus(can[0] + d * k, d, 0.045, 0.003, 'merick500_alloy', 28, 6)
+    s.bar(can[0] + d * 0.25 + Z * 0.04, (-0.10, 0.50, 0.87), 0.006, 0.02, 'merick500_steel')
+    s.finish('silencer', 'merick500_frame', smooth=40)
 
 
 def bodywork():
@@ -423,12 +423,12 @@ def bodywork():
     rings = [rounded((0, y, (top + bot) / 2), hw, (top - bot) / 2, 20) for y, top, bot, hw in
              ((-0.33, 1.05, 0.95, 0.07), (-0.27, 1.085, 0.90, 0.11), (-0.15, 1.095, 0.88, 0.125), (-0.02, 1.07, 0.88, 0.12),
               (0.08, 1.035, 0.90, 0.10), (0.13, 1.005, 0.93, 0.07))]
-    tank.grid(rings, 'mx500_red')
-    tank.finish('tank', 'mx500_frame', subsurf=2)
+    tank.grid(rings, 'merick500_red')
+    tank.finish('tank', 'merick500_frame', subsurf=2)
     cap = Part()
-    cap.lathe((0, -0.17, 1.088), Z, [(0.0, 0.03), (0.028, 0.028), (0.032, 0.018), (0.032, 0.0), (0.02, -0.005)], 'mx500_black', 24)
-    cap.tube(spline([(0, -0.17, 1.12), (0, -0.12, 1.15), (0.0, -0.05, 1.10)], 4), 0.003, 'mx500_black', 6)   # breather hose
-    cap.finish('cap', 'mx500_frame')
+    cap.lathe((0, -0.17, 1.088), Z, [(0.0, 0.03), (0.028, 0.028), (0.032, 0.018), (0.032, 0.0), (0.02, -0.005)], 'merick500_black', 24)
+    cap.tube(spline([(0, -0.17, 1.12), (0, -0.12, 1.15), (0.0, -0.05, 1.10)], 4), 0.003, 'merick500_black', 6)   # breather hose
+    cap.finish('cap', 'merick500_frame')
 
     # radiator shrouds: a curved panel each side, bulging out over the radiator
     for sx, tag in ((1, 'l'), (-1, 'r')):
@@ -444,9 +444,9 @@ def bodywork():
             x = 0.118 + 0.022 * (1 - v) * (1 - u * 0.6) + bulge - 0.025 * v * v
             return Vector((sx * x, y, z))
         sh = Part()
-        sh.shell(shroud_pt, 14, 10, 'mx500_shroud_' + tag)
+        sh.shell(shroud_pt, 14, 10, 'merick500_shroud_' + tag)
         flip = sx < 0
-        sh.finish('shroud_' + tag, 'mx500_frame', subsurf=2, solidify=0.004,
+        sh.finish('shroud_' + tag, 'merick500_frame', subsurf=2, solidify=0.004,
                   uv=project('x', (-0.40, 0.65), (0.07, 1.07), flip_u=flip))
         # louvres in the lower front of the shroud
         lv = Part()
@@ -454,20 +454,20 @@ def bodywork():
             y0 = -0.31 + k * 0.035
             p0 = shroud_pt(0.18 + k * 0.12, 0.18)
             p1 = shroud_pt(0.10 + k * 0.12, 0.48)
-            lv.bar(p0 + X * sx * 0.003, p1 + X * sx * 0.003, 0.012, 0.006, 'mx500_satin', up=X)
-        lv.finish('louvres_' + tag, 'mx500_frame', bevel=0.002, segments=1)
+            lv.bar(p0 + X * sx * 0.003, p1 + X * sx * 0.003, 0.012, 0.006, 'merick500_satin', up=X)
+        lv.finish('louvres_' + tag, 'merick500_frame', bevel=0.002, segments=1)
 
     # seat: high at the front where it runs up the tank, flat and long behind
     seat = Part()
     rings = [rounded((0, y, top - h), hw, h, 20, squash=3.2) for y, top, hw, h in
              ((-0.06, 1.04, 0.06, 0.03), (0.02, 1.035, 0.10, 0.045), (0.12, 1.0, 0.118, 0.05), (0.30, 0.968, 0.12, 0.05),
               (0.52, 0.958, 0.11, 0.05), (0.66, 0.955, 0.095, 0.045), (0.73, 0.952, 0.06, 0.035))]
-    seat.grid(rings, 'mx500_seat')
-    seat.finish('seat', 'mx500_frame', subsurf=2, uv=project('z', (-0.06, -0.13), (0.73, 0.13)))
+    seat.grid(rings, 'merick500_seat')
+    seat.finish('seat', 'merick500_frame', subsurf=2, uv=project('z', (-0.06, -0.13), (0.73, 0.13)))
     base = Part()
     base.grid([rounded((0, y, z), hw, 0.008, 12, squash=4) for y, z, hw in ((0.0, 0.985, 0.095), (0.30, 0.912, 0.115),
-                                                                            (0.72, 0.905, 0.06))], 'mx500_satin')
-    base.finish('seatbase', 'mx500_frame', subsurf=1)
+                                                                            (0.72, 0.905, 0.06))], 'merick500_satin')
+    base.finish('seatbase', 'merick500_frame', subsurf=1)
 
     # side plates (number boards) under the seat
     for sx, tag in ((1, 'l'), (-1, 'r')):
@@ -479,8 +479,8 @@ def bodywork():
             x = 0.122 + 0.016 * sin(pi * u) * sin(pi * v)
             return Vector((sx * x, y, z))
         pl = Part()
-        pl.shell(plate_pt, 10, 8, 'mx500_sideplate_' + tag)
-        pl.finish('sideplate_' + tag, 'mx500_frame', subsurf=2, solidify=0.004,
+        pl.shell(plate_pt, 10, 8, 'merick500_sideplate_' + tag)
+        pl.finish('sideplate_' + tag, 'merick500_frame', subsurf=2, solidify=0.004,
                   uv=project('x', (0.31, 0.65), (0.64, 0.91), flip_u=sx < 0))
 
     # rear fender: long, sweeping up behind the seat
@@ -492,13 +492,13 @@ def bodywork():
         x = (v * 2 - 1) * hw
         z = interp([(0, 0.88), (0.5, 0.893), (0.8, 0.93), (1, 0.985)], u) - 0.05 * (abs(x) / hw) ** 2.5
         return Vector((x, y, z))
-    rf.shell(rear_pt, 14, 9, 'mx500_red')
-    rf.finish('rearfender', 'mx500_frame', subsurf=2, solidify=0.004)
+    rf.shell(rear_pt, 14, 9, 'merick500_red')
+    rf.finish('rearfender', 'merick500_frame', subsurf=2, solidify=0.004)
 
     # airbox and its filter cover under the seat
     ab = Part()
-    ab.box((0, 0.40, 0.78), (0.18, 0.30, 0.17), 'mx500_satin')
-    ab.finish('airbox', 'mx500_frame', bevel=0.03, segments=3)
+    ab.box((0, 0.40, 0.78), (0.18, 0.30, 0.17), 'merick500_satin')
+    ab.finish('airbox', 'merick500_frame', bevel=0.03, segments=3)
 
 
 # ------------------------------------------------------------------------------------------------ forks and bars
@@ -507,46 +507,46 @@ def forks():
     side = UA.cross(X).normalized() * -1
     axes = (X, side, UA)
     clamps = Part()
-    clamps.box(top + side * 0.012, (0.27, 0.075, 0.032), 'mx500_alloy', axes)
-    clamps.box(bottom + side * 0.012, (0.27, 0.08, 0.045), 'mx500_alloy', axes)
+    clamps.box(top + side * 0.012, (0.27, 0.075, 0.032), 'merick500_alloy', axes)
+    clamps.box(bottom + side * 0.012, (0.27, 0.08, 0.045), 'merick500_alloy', axes)
     for s in 'lr':
         for c in (P('ct' + s), P('cbm' + s)):
-            clamps.tube([c - X * 0.0 - side * 0.04, c - side * 0.05], 0.005, 'mx500_steel', 8)
-    clamps.finish('clamps', 'mx500_forkupper', bevel=0.008, segments=2)
+            clamps.tube([c - X * 0.0 - side * 0.04, c - side * 0.05], 0.005, 'merick500_steel', 8)
+    clamps.finish('clamps', 'merick500_forkupper', bevel=0.008, segments=2)
     tubes = Part()
     for s in 'lr':
         c0, c1 = P('ct' + s) + UA * 0.035, P('cbm' + s) - UA * 0.04
-        tubes.tube([c0, c1], 0.0215, 'mx500_chrome', 20)
-        tubes.lathe(c0, UA, [(0.0, 0.018), (0.02, 0.017), (0.024, 0.006), (0.024, -0.004)], 'mx500_alloy', 20)   # fork cap
-        tubes.tube([c0 + UA * 0.018, c0 + UA * 0.03], 0.004, 'mx500_steel', 8)                                     # air valve
-    tubes.finish('stanchions', 'mx500_forkupper', smooth=50)
+        tubes.tube([c0, c1], 0.0215, 'merick500_chrome', 20)
+        tubes.lathe(c0, UA, [(0.0, 0.018), (0.02, 0.017), (0.024, 0.006), (0.024, -0.004)], 'merick500_alloy', 20)   # fork cap
+        tubes.tube([c0 + UA * 0.018, c0 + UA * 0.03], 0.004, 'merick500_steel', 8)                                     # air valve
+    tubes.finish('stanchions', 'merick500_forkupper', smooth=50)
 
     # bars: a braced bend, up and back from the clamps, grips, levers and cables
     bars = Part()
     bm = P('bm')
     for s, sx in (('l', 1), ('r', -1)):
-        bars.box(top + UA * 0.03 + X * sx * 0.04 - side * 0.015, (0.03, 0.04, 0.03), 'mx500_alloy', axes)
+        bars.box(top + UA * 0.03 + X * sx * 0.04 - side * 0.015, (0.03, 0.04, 0.03), 'merick500_alloy', axes)
     path = spline([P('brl') + Z * 0.01, P('brl') * 0.55 + bm * 0.45 + Z * 0.035, bm + Z * -0.01 + Y * 0.0,
                    P('brr') * 0.55 + bm * 0.45 + Z * 0.035, P('brr') + Z * 0.01], 6)
-    bars.tube(path, 0.011, 'mx500_chrome', 14)
+    bars.tube(path, 0.011, 'merick500_chrome', 14)
     cross = [P('brl') * 0.42 + bm * 0.58 + Z * 0.035, P('brr') * 0.42 + bm * 0.58 + Z * 0.035]
-    bars.tube(cross, 0.008, 'mx500_chrome', 10)
-    bars.tube(cross, 0.022, 'mx500_red', 14, radii=[0.02, 0.02])                                             # bar pad
-    bars.finish('bars', 'mx500_forkupper', smooth=50)
+    bars.tube(cross, 0.008, 'merick500_chrome', 10)
+    bars.tube(cross, 0.022, 'merick500_red', 14, radii=[0.02, 0.02])                                             # bar pad
+    bars.finish('bars', 'merick500_forkupper', smooth=50)
     ctrl = Part()
     for s, sx in (('l', 1), ('r', -1)):
         g = P('br' + s) + Z * 0.01
-        ctrl.tube([g + X * sx * 0.005, g - X * sx * 0.125], 0.0165, 'mx500_rubber', 16)
-        ctrl.lathe(g - X * sx * 0.125, -X * sx, [(0.0, -0.001), (0.022, 0.0), (0.022, 0.006), (0.0, 0.008)], 'mx500_rubber', 16)
+        ctrl.tube([g + X * sx * 0.005, g - X * sx * 0.125], 0.0165, 'merick500_rubber', 16)
+        ctrl.lathe(g - X * sx * 0.125, -X * sx, [(0.0, -0.001), (0.022, 0.0), (0.022, 0.006), (0.0, 0.008)], 'merick500_rubber', 16)
         perch = g - X * sx * 0.155
-        ctrl.box(perch, (0.03, 0.035, 0.03), 'mx500_black')
+        ctrl.box(perch, (0.03, 0.035, 0.03), 'merick500_black')
         lever = spline([perch - Y * 0.02, perch - Y * 0.04 + X * sx * 0.06, perch - Y * 0.045 + X * sx * 0.16], 4)
-        ctrl.tube(lever, 0.0055, 'mx500_alloy', 8)
+        ctrl.tube(lever, 0.0055, 'merick500_alloy', 8)
         ctrl.tube(spline([perch + Y * 0.01, perch + Y * 0.05 + Z * 0.06, top - side * 0.05 + Z * 0.05 + X * sx * 0.06,
-                          P('hb') + X * sx * 0.06 + Y * 0.05], 5), 0.0035, 'mx500_black', 6)                  # cable
-    ctrl.box(P('brr') + Z * 0.01 + X * 0.14, (0.04, 0.04, 0.035), 'mx500_black')                              # throttle housing
-    ctrl.tube([P('brl') + Z * 0.035 - X * 0.17, P('brl') + Z * 0.045 - X * 0.17], 0.008, 'mx500_red', 10)    # kill button
-    ctrl.finish('controls', 'mx500_forkupper', bevel=0.002, segments=1)
+                          P('hb') + X * sx * 0.06 + Y * 0.05], 5), 0.0035, 'merick500_black', 6)                  # cable
+    ctrl.box(P('brr') + Z * 0.01 + X * 0.14, (0.04, 0.04, 0.035), 'merick500_black')                              # throttle housing
+    ctrl.tube([P('brl') + Z * 0.035 - X * 0.17, P('brl') + Z * 0.045 - X * 0.17], 0.008, 'merick500_red', 10)    # kill button
+    ctrl.finish('controls', 'merick500_forkupper', bevel=0.002, segments=1)
 
     # front number plate, in front of the bars, curved round
     c = top + NA * 0.075 + UA * 0.10
@@ -559,8 +559,8 @@ def forks():
         b = (v - 0.5) * 2
         r = max(abs(a), abs(b))
         return c + X * (a * 0.13) + up * (b * 0.11) - n_ * (0.03 * a * a)
-    fp.shell(fplate, 9, 9, 'mx500_frontplate')
-    fp.finish('frontplate', 'mx500_forkupper', subsurf=2, solidify=0.004,
+    fp.shell(fplate, 9, 9, 'merick500_frontplate')
+    fp.finish('frontplate', 'merick500_forkupper', subsurf=2, solidify=0.004,
               uv=lambda co: (((Vector(co) - c).dot(X) / 0.26) + 0.5, ((Vector(co) - c).dot(up) / 0.22) + 0.5))
 
     # the high front fender, under the bottom clamp, long at the front
@@ -575,8 +575,8 @@ def forks():
         x = (v * 2 - 1) * hw
         lift = 0.045 * (abs(x) / hw) ** 2
         return hub + Vector((x, -(r - lift) * sin(a), (r - lift) * cos(a) + 0.03))
-    ff.shell(fender, 16, 7, 'mx500_red')
-    ff.finish('frontfender', 'mx500_forkupper', subsurf=2, solidify=0.004)
+    ff.shell(fender, 16, 7, 'merick500_red')
+    ff.finish('frontfender', 'merick500_forkupper', subsurf=2, solidify=0.004)
 
 
 def fork_lowers():
@@ -584,24 +584,24 @@ def fork_lowers():
     for s, sx in (('l', 1), ('r', -1)):
         a, top = P('ax' + s), P('lw' + s)
         t.lathe(a - UA * 0.04, UA, [(0.0, 0.0), (0.026, 0.0), (0.031, 0.03), (0.031, G.LOWER_LEG - 0.03), (0.036, G.LOWER_LEG - 0.01),
-                                    (0.036, G.LOWER_LEG + 0.03), (0.028, G.LOWER_LEG + 0.035)], 'mx500_alloy', 22)
-        t.box(a + X * sx * 0.002, (0.05, 0.07, 0.06), 'mx500_alloy', (X, UA.cross(X).normalized(), UA))
+                                    (0.036, G.LOWER_LEG + 0.03), (0.028, G.LOWER_LEG + 0.035)], 'merick500_alloy', 22)
+        t.box(a + X * sx * 0.002, (0.05, 0.07, 0.06), 'merick500_alloy', (X, UA.cross(X).normalized(), UA))
         for k in (-0.018, 0.018):
-            t.tube([a + UA * k + NA * 0.03 + X * sx * 0.02, a + UA * k + NA * 0.03 - X * sx * 0.02], 0.005, 'mx500_steel', 8)
+            t.tube([a + UA * k + NA * 0.03 + X * sx * 0.02, a + UA * k + NA * 0.03 - X * sx * 0.02], 0.005, 'merick500_steel', 8)
     # the front brake caliper on the left leg, and its hose
     cal = P('axl') - NA * 0.05 + UA * 0.06 - X * 0.03
-    t.box(cal, (0.035, 0.07, 0.09), 'mx500_case', (X, UA.cross(X).normalized(), UA))
-    t.tube(spline([cal + UA * 0.05, P('lwl') + X * 0.03 - NA * 0.02, P('lwl') + UA * 0.25 + X * 0.04], 4), 0.004, 'mx500_black', 6)
-    t.tube([P('axl') + X * 0.03, P('axr') - X * 0.03], 0.009, 'mx500_steel', 10)
-    t.finish('lowers', 'mx500_forklower', bevel=0.004, segments=2, smooth=45)
+    t.box(cal, (0.035, 0.07, 0.09), 'merick500_case', (X, UA.cross(X).normalized(), UA))
+    t.tube(spline([cal + UA * 0.05, P('lwl') + X * 0.03 - NA * 0.02, P('lwl') + UA * 0.25 + X * 0.04], 4), 0.004, 'merick500_black', 6)
+    t.tube([P('axl') + X * 0.03, P('axr') - X * 0.03], 0.009, 'merick500_steel', 10)
+    t.finish('lowers', 'merick500_forklower', bevel=0.004, segments=2, smooth=45)
     # ribbed fork boots, between the clamps and the lower legs (stretched by both)
     g = Part()
     for s in 'lr':
         a, b = P('cbm' + s) - UA * 0.045, P('lw' + s) + UA * 0.03
         k = 22
         pts = [a.lerp(b, i / k) for i in range(k + 1)]
-        g.tube(pts, 0, 'mx500_gaiter', 16, radii=[0.034 if i % 2 else 0.028 for i in range(k + 1)])
-    g.finish('gaiters', 'mx500_gaiters')
+        g.tube(pts, 0, 'merick500_gaiter', 16, radii=[0.034 if i % 2 else 0.028 for i in range(k + 1)])
+    g.finish('gaiters', 'merick500_gaiters')
 
 
 # ------------------------------------------------------------------------------------------------ swingarm, shock, chain
@@ -618,24 +618,24 @@ def swingarm():
             h = interp([(0, 0.075), (0.3, 0.07), (1, 0.05)], k)
             w = 0.034
             rings.append([c + X * (sx * w / 2 * a) + up * (h / 2 * b) for a, b in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
-        t.grid(rings, 'mx500_alloy')
+        t.grid(rings, 'merick500_alloy')
         lo = (p0.y, p0.z - 0.06)
         hi = (p1.y + 0.03, p1.z + 0.06)
-        t.finish('swingarm_' + tag, 'mx500_swingarm', bevel=0.008, segments=2,
+        t.finish('swingarm_' + tag, 'merick500_swingarm', bevel=0.008, segments=2,
                  uv=project('x', lo, hi, flip_u=sx < 0))
     t = Part()
-    t.bar(P('pvl').lerp(P('arl'), 0.22), P('pvr').lerp(P('arr'), 0.22), 0.05, 0.05, 'mx500_alloy', up=Y)
-    t.tube([P('pvl') + X * 0.0, P('pvr')], 0.024, 'mx500_alloy', 16)
+    t.bar(P('pvl').lerp(P('arl'), 0.22), P('pvr').lerp(P('arr'), 0.22), 0.05, 0.05, 'merick500_alloy', up=Y)
+    t.tube([P('pvl') + X * 0.0, P('pvr')], 0.024, 'merick500_alloy', 16)
     for tag, sx in (('l', 1), ('r', -1)):
         a = P('ar' + tag)
-        t.box(a + Y * 0.02, (0.03, 0.05, 0.045), 'mx500_alloy')                           # axle block
-        t.tube([a + Y * 0.05, a + Y * 0.08], 0.005, 'mx500_steel', 8)                      # chain adjuster
+        t.box(a + Y * 0.02, (0.03, 0.05, 0.045), 'merick500_alloy')                           # axle block
+        t.tube([a + Y * 0.05, a + Y * 0.08], 0.005, 'merick500_steel', 8)                      # chain adjuster
     # chain slider and guide, and the Pro-Link rocker under the arm
-    t.bar(P('pvl').lerp(P('arl'), 0.05) + X * 0.02 + Z * 0.035, P('pvl').lerp(P('arl'), 0.45) + X * 0.02 + Z * 0.03, 0.012, 0.02, 'mx500_black')
-    t.box(P('arl') - Y * 0.17 - Z * 0.07 + X * 0.02, (0.012, 0.09, 0.05), 'mx500_black')
-    t.box(P('lk'), (0.07, 0.11, 0.045), 'mx500_alloy')
-    t.bar(P('lk') - Y * 0.04, (0, 0.18, 0.37), 0.03, 0.02, 'mx500_alloy')
-    t.finish('arm', 'mx500_swingarm', bevel=0.006, segments=2)
+    t.bar(P('pvl').lerp(P('arl'), 0.05) + X * 0.02 + Z * 0.035, P('pvl').lerp(P('arl'), 0.45) + X * 0.02 + Z * 0.03, 0.012, 0.02, 'merick500_black')
+    t.box(P('arl') - Y * 0.17 - Z * 0.07 + X * 0.02, (0.012, 0.09, 0.05), 'merick500_black')
+    t.box(P('lk'), (0.07, 0.11, 0.045), 'merick500_alloy')
+    t.bar(P('lk') - Y * 0.04, (0, 0.18, 0.37), 0.03, 0.02, 'merick500_alloy')
+    t.finish('arm', 'merick500_swingarm', bevel=0.006, segments=2)
 
     # the chain: from the gearbox sprocket (just ahead of the pivot) to the rear sprocket
     ch = Part()
@@ -646,17 +646,17 @@ def swingarm():
         k = int((a1 - a0).length / 0.0127)
         for i in range(k):
             p = a0.lerp(a1, (i + 0.5) / k)
-            ch.box(p, (0.008, 0.011, 0.009), 'mx500_chain', (X, (a1 - a0).normalized(), X.cross((a1 - a0).normalized())))
-    ch.finish('chain', 'mx500_swingarm')
+            ch.box(p, (0.008, 0.011, 0.009), 'merick500_chain', (X, (a1 - a0).normalized(), X.cross((a1 - a0).normalized())))
+    ch.finish('chain', 'merick500_swingarm')
 
     # the shock: body, spring and reservoir, stretched between the frame and the swingarm
     sh = Part()
     top, bot = P('st'), P('lk')
     ax = (bot - top).normalized()
-    sh.tube([top, top.lerp(bot, 0.55)], 0.025, 'mx500_alloy', 20)
-    sh.tube([top.lerp(bot, 0.5), bot], 0.008, 'mx500_chrome', 10)
-    sh.tube([top.lerp(bot, 0.06), top.lerp(bot, 0.09)], 0.042, 'mx500_alloy', 20)
-    sh.tube([top.lerp(bot, 0.86), top.lerp(bot, 0.9)], 0.04, 'mx500_alloy', 20)
+    sh.tube([top, top.lerp(bot, 0.55)], 0.025, 'merick500_alloy', 20)
+    sh.tube([top.lerp(bot, 0.5), bot], 0.008, 'merick500_chrome', 10)
+    sh.tube([top.lerp(bot, 0.06), top.lerp(bot, 0.09)], 0.042, 'merick500_alloy', 20)
+    sh.tube([top.lerp(bot, 0.86), top.lerp(bot, 0.9)], 0.04, 'merick500_alloy', 20)
     u, w = frame_for(ax)
     coil = []
     turns, steps = 8, 8 * 16
@@ -665,9 +665,9 @@ def swingarm():
         a = 2 * pi * turns * tt
         p = top.lerp(bot, 0.09 + 0.77 * tt)
         coil.append(p + (u * cos(a) + w * sin(a)) * 0.037)
-    sh.tube(coil, 0.0055, 'mx500_yellow', 8)
-    sh.tube([top + Vector((0.0, -0.01, 0.0)), top + Vector((0.055, 0.03, 0.01))], 0.02, 'mx500_alloy', 14)
-    sh.finish('shock', 'mx500_shock')
+    sh.tube(coil, 0.0055, 'merick500_yellow', 8)
+    sh.tube([top + Vector((0.0, -0.01, 0.0)), top + Vector((0.055, 0.03, 0.01))], 0.02, 'merick500_alloy', 14)
+    sh.finish('shock', 'merick500_shock')
 
 
 # ------------------------------------------------------------------------------------------------ wheels and tyres
@@ -679,30 +679,30 @@ def wheel(tag, axle, rim_r, tyre_r, width, hub_half, disc_side, sprocket):
                       (rim_r + 0.006, -rim_w / 2 - 0.002), (rim_r - 0.006, -rim_w / 2 + 0.006), (rim_r - 0.010, 0.0),
                       (rim_r - 0.006, rim_w / 2 - 0.006), (rim_r + 0.006, rim_w / 2 + 0.002), (rim_r + 0.004, rim_w / 2 + 0.007),
                       (rim_r - 0.016, rim_w / 2), (rim_r - 0.024, rim_w / 2 - 0.004), (rim_r - 0.024, -rim_w / 2 + 0.004)],
-            'mx500_gold', 64)
-    w.finish('rim_' + tag, f'mx500_wheel_{tag}', smooth=40)
+            'merick500_gold', 64)
+    w.finish('rim_' + tag, f'merick500_wheel_{tag}', smooth=40)
     h = Part()
     h.lathe(axle, X, [(0.0, -hub_half - 0.01), (0.016, -hub_half - 0.01), (0.02, -hub_half), (0.052, -hub_half), (0.052, -hub_half + 0.006),
                       (0.034, -hub_half + 0.012), (0.03, 0.0), (0.034, hub_half - 0.012), (0.052, hub_half - 0.006),
-                      (0.052, hub_half), (0.02, hub_half), (0.016, hub_half + 0.01), (0.0, hub_half + 0.01)], 'mx500_alloy', 28)
+                      (0.052, hub_half), (0.02, hub_half), (0.016, hub_half + 0.01), (0.0, hub_half + 0.01)], 'merick500_alloy', 28)
     disc_x = disc_side * (hub_half + 0.006)
     dr = 0.125 if tag == 'F' else 0.11
-    h.lathe(axle + X * disc_x, X, [(0.05, -0.0025), (dr, -0.0025), (dr, 0.0025), (0.05, 0.0025), (0.05, -0.0025)], 'mx500_steel', 40)
+    h.lathe(axle + X * disc_x, X, [(0.05, -0.0025), (dr, -0.0025), (dr, 0.0025), (0.05, 0.0025), (0.05, -0.0025)], 'merick500_steel', 40)
     for k in range(5):
         a = 2 * pi * k / 5
         h.tube([axle + X * disc_x + Vector((0, 0.05 * cos(a), 0.05 * sin(a))), axle + X * (disc_x * 0.6) + Vector((0, 0.04 * cos(a), 0.04 * sin(a)))],
-               0.006, 'mx500_alloy', 8)
+               0.006, 'merick500_alloy', 8)
     if sprocket:
         teeth = 48
         sx = -disc_side * (hub_half + 0.012)
-        h.lathe(axle + X * sx, X, [(0.05, -0.003), (0.10, -0.003), (0.10, 0.003), (0.05, 0.003), (0.05, -0.003)], 'mx500_black', 48)
+        h.lathe(axle + X * sx, X, [(0.05, -0.003), (0.10, -0.003), (0.10, 0.003), (0.05, 0.003), (0.05, -0.003)], 'merick500_black', 48)
         for k in range(teeth):
             a = 2 * pi * k / teeth
             c = axle + X * sx + Vector((0, 0.104 * cos(a), 0.104 * sin(a)))
-            h.box(c, (0.006, 0.006, 0.008), 'mx500_black', (X, Vector((0, -sin(a), cos(a))), Vector((0, cos(a), sin(a)))))
+            h.box(c, (0.006, 0.006, 0.008), 'merick500_black', (X, Vector((0, -sin(a), cos(a))), Vector((0, cos(a), sin(a)))))
     for s in (-1, 1):
-        h.lathe(axle + X * s * (hub_half + 0.014), X * s, [(0.0, 0.0), (0.014, 0.0), (0.014, 0.01), (0.0, 0.012)], 'mx500_steel', 6)
-    h.finish('hub_' + tag, f'mx500_wheel_{tag}', bevel=0.002, segments=1)
+        h.lathe(axle + X * s * (hub_half + 0.014), X * s, [(0.0, 0.0), (0.014, 0.0), (0.014, 0.01), (0.0, 0.012)], 'merick500_steel', 6)
+    h.finish('hub_' + tag, f'merick500_wheel_{tag}', bevel=0.002, segments=1)
     sp = Part()
     for k in range(36):
         side = 1 if k % 2 else -1
@@ -710,9 +710,9 @@ def wheel(tag, axle, rim_r, tyre_r, width, hub_half, disc_side, sprocket):
         b = a + side * 0.42 * (1 if (k // 2) % 2 else -1)
         hub_pt = axle + Vector((side * (hub_half - 0.004), 0.046 * sin(a), 0.046 * cos(a)))
         rim_pt = axle + Vector((side * 0.008, (rim_r - 0.022) * sin(b), (rim_r - 0.022) * cos(b)))
-        sp.tube([hub_pt, rim_pt], 0.0021, 'mx500_chrome', 5, caps=False)
-        sp.tube([rim_pt, rim_pt + (rim_pt - hub_pt).normalized() * 0.012], 0.0035, 'mx500_chrome', 6)      # nipple
-    sp.finish('spokes_' + tag, f'mx500_wheel_{tag}', smooth=80)
+        sp.tube([hub_pt, rim_pt], 0.0021, 'merick500_chrome', 5, caps=False)
+        sp.tube([rim_pt, rim_pt + (rim_pt - hub_pt).normalized() * 0.012], 0.0035, 'merick500_chrome', 6)      # nipple
+    sp.finish('spokes_' + tag, f'merick500_wheel_{tag}', smooth=80)
 
     t = Part()
     rc, hh, hw = (rim_r + tyre_r - 0.014) / 2, (tyre_r - 0.014 - rim_r) / 2, width / 2
@@ -721,8 +721,8 @@ def wheel(tag, axle, rim_r, tyre_r, width, hub_half, disc_side, sprocket):
         a = -pi / 2 + pi * k / 18
         prof.append((rc + hh * cos(a), hw * sin(a) * 1.0))
     prof.append((rim_r - 0.004, hw * 0.66))
-    t.lathe(axle, X, prof, 'mx500_rubber', 64)
-    t.finish('tyre_' + tag, f'mx500_tire_{tag}', smooth=60)
+    t.lathe(axle, X, prof, 'merick500_rubber', 64)
+    t.finish('tyre_' + tag, f'merick500_tire_{tag}', smooth=60)
     kn = Part()
     count = 46 if tag == 'F' else 44
     for k in range(count):
@@ -734,8 +734,8 @@ def wheel(tag, axle, rim_r, tyre_r, width, hub_half, disc_side, sprocket):
             radial = Vector((0, sin(a), cos(a)))
             tang = Vector((0, cos(a), -sin(a)))
             out = (radial + X * (0.6 * xo)).normalized() if abs(xo) > 0.5 else radial
-            kn.box(axle + X * x + radial * r, (0.024 if abs(xo) < 0.5 else 0.018, 0.022, 0.017), 'mx500_rubber', (X, tang, out))
-    kn.finish('knobs_' + tag, f'mx500_tire_{tag}', bevel=0.002, segments=1)
+            kn.box(axle + X * x + radial * r, (0.024 if abs(xo) < 0.5 else 0.018, 0.022, 0.017), 'merick500_rubber', (X, tang, out))
+    kn.finish('knobs_' + tag, f'merick500_tire_{tag}', bevel=0.002, segments=1)
 
 
 # ------------------------------------------------------------------------------------------------ export
@@ -751,7 +751,7 @@ def write_dae(path):
             me.calc_loop_triangles()
             uvl = me.uv_layers.active.data if me.uv_layers.active else None
             cn = me.corner_normals
-            names = [m.name if m else 'mx500_black' for m in me.materials]
+            names = [m.name if m else 'merick500_black' for m in me.materials]
             for lt in me.loop_triangles:
                 tri = []
                 for li in lt.loops:
@@ -770,7 +770,7 @@ def write_dae(path):
     f = lambda xs: ' '.join(f'{x:g}' for x in xs)
     out = ['<?xml version="1.0" encoding="utf-8"?>',
            '<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">',
-           '<asset><contributor><author>MadMerick</author><authoring_tool>mx500 src/build_bike.py</authoring_tool></contributor>',
+           '<asset><contributor><author>MadMerick</author><authoring_tool>merick500 src/build_bike.py</authoring_tool></contributor>',
            '<unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset><library_effects>']
     out += [f'<effect id="{m}-effect"><profile_COMMON><technique sid="common"><lambert><diffuse><color>0.8 0.8 0.8 1</color>'
             f'</diffuse></lambert></technique></profile_COMMON></effect>' for m in mats]
@@ -869,7 +869,7 @@ def main():
     swingarm()
     wheel('F', G.FRONT_AXLE, G.FRONT_RIM_R, G.FRONT_TYRE_R, G.FRONT_TYRE_W, G.HUB_HALF_F, 1, False)
     wheel('R', G.REAR_AXLE, G.REAR_RIM_R, G.REAR_TYRE_R, G.REAR_TYRE_W, G.HUB_HALF_R, -1, True)
-    write_dae(OUT / 'mx500.dae')
+    write_dae(OUT / 'merick500.dae')
     (OUT / 'main.materials.json').write_text(json.dumps(game_materials(), indent=1))
     if views := [v for v in VIEWS if v in CAMS]:
         pictures(views)

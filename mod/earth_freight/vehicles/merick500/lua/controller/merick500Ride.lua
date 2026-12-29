@@ -1,4 +1,4 @@
--- mx500Ride: rides MadMerick's MX500 dirt bike. Written from scratch for this bike.
+-- merick500Ride: rides MadMerick's Merick 500 dirt bike. Written from scratch for this bike.
 --
 -- On the ground the rider picks a lean from the steering and turns the bars to reach it: steer into a lean that is too
 -- far over, away from one that isn't far enough, plus the steady turn the lean needs at this speed.
@@ -79,7 +79,7 @@ local function setHelp(level, tell)
   electrics.values.mx_help = help
   if tell then say('riding help: ' .. HELP[help].name .. '.', 3) end
 end
-local function say(words, seconds) if gui and gui.message then gui.message('MX500: ' .. words, seconds or 4, 'mx500') end end
+local function say(words, seconds) if gui and gui.message then gui.message('Merick 500: ' .. words, seconds or 4, 'merick500') end end
 
 local function world(name)
   local id = ids[name]

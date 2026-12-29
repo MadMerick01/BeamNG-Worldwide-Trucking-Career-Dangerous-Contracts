@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paints the MX500's textures from scratch: number plates, shroud graphics, the seat and the small tiles.
+"""Paints the Merick 500's textures from scratch: number plates, shroud graphics, the seat and the small tiles.
 
     python src/textures.py
 
@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-OUT = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/mx500/textures'
+OUT = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/merick500/textures'
 BOLD = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 BLACK_ITALIC = '/usr/share/fonts/truetype/freefont/FreeSansBoldOblique.ttf'
 RED, BLUE, YELLOW, WHITE, INK = (214, 32, 22), (28, 52, 150), (250, 205, 30), (245, 245, 240), (18, 18, 20)
@@ -57,7 +57,7 @@ def plate(colour, number, size=1024):
 
 
 def shroud(size=1024, right=False):
-    """The radiator shroud: red, a blue and white wedge sweeping back from the front edge, and 500 with MX below.
+    """The radiator shroud: red, a blue and white wedge sweeping back from the front edge, and 500 with MERICK below.
     The left side's front is the picture's left edge; the right side's is its right edge, with the words still reading."""
     wedge = Image.new('RGB', (size, size), RED)
     d = ImageDraw.Draw(wedge)
@@ -67,15 +67,15 @@ def shroud(size=1024, right=False):
     img = wedge.transpose(Image.FLIP_LEFT_RIGHT) if right else wedge
     d = ImageDraw.Draw(img)
     centred(d, (size * 0.52, size * 0.50), '500', font(BLACK_ITALIC, int(size * 0.22)), WHITE, stroke=6, stroke_fill=INK)
-    centred(d, (size * 0.52, size * 0.66), 'MX', font(BLACK_ITALIC, int(size * 0.10)), WHITE)
+    centred(d, (size * 0.52, size * 0.66), 'MERICK', font(BLACK_ITALIC, int(size * 0.085)), WHITE)
     return wear(img, 0.03)
 
 
 def seat(size=1024):
-    """Blue vinyl, with MX in white near the front. u runs front to back along the top."""
+    """Blue vinyl, with MERICK in white near the front. u runs front to back along the top."""
     img = Image.new('RGB', (size, size), BLUE)
     d = ImageDraw.Draw(img)
-    centred(d, (size * 0.20, size * 0.5), 'MX', font(BLACK_ITALIC, int(size * 0.26)), WHITE)
+    centred(d, (size * 0.24, size * 0.5), 'MERICK', font(BLACK_ITALIC, int(size * 0.11)), WHITE)
     img = img.rotate(0)
     return wear(img, 0.03)
 
@@ -98,10 +98,10 @@ def alloy(size=512):
 
 
 def swingarm_decal(size=(1024, 256)):
-    """The swingarm's side: brushed alloy with MX500 LINK in black, like the old factory lettering."""
+    """The swingarm's side: brushed alloy with Merick 500 LINK in black, like the old factory lettering."""
     img = alloy(1024).resize(size)
     d = ImageDraw.Draw(img)
-    centred(d, (size[0] * 0.42, size[1] * 0.5), 'MX500 LINK', font(BLACK_ITALIC, int(size[1] * 0.22)), INK)
+    centred(d, (size[0] * 0.42, size[1] * 0.5), 'Merick 500 LINK', font(BLACK_ITALIC, int(size[1] * 0.22)), INK)
     return img
 
 
@@ -112,13 +112,13 @@ def save(name, img):
 
 
 def main():
-    save('mx500_sideplate.color.png', plate(YELLOW, '500'))
-    save('mx500_frontplate.color.png', plate((236, 196, 82), '500'))
-    save('mx500_shroud_l.color.png', shroud())
-    save('mx500_shroud_r.color.png', shroud(right=True))
-    save('mx500_seat.color.png', seat())
-    save('mx500_seat.normal.png', seat_normal())
-    save('mx500_alloy.color.png', alloy())
+    save('merick500_sideplate.color.png', plate(YELLOW, '500'))
+    save('merick500_frontplate.color.png', plate((236, 196, 82), '500'))
+    save('merick500_shroud_l.color.png', shroud())
+    save('merick500_shroud_r.color.png', shroud(right=True))
+    save('merick500_seat.color.png', seat())
+    save('merick500_seat.normal.png', seat_normal())
+    save('merick500_alloy.color.png', alloy())
 
 
 if __name__ == '__main__':
