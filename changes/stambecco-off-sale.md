@@ -1,0 +1,1 @@
+- **The Autobello Stambecco is no longer sold at Big Country Cars & Utes.** It kept taking damage on its own from the moment it was bought, and resetting it charged that damage as a repair, which could leave you with a huge insurance debt. If you already own one, it still works and your save still works, but it's best to trade it in for another truck.

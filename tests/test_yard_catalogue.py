@@ -14,8 +14,8 @@ class YardCatalogueTest(unittest.TestCase):
         lua = (MOD / 'lua/ge/extensions/earthFreight/carYard.lua').read_text(encoding='utf-8')
         lua = lua[:lua.index('M.AIRCRAFT = {')]      # the Aircraft yard's are our own, not the game's
         stock = re.findall(r"  \{ model = '([^']+)', key = '([^']+)', name = '[^']+', price = (\d+)", lua)
-        self.assertEqual(len(stock), 87)
-        self.assertEqual(len({(m, k) for m, k, _ in stock}), 87)
+        self.assertEqual(len(stock), 86)
+        self.assertEqual(len({(m, k) for m, k, _ in stock}), 86)
         for model, key, price in stock:
             with self.subTest(model=model, key=key):
                 base = f'/vehicles/{model}/{key}'

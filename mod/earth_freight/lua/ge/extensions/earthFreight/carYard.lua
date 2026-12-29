@@ -34,7 +34,8 @@ M.CARS = {
   { model = 'lansdale', key = '22_cargo_A', name = 'Soliad Lansdale', price = 29800, class = 'C' },
   { model = 'bastion', key = 'base_v6_A', name = 'Bruckell Bastion', price = 34500, class = 'LC' },
   { model = 'barstow', key = 'i6a', name = 'Gavril Barstow', price = 34000, class = 'C' },
-  { model = 'midtruck', key = '4x4_van_petrol', name = 'Autobello Stambecco', price = 60000, class = 'LC' },
+  -- The Autobello Stambecco is off sale (MadMerick, 30 Dec): it keeps taking damage on its own from the moment it
+  -- spawns, and on a reset that damage was charged as a repair, which left a player $227,234 in insurance debt.
   { model = 'roamer', key = 'i6_m', name = 'Gavril Roamer', price = 40000, class = 'LC' },
   { model = 'etk800', key = '844_150_M', name = 'ETK 800-Series', price = 34000, class = 'LC' },
   { model = 'etkc', key = 'kc4_250_M', name = 'ETK K-Series', price = 50000, class = 'C' },
