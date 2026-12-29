@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""Writes the Merick 500's frame, suspension, engine and rider (merick500.jbeam) and its configuration files, from geometry.py.
+
+    python src/make_jbeam.py
+
+Built from scratch for MadMerick's classic dirt bike, modelled on the 1987 CR500R spec sheet (tools/merick500/specs-1987.md).
+The frame is one stiff body. The forks are two legs sliding on rails, 305 mm of travel. The swingarm pivots on the
+frame and pushes a single shock through a rising-rate spring, 320 mm at the wheel. The rider is a weighted body that
+lua/controller/merick500Ride.lua moves (standing, sitting, leaning any way), and throws off the bike in a real crash.
+"""
+import json
+import sys
+from math import asin, cos, radians, sin
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import geometry as G  # noqa: E402
+from geometry import add, dist, mul, on_axis  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / 'mod/earth_freight/vehicles/merick500'
+STEER_DEG = 32            # full lock each way
+
+nodes = {}                # name: (x, y, z, kilos, group, extra)
+beams = []                # (props, a, b, extra)
+
+
+def node(name, p, kilos, group, **extra):
+    nodes[name] = (round(p[0], 4) + 0.0, round(p[1], 4) + 0.0, round(p[2], 4) + 0.0, kilos, group, extra)
+
+
+def P(name):
+    return nodes[name][:3]
+
+
+def beam(props, a, b, **extra):
+    beams.append((props, a, b, extra))
+
+
+def pairs(props, names, reach):
+    """Every pair closer than reach: a stiff, fully braced body."""
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if dist(P(a), P(b)) < reach:
+                beam(props, a, b)
+
+
+def mirror(name, p, kilos, group, **extra):
+    node(name + 'l', (abs(p[0]), p[1], p[2]), kilos, group, **extra)
+    node(name + 'r', (-abs(p[0]), p[1], p[2]), kilos, group, **extra)
+
+
+RIGID = {'beamType': '|NORMAL', 'beamSpring': 1.2e6, 'beamDamp': 120, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+JOINT = {'beamType': '|NORMAL', 'beamSpring': 1.5e6, 'beamDamp': 150, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+
+
+# ---------------------------------------------------------------- frame and engine (one stiff body, 70 kg)
+F = 'mx_frame'
+node('hb', on_axis(G.BOTTOM_S), 3.0, F)
+node('ht', on_axis(G.TOP_S), 3.0, F)
+mirror('tt', (0.08, -0.08, 0.93), 2.5, F)       # top tubes under the tank
+mirror('sa', (0.10, 0.28, 0.90), 2.0, F)        # seat rails
+mirror('sb', (0.09, 0.66, 0.88), 1.0, F)        # end of the rear fender
+node('dt', (0, -0.36, 0.62), 2.0, F)            # down tube
+mirror('ca', (0.07, -0.20, 0.36), 2.5, F)       # cradle, front bottom
+mirror('cb', (0.07, 0.10, 0.35), 2.5, F)        # cradle, rear bottom (330 mm ground clearance)
+mirror('pv', (0.085, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 2.0, F)   # swingarm pivots
+mirror('up', (0.08, 0.10, 0.80), 2.0, F)        # uprights behind the engine
+node('st', (0, 0.04, 0.80), 4.0, F)             # top of the shock
+mirror('ea', (0.09, -0.08, 0.50), 7.0, F)       # the engine: 30 kg, low in the cradle
+mirror('eb', (0.09, 0.04, 0.62), 7.0, F)
+mirror('fp', (0.19, 0.10, 0.40), 4.0, F)        # foot pegs, with the rider's boots
+FRAME = [n for n in nodes]
+pairs(RIGID, FRAME, 0.55)
+
+# ---------------------------------------------------------------- forks: the turning part (triple clamps and bars)
+U_ = 'mx_forkupper'
+for s, tag, kg in ((G.TOP_S, 'ct', 1.5), (G.BOTTOM_S, 'cb_', 1.5)):
+    mirror(tag.rstrip('_') + ('' if tag == 'ct' else 'm'), on_axis(s, G.OFFSET, G.FORK_HALF), kg, U_)
+# rail ends, just below the axle when the forks are fully out
+mirror('re', on_axis(G.AXLE_S - 0.06, G.OFFSET, G.FORK_HALF), 1.0, U_)
+bar_mid = add(on_axis(G.TOP_S, G.OFFSET), (0, 0.06, 0.10))
+node('bm', bar_mid, 1.0, U_)
+mirror('br', add(bar_mid, (0.40, 0.03, 0.02)), 1.0, U_)
+UPPER = ['ctl', 'ctr', 'cbml', 'cbmr', 'rel', 'rer', 'bm', 'brl', 'brr']
+pairs(JOINT, UPPER, 2.0)
+for n in UPPER:          # held to the head tube at two points: it can only turn about the steering axis
+    beam(JOINT, n, 'hb')
+    beam(JOINT, n, 'ht')
+
+# steering rams: from the frame, square to the forks, to the top clamp
+STEER_ARM = 0.16
+for side, sx in (('l', 1), ('r', -1)):
+    clamp = P('ct' + side)
+    anchor = add(clamp, mul(G.N, -STEER_ARM))            # behind the clamp, along the forks' square
+    node('hs' + side, anchor, 1.0, F)
+for side in 'lr':
+    pairs(RIGID, ['hs' + side] + [n for n in FRAME if dist(P(n), P('hs' + side)) < 0.6], 0.6)
+
+
+def turned(p, deg):
+    """Where point p goes when the bars turn deg degrees (+ = right)."""
+    a = radians(-deg)            # turning right swings the left side of the clamp forwards
+    o = on_axis(G.TOP_S)
+    rel = add(p, mul(o, -1))
+    along = sum(r * u for r, u in zip(rel, G.U))
+    radial = add(rel, mul(G.U, -along))
+    side = (G.U[1] * radial[2] - G.U[2] * radial[1], G.U[2] * radial[0] - G.U[0] * radial[2],
+            G.U[0] * radial[1] - G.U[1] * radial[0])
+    return add(o, mul(G.U, along), mul(radial, cos(a)), mul(side, sin(a)))
+
+
+def ram_limits(side):
+    rest = dist(P('hs' + side), P('ct' + side))
+    right = dist(P('hs' + side), turned(P('ct' + side), STEER_DEG)) / rest
+    left = dist(P('hs' + side), turned(P('ct' + side), -STEER_DEG)) / rest
+    return left, right      # mx_steer -1 (left) and +1 (right)
+
+
+STEER = {'beamSpring': 1.2e6, 'beamDamp': 400, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'inRate': 6, 'outRate': 6}
+hydros = []
+for side in 'lr':
+    at_left, at_right = ram_limits(side)
+    lo, hi = sorted((at_left, at_right))
+    factor = 1 if at_right > at_left else -1
+    hydros.append([f'hs{side}', f'ct{side}', {**STEER, 'inputSource': 'mx_steer', 'inputFactor': factor,
+                                               'inLimit': round(lo, 4), 'outLimit': round(hi, 4)}])
+
+# ---------------------------------------------------------------- forks: the sliding lower legs
+L_ = 'mx_forklower'
+for side, sx in (('l', 1), ('r', -1)):
+    node('ax' + side, on_axis(G.AXLE_S, G.OFFSET, sx * G.FORK_HALF), 1.6, L_, collision=False)
+    node('lw' + side, on_axis(G.AXLE_S + G.LOWER_LEG, G.OFFSET, sx * G.FORK_HALF), 1.2, L_)
+rails = {f'fork{s}': {'links:': [f'ct{s}', f're{s}'], 'looped': False, 'capped': True} for s in 'lr'}
+slidenodes = [['id:', 'railName', 'attached', 'fixToRail', 'tolerance', 'spring', 'strength', 'capStrength']]
+for s in 'lr':
+    for n in (f'ax{s}', f'lw{s}'):
+        slidenodes.append([n, f'fork{s}', True, True, 0, 2.0e6, 'FLT_MAX', 'FLT_MAX'])
+for s in 'lr':
+    beam(JOINT, f'ax{s}', f'lw{s}')
+beam(JOINT, 'axl', 'axr')
+beam(JOINT, 'lwl', 'lwr')
+beam(JOINT, 'axl', 'lwr')
+beam(JOINT, 'axr', 'lwl')
+
+
+def suspension(a, b, travel, rate, preload, damp, rebound, progressive, name):
+    """A spring with a soft top-out and a progressive end, plus its damper, between a and b (b moves towards a)."""
+    length = dist(P(a), P(b))
+    short = travel / length
+    sp = {'beamType': '|BOUNDED', 'beamSpring': rate, 'beamDamp': 0, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX',
+          'beamPrecompression': round(1 + preload / (rate * length), 4), 'beamLongBound': 0.012, 'beamShortBound': round(short, 4),
+          'beamLimitSpring': 4.0e5, 'beamLimitDamp': 2500, 'boundZone': 0.03}
+    beam(sp, a, b, name=f'spring_{name}')
+    # rising rate: a second spring takes over in the last 35% of the stroke (the Pro-Link's job at the rear)
+    beam({'beamType': '|SUPPORT', 'beamSpring': progressive, 'beamDamp': 0, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX',
+          'beamPrecompression': round(1 - 0.65 * short, 4), 'beamLongBound': 10}, a, b)
+    beam({'beamType': '|BOUNDED', 'beamSpring': 0, 'beamDamp': damp, 'beamDampRebound': rebound,
+          'beamDampFast': damp * 0.6, 'beamDampReboundFast': rebound * 0.8, 'beamDampVelocitySplit': 0.6,
+          'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX', 'beamLongBound': 1, 'beamShortBound': 1,
+          'beamLimitSpring': 0, 'beamLimitDamp': 0}, a, b, name=f'damper_{name}')
+
+
+# per leg, along the fork: about 80 mm of sag with a rider, firm near the bottom
+for s in 'lr':
+    suspension(f'ct{s}', f'ax{s}', G.FRONT_TRAVEL, 4400, 150, 420, 900, 14000, f'F{s.upper()}')
+
+# ---------------------------------------------------------------- swingarm and Pro-Link shock
+S_ = 'mx_swingarm'
+for side, sx in (('l', 1), ('r', -1)):
+    node('ar' + side, (sx * G.HUB_HALF_R, G.REAR_AXLE[1], G.REAR_AXLE[2]), 2.2, S_, collision=False)
+pivot = G.SWINGARM_PIVOT
+arm_dir = [(r - p) / dist(G.REAR_AXLE, pivot) for r, p in zip(G.REAR_AXLE, pivot)]
+link_at = add(pivot, mul(arm_dir, 0.36), (0, 0, 0.05))
+node('lk', link_at, 4.0, S_)
+node('am', add(pivot, mul(arm_dir, 0.45), (0, 0, 0.02)), 1.0, S_)
+for n in ('arl', 'arr', 'lk', 'am'):
+    for p in ('pvl', 'pvr'):
+        beam(JOINT, n, p)
+pairs(JOINT, ['arl', 'arr', 'lk', 'am'], 2.0)
+
+
+def rear_leverage():
+    """Wheel travel per unit of shock travel, from turning the swingarm a little about its pivot."""
+    shock0 = dist(P('st'), P('lk'))
+    da = 0.01
+    def rot(p):
+        y, z = p[1] - pivot[1], p[2] - pivot[2]
+        return (p[0], pivot[1] + y * cos(da) - z * sin(da), pivot[2] + y * sin(da) + z * cos(da))
+    wheel = G.REAR_AXLE[2] - rot(G.REAR_AXLE)[2]
+    shock = shock0 - dist(P('st'), rot(P('lk')))
+    return abs(wheel / shock)
+
+
+LEV = rear_leverage()
+REAR_WHEEL_RATE = 10000           # N/m at the wheel: about 100 mm of sag with a rider
+suspension('st', 'lk', G.REAR_TRAVEL / LEV, REAR_WHEEL_RATE * LEV ** 2, 120 * LEV, 700 * LEV ** 2, 1300 * LEV ** 2,
+           3.2 * REAR_WHEEL_RATE * LEV ** 2, 'R')
+
+# ---------------------------------------------------------------- the rider (70 kg), thrown off in a crash
+# The rider isn't drawn, but their weight is real and moves: two hips and a chest (head and arms with it), each held
+# over the bike by rams to the frame. merick500Ride.lua works out where the body should be (standing or sitting, forwards or
+# back, left or right) and sets each ram's length through its own electric, mx_p1, mx_p2 and so on. Ram i's length is
+# rest * (1 + k * mx_pi). The knees stay clamped to the tank, as the article on body position says to.
+R_ = 'mx_rider'
+mirror('rh', (0.12, 0.20, 1.04), 15.0, R_)      # hips, on the seat
+node('rt', (0, 0.0, 1.46), 33.0, R_)            # chest, shoulders, head and arms
+mirror('rk', (0.17, -0.10, 0.96), 3.5, R_)      # knees, gripping the tank
+HOLD = {'beamType': '|NORMAL', 'beamSpring': 3.0e5, 'beamDamp': 900, 'beamDeform': 'FLT_MAX', 'beamStrength': 14000,
+        'breakGroup': 'mx_rider'}
+beam({**HOLD, 'beamStrength': 'FLT_MAX'}, 'rhl', 'rhr')
+for r, frames in (('rkl', ('ttl', 'fpl', 'eal', 'sal')), ('rkr', ('ttr', 'fpr', 'ear', 'sar'))):
+    for f in frames:
+        beam(HOLD, r, f)
+
+STAND_UP, STAND_FWD = 0.22, 0.06     # metres the hips rise, and move forwards over the pegs, standing up
+HIP_FWD, CHEST_FWD = 0.10, 0.24      # metres at full forward or back lean
+HIP_SIDE, CHEST_SIDE = 0.05, 0.17    # metres at full lean left or right
+POSE = {'rhl': P('rhl'), 'rhr': P('rhr'), 'rt': P('rt')}
+
+
+def pose(name, stand, fore, side):
+    """Where a rider node goes. stand 0 sits, 1 stands; fore +1 is right forwards; side +1 is right over (-x)."""
+    x, y, z = POSE[name]
+    hip = name != 'rt'
+    fwd = (HIP_FWD if hip else CHEST_FWD) * fore + STAND_FWD * stand
+    over = (HIP_SIDE if hip else CHEST_SIDE) * side
+    drop = 0 if hip else 0.06 * max(fore, 0)       # leaning right forwards brings the shoulders down a little
+    return (x - over, y - fwd, z + STAND_UP * stand - drop)
+
+
+LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
+POSE_RAM = {'beamSpring': 1.6e5, 'beamDamp': 1400, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
+            'breakGroup': 'mx_rider', 'inRate': 20, 'outRate': 20}
+for r, frames in (('rhl', ('fpl', 'fpr', 'ttl', 'sbl')), ('rhr', ('fpr', 'fpl', 'ttr', 'sbr')),
+                  ('rt', ('ht', 'sbl', 'sbr', 'ttl', 'ttr'))):
+    for f in frames:
+        rest = dist(P(r), P(f))
+        worst = max(abs(dist(pose(r, s, a, b), P(f)) / rest - 1)
+                    for s in (0, 1) for a in (-1, 0, 1) for b in (-1, 0, 1))
+        k = round(worst * 1.15 + 0.02, 3)
+        assert k < 0.9, (r, f, k)
+        name = f'mx_p{len(LINKS) + 1}'
+        LINKS.append({'e': name, 'node': r, 'frame': f, 'rest': round(rest, 4), 'k': k})
+        hydros.append([r, f, {**POSE_RAM, 'inputSource': name, 'inputFactor': 1,
+                              'inLimit': round(1 - k, 4), 'outLimit': round(1 + k, 4)}])
+
+
+# ---------------------------------------------------------------- wheels
+WHEEL = {
+    'hasTire': True, 'numRays': 20, 'enableTireReinfBeams': False, 'enableTireLbeams': True, 'enableTireSideReinfBeams': True,
+    'enableTreadReinfBeams': True, 'enableTirePeripheryReinfBeams': True, 'disableMeshBreaking': True,
+    'disableHubMeshBreaking': True, 'enableHubcaps': False, 'axleBeams': [], 'selfCollision': False, 'collision': True,
+    'hubNodeWeight': 0.10, 'hubNodeMaterial': '|NM_METAL', 'hubFrictionCoef': 0.5,
+    'hubTreadBeamSpring': 5.0e5, 'hubTreadBeamDamp': 1.0, 'hubPeripheryBeamSpring': 5.0e5, 'hubPeripheryBeamDamp': 1.0,
+    'hubSideBeamSpring': 5.0e5, 'hubSideBeamDamp': 1.0, 'hubBeamDeform': 'FLT_MAX', 'hubBeamStrength': 'FLT_MAX',
+    'wheelSideBeamSpring': 32000, 'wheelSideBeamDamp': 20, 'wheelSideBeamSpringExpansion': 1.6e5, 'wheelSideBeamDampExpansion': 20,
+    'wheelSideTransitionZone': 0.06, 'wheelSideBeamPrecompression': 0.99,
+    'wheelSideReinfBeamSpring': 9000, 'wheelSideReinfBeamDamp': 15,
+    'wheelTreadBeamSpring': 50000, 'wheelTreadBeamDamp': 35, 'wheelTreadBeamPrecompression': 0.99,
+    'wheelTreadReinfBeamSpring': 70000, 'wheelTreadReinfBeamDamp': 25, 'wheelTreadReinfBeamPrecompression': 0.99,
+    'wheelPeripheryBeamSpring': 32000, 'wheelPeripheryBeamDamp': 20, 'wheelPeripheryBeamPrecompression': 0.99,
+    'wheelPeripheryReinfBeamSpring': 45000, 'wheelPeripheryReinfBeamDamp': 18, 'wheelPeripheryReinfBeamPrecompression': 0.99,
+    'wheelSideBeamDeform': 'FLT_MAX', 'wheelSideBeamStrength': 'FLT_MAX', 'wheelTreadBeamDeform': 'FLT_MAX',
+    'wheelTreadBeamStrength': 'FLT_MAX', 'wheelPeripheryBeamDeform': 'FLT_MAX', 'wheelPeripheryBeamStrength': 'FLT_MAX',
+    'nodeWeight': 0.10, 'nodeMaterial': '|NM_RUBBER', 'triangleCollision': False, 'dragCoef': 3,
+    # knobbly tyres: strong grip on dirt, a little less on tarmac
+    'frictionCoef': 1.35, 'slidingFrictionCoef': 1.0, 'treadCoef': 0.45, 'noLoadCoef': 1.5, 'loadSensitivitySlope': 0.00018,
+    'fullLoadCoef': 0.55, 'softnessCoef': 0.6, 'enableBrakeThermals': False,
+}
+pressure = [['name', 'hubGroup', 'group', 'node1:', 'node2:', 'nodeS', 'nodeArm:', 'wheelDir'],
+            {**WHEEL, 'radius': round(G.FRONT_TYRE_R, 4), 'tireWidth': G.FRONT_TYRE_W, 'hubRadius': round(G.FRONT_RIM_R, 4),
+             'hubWidth': 0.07, 'pressurePSI': 14, 'brakeTorque': 900, 'parkingTorque': 0},
+            ['F', 'mx_wheel_F', 'mx_tire_F', 'axl', 'axr', 9999, 'lwl', -1],
+            {'radius': round(G.REAR_TYRE_R, 4), 'tireWidth': G.REAR_TYRE_W, 'hubRadius': round(G.REAR_RIM_R, 4),
+             'hubWidth': 0.09, 'pressurePSI': 13, 'brakeTorque': 450, 'parkingTorque': 450},
+            ['R', 'mx_wheel_R', 'mx_tire_R', 'arl', 'arr', 9999, 'lk', -1]]
+
+# ---------------------------------------------------------------- engine: 491 cc two-stroke single, 64 PS, 72 Nm
+ENGINE = {
+    'torque': [['rpm', 'torque'], [0, 0], [1000, 22], [2000, 33], [3000, 44], [4000, 57], [5000, 68], [5900, 72], [6500, 69],
+               [7000, 60], [7500, 46], [8000, 28], [8500, 12]],
+    'idleRPM': 1500, 'maxRPM': 8000, 'revLimiterRPM': 7600, 'revLimiterType': 'rpmDrop', 'inertia': 0.06,
+    'friction': 6, 'dynamicFriction': 0.012, 'engineBrakeTorque': 6, 'burnEfficiency': [[0, 0.12], [0.5, 0.22], [1, 0.25]],
+    'energyStorage': 'mainTank', 'requiredEnergyType': 'gasoline', 'thermalsEnabled': False,
+    'torqueReactionNodes:': ['eal', 'ear', 'ebl'], 'uiName': 'Engine', 'particulates': 0.15,
+    'maxTorqueRating': 120, 'maxOverTorqueDamage': 200,
+    # our own two-stroke sound (make_sounds.py): the pipe at the exhaust, clatter and intake at the engine
+    'soundConfig': 'soundConfig', 'soundConfigExhaust': 'soundConfigExhaust',
+    'starterSample': 'art/sound/merick500/kickstart.wav', 'starterSampleExhaust': 'art/sound/merick500/kickstart.wav',
+    'shutOffSampleEngine': 'art/sound/merick500/shutoff.wav', 'shutOffSampleExhaust': 'art/sound/merick500/shutoff.wav',
+    'starterVolume': 0.8, 'starterVolumeExhaust': 0.4, 'shutOffVolumeEngine': 0.7, 'shutOffVolumeExhaust': 0.7,
+    'idleRPMStartRate': 0.6, 'idleRPMStartCoef': 1.4,
+}
+SOUND_ENGINE = {'sampleName': 'merick500_engine', 'mainGain': -4, 'onLoadGain': 1, 'offLoadGain': 0.6, 'minLoadMix': 0,
+                'maxLoadMix': 1, 'intakeMuffling': 0.2, 'lowShelfGain': 0, 'lowShelfFreq': 200, 'eqLowGain': 0,
+                'eqLowFreq': 700, 'eqLowWidth': 0.1, 'eqHighGain': 0, 'eqHighFreq': 3000, 'eqHighWidth': 0.1,
+                'highShelfGain': 0, 'highShelfFreq': 6000, 'fundamentalFrequencyCylinderCount': 2, 'eqFundamentalGain': 0}
+SOUND_EXHAUST = {**SOUND_ENGINE, 'sampleName': 'merick500_exhaust', 'mainGain': 4, 'offLoadGain': 0.85, 'lowShelfGain': 2,
+                 'eqFundamentalGain': 2}
+GEARS = [-1, 0, 16.16, 12.76, 10.55, 8.74, 7.25]       # engine turns per rear-wheel turn (specs-1987.md)
+FINAL = 14 / 48 * 48 / 14                              # kept in the gears above, so the chain is 1:1
+
+
+def section():
+    jnodes = [['id', 'posX', 'posY', 'posZ'], {'nodeMaterial': '|NM_METAL'}, {'frictionCoef': 0.6}, {'collision': True},
+              {'selfCollision': False}]
+    group, kilos = None, None
+    for name, (x, y, z, kg, grp, extra) in nodes.items():
+        if grp != group:
+            jnodes.append({'group': grp}); group = grp
+        if kg != kilos:
+            jnodes.append({'nodeWeight': kg}); kilos = kg
+        jnodes.append([name, x, y, z, extra] if extra else [name, x, y, z])
+    jbeams = [['id1:', 'id2:']]
+    last = None
+    for props, a, b, extra in beams:
+        if props is not last:
+            reset = {'beamPrecompression': 1, 'beamLongBound': 1, 'beamShortBound': 1, 'breakGroup': '',
+                     'beamDampRebound': 0, 'beamDampFast': 0, 'beamDampReboundFast': 0, 'beamLimitSpring': 0, 'beamLimitDamp': 0}
+            jbeams.append({**reset, **props}); last = props
+        jbeams.append([a, b, extra] if extra else [a, b])
+    jbeams.append({'beamPrecompression': 1, 'beamType': '|NORMAL', 'breakGroup': ''})
+    jhydros = [['id1:', 'id2:']] + hydros
+
+    part = {
+        'information': {'authors': 'MadMerick', 'name': 'Merick 500 (1987 two-stroke motocross)', 'value': 4200},
+        'slotType': 'main',
+        'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['car', 'cbr', 'cal', 'ttr']],
+        'cameraExternal': {'distance': 3.6, 'distanceMin': 1.8, 'offset': {'x': 0, 'y': 0.1, 'z': 0.8}, 'fov': 65},
+        'variables': [['name', 'type', 'unit', 'category', 'default', 'min', 'max', 'title', 'description'],
+                      ['$mx_help', 'range', '', 'Riding', 1, 0, 2, 'Riding help',
+                       '0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.',
+                       {'stepDis': 1}]],
+        'controller': [['fileName'], ['merick500Ride', {}]],
+        'merick500Ride': {'maxLeanDeg': 46, 'help': '$mx_help', 'steerSign': 1,
+                      'pose': {k: list(v) for k, v in POSE.items()},
+                      'frame': {f: list(P(f)) for f in sorted({l['frame'] for l in LINKS})},
+                      'move': {'standUp': STAND_UP, 'standFwd': STAND_FWD, 'hipFwd': HIP_FWD, 'chestFwd': CHEST_FWD,
+                               'hipSide': HIP_SIDE, 'chestSide': CHEST_SIDE},
+                      'links': LINKS},
+        'vehicleController': {'calculateOptimalLoadShiftPoints': True, 'lowShiftDownRPM': [0, 0, 2800, 3000, 3000, 3000, 3000],
+                              'lowShiftUpRPM': [0, 0, 5600, 5800, 5800, 5800], 'clutchLaunchStartRPM': 3800,
+                              'clutchLaunchTargetRPM': 4800, 'transmissionGearChangeDelay': 0.25},
+        'powertrain': [['type', 'name', 'inputName', 'inputIndex'],
+                       ['combustionEngine', 'mainEngine', 'dummy', 0],
+                       ['frictionClutch', 'clutch', 'mainEngine', 1],
+                       ['manualGearbox', 'gearbox', 'clutch', 1],
+                       ['shaft', 'chain', 'gearbox', 1, {'connectedWheel': 'R', 'gearRatio': round(FINAL, 3), 'friction': 0.6,
+                                                          'dynamicFriction': 0.0015, 'uiName': 'Chain'}]],
+        'mainEngine': ENGINE,
+        'soundConfig': SOUND_ENGINE,
+        'soundConfigExhaust': SOUND_EXHAUST,
+        'clutch': {'clutchFreePlay': 0.6, 'lockTorque': 220, 'lockSpringCoef': 0.4},
+        'gearbox': {'uiName': 'Gearbox', 'gearRatios': GEARS, 'friction': 0.6, 'dynamicFriction': 0.0006,
+                    'torqueLossCoef': 0.015, 'gearboxNode:': ['ebl']},
+        'energyStorage': [['type', 'name'], ['fuelTank', 'mainTank']],
+        'mainTank': {'energyType': 'gasoline', 'fuelCapacity': 9, 'startingFuelCapacity': 9},
+        'flexbodies': [['mesh', '[group]:', 'nonFlexMaterials'],
+                       ['merick500_frame', ['mx_frame'], []],
+                       ['merick500_forkupper', ['mx_forkupper'], []],
+                       ['merick500_forklower', ['mx_forklower'], []],
+                       ['merick500_swingarm', ['mx_swingarm'], []],
+                       ['merick500_gaiters', ['mx_forkupper', 'mx_forklower'], []],
+                       ['merick500_shock', ['mx_frame', 'mx_swingarm'], []],
+                       ['merick500_wheel_F', ['mx_wheel_F'], []],
+                       ['merick500_tire_F', ['mx_tire_F'], []],
+                       ['merick500_wheel_R', ['mx_wheel_R'], []],
+                       ['merick500_tire_R', ['mx_tire_R'], []]],
+        # the rider has weight and leans the bike, but isn't drawn: only the bike is seen (MadMerick, 29 Dec)
+        'rails': rails,
+        'slidenodes': slidenodes,
+        'nodes': jnodes,
+        'beams': jbeams,
+        'hydros': jhydros,
+        'pressureWheels': pressure,
+    }
+    return {'merick500': part}
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / 'merick500.jbeam').write_text(json.dumps(section(), indent=1))
+    (OUT / 'info.json').write_text(json.dumps({
+        'Name': '500', 'Brand': 'Merick', 'Type': 'Car', 'Body Style': 'Motorcycle', 'Derby Class': 'N/A',
+        'Country': 'Australia', 'Description': 'A 1987-style 500 cc two-stroke motocross bike, built for big jumps.',
+        'Author': 'MadMerick', 'Years': {'min': 1987, 'max': 1987}, 'default_pc': 'merick500',
+        'paints': {'Race Red': {'baseColor': [0.78, 0.06, 0.04, 1.2], 'metallic': 0, 'roughness': 0.5, 'clearcoat': 1,
+                                'clearcoatRoughness': 0.05}}}, indent=1))
+    (OUT / 'merick500.pc').write_text(json.dumps({'format': 2, 'model': 'merick500', 'mainPartName': 'merick500', 'parts': {}, 'vars': {}}, indent=1))
+    (OUT / 'info_merick500.json').write_text(json.dumps({'Configuration': 'Stock 1987', 'Config Type': 'Factory', 'Value': 4200,
+                                                     'Years': {'min': 1987, 'max': 1987}}, indent=1))
+    stiff = {}
+    for props, a, b, extra in beams:
+        k = props.get('beamSpring', 0)
+        for n in (a, b):
+            stiff[n] = stiff.get(n, 0) + (k if isinstance(k, (int, float)) else 0)
+        c = props.get('beamDampRebound', props.get('beamDamp', 0))
+        for n in (a, b):
+            if c * 0.0005 / nodes[n][3] > 1.0:
+                print('WARNING: damping too strong for node', n, c, nodes[n][3])
+    for n, k in stiff.items():
+        if k / nodes[n][3] > 3.0e7:
+            print(f'WARNING: node {n} may shake: {k:.3g} N/m on {nodes[n][3]} kg')
+    mass = sum(n[3] for n in nodes.values())
+    rider = sum(n[3] for k, n in nodes.items() if n[4] == 'mx_rider')
+    print(f'{len(nodes)} nodes, {len(beams)} beams, {len(hydros)} hydros; {mass - rider:.1f} kg of bike nodes + wheels, '
+          f'{rider:.0f} kg rider; rear leverage {LEV:.2f}')
+
+
+if __name__ == '__main__':
+    main()

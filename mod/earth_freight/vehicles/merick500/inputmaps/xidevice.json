@@ -1,0 +1,17 @@
+{
+  "bindings": [
+    {
+      "action": "mx_fore",
+      "control": "thumbry"
+    },
+    {
+      "action": "mx_side",
+      "control": "thumbrx"
+    }
+  ],
+  "devicetype": "xinput",
+  "name": "XBox Controller 1",
+  "version": 1,
+  "guid": "xinput0",
+  "vidpid": "XIDevice"
+}

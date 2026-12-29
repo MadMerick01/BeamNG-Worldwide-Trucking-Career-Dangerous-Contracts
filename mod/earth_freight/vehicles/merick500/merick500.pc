@@ -1,0 +1,7 @@
+{
+ "format": 2,
+ "model": "merick500",
+ "mainPartName": "merick500",
+ "parts": {},
+ "vars": {}
+}

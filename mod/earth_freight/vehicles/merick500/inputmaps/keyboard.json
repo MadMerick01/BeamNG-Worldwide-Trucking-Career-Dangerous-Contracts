@@ -1,0 +1,24 @@
+{
+  "bindings": [
+    {
+      "action": "mx_fore_fwd",
+      "control": "numpad8"
+    },
+    {
+      "action": "mx_fore_back",
+      "control": "numpad2"
+    },
+    {
+      "action": "mx_side_left",
+      "control": "numpad4"
+    },
+    {
+      "action": "mx_side_right",
+      "control": "numpad6"
+    },
+    {
+      "action": "mx_help",
+      "control": "shift n"
+    }
+  ]
+}

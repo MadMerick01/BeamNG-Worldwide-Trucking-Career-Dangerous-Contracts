@@ -1900,6 +1900,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       // The wave-size slider (swell.lua): 0 calm to wavesMost, sent as the slider moves.
       scope.kelpieWaves = function (value) { var h = scope.data.heli && scope.data.heli.hired; var n = Number(value); if (h && h.kelpie && isFinite(n) && n >= 0 && n <= (h.wavesMost || 4)) core('kelpieWaves(' + n + ')') }
       scope.kelpieControl = function (which) { var h = scope.data.heli && scope.data.heli.hired; if (h && h.kelpie && h.switchAllowed && (which === 'bow' || which === 'hold' || which === 'walk')) core("kelpieControl('" + which + "')") }
+      scope.hireBike = function () { var b = scope.data.heli && scope.data.heli.bike; if (b && b.hireAllowed) core("hireHeli('bike')") }
       scope.hireRocket = function () { var r = scope.data.heli && scope.data.heli.rocket; if (r && r.hireAllowed) core("hireHeli('rocket')") }
       // The rocket's landing site for its Arc (rocketSite.lua): a click on its map picks the nearest town.
       scope.rocketArc = function () {

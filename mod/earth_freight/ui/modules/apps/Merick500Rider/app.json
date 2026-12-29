@@ -1,0 +1,13 @@
+{
+  "domElement": "<merick500-rider></merick500-rider>",
+  "name": "Merick 500 Rider",
+  "types": ["ui.apps.categories.vehicle"],
+  "description": "Where the Merick 500 rider's weight is: forward, back, left or right, standing or sitting, and the riding help in use.",
+  "css": {"width": "170px", "height": "200px", "bottom": "200px", "right": "20px"},
+  "author": "MadMerick",
+  "version": "1.0",
+  "directive": "merick500Rider",
+  "appName": "Merick500Rider",
+  "category": "MadMerick",
+  "isAuxiliary": false
+}

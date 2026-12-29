@@ -1,0 +1,3345 @@
+{
+ "merick500": {
+  "information": {
+   "authors": "MadMerick",
+   "name": "Merick 500 (1987 two-stroke motocross)",
+   "value": 4200
+  },
+  "slotType": "main",
+  "refNodes": [
+   [
+    "ref:",
+    "back:",
+    "left:",
+    "up:"
+   ],
+   [
+    "car",
+    "cbr",
+    "cal",
+    "ttr"
+   ]
+  ],
+  "cameraExternal": {
+   "distance": 3.6,
+   "distanceMin": 1.8,
+   "offset": {
+    "x": 0,
+    "y": 0.1,
+    "z": 0.8
+   },
+   "fov": 65
+  },
+  "variables": [
+   [
+    "name",
+    "type",
+    "unit",
+    "category",
+    "default",
+    "min",
+    "max",
+    "title",
+    "description"
+   ],
+   [
+    "$mx_help",
+    "range",
+    "",
+    "Riding",
+    1,
+    0,
+    2,
+    "Riding help",
+    "0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.",
+    {
+     "stepDis": 1
+    }
+   ]
+  ],
+  "controller": [
+   [
+    "fileName"
+   ],
+   [
+    "merick500Ride",
+    {}
+   ]
+  ],
+  "merick500Ride": {
+   "maxLeanDeg": 46,
+   "help": "$mx_help",
+   "steerSign": 1,
+   "pose": {
+    "rhl": [
+     0.12,
+     0.2,
+     1.04
+    ],
+    "rhr": [
+     -0.12,
+     0.2,
+     1.04
+    ],
+    "rt": [
+     0.0,
+     0.0,
+     1.46
+    ]
+   },
+   "frame": {
+    "fpl": [
+     0.19,
+     0.1,
+     0.4
+    ],
+    "fpr": [
+     -0.19,
+     0.1,
+     0.4
+    ],
+    "ht": [
+     0.0,
+     -0.2632,
+     1.1412
+    ],
+    "sbl": [
+     0.09,
+     0.66,
+     0.88
+    ],
+    "sbr": [
+     -0.09,
+     0.66,
+     0.88
+    ],
+    "ttl": [
+     0.08,
+     -0.08,
+     0.93
+    ],
+    "ttr": [
+     -0.08,
+     -0.08,
+     0.93
+    ]
+   },
+   "move": {
+    "standUp": 0.22,
+    "standFwd": 0.06,
+    "hipFwd": 0.1,
+    "chestFwd": 0.24,
+    "hipSide": 0.05,
+    "chestSide": 0.17
+   },
+   "links": [
+    {
+     "e": "mx_p1",
+     "node": "rhl",
+     "frame": "fpl",
+     "rest": 0.6515,
+     "k": 0.422
+    },
+    {
+     "e": "mx_p2",
+     "node": "rhl",
+     "frame": "fpr",
+     "rest": 0.7181,
+     "k": 0.38
+    },
+    {
+     "e": "mx_p3",
+     "node": "rhl",
+     "frame": "ttl",
+     "rest": 0.3035,
+     "k": 0.645
+    },
+    {
+     "e": "mx_p4",
+     "node": "rhl",
+     "frame": "sbl",
+     "rest": 0.488,
+     "k": 0.594
+    },
+    {
+     "e": "mx_p5",
+     "node": "rhr",
+     "frame": "fpr",
+     "rest": 0.6515,
+     "k": 0.422
+    },
+    {
+     "e": "mx_p6",
+     "node": "rhr",
+     "frame": "fpl",
+     "rest": 0.7181,
+     "k": 0.38
+    },
+    {
+     "e": "mx_p7",
+     "node": "rhr",
+     "frame": "ttr",
+     "rest": 0.3035,
+     "k": 0.645
+    },
+    {
+     "e": "mx_p8",
+     "node": "rhr",
+     "frame": "sbr",
+     "rest": 0.488,
+     "k": 0.594
+    },
+    {
+     "e": "mx_p9",
+     "node": "rt",
+     "frame": "ht",
+     "rest": 0.4134,
+     "k": 0.868
+    },
+    {
+     "e": "mx_p10",
+     "node": "rt",
+     "frame": "sbl",
+     "rest": 0.8832,
+     "k": 0.484
+    },
+    {
+     "e": "mx_p11",
+     "node": "rt",
+     "frame": "sbr",
+     "rest": 0.8832,
+     "k": 0.484
+    },
+    {
+     "e": "mx_p12",
+     "node": "rt",
+     "frame": "ttl",
+     "rest": 0.5419,
+     "k": 0.636
+    },
+    {
+     "e": "mx_p13",
+     "node": "rt",
+     "frame": "ttr",
+     "rest": 0.5419,
+     "k": 0.636
+    }
+   ]
+  },
+  "vehicleController": {
+   "calculateOptimalLoadShiftPoints": true,
+   "lowShiftDownRPM": [
+    0,
+    0,
+    2800,
+    3000,
+    3000,
+    3000,
+    3000
+   ],
+   "lowShiftUpRPM": [
+    0,
+    0,
+    5600,
+    5800,
+    5800,
+    5800
+   ],
+   "clutchLaunchStartRPM": 3800,
+   "clutchLaunchTargetRPM": 4800,
+   "transmissionGearChangeDelay": 0.25
+  },
+  "powertrain": [
+   [
+    "type",
+    "name",
+    "inputName",
+    "inputIndex"
+   ],
+   [
+    "combustionEngine",
+    "mainEngine",
+    "dummy",
+    0
+   ],
+   [
+    "frictionClutch",
+    "clutch",
+    "mainEngine",
+    1
+   ],
+   [
+    "manualGearbox",
+    "gearbox",
+    "clutch",
+    1
+   ],
+   [
+    "shaft",
+    "chain",
+    "gearbox",
+    1,
+    {
+     "connectedWheel": "R",
+     "gearRatio": 1.0,
+     "friction": 0.6,
+     "dynamicFriction": 0.0015,
+     "uiName": "Chain"
+    }
+   ]
+  ],
+  "mainEngine": {
+   "torque": [
+    [
+     "rpm",
+     "torque"
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     1000,
+     22
+    ],
+    [
+     2000,
+     33
+    ],
+    [
+     3000,
+     44
+    ],
+    [
+     4000,
+     57
+    ],
+    [
+     5000,
+     68
+    ],
+    [
+     5900,
+     72
+    ],
+    [
+     6500,
+     69
+    ],
+    [
+     7000,
+     60
+    ],
+    [
+     7500,
+     46
+    ],
+    [
+     8000,
+     28
+    ],
+    [
+     8500,
+     12
+    ]
+   ],
+   "idleRPM": 1500,
+   "maxRPM": 8000,
+   "revLimiterRPM": 7600,
+   "revLimiterType": "rpmDrop",
+   "inertia": 0.06,
+   "friction": 6,
+   "dynamicFriction": 0.012,
+   "engineBrakeTorque": 6,
+   "burnEfficiency": [
+    [
+     0,
+     0.12
+    ],
+    [
+     0.5,
+     0.22
+    ],
+    [
+     1,
+     0.25
+    ]
+   ],
+   "energyStorage": "mainTank",
+   "requiredEnergyType": "gasoline",
+   "thermalsEnabled": false,
+   "torqueReactionNodes:": [
+    "eal",
+    "ear",
+    "ebl"
+   ],
+   "uiName": "Engine",
+   "particulates": 0.15,
+   "maxTorqueRating": 120,
+   "maxOverTorqueDamage": 200,
+   "soundConfig": "soundConfig",
+   "soundConfigExhaust": "soundConfigExhaust",
+   "starterSample": "art/sound/merick500/kickstart.wav",
+   "starterSampleExhaust": "art/sound/merick500/kickstart.wav",
+   "shutOffSampleEngine": "art/sound/merick500/shutoff.wav",
+   "shutOffSampleExhaust": "art/sound/merick500/shutoff.wav",
+   "starterVolume": 0.8,
+   "starterVolumeExhaust": 0.4,
+   "shutOffVolumeEngine": 0.7,
+   "shutOffVolumeExhaust": 0.7,
+   "idleRPMStartRate": 0.6,
+   "idleRPMStartCoef": 1.4
+  },
+  "soundConfig": {
+   "sampleName": "merick500_engine",
+   "mainGain": -4,
+   "onLoadGain": 1,
+   "offLoadGain": 0.6,
+   "minLoadMix": 0,
+   "maxLoadMix": 1,
+   "intakeMuffling": 0.2,
+   "lowShelfGain": 0,
+   "lowShelfFreq": 200,
+   "eqLowGain": 0,
+   "eqLowFreq": 700,
+   "eqLowWidth": 0.1,
+   "eqHighGain": 0,
+   "eqHighFreq": 3000,
+   "eqHighWidth": 0.1,
+   "highShelfGain": 0,
+   "highShelfFreq": 6000,
+   "fundamentalFrequencyCylinderCount": 2,
+   "eqFundamentalGain": 0
+  },
+  "soundConfigExhaust": {
+   "sampleName": "merick500_exhaust",
+   "mainGain": 4,
+   "onLoadGain": 1,
+   "offLoadGain": 0.85,
+   "minLoadMix": 0,
+   "maxLoadMix": 1,
+   "intakeMuffling": 0.2,
+   "lowShelfGain": 2,
+   "lowShelfFreq": 200,
+   "eqLowGain": 0,
+   "eqLowFreq": 700,
+   "eqLowWidth": 0.1,
+   "eqHighGain": 0,
+   "eqHighFreq": 3000,
+   "eqHighWidth": 0.1,
+   "highShelfGain": 0,
+   "highShelfFreq": 6000,
+   "fundamentalFrequencyCylinderCount": 2,
+   "eqFundamentalGain": 2
+  },
+  "clutch": {
+   "clutchFreePlay": 0.6,
+   "lockTorque": 220,
+   "lockSpringCoef": 0.4
+  },
+  "gearbox": {
+   "uiName": "Gearbox",
+   "gearRatios": [
+    -1,
+    0,
+    16.16,
+    12.76,
+    10.55,
+    8.74,
+    7.25
+   ],
+   "friction": 0.6,
+   "dynamicFriction": 0.0006,
+   "torqueLossCoef": 0.015,
+   "gearboxNode:": [
+    "ebl"
+   ]
+  },
+  "energyStorage": [
+   [
+    "type",
+    "name"
+   ],
+   [
+    "fuelTank",
+    "mainTank"
+   ]
+  ],
+  "mainTank": {
+   "energyType": "gasoline",
+   "fuelCapacity": 9,
+   "startingFuelCapacity": 9
+  },
+  "flexbodies": [
+   [
+    "mesh",
+    "[group]:",
+    "nonFlexMaterials"
+   ],
+   [
+    "merick500_frame",
+    [
+     "mx_frame"
+    ],
+    []
+   ],
+   [
+    "merick500_forkupper",
+    [
+     "mx_forkupper"
+    ],
+    []
+   ],
+   [
+    "merick500_forklower",
+    [
+     "mx_forklower"
+    ],
+    []
+   ],
+   [
+    "merick500_swingarm",
+    [
+     "mx_swingarm"
+    ],
+    []
+   ],
+   [
+    "merick500_gaiters",
+    [
+     "mx_forkupper",
+     "mx_forklower"
+    ],
+    []
+   ],
+   [
+    "merick500_shock",
+    [
+     "mx_frame",
+     "mx_swingarm"
+    ],
+    []
+   ],
+   [
+    "merick500_wheel_F",
+    [
+     "mx_wheel_F"
+    ],
+    []
+   ],
+   [
+    "merick500_tire_F",
+    [
+     "mx_tire_F"
+    ],
+    []
+   ],
+   [
+    "merick500_wheel_R",
+    [
+     "mx_wheel_R"
+    ],
+    []
+   ],
+   [
+    "merick500_tire_R",
+    [
+     "mx_tire_R"
+    ],
+    []
+   ]
+  ],
+  "rails": {
+   "forkl": {
+    "links:": [
+     "ctl",
+     "rel"
+    ],
+    "looped": false,
+    "capped": true
+   },
+   "forkr": {
+    "links:": [
+     "ctr",
+     "rer"
+    ],
+    "looped": false,
+    "capped": true
+   }
+  },
+  "slidenodes": [
+   [
+    "id:",
+    "railName",
+    "attached",
+    "fixToRail",
+    "tolerance",
+    "spring",
+    "strength",
+    "capStrength"
+   ],
+   [
+    "axl",
+    "forkl",
+    true,
+    true,
+    0,
+    2000000.0,
+    "FLT_MAX",
+    "FLT_MAX"
+   ],
+   [
+    "lwl",
+    "forkl",
+    true,
+    true,
+    0,
+    2000000.0,
+    "FLT_MAX",
+    "FLT_MAX"
+   ],
+   [
+    "axr",
+    "forkr",
+    true,
+    true,
+    0,
+    2000000.0,
+    "FLT_MAX",
+    "FLT_MAX"
+   ],
+   [
+    "lwr",
+    "forkr",
+    true,
+    true,
+    0,
+    2000000.0,
+    "FLT_MAX",
+    "FLT_MAX"
+   ]
+  ],
+  "nodes": [
+   [
+    "id",
+    "posX",
+    "posY",
+    "posZ"
+   ],
+   {
+    "nodeMaterial": "|NM_METAL"
+   },
+   {
+    "frictionCoef": 0.6
+   },
+   {
+    "collision": true
+   },
+   {
+    "selfCollision": false
+   },
+   {
+    "group": "mx_frame"
+   },
+   {
+    "nodeWeight": 3.0
+   },
+   [
+    "hb",
+    0.0,
+    -0.3665,
+    0.9469
+   ],
+   [
+    "ht",
+    0.0,
+    -0.2632,
+    1.1412
+   ],
+   {
+    "nodeWeight": 2.5
+   },
+   [
+    "ttl",
+    0.08,
+    -0.08,
+    0.93
+   ],
+   [
+    "ttr",
+    -0.08,
+    -0.08,
+    0.93
+   ],
+   {
+    "nodeWeight": 2.0
+   },
+   [
+    "sal",
+    0.1,
+    0.28,
+    0.9
+   ],
+   [
+    "sar",
+    -0.1,
+    0.28,
+    0.9
+   ],
+   {
+    "nodeWeight": 1.0
+   },
+   [
+    "sbl",
+    0.09,
+    0.66,
+    0.88
+   ],
+   [
+    "sbr",
+    -0.09,
+    0.66,
+    0.88
+   ],
+   {
+    "nodeWeight": 2.0
+   },
+   [
+    "dt",
+    0.0,
+    -0.36,
+    0.62
+   ],
+   {
+    "nodeWeight": 2.5
+   },
+   [
+    "cal",
+    0.07,
+    -0.2,
+    0.36
+   ],
+   [
+    "car",
+    -0.07,
+    -0.2,
+    0.36
+   ],
+   [
+    "cbl",
+    0.07,
+    0.1,
+    0.35
+   ],
+   [
+    "cbr",
+    -0.07,
+    0.1,
+    0.35
+   ],
+   {
+    "nodeWeight": 2.0
+   },
+   [
+    "pvl",
+    0.085,
+    0.12,
+    0.44
+   ],
+   [
+    "pvr",
+    -0.085,
+    0.12,
+    0.44
+   ],
+   [
+    "upl",
+    0.08,
+    0.1,
+    0.8
+   ],
+   [
+    "upr",
+    -0.08,
+    0.1,
+    0.8
+   ],
+   {
+    "nodeWeight": 4.0
+   },
+   [
+    "st",
+    0.0,
+    0.04,
+    0.8
+   ],
+   {
+    "nodeWeight": 7.0
+   },
+   [
+    "eal",
+    0.09,
+    -0.08,
+    0.5
+   ],
+   [
+    "ear",
+    -0.09,
+    -0.08,
+    0.5
+   ],
+   [
+    "ebl",
+    0.09,
+    0.04,
+    0.62
+   ],
+   [
+    "ebr",
+    -0.09,
+    0.04,
+    0.62
+   ],
+   {
+    "nodeWeight": 4.0
+   },
+   [
+    "fpl",
+    0.19,
+    0.1,
+    0.4
+   ],
+   [
+    "fpr",
+    -0.19,
+    0.1,
+    0.4
+   ],
+   {
+    "group": "mx_forkupper"
+   },
+   {
+    "nodeWeight": 1.5
+   },
+   [
+    "ctl",
+    0.105,
+    -0.3134,
+    1.1678
+   ],
+   [
+    "ctr",
+    -0.105,
+    -0.3134,
+    1.1678
+   ],
+   [
+    "cbml",
+    0.105,
+    -0.4167,
+    0.9736
+   ],
+   [
+    "cbmr",
+    -0.105,
+    -0.4167,
+    0.9736
+   ],
+   {
+    "nodeWeight": 1.0
+   },
+   [
+    "rel",
+    0.105,
+    -0.7782,
+    0.2937
+   ],
+   [
+    "rer",
+    -0.105,
+    -0.7782,
+    0.2937
+   ],
+   [
+    "bm",
+    0.0,
+    -0.2534,
+    1.2678
+   ],
+   [
+    "brl",
+    0.4,
+    -0.2234,
+    1.2878
+   ],
+   [
+    "brr",
+    -0.4,
+    -0.2234,
+    1.2878
+   ],
+   {
+    "group": "mx_frame"
+   },
+   [
+    "hsl",
+    0.105,
+    -0.1721,
+    1.0927
+   ],
+   [
+    "hsr",
+    -0.105,
+    -0.1721,
+    1.0927
+   ],
+   {
+    "group": "mx_forklower"
+   },
+   {
+    "nodeWeight": 1.6
+   },
+   [
+    "axl",
+    0.105,
+    -0.75,
+    0.3467,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "nodeWeight": 1.2
+   },
+   [
+    "lwl",
+    0.105,
+    -0.5528,
+    0.7175
+   ],
+   {
+    "nodeWeight": 1.6
+   },
+   [
+    "axr",
+    -0.105,
+    -0.75,
+    0.3467,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "nodeWeight": 1.2
+   },
+   [
+    "lwr",
+    -0.105,
+    -0.5528,
+    0.7175
+   ],
+   {
+    "group": "mx_swingarm"
+   },
+   {
+    "nodeWeight": 2.2
+   },
+   [
+    "arl",
+    0.075,
+    0.75,
+    0.3386,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "arr",
+    -0.075,
+    0.75,
+    0.3386,
+    {
+     "collision": false
+    }
+   ],
+   {
+    "nodeWeight": 4.0
+   },
+   [
+    "lk",
+    0.0,
+    0.4754,
+    0.4328
+   ],
+   {
+    "nodeWeight": 1.0
+   },
+   [
+    "am",
+    0.0,
+    0.5643,
+    0.3885
+   ],
+   {
+    "group": "mx_rider"
+   },
+   {
+    "nodeWeight": 15.0
+   },
+   [
+    "rhl",
+    0.12,
+    0.2,
+    1.04
+   ],
+   [
+    "rhr",
+    -0.12,
+    0.2,
+    1.04
+   ],
+   {
+    "nodeWeight": 33.0
+   },
+   [
+    "rt",
+    0.0,
+    0.0,
+    1.46
+   ],
+   {
+    "nodeWeight": 3.5
+   },
+   [
+    "rkl",
+    0.17,
+    -0.1,
+    0.96
+   ],
+   [
+    "rkr",
+    -0.17,
+    -0.1,
+    0.96
+   ]
+  ],
+  "beams": [
+   [
+    "id1:",
+    "id2:"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200000.0,
+    "beamDamp": 120,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "hb",
+    "ht"
+   ],
+   [
+    "hb",
+    "ttl"
+   ],
+   [
+    "hb",
+    "ttr"
+   ],
+   [
+    "hb",
+    "dt"
+   ],
+   [
+    "hb",
+    "upl"
+   ],
+   [
+    "hb",
+    "upr"
+   ],
+   [
+    "hb",
+    "st"
+   ],
+   [
+    "hb",
+    "eal"
+   ],
+   [
+    "hb",
+    "ear"
+   ],
+   [
+    "hb",
+    "ebl"
+   ],
+   [
+    "hb",
+    "ebr"
+   ],
+   [
+    "ht",
+    "ttl"
+   ],
+   [
+    "ht",
+    "ttr"
+   ],
+   [
+    "ht",
+    "dt"
+   ],
+   [
+    "ht",
+    "upl"
+   ],
+   [
+    "ht",
+    "upr"
+   ],
+   [
+    "ht",
+    "st"
+   ],
+   [
+    "ttl",
+    "ttr"
+   ],
+   [
+    "ttl",
+    "sal"
+   ],
+   [
+    "ttl",
+    "sar"
+   ],
+   [
+    "ttl",
+    "dt"
+   ],
+   [
+    "ttl",
+    "pvl"
+   ],
+   [
+    "ttl",
+    "upl"
+   ],
+   [
+    "ttl",
+    "upr"
+   ],
+   [
+    "ttl",
+    "st"
+   ],
+   [
+    "ttl",
+    "eal"
+   ],
+   [
+    "ttl",
+    "ear"
+   ],
+   [
+    "ttl",
+    "ebl"
+   ],
+   [
+    "ttl",
+    "ebr"
+   ],
+   [
+    "ttr",
+    "sal"
+   ],
+   [
+    "ttr",
+    "sar"
+   ],
+   [
+    "ttr",
+    "dt"
+   ],
+   [
+    "ttr",
+    "pvr"
+   ],
+   [
+    "ttr",
+    "upl"
+   ],
+   [
+    "ttr",
+    "upr"
+   ],
+   [
+    "ttr",
+    "st"
+   ],
+   [
+    "ttr",
+    "eal"
+   ],
+   [
+    "ttr",
+    "ear"
+   ],
+   [
+    "ttr",
+    "ebl"
+   ],
+   [
+    "ttr",
+    "ebr"
+   ],
+   [
+    "sal",
+    "sar"
+   ],
+   [
+    "sal",
+    "sbl"
+   ],
+   [
+    "sal",
+    "sbr"
+   ],
+   [
+    "sal",
+    "pvl"
+   ],
+   [
+    "sal",
+    "pvr"
+   ],
+   [
+    "sal",
+    "upl"
+   ],
+   [
+    "sal",
+    "upr"
+   ],
+   [
+    "sal",
+    "st"
+   ],
+   [
+    "sal",
+    "eal"
+   ],
+   [
+    "sal",
+    "ebl"
+   ],
+   [
+    "sal",
+    "ebr"
+   ],
+   [
+    "sal",
+    "fpl"
+   ],
+   [
+    "sar",
+    "sbl"
+   ],
+   [
+    "sar",
+    "sbr"
+   ],
+   [
+    "sar",
+    "pvl"
+   ],
+   [
+    "sar",
+    "pvr"
+   ],
+   [
+    "sar",
+    "upl"
+   ],
+   [
+    "sar",
+    "upr"
+   ],
+   [
+    "sar",
+    "st"
+   ],
+   [
+    "sar",
+    "ear"
+   ],
+   [
+    "sar",
+    "ebl"
+   ],
+   [
+    "sar",
+    "ebr"
+   ],
+   [
+    "sar",
+    "fpr"
+   ],
+   [
+    "sbl",
+    "sbr"
+   ],
+   [
+    "dt",
+    "cal"
+   ],
+   [
+    "dt",
+    "car"
+   ],
+   [
+    "dt",
+    "cbl"
+   ],
+   [
+    "dt",
+    "cbr"
+   ],
+   [
+    "dt",
+    "pvl"
+   ],
+   [
+    "dt",
+    "pvr"
+   ],
+   [
+    "dt",
+    "upl"
+   ],
+   [
+    "dt",
+    "upr"
+   ],
+   [
+    "dt",
+    "st"
+   ],
+   [
+    "dt",
+    "eal"
+   ],
+   [
+    "dt",
+    "ear"
+   ],
+   [
+    "dt",
+    "ebl"
+   ],
+   [
+    "dt",
+    "ebr"
+   ],
+   [
+    "dt",
+    "fpl"
+   ],
+   [
+    "dt",
+    "fpr"
+   ],
+   [
+    "cal",
+    "car"
+   ],
+   [
+    "cal",
+    "cbl"
+   ],
+   [
+    "cal",
+    "cbr"
+   ],
+   [
+    "cal",
+    "pvl"
+   ],
+   [
+    "cal",
+    "pvr"
+   ],
+   [
+    "cal",
+    "upl"
+   ],
+   [
+    "cal",
+    "st"
+   ],
+   [
+    "cal",
+    "eal"
+   ],
+   [
+    "cal",
+    "ear"
+   ],
+   [
+    "cal",
+    "ebl"
+   ],
+   [
+    "cal",
+    "ebr"
+   ],
+   [
+    "cal",
+    "fpl"
+   ],
+   [
+    "cal",
+    "fpr"
+   ],
+   [
+    "car",
+    "cbl"
+   ],
+   [
+    "car",
+    "cbr"
+   ],
+   [
+    "car",
+    "pvl"
+   ],
+   [
+    "car",
+    "pvr"
+   ],
+   [
+    "car",
+    "upr"
+   ],
+   [
+    "car",
+    "st"
+   ],
+   [
+    "car",
+    "eal"
+   ],
+   [
+    "car",
+    "ear"
+   ],
+   [
+    "car",
+    "ebl"
+   ],
+   [
+    "car",
+    "ebr"
+   ],
+   [
+    "car",
+    "fpl"
+   ],
+   [
+    "car",
+    "fpr"
+   ],
+   [
+    "cbl",
+    "cbr"
+   ],
+   [
+    "cbl",
+    "pvl"
+   ],
+   [
+    "cbl",
+    "pvr"
+   ],
+   [
+    "cbl",
+    "upl"
+   ],
+   [
+    "cbl",
+    "upr"
+   ],
+   [
+    "cbl",
+    "st"
+   ],
+   [
+    "cbl",
+    "eal"
+   ],
+   [
+    "cbl",
+    "ear"
+   ],
+   [
+    "cbl",
+    "ebl"
+   ],
+   [
+    "cbl",
+    "ebr"
+   ],
+   [
+    "cbl",
+    "fpl"
+   ],
+   [
+    "cbl",
+    "fpr"
+   ],
+   [
+    "cbr",
+    "pvl"
+   ],
+   [
+    "cbr",
+    "pvr"
+   ],
+   [
+    "cbr",
+    "upl"
+   ],
+   [
+    "cbr",
+    "upr"
+   ],
+   [
+    "cbr",
+    "st"
+   ],
+   [
+    "cbr",
+    "eal"
+   ],
+   [
+    "cbr",
+    "ear"
+   ],
+   [
+    "cbr",
+    "ebl"
+   ],
+   [
+    "cbr",
+    "ebr"
+   ],
+   [
+    "cbr",
+    "fpl"
+   ],
+   [
+    "cbr",
+    "fpr"
+   ],
+   [
+    "pvl",
+    "pvr"
+   ],
+   [
+    "pvl",
+    "upl"
+   ],
+   [
+    "pvl",
+    "upr"
+   ],
+   [
+    "pvl",
+    "st"
+   ],
+   [
+    "pvl",
+    "eal"
+   ],
+   [
+    "pvl",
+    "ear"
+   ],
+   [
+    "pvl",
+    "ebl"
+   ],
+   [
+    "pvl",
+    "ebr"
+   ],
+   [
+    "pvl",
+    "fpl"
+   ],
+   [
+    "pvl",
+    "fpr"
+   ],
+   [
+    "pvr",
+    "upl"
+   ],
+   [
+    "pvr",
+    "upr"
+   ],
+   [
+    "pvr",
+    "st"
+   ],
+   [
+    "pvr",
+    "eal"
+   ],
+   [
+    "pvr",
+    "ear"
+   ],
+   [
+    "pvr",
+    "ebl"
+   ],
+   [
+    "pvr",
+    "ebr"
+   ],
+   [
+    "pvr",
+    "fpl"
+   ],
+   [
+    "pvr",
+    "fpr"
+   ],
+   [
+    "upl",
+    "upr"
+   ],
+   [
+    "upl",
+    "st"
+   ],
+   [
+    "upl",
+    "eal"
+   ],
+   [
+    "upl",
+    "ear"
+   ],
+   [
+    "upl",
+    "ebl"
+   ],
+   [
+    "upl",
+    "ebr"
+   ],
+   [
+    "upl",
+    "fpl"
+   ],
+   [
+    "upl",
+    "fpr"
+   ],
+   [
+    "upr",
+    "st"
+   ],
+   [
+    "upr",
+    "eal"
+   ],
+   [
+    "upr",
+    "ear"
+   ],
+   [
+    "upr",
+    "ebl"
+   ],
+   [
+    "upr",
+    "ebr"
+   ],
+   [
+    "upr",
+    "fpl"
+   ],
+   [
+    "upr",
+    "fpr"
+   ],
+   [
+    "st",
+    "eal"
+   ],
+   [
+    "st",
+    "ear"
+   ],
+   [
+    "st",
+    "ebl"
+   ],
+   [
+    "st",
+    "ebr"
+   ],
+   [
+    "st",
+    "fpl"
+   ],
+   [
+    "st",
+    "fpr"
+   ],
+   [
+    "eal",
+    "ear"
+   ],
+   [
+    "eal",
+    "ebl"
+   ],
+   [
+    "eal",
+    "ebr"
+   ],
+   [
+    "eal",
+    "fpl"
+   ],
+   [
+    "eal",
+    "fpr"
+   ],
+   [
+    "ear",
+    "ebl"
+   ],
+   [
+    "ear",
+    "ebr"
+   ],
+   [
+    "ear",
+    "fpl"
+   ],
+   [
+    "ear",
+    "fpr"
+   ],
+   [
+    "ebl",
+    "ebr"
+   ],
+   [
+    "ebl",
+    "fpl"
+   ],
+   [
+    "ebl",
+    "fpr"
+   ],
+   [
+    "ebr",
+    "fpl"
+   ],
+   [
+    "ebr",
+    "fpr"
+   ],
+   [
+    "fpl",
+    "fpr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1500000.0,
+    "beamDamp": 150,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "ctl",
+    "ctr"
+   ],
+   [
+    "ctl",
+    "cbml"
+   ],
+   [
+    "ctl",
+    "cbmr"
+   ],
+   [
+    "ctl",
+    "rel"
+   ],
+   [
+    "ctl",
+    "rer"
+   ],
+   [
+    "ctl",
+    "bm"
+   ],
+   [
+    "ctl",
+    "brl"
+   ],
+   [
+    "ctl",
+    "brr"
+   ],
+   [
+    "ctr",
+    "cbml"
+   ],
+   [
+    "ctr",
+    "cbmr"
+   ],
+   [
+    "ctr",
+    "rel"
+   ],
+   [
+    "ctr",
+    "rer"
+   ],
+   [
+    "ctr",
+    "bm"
+   ],
+   [
+    "ctr",
+    "brl"
+   ],
+   [
+    "ctr",
+    "brr"
+   ],
+   [
+    "cbml",
+    "cbmr"
+   ],
+   [
+    "cbml",
+    "rel"
+   ],
+   [
+    "cbml",
+    "rer"
+   ],
+   [
+    "cbml",
+    "bm"
+   ],
+   [
+    "cbml",
+    "brl"
+   ],
+   [
+    "cbml",
+    "brr"
+   ],
+   [
+    "cbmr",
+    "rel"
+   ],
+   [
+    "cbmr",
+    "rer"
+   ],
+   [
+    "cbmr",
+    "bm"
+   ],
+   [
+    "cbmr",
+    "brl"
+   ],
+   [
+    "cbmr",
+    "brr"
+   ],
+   [
+    "rel",
+    "rer"
+   ],
+   [
+    "rel",
+    "bm"
+   ],
+   [
+    "rel",
+    "brl"
+   ],
+   [
+    "rel",
+    "brr"
+   ],
+   [
+    "rer",
+    "bm"
+   ],
+   [
+    "rer",
+    "brl"
+   ],
+   [
+    "rer",
+    "brr"
+   ],
+   [
+    "bm",
+    "brl"
+   ],
+   [
+    "bm",
+    "brr"
+   ],
+   [
+    "brl",
+    "brr"
+   ],
+   [
+    "ctl",
+    "hb"
+   ],
+   [
+    "ctl",
+    "ht"
+   ],
+   [
+    "ctr",
+    "hb"
+   ],
+   [
+    "ctr",
+    "ht"
+   ],
+   [
+    "cbml",
+    "hb"
+   ],
+   [
+    "cbml",
+    "ht"
+   ],
+   [
+    "cbmr",
+    "hb"
+   ],
+   [
+    "cbmr",
+    "ht"
+   ],
+   [
+    "rel",
+    "hb"
+   ],
+   [
+    "rel",
+    "ht"
+   ],
+   [
+    "rer",
+    "hb"
+   ],
+   [
+    "rer",
+    "ht"
+   ],
+   [
+    "bm",
+    "hb"
+   ],
+   [
+    "bm",
+    "ht"
+   ],
+   [
+    "brl",
+    "hb"
+   ],
+   [
+    "brl",
+    "ht"
+   ],
+   [
+    "brr",
+    "hb"
+   ],
+   [
+    "brr",
+    "ht"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1200000.0,
+    "beamDamp": 120,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "hsl",
+    "hb"
+   ],
+   [
+    "hsl",
+    "ht"
+   ],
+   [
+    "hsl",
+    "ttl"
+   ],
+   [
+    "hsl",
+    "ttr"
+   ],
+   [
+    "hsl",
+    "sal"
+   ],
+   [
+    "hsl",
+    "sar"
+   ],
+   [
+    "hsl",
+    "dt"
+   ],
+   [
+    "hsl",
+    "upl"
+   ],
+   [
+    "hsl",
+    "upr"
+   ],
+   [
+    "hsl",
+    "st"
+   ],
+   [
+    "hsl",
+    "ebl"
+   ],
+   [
+    "hsl",
+    "ebr"
+   ],
+   [
+    "hb",
+    "ht"
+   ],
+   [
+    "hb",
+    "ttl"
+   ],
+   [
+    "hb",
+    "ttr"
+   ],
+   [
+    "hb",
+    "dt"
+   ],
+   [
+    "hb",
+    "upl"
+   ],
+   [
+    "hb",
+    "upr"
+   ],
+   [
+    "hb",
+    "st"
+   ],
+   [
+    "hb",
+    "ebl"
+   ],
+   [
+    "hb",
+    "ebr"
+   ],
+   [
+    "ht",
+    "ttl"
+   ],
+   [
+    "ht",
+    "ttr"
+   ],
+   [
+    "ht",
+    "dt"
+   ],
+   [
+    "ht",
+    "upl"
+   ],
+   [
+    "ht",
+    "upr"
+   ],
+   [
+    "ht",
+    "st"
+   ],
+   [
+    "ttl",
+    "ttr"
+   ],
+   [
+    "ttl",
+    "sal"
+   ],
+   [
+    "ttl",
+    "sar"
+   ],
+   [
+    "ttl",
+    "dt"
+   ],
+   [
+    "ttl",
+    "upl"
+   ],
+   [
+    "ttl",
+    "upr"
+   ],
+   [
+    "ttl",
+    "st"
+   ],
+   [
+    "ttl",
+    "ebl"
+   ],
+   [
+    "ttl",
+    "ebr"
+   ],
+   [
+    "ttr",
+    "sal"
+   ],
+   [
+    "ttr",
+    "sar"
+   ],
+   [
+    "ttr",
+    "dt"
+   ],
+   [
+    "ttr",
+    "upl"
+   ],
+   [
+    "ttr",
+    "upr"
+   ],
+   [
+    "ttr",
+    "st"
+   ],
+   [
+    "ttr",
+    "ebl"
+   ],
+   [
+    "ttr",
+    "ebr"
+   ],
+   [
+    "sal",
+    "sar"
+   ],
+   [
+    "sal",
+    "upl"
+   ],
+   [
+    "sal",
+    "upr"
+   ],
+   [
+    "sal",
+    "st"
+   ],
+   [
+    "sal",
+    "ebl"
+   ],
+   [
+    "sal",
+    "ebr"
+   ],
+   [
+    "sar",
+    "upl"
+   ],
+   [
+    "sar",
+    "upr"
+   ],
+   [
+    "sar",
+    "st"
+   ],
+   [
+    "sar",
+    "ebl"
+   ],
+   [
+    "sar",
+    "ebr"
+   ],
+   [
+    "dt",
+    "upl"
+   ],
+   [
+    "dt",
+    "upr"
+   ],
+   [
+    "dt",
+    "st"
+   ],
+   [
+    "dt",
+    "ebl"
+   ],
+   [
+    "dt",
+    "ebr"
+   ],
+   [
+    "upl",
+    "upr"
+   ],
+   [
+    "upl",
+    "st"
+   ],
+   [
+    "upl",
+    "ebl"
+   ],
+   [
+    "upl",
+    "ebr"
+   ],
+   [
+    "upr",
+    "st"
+   ],
+   [
+    "upr",
+    "ebl"
+   ],
+   [
+    "upr",
+    "ebr"
+   ],
+   [
+    "st",
+    "ebl"
+   ],
+   [
+    "st",
+    "ebr"
+   ],
+   [
+    "ebl",
+    "ebr"
+   ],
+   [
+    "hsr",
+    "hb"
+   ],
+   [
+    "hsr",
+    "ht"
+   ],
+   [
+    "hsr",
+    "ttl"
+   ],
+   [
+    "hsr",
+    "ttr"
+   ],
+   [
+    "hsr",
+    "sal"
+   ],
+   [
+    "hsr",
+    "sar"
+   ],
+   [
+    "hsr",
+    "dt"
+   ],
+   [
+    "hsr",
+    "upl"
+   ],
+   [
+    "hsr",
+    "upr"
+   ],
+   [
+    "hsr",
+    "st"
+   ],
+   [
+    "hsr",
+    "ebl"
+   ],
+   [
+    "hsr",
+    "ebr"
+   ],
+   [
+    "hb",
+    "ht"
+   ],
+   [
+    "hb",
+    "ttl"
+   ],
+   [
+    "hb",
+    "ttr"
+   ],
+   [
+    "hb",
+    "dt"
+   ],
+   [
+    "hb",
+    "upl"
+   ],
+   [
+    "hb",
+    "upr"
+   ],
+   [
+    "hb",
+    "st"
+   ],
+   [
+    "hb",
+    "ebl"
+   ],
+   [
+    "hb",
+    "ebr"
+   ],
+   [
+    "ht",
+    "ttl"
+   ],
+   [
+    "ht",
+    "ttr"
+   ],
+   [
+    "ht",
+    "dt"
+   ],
+   [
+    "ht",
+    "upl"
+   ],
+   [
+    "ht",
+    "upr"
+   ],
+   [
+    "ht",
+    "st"
+   ],
+   [
+    "ttl",
+    "ttr"
+   ],
+   [
+    "ttl",
+    "sal"
+   ],
+   [
+    "ttl",
+    "sar"
+   ],
+   [
+    "ttl",
+    "dt"
+   ],
+   [
+    "ttl",
+    "upl"
+   ],
+   [
+    "ttl",
+    "upr"
+   ],
+   [
+    "ttl",
+    "st"
+   ],
+   [
+    "ttl",
+    "ebl"
+   ],
+   [
+    "ttl",
+    "ebr"
+   ],
+   [
+    "ttr",
+    "sal"
+   ],
+   [
+    "ttr",
+    "sar"
+   ],
+   [
+    "ttr",
+    "dt"
+   ],
+   [
+    "ttr",
+    "upl"
+   ],
+   [
+    "ttr",
+    "upr"
+   ],
+   [
+    "ttr",
+    "st"
+   ],
+   [
+    "ttr",
+    "ebl"
+   ],
+   [
+    "ttr",
+    "ebr"
+   ],
+   [
+    "sal",
+    "sar"
+   ],
+   [
+    "sal",
+    "upl"
+   ],
+   [
+    "sal",
+    "upr"
+   ],
+   [
+    "sal",
+    "st"
+   ],
+   [
+    "sal",
+    "ebl"
+   ],
+   [
+    "sal",
+    "ebr"
+   ],
+   [
+    "sar",
+    "upl"
+   ],
+   [
+    "sar",
+    "upr"
+   ],
+   [
+    "sar",
+    "st"
+   ],
+   [
+    "sar",
+    "ebl"
+   ],
+   [
+    "sar",
+    "ebr"
+   ],
+   [
+    "dt",
+    "upl"
+   ],
+   [
+    "dt",
+    "upr"
+   ],
+   [
+    "dt",
+    "st"
+   ],
+   [
+    "dt",
+    "ebl"
+   ],
+   [
+    "dt",
+    "ebr"
+   ],
+   [
+    "upl",
+    "upr"
+   ],
+   [
+    "upl",
+    "st"
+   ],
+   [
+    "upl",
+    "ebl"
+   ],
+   [
+    "upl",
+    "ebr"
+   ],
+   [
+    "upr",
+    "st"
+   ],
+   [
+    "upr",
+    "ebl"
+   ],
+   [
+    "upr",
+    "ebr"
+   ],
+   [
+    "st",
+    "ebl"
+   ],
+   [
+    "st",
+    "ebr"
+   ],
+   [
+    "ebl",
+    "ebr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1500000.0,
+    "beamDamp": 150,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "axl",
+    "lwl"
+   ],
+   [
+    "axr",
+    "lwr"
+   ],
+   [
+    "axl",
+    "axr"
+   ],
+   [
+    "lwl",
+    "lwr"
+   ],
+   [
+    "axl",
+    "lwr"
+   ],
+   [
+    "axr",
+    "lwl"
+   ],
+   {
+    "beamPrecompression": 1.0367,
+    "beamLongBound": 0.012,
+    "beamShortBound": 0.328,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 400000.0,
+    "beamLimitDamp": 2500,
+    "beamType": "|BOUNDED",
+    "beamSpring": 4400,
+    "beamDamp": 0,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX",
+    "boundZone": 0.03
+   },
+   [
+    "ctl",
+    "axl",
+    {
+     "name": "spring_FL"
+    }
+   ],
+   {
+    "beamPrecompression": 0.7868,
+    "beamLongBound": 10,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|SUPPORT",
+    "beamSpring": 14000,
+    "beamDamp": 0,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "ctl",
+    "axl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 900,
+    "beamDampFast": 252.0,
+    "beamDampReboundFast": 720.0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|BOUNDED",
+    "beamSpring": 0,
+    "beamDamp": 420,
+    "beamDampVelocitySplit": 0.6,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "ctl",
+    "axl",
+    {
+     "name": "damper_FL"
+    }
+   ],
+   {
+    "beamPrecompression": 1.0367,
+    "beamLongBound": 0.012,
+    "beamShortBound": 0.328,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 400000.0,
+    "beamLimitDamp": 2500,
+    "beamType": "|BOUNDED",
+    "beamSpring": 4400,
+    "beamDamp": 0,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX",
+    "boundZone": 0.03
+   },
+   [
+    "ctr",
+    "axr",
+    {
+     "name": "spring_FR"
+    }
+   ],
+   {
+    "beamPrecompression": 0.7868,
+    "beamLongBound": 10,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|SUPPORT",
+    "beamSpring": 14000,
+    "beamDamp": 0,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "ctr",
+    "axr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 900,
+    "beamDampFast": 252.0,
+    "beamDampReboundFast": 720.0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|BOUNDED",
+    "beamSpring": 0,
+    "beamDamp": 420,
+    "beamDampVelocitySplit": 0.6,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "ctr",
+    "axr",
+    {
+     "name": "damper_FR"
+    }
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1500000.0,
+    "beamDamp": 150,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "arl",
+    "pvl"
+   ],
+   [
+    "arl",
+    "pvr"
+   ],
+   [
+    "arr",
+    "pvl"
+   ],
+   [
+    "arr",
+    "pvr"
+   ],
+   [
+    "lk",
+    "pvl"
+   ],
+   [
+    "lk",
+    "pvr"
+   ],
+   [
+    "am",
+    "pvl"
+   ],
+   [
+    "am",
+    "pvr"
+   ],
+   [
+    "arl",
+    "arr"
+   ],
+   [
+    "arl",
+    "lk"
+   ],
+   [
+    "arl",
+    "am"
+   ],
+   [
+    "arr",
+    "lk"
+   ],
+   [
+    "arr",
+    "am"
+   ],
+   [
+    "lk",
+    "am"
+   ],
+   {
+    "beamPrecompression": 1.0075,
+    "beamLongBound": 0.012,
+    "beamShortBound": 0.1999,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 400000.0,
+    "beamLimitDamp": 2500,
+    "beamType": "|BOUNDED",
+    "beamSpring": 78991.91567837169,
+    "beamDamp": 0,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX",
+    "boundZone": 0.03
+   },
+   [
+    "st",
+    "lk",
+    {
+     "name": "spring_R"
+    }
+   ],
+   {
+    "beamPrecompression": 0.8701,
+    "beamLongBound": 10,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|SUPPORT",
+    "beamSpring": 252774.1301707894,
+    "beamDamp": 0,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "st",
+    "lk"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 10268.949038188319,
+    "beamDampFast": 3317.660458491611,
+    "beamDampReboundFast": 8215.159230550655,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|BOUNDED",
+    "beamSpring": 0,
+    "beamDamp": 5529.434097486018,
+    "beamDampVelocitySplit": 0.6,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "st",
+    "lk",
+    {
+     "name": "damper_R"
+    }
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 300000.0,
+    "beamDamp": 900,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rhl",
+    "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 300000.0,
+    "beamDamp": 900,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": 14000
+   },
+   [
+    "rkl",
+    "ttl"
+   ],
+   [
+    "rkl",
+    "fpl"
+   ],
+   [
+    "rkl",
+    "eal"
+   ],
+   [
+    "rkl",
+    "sal"
+   ],
+   [
+    "rkr",
+    "ttr"
+   ],
+   [
+    "rkr",
+    "fpr"
+   ],
+   [
+    "rkr",
+    "ear"
+   ],
+   [
+    "rkr",
+    "sar"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamType": "|NORMAL",
+    "breakGroup": ""
+   }
+  ],
+  "hydros": [
+   [
+    "id1:",
+    "id2:"
+   ],
+   [
+    "hsl",
+    "ctl",
+    {
+     "beamSpring": 1200000.0,
+     "beamDamp": 400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "inRate": 6,
+     "outRate": 6,
+     "inputSource": "mx_steer",
+     "inputFactor": 1,
+     "inLimit": 0.6048,
+     "outLimit": 1.3254
+    }
+   ],
+   [
+    "hsr",
+    "ctr",
+    {
+     "beamSpring": 1200000.0,
+     "beamDamp": 400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": "FLT_MAX",
+     "inRate": 6,
+     "outRate": 6,
+     "inputSource": "mx_steer",
+     "inputFactor": -1,
+     "inLimit": 0.6048,
+     "outLimit": 1.3254
+    }
+   ],
+   [
+    "rhl",
+    "fpl",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p1",
+     "inputFactor": 1,
+     "inLimit": 0.578,
+     "outLimit": 1.422
+    }
+   ],
+   [
+    "rhl",
+    "fpr",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p2",
+     "inputFactor": 1,
+     "inLimit": 0.62,
+     "outLimit": 1.38
+    }
+   ],
+   [
+    "rhl",
+    "ttl",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p3",
+     "inputFactor": 1,
+     "inLimit": 0.355,
+     "outLimit": 1.645
+    }
+   ],
+   [
+    "rhl",
+    "sbl",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p4",
+     "inputFactor": 1,
+     "inLimit": 0.406,
+     "outLimit": 1.594
+    }
+   ],
+   [
+    "rhr",
+    "fpr",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p5",
+     "inputFactor": 1,
+     "inLimit": 0.578,
+     "outLimit": 1.422
+    }
+   ],
+   [
+    "rhr",
+    "fpl",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p6",
+     "inputFactor": 1,
+     "inLimit": 0.62,
+     "outLimit": 1.38
+    }
+   ],
+   [
+    "rhr",
+    "ttr",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p7",
+     "inputFactor": 1,
+     "inLimit": 0.355,
+     "outLimit": 1.645
+    }
+   ],
+   [
+    "rhr",
+    "sbr",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p8",
+     "inputFactor": 1,
+     "inLimit": 0.406,
+     "outLimit": 1.594
+    }
+   ],
+   [
+    "rt",
+    "ht",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p9",
+     "inputFactor": 1,
+     "inLimit": 0.132,
+     "outLimit": 1.868
+    }
+   ],
+   [
+    "rt",
+    "sbl",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p10",
+     "inputFactor": 1,
+     "inLimit": 0.516,
+     "outLimit": 1.484
+    }
+   ],
+   [
+    "rt",
+    "sbr",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p11",
+     "inputFactor": 1,
+     "inLimit": 0.516,
+     "outLimit": 1.484
+    }
+   ],
+   [
+    "rt",
+    "ttl",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p12",
+     "inputFactor": 1,
+     "inLimit": 0.364,
+     "outLimit": 1.636
+    }
+   ],
+   [
+    "rt",
+    "ttr",
+    {
+     "beamSpring": 160000.0,
+     "beamDamp": 1400,
+     "beamDeform": "FLT_MAX",
+     "beamStrength": 16000,
+     "breakGroup": "mx_rider",
+     "inRate": 20,
+     "outRate": 20,
+     "inputSource": "mx_p13",
+     "inputFactor": 1,
+     "inLimit": 0.364,
+     "outLimit": 1.636
+    }
+   ]
+  ],
+  "pressureWheels": [
+   [
+    "name",
+    "hubGroup",
+    "group",
+    "node1:",
+    "node2:",
+    "nodeS",
+    "nodeArm:",
+    "wheelDir"
+   ],
+   {
+    "hasTire": true,
+    "numRays": 20,
+    "enableTireReinfBeams": false,
+    "enableTireLbeams": true,
+    "enableTireSideReinfBeams": true,
+    "enableTreadReinfBeams": true,
+    "enableTirePeripheryReinfBeams": true,
+    "disableMeshBreaking": true,
+    "disableHubMeshBreaking": true,
+    "enableHubcaps": false,
+    "axleBeams": [],
+    "selfCollision": false,
+    "collision": true,
+    "hubNodeWeight": 0.1,
+    "hubNodeMaterial": "|NM_METAL",
+    "hubFrictionCoef": 0.5,
+    "hubTreadBeamSpring": 500000.0,
+    "hubTreadBeamDamp": 1.0,
+    "hubPeripheryBeamSpring": 500000.0,
+    "hubPeripheryBeamDamp": 1.0,
+    "hubSideBeamSpring": 500000.0,
+    "hubSideBeamDamp": 1.0,
+    "hubBeamDeform": "FLT_MAX",
+    "hubBeamStrength": "FLT_MAX",
+    "wheelSideBeamSpring": 32000,
+    "wheelSideBeamDamp": 20,
+    "wheelSideBeamSpringExpansion": 160000.0,
+    "wheelSideBeamDampExpansion": 20,
+    "wheelSideTransitionZone": 0.06,
+    "wheelSideBeamPrecompression": 0.99,
+    "wheelSideReinfBeamSpring": 9000,
+    "wheelSideReinfBeamDamp": 15,
+    "wheelTreadBeamSpring": 50000,
+    "wheelTreadBeamDamp": 35,
+    "wheelTreadBeamPrecompression": 0.99,
+    "wheelTreadReinfBeamSpring": 70000,
+    "wheelTreadReinfBeamDamp": 25,
+    "wheelTreadReinfBeamPrecompression": 0.99,
+    "wheelPeripheryBeamSpring": 32000,
+    "wheelPeripheryBeamDamp": 20,
+    "wheelPeripheryBeamPrecompression": 0.99,
+    "wheelPeripheryReinfBeamSpring": 45000,
+    "wheelPeripheryReinfBeamDamp": 18,
+    "wheelPeripheryReinfBeamPrecompression": 0.99,
+    "wheelSideBeamDeform": "FLT_MAX",
+    "wheelSideBeamStrength": "FLT_MAX",
+    "wheelTreadBeamDeform": "FLT_MAX",
+    "wheelTreadBeamStrength": "FLT_MAX",
+    "wheelPeripheryBeamDeform": "FLT_MAX",
+    "wheelPeripheryBeamStrength": "FLT_MAX",
+    "nodeWeight": 0.1,
+    "nodeMaterial": "|NM_RUBBER",
+    "triangleCollision": false,
+    "dragCoef": 3,
+    "frictionCoef": 1.35,
+    "slidingFrictionCoef": 1.0,
+    "treadCoef": 0.45,
+    "noLoadCoef": 1.5,
+    "loadSensitivitySlope": 0.00018,
+    "fullLoadCoef": 0.55,
+    "softnessCoef": 0.6,
+    "enableBrakeThermals": false,
+    "radius": 0.3467,
+    "tireWidth": 0.08,
+    "hubRadius": 0.2667,
+    "hubWidth": 0.07,
+    "pressurePSI": 14,
+    "brakeTorque": 900,
+    "parkingTorque": 0
+   },
+   [
+    "F",
+    "mx_wheel_F",
+    "mx_tire_F",
+    "axl",
+    "axr",
+    9999,
+    "lwl",
+    -1
+   ],
+   {
+    "radius": 0.3386,
+    "tireWidth": 0.11,
+    "hubRadius": 0.2286,
+    "hubWidth": 0.09,
+    "pressurePSI": 13,
+    "brakeTorque": 450,
+    "parkingTorque": 450
+   },
+   [
+    "R",
+    "mx_wheel_R",
+    "mx_tire_R",
+    "arl",
+    "arr",
+    9999,
+    "lk",
+    -1
+   ]
+  ]
+ }
+}
