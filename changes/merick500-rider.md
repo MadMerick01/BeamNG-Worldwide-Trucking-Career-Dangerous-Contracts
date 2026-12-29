@@ -1,3 +1,0 @@
-- **The Merick 500 now has a visible motocross rider and a helmet camera.** The rider looks into turns and shifts weight as you ride.
-- Steering returns gradually after jumps, and the rider bends their knees on descent. A steep pitch in mid-air alone no longer ends your ride.
-- The Merick 500 exhaust now carries the sound of its recorded idle through the rev range.

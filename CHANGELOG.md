@@ -6,6 +6,19 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 560 · 29 Dec 2026
+
+- **The Merick 500 joins Time Trials.** From Monday 4 January, each week has 2 car tracks and up to 2 bike tracks. This week keeps its 3 car tracks. Bike tracks are ridden on the Merick 500, free in Time Trials, and pay the same prizes as car tracks. A time on a bike track only counts on the Merick 500, and a time on a car track only counts in the race car.
+- **Free rides at real motocross tracks.** Each bike slot without a bike track is a free ride at Glen Helen Raceway (California), Matterley Basin (England) or Wonthaggi (Australia), and the three take turns from week to week. Press Ride here on its card and the Merick 500 takes you there. A free ride has no gates, no clock and no prize. Free rides are on the Time Trials tab this week too.
+- Going from a car track to a bike track, or back again, swaps the vehicle where you stand. You don't need to go back to your car first.
+- Make a track has a new **Recommended for: Car or Bike** choice, so the admins know which weekly slot a track fits. Bike tracks have a Bike label on Player tracks and on the weekly track cards.
+- Admins: on the Track pool card, next week takes 2 car tracks and up to 2 bike tracks. Bike tracks can all come out of the pick, because free rides fill their slots. If you already picked 3 car tracks by hand for next week, that choice is dropped and next week gets the random pick, so pick again.
+- Your saves still work. You don't need to do anything.
+- **The Merick 500 now has a visible motocross rider and a helmet camera.** The rider looks into turns and shifts weight as you ride.
+- Steering returns gradually after jumps, and the rider bends their knees on descent. A steep pitch in mid-air alone no longer ends your ride.
+- The Merick 500 exhaust now carries the sound of its recorded idle through the rev range.
+- **The Autobello Stambecco is no longer sold at Big Country Cars & Utes.** It kept taking damage on its own from the moment it was bought, and resetting it charged that damage as a repair, which could leave you with a huge insurance debt. If you already own one, it still works and your save still works, but it's best to trade it in for another truck.
+
 ## Build 556 · 29 Dec 2026
 
 - **The Merick 500 dirt bike now idles with a real engine recording** instead of a made-up sound. The rest of its rev range still uses the made-up sound for now.
