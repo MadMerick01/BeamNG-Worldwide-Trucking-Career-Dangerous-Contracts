@@ -20,9 +20,12 @@ WH_Z0, WH_Z1, WH_ROOF = 6.7, 9.1, 9.32            # wheelhouse
 DOOR_H = 2.1                      # doorways this high
 FRONT_DOOR_X = 0.5                # the casing's front doorway, either side of the middle
 SIDE_DOOR_Y = (6.55, 7.45)        # its side doorways, into the engine room's side aisles
-STAIR1_FOOT = 6.6                 # stair one: from the main deck between the engines, aft up to the boat deck
-HOLE1 = (0.75, 7.3, 11.6)         # its stairwell in the boat deck: half width, forward and aft ends
-HOLE2 = (-1.6, 2.4, 12.0, 13.4)   # stair two's in the crew house roof behind the wheelhouse: x from, x to, y from, y to
+# Stair one comes up short of stair two, with a landing between them to walk round to stair two's foot: when they were
+# 0.4 m apart, stair two hung over stair one's top and the walker could not get off it (MadMerick, 29 Dec).
+STAIR1_FOOT = 6.4                 # stair one: from the main deck between the engines, aft up to the boat deck
+HOLE1 = (0.75, 7.3, 11.2)         # its stairwell in the boat deck: half width, forward and aft ends
+HOLE2 = (-1.6, 2.4, 12.4, 13.4)   # stair two's in the crew house roof behind the wheelhouse: x from, x to, y from, y to
+LANDING = 1.1                     # at least this much floor between stair one's top and stair two
 BACK_DOOR_X = (2.5, 3.4)          # the wheelhouse's back doorway, from that roof
 STACK_Y, STACK_X = 14.55, 2.65
 SPLIT_Z = 0.72                    # the bow doors sit on the fixed forefoot here

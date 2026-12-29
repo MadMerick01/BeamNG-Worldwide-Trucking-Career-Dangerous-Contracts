@@ -180,3 +180,7 @@ nodes named `i…`, sizes in `kelpie_layout.py`) as well as the model:
 The decks under the main deck are below the waterline, and the game draws its sea through a hull (and floats a walker
 there), so the walk stays above the main deck. The crew house walls have no collision yet, so a walker can pass
 through them.
+
+Stair one used to end 0.4 m short of stair two, which hung over its top, so the walker could not get off it (MadMerick,
+29 Dec, in game). Stair one now starts at y 6.4 and ends at 11.2 (about 32°). Stair two is 1 m wide, from y 12.4 to
+13.4. That leaves a 1.2 m landing (`LANDING`, checked by the tests) to walk round to stair two's foot.

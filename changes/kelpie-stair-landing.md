@@ -1,0 +1,1 @@
+- **Fixed: you can now get off the Kelpie's first stairs into the crew house.** The second staircase used to hang right over the top of the first one. There's now a landing between them.

@@ -84,6 +84,9 @@ do
   T.check(has('is1l', 'is1r', 'ih3') or has('is1l', 'ih3', 'ih1'), 'stair one is a ramp')
   T.check(has('ik0', 'ik1', 'ij1') or has('ik0', 'ij1', 'ij0'), 'stair two is a ramp')
   T.check(has('w0b', 'w1b', 'w3b'), 'the wheelhouse has a floor')
+  -- A landing between stair one's top and stair two: stair two hung over the top of stair one, and the walker could
+  -- not get off it (MadMerick, 29 Dec).
+  T.check(at.ik0.y - at.ih1.y >= 1.1, 'a landing off stair one before stair two (' .. string.format('%.1f', at.ik0.y - at.ih1.y) .. ' m)')
   -- Nothing across a doorway: no triangle has a corner low in the doorway's span and one above it on the other side.
   local function across(x0, x1, y, wide)
     for _, t in ipairs(tris) do

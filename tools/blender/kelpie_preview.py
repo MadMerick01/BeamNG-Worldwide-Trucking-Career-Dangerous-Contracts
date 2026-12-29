@@ -28,6 +28,7 @@ VIEWS = {   # camera, target, lens
     'doorway': ((0, 1.5, 2.9), (0, 9, 2.6), 24),           # the casing's front doorway and stair one going up
     'stair1': ((0, 6.4, 2.9), (0, 12, 4.6), 16),           # inside: stair one between the engines
     'crew': ((2.6, 7.6, 5.9), (-1, 12.8, 5.0), 16),        # the crew house: stair one's well and stair two
+    'landing': ((0, 8.0, 4.0), (0, 13.0, 5.6), 16),        # going up stair one: the landing at its top, clear of stair two
     'aftroof': ((3.0, 13.35, 8.3), (2.6, 10.0, 7.2), 16),  # behind the wheelhouse: the back doorway, stair two's top to the left
 }
 
@@ -103,14 +104,14 @@ def main():
     cam.rotation_euler = (Vector(target) - Vector(place)).to_track_quat('-Z', 'Y').to_euler()
     scene.collection.objects.link(cam)
     scene.camera = cam
-    if view in ('stair1', 'crew'):            # inside, the game's ceiling lights stand in for a lamp
+    if view in ('stair1', 'crew', 'landing'):            # inside, the game's ceiling lights stand in for a lamp
         lamp = bpy.data.objects.new('lamp', bpy.data.lights.new('lamp', 'POINT'))
         lamp.data.energy = 2500
         lamp.location = (Vector(place) + Vector(target)) / 2 + Vector((0, 0, 0.6))
         scene.collection.objects.link(lamp)
     scene.render.engine = 'CYCLES'
     scene.cycles.samples, scene.cycles.use_denoising = 48, True
-    scene.render.resolution_x, scene.render.resolution_y = (1000, 562) if view in ('bridge', 'doorway', 'stair1', 'crew', 'aftroof') else (500, 281)
+    scene.render.resolution_x, scene.render.resolution_y = (1000, 562) if view in ('bridge', 'doorway', 'stair1', 'crew', 'aftroof', 'landing') else (500, 281)
     scene.view_settings.view_transform = 'AgX'
     scene.render.image_settings.file_format = 'JPEG'
     scene.render.filepath = out

@@ -731,6 +731,50 @@
    {}
   ]
  },
+ "efk_seam": {
+  "name": "efk_seam",
+  "mapTo": "efk_seam",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.1428,
+     0.2601,
+     0.1828,
+     1
+    ],
+    "roughnessFactor": 0.72,
+    "metallicFactor": 0.15
+   },
+   {},
+   {},
+   {}
+  ]
+ },
+ "efk_hose": {
+  "name": "efk_hose",
+  "mapTo": "efk_hose",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.4366,
+     0.1428,
+     0.1121,
+     1
+    ],
+    "roughnessFactor": 0.78,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
  "efk_screen_radar": {
   "name": "efk_screen_radar",
   "mapTo": "efk_screen_radar",
