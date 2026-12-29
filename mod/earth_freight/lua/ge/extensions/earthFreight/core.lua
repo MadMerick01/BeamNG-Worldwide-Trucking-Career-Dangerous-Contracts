@@ -5670,9 +5670,15 @@ function M.trialPool(action, track)
   if type(action) ~= 'string' then return false end
   return safely(function() return ensure():trialPool(action, id(track)) end)
 end
-function M.trialNext(a, b, c)
-  return safely(function() return ensure():trialNext({ id(a), id(b), id(c) }) end)
+function M.trialNext(a, b, c, d)
+  local list = {}
+  for _, v in ipairs({ id(a) or false, id(b) or false, id(c) or false, id(d) or false }) do
+    if v then list[#list + 1] = v end
+  end
+  return safely(function() return ensure():trialNext(list) end)
 end
+-- A free ride at one of this week's motocross venues, on the Merick 500.
+function M.freeRide(venue) return safely(function() return ensure():freeRide(id(venue)) end) end
 function M.trialStart() return safely(function() return ensure():trialStart() end) end
 -- The ghost to race: 'off', 'mine' (your best) or 'week' (this week's fastest).
 function M.trialGhost(choice)
@@ -5695,6 +5701,11 @@ end
 function M.builderStart(kind)
   if kind ~= 'sprint' and kind ~= 'circuit' then kind = 'sprint' end
   return safely(function() return ensure():builderStart(kind) end)
+end
+-- Recommended for: 'car' or 'bike'.
+function M.builderRide(ride)
+  if ride ~= 'car' and ride ~= 'bike' then return false end
+  return safely(function() return ensure():builderRide(ride) end)
 end
 function M.builderDrop() return safely(function() return ensure():builderDrop() end) end
 function M.builderSelect(i)

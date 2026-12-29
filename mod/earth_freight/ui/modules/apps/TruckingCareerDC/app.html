@@ -833,8 +833,8 @@
               <button type="button" ng-if="data.trials.run.pitsAllowed" ng-click="trialPits(true)" title="Tyres, ghost and tuning" style="padding:6px 12px;">Pit prep</button>
               <button type="button" ng-if="!data.trials.run.stopAllowed" ng-click="trialBack()" style="padding:6px 12px;">Back to my car</button>
             </div>
-            <div ng-if="data.trials.car.owned && !data.trials.run.stopAllowed"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0a0f15',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div></div>
-            <div ng-if="data.trials.run.stopAllowed" style="margin-top:4px;font-size:12px;color:#c9d6d2;">On {{data.trials.run.tyres}} tyres.</div>
+            <div ng-if="data.trials.car.owned && !data.trials.run.stopAllowed && !data.trials.run.bike"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0a0f15',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div></div>
+            <div ng-if="data.trials.run.stopAllowed" style="margin-top:4px;font-size:12px;color:#c9d6d2;">{{data.trials.run.bike ? 'On the ' + data.trials.bike.name + '.' : 'On ' + data.trials.run.tyres + ' tyres.'}}</div>
             <div ng-if="data.trials.run.ghost" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Ghost:</span><button type="button" ng-repeat="g in ghostChoices track by g.id" ng-click="trialGhost(g.id)" ng-disabled="!data.trials.run.ghost.changeAllowed" ng-style="data.trials.run.ghost.choice === g.id ? {background:'#f5c542',color:'#0a0f15',borderColor:'#f5c542'} : {}" style="padding:3px 8px;">{{g.name}}</button><span style="font-size:11px;color:#7d8b88;">{{ghostNote(data.trials.run.ghost)}}</span></div>
           </div>
     </div>
@@ -859,16 +859,16 @@
         </table>
         <div ng-if="raceStartTrack().board && !raceStartTrack().board.length" style="font-size:13px;color:#7d8b88;margin-top:2px;">No times yet. Be the first.</div>
           </div>
-          <img ng-if="data.trials.car.picture" ng-src="{{data.trials.car.picture}}" alt="" style="flex:none;display:block;width:220px;height:123px;object-fit:cover;border-radius:6px;border:1px solid #2a3744;background:#1c2326;">
+          <img ng-if="data.trials.car.picture" ng-src="{{data.trials.run.bike ? data.trials.bike.picture : data.trials.car.picture}}" alt="" style="flex:none;display:block;width:220px;height:123px;object-fit:cover;border-radius:6px;border:1px solid #2a3744;background:#1c2326;">
         </div>
         <div ng-if="data.trials.run.review" style="margin-top:4px;font-size:12px;color:#f2c94c;">A review run: your time decides whether the track goes in the pool.</div>
-        <div style="display:flex;align-items:center;gap:10px;margin-top:12px;">
+        <div ng-if="!data.trials.run.bike" style="display:flex;align-items:center;gap:10px;margin-top:12px;">
           <button type="button" ng-click="tuneRaceCar()" style="flex:none;padding:8px 16px;font-weight:bold;">Tune the car</button>
           <span style="font-size:12px;color:#c9d6d2;">Free, as often as you like. Back to grid brings you straight back here.</span>
         </div>
         <div ng-if="data.trials.run.ghost" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Ghost:</span><button type="button" ng-repeat="g in ghostChoices track by g.id" ng-click="trialGhost(g.id)" ng-disabled="!data.trials.run.ghost.changeAllowed" ng-style="data.trials.run.ghost.choice === g.id ? {background:'#f5c542',color:'#0a0f15',borderColor:'#f5c542'} : {}" style="padding:3px 8px;">{{g.name}}</button><span style="font-size:11px;color:#7d8b88;">{{ghostNote(data.trials.run.ghost)}}</span></div>
-        <div style="margin-top:12px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#9ccbe8;">PICK YOUR TYRES</div>
-        <div style="display:flex;gap:10px;margin-top:6px;">
+        <div ng-if="!data.trials.run.bike" style="margin-top:12px;font-size:12px;font-weight:bold;letter-spacing:2px;color:#9ccbe8;">PICK YOUR TYRES</div>
+        <div ng-if="!data.trials.run.bike" style="display:flex;gap:10px;margin-top:6px;">
           <button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" ng-style="data.trials.car.tyres === t.id ? {borderColor:'#f2c94c'} : {}" style="flex:1;display:flex;align-items:center;gap:10px;padding:8px;text-align:left;border:2px solid #4d6f86;border-radius:8px;background:rgba(255,255,255,.04);color:#f2f6f5;cursor:pointer;">
             <span style="flex:1;min-width:0;">
               <span style="display:block;font-size:22px;font-weight:900;font-style:italic;letter-spacing:2px;">{{t.name | uppercase}}</span>
@@ -2841,7 +2841,7 @@
           </div>
           <div ng-if="data.trials.paused" role="status" style="margin:0 0 6px;padding:8px 10px;border:1px solid #f2c94c;border-radius:6px;background:rgba(242,201,76,.08);font-size:13px;color:#f2c94c;">{{data.trials.paused}}</div>
           <div ng-if="data.trials.onlineOnly && !data.trials.paused" role="status" style="margin:0 0 6px;padding:8px 10px;border:1px solid #f2c94c;border-radius:6px;background:rgba(242,201,76,.08);font-size:13px;color:#f2c94c;">{{data.trials.onlineOnly}}</div>
-          <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car, free for everyone: {{data.trials.car.name}}. Pick its tyres, then a track to drive it there.
+          <div ng-if="data.trials.car.owned && !data.trials.run" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">Your race car, free for everyone: {{data.trials.car.name}}. Pick its tyres, then a track to drive it there. Bike tracks and free rides use the {{data.trials.bike.name}}, free too.
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px;"><span style="font-size:12px;color:#c9d6d2;">Tyres:</span><button type="button" ng-repeat="t in data.trials.car.tyreChoices track by t.id" ng-click="setRaceTyres(t)" ng-disabled="!data.trials.car.tyresAllowed" aria-pressed="{{data.trials.car.tyres === t.id}}" title="{{t.about}}" ng-style="data.trials.car.tyres === t.id ? {background:'#f2c94c',color:'#0a0f15',borderColor:'#f2c94c',fontWeight:'bold'} : {opacity: data.trials.car.tyresAllowed ? 1 : 0.5}" style="padding:4px 12px;">{{t.name}}</button><span style="font-size:11px;color:#7d8b88;" ng-repeat="t in data.trials.car.tyreChoices" ng-if="data.trials.car.tyres === t.id">{{t.about}}</span></div>
           </div>
           <div ng-if="data.trials.online && data.trials.prizes" style="margin:0 0 6px;font-size:12px;color:#c9d6d2;">When the week ends, the best three times on each track win <b style="color:#f2c94c;">${{data.trials.prizes[0] | number:0}}</b>, ${{data.trials.prizes[1] | number:0}} and ${{data.trials.prizes[2] | number:0}}.</div>
@@ -2852,7 +2852,8 @@
           <div ng-if="trialsProblem(data.trials)" style="margin:0 0 6px;font-size:13px;color:#f2c94c;">{{trialsProblem(data.trials)}}</div>
           <div class="ef-tracks">
           <div ng-repeat="tr in data.trials.tracks track by tr.id" style="display:flex;flex-direction:column;padding:8px 10px;border:1px solid #2a3744;border-radius:6px;" ng-style="tr.here ? {borderColor:'#f2c94c'} : {}">
-            <b style="font-size:14px;">{{tr.name}}</b>
+            <b style="font-size:14px;">{{tr.name}} <span ng-if="tr.bike" style="font-size:11px;font-weight:bold;color:#0a0f15;background:#f2994a;border-radius:3px;padding:0 5px;vertical-align:middle;">Bike</span></b>
+            <span ng-if="tr.bike" style="font-size:12px;color:#f2994a;">Ridden on the {{data.trials.bike.name}}</span>
             <span style="font-size:12px;color:#7d8b88;">{{tr.circuit ? ('Circuit, ' + (tr.laps ? tr.laps + ' laps' : 'one lap')) : 'Sprint'}} &middot; {{distKm(tr.km, 1)}}{{tr.laps ? ' a lap' : ''}}</span>
             <span ng-if="tr.by" style="font-size:12px;color:#7d8b88;">by {{tr.yours ? 'you' : tr.by}}<span ng-if="tr.stars" style="color:#f2c94c;"> &middot; &#9733; {{tr.stars | number:1}}</span><span ng-if="tr.stars"> ({{tr.votes}})</span><span ng-if="!tr.stars"> &middot; no stars yet</span></span>
             <svg ng-if="tr.preview" class="ef-track-map" ng-attr-view-box="0 0 {{tr.preview.w}} {{tr.preview.h}}" role="img" aria-label="Map of {{tr.name}}" style="display:block;width:100%;height:auto;margin-top:6px;background:#0d1417;border-radius:4px;">
@@ -2877,8 +2878,21 @@
             <div ng-if="tr.board && !tr.board.length" style="font-size:12px;color:#7d8b88;margin-top:6px;">No times yet. Be the first.</div>
             <div style="flex:1;"></div>
             <div style="margin-top:8px;" ng-if="!tr.here">
-              <button type="button" ng-click="raceTrack(tr)" ng-disabled="!tr.raceAllowed" ng-style="{opacity: tr.raceAllowed ? 1 : 0.5}" style="width:100%;padding:5px 12px;">Race this track</button>
+              <button type="button" ng-click="raceTrack(tr)" ng-disabled="!tr.raceAllowed" ng-style="{opacity: tr.raceAllowed ? 1 : 0.5}" style="width:100%;padding:5px 12px;">{{tr.bike ? 'Ride this track' : 'Race this track'}}</button>
               <div ng-if="tr.problem && tr.problem !== trialsProblem(data.trials)" style="margin-top:2px;font-size:12px;color:#7d8b88;">{{tr.problem}}</div>
+            </div>
+          </div>
+          <div ng-repeat="v in data.trials.freeRides track by v.id" class="ef-free-ride" style="display:flex;flex-direction:column;padding:8px 10px;border:1px dashed #f2994a;border-radius:6px;" ng-style="v.here ? {borderStyle:'solid'} : {}">
+            <b style="font-size:14px;">{{v.name}} <span style="font-size:11px;font-weight:bold;color:#0a0f15;background:#f2994a;border-radius:3px;padding:0 5px;vertical-align:middle;">Free ride</span></b>
+            <span style="font-size:12px;color:#7d8b88;">{{v.place}}</span>
+            <span style="font-size:12px;color:#c9d6d2;margin-top:4px;">{{v.about}}</span>
+            <span style="font-size:12px;color:#c9d6d2;margin-top:4px;">A real motocross track to try on the {{data.trials.bike.name}}, free. No gates, no clock and no prize until a player makes a bike track here and it goes in the weekly pick. <button type="button" class="ef-q" ng-click="help('freeride')" data-ef-cab="open" title="How this works" aria-label="How free rides work">?</button></span>
+            <div style="flex:1;"></div>
+            <div ng-if="v.here" role="status" style="margin-top:6px;font-size:12px;color:#f2994a;">{{v.stage === 'here' ? 'You are here. Ride around, or make a bike track with Make a track below.' : 'Taking you there&hellip;'}}</div>
+            <div ng-if="v.feedback" style="margin-top:2px;font-size:12px;color:#c9d6d2;">{{v.feedback}}</div>
+            <div style="margin-top:8px;">
+              <button type="button" ng-click="freeRide(v)" ng-disabled="!v.rideAllowed" ng-style="{opacity: v.rideAllowed ? 1 : 0.5}" style="width:100%;padding:5px 12px;">{{v.here ? 'Ride here again' : 'Ride here'}}</button>
+              <div ng-if="v.problem && v.problem !== trialsProblem(data.trials)" style="margin-top:2px;font-size:12px;color:#7d8b88;">{{v.problem}}</div>
             </div>
           </div>
           </div>
@@ -2899,6 +2913,11 @@
                   <input type="text" aria-label="Track name" ng-model="build.name" ng-blur="typing(false); builderName()" ng-focus="typing(true)" maxlength="40" placeholder="{{data.trials.builder.name || 'Name your track'}}" autocomplete="off" style="box-sizing:border-box;flex:1;min-width:0;" />
                   <button type="button" ng-click="builderType('sprint')" ng-style="data.trials.builder.type === 'sprint' ? {background:'#f5c542',color:'#0a0f15'} : {}" style="padding:4px 8px;">Sprint</button>
                   <button type="button" ng-click="builderType('circuit')" ng-style="data.trials.builder.type === 'circuit' ? {background:'#f5c542',color:'#0a0f15'} : {}" style="padding:4px 8px;">Circuit</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:#c9d6d2;">Recommended for:
+                  <button type="button" ng-click="builderRide('car')" aria-pressed="{{data.trials.builder.ride !== 'bike'}}" ng-style="data.trials.builder.ride !== 'bike' ? {background:'#f5c542',color:'#0a0f15'} : {}" style="padding:2px 10px;">Car</button>
+                  <button type="button" ng-click="builderRide('bike')" aria-pressed="{{data.trials.builder.ride === 'bike'}}" ng-style="data.trials.builder.ride === 'bike' ? {background:'#f5c542',color:'#0a0f15'} : {}" style="padding:2px 10px;">Bike</button>
+                  <span style="color:#7d8b88;">Tells the admins which weekly slot it fits.</span>
                 </div>
                 <div ng-if="data.trials.builder.type === 'circuit'" style="display:flex;gap:6px;align-items:center;margin-top:4px;font-size:12px;color:#c9d6d2;">Laps:
                   <button type="button" aria-label="One lap fewer" ng-click="builderLaps(-1)" ng-disabled="data.trials.builder.laps <= 1" style="padding:2px 8px;">&minus;</button>
@@ -2953,6 +2972,7 @@
               <div ng-repeat="t in data.trials.community.tracks track by t.id" style="margin-top:6px;padding-top:6px;border-top:1px solid #2b3b3f;">
                 <div style="display:flex;align-items:center;gap:6px;">
                   <div style="flex:1;"><b ng-style="t.here ? {color:'#f2c94c'} : {}">{{t.name}}</b> <span style="font-size:12px;color:#c9d6d2;">by {{t.yours ? 'you' : t.by}} &middot; {{distKm(t.km, 1)}}<span ng-if="t.circuit">{{t.laps ? ' a lap · ' + t.laps + ' laps' : ' · one lap'}}</span></span></div>
+                  <span ng-if="t.bike" style="font-size:11px;font-weight:bold;color:#0a0f15;background:#f2994a;border-radius:3px;padding:1px 5px;">Bike</span>
                   <span ng-if="t.pick" style="font-size:11px;font-weight:bold;color:#0a0f15;background:#f2c94c;border-radius:3px;padding:1px 5px;">Weekly pick</span>
                   <button type="button" ng-click="reviewTrack(t)" ng-disabled="!t.raceAllowed" ng-style="{opacity: t.raceAllowed ? 1 : 0.5}" style="padding:4px 10px;">Race</button>
                 </div>
@@ -2971,14 +2991,14 @@
               <div style="margin-top:6px;"><b>Next week's tracks</b> <span style="font-size:12px;color:#c9d6d2;">({{data.trials.admin.next.chosen ? 'picked by you' : 'the random pick'}})</span></div>
               <div style="font-size:12px;color:#f2c94c;"><span ng-repeat="t in data.trials.admin.next.tracks">{{$first ? '' : ', '}}{{t.name}}</span></div>
               <div ng-if="data.trials.admin.next.chosen" style="font-size:12px;color:#7d8b88;">Random pick would be: <span ng-repeat="t in data.trials.admin.next.auto">{{$first ? '' : ', '}}{{t.name}}</span></div>
-              <div style="font-size:12px;color:#c9d6d2;margin-top:4px;">To choose them yourself, press Next week on three tracks below, then Set next week. Chosen: {{adminNext.ids.length}} of 3.</div>
+              <div style="font-size:12px;color:#c9d6d2;margin-top:4px;">To choose them yourself, press Next week on the tracks below, then Set next week. {{data.trials.admin.needs}} Chosen: {{adminNext.ids.length}}.</div>
               <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
-                <button type="button" ng-click="trialNext()" ng-disabled="data.trials.admin.sending || adminNext.ids.length !== 3" ng-style="{opacity: adminNext.ids.length === 3 ? 1 : 0.5}" style="padding:5px 12px;background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:4px;">Set next week</button>
+                <button type="button" ng-click="trialNext()" ng-disabled="data.trials.admin.sending || !adminNextOk()" ng-style="{opacity: adminNextOk() ? 1 : 0.5}" style="padding:5px 12px;background:#f5c542;color:#0a0f15;font-weight:bold;border:1px solid #f5c542;border-radius:4px;">Set next week</button>
                 <button type="button" ng-if="data.trials.admin.next.chosen" ng-click="trialPool('auto')" ng-disabled="data.trials.admin.sending" style="padding:5px 10px;">Use the random pick</button>
               </div>
               <div style="margin-top:8px;"><b>Every track</b> <span style="font-size:12px;color:#c9d6d2;">(the random pick chooses from those in the pick)</span></div>
               <div ng-repeat="t in data.trials.admin.tracks track by t.id" style="display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:4px;border-top:1px solid #2b3b3f;">
-                <div style="flex:1;font-size:12px;"><b style="font-size:13px;">{{t.name}}</b> <span style="color:#c9d6d2;">{{t.made ? ('by ' + (t.by || 'a trucker')) : 'built in'}} &middot; {{distKm(t.km, 1)}}<span ng-if="t.circuit"> &middot; lap</span><span ng-if="t.made"> &middot; <span ng-if="t.votes" style="color:#f2c94c;">&#9733; {{t.stars | number:1}} ({{t.votes}})</span><span ng-if="!t.votes">no stars</span> &middot; {{t.raced}} raced</span></span>
+                <div style="flex:1;font-size:12px;"><b style="font-size:13px;">{{t.name}}</b> <span ng-if="t.bike" style="font-size:11px;font-weight:bold;color:#0a0f15;background:#f2994a;border-radius:3px;padding:0 4px;">Bike</span> <span style="color:#c9d6d2;">{{t.made ? ('by ' + (t.by || 'a trucker')) : 'built in'}} &middot; {{distKm(t.km, 1)}}<span ng-if="t.circuit"> &middot; lap</span><span ng-if="t.made"> &middot; <span ng-if="t.votes" style="color:#f2c94c;">&#9733; {{t.stars | number:1}} ({{t.votes}})</span><span ng-if="!t.votes">no stars</span> &middot; {{t.raced}} raced</span></span>
                   <span ng-if="t.on" style="color:#f2c94c;"> &middot; on this week ({{t.times}} {{t.times === 1 ? 'time' : 'times'}})</span></div>
                 <span style="font-size:11px;" ng-style="{color: t.nextWeek ? '#6fcf97' : '#7d8b88'}">{{t.nextWeek ? 'In the pick' : 'Out'}}</span>
                 <button type="button" ng-click="adminPick(t)" aria-pressed="{{adminPicked(t)}}" ng-style="adminPicked(t) ? {background:'#f2c94c',color:'#0a0f15',borderColor:'#f2c94c'} : {}" style="padding:3px 8px;">Next week</button>

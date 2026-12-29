@@ -3,7 +3,9 @@
 -- Time Trials are online only: the server keeps the boards and pays the prizes. The run itself (its gates and clock)
 -- is our own trialTimer.lua; while Time Trials are being rebuilt (trials.PAUSED) no run starts.
 -- The race car takes the player's car's place as the sightseeing car does (flights.lua): a hire with trial = true, so
--- teleports cost nothing, the car's job waits and nothing is saved until the player is back in their own car.
+-- teleports cost nothing, the car's job waits and nothing is saved until the player is back in their own car. A bike
+-- track brings the Merick 500 instead (hire.ride = 'bike'), free too, and so does a free ride at a motocross venue (no
+-- gates, no clock, no prize). Going from one to the other swaps the vehicle where it stands.
 -- The game side of a run is the world given to core.new (trialWorld), none while Time Trials are being rebuilt:
 --   world:car()               the race car now: { lat, lon, alt, speed } (speed in m/s), or nil
 --   world:ready()             whether Earth has loaded the world around the car
@@ -133,6 +135,12 @@ function M.clean(d, now)
   return out
 end
 
+-- The vehicle for a ride: trials.RACE_CAR or trials.BIKE.
+local function vehicleOf(ride) return ride == 'bike' and trials.BIKE or trials.RACE_CAR end
+M.vehicleOf = vehicleOf
+-- The config a finished run sends the server: the bike's, or the race car's for the tyres it was on.
+function M.runConfig(t) return t.ride == 'bike' and trials.BIKE.config or trials.raceConfig(t.tyres) end
+
 function M.attach(c)
   require('earthFreight/playerTracks').attach(c)
   require('earthFreight/trialAdmin').attach(c)
@@ -146,6 +154,14 @@ function M.attach(c)
     return w
   end
   function c:trialsOnline() return self.mp ~= nil and self.mp.state == 'server' end
+
+  -- What's out for Time Trials now: 'car' (the race car), 'bike' (the Merick 500), or nil.
+  function c:trialRide()
+    local h = self.hire
+    return h and h.trial and (h.ride or 'car') or nil
+  end
+  -- The name of what's out (or of the race car): for the words on the tab.
+  function c:trialVehicleName() return vehicleOf(self:trialRide()).name end
 
   -- The race car is free: every career has it, with what the player keeps on it (tyres, tuning, paint) in raceCar.
   function c:ownsRaceCar() return self.profile ~= nil end
@@ -185,13 +201,14 @@ function M.attach(c)
     if not trials.TYRES[kind] or not self:ownsRaceCar() then return false end
     local t = self.trial
     local run = t and t.run
-    if run and (run.state == 'staged' or run.state == 'running') then
+    if run and (run.state == 'staged' or run.state == 'running') and self:trialRide() == 'car' then
       t.feedback = 'Stop the run to change tyres.'
       return false
     end
     if kind == self:raceTyres() then return true end
-    local inCar = t and self.hire and self.hire.trial and self.hire.stage == 'flying'
-    if self.hire and self.hire.trial and not inCar then
+    -- On the bike, the tyres are picked for the race car's next run.
+    local inCar = t and self:trialRide() == 'car' and self.hire.stage == 'flying'
+    if self.hire and self.hire.trial and self.hire.stage ~= 'flying' then
       self.trialFeedback = 'Wait for the race car.'
       return false
     end
@@ -233,28 +250,61 @@ function M.attach(c)
     return nil
   end
 
-  -- Saves the game and brings out the race car in the car's place (a hire with trial = true). The car, its job and its
-  -- fuel wait for Back to my car. False, with trialFeedback saying why, when it can't.
-  function c:bringRaceCar()
+  -- The config to spawn for a ride: the race car's with its tuning and paint, or the bike's.
+  local function rideConfig(self, ride)
+    if ride == 'bike' then return trials.BIKE.config end
+    return self:raceCarConfig()
+  end
+
+  -- Saves the game and brings out the race car (or, with ride 'bike', the Merick 500) in the car's place (a hire with
+  -- trial = true). The car, its job and its fuel wait for Back to my car. False, with trialFeedback saying why, when it
+  -- can't.
+  function c:bringRaceCar(ride)
+    ride = ride == 'bike' and 'bike' or 'car'
     if not self:manualSave() then
       self.trialFeedback = 'Could not save your game, so you have not left. ' .. tostring(self.feedback or '')
       return false
     end
     if self.endMaydayRun then self:endMaydayRun('heli') end
-    local car, owned = trials.RACE_CAR, self.ownedParts
-    self.hire = { sightseeing = true, trial = true, stage = 'spawning', at = self.clock, model = car.model, name = car.name,
+    local car, owned = vehicleOf(ride), self.ownedParts
+    self.hire = { sightseeing = true, trial = true, ride = ride, stage = 'spawning', at = self.clock, model = car.model, name = car.name,
       carModel = owned.model, spot = location.copy(self.lastSample), carDamage = self:carDamageNow(),
       fuel = self.fuel and self.fuel.vehicleId == owned.id and self.fuel.litres or nil, airborne = 0, rolls = 0 }
     self.appliedWeight, self.tankReading, self.ourRespawn = nil, nil, true
-    local ok, why, detail = self.garage:spawnConfig(car.model, self:raceCarConfig())
+    local ok, why, detail = self.garage:spawnConfig(car.model, rideConfig(self, ride))
     if not ok then
       self.hire, self.ourRespawn = nil, nil
       self:applyWeight(true)
-      self.trialFeedback = 'Could not bring out the race car. Your game is saved; try again.'
+      self.trialFeedback = 'Could not bring out the ' .. car.name .. '. Your game is saved; try again.'
       self.diag:event('race_car_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
     self.quote, self.lastDamage = nil, nil
+    return true
+  end
+
+  -- Swaps the race car for the bike (or back) where it stands, for a track or free ride that needs the other one. The
+  -- hire waits ('spawning', swapping) until the new one is out (flights.lua's watchHire). False when it can't.
+  function c:swapRide(ride)
+    local h = self.hire
+    ride = ride == 'bike' and 'bike' or 'car'
+    if not h or not h.trial or h.stage ~= 'flying' then return false end
+    if (h.ride or 'car') == ride then return true end
+    if (h.ride or 'car') == 'car' then self:keepRaceCarSetup() end
+    local car = vehicleOf(ride)
+    local was = { model = h.model, name = h.name, ride = h.ride or 'car' }
+    h.stage, h.at, h.swapping, h.swapFrom = 'spawning', self.clock, true, was
+    h.model, h.name, h.ride = car.model, car.name, ride
+    self.ourRespawn = true
+    local ok, why, detail = self.garage:spawnConfig(car.model, rideConfig(self, ride))
+    if not ok then
+      h.stage, h.swapping, h.swapFrom = 'flying', nil, nil
+      h.model, h.name, h.ride = was.model, was.name, was.ride
+      self.trialFeedback = 'Could not bring out the ' .. car.name .. '. Try again.'
+      self.diag:event('race_car_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
+      return false
+    end
+    self.diag:event('trial_swap', ride)
     return true
   end
 
@@ -266,12 +316,21 @@ function M.attach(c)
     if not problem and not track then problem = 'That track is not on this week.' end
     if problem then self.trialFeedback = problem; return false end
     self:clearTrial()
+    self.venueRide = nil
     -- Every way to the start opens the pit prep screen (pick) for the tyres, the ghost and the tune.
     self.trial = { track = id, stage = 'going', at = self.clock, review = review or nil, pick = true,
       run = trialTimer.new(track) }
     self.trialFeedback = nil
-    if self.hire then return true end
-    if not self:bringRaceCar() then
+    -- A bike track is ridden on the Merick 500, a car track driven in the race car.
+    local ride = trials.rideOf(track)
+    if self.hire then
+      if self:trialRide() ~= ride and not self:swapRide(ride) then
+        self.trial = nil
+        return false
+      end
+      return true
+    end
+    if not self:bringRaceCar(ride) then
       self.trial = nil
       return false
     end
@@ -308,19 +367,21 @@ function M.attach(c)
     if not self.hire or not self.hire.trial then return false end
     local run = self.trial and self.trial.run
     if run then run:cancel('abort') end
-    self:keepRaceCarSetup()
+    if self:trialRide() == 'car' then self:keepRaceCarSetup() end
     self:clearTrial()
+    self.venueRide = nil
     if self.builder then self:builderQuit() end
     self:autoSaveSoon('the time trials')
     return self:backToCar(false)
   end
 
-  -- Whether the race car's parts are still its config's. nil when they can't be read.
+  -- Whether the race car's (or the bike's) parts are still its config's. nil when they can't be read.
   function c:raceCarPartsOk()
     if not self.garage or not self.garage.parts or not self.garage.stockParts then return nil end
     local ok, snap = pcall(self.garage.parts, self.garage)
-    if not ok or type(snap) ~= 'table' or snap.model ~= trials.RACE_CAR.model then return false end
-    snap.configFile = self:raceCarFile()
+    local bike = self:trialRide() == 'bike'
+    if not ok or type(snap) ~= 'table' or snap.model ~= vehicleOf(self:trialRide()).model then return false end
+    snap.configFile = bike and trials.BIKE.config or self:raceCarFile()
     local stock = self.garage:stockParts(snap)
     if type(stock) ~= 'table' then return nil end
     for path, part in pairs(stock) do
@@ -343,10 +404,10 @@ function M.attach(c)
     if not t or not self.hire or not self.hire.trial or self.hire.stage ~= 'flying' then return false end
     local run = t.run
     if run.state == 'staged' or run.state == 'running' then return false end
-    local file = self:raceCarFile()
+    local file = self:trialRide() == 'bike' and trials.BIKE.config or self:raceCarFile()
     local pc = self.garage.readConfig and self.garage:readConfig(file) or file
     local ok = self.garage:repair(pc)
-    t.feedback = ok and 'Repaired, for free.' or 'Could not repair the race car. Try again.'
+    t.feedback = ok and 'Repaired, for free.' or ('Could not repair the ' .. self:trialVehicleName() .. '. Try again.')
     t.ownResetUntil = self.clock + M.OWN_RESET_SECONDS
     return ok and true or false
   end
@@ -358,8 +419,9 @@ function M.attach(c)
     local run = t.run
     if run.state ~= 'approach' then return nil end
     if t.stage == 'teleporting' then return 'Teleporting to the start...' end
-    if self:raceCarDamage() > trials.DAMAGE_OK then return 'The race car is damaged. Press Repair for free first.' end
-    if self:raceCarPartsOk() == false then return 'The race car\'s parts were changed. Press Repair for free to put them back.' end
+    local name = self:trialVehicleName()
+    if self:raceCarDamage() > trials.DAMAGE_OK then return 'The ' .. name .. ' is damaged. Press Repair for free first.' end
+    if self:raceCarPartsOk() == false then return 'The ' .. name .. '\'s parts were changed. Press Repair for free to put them back.' end
     if not run.canStart then return 'Stop on the green start line to begin.' end
     return nil
   end
@@ -442,10 +504,79 @@ function M.attach(c)
     return { latitude = cp.lat, longitude = cp.lon }
   end
 
+  -- Why Ride at a free ride venue is off, or nil: it must be one of this week's free rides.
+  function c:freeRideProblem(id)
+    if not self:trialsOnline() then return M.ONLINE_ONLY end
+    if not self.profile or self.error or self.state ~= 'READY' or not self.arrived or not self.garage or not self.trialWorld then
+      return 'Time Trials open once you are at your start or last save.'
+    end
+    local week, on = self:trialWeek(), false
+    for _, v in ipairs(trials.freeRides(week.index, week.tracks)) do on = on or v == id end
+    if not on or not trials.VENUE_BY_ID[id] then return 'That free ride is not on this week.' end
+    if self.hire and not self.hire.trial then return self:awayText() end
+    if self.hire and self.hire.stage ~= 'flying' then return 'Wait for the ' .. self:trialVehicleName() .. '.' end
+    local run = self.trial and self.trial.run
+    if run and (run.state == 'staged' or run.state == 'running') then return 'Finish or stop this run first.' end
+    if self.builder then return 'Send or throw away the track you are making first.' end
+    if not self.hire then return self:leaveCarProblem('race') end
+    return nil
+  end
+
+  -- Ride: a free ride at a motocross venue on the Merick 500, free, with no gates, no clock and no prize. The game is
+  -- saved first, as for a run, and the bike takes the car's place (or the race car's), then Earth teleports it there.
+  function c:freeRide(id)
+    local problem = self:freeRideProblem(id)
+    if problem then self.trialFeedback = problem; return false end
+    self:clearTrial()
+    self.venueRide = { venue = id, stage = 'going', at = self.clock }
+    self.trialFeedback = nil
+    if self.hire then
+      if self:trialRide() ~= 'bike' and not self:swapRide('bike') then self.venueRide = nil; return false end
+      return true
+    end
+    if not self:bringRaceCar('bike') then
+      self.venueRide = nil
+      return false
+    end
+    self.diag:event('free_ride', id)
+    return true
+  end
+
+  -- Every tick of a free ride: once the bike is out, Earth teleports it to the venue.
+  local function watchFreeRide(self)
+    local f = self.venueRide
+    if not f then return end
+    if not (self.hire and self.hire.trial) or self.trial then self.venueRide = nil; return end
+    if self.hire.stage ~= 'flying' then return end
+    local venue = trials.VENUE_BY_ID[f.venue]
+    local spot = { latitude = venue.lat, longitude = venue.lon }
+    local sample = self.lastSample
+    local away = sample and sample.valid and location.distance(sample, spot)
+    if f.stage == 'going' then
+      if away and away <= trials.START_METRES then
+        f.stage = 'here'
+      elseif self.adapter.teleport and self.adapter:teleport(spot, 'Free ride: ' .. venue.name) then
+        f.stage, f.at = 'teleporting', self.clock
+        self.diag:event('free_ride_teleport', f.venue)
+      else
+        f.stage = 'here'
+        f.feedback = 'BeamNG.Earth could not teleport you. Ride there: ' .. (away and distanceUnits.metres(away) or 'far') .. ' away.'
+      end
+    elseif f.stage == 'teleporting' then
+      if away and away <= trials.START_METRES and self.trialWorld:ready() then
+        f.stage, f.feedback = 'here', nil
+      elseif self.clock - f.at >= M.TELEPORT_SECONDS then
+        f.stage = 'here'
+        f.feedback = 'Not there yet? Press Ride again.'
+      end
+    end
+  end
+
   -- Called every tick: takes the race car to the start once it has turned up, and sets it down there.
   function c:watchTrial()
     -- The race car went (back to the car some other way): so does a track being made.
     if self.builder and not (self.hire and self.hire.trial) then self:builderQuit() end
+    watchFreeRide(self)
     local t = self.trial
     if t and not (self.hire and self.hire.trial) then
       -- The race car went (back to the car some other way): the run goes with it.
@@ -653,10 +784,13 @@ function M.attach(c)
     for _, n in ipairs(list or {}) do
       if n.what == 'go' and t.test then
         -- A test run on a track being made: nothing goes to the server.
-        t.goAt, t.delta, t.tyres, t.ref = self.clock, nil, self:raceTyres(), nil
+        t.goAt, t.delta, t.tyres, t.ref, t.ride = self.clock, nil, self:raceTyres(), nil, self:trialRide()
         gpsNext(self)
       elseif n.what == 'go' then
         t.goAt, t.delta, t.tyres, t.liveGap, t.trend, t.trendGap = self.clock, nil, self:raceTyres(), nil, nil, nil
+        -- What the run is on: the bike sends its own config, not tyres.
+        t.ride = self:trialRide()
+        if t.ride == 'bike' then t.tyres = nil end
         if not t.review then t.rec = trialGhost.recorder(trials.BY_ID[t.track].checkpoints[1]) end
         if t.ghost then t.ghost.hint = 1 end
         gpsNext(self)
@@ -710,7 +844,7 @@ function M.attach(c)
           or 'A review run: no prize, but you can rate this track now.' }
       if self.mp and self.mp.trialDone then
         self.mp:trialDone({ track = t.track, review = true, time = time, splits = splits, resets = t.resets or 0,
-          car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
+          car = M.runConfig(t), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false })
       end
       self.diag:event('trial_review', string.format('%s %.3f resets %d', t.track, time, t.resets or 0))
       return
@@ -736,7 +870,7 @@ function M.attach(c)
     if path then keepPath(self, t.track, path) end
     if self.mp and self.mp.trialDone then
       self.mp:trialDone({ week = week.index, track = t.track, time = time, splits = splits, resets = t.resets or 0,
-        car = trials.raceConfig(t.tyres), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false, path = path })
+        car = M.runConfig(t), tyres = t.tyres, parts = self:raceCarPartsOk() ~= false, path = path })
     end
     if (t.resets or 0) > 0 then result.note = 'A run with a reset does not count for the board.' end
     t.result = result
@@ -748,7 +882,8 @@ function M.attach(c)
   local REFUSED = {
     week = 'the week had ended', track = 'that track is not on this week', no_start = 'the server did not see the run start',
     resets = 'a run with a reset does not count', time = 'the time did not match how long the run took',
-    splits = 'the checkpoints did not add up', too_fast = 'it was faster than a car can go', car = 'it was not the race car',
+    splits = 'the checkpoints did not add up', too_fast = 'it was faster than a car can go',
+    car = 'it was not the right vehicle (the race car for car tracks, the Merick 500 for bike tracks)',
   }
   function c:trialAnswered(d)
     local t = self.trial
@@ -806,7 +941,8 @@ function M.attach(c)
   -- The help page's numbers for Time Trials.
   function c:trialRules()
     return {
-      raceCar = trials.RACE_CAR.name,
+      raceCar = trials.RACE_CAR.name, trialBike = trials.BIKE.name,
+      trialCarTracks = trials.CAR_PER_WEEK, trialBikeTracks = trials.BIKE_PER_WEEK,
       trialFirst = dollars(trials.PRIZES[1]), trialSecond = dollars(trials.PRIZES[2]), trialThird = dollars(trials.PRIZES[3]),
       trackSubmits = trials.SUBMITS_PER_WEEK, trackGates = trials.MAX_CHECKPOINTS, trackLaps = trials.MAX_LAPS,
       trialWeekMax = require('earthFreight/trialAdmin').WEEK_MAX,
@@ -828,7 +964,8 @@ function M.attach(c)
       tracks = {}, feedback = self.trialFeedback, inCar = (self.hire and self.hire.trial) and true or nil,
       lastWeek = server and server.lastWeek or nil, community = self:communityView(), paused = trials.PAUSED,
       onlineOnly = not online and M.ONLINE_ONLY or nil,
-      admin = self:trialAdminView(), builder = self:builderView(),
+      admin = self:trialAdminView(), builder = self:builderView(), ride = self:trialRide(),
+      bike = { name = trials.BIKE.name, picture = '/' .. trials.BIKE.config:gsub('%.pc$', '.jpg') },
     }
     -- Road or Rally: what's picked, and whether it can be changed now (not during a run).
     local run = self.trial and self.trial.run
@@ -847,7 +984,7 @@ function M.attach(c)
         local problem = self:raceProblem(id)
         local row = { id = id, name = track.name, circuit = track.type == 'circuit' or nil, km = track.length / 1000,
           best = mine.best[id], record = mine.records[id], raceAllowed = problem == nil, problem = problem,
-          here = (self.trial and self.trial.track == id) or nil }
+          here = (self.trial and self.trial.track == id) or nil, bike = trials.rideOf(track) == 'bike' or nil }
         row.board = server and server.boards and server.boards[id] or {}
         -- Laps, the layout and height for the card, and who made it with its stars.
         row.laps = trials.laps(track) > 1 and trials.laps(track) or nil
@@ -868,12 +1005,23 @@ function M.attach(c)
         out.tracks[#out.tracks + 1] = row
       end
     end
+    -- Free rides: a venue in each bike slot no bike track fills.
+    out.freeRides = {}
+    for _, vid in ipairs(trials.freeRides(week.index, week.tracks)) do
+      local v = trials.VENUE_BY_ID[vid]
+      local problem = self:freeRideProblem(vid)
+      local here = self.venueRide and self.venueRide.venue == vid or nil
+      out.freeRides[#out.freeRides + 1] = { id = vid, name = v.name, place = v.place, about = v.about,
+        rideAllowed = problem == nil, problem = problem, here = here,
+        stage = here and self.venueRide.stage or nil, feedback = here and self.venueRide.feedback or nil }
+    end
     local t = self.trial
     if t and self.hire and self.hire.trial then
       local track = trials.BY_ID[t.track]
       local snap = t.run:snapshot()
       local run = { id = t.track, track = t.test and ('Test run: ' .. (self.builder and self.builder.name or 'your track')) or track.name,
-        test = t.test, review = t.review, tyres = trials.TYRES[self:raceTyres()].name, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
+        test = t.test, review = t.review, bike = self:trialRide() == 'bike' or nil,
+        tyres = self:trialRide() ~= 'bike' and trials.TYRES[self:raceTyres()].name or nil, circuit = track.type == 'circuit' or nil, stage = t.stage, state = snap.state,
         time = snap.time, countdown = snap.countdown and math.ceil(snap.countdown) or nil,
         next = snap.next, total = snap.total, lap = snap.lap, laps = trials.laps(track) > 1 and trials.laps(track) or nil, resets = snap.resets > 0 and snap.resets or nil,
         delta = t.ghost and t.liveGap or (not t.ghost and t.delta) or nil, vsBest = (t.ref ~= nil or t.ghost ~= nil) or nil,

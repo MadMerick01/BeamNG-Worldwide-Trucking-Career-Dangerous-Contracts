@@ -1,5 +1,6 @@
--- Weekly Time Trials: the rules. Every week (Monday 00:00 Sydney time to the next) three tracks are raced, in one
--- race car everyone has. Time Trials are online only: the server keeps a board for each track and pays its top three
+-- Weekly Time Trials: the rules. Every week (Monday 00:00 Sydney time to the next) two car tracks are raced in one race
+-- car everyone has, and up to two bike tracks on the Merick 500 (three car tracks before BIKE_WEEK). A bike slot with
+-- no bike track for it is a free ride at a real motocross venue instead. Time Trials are online only: the server keeps a board for each track and pays its top three
 -- when the week ends. Pure maths; no game globals. The server plugin has its own copy of the week and the pick: a test checks the two agree.
 local distanceUnits = require('earthFreight/distanceUnits')
 local M = {}
@@ -29,9 +30,48 @@ function M.raceConfig(tyres) return (M.TYRES[tyres] or M.TYRES.road).config end
 function M.tyresOf(config)
   for _, id in ipairs(M.TYRE_ORDER) do if M.TYRES[id].config == config then return id end end
 end
--- Its price when the game can't read the config's Value.
--- How many tracks each week.
+-- The bike for bike tracks and free rides: MadMerick's Merick 500 dirt bike, free in Time Trials (its parts are its
+-- config's and can't be changed, like the race car's).
+M.BIKE = { model = 'merick500', config = 'vehicles/merick500/merick500.pc', name = 'Merick 500' }
+-- Whether a track is for the bike ('bike') or the race car ('car'). Its maker says which when they send it.
+function M.rideOf(track) return type(track) == 'table' and track.ride == 'bike' and 'bike' or 'car' end
+-- How many tracks each week: PER_WEEK before BIKE_WEEK, then CAR_PER_WEEK car tracks and up to BIKE_PER_WEEK bike
+-- tracks (4 January 2027 on).
 M.PER_WEEK = 3
+M.CAR_PER_WEEK, M.BIKE_PER_WEEK = 2, 2
+M.BIKE_WEEK = 2975
+-- How many car and bike tracks week index has room for.
+function M.perWeek(index)
+  if (tonumber(index) or 0) < M.BIKE_WEEK then return M.PER_WEEK, 0 end
+  return M.CAR_PER_WEEK, M.BIKE_PER_WEEK
+end
+
+-- Free rides: real motocross venues the bike is dropped at, with no gates, no clock and no prize, in each bike slot no
+-- bike track fills. The place is a point on the venue's track (OpenStreetMap), heading along it.
+M.VENUES = {
+  { id = 'glen_helen', name = 'Glen Helen Raceway', place = 'San Bernardino, California, USA', lat = 34.192233, lon = -117.390514,
+    about = 'The big hill climbs about 55 m and drops straight back down.' },
+  { id = 'matterley_basin', name = 'Matterley Basin', place = 'Winchester, England', lat = 51.049754, lon = -1.231609,
+    about = 'Fast hardpack laid out in a natural bowl. The British round of the world championship.' },
+  { id = 'wonthaggi', name = 'Wonthaggi', place = 'Victoria, Australia', lat = -38.599148, lon = 145.561827,
+    about = 'A coastal sand track that opened the 2026 Australian championship.' },
+}
+M.VENUE_BY_ID = {}
+for _, v in ipairs(M.VENUES) do M.VENUE_BY_ID[v.id] = v end
+-- Week index's free rides, given its tracks (ids): one venue for each bike slot no bike track fills, taking turns week
+-- by week. Every week has them, this one too: they don't change its tracks.
+function M.freeRides(index, ids)
+  local bikes = 0
+  for _, id in ipairs(type(ids) == 'table' and ids or {}) do
+    if M.rideOf(M.BY_ID[id]) == 'bike' then bikes = bikes + 1 end
+  end
+  local out, n = {}, #M.VENUES
+  for k = 0, math.max(0, M.BIKE_PER_WEEK - bikes) - 1 do
+    if k >= n then break end
+    out[#out + 1] = M.VENUES[((tonumber(index) or 0) + k) % n + 1].id
+  end
+  return out
+end
 -- Online: what 1st, 2nd and 3rd on each track are paid when the week ends (the server's own setting is the one paid).
 M.PRIZES = { 40000, 20000, 10000 }
 -- A run with a reset doesn't count for the board.
@@ -96,8 +136,20 @@ local function hash(text)
 end
 M.hash = hash
 
--- One week's tracks, given last week's (a set of ids): PER_WEEK of them in a shuffled order seeded by the week, none
--- of last week's while there are enough others, and at least one circuit when there is one.
+-- One week's tracks, given last week's (a set of ids), in a shuffled order seeded by the week, none of last week's
+-- while there are enough others: PER_WEEK car tracks with at least one circuit when there is one; from BIKE_WEEK,
+-- CAR_PER_WEEK car tracks (at least one a circuit when there is one), then up to BIKE_PER_WEEK bike tracks.
+local function circuitFirst(chosen, pool, count)
+  for i = 1, math.min(count, #pool) do chosen[#chosen + 1] = pool[i] end
+  local has = false
+  for _, t in ipairs(chosen) do has = has or t.type == 'circuit' end
+  if not has and #chosen > 0 then
+    for i = #chosen + 1, #pool do
+      if pool[i].type == 'circuit' then chosen[#chosen] = pool[i]; break end
+    end
+  end
+  return chosen
+end
 local function pickOne(index, list, last)
   local order = {}
   for _, t in ipairs(list) do order[#order + 1] = { t = t, h = hash(index .. ':' .. t.id) } end
@@ -109,16 +161,14 @@ local function pickOne(index, list, last)
   local pool = {}
   for _, t in ipairs(fresh) do pool[#pool + 1] = t end
   for _, t in ipairs(old) do pool[#pool + 1] = t end
-  local chosen = {}
-  for i = 1, math.min(M.PER_WEEK, #pool) do chosen[i] = pool[i] end
-  local function circuit(t) return t.type == 'circuit' end
-  local has = false
-  for _, t in ipairs(chosen) do has = has or circuit(t) end
-  if not has and #chosen > 0 then
-    for i = #chosen + 1, #pool do
-      if circuit(pool[i]) then chosen[#chosen] = pool[i]; break end
-    end
+  local cars, bikes = M.perWeek(index)
+  local carPool, bikePool = {}, {}
+  for _, t in ipairs(pool) do
+    if M.rideOf(t) == 'bike' then bikePool[#bikePool + 1] = t else carPool[#carPool + 1] = t end
   end
+  -- Before bike weeks, bike tracks aren't picked.
+  local chosen = circuitFirst({}, carPool, cars)
+  for i = 1, math.min(bikes, #bikePool) do chosen[#chosen + 1] = bikePool[i] end
   return chosen
 end
 
@@ -245,7 +295,7 @@ local function number(v, low, high)
 end
 
 -- A made track checked: { id, name, type, laps, length, checkpoints = { { lat, lon, alt, heading, width } }, road,
--- made = true }, or nil and why. The length is one lap's: the straight lines between its checkpoints (and back to the
+-- ride ('bike' for a bike track, else nil: the race car), made = true }, or nil and why. The length is one lap's: the straight lines between its checkpoints (and back to the
 -- start on a circuit). laps: a circuit's, 1 to MAX_LAPS (1 when not given). road
 -- (optional, from the track builder) is the metres driven along each section when it was made: kept when each is at
 -- least its straight line, and at most ROAD_TIMES that plus 500 m.
@@ -268,7 +318,8 @@ function M.checkTrack(d)
     end
     out[i] = { lat = c.lat, lon = c.lon, alt = c.alt, heading = c.heading, width = c.width }
   end
-  local track = { id = d.id, name = name, type = circuit and 'circuit' or 'sprint', checkpoints = out, made = true }
+  local track = { id = d.id, name = name, type = circuit and 'circuit' or 'sprint', checkpoints = out, made = true,
+    ride = d.ride == 'bike' and 'bike' or nil }
   if circuit and d.laps ~= nil then
     local n = tonumber(d.laps)
     if not n or n ~= math.floor(n) or n < 1 or n > M.MAX_LAPS then return nil, 'A circuit is 1 to ' .. M.MAX_LAPS .. ' laps.' end

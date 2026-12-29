@@ -42,7 +42,7 @@ do
   local last
   for i = index, index + 20 do
     local ids = trials.pick(i, LIST)
-    T.eq(#ids, 3, 'three tracks a week')
+    T.eq(#ids, i < trials.BIKE_WEEK and 3 or 2, 'three tracks a week, then two car tracks from bike weeks')
     local circuit, seen = false, {}
     for _, id in ipairs(ids) do
       T.check(IN_LIST[id] ~= nil, 'a real track: ' .. id)
@@ -505,6 +505,169 @@ do
   T.eq(c.trial.run.state, 'cancelled', 'a teleport cancels the run')
   T.eq(c.trial.feedback, 'Run cancelled: you teleported.', 'and says why')
   trials.PAUSED = was
+end
+
+-- ----- Bikes: two car tracks and two bike tracks a week, free rides, the Merick 500 -----------------------------
+do
+  -- The pick: from bike weeks, two car tracks and up to two bike tracks; before, three car tracks and no bikes.
+  local list = {}
+  for _, t in ipairs(LIST) do list[#list + 1] = t end
+  local function bikeTrack(id)
+    local t = track(id, 'circuit')
+    t.ride = 'bike'
+    return t
+  end
+  list[#list + 1] = bikeTrack('m1')
+  list[#list + 1] = bikeTrack('m2')
+  list[#list + 1] = bikeTrack('m3')
+  local before = trials.pick(trials.BIKE_WEEK - 1, list)
+  T.eq(#before, 3, 'three tracks the week before bikes')
+  local anyBike = false
+  for _, id in ipairs(before) do anyBike = anyBike or id:sub(1, 1) == 'm' end
+  T.check(not anyBike, 'and no bike track in it')
+  for i = trials.BIKE_WEEK, trials.BIKE_WEEK + 10 do
+    local ids = trials.pick(i, list)
+    T.eq(#ids, 4, 'four tracks a week from bike weeks')
+    local cars, bikes, circuit, seen = 0, 0, false, {}
+    for k, id in ipairs(ids) do
+      local bike = id:sub(1, 1) == 'm'
+      if bike then bikes = bikes + 1 else cars = cars + 1; circuit = circuit or IN_LIST[id].type == 'circuit' end
+      if k <= 2 then T.check(not bike, 'car tracks first') end
+      seen[id] = true
+    end
+    T.eq(cars, 2, 'two car tracks'); T.eq(bikes, 2, 'two bike tracks')
+    T.check(circuit, 'a car circuit each week')
+  end
+  T.eq(#trials.pick(trials.BIKE_WEEK, LIST), 2, 'with no bike tracks, just the two car tracks')
+  T.eq(trials.perWeek(trials.BIKE_WEEK - 1), 3, 'three a week before bikes')
+  local c2, b2 = trials.perWeek(trials.BIKE_WEEK)
+  T.eq(c2, 2, 'then two car tracks'); T.eq(b2, 2, 'and two bike tracks')
+
+  -- A made track says what it's for.
+  local made = trials.checkTrack({ id = 'x', name = 'Dirt', type = 'circuit', ride = 'bike', checkpoints = line(4, 0.004) })
+  T.eq(made.ride, 'bike', 'a bike track keeps its ride')
+  T.eq(trials.rideOf(made), 'bike', 'and is ridden on the bike')
+  local car = trials.checkTrack({ id = 'y', name = 'Road', type = 'sprint', ride = 'nonsense', checkpoints = line(4, 0.004) })
+  T.eq(car.ride, nil, 'anything else is a car track')
+  T.eq(trials.rideOf(car), 'car', 'driven in the race car')
+
+  -- Free rides: a venue for each bike slot no bike track fills, taking turns week by week.
+  for _, m in ipairs({ 'm1', 'm2' }) do trials.BY_ID[m] = bikeTrack(m) end
+  T.eq(#trials.freeRides(2975, { 'a', 'b' }), 2, 'no bike tracks: two free rides')
+  T.eq(#trials.freeRides(2975, { 'a', 'b', 'm1' }), 1, 'one bike track: one free ride')
+  T.eq(#trials.freeRides(2975, { 'a', 'b', 'm1', 'm2' }), 0, 'two: none')
+  T.eq(#trials.freeRides(2974, { 'a', 'b', 'c' }), 2, 'this week has free rides too')
+  local seenVenues = {}
+  for i = 2975, 2977 do
+    local r = trials.freeRides(i, {})
+    T.check(r[1] ~= r[2], 'two different venues')
+    seenVenues[r[1]] = true
+  end
+  T.eq(#trials.VENUES, 3, 'three venues')
+  local n = 0
+  for _ in pairs(seenVenues) do n = n + 1 end
+  T.eq(n, 3, 'every venue comes round in three weeks')
+  for _, v in ipairs(trials.VENUES) do
+    T.check(v.lat >= -90 and v.lat <= 90 and v.lon >= -180 and v.lon <= 180 and v.name and v.place, v.id .. ' is a place')
+  end
+  trials.BY_ID.m1, trials.BY_ID.m2 = nil, nil
+end
+
+do
+  local world = fakeWorld()
+  local c, _, a, g = F.controller({ aircraft = F.aircraft(), trialWorld = world })
+  c.now = function() return MONDAY + 3600 end
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c:fuelReading(1, 30, 50)
+  local sent, body = {}, nil
+  local MPC = require('earthFreight/multiplayer')
+  local session = MPC.new({ io = F.io(), send = function(event) sent[#sent + 1] = { event, body } end,
+    encode = function(t) body = t; return 'json' end, decode = function(t) return t end })
+  session.state = 'server'
+  c.mp = session
+  local bike = { id = 'c21', name = 'Our Dirt', type = 'sprint', ride = 'bike', checkpoints = line(3, 0.005, 45) }
+  local road = { id = 'c22', name = 'Our Road', type = 'sprint', checkpoints = line(3, 0.005) }
+  session.trialsRaw = { week = 2975, left = 3600, tracks = { 'c22', 'c21' }, defs = { road, bike }, prizes = { 1, 1, 1 } }
+  c:trialsReceived()
+  local v = c:view().trials
+  T.eq(v.tracks[2].bike, true, 'the tab shows a bike track')
+  T.eq(v.tracks[1].bike, nil, 'and a car track')
+  T.eq(#v.freeRides, 1, 'one free ride: one bike slot is empty')
+  local venue = trials.VENUE_BY_ID[v.freeRides[1].id]
+  T.check(venue ~= nil and v.freeRides[1].rideAllowed, 'Ride is on')
+
+  -- A bike track brings the Merick 500, for free.
+  local balance = c.profile.progression.balance
+  T.eq(c:raceTrack('c21'), true, 'Race the bike track')
+  T.eq(c.hire.ride, 'bike', 'on the bike')
+  T.eq(g.spawns[#g.spawns].model, trials.BIKE.model, 'the Merick 500 comes out')
+  a.vehicle = { id = 2, model = trials.BIKE.model }
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire.stage, 'flying', 'and is out')
+  T.eq(c.profile.progression.balance, balance, 'for free')
+  local start = trials.BY_ID.c21.checkpoints[1]
+  a.pose = { latitude = start.lat, longitude = start.lon }
+  for _ = 1, 6 do c:tick(0.6) end
+  T.eq(c.trial.stage, 'ready', 'at the start')
+  T.eq(c:view().trials.run.bike, true, 'the run is on the bike')
+  T.eq(c:view().trials.run.tyres, nil, 'with no tyres to pick')
+  c:trialPits(false)
+  c:trialUpdate(1 / 60, 1 / 60)
+  T.eq(c:trialStart(), true, 'Start')
+  for _ = 1, 400 do if c.trial.run.state ~= 'staged' then break end; c:trialUpdate(1 / 60, 1 / 60) end
+  local metresPerDegree = 6371008.8 * math.pi / 180
+  for f = 1, 60 * 60 do
+    world.state.car.lat = start.lat + (f / 60) * 25 / metresPerDegree
+    world.state.car.speed = 25
+    c:trialUpdate(1 / 60, 1 / 60)
+    if c.trial.run.state ~= 'running' then break end
+  end
+  local done
+  for _, m in ipairs(sent) do if m[1] == 'wwtcTrialDone' then done = m[2] end end
+  T.eq(done and done.car, trials.BIKE.config, 'the time says it was the Merick 500')
+  T.eq(done.tyres, nil, 'and no tyres')
+
+  -- From the bike, a car track swaps it for the race car where it stands.
+  T.eq(c:raceTrack('c22'), true, 'Race the car track')
+  T.eq(c.hire.stage, 'spawning', 'waiting for the swap')
+  T.eq(g.spawns[#g.spawns].model, trials.RACE_CAR.model, 'the race car comes out')
+  c:tick(0.1)
+  T.eq(c.hire.stage, 'spawning', 'still the bike: still waiting')
+  a.vehicle = { id = 3, model = trials.RACE_CAR.model }
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire.stage, 'flying', 'in the race car')
+  T.eq(c.hire.ride, 'car', 'on the car')
+
+  -- A free ride: the bike again, taken to the venue, with no gates.
+  local vid = c:view().trials.freeRides[1].id
+  T.eq(c:freeRide(vid), true, 'Ride')
+  T.eq(c.trial, nil, 'no run')
+  T.eq(c.hire.ride, 'bike', 'the bike')
+  a.vehicle = { id = 4, model = trials.BIKE.model }
+  c:vehicleSpawned(); c:tick(0.1)
+  T.eq(c.hire.stage, 'flying', 'out')
+  for _ = 1, 3 do c:tick(0.6) end
+  local asked = a.teleports[#a.teleports]
+  T.near(asked.latitude, venue.lat, 1e-9, 'Earth is asked to take it to the venue')
+  a.pose = { latitude = venue.lat, longitude = venue.lon }
+  for _ = 1, 3 do c:tick(0.6) end
+  T.eq(c.venueRide.stage, 'here', 'and it is there')
+  T.eq(c:view().trials.freeRides[1].here, true, 'the tab says so')
+  T.eq(c:freeRide('glen_nowhere'), false, 'only this week\'s venues')
+
+  -- Making a track on the bike: recommended for the bike to start with, and the maker can change it.
+  T.eq(c:builderStart('circuit'), true, 'Make a circuit')
+  T.eq(c.venueRide, nil, 'the free ride ends')
+  T.eq(c:view().trials.builder.ride, 'bike', 'recommended for the bike, as it is made on the bike')
+  T.eq(c:builderRide('car'), true, 'Car')
+  T.eq(c:view().trials.builder.ride, 'car', 'now for the car')
+  T.eq(c:builderRide('plane'), false, 'nothing else')
+  c:builderRide('bike')
+  T.eq(require('earthFreight/trialBuilder').def(c.builder).ride, 'bike', 'the track says it')
+  c:builderQuit()
+
+  T.eq(c:trialBack(), true, 'Back to my car')
+  T.eq(c.venueRide, nil, 'nothing left of the ride')
 end
 
 T.done('time trials')

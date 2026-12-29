@@ -3,7 +3,9 @@
 -- (trialWorld's snap). Every gate shows in the world as it's built. A gate can be picked, then moved to where the car
 -- is now, deleted, or moved up or down the order; Undo takes back the last change. The builder also counts the metres
 -- driven between gates (the road), which the server uses to check times. Before a track can be sent, its maker must
--- finish one clean test run on it, which plays exactly like a real run. Sending puts it on Player tracks.
+-- finish one clean test run on it, which plays exactly like a real run. Sending puts it on Player tracks. Its maker says
+-- whether it's recommended for the race car or the bike (Recommended for: Car or Bike), so admins know which slots it
+-- goes in; it starts as whichever is out. A track can be made on the bike too, after a free ride.
 -- While Time Trials are paused only the server's admins can build (to make the weekly tracks). Attached by trialRuns.
 -- The Track maker page (trackMakerPage.lua, in the player's web browser) shows the same track on a map: its gates can
 -- be dragged, added between others, turned, widened or deleted there, which changes the track here just like the
@@ -32,7 +34,7 @@ function M.def(b)
   local cps = {}
   for i, g in ipairs(b.gates) do cps[i] = copyGate(g) end
   local d = { id = 'test', name = b.name, type = b.type, checkpoints = cps,
-    laps = b.type == 'circuit' and (b.laps or 1) > 1 and b.laps or nil }
+    laps = b.type == 'circuit' and (b.laps or 1) > 1 and b.laps or nil, ride = b.ride == 'bike' and 'bike' or nil }
   local straight = #cps >= 2 and trials.sections(d) or {}
   if #straight > 0 then
     d.road = {}
@@ -78,8 +80,10 @@ function M.attach(c)
     local problem = self:builderProblem()
     if problem then self.trialFeedback = problem; return false end
     self:clearTrial()
+    self.venueRide = nil
     self.builder = { name = nil, type = kind == 'circuit' and 'circuit' or 'sprint', gates = {}, road = {}, driven = 0,
-      undo = {}, selected = nil, feedback = 'Drive to where the track starts, then press Drop gate.' }
+      undo = {}, selected = nil, feedback = 'Drive to where the track starts, then press Drop gate.',
+      ride = self:trialRide() == 'bike' and 'bike' or 'car' }
     self.trialFeedback = nil
     if self.hire then return true end
     if not self:bringRaceCar() then
@@ -321,6 +325,15 @@ function M.attach(c)
     return true
   end
 
+  -- Recommended for: 'car' or 'bike'. A label for the admins: it doesn't change what's out, and needs no new test.
+  function c:builderRide(ride)
+    local b = self.builder
+    if not b or (ride ~= 'car' and ride ~= 'bike') then return false end
+    b.ride = ride
+    b.feedback = ride == 'bike' and 'Recommended for the bike.' or 'Recommended for the car.'
+    return true
+  end
+
   function c:builderName(text)
     local b = self.builder
     if not b then return false end
@@ -422,7 +435,8 @@ function M.attach(c)
     local problem = self:builderSendProblem()
     if problem then b.feedback = problem; return false end
     local d = M.def(b)
-    if not (self.mp and self.mp.trackAdd and self.mp:trackAdd({ name = d.name, type = d.type, laps = d.laps, checkpoints = d.checkpoints, road = d.road })) then
+    if not (self.mp and self.mp.trackAdd and self.mp:trackAdd({ name = d.name, type = d.type, laps = d.laps, checkpoints = d.checkpoints, road = d.road,
+      ride = b.ride == 'bike' and 'bike' or 'car' })) then
       b.feedback = 'Not connected to the server.'
       return false
     end
@@ -544,7 +558,7 @@ function M.attach(c)
         start = i == 1 or nil, finish = (i == #b.gates and b.type ~= 'circuit' and i > 1) or nil }
     end
     local sendProblem = self:builderSendProblem()
-    return { open = true, name = b.name, type = b.type, laps = b.type == 'circuit' and (b.laps or 1) or nil,
+    return { open = true, name = b.name, type = b.type, ride = b.ride or 'car', laps = b.type == 'circuit' and (b.laps or 1) or nil,
       maxLaps = trials.MAX_LAPS, gates = gates, count = #b.gates, max = trials.MAX_CHECKPOINTS,
       km = track and track.length / 1000 or nil, problem = why, picked = b.selected, feedback = b.feedback,
       inCar = ready(self) ~= nil or nil, testing = (self.trial and self.trial.test) and true or nil,

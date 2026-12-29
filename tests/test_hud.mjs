@@ -1424,12 +1424,42 @@ test('the pit prep screen: the track, the tyres and a Tune button for the game\'
   assert.equal(a.scope.raceStartTrack(), a.scope.data.trials.tracks[0], 'its row on the tab')
   const overlay = html.indexOf('raceFx.show" aria-hidden="true"')
   const pits = html.slice(html.indexOf('ef-pits'), overlay)
-  for (const bit of ['PIT PREP', 'tuneRaceCar()', 'setRaceTyres(t)', 'PICK YOUR TYRES', 'raceStartTrack().best', 'raceStartTrack().board | limitTo:5', 'ng-src="{{data.trials.car.picture}}"']) assert.ok(pits.includes(bit), bit)
+  for (const bit of ['PIT PREP', 'tuneRaceCar()', 'setRaceTyres(t)', 'PICK YOUR TYRES', 'raceStartTrack().best', 'raceStartTrack().board | limitTo:5', 'data.trials.run.bike ? data.trials.bike.picture : data.trials.car.picture']) assert.ok(pits.includes(bit), bit)
   assert.ok(html.indexOf('ef-pits') > 0 && html.indexOf('ef-pits') < overlay, 'outside the click-through race overlay')
   a.scope.tuneRaceCar()
   assert.ok(a.commands.some(c => String(c).includes('menu.vehicleconfig.tuning')), 'Tune opens the game\'s tuning menu')
   a.state({ state: 'READY', arrived: true, trials: { inCar: true, car, tracks: [track], run: { id: 'turini', total: 9, state: 'running', stage: 'ready' } } })
   const n = a.commands.length; a.scope.tuneRaceCar(); assert.equal(a.commands.length, n, 'not during a run')
+})
+test('bikes in Time Trials: free rides, Recommended for Car or Bike, and next week\'s car and bike tracks', () => {
+  const a = app()
+  const car = { owned: true, tyres: 'road', tyresAllowed: true, tyreChoices: [] }
+  const admin = { tracks: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'm1', bike: true }, { id: 'm2', bike: true }, { id: 'm3', bike: true }],
+    next: { tracks: [], auto: [] }, perWeek: 4, carPerWeek: 2, bikePerWeek: 2 }
+  a.state({ state: 'READY', arrived: true, trials: { car, bike: { name: 'Merick 500' }, tracks: [],
+    freeRides: [{ id: 'glen_helen', name: 'Glen Helen Raceway', rideAllowed: true }, { id: 'wonthaggi', rideAllowed: false }],
+    builder: { open: true, ride: 'car' }, admin } })
+  a.scope.freeRide(a.scope.data.trials.freeRides[0])
+  assert.ok(a.commands.includes(fixed('freeRide("glen_helen")')), 'Ride here asks Lua for the free ride')
+  const n = a.commands.length
+  a.scope.freeRide(a.scope.data.trials.freeRides[1])
+  assert.equal(a.commands.length, n, 'not when it is off')
+  a.scope.builderRide('bike')
+  assert.ok(a.commands.includes(fixed('builderRide("bike")')), 'Recommended for: Bike')
+  const m = a.commands.length
+  a.scope.builderRide('car'); a.scope.builderRide('plane')
+  assert.equal(a.commands.length, m, 'Car is already picked, and nothing else goes')
+  for (const id of ['a', 'm1']) a.scope.adminPick({ id })
+  assert.equal(a.scope.adminNextOk(), false, 'one car track is not enough')
+  a.scope.adminPick({ id: 'b' })
+  assert.equal(a.scope.adminNextOk(), true, 'two car tracks and a bike track make a week')
+  a.scope.adminPick({ id: 'c' })
+  assert.equal(a.scope.adminNextOk(), false, 'three car tracks do not')
+  a.scope.adminPick({ id: 'c' }); a.scope.adminPick({ id: 'm2' })
+  assert.equal(a.scope.adminNextOk(), true, 'two and two do')
+  a.scope.trialNext()
+  assert.ok(a.commands.includes(fixed('trialNext("a", "m1", "b", "m2")')), 'Set next week sends all four')
+  for (const bit of ['freeRide(v)', 'builderRide(\'bike\')', 'Ride this track', 'data.trials.admin.needs']) assert.ok(html.includes(bit), bit)
 })
 test('Tune the car: a panel over the tuning screen reminds to press Apply, and Back to grid closes the menu', () => {
   const a = app()
