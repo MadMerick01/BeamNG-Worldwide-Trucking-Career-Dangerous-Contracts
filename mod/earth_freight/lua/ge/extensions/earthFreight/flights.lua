@@ -223,6 +223,8 @@ function M.attach(c)
     h.airborne = h.airborne + dt
     if h.airborne < (h.rolls + 1) * beacons.FIND_SECONDS then return end
     h.rolls = h.rolls + 1
+    -- Beacons are off (beacons.ON): the time up still counts, for coming back down, but none turns up.
+    if not beacons.ON then return end
     if self.beacon or (self.load and self.load.beacon) then return end
     if self.random() >= beacons.FIND_CHANCE then return end
     local found = beacons.find(self.lastSample, h.spot, self.random, self.lastBeaconLine)
@@ -377,14 +379,14 @@ function M.attach(c)
           self:startFlyingTruck()
           self:showFlash('delivered', 'HOVER RHINO HIRED', 'Drive it like any truck: the accelerator, brake, steering and'
             .. ' gears work as usual, and it leans to turn. Bind Thrust up and Thrust down in Options, Controls to climb and'
-            .. ' drop. Scout the towns and their jobs on Mad Merick\'s Prototype Yard, and keep your eyes open for signal beacons.'
+            .. ' drop. Scout the towns and their jobs on Mad Merick\'s Prototype Yard.'
             .. ' Press Back to my car there when you are done.')
           return
         end
         if h.packhorse then
           self:showFlash('delivered', 'WALER HIRED', 'Press I to start the engines: they take about 20 seconds. Then W and S climb and'
             .. ' descend, A and D turn, and the arrow keys lean it. Let go and it holds still. Scout the towns and their jobs'
-            .. ' on Mad Merick\'s Prototype Yard, and keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+            .. ' on Mad Merick\'s Prototype Yard. Press Back to my car there when you are done.')
           return
         end
         if h.bike then
@@ -412,7 +414,7 @@ function M.attach(c)
           return
         end
         self:showFlash('delivered', 'HELICOPTER HIRED', 'Fly anywhere you like and scout the towns, the terrain and their'
-          .. ' jobs on Mad Merick\'s Prototype Yard. Keep your eyes open for signal beacons. Press Back to my car there when you are done.')
+          .. ' jobs on Mad Merick\'s Prototype Yard. Press Back to my car there when you are done.')
       elseif h.swapping and self.clock - h.at >= heli.SPAWN_SECONDS then
         -- The swap didn't happen: what was out is still out.
         local was = h.swapFrom or {}
@@ -535,10 +537,10 @@ function M.attach(c)
     local config = self:heliConfig()
     local out = {
       fee = heli.HIRE_FEE, crashFee = heli.CRASH_FEE, installed = config ~= nil, modName = heli.MOD_NAME, modAuthor = heli.MOD_AUTHOR,
-      modPage = heli.MOD_PAGE, name = config and config.name or nil, feedback = self.heliFeedback,
+      modPage = heli.MOD_PAGE, name = config and config.name or nil, feedback = self.heliFeedback, picture = heli.picture(config),
       -- The Waler ships with this mod: the tab says which, and nothing needs installing.
       truck = self:flyingTruck() or nil, packhorse = self:shippedHire() == heli.PACKHORSE or nil, craft = self:craftName(),
-      beaconPay = beacons.PAY, beaconMinutes = beacons.FIND_SECONDS / 60, beaconChance = beacons.FIND_CHANCE * 100,
+      beaconsOn = beacons.ON or nil, beaconPay = beacons.PAY, beaconMinutes = beacons.FIND_SECONDS / 60, beaconChance = beacons.FIND_CHANCE * 100,
       beaconHeight = beacons.MIN_HEIGHT, beaconKm = beacons.CAR_METRES / 1000,
     }
     local h = self.hire
@@ -546,13 +548,13 @@ function M.attach(c)
       out.problem = self:hireProblem()
       out.hireAllowed, out.armed = out.problem == nil, self.heliArmed == 'heli'
       local problem = self:hireProblem('plane')
-      out.plane = { name = heli.JAHASH.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'plane',
+      out.plane = { name = heli.JAHASH.name, picture = heli.picture(heli.JAHASH), problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'plane',
         runwayMetres = heli.RUNWAY_METRES }
       problem = self:hireProblem('rocket')
-      out.rocket = { name = heli.ROCKET.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
+      out.rocket = { name = heli.ROCKET.name, picture = heli.picture(heli.ROCKET), problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'rocket',
         clearMetres = heli.CLEAR_METRES, arc = self:rocketSiteView(current) }
       problem = self:hireProblem('bike')
-      out.bike = { name = heli.MERICK500.name, problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'bike' }
+      out.bike = { name = heli.MERICK500.name, picture = heli.picture(heli.MERICK500), problem = problem, hireAllowed = problem == nil, armed = self.heliArmed == 'bike' }
       out.kelpie = self:kelpieView()
       return out
     end

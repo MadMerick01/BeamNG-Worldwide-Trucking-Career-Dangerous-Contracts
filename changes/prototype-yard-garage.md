@@ -1,0 +1,3 @@
+- **Mad Merick's Prototype Yard is now part of the Garage page.** Open it from its tile in the Garage's Shop. Garage and Prototype Yard buttons along the top switch between the two. The Relocate page is back to just relocating.
+- **"Don't ask questions" beacons are gone.** Flying a Waler, Jahash or rocket no longer finds signal beacons, and the Prototype Yard no longer mentions them. A beacon you already found or a package already on board can still be finished. Your saves still work.
+- **Each prototype now has its picture** beside its description in the Prototype Yard, the same picture the game's vehicle selector shows.

@@ -4,6 +4,9 @@
 local location = require('earthFreight/location')
 local M = {}
 
+-- Off: MadMerick doesn't want "don't ask questions" jobs any more (29 Dec 2026), so no new beacon turns up. A beacon
+-- already found, or a package already on board, from before still plays out. True brings them back.
+M.ON = false
 -- One-line settings. Tune these after testing in game.
 -- Every FIND_SECONDS flown at least MIN_HEIGHT metres above the ground, a beacon turns up with
 -- FIND_CHANCE, unless one is already waiting or on board.

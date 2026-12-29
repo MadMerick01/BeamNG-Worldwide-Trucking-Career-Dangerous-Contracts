@@ -4,6 +4,10 @@ local heli = require('earthFreight/heli')
 heli.HIRE = nil                -- these are the Bell 407's rules, which the Waler's hire shares; test_flying_truck.lua hires the Waler
 local aircraft = require('earthFreight/aircraft')
 local beacons = require('earthFreight/beacons')
+-- Beacons are off in the game (MadMerick, 29 Dec 2026); these tests turn them on to keep the code that would find them
+-- working, and check below that none turns up while they're off.
+T.eq(beacons.ON, false, 'no "don\'t ask questions" beacons in the game')
+beacons.ON = true
 local jobs = require('earthFreight/jobs')
 local persistence = require('earthFreight/persistence')
 local places = require('earthFreight/places')
@@ -346,6 +350,35 @@ do
   T.eq(c.profile.progression.balance, 4000, 'paid')
   F.advance(c, heli.SPAWN_SECONDS + 0.5)
   T.eq(c.hire, nil, 'given up'); T.eq(c.profile.progression.balance, 5000, 'refunded')
+end
+
+-- Each hire in the Prototype Yard shows the picture the game's vehicle selector has for it (MadMerick, 30 Dec 2026).
+do
+  local c, _, g = game()
+  local v = c:view().heli
+  local dir = debug.getinfo(1, 'S').source:sub(2):match('(.*)/') or '.'
+  T.eq(v.picture, '/vehicles/bell407/civ.jpg', 'the Bell 407 from its own mod, when that is the hire')
+  T.eq(heli.picture(heli.PACKHORSE), '/vehicles/ef_packhorse/lifter.jpg', 'the Waler')
+  for _, pic in ipairs({ heli.picture(heli.PACKHORSE), heli.picture(heli.FLYING_TRUCK), v.plane.picture, v.rocket.picture, v.bike.picture, v.kelpie.picture }) do
+    local file = io.open(dir .. '/../mod/earth_freight' .. pic)
+    T.check(file ~= nil, pic .. ' ships'); if file then file:close() end
+  end
+  T.eq(v.plane.picture, '/vehicles/ef_jahash/empty.jpg', 'the config the hire spawns')
+  T.eq(heli.picture(nil), nil, 'no config, no picture')
+end
+
+-- Off, as in the game: hours up high, every chance a hit, and still no beacon.
+do
+  beacons.ON = false
+  local c, _, g, ac = game()
+  hire(c, g)
+  ac.ground = 200
+  c.random = function() return 0 end
+  F.advance(c, beacons.FIND_SECONDS * 6 + 5)
+  T.check(c.hire.airborne > beacons.FIND_SECONDS * 5, 'the time up still counts')
+  T.eq(c.beacon, nil, 'but no beacon turns up')
+  T.eq(c:view().heli.beaconsOn, nil, 'and the hire card says nothing about the next chance')
+  beacons.ON = true
 end
 
 T.done('heli flights')

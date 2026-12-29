@@ -399,7 +399,7 @@ function M.attach(c)
   -- The Hire EF-5 Kelpie tab: before hiring.
   function c:kelpieView()
     local problem = self:kelpieProblem()
-    return { name = M.BOAT.name, problem = problem, hireAllowed = problem == nil, armed = self.kelpieArmed == true,
+    return { name = M.BOAT.name, picture = heli.picture(M.BOAT), problem = problem, hireAllowed = problem == nil, armed = self.kelpieArmed == true,
       feedback = self.kelpieFeedback, searchMetres = M.SEARCH_METRES, minDepth = M.MIN_DEPTH,
       lengthMetres = M.LENGTH_METRES, widthMetres = M.WIDTH_METRES }
   end

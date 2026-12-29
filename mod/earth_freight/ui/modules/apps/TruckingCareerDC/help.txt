@@ -29,8 +29,8 @@ The dash in the top corner shows your money, fuel and car on its top line, your 
 Under that is one big button for the one thing to do next: Deliver, Open jobs board, a bill to pay or undo, or a licence that is ready to buy. Beside it, Dispatch opens every page of the game.
 Its bottom line shows other news waiting for you, such as low fuel, a trailer that isn't hitched or a shortage nearby. Press it to go there.
 Press ⋯ on the dash for Save, Stuck? (Recover rig and the tow, right under the dash) and Help. The mod is free: Buy MadMerick a coffee at the top of the dash copies the Ko-fi link.
-When you can deliver, pick up a beacon or start a race, a big button also shows in the middle of the screen. Press either one. At the drop-off, if something still stops you delivering, Deliver shows greyed out with the reason under it.
-Robbers, Mayday calls, beacons and other news show as cards under the dash, and short news shows as a note at the top of the screen.
+When you can deliver or start a race, a big button also shows in the middle of the screen. Press either one. At the drop-off, if something still stops you delivering, Deliver shows greyed out with the reason under it.
+Robbers, Mayday calls and other news show as cards under the dash, and short news shows as a note at the top of the screen.
 Dispatch has its main pages down its side: Jobs, Garage, Relocate and Base, and Mayday Rescue while a call is out. Under More are Time Trials, Land Race, Street View, Radio and Stickman GPS. Help is at the bottom.
 The Jobs page shows everything about jobs at once: your job on top, with GPS and Abandon, then the town's jobs board and jobs, then the towns nearby.
 Jobs your rig can't carry, such as water with no tank, fold into one line at the bottom of the list. Press it to see them.
@@ -74,7 +74,7 @@ The pickup point moves onto the nearest road a few seconds after you get close t
 The GPS is set when you take a job. If it goes missing, copy the drop-off coordinates under Drop-off on the Jobs page into the BeamNG.Earth map.
 Nearby lists the closest towns and freight pickups: drive to one to get a delivery. With no job on, the needle on the dash points to the top one, town or business, and shows the same distance; close to it, the dash counts down the metres to its pickup point. Out of town with no job it is the first thing on the Jobs page, always open, with a map of those places: click one to set the GPS there. With a job on board it sits lower down. Their dots show what each one pays well for, and GPS takes you there. In a town the Jobs page is only the buttons, the map and the job you pick. Press Contracts for the fuel runs, power runs and VIP jobs.
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
-The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a heli beacon or a Mayday run.
+The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
 Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig, or press Recover rig on the tool board at the top of the Garage tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
@@ -122,7 +122,7 @@ A run isn't saved: if you leave the game partway, that VIP is lost.
 
 # car | Your car, parts and cargo
 The Garage tab is your workshop. A photo of your own truck, taken as soon as it stands still, sits in the service bay at the top with its Condition and repairs, Fuel and Licence boxes, and Tow car to you and Recover rig beside it. Press a box or a button to open it underneath, and press it again to close it. Condition and repairs is where you get a repair quote and repair, and Fuel is where you refuel.
-The Garage shop has a Car yard for new vehicles, a Trailer Yard for trailers and dollies, a Parts counter and a link to Mad Merick's Prototype Yard. Hire the EF-2 Waler, EF-3 Jahash, EF-4 Rocket, EF-5 Kelpie or Merick 500 dirt bike there. Your other cars wait in your Parking bays.
+The Garage shop has a Car yard for new vehicles, a Trailer Yard for trailers and dollies and a Parts counter. Mad Merick's Prototype Yard, the tab beside Garage at the top, shows each prototype with its picture. Hire the EF-2 Waler, EF-3 Jahash, EF-4 Rocket, EF-5 Kelpie or Merick 500 dirt bike there. Your other cars wait in your Parking bays.
 All the shops work the same way: change what you like, then the bill is pinned in the service bay as a workshop invoice. Nothing is paid until you press Pay, and you can undo it.
 When you pick a truck in the game's vehicle menu, Replace and Spawn new do the same thing: the menu closes, you're back in the new truck, and its bill opens on the Garage tab, where you trade in your old truck, keep it in a slot, or get your old truck back. If the truck is above your licence, the menu stays open and a box over it says which licence it needs and how to get it. Press Pick another to choose a different one, or Get my car back.
 In Buy parts, a parts bill box over the menu adds up your changes as you go. Press Pay, then Yes, pay, and the menu closes and you're back in your car. Press Undo and leave to put your old parts back and close the menu without paying. If you can't pay yet, the menu stays open so you can change the parts.
@@ -218,10 +218,9 @@ Until you pay or go back, deliveries and driving don't count, and the game doesn
 Relocate from the driver's seat: teleporting on foot leaves your truck behind, so the game takes you straight back to it. If that teleport fails, copy your truck's coordinates from the pop-up into the BeamNG.Earth map.
 Your car goes with you; cargo can't. Teleporting with a job on board cancels it for {abandonFee}.
 
-# heli | Heli and beacons
+# heli | Helicopter
 Hire our own helicopter, the EF-2 Waler, for {heliFee} to fly anywhere and scout towns and their jobs. Open Mad Merick's Prototype Yard, then press Hire EF-2 Waler and Confirm hire. Stop your car first. The hire lasts until you go back to your car.
 Your car waits where you left it, with its job, fuel and damage. A heli crash costs {heliCrash} and ends the hire. Only one hard hit counts as a crash. Small knocks and firm landings don't.
-Fly high for a while and you may pick up a "Don't ask questions" beacon worth {beaconPay}. There's no GPS: follow the arrow and stop at the spot.
 Hire EF-3 Jahash hires our bush plane for the same price, with the same rules. It needs a long, straight, clear road to take off and land. The Jahash help section has the controls.
 Hire EF-4 Rocket hires our rocket, for the same price and with the same rules. It needs flat, open ground.
 All three come with this mod, so there's nothing to install. You can also buy a Waler at the Aircraft yard and fly freight with it, online or on your own.
@@ -249,7 +248,7 @@ The dash always shows the Waler's flight mode in small print, with the keys that
 The Waler starts in Assisted. Press Shift+N for Realistic. It steadies rotation, but you control the collective and must catch a descent yourself. Press Shift+N again for Assisted.
 From Assisted, N selects Simulation with direct controls and rotor loads on the hubs. Press N from either manual mode to return to Assisted. Both manual modes feel full wind and gusts when wind data is available.
 The cockpit view is a driver camera like a car's. To move your seat forward, back, up or down, turn on seat adjustment in Options, Camera, Driver, then use the camera movement keys listed in Options, Controls, Camera.
-Everything else works like the helicopter: beacons, Back to my car, and a crash costs {heliCrash}.
+Everything else works like the helicopter: Back to my car, and a crash costs {heliCrash}.
 
 # jahash | Jahash
 The EF-3 Jahash is our own bush plane. This is an early test version. Hire it for {heliFee} in Mad Merick's Prototype Yard, then Confirm hire. It isn't for sale yet and can't carry jobs.
