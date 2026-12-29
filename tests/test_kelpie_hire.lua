@@ -86,7 +86,7 @@ do
   T.eq(c.pendingCar, nil, 'no car bill for the boat'); T.eq(c.ownedParts.id, 1, 'the truck is still the player\'s')
   T.eq(c:view().flash.title, 'KELPIE HIRED', 'told so')
   T.check(not c:manualSave(), 'no Save while it is out')
-  T.check(c.feedback:find('Hire EF-5 Kelpie tab', 1, true) ~= nil, 'and says where to end it: ' .. c.feedback)
+  T.check(c.feedback:find("Mad Merick's Prototype Yard", 1, true) ~= nil, 'and says where to end it: ' .. c.feedback)
   T.check(c:hireProblem() ~= nil, 'no other hire'); T.check(not c:hireKelpie(), 'nor a second Kelpie')
   local hired = c:view().heli.hired
   T.check(hired.kelpie and not hired.aboard, 'in the truck'); T.check(hired.switchAllowed, 'can switch')

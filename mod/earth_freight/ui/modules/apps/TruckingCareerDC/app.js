@@ -359,14 +359,14 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       }
       // Each part of the game is a tab: one view on one of the desk's pages.
       scope.tabs = [{ id: 'route', label: 'Route' }, { id: 'town', label: 'Town' }, { id: 'garage', label: 'Garage' },
-        { id: 'relocate', label: 'Relocate' }, { id: 'heli', label: 'Heli' }, { id: 'plane', label: 'Hire EF-3 Jahash' }, { id: 'rocket', label: 'Hire EF-4 Rocket' }, { id: 'boat', label: 'Hire EF-5 Kelpie' }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
+        { id: 'relocate', label: 'Relocate' }, { id: 'prototype', label: "Mad Merick's Prototype Yard" }, { id: 'home', label: 'Base' }, { id: 'tour', label: 'World Tour' },
         { id: 'streetview', label: 'Street View' }, { id: 'freeroam', label: 'Freeroam' }, { id: 'radio', label: 'Radio' }, { id: 'stickman_gps', label: 'Stickman GPS' }, { id: 'mayday', label: 'Mayday Rescue' },
         { id: 'race', label: 'Land Race' }, { id: 'trials', label: 'Time Trials' }]
       // The desk's pages, down its left side. A page with more than one tab shows them as buttons along its top.
       // The four main pages come first and big; the extras (minor) sit under them in a smaller More list.
       // Jobs shows its two tabs on one page: your job on top, then the town's board, then the towns nearby.
       scope.pages = [{ id: 'jobs', label: 'Jobs', tabs: ['town', 'route'] }, { id: 'garage', label: 'Garage', tabs: ['garage'] },
-        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'heli', 'plane', 'rocket', 'boat'] }, { id: 'base', label: 'Base', tabs: ['home'] },
+        { id: 'travel', label: 'Relocate', tabs: ['relocate', 'prototype'] }, { id: 'base', label: 'Base', tabs: ['home'] },
         { id: 'tour', label: 'World Tour', tabs: ['tour'] },
         // Mayday Rescue's page only shows while the server has a call out.
         { id: 'mayday', label: 'Mayday Rescue', tabs: ['mayday'] },
@@ -377,10 +377,12 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.mainPages = scope.pages.filter(function (p) { return !p.minor })
       scope.minorPages = scope.pages.filter(function (p) { return p.minor })
       // Mayday Rescue is a server event: its tab only shows while the server has a call out.
-      // The Heli tab hires the Waler, so its button says so (or Rhino Fly for the Hover Rhino).
-      scope.tabLabel = function (t, d) { return t && t.id === 'heli' && d && d.heli ? (d.heli.packhorse ? 'Hire EF-2 Waler' : d.heli.truck ? 'Rhino Fly' : t.label) : (t && t.label) }
+      // Keep every temporary vehicle hire on one dedicated yard page.
+      scope.tabLabel = function (t) { return t && t.id === 'prototype' ? 'Prototype Yard' : (t && t.label) }
       scope.tabShown = function (id) { return id !== 'mayday' || !!(scope.data && scope.data.mayday) }
       scope.tab = kept.tab
+      if (['heli', 'plane', 'rocket', 'boat'].indexOf(scope.tab) >= 0) scope.tab = kept.tab = 'prototype'
+      if (['heli', 'plane', 'rocket', 'boat'].indexOf(kept.pageTab.travel) >= 0) kept.pageTab.travel = 'prototype'
       var seeMayday = function (call) {
         if (!call || typeof call.round !== 'number' || kept.maydaySeen === call.round) return
         kept.maydaySeen = call.round
@@ -436,7 +438,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         scope.setTab(shown.indexOf(last) >= 0 ? last : shown[0])
       }
       // The help section for each tab, for the desk's ? button.
-      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', heli: 'heli', plane: 'jahash', rocket: 'rocket', boat: 'kelpie', home: 'base',
+      var HELP_FOR = { tour: 'tour', route: 'route', town: 'jobs', garage: 'car', relocate: 'relocate', prototype: 'heli', home: 'base',
         streetview: 'extras', freeroam: 'extras', radio: 'extras', stickman_gps: 'extras', mayday: 'mayday', race: 'online', trials: 'trials' }
       scope.helpFor = function (id) { return HELP_FOR[id] || 'start' }
       // Marks a tab that has something waiting for the player.
@@ -471,9 +473,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // Truckers asking to join the player's corp, online.
         home: function (d) { return corpAsks(d) > 0 },
         relocate: function (d) { return !!(d.shipping && d.shipping.booking) },
-        heli: function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && !d.heli.hired.kelpie && d.beacon) },
-        plane: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane && d.beacon) },
-        rocket: function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket && d.beacon) },
+        prototype: function (d) { return !!(d.heli && d.heli.hired && d.beacon) },
         // A new Mayday Rescue call, until the player has looked at it.
         mayday: function (d) { return !!(d.mayday && d.mayday.open && kept.maydaySeen !== d.mayday.round) }
       }
@@ -981,10 +981,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       var autoOpen = [
         ['garage', function (d) { return !!d.carChange }], ['garage', function (d) { return !!d.partsChange }],
         ['garage', function (d) { return !!d.insurance }],
-        ['heli', function (d) { return !!(d.heli && d.heli.hired && !d.heli.hired.plane && !d.heli.hired.rocket && !d.heli.hired.kelpie) }],
-        ['boat', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.kelpie) }],
-        ['plane', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.plane) }],
-        ['rocket', function (d) { return !!(d.heli && d.heli.hired && d.heli.hired.rocket) }],
+        ['prototype', function (d) { return !!(d.heli && d.heli.hired) }],
         ['mayday', function (d) { return !!(d.mayday && d.mayday.running) }],
         ['town', function (d) { return !!d.town }], ['route', function (d) { return !!d.resume || !!d.startHereAllowed || !!d.stranded }]
       ]
