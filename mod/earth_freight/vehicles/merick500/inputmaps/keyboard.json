@@ -15,6 +15,10 @@
     {
       "action": "mx_side_right",
       "control": "numpad6"
+    },
+    {
+      "action": "mx_log",
+      "control": "numpad5"
     }
   ]
 }
