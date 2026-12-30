@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 574 · 30 Dec 2026
+
+- **Damage no longer creeps up while you drive or reverse without hitting anything.** On some big trucks the repair bill kept climbing just from reversing or driving, and came back after paying for Repair. Damage that builds up slowly with no hit is now never charged. A real knock or scrape is still a normal repair.
+- Your saves still work. Damage already on your truck from before stays on the repair bill until you repair it.
+
 ## Build 573 · 30 Dec 2026
 
 - The rider's goggles are now plain matte black, the same as their kit.
