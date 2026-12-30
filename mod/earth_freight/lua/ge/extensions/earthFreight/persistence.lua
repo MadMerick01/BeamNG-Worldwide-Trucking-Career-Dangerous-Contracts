@@ -70,6 +70,7 @@ local function progression(p)
   -- The jobs done count when the player last pressed Roll: a bad value only gives the roll back.
   local rolledAt = integer(p.rolledAt, 0) and p.rolledAt or nil
   if p.towOwed ~= nil and not integer(p.towOwed, 1) then return nil end
+  if p.policy ~= nil and not require('earthFreight/policyLedger').valid(p.policy) then return nil end
   if p.insuranceOwed ~= nil and not integer(p.insuranceOwed, 1) then return nil end
   local done
   if p.contractsDone ~= nil then
@@ -85,7 +86,7 @@ local function progression(p)
   -- The licence (licence.lua): a career saved before licences, or with an unreadable one, gets one
   -- worked out again from the rigs it owns.
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
-    contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed,
+    policy = p.policy, contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed,
     damageRules = integer(p.damageRules, 1) and p.damageRules or nil, licence = require('earthFreight/licence').clean(p.licence),
     pilot = p.pilot == true or nil,
     worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,
@@ -453,7 +454,7 @@ function M.validate(s)
       local config = plainConfig(raw.config)
       if not config then return nil end
       raw = { model = raw.model, config = config, name = raw.name, paid = raw.paid, maxKg = raw.maxKg, damage = raw.damage,
-        stored = raw.stored, at = raw.at }
+        stored = raw.stored, at = raw.at, rigLink = raw.rigLink, savedOpen = raw.savedOpen }
     end
     local trailer = trailers.clean(raw)
     if trailer then trailer.assetId, trailer.parking, trailer.parkingSize = assetId, parking, size end
@@ -705,6 +706,25 @@ function M.new(io, directory, now)
     -- exactly, because the game's JSON writer may round them.
     local readOK, readback = pcall(io.read, paths[slot])
     local checked = readOK and M.validate(readback) or nil
+    local expected = clean.progression.policy
+    local actual = checked and checked.progression.policy
+    if expected and actual then
+      for key,a in pairs(expected.damage) do
+        local b=actual.damage[key]
+        if type(a)=='table' then
+          if type(b)~='table' or a.cost~=b.cost or a.plan~=b.plan then return nil,'verification_failed' end
+        elseif a~=b then return nil,'verification_failed' end
+      end
+      for key in pairs(actual.damage) do if not expected.damage[key] then return nil,'verification_failed' end end
+      if not M.equal(expected.repairProof,actual.repairProof) or expected.maximum~=actual.maximum or not M.equal(expected.history,actual.history)
+        or not M.equal(expected.account,actual.account) or not M.equal(expected.job,actual.job)
+        or not M.equal(expected.unpriced,actual.unpriced) or not M.equal(expected.damage,actual.damage) then return nil,'verification_failed' end
+    end
+    if expected and (not actual or actual.seq ~= expected.seq or actual.score ~= expected.score
+        or actual.debt ~= expected.debt or actual.repairs ~= expected.repairs or actual.plan ~= expected.plan
+        or (actual.job and actual.job.cut) ~= (expected.job and expected.job.cut)) then
+      return nil, 'verification_failed'
+    end
     if not checked or checked.generation ~= clean.generation
         or checked.progression.balance ~= clean.progression.balance then
       return nil, 'verification_failed'

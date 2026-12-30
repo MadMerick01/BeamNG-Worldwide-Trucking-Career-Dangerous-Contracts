@@ -20,6 +20,7 @@ You start on a Learner licence, which covers light cars with no trailer. Drive {
 The game saves itself when you stop after a delivery, a purchase, a repair or a relocation. Press Save to keep anything else.
 
 # loading | Loading in
+In a single-player Profile, Declare Bankruptcy clears your assets and debts while keeping your licence, driving progress, current points, World Tour, time trial records and lifetime statistics. Start New Career clears that progress too. Review before confirming.
 While BeamNG.Earth loads the world, a title card with the road train photo and the title music covers the screen and says what's happening, such as Loading the world or Bringing out your car.
 It fades away by itself once your car is ready and the world has finished freezing as it loads. Press Show the game in its corner to skip it.
 
@@ -76,7 +77,8 @@ Nearby lists the closest towns and freight pickups: drive to one to get a delive
 Some jobs have no road at the end: follow the needle on the dash and stop close to the spot.
 The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
-Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig, or press Recover rig on the tool board at the top of the Garage tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
+Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig, or press Recover rig on the tool board at the top of the Garage tab. Road recovery is free and keeps your job. BeamNG puts the truck back on the road. Stop to bring the trailers back. You can use it every {recoverSeconds} seconds.
+In single player, Recover rig brings back all active trailers and dollies. Tow straightens the connected vehicles and leaves loose equipment in place. Either action can take over an interrupted move. Store equipment you want to leave behind. Saving keeps active trailers even when unhitched. After loading, stop to let them hitch one at a time. Moving pauses assembly. If a hitch stays open, back up to connect it manually or use Recover rig. Check the rear trailer after a map shift and reconnect any loose dolly before delivering freight behind it.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
 On a job out of town, the Jobs page opens on a map of the way: you, your drop-off (the green pin) and any roadside opportunity (blue, amber or gold). Click a pin to set the GPS there.
@@ -192,17 +194,22 @@ For an A-double, add your dolly first, then the second trailer behind it. For a 
 The dolly comes with the base game: buy one at the Trailer Yard. It takes no trailer slot.
 Back up slowly and each one hitches itself. A job fills each trailer the same share of its room, then your truck. You can't deliver until every trailer with part of the load is hitched.
 Add to rig and Park are free at your base. Away from it the haulier charges as for one trailer, and without a base the depot does.
-Storing your first trailer takes the whole road train with it. After Recover rig or a reload, the road train comes back behind your first trailer once it is hitched and you stand still.
+Storing your first trailer takes the whole road train with it. After a reload, the road train comes back behind your first trailer once it is hitched and you stand still.
 Finish your job before you add or park a trailer: the load is split between them when you take it.
 
 # repair | Repairs, towing, insurance and fuel
+In single player with the Insurance tab, your rig has automatic cover. Press Repair on the HUD, in Garage or in Insurance to see the current bill. Saving keeps it even if you never open Repair. You can drive a damaged vehicle if it still works. After a reload or reset you can drive and hitch up with the bill still due. A red dot on Repair marks the unpaid bill.
+You start with 50 Insurance Points. Recover one daily and two per 100 km of eligible driving, up to 50. At zero, pay in full until a point returns. Your licence stays the same.
+Pay in Full keeps your points. A claim uses your held licence class excess and costs one Insurance Point only when the insurer contributes. In free roam you pay up to your available cash. Freight contributions come out at the end of the job and together cannot exceed half the original gross. Abandoning adds the usual fee. Any shortfall is waived.
+Repair before changing parts. You can take freight with a damaged, driveable rig. Existing damage qualifies for the job’s cover. At your base the discount applies before the excess. Selling as-is deducts the outstanding repair from the sale price. Tow and Recover rig keep your damage and job.
+The following crash rules apply to careers without the Insurance tab.
 Your insurance pays to fix crash damage, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.
 With no job on, a crash costs {crashNoJob} of what your truck is worth, at least {crashNoJobMin}, paid straight away.
 A crash is a hard hit that jolts the truck, and one accident counts once, however many times you hit things in it. Hitching a trailer never counts as a crash, and nor does damage a heavy load picks up without a hit.
 To fix crash damage, stop, then reset the truck, or press Condition and repairs on the Garage tab, then Repair. Both are free. A flat tyre is fixed the same way.
 Other damage, like small knocks or a part that breaks, such as the clutch, is a normal repair. Press Repair, then Get repair quote, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off. Resetting with that damage on the truck charges the same repair, but all your resets together charge at most {resetCapShare} of your truck's value in {resetCapMinutes} minutes. The rest is free.
 Resetting while you're moving counts as a crash, so pull up first.
-Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job.
+Stuck? Press ⋯ on the dash, then Stuck? and Get out. Face along a clear stretch with room for your whole rig within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. Confirm to tow the connected vehicles and return to the truck. You keep your job. Stop the whole rig for repairs.
 The game's reset puts your truck back where you last loaded or delivered a job, if that's newer than your last reset, so your trailers are still there.
 Dangerous contracts keep their own rules: repairs cost money there, and after a serious crash you can claim insurance, which fixes your car but loses the contract. A claim costs at least {insuranceMin}, and more the richer you are.
 If you're short, what you owe comes out of your next deliveries, {debtShare} of each, and buying is off until it's paid.

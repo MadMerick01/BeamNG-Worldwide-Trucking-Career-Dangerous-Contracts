@@ -727,7 +727,7 @@ function M.new(environment)
     if not vehicle then return false, 'vehicle_required' end
     local ok, spawn = pcall(env.spawn)
     if not ok or type(spawn) ~= 'table' or type(spawn.teleportToLastRoad) ~= 'function' then return false, 'road_unavailable' end
-    local moved, why = pcall(spawn.teleportToLastRoad, vehicle)
+    local moved, why = pcall(spawn.teleportToLastRoad, vehicle, {resetVehicle=false})
     if not moved then return false, 'road_failed', tostring(why) end
     return true
   end
@@ -767,13 +767,14 @@ function M.new(environment)
   -- in front of them, by the game's safe teleport, which keeps it clear of walls and other cars,
   -- and the player is put back in it. Returns true once the car was moved.
   M.TOW_AHEAD = 4
-  function g:towHere(carId)
+  function g:towHere(carId,verify)
     local walker = current()
     if not walker then return false, 'vehicle_required' end
     local found, car = pcall(env.objectById, carId)
     if not found or not car then return false, 'vehicle_gone' end
     local ok, spawn = pcall(env.spawn)
     if not ok or type(spawn) ~= 'table' or type(spawn.safeTeleport) ~= 'function' then return false, 'tow_unavailable' end
+    local pose
     local placed, why = pcall(function()
       local dir, at = walker:getDirectionVector(), walker:getPosition()
       local dx, dy = dir.x, dir.y
@@ -781,14 +782,26 @@ function M.new(environment)
       if length < 1e-3 then dx, dy, length = 0, 1, 1 end
       dx, dy = dx / length, dy / length
       spawn.safeTeleport(car, env.point(at.x + dx * M.TOW_AHEAD, at.y + dy * M.TOW_AHEAD, at.z),
-        env.upright(env.point(dx, dy, 0)))
+        env.upright(env.point(dx, dy, 0)),nil,nil,false,nil,false)
+      if verify and spawn.takeLastSafeTeleportPose then
+        pose=assert(spawn.takeLastSafeTeleportPose(carId),'native tow returned no pose')
+      end
     end)
     if not placed then return false, 'tow_failed', tostring(why) end
+    local entered,reason=self:enterTowed(car)
+    return entered,reason,pose
+  end
+
+  function g:enterTowed(car)
     -- Back in the car: walking mode's own way in first, as it also puts the unicycle away.
     local walkOK, walk = pcall(env.walk)
-    local inCar = walkOK and type(walk) == 'table' and type(walk.getInVehicle) == 'function' and pcall(walk.getInVehicle, car)
-    if not inCar then pcall(env.enter, car) end
-    return true
+    if walkOK and type(walk)=='table' and type(walk.getInVehicle)=='function' then
+      local ok,entered=pcall(walk.getInVehicle,car)
+      if ok and entered~=false then return true end
+    end
+    local ok,entered=pcall(env.enter,car)
+    if ok and entered~=false then return true end
+    return false,'entry_failed'
   end
 
   -- Puts the player in walking mode, beside the car, as the game's own get out does.
@@ -1153,6 +1166,62 @@ function M.new(environment)
   -- A trailer whose length cannot be read is put this far behind the car's middle.
   M.TRAILER_BACK = 12
 
+  -- A reference node need not be at the centre of the vehicle. Use the
+  -- two measured boxes for longitudinal spacing and the native coupler
+  -- transform for lateral alignment. Leave the approach to the driver.
+  local function staging(car,trailer,vehicles,spawn,dx,dy,back)
+    local at = car:getPosition()
+    local a,b = car:getSpawnWorldOOBB(),trailer:getSpawnWorldOOBB()
+    if not (a.getCenter and b.getCenter) then return back,0 end
+    local ca,cb,p = a:getCenter(),b:getCenter(),trailer:getPosition()
+    back = back + (at.x-ca.x+cb.x-p.x)*dx + (at.y-ca.y+cb.y-p.y)*dy
+    local offset = (ca.x-at.x-cb.x+p.x)*dy - (ca.y-at.y-cb.y+p.y)*dx
+    if vehicles.getCouplerOffset and spawn.calculateRelativeVehiclePlacement and MatrixF then
+      local match
+      for _,h in pairs(vehicles.getCouplerOffset(car:getID()) or {}) do
+        for _,t in pairs(vehicles.getCouplerOffset(trailer:getID()) or {}) do
+          if h.couplerTag and h.couplerTag == t.tag then
+            if match then return back,offset end
+            local mat = spawn.calculateRelativeVehiclePlacement(car:getRefNodeMatrix(),
+              env.point(h.x,h.y,h.z),env.point(t.x,t.y,t.z),MatrixF(true))
+            local target = mat:getColumn(3)
+            match = (target.x-at.x)*dy - (target.y-at.y)*dx
+          end
+        end
+      end
+      if match and math.abs(match)<2 then offset=match end
+    end
+    return back,offset
+  end
+
+  local function stageBehind(car,trailer,vehicles,dx,dy,rotation,at)
+    -- Now its length is known: nose up to the car's tail, with a small gap.
+    local carLength, trailerLength = length(car), length(trailer)
+    if carLength and trailerLength then
+      local back = carLength / 2 + M.TRAILER_GAP + trailerLength / 2
+      local spawn = env.spawn()
+      if type(spawn) == 'table' and type(spawn.safeTeleport) == 'function' then
+        local ready,distance,side = pcall(staging,car,trailer,vehicles,spawn,dx,dy,back)
+        if not ready then distance,side=back,0 end
+        -- Once spawned, retain ownership even if native staging fails.
+        -- Returning a failed spawn here would create a second child on retry.
+        return pcall(spawn.safeTeleport,trailer,env.point(at.x - dx*distance + dy*side, at.y - dy*distance - dx*side, at.z),
+          rotation,nil,nil,false,false,false)
+      end
+    end
+    return false
+  end
+
+  -- Use the same approach gap for a live, possibly overturned trailer.
+  -- resetVehicle=false keeps its deformed reference cluster.
+  function g:stageRigChild(car,trailer)
+    local dir=car:getDirectionVector()
+    local n=math.sqrt(dir.x^2+dir.y^2)
+    if n<.01 then return false end
+    local dx,dy=dir.x/n,dir.y/n
+    return stageBehind(car,trailer,env.vehicles(),dx,dy,env.upright(env.point(dx,dy,0)),car:getPosition())
+  end
+
   -- Spawns a trailer config (a .pc path) behind the player vehicle, facing the same way, and asks
   -- both to couple once it is close. The player stays in their car. Returns the trailer's id once
   -- the game spawned it.
@@ -1178,15 +1247,7 @@ function M.new(environment)
       local trailer = vehicles.spawnNewVehicle(model, { config = config, pos = env.point(at.x - dx * back, at.y - dy * back, at.z + 0.5),
         rot = rotation, autoEnterVehicle = false, cling = true })
       if not trailer then return nil end
-      -- Now its length is known: nose up to the car's tail, with a small gap.
-      local carLength, trailerLength = length(car), length(trailer)
-      if carLength and trailerLength then
-        back = carLength / 2 + M.TRAILER_GAP + trailerLength / 2
-        local spawn = env.spawn()
-        if type(spawn) == 'table' and type(spawn.safeTeleport) == 'function' then
-          spawn.safeTeleport(trailer, env.point(at.x - dx * back, at.y - dy * back, at.z), rotation)
-        end
-      end
+      stageBehind(car,trailer,vehicles,dx,dy,rotation,at)
       return trailer:getID()
     end)
     if not ok then return nil, 'spawn_failed', tostring(result) end
