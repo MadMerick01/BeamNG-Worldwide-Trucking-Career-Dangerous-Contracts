@@ -146,15 +146,17 @@ function M.attach(c)
   end
 
   -- The player vehicle's damage as the game reads it, less what it picked up settling after its
-  -- last spawn, reset or change of load. While it settles, it keeps the damage it had before.
+  -- last spawn, reset or change of load, and less the slow creep with no hit behind it (crashCover
+  -- watchCreep). While it settles, it keeps the damage it had before.
   function c:vehicleDamage()
     local vehicle, why = self.garage:inspect()
     if not vehicle then return nil, why end
+    local creep = self.creep and self.creep.id == vehicle.id and self.creep.damage or 0
     if self.settleUntil and (self.clock or 0) < self.settleUntil then
-      self.settleBaseline = { id = vehicle.id, damage = math.max(0, vehicle.damage - (self.settleCarried or 0)) }
+      self.settleBaseline = { id = vehicle.id, damage = math.max(0, vehicle.damage - creep - (self.settleCarried or 0)) }
     end
     local base = self.settleBaseline
-    local offset = base and base.id == vehicle.id and base.damage or 0
+    local offset = (base and base.id == vehicle.id and base.damage or 0) + creep
     return { id = vehicle.id, damage = math.max(0, vehicle.damage - offset), speed = vehicle.speed }
   end
 
@@ -1486,6 +1488,7 @@ function M.attach(c)
       if self:checkParts() then self.partsCheckDue, self.ourRespawn, self.rawDamage, self.insuredStash = false, nil, nil, nil end
       return
     end
+    self:watchCreep()
     self:watchResets()
     self:watchCrashes(self.rawDamage)
     self:watchPhoto()

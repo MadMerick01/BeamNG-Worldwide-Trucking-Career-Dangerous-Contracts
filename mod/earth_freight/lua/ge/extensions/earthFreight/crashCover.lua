@@ -34,6 +34,12 @@ M.CRASH_DAMAGE, M.CRASH_SECONDS = 1000, 2
 M.IMPACT_SPEED, M.IMPACT_SECONDS = 3, 0.35
 M.INCIDENT_SECONDS = 5
 M.HITCH_SETTLE_SECONDS = 6
+-- Creep: damage that comes slowly, under CREEP_DAMAGE in any CREEP_SECONDS, with no impact, is not damage at all but
+-- the truck flexing, as a heavy rig's frame and coupler do when reversing or under a load. It is never billed
+-- (stickman, 30 Dec: a $427,990 truck's repair went from $3,113 to $9,422 while reversing, touching nothing). Faster
+-- damage, such as scraping a wall, is a normal repair.
+M.CREEP_DAMAGE, M.CREEP_SECONDS = 200, 2
+M.CREEP_LOG_STEP = 100
 M.JOB_SHARE, M.MAX_JOB_SHARE = 0.10, 0.30
 M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
 -- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
@@ -235,6 +241,48 @@ function M.attach(c)
   function c:attachHitchJolt()
     if self.startSettle then self:startSettle(true, M.HITCH_SETTLE_SECONDS) end
     self.crashWindow = nil
+  end
+
+  -- Called every tick before watchResets: keeps self.creep ({ id, damage }), the slow damage with no impact that
+  -- vehicleDamage leaves out. A lower reading (a reset, a repair) or another car starts it again from nothing.
+  function c:watchCreep()
+    local owned = self.ownedParts
+    local raw = self.garage and self.garage:inspect()
+    if not raw or not owned or raw.id ~= owned.id or self.hire or self.onFoot then
+      self.creepWindow = nil
+      return
+    end
+    local now, window = self.clock or 0, self.creepWindow
+    if not window or window.id ~= raw.id or raw.damage < window.last then
+      self.creepWindow = { id = raw.id, last = raw.damage, readings = { { at = now, damage = raw.damage, speed = raw.speed } } }
+      self.creep = nil
+      return
+    end
+    local kept, lowest, impact = {}, raw.damage, raw.speed == nil
+    local slow, fast = raw.speed, raw.speed
+    for _, r in ipairs(window.readings) do
+      if now - r.at <= M.CREEP_SECONDS then
+        kept[#kept + 1] = r
+        lowest = math.min(lowest, r.damage)
+        if raw.speed ~= nil and r.speed ~= nil and now - r.at <= M.IMPACT_SECONDS then
+          slow, fast = math.min(slow, r.speed), math.max(fast, r.speed)
+        end
+      end
+    end
+    if raw.speed ~= nil and fast - slow >= M.IMPACT_SPEED then window.impactAt = now end
+    impact = impact or (window.impactAt ~= nil and now - window.impactAt <= M.CREEP_SECONDS)
+    kept[#kept + 1] = { at = now, damage = raw.damage, speed = raw.speed }
+    window.readings = kept
+    local rise = raw.damage - window.last
+    window.last = raw.damage
+    if rise <= 0 or impact or raw.damage - lowest >= M.CREEP_DAMAGE then return end
+    local creep = self.creep and self.creep.id == raw.id and self.creep or { id = raw.id, damage = 0, logged = 0 }
+    creep.damage = creep.damage + rise
+    self.creep = creep
+    if creep.damage - creep.logged >= M.CREEP_LOG_STEP then
+      creep.logged = creep.damage
+      self.diag:event('damage_creep', string.format('%.0f slow damage with no hit not billed, %s', creep.damage, tostring(owned.model)))
+    end
   end
 
   -- Called every tick with the truck's damage reading (as vehicleDamage gives it, with its speed): counts a crash
