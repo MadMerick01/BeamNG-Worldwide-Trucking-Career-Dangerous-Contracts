@@ -1,2 +1,0 @@
-- **You can ride the Merick 500 with the lean alone.** On the ground, leaning forward (Numpad 8, or the right stick) is also the gas, leaning back is the brake, and leaning left or right steers that way. Your normal gas, brake and steering still work too. In the air the lean only moves the rider, so you can lean back to lift the front without braking.
-- The rider's upper body is much firmer and no longer sways around on the bike, and the back wheel is held more firmly to the frame. Together these stop the wobble that could build up at speed.

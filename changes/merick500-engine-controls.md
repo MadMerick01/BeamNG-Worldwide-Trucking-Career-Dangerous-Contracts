@@ -1,1 +1,0 @@
-- **The Merick 500 dirt bike now starts and drives.** Its engine controls never loaded, so the gas, gears and ignition did nothing and the bike just sat there. The engine now starts by itself when the bike appears, W is the gas, and I switches the engine off and on.

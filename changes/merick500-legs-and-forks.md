@@ -1,2 +1,0 @@
-- **The Merick 500's front forks stay straight.** They could bend back so far that the lower legs looked like they had come away from the clamps. They now flex only a little, like real forks.
-- The rider's thighs no longer flop about. Their knees stay where a rider holds them, gripping the tank, and let go with the rest of the rider in a crash.

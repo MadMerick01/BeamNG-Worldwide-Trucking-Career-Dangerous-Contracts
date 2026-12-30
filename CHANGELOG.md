@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 566 · 30 Dec 2026
+
+- **The Merick 500 dirt bike now starts and drives.** Its engine controls never loaded, so the gas, gears and ignition did nothing and the bike just sat there. The engine now starts by itself when the bike appears, W is the gas, and I switches the engine off and on.
+- **You can ride the Merick 500 with the lean alone.** On the ground, leaning forward (Numpad 8, or the right stick) is also the gas, leaning back is the brake, and leaning left or right steers that way. Your normal gas, brake and steering still work too. In the air the lean only moves the rider, so you can lean back to lift the front without braking.
+- The rider's upper body is much firmer and no longer sways around on the bike, and the back wheel is held more firmly to the frame. Together these stop the wobble that could build up at speed.
+- **The Merick 500's front forks stay straight.** They could bend back so far that the lower legs looked like they had come away from the clamps. They now flex only a little, like real forks.
+- The rider's thighs no longer flop about. Their knees stay where a rider holds them, gripping the tank, and let go with the rest of the rider in a crash.
+
 ## Build 565 · 29 Dec 2026
 
 - **The Merick 500 dirt bike no longer blows apart the moment it spawns.** The firmer bike in the last build had parts of its frame joined twice and its light handlebar and fork pieces held far too hard, so it shook itself to pieces straight away. It keeps the firmer ride and the braced swingarm from the last build.
