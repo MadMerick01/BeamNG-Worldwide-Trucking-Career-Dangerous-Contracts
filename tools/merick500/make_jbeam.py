@@ -364,12 +364,15 @@ WHEEL = {
     'frictionCoef': 1.35, 'slidingFrictionCoef': 1.0, 'treadCoef': 0.45, 'noLoadCoef': 1.5, 'loadSensitivitySlope': 0.00018,
     'fullLoadCoef': 0.55, 'softnessCoef': 0.6, 'enableBrakeThermals': False,
 }
+# Both brakes together, newton-metres, shared out by the Front brake share setting. It was two-thirds front, which
+# MadMerick found too much (30 Dec): half and half now, and the player can move it.
+BRAKES = 1350
 pressure = [['name', 'hubGroup', 'group', 'node1:', 'node2:', 'nodeS', 'nodeArm:', 'wheelDir'],
             {**WHEEL, 'radius': round(G.FRONT_TYRE_R, 4), 'tireWidth': G.FRONT_TYRE_W, 'hubRadius': round(G.FRONT_RIM_R, 4),
-             'hubWidth': 0.07, 'pressurePSI': 14, 'brakeTorque': 900, 'parkingTorque': 0},
+             'hubWidth': 0.07, 'pressurePSI': 14, 'brakeTorque': f'$={BRAKES}*$mx_frontbrake', 'parkingTorque': 0},
             ['F', 'mx_wheel_F', 'mx_tire_F', 'axl', 'axr', 9999, 'lwl', -1],
             {'radius': round(G.REAR_TYRE_R, 4), 'tireWidth': G.REAR_TYRE_W, 'hubRadius': round(G.REAR_RIM_R, 4),
-             'hubWidth': 0.09, 'pressurePSI': 13, 'brakeTorque': 450, 'parkingTorque': 450},
+             'hubWidth': 0.09, 'pressurePSI': 13, 'brakeTorque': f'$={BRAKES}*(1-$mx_frontbrake)', 'parkingTorque': 450},
             ['R', 'mx_wheel_R', 'mx_tire_R', 'arl', 'arr', 9999, 'lk', -1]]
 
 # ---------------------------------------------------------------- engine: 491 cc two-stroke single, 64 PS, 72 Nm
@@ -425,9 +428,13 @@ def section():
         'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['car', 'cbr', 'cal', 'ttr']],
         'cameraExternal': {'distance': 3.6, 'distanceMin': 1.8, 'offset': {'x': 0, 'y': 0.1, 'z': 0.8}, 'fov': 65},
         'variables': [['name', 'type', 'unit', 'category', 'default', 'min', 'max', 'title', 'description'],
-                      ['$mx_help', 'range', '', 'Riding', 1, 0, 2, 'Riding help',
+                      # A unit, or the game shows 0 to 2 as a percentage and the three levels are hard to find.
+                      ['$mx_help', 'range', 'level', 'Riding', 1, 0, 2, 'Riding help',
                        '0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.',
-                       {'stepDis': 1}]],
+                       {'stepDis': 1}],
+                      ['$mx_frontbrake', 'range', '', 'Brakes', 0.5, 0.3, 0.8, 'Front brake share',
+                       'How much of the braking the front wheel does. More front stops harder but can tuck the front.',
+                       {'stepDis': 0.05}]],
         # Eye level near the front of the aperture, just behind the chin vent.
         # All four anchors move with the helmet, including after rider release.
         'camerasInternal': [

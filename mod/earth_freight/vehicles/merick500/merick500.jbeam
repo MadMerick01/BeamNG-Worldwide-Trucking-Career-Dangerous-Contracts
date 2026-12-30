@@ -45,7 +45,7 @@
    [
     "$mx_help",
     "range",
-    "",
+    "level",
     "Riding",
     1,
     0,
@@ -54,6 +54,20 @@
     "0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.",
     {
      "stepDis": 1
+    }
+   ],
+   [
+    "$mx_frontbrake",
+    "range",
+    "",
+    "Brakes",
+    0.5,
+    0.3,
+    0.8,
+    "Front brake share",
+    "How much of the braking the front wheel does. More front stops harder but can tuck the front.",
+    {
+     "stepDis": 0.05
     }
    ]
   ],
@@ -4858,7 +4872,7 @@
     "hubRadius": 0.2667,
     "hubWidth": 0.07,
     "pressurePSI": 14,
-    "brakeTorque": 900,
+    "brakeTorque": "$=1350*$mx_frontbrake",
     "parkingTorque": 0
    },
    [
@@ -4877,7 +4891,7 @@
     "hubRadius": 0.2286,
     "hubWidth": 0.09,
     "pressurePSI": 13,
-    "brakeTorque": 450,
+    "brakeTorque": "$=1350*(1-$mx_frontbrake)",
     "parkingTorque": 450
    },
    [
