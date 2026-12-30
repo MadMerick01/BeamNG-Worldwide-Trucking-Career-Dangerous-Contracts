@@ -61,7 +61,7 @@ MATS = {
     'merick500_gear_helmet_red': ((0.86, 0.055, 0.025), 0.48, 0.0, None, None),
     'merick500_gear_black': ((0.018, 0.020, 0.024), 0.76, 0.0, None, None),
     'merick500_gear_white': ((0.82, 0.84, 0.83), 0.72, 0.0, None, None),
-    'merick500_gear_lens': ((0.008, 0.008, 0.01), 0.3, 0.0, None, None),
+    'merick500_gear_lens': ((0.008, 0.008, 0.01), 0.25, 0.0, None, None),
     'merick500_gaiter': ((0.12, 0.25, 0.78), 0.55, 0.0, None, None),
     'merick500_steel': ((0.55, 0.56, 0.58), 0.35, 1.0, None, None),
     'merick500_chain': ((0.16, 0.15, 0.14), 0.55, 0.9, None, None),
@@ -681,8 +681,7 @@ def rider():
 
 
 def mx_helmet(part, red, black, white):
-    # Sweep from one cheek around the rear to the other. Shorter arcs
-    # between the jaw and brow leave the aperture open to the padded liner.
+    # Sweep from one cheek around the rear to the other.
     sections = [
         (1667,202,88,112,180), (1681,216,107,143,180),
         (1702,228,121,163,180), (1719,229,125,169,180),
@@ -692,39 +691,29 @@ def mx_helmet(part, red, black, white):
         (1869,210,131,151,180), (1884,209,128,144,180),
         (1910,203,115,122,180), (1930,199,87,91,180),
         (1942,198,50,56,180), (1946,198,3,3,180)]
-    rings = []
-    for z, y, w, d, limit in sections:
-        ring = []
-        for j in range(-20,21):
-            a = radians(limit*j/20)
-            drop = max(0,-cos(a)) * max(0,1766-z)*.24
-            ring.append(Vector((w*sin(a), d*cos(a)-y, z-drop))/1000)
-        rings.append(ring)
+    # The shell goes all the way round, and the opening between jaw and brow is the goggle lens: faces of the shell
+    # itself, coloured as the lens. A separate lens in the opening didn't show in game, and you could see straight
+    # through the helmet (MadMerick, 30 Dec), but the shell always does.
+    def ring_at(z, y, w, d, a):
+        drop = max(0, -cos(a)) * max(0, 1766 - z) * .24
+        return Vector((w*sin(a), d*cos(a)-y, z-drop))/1000
+    rings = [[ring_at(z, y, w, d, radians(180*j/20)) for j in range(-20, 21)] for z, y, w, d, limit in sections]
     faces = part.grid(rings, red, closed=False, caps=False)
     for i,f in enumerate(faces):
         row, col = divmod(i,40)
-        if row == 0 or (2 <= row <= 10 and abs(col-19.5)<4):
+        opening = min(sections[row][4], sections[row+1][4])
+        if abs(180*(col-19.5)/20) > opening:
+            f.material_index = part.mi('merick500_gear_lens')
+        elif row == 0 or (2 <= row <= 10 and abs(col-19.5)<4):
             f.material_index = part.mi(black)
         elif row in (2,11) and 4 < abs(col-19.5) < 12:
             f.material_index = part.mi(white)
-    # Recessed lining and rubber beading around the opening.
-    part.grid([[Vector((p.x*.91, (p.y+.20)*.86-.20, p.z-.002)) for p in ring]
-               for ring in rings], black, closed=False, caps=False, flip=True)
-    for edge in (0,-1):
-        part.tube([r[edge] for r in rings[5:11]], .006, black, 10)
-    # Full goggles across the opening (MadMerick, 30 Dec: you could see straight through the helmet): a dark lens just
-    # inside the shell, from cheek to cheek, with a black rubber frame. The helmet camera sits in front of it.
-    lens = []
-    for z, y, w, d, limit in sections[5:12]:
-        lens.append([Vector((.985*w*sin(a), .985*d*cos(a)-y, z))/1000
-                     for a in (radians(95 + 170*j/24) for j in range(25))])
-    part.grid(lens, 'merick500_gear_lens', closed=False, caps=False)
-    # A matte black layer just behind it, facing the other way: in game the glossy lens alone mirrored the sky and
-    # read as clear from above (MadMerick, 30 Dec), and this way the opening is black from either side.
-    part.grid([[Vector((p.x*.97, (p.y+.20)*.97-.20, p.z)) for p in ring] for ring in lens], black,
-              closed=False, caps=False, flip=True)
-    for edge in (lens[0], lens[-1]):
-        part.tube(edge, .007, black, 8)
+    # Rubber frame round the goggles, where the opening used to end.
+    for side in (-1, 1):
+        part.tube([ring_at(z, y, w*1.02, d*1.02, radians(side*min(limit, 175))) for z, y, w, d, limit in sections[5:11]],
+                  .007, black, 10)
+    for z, y, w, d, limit in (sections[6], sections[9]):
+        part.tube([ring_at(z, y, w*1.02, d*1.02, radians(a)) for a in range(limit, 361 - limit, 5)], .006, black, 8)
     # Arched peak sweeps out from the temples.
     peak = []
     for y,w,z,curve in [(.174,.124,1.931,.077),(.252,.138,1.946,.065),

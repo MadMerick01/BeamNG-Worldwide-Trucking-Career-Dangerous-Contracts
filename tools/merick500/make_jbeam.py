@@ -390,7 +390,8 @@ WHEEL = {
     'wheelTreadBeamStrength': 'FLT_MAX', 'wheelPeripheryBeamDeform': 'FLT_MAX', 'wheelPeripheryBeamStrength': 'FLT_MAX',
     'nodeWeight': 0.15, 'nodeMaterial': '|NM_RUBBER', 'triangleCollision': False, 'dragCoef': 3,
     # knobbly tyres: strong grip on dirt, a little less on tarmac
-    'frictionCoef': 1.35, 'slidingFrictionCoef': 1.0, 'treadCoef': 0.45, 'noLoadCoef': 1.5, 'loadSensitivitySlope': 0.00018,
+    # knobby motocross tyres: lots of bite on dirt and grass, a little less on tarmac (MadMerick, 30 Dec)
+    'frictionCoef': 1.35, 'slidingFrictionCoef': 1.1, 'treadCoef': 0.85, 'noLoadCoef': 1.5, 'loadSensitivitySlope': 0.00018,
     'fullLoadCoef': 0.55, 'softnessCoef': 0.6, 'enableBrakeThermals': False,
 }
 # Both brakes together, newton-metres, shared out by the Front brake share setting. It was two-thirds front, which
@@ -401,7 +402,7 @@ pressure = [['name', 'hubGroup', 'group', 'node1:', 'node2:', 'nodeS', 'nodeArm:
              'hubWidth': 0.07, 'pressurePSI': 14, 'brakeTorque': f'$={BRAKES}*$mx_frontbrake', 'parkingTorque': 0},
             ['F', 'mx_wheel_F', 'mx_tire_F', 'axl', 'axr', 9999, 'lwl', -1],
             {'radius': round(G.REAR_TYRE_R, 4), 'tireWidth': G.REAR_TYRE_W, 'hubRadius': round(G.REAR_RIM_R, 4),
-             'hubWidth': 0.09, 'pressurePSI': 13,
+             'hubWidth': 0.09, 'pressurePSI': 12,
              # a firmer sidewall at the back, where the wheel felt loose side to side (MadMerick, 30 Dec)
              'wheelSideBeamSpring': 60000, 'wheelSideReinfBeamSpring': 16000, 'brakeTorque': f'$={BRAKES}*(1-$mx_frontbrake)', 'parkingTorque': 450},
             ['R', 'mx_wheel_R', 'mx_tire_R', 'arl', 'arr', 9999, 'lk', -1]]
