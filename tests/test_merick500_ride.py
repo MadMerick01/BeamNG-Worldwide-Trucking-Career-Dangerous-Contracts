@@ -112,22 +112,16 @@ def main():
     assert e['mx_rfore'] > 0.2 and e['mx_p9'] < standing_p9, (e['mx_rfore'], e['mx_p9'], standing_p9)
     # every ram stays inside its travel
     assert all(-1 <= e[f'mx_p{i}'] <= 1 for i in range(1, 14))
-    # Assisted, in the air, stick pushed forward: rider forward, head tube pushed down, fender up
+    # in the air, stick pushed forward: rider forward, head tube pushed down, fender up
     e, p = run(lua, ride, lean=0.0, speed=12, height=2.0, throttle_input=0, mx_fore_input=1)
     assert p['ht'][2] < 0 and p['sbl'][2] > 0, p
     assert e['mx_rfore'] > 0.9 and e['mx_air'] == 1 and e['mx_rstand'] > 0.9, (e['mx_rfore'], e['mx_air'])
-    # Assisted ignores the gas for pitch in the air (the wheel does that for real); Arcade lets it lift the nose
+    # in the air the gas lifts the nose (the old Arcade, now the only way to ride)
     e, p = run(lua, ride, height=2.0, mx_fore_input=0, throttle_input=1)
-    assert abs(p['ht'][2]) < 1, p['ht']
-    ride.setHelp(2)
-    e, p = run(lua, ride, height=2.0, throttle_input=1)
     assert p['ht'][2] > 0 and p['sbl'][2] < 0, p
-    # Realistic: no pushes in the air, whatever the rider does
-    ride.setHelp(0)
-    e, p = run(lua, ride, height=2.0, throttle_input=1, mx_fore_input=-1, mx_side_input=1)
-    assert 'ht' not in p, p
+    # leaning back and right in the air moves the rider all the way back and over
+    e, p = run(lua, ride, height=2.0, throttle_input=0, mx_fore_input=-1, mx_side_input=1)
     assert e['mx_rfore'] < -0.9 and e['mx_rside'] > 0.9, (e['mx_rfore'], e['mx_rside'])
-    ride.setHelp(1)
     # on its side on the ground: a crash
     run(lua, ride, lean=math.radians(85), speed=3, height=0, throttle_input=0, mx_fore_input=0, mx_side_input=0)
     assert lua.globals().world.broke == 'mx_rider' and lua.globals().world.ignition is False
@@ -209,10 +203,11 @@ class Ride(unittest.TestCase):
     def test_the_lean_stick_has_keys_and_sticks(self):
         folder = ROOT / 'vehicles/merick500'
         text = (folder / 'input_actions_merick500.json').read_text()
-        for action in ('mx_fore', 'mx_side', 'mx_fore_fwd', 'mx_fore_back', 'mx_side_left', 'mx_side_right', 'mx_help'):
+        for action in ('mx_fore', 'mx_side', 'mx_fore_fwd', 'mx_fore_back', 'mx_side_left', 'mx_side_right'):
             self.assertIn('"' + action + '"', text)
         keys = json.loads((folder / 'inputmaps/keyboard.json').read_text())['bindings']
-        self.assertEqual({b['control'] for b in keys}, {'numpad8', 'numpad2', 'numpad4', 'numpad6', 'shift n'})
+        self.assertEqual({b['control'] for b in keys}, {'numpad8', 'numpad2', 'numpad4', 'numpad6'})
+        self.assertNotIn('mx_help', text)          # one way to ride now (MadMerick, 30 Dec): no help levels
 
 
 if __name__ == '__main__':
