@@ -355,7 +355,7 @@ From the driver's seat you look over the helm: the screens show the radar, the c
 # merick500 | Merick 500 dirt bike
 The Merick 500 is our own dirt bike, a 1987-style 500 cc two-stroke built for big jumps. This is an early test version, so it isn't for sale and can't carry jobs. Test it for free, once a day, in Mad Merick's Prototype Yard, then Confirm test. It is also in the game's own vehicle selector under Earth Freight.
 It takes the place of your car where it stands. Your car waits there until you press Back to my car. A hard crash costs {heliCrash} and ends the hire. Falling off doesn't: press Ctrl+R to get back on.
-Ride it like any bike: W is the gas, S the brake, A and D steer, and the gears work as usual. The rider balances the bike for you.
+Ride it like any bike: the engine starts by itself (I switches it off and on), W is the gas, S the brake, A and D steer, and the gears work as usual. The rider balances the bike for you.
 The rider is now visible in blue, white and red motocross gear. Their body follows the same physical hip and chest nodes that move the bike: they stand on straights, bumps and jumps, sit into tight corners and at low speed, lean forward on the gas and up hills, and lean back on the brakes and downhill. In a turn they put their weight on the outside peg.
 Numpad 8 and 2 lean the rider forward and back, and 4 and 6 to the sides. A joystick or a controller's right stick does all four with one stick. The further you push, the more you take over. Leaning to a side also steers the bike a little.
 In the air, lean back to lift the front and forward to drop it. Revving the back wheel lifts the front a little and the rear brake drops it, and in Arcade W and S pitch it too.

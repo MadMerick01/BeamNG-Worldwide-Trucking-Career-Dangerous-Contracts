@@ -134,6 +134,12 @@ def main():
 
 
 class Ride(unittest.TestCase):
+    def test_engine_controls_load(self):
+        # Without vehicleController the game adds a dummy: no ignition, throttle or gears, so the bike can't go.
+        part = next(iter(json.loads(JBEAM.read_text()).values()))
+        names = [row[0] for row in part['controller'][1:]]
+        self.assertIn('vehicleController', names)
+
     def test_nothing_jumps_at_spawn(self):
         # The jbeam builds the rider standing: before the first frame every ram must ask for the length it was built at,
         # or the body lurches as the bike appears (MadMerick, 30 Dec: it came apart as it spawned).

@@ -84,8 +84,14 @@ for s, tag, kg in ((G.TOP_S, 'ct', 1.5), (G.BOTTOM_S, 'cb_', 1.5)):
 mirror('re', on_axis(G.AXLE_S - 0.06, G.OFFSET, G.FORK_HALF), 1.4, U_)
 bar_mid = add(on_axis(G.TOP_S, G.OFFSET), (0, 0.06, 0.10))
 node('bm', bar_mid, 1.0, U_)
-mirror('br', add(bar_mid, (0.40, 0.03, 0.02)), 1.2, U_)
-UPPER = ['ctl', 'ctr', 'cbml', 'cbmr', 'rel', 'rer', 'bm', 'brl', 'brr']
+mirror('br', add(bar_mid, (0.40, 0.03, 0.02)), 1.5, U_)
+# The rail ends hang 0.6 m below the clamps, and every other fork node sits almost on the fork's own line, so the
+# forks could swing back like a door: 75 mm under a 15 kg push on each leg, which looked like the legs had come off the clamps
+# (MadMerick, 30 Dec). A node out in front at the number plate and one ahead of the bottom clamp give the forks a
+# wide base front to back, the way the clamps and stiff tubes do on the real bike.
+node('np', add(on_axis(G.TOP_S, G.OFFSET), mul(G.N, 0.30)), 1.5, U_, collision=False)
+node('nf', add(on_axis(G.BOTTOM_S, G.OFFSET), mul(G.N, 0.40)), 1.5, U_, collision=False)
+UPPER = ['ctl', 'ctr', 'cbml', 'cbmr', 'rel', 'rer', 'bm', 'brl', 'brr', 'np', 'nf']
 FORK = dict(JOINT, beamSpring=4.0e5, beamDamp=40)   # light nodes: firmer than this and they shake apart
 pairs(FORK, UPPER, 2.0)
 for n in UPPER:          # held to the head tube at two points: it can only turn about the steering axis
@@ -275,17 +281,22 @@ for tag, sign in [('l', 1), ('r', -1)]:
     node('rk'+tag, (.17*sign,-.10,.96), 3, leg)
     # Two links set reach. Softer diagonals bias the bend without forcing
     # impossible reach at full steering lock or opposite lean.
-    for joint, root, end, pole in [('reln'+tag,'rs'+tag,hand,'rh'+tag),
-                                    ('rk'+tag,'rh'+tag,foot,'rs'+tag)]:
-        beam(dict(BONE, beamSpring=60000), joint, root)
+    for joint, root, end, pole, upper in [('reln'+tag,'rs'+tag,hand,'rh'+tag,60000),
+                                           ('rk'+tag,'rh'+tag,foot,'rs'+tag,150000)]:
+        beam(dict(BONE, beamSpring=upper), joint, root)
         beam(BONE, joint, end)
         beam(GUIDE, joint, pole)
+    # The knee hangs between hip and boot, so on the guides alone it swung freely around that line and the thighs
+    # flopped (MadMerick, 30 Dec). A firm thigh, a firmer pole and a light grip on the tank hold it where a rider's
+    # knee is. The grip lets go with the rest of the rider in a crash.
+    beam(dict(GUIDE, beamSpring=12000, beamDamp=60), 'rk'+tag, 'rt')
+    beam(dict(GUIDE, beamSpring=8000, beamDamp=50, breakGroup=R_), 'rk'+tag, 'tt'+tag)
     RIDER_MESHES['arm'+tag] = [UPPER_BODY, arm, glove]
     RIDER_MESHES['leg'+tag] = [R_, leg, boot]
 
 
 # Lateral guides stop the knees folding through the tank or elbows collapsing inward.
-beam(GUIDE, 'rkl', 'rkr')
+beam(dict(GUIDE, beamSpring=8000, beamDamp=50), 'rkl', 'rkr')
 beam(GUIDE, 'relnl', 'relnr')
 
 LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
@@ -419,7 +430,9 @@ def section():
             ['driver', 0, -.375, 1.81, 85, 'rt', 'rsl', 'rsr', 'rsp',
              {'isInside': False, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}],
         ],
-        'controller': [['fileName'], ['merick500Ride', {}]],
+        # vehicleController is what turns the throttle, clutch, gears and ignition into the engine: without it the
+        # game adds a dummy and the bike can't start or drive (MadMerick, 30 Dec)
+        'controller': [['fileName'], ['vehicleController', {}], ['merick500Ride', {}]],
         'merick500Ride': {'maxLeanDeg': 46, 'help': '$mx_help', 'steerSign': 1,
                       'pose': {k: list(v) for k, v in POSE.items()},
                       'frame': {f: list(P(f)) for f in sorted({l['frame'] for l in LINKS})},
