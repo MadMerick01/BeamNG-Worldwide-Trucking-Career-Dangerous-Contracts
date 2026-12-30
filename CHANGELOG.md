@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 576 · 30 Dec 2026
+
+- **The Merick 500 can record a ride log.** Press numpad 5 on the bike to start recording and again to stop. The bike writes its speed, lean, your controls, how much each tyre spins and slides, how far the suspension moves, how much the back wheel and forks flex, how hard each landing hits and more, 50 times a second, to a file in `merick500_logs` in your BeamNG user folder. Share the file after a ride so the bike's tyres, suspension and balance can be tuned from real riding. Recording only starts when you press the key, and stops by itself after 20 minutes. Saves are not affected.
+
 ## Build 575 · 30 Dec 2026
 
 - **Repairs are now priced by part, like the game's own career.** Each part that's broken, bent or has failed (a flat tyre, a leaking radiator, a dead engine) goes on the bill once, at that part's price, plus the call-out fee. Hitting a part that's already wrecked adds nothing, so a damaged truck's bill no longer keeps climbing. The Repair drawer on the Garage tab lists each damaged part and its price.
