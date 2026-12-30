@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 572 · 30 Dec 2026
+
+- **Recover rig now brings your whole rig back.** Every trailer and dolly within 100 m of your truck comes back behind you, even one that came loose in a crash, along with any trailer carrying part of your job. Stay stopped and each one hitches itself. A loose trailer further away stays where it is, or goes to your base or the depot if it was behind one that came back.
+- **Your trailers hitch themselves when you load a save.** Trailers that were hitched when you saved come back behind your truck and reconnect one at a time while you stand still, so you no longer have to line up every coupling again. If one doesn't hitch, back up to it slowly as before.
+- **Road train trailers come out already hitched.** A trailer or dolly added behind your rig now appears clear of it, is put straight onto the hitch and couples by itself. Before, it could appear inside the trailer ahead and knock your truck and first trailer apart, and backing a first trailer into a dolly could fail and just bend the turntable.
+- Tow car here now reaches your car from up to 100 m away instead of 50 m, giving long road trains room to get past broken bridges. After a tow, the next one waits 60 seconds.
+- Your saves still work. A save made before this build brings its trailers back for you to hitch as before; save once in this build and they hitch themselves from then on.
+
 ## Build 571 · 30 Dec 2026
 
 - **The Merick 500's tyres grip much better on dirt, grass and gravel.** They now behave like knobby motocross tyres, so slides are easier to catch and the back tyre bites harder out of corners. They have a little less grip on tarmac, as real motocross tyres do.
