@@ -45,6 +45,14 @@ M.CHECK_SECONDS = 1
 M.RECOVER_COOLDOWN_SECONDS = 30
 -- After Recover rig moves the truck, for this long its jump back to the road is not a teleport.
 M.RECOVER_GRACE_SECONDS = 15
+-- Recover rig brings back each trailer and dolly of the rig within this many metres of the truck, hitched or not
+-- (the same as the tow's reach), and any with part of the job in it. One left further away stays where it is.
+M.RECOVER_RIG_METRES = 100
+-- Reconnecting: a trailer that comes back behind the truck after a reload (when it was hitched at the save) or
+-- Recover rig is lined up on its hitch and coupled by itself once the truck stands still, RECONNECT_FIRST_SECONDS
+-- after it comes out, at most RECONNECT_TRIES times, RECONNECT_GAP_SECONDS apart. If it doesn't couple, the
+-- player backs up to it as before.
+M.RECONNECT_FIRST_SECONDS, M.RECONNECT_TRIES, M.RECONNECT_GAP_SECONDS = 2, 3, 3
 -- How long a trailer has to spawn after Buy or Bring out before it counts as failed.
 M.SPAWN_SECONDS = 5
 -- After the mod respawns the trailer, for this long a player the game put in it is put back in their car.
@@ -562,9 +570,17 @@ function M.attach(c)
     self.garage:enableDepotAsset(id, false)
   end
 
+  -- t.hitched marks a trailer that was hitched when it went (a save, or Recover rig): it reconnects by
+  -- itself once it is back (watchReconnect). The mark is used once.
+  local function reconnectFrom(self, t, attached)
+    local again = t.hitched and not attached and not self.insideDepotRigHold
+    t.hitched = nil
+    return again and { tries = 0, at = (self.clock or 0) + M.RECONNECT_FIRST_SECONDS } or nil
+  end
+
   local function activateLead(self, t, id, attached)
     self.trailerOut = { id = id, at = self.clock, spawned = true, hitched = attached == true, damage = 0,
-      awaitingHitch = not attached or nil }
+      awaitingHitch = not attached or nil, reconnect = reconnectFrom(self, t, attached) }
     self:settleTrailer(self.trailerOut, attached and M.SETTLE_SECONDS or M.HITCH_GRACE_SECONDS)
     t.stored, t.at = false, nil
     self:readTrailerSpace()
@@ -1158,7 +1174,7 @@ function M.attach(c)
   -- Takes the road train behind the lead out of the world, from element from (1 by default) back,
   -- keeping each trailer's damage. With place, they are stored there; without, they come back
   -- (trainComing) once the lead is out and hitched again.
-  local function takeTrainOff(self, place, from)
+  local function takeTrainOff(self, place, from, reconnect)
     local train = self.train or {}
     from = from or 1
     -- Parked in their order from the front, after the ones already parked.
@@ -1173,7 +1189,7 @@ function M.attach(c)
         el.t.stored, el.t.at = true, place
         table.insert(self.spareTrailers, at, el.t)
       else
-        el.t.stored = false
+        el.t.stored, el.t.hitched = false, reconnect or nil
         self.trainComing = self.trainComing or {}
         table.insert(self.trainComing, 1, el.t)
       end
@@ -1183,7 +1199,7 @@ function M.attach(c)
 
   local function activateTrain(self, t, id, attached)
     local out = { id = id, at = self.clock, spawned = true, hitched = attached == true, damage = 0,
-      awaitingHitch = not attached or nil }
+      awaitingHitch = not attached or nil, reconnect = reconnectFrom(self, t, attached) }
     self:settleTrailer(out, attached and M.SETTLE_SECONDS or M.HITCH_GRACE_SECONDS)
     local snapshot = self.garage.parts and self.garage:parts(id) or nil
     out.space = M.spaceWith(self.garage.cargoStorage and self.garage:cargoStorage(id) or {}, snapshot,
@@ -1213,6 +1229,8 @@ function M.attach(c)
       self.diag:event('train_spawn_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false, nil, why
     end
+    -- A trailer put out behind the rig is there to join it: it couples by itself, as after a reload.
+    t.hitched = t.hitched or not bay
     activateTrain(self, t, id, false)
     return true, bay
   end
@@ -1464,7 +1482,7 @@ function M.attach(c)
           el.out.detachedAt = not attached and self.clock or nil
           self.appliedWeight = nil
           if attached then
-            el.out.awaitingHitch, el.out.settleUntil = nil, nil
+            el.out.awaitingHitch, el.out.settleUntil, el.out.reconnect = nil, nil, nil
             self:settleTrailer(el.out, M.SETTLE_SECONDS, true)
           end
           self.diag:event(attached and 'train_hitched' or 'train_unhitched', tostring(id))
@@ -1591,14 +1609,26 @@ function M.attach(c)
 
   -- Takes the trailer out of the world without storing it: the damage it has stays owed, and it
   -- comes back behind the car (returnTrailer) once the car stands still.
-  local function unhook(self, out)
+  -- With reconnect (Recover rig), each comes back hitched by itself (watchReconnect). With leaveFrom, the road
+  -- train from that element back is too far away to come: it goes to the base (or depot) instead.
+  local function unhook(self, out, reconnect, leaveFrom, leavePlace)
     local t = self.trailer
     t.damage = self:trailerDamage()
     if t.damage <= 0 then t.damage = nil end
+    t.hitched = reconnect or nil
     if self.garage.exists and self.garage:exists(out.id) and self.garage.removeVehicle then self.garage:removeVehicle(out.id) end
+    if leaveFrom then takeTrainOff(self, leavePlace or 'depot', leaveFrom) end
     -- The road train behind it comes back after it.
-    takeTrainOff(self, nil)
+    takeTrainOff(self, nil, nil, reconnect)
     self.trailerOut, self.appliedWeight, self.trailerReturning = nil, nil, true
+  end
+
+  -- Whether the vehicle with id is within RECOVER_RIG_METRES of the truck.
+  local function nearTruck(self, id)
+    local truck = self.ownedParts and self.ownedParts.id
+    if id == nil or truck == nil or not self.garage.vehicleDistance then return false end
+    local d = self.garage:vehicleDistance(truck, id)
+    return d ~= nil and d <= M.RECOVER_RIG_METRES
   end
 
   -- Brings a trailer that is coming back (unhook) out behind the car, with its load, once the car
@@ -1616,7 +1646,8 @@ function M.attach(c)
     if self:spawnTrailer() then
       self:applyWeight(true)
       self:showFlash('delivered', 'TRAILER BACK', 'Your trailer is behind you' .. (inTrailer(self) > 0 and ' with its load' or '')
-        .. ': back up to it slowly and it hitches itself.')
+        .. (self.trailerOut and self.trailerOut.reconnect and ': stay stopped and it hitches itself.'
+          or ': back up to it slowly and it hitches itself.'))
       return
     end
     t.stored, t.at = true, fallbackPlace(self)
@@ -1658,6 +1689,20 @@ function M.attach(c)
       self.recoverFeedback = problem
       return false
     end
+    -- Which of the rig comes along, read where it stands before the truck moves: the lead trailer when it is
+    -- hitched, close by or carrying part of the job, and behind it each one still hitched to it, close by or
+    -- carrying part of the job, up to the first that is none of those.
+    local out = self.trailerOut
+    local trailer = out and (out.hitched or inTrailer(self) > 0 or self.insideDepotRigHold or nearTruck(self, out.id))
+    local leaveFrom
+    if trailer then
+      local shares = self:trainShares(inTrailer(self), self.bulkLoad and goods.get('fuel') or self.load and goods.get(self.load.good))
+      local chained = out.hitched
+      for i, el in ipairs(self.train or {}) do
+        chained = chained and el.out.hitched
+        if not (chained or (shares[i + 1] or 0) > 0 or nearTruck(self, el.out.id)) then leaveFrom = i; break end
+      end
+    end
     local ok, why, detail = self.garage:toRoad()
     if not ok then
       self.recoverFeedback = 'Could not find a road to put your truck on. Try again in a moment.'
@@ -1668,9 +1713,9 @@ function M.attach(c)
     self.recoverUntil = self.recoveredAt + M.RECOVER_GRACE_SECONDS
     -- Its drop onto the road is not damage (workshop.lua).
     if self.startSettle then self:startSettle(true, M.RECOVER_GRACE_SECONDS) end
-    local out = self.trailerOut
-    local trailer = out and (out.hitched or inTrailer(self) > 0 or self.insideDepotRigHold)
-    if trailer then unhook(self, out) end
+    local left = leaveFrom and #(self.train or {}) - leaveFrom + 1 or 0
+    local leavePlace = left > 0 and (self:trailerSpotFree() and 'base' or 'depot') or nil
+    if trailer then unhook(self, out, true, leaveFrom, leavePlace) end
     local restore = self.insideDepotRigHold
     if restore then
       if self.trailer and not self.trailer.stored and not self.trailerOut then self.trailerReturning = true end
@@ -1678,9 +1723,62 @@ function M.attach(c)
       self:finishHomeRig(restore, 'road_recovery', 'Recovering your equipment at the road.')
     end
     self.recoverFeedback = 'Your truck is back on the road.' .. (trailer
-      and ' Stay stopped for a moment and your trailer comes back behind you.' or '')
+      and ' Stay stopped for a moment and your rig comes back behind you and hitches itself.' or '')
+      .. (left > 0 and (' ' .. (left == 1 and 'One trailer was' or (left .. ' trailers were')) .. ' too far away to bring,'
+        .. ' so ' .. (left == 1 and 'it is' or 'they are') .. ' ' .. placeName(leavePlace) .. '.') or '')
     self.diag:event('recovered', trailer and 'with trailer' or 'truck')
     return true
+  end
+
+  -- One trailer's reconnect (out.reconnect) to the vehicle ahead of it (parent). Returns true while it is
+  -- still being tried, so the ones behind it wait.
+  local function reconnect(self, out, parent)
+    local r = out and out.reconnect
+    if not r then return false end
+    if out.hitched or self.insideDepotRigHold then out.reconnect = nil; return false end
+    if (self.clock or 0) < r.at then return true end
+    local vehicle = self.lastSample and self.lastSample.valid and self.lastSample.vehicle
+    if not vehicle or not self.ownedParts or vehicle.id ~= self.ownedParts.id then return true end
+    if self.odometer and self.odometer.stopped and not self.odometer:stopped() then return true end
+    if r.tries >= M.RECONNECT_TRIES then
+      out.reconnect = nil
+      self.trailerFeedback = 'Your trailer did not hitch itself. Back up to it slowly and it hitches.'
+      self.diag:event('reconnect_failed', tostring(out.id), 'W')
+      return false
+    end
+    r.tries, r.at = r.tries + 1, self.clock + M.RECONNECT_GAP_SECONDS
+    -- First lined up on the hitch, as the game puts a coupled trailer, then asked to couple.
+    if r.tries == 1 and self.garage.alignDepotCouplers then
+      self.diag:event('reconnect', tostring(out.id) .. ': ' .. tostring(self.garage:alignDepotCouplers(parent, out.id)))
+    end
+    if self.garage.hitch then self.garage:hitch(out.id, parent) end
+    return true
+  end
+
+  -- Called every tick: reconnects the rig after a reload or Recover rig, the lead trailer first, then each one
+  -- behind it in turn.
+  -- A trailer out that hasn't hitched yet since it came out keeps the game's auto coupling on, for
+  -- HITCH_GRACE_SECONDS, so backing up to it couples (the game's own couple key only works for the truck, so a lead
+  -- trailer backed into a dolly only bent its turntable). One that hitched once is left alone: unhitching works.
+  local function keepArmed(self, out, parent)
+    if not out or out.hitched or not out.awaitingHitch or not self.garage.hitch then return end
+    local now = self.clock or 0
+    if now - (out.at or now) > M.HITCH_GRACE_SECONDS or now < (out.armedAt or -math.huge) + M.RECONNECT_GAP_SECONDS then return end
+    out.armedAt = now
+    self.garage:hitch(out.id, parent)
+  end
+
+  function c:watchReconnect()
+    local out, truck = self.trailerOut, self.ownedParts and self.ownedParts.id
+    if not out or truck == nil or self.insideDepotRigHold then return end
+    if reconnect(self, out, truck) then return end
+    keepArmed(self, out, truck)
+    local parent = out.id
+    for _, el in ipairs(self.train or {}) do
+      if reconnect(self, el.out, parent) then return end
+      keepArmed(self, el.out, parent)
+      parent = el.out.id
+    end
   end
 
   -- Why the trailer out cannot go to place ('base' or 'depot') now, or nil.
@@ -2185,6 +2283,7 @@ function M.attach(c)
         self.appliedWeight = nil
         -- The hitch jolts it as it couples: it settles from here, keeping the damage it has.
         if attached then
+          out.reconnect = nil
           if out.awaitingHitch then out.awaitingHitch, out.settleUntil = nil, nil end
           self:settleTrailer(out, M.SETTLE_SECONDS, true)
         end
@@ -2410,11 +2509,17 @@ function M.attach(c)
   -- The road train behind the lead as Save keeps it (out, or coming back), or nil when there is none.
   function c:savedTrain()
     local list = {}
-    local function keep(t, damage)
+    -- hitched: it was hitched all the way to the truck, so it reconnects by itself after a reload.
+    local function keep(t, damage, hitched)
       list[#list + 1] = { model = t.model, config = t.config, name = t.name, paid = t.paid, maxKg = t.maxKg,
-        damage = damage and damage > 0 and math.min(9007199254740991, damage) or nil, stored = false, assetId = t.assetId, parking = t.parking, parkingSize = t.parkingSize }
+        damage = damage and damage > 0 and math.min(9007199254740991, damage) or nil, stored = false, assetId = t.assetId, parking = t.parking, parkingSize = t.parkingSize,
+        hitched = hitched or nil }
     end
-    for _, el in ipairs(self.train or {}) do keep(el.t, (el.t.damage or 0) + (el.out.damage or 0)) end
+    local chained = self.trailerOut and self.trailerOut.hitched
+    for _, el in ipairs(self.train or {}) do
+      chained = chained and el.out.hitched
+      keep(el.t, (el.t.damage or 0) + (el.out.damage or 0), chained)
+    end
     for _, t in ipairs(self.trainComing or {}) do keep(t, t.damage) end
     return #list > 0 and list or nil
   end
@@ -2426,7 +2531,9 @@ function M.attach(c)
     local damage = self:trailerDamage()
     return { model = t.model, config = t.config, name = t.name, paid = t.paid, maxKg = t.maxKg,
       damage = damage > 0 and math.min(9007199254740991, damage) or nil, stored = t.stored == true,
-      at = t.stored and t.at or nil, assetId = t.assetId, parkingSize = t.parkingSize, parking = t.parking }
+      at = t.stored and t.at or nil, assetId = t.assetId, parkingSize = t.parkingSize, parking = t.parking,
+      -- Hitched to the truck: it reconnects by itself after a reload.
+      hitched = not t.stored and self.trailerOut and self.trailerOut.hitched or nil }
   end
 
   -- The parked trailers as Save keeps them, or nil when there are none.
@@ -2583,7 +2690,8 @@ function M.attach(c)
   end
 end
 
--- A saved trailer, cleaned: { model, config, name, paid, maxKg, damage, stored, at }, or nil when unusable.
+-- A saved trailer, cleaned: { model, config, name, paid, maxKg, damage, stored, at, hitched }, or nil when unusable.
+-- hitched: out and hitched when saved, so it reconnects by itself once it is back.
 function M.clean(t)
   if type(t) ~= 'table' or type(t.model) ~= 'string' or t.model == '' or #t.model > 128 or t.model:find('%c')
       or not ((type(t.config) == 'string' and t.config ~= '' and #t.config <= 512 and not t.config:find('%c'))
@@ -2593,14 +2701,16 @@ function M.clean(t)
       or (t.damage ~= nil and (not finite(t.damage) or t.damage < 0))
       or (t.stored ~= nil and type(t.stored) ~= 'boolean')
       or (t.maxKg ~= nil and (not finite(t.maxKg) or t.maxKg <= 0))
-      or (t.at ~= nil and t.at ~= 'base' and t.at ~= 'depot') then return nil end
+      or (t.at ~= nil and t.at ~= 'base' and t.at ~= 'depot')
+      or (t.hitched ~= nil and type(t.hitched) ~= 'boolean') then return nil end
   local stored = t.stored == true
   -- A trailer saved with parts changed (paid for on a trailer parts bill) keeps its whole config,
   -- which still names the .pc it was sold as; what was paid includes its parts.
   local config = t.config
   return { model = t.model, config = config, name = t.name, paid = t.paid, maxKg = t.maxKg, damage = t.damage,
     stored = stored, at = stored and t.at or nil, assetId = depotFleet.identity(t.assetId),
-    parking = depotFleet.clean(t.parking), parkingSize = depotFleet.cleanSize(t.parkingSize) }
+    parking = depotFleet.clean(t.parking), parkingSize = depotFleet.cleanSize(t.parkingSize),
+    hitched = not stored and t.hitched == true or nil }
 end
 
 return M

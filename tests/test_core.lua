@@ -586,7 +586,7 @@ do
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
   g.damage = 8000; c:tick(0.1)
   local tow = c:view().tow
-  T.check(tow ~= nil and not tow.onFoot, 'the Tow card shows in the car'); T.eq(tow.fee, 500, 'for $500'); T.eq(tow.range, 50, 'within 50 m')
+  T.check(tow ~= nil and not tow.onFoot, 'the Tow card shows in the car'); T.eq(tow.fee, 500, 'for $500'); T.eq(tow.range, 100, 'within 100 m')
   T.check(not tow.allowed and tow.getOutAllowed, 'get out first')
   T.check(not c:towHere(), 'not from inside the car'); T.eq(c:view().repairFeedback, 'Get out of your car first.', 'told so')
   -- Getting out spawns the unicycle: it is not a car being bought, and nothing about the car changes.
@@ -600,11 +600,11 @@ do
   a.pose = location.destination(c.lastSample, 90, 40); for _ = 1, 10 do c:tick(1) end
   T.eq(c.profile.progression.totalDistanceKm, km, 'walking is not driving')
   -- Too far, then close enough.
-  g.carAway = 80; c:tick(0.1)
-  T.check(not c:view().tow.allowed, 'too far'); T.eq(c:view().tow.distance, 80, 'the distance is shown')
-  T.check(not c:towHere(), 'refused'); T.check(c:view().repairFeedback:find('80 m away', 1, true), 'told how far')
-  g.carAway = 40; c:tick(0.1)
-  T.check(c:view().tow.allowed, 'within 50 m')
+  g.carAway = 130; c:tick(0.1)
+  T.check(not c:view().tow.allowed, 'too far'); T.eq(c:view().tow.distance, 130, 'the distance is shown')
+  T.check(not c:towHere(), 'refused'); T.check(c:view().repairFeedback:find('130 m away', 1, true), 'told how far')
+  g.carAway = 90; c:tick(0.1)
+  T.check(c:view().tow.allowed, 'within 100 m')
   local balance = c:view().balance
   T.check(not c:towHere(), 'asks first'); T.check(c:view().tow.armed, 'armed')
   -- The car was 1 in the fixture; the tow puts the player back in it, and the game resets it.
@@ -631,9 +631,14 @@ do
   T.eq(c:view().flash.title, 'REPAIR STILL OWED', 'told so'); T.check(c:view().flash.text:find('Towing', 1, true), 'by the tow')
   T.check(not c:view().onFoot, 'back in the car'); T.eq(c.pendingCar, nil, 'no car bill'); T.eq(c:view().garageLocked, nil, 'garage open')
   local parked = #g.parked; c:tick(0.1); T.eq(#g.parked, parked, 'not held while in it'); T.check(g.unparked > 0, 'given back to traffic')
+  -- The next tow waits a minute, so towing again and again is no way to travel.
+  c:getOut(); g.vehicleId, a.vehicle, g.carAway = 99, { id = 99, model = 'unicycle' }, 10; c:tick(0.1)
+  T.check(not c:view().tow.allowed, 'not straight away'); T.check(c:view().tow.problem:find('before towing again', 1, true), 'told to wait')
+  T.check(not c:towHere(), 'refused'); T.eq(g.tows, 1, 'not towed')
+  c.towedAt = c.clock - W.TOW_WAIT_SECONDS; c:tick(0.1)
+  T.check(c:view().tow.allowed, 'allowed a minute later')
   -- Short of $500: the tow still works, and the fee is owed.
   c.profile.progression.balance = 300
-  c:getOut(); g.vehicleId, a.vehicle, g.carAway = 99, { id = 99, model = 'unicycle' }, 10; c:tick(0.1)
   T.check(c:view().tow.short, 'short of the fee')
   c:towHere(); g.vehicleId = 1; T.check(c:towHere(), 'towed anyway'); a.vehicle = { id = 1, model = 'pickup' }; c:tick(0.1)
   T.eq(c:view().balance, 300, 'nothing taken'); T.eq(c:view().tow.owed, 500, '$500 owed')
@@ -647,6 +652,7 @@ do
   T.check(c:view().tow.payAllowed, 'can pay'); T.check(c:payTow(), 'paid')
   T.eq(c:view().balance, 400, '$500 taken'); T.eq(c:view().tow.owed, nil, 'nothing owed'); T.eq(c:view().garageLocked, nil, 'garage open again')
   -- A tow the game refuses costs nothing.
+  c.towedAt = nil
   c:getOut(); g.vehicleId, a.vehicle, g.towFails = 99, { id = 99, model = 'unicycle' }, true; c:tick(0.1)
   c:towHere(); T.check(not c:towHere(), 'refused'); T.eq(c:view().balance, 400, 'not charged'); T.eq(c:towOwed(), 0, 'nothing owed')
   W.TOW_FEE = 0

@@ -58,7 +58,8 @@ do
   T.eq(g.trailerRepairs, 0, 'not while it is still dropping onto its legs')
   F.advance(c, TR.SETTLE_SECONDS)
   T.eq(g.trailerRepairs, 1, 'mended once it stands')
-  T.eq(hitches, 1, 'and asked to hitch again')
+  -- (Auto coupling is also kept on while it waits to hitch for the first time, so it may be asked more than once.)
+  T.check(hitches >= 1, 'and asked to hitch again')
   T.eq(c:trailerDamage(), 1000, 'it still owes its earlier repair, nothing more')
   T.eq(g.vehicleId, 1, 'the player stays in their car')
   for _ = 1, TR.MENDS + 2 do

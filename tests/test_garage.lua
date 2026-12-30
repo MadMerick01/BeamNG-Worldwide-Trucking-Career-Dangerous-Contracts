@@ -296,6 +296,7 @@ do
   }))
   T.eq(tg:spawnTrailer('flatbed', 'vehicles/flatbed/long.pc'), 42, 'the trailer spawned')
   T.eq(spawned.options.config, 'vehicles/flatbed/long.pc', 'its config'); T.eq(spawned.options.autoEnterVehicle, false, 'the player stays in the car')
+  T.near(spawned.options.pos.y, -(2 + G.TRAILER_CLEAR), 1e-9, 'first put down clear of the car')
   T.near(teleported.y, -(2 + G.TRAILER_GAP + 4), 1e-9, 'nose up to the car tail'); T.eq(teleported.x, 0, 'straight behind')
   T.check(commands[1]:find('activateAutoCoupling') and commands[2]:find('activateAutoCoupling'), 'both asked to couple')
   local storage = tg:cargoStorage(42)

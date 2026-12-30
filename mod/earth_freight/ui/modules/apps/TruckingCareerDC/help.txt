@@ -77,6 +77,7 @@ Some jobs have no road at the end: follow the needle on the dash and stop close 
 The dash keeps a needle turning toward your job's drop-off the whole way there, or toward the town's pickup point, and the cards under it point to a Mayday run.
 Abandoning a job costs {abandonFee}. Teleporting with a job on board cancels it for the same fee.
 Fell through the ground, or stuck? Press ⋯ on the dash, then Stuck? and Recover rig, or press Recover rig on the tool board at the top of the Garage tab. Your truck goes back to the last road it was on, for free, and keeps its job. You can use it every {recoverSeconds} seconds.
+Recover rig brings your whole rig back behind you: every trailer and dolly within {recoverRigMetres} m of your truck, hitched or not, and any with part of your job in it. Stay stopped and each one hitches itself. A loose trailer further away stays where it is, or goes to your base or the depot if it was behind one that comes back.
 If your trailer falls out of the world with part of your job in it, the job is kept. Stop on the road and the trailer comes back behind you with its load.
 
 On a job out of town, the Jobs page opens on a map of the way: you, your drop-off (the green pin) and any roadside opportunity (blue, amber or gold). Click a pin to set the GPS there.
@@ -190,9 +191,10 @@ Extra boxes add room, but no job puts more on a trailer than its own weight limi
 A semi truck with a fifth wheel can pull two trailers. At a physical depot, connect your owned equipment in order. Use Add to rig on Your trailers if you need the manual control.
 For an A-double, add your dolly first, then the second trailer behind it. For a B-double, the first trailer has its own fifth wheel, so the second hitches straight to it.
 The dolly comes with the base game: buy one at the Trailer Yard. It takes no trailer slot.
-Back up slowly and each one hitches itself. A job fills each trailer the same share of its room, then your truck. You can't deliver until every trailer with part of the load is hitched.
+Each trailer you add comes out on the hitch and couples by itself. If one doesn't, back up slowly and it hitches. A job fills each trailer the same share of its room, then your truck. You can't deliver until every trailer with part of the load is hitched.
 Add to rig and Park are free at your base. Away from it the haulier charges as for one trailer, and without a base the depot does.
 Storing your first trailer takes the whole road train with it. After Recover rig or a reload, the road train comes back behind your first trailer once it is hitched and you stand still.
+When you load a save, trailers that were hitched when you saved come back behind your truck and hitch themselves, one at a time, while you stand still. If one doesn't, back up to it slowly and it hitches.
 Finish your job before you add or park a trailer: the load is split between them when you take it.
 
 # repair | Repairs, towing, insurance and fuel
@@ -202,7 +204,7 @@ A crash is a hard hit that jolts the truck, and one accident counts once, howeve
 To fix crash damage, stop, then reset the truck, or press Condition and repairs on the Garage tab, then Repair. Both are free. A flat tyre is fixed the same way.
 Other damage, like small knocks or a part that breaks, such as the clutch, is a normal repair. Press Repair, then Get repair quote, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off. Resetting with that damage on the truck charges the same repair.
 Resetting while you're moving counts as a crash, so pull up first.
-Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job.
+Stuck? Press ⋯ on the dash, then Stuck? and Get out. Walk to a clear, flat spot within {towRange} m of your car and press Tow car here, which stays under the dash while you're on foot. You keep your job. After a tow, the next one waits {towWaitSeconds} seconds.
 The game's reset puts your truck back where you last loaded or delivered a job, if that's newer than your last reset, so your trailers are still there.
 Dangerous contracts keep their own rules: repairs cost money there, and after a serious crash you can claim insurance, which fixes your car but loses the contract. A claim costs at least {insuranceMin}, and more the richer you are.
 If you're short, what you owe comes out of your next deliveries, {debtShare} of each, and buying is off until it's paid.

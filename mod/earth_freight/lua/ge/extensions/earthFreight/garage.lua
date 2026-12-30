@@ -763,6 +763,18 @@ function M.new(environment)
     return read and type(d) == 'number' and d == d and d or nil
   end
 
+  -- How far apart the vehicles with ids a and b stand, in metres; nil when unreadable.
+  function g:vehicleDistance(a, b)
+    local okA, va = pcall(env.objectById, a)
+    local okB, vb = pcall(env.objectById, b)
+    if not okA or not okB or not va or not vb then return nil end
+    local read, d = pcall(function()
+      local p, q = va:getPosition(), vb:getPosition()
+      return math.sqrt((p.x - q.x) ^ 2 + (p.y - q.y) ^ 2 + (p.z - q.z) ^ 2)
+    end)
+    return read and type(d) == 'number' and d == d and d or nil
+  end
+
   -- Tows the car with this id to the player on foot: it is put down on its wheels TOW_AHEAD metres
   -- in front of them, by the game's safe teleport, which keeps it clear of walls and other cars,
   -- and the player is put back in it. Returns true once the car was moved.
@@ -1152,6 +1164,10 @@ function M.new(environment)
   M.TRAILER_GAP = 1
   -- A trailer whose length cannot be read is put this far behind the car's middle.
   M.TRAILER_BACK = 12
+  -- A new trailer first appears this far behind the tail of the vehicle ahead, clear of the rig, before it is
+  -- moved up to it. Put down any closer, a long trailer appeared inside the one ahead for a moment and knocked the
+  -- truck and lead trailer apart (PF95's road train, 30 Dec).
+  M.TRAILER_CLEAR = 30
 
   -- Spawns a trailer config (a .pc path) behind the player vehicle, facing the same way, and asks
   -- both to couple once it is close. The player stays in their car. Returns the trailer's id once
@@ -1173,7 +1189,7 @@ function M.new(environment)
       local size = math.sqrt(dx * dx + dy * dy)
       if size < 1e-3 then dx, dy, size = 0, 1, 1 end
       dx, dy = dx / size, dy / size
-      local back = M.TRAILER_BACK
+      local back = (length(car) or M.TRAILER_BACK * 2) / 2 + M.TRAILER_CLEAR
       local rotation = env.upright(env.point(dx, dy, 0))
       local trailer = vehicles.spawnNewVehicle(model, { config = config, pos = env.point(at.x - dx * back, at.y - dy * back, at.z + 0.5),
         rot = rotation, autoEnterVehicle = false, cling = true })
@@ -1195,6 +1211,9 @@ function M.new(environment)
     local _, nowId = current()
     if nowId == result and player then pcall(env.enter, player) end
     if beforeHitch then beforeHitch(result) end
+    -- Then onto the hitch ahead, as the game puts a coupled trailer (its multi-vehicle spawn does the same), so it
+    -- couples straight away. Where the couplers can't be read, it stays nose to tail and the player backs up to it.
+    g:alignDepotCouplers(behindId or car:getID(), result)
     g:hitch(result, behindId)
     return result
   end
@@ -1202,7 +1221,8 @@ function M.new(environment)
   -- Asks the trailer and the player vehicle to couple as soon as their hitches touch, as the game's
   -- couple key does. Returns true once asked.
   -- With otherId, the trailer and that vehicle (the one ahead of it in a road train) instead.
-  -- Match the engine's native coupled-node placement for the first settled restore attempt.
+  -- Match the engine's native coupled-node placement: used for a new trailer, the first settled depot restore
+  -- attempt and a trailer reconnecting after a reload or Recover rig.
   function g:alignDepotCouplers(parentId, childId)
     local ok, result = pcall(function()
       local vehicles, spawn = env.vehicles(), env.spawn()
