@@ -137,7 +137,7 @@ function M.attach(c)
     if self.settleOff then return end
     local carried = 0
     if keep and self.garage then
-      local now = self:vehicleDamage()
+      local now = self:beamDamage()
       carried = now and now.damage or 0
     end
     local untilAt = (self.clock or 0) + (seconds or M.SETTLE_SECONDS)
@@ -148,7 +148,7 @@ function M.attach(c)
   -- The player vehicle's damage as the game reads it, less what it picked up settling after its
   -- last spawn, reset or change of load, and less the slow creep with no hit behind it (crashCover
   -- watchCreep). While it settles, it keeps the damage it had before.
-  function c:vehicleDamage()
+  function c:beamDamage()
     local vehicle, why = self.garage:inspect()
     if not vehicle then return nil, why end
     local creep = self.creep and self.creep.id == vehicle.id and self.creep.damage or 0
@@ -158,6 +158,16 @@ function M.attach(c)
     local base = self.settleBaseline
     local offset = (base and base.id == vehicle.id and base.damage or 0) + creep
     return { id = vehicle.id, damage = math.max(0, vehicle.damage - offset), speed = vehicle.speed }
+  end
+
+  -- The player vehicle's damage to bill, in points: its damaged parts, each once (partBill.lua), or, when the game
+  -- gives no part data, the damage reading (beamDamage). Crashes are found from beamDamage.
+  function c:vehicleDamage()
+    local vehicle, why = self:beamDamage()
+    if not vehicle then return nil, why end
+    local points = self.partBillPoints and self:partBillPoints(vehicle.id, self:carValueOf(vehicle.id))
+    if points then vehicle.damage = points end
+    return vehicle
   end
 
   -- What the player's own car is worth, when vehicleId is that car: its price plus the parts
@@ -1488,9 +1498,11 @@ function M.attach(c)
       if self:checkParts() then self.partsCheckDue, self.ourRespawn, self.rawDamage, self.insuredStash = false, nil, nil, nil end
       return
     end
+    self:watchPartBill()
     self:watchCreep()
     self:watchResets()
-    self:watchCrashes(self.rawDamage)
+    self:watchInsured(self.rawDamage)
+    self:watchCrashes(self.rawDamage and self:beamDamage() or nil)
     self:watchPhoto()
     local inspected = self:inspectDamage()
     if inspected then self.lastDamage = inspected end

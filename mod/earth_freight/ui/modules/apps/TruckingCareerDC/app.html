@@ -1872,6 +1872,7 @@
             <div ng-if="data.repairOwed > 0">Repair still owed: ${{data.repairOwed | number:0}}</div>
             <div ng-if="data.crashCover" style="font-size:13px;color:#6fcf97;">Crash damage is insured: stop and reset, or press Repair, and it's fixed for free. Each crash costs {{data.crashCover.percent}}% of the job's pay at delivery (at most {{data.crashCover.maxPercent}}%), or ${{data.crashCover.noJobFee | number:0}} with no job on. Other damage, like small knocks or a broken clutch, is a normal repair you pay for, and resetting with it on the truck charges that repair.</div>
             <div ng-if="data.repairQuote != null">Repair quote: ${{data.repairQuote | number:0}}</div>
+            <div ng-if="data.repairParts" style="font-size:13px;color:#c9d6d2;"><div>Damaged parts, each charged once:</div><div ng-repeat="p in data.repairParts" class="ef-line">{{p.name}}: <span ng-if="!p.insured">${{p.price | number:0}}</span><span ng-if="p.insured" style="color:#6fcf97;">crash, insured</span></div></div>
             <div ng-if="data.repairAtHome" style="font-size:13px;color:#6fcf97;">You are at your base: repairs are half price.</div>
             <div ng-if="!(data.repairOwed > 0) && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;">Get a quote to price the damage to the car you are in.</div>
             <div style="display:flex;gap:8px;margin-top:4px;">
