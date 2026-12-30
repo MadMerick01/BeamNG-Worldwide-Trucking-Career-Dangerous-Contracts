@@ -207,6 +207,14 @@ function F.garage()
     return id
   end
   function g:exists(id) return self.trailers[id] ~= nil end
+  -- Coupling: hitch asks a trailer and the vehicle ahead (otherId, or the car) to couple, as the couple key does;
+  -- alignDepotCouplers lines a trailer up on the hitch ahead. Both are recorded; tests couple with couplerChanged.
+  g.hitches, g.alignments = {}, {}
+  function g:hitch(id, otherId) self.hitches[#self.hitches + 1] = { id = id, other = otherId }; return true end
+  function g:alignDepotCouplers(parent, child) self.alignments[#self.alignments + 1] = { parent = parent, child = child }; return 'aligned' end
+  -- How far a vehicle stands from another: trailers 5 m off unless a test sets distances[id].
+  g.distances = {}
+  function g:vehicleDistance(a, b) return self.distances[b] or (self.trailers[b] and 5 or nil) end
   -- A game tanker's Load Volume setting: tests give a trailer one with trailers[id].loadVolume = { name, max, value }.
   g.loadVolumeSets = {}
   function g:loadVolume(id)

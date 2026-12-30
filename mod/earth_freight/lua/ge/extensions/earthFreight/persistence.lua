@@ -453,7 +453,7 @@ function M.validate(s)
       local config = plainConfig(raw.config)
       if not config then return nil end
       raw = { model = raw.model, config = config, name = raw.name, paid = raw.paid, maxKg = raw.maxKg, damage = raw.damage,
-        stored = raw.stored, at = raw.at }
+        stored = raw.stored, at = raw.at, hitched = raw.hitched }
     end
     local trailer = trailers.clean(raw)
     if trailer then trailer.assetId, trailer.parking, trailer.parkingSize = assetId, parking, size end

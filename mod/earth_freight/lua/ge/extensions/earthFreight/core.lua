@@ -3691,6 +3691,7 @@ function M.new(deps)
     self:checkDepotSpawnHeight()
     self:watchTrailer()
     self:watchTrain()
+    self:watchReconnect()
     self:watchHomeRig()
     self:reconcileDepotCoupling()
     self:watchTrailerBill()
@@ -4728,7 +4729,8 @@ function M.new(deps)
       trailerStartSlots = trailers.START_SLOTS, trailerBaseSlots = trailers.BASE_SLOTS, trailerBoughtSlots = trailers.BOUGHT_SLOTS,
       trailerSlotPrice = dollars(trailers.SLOT_PRICE),
       towRange = workshop.TOW_RANGE, insuranceMin = dollars(workshop.INSURANCE_FEE), debtShare = percent(workshop.DEBT_SHARE),
-      recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS,
+      recoverSeconds = trailers.RECOVER_COOLDOWN_SECONDS, recoverRigMetres = trailers.RECOVER_RIG_METRES,
+      towWaitSeconds = workshop.TOW_WAIT_SECONDS,
       abandonFee = dollars(jobs.ABANDON_FEE), longHaulMinKm = jobs.LONG_HAUL[1], longHaulMaxKm = jobs.LONG_HAUL[2], longHauls = jobs.LONG_HAULS, jobRounds = jobs.ROUNDS,
       heliFee = dollars(heli.HIRE_FEE), testPay = dollars(heli.TEST_PAY), testMinutes = math.floor(heli.TEST_SECONDS / 60), heliCrash = dollars(heli.CRASH_FEE), runwayMetres = heli.RUNWAY_METRES, rocketClearMetres = heli.CLEAR_METRES,
       -- Hire EF-5 Kelpie (kelpie.lua).

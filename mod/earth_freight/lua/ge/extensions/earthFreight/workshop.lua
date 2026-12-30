@@ -48,9 +48,12 @@ M.DEBT_SHARE = 0.5
 M.ROAD_SECONDS, M.GRACE_SECONDS = 1.5, 10
 -- Tow: on foot, within TOW_RANGE metres of the car, the player pays TOW_FEE to have it brought to
 -- them. Short of the fee, it is owed instead, and parts and cars cannot be bought until it is paid.
--- Towing is free for now: with no fee, nothing is charged or owed.
+-- Towing is free for now: with no fee, nothing is charged or owed. TOW_RANGE is 100 m so a long road train
+-- has room to clear a broken bridge in BeamNG.Earth (MadMerick, 30 Dec). After a tow the next one waits
+-- TOW_WAIT_SECONDS, so walking ahead and towing again is no way to travel.
 M.TOW_FEE = 0
-M.TOW_RANGE = 50
+M.TOW_RANGE = 100
+M.TOW_WAIT_SECONDS = 60
 -- A drop in the car's damage bigger than this, with no repair or respawn, is the game resetting it.
 M.RESET_DAMAGE_DROP = 1
 -- After the car is spawned or reset, or its load's weight goes on, it drops onto its springs and
@@ -557,6 +560,8 @@ function M.attach(c)
     if self.pendingParts or self.pendingCar or self.pendingTrailerParts or self.pendingTrailer then return 'Pay for your changes or undo them first.' end
     if self.insurancePending then return 'Your insurance claim is going through.' end
     if not self.onFoot then return 'Get out of your car first.' end
+    local wait = self.towedAt and M.TOW_WAIT_SECONDS - ((self.clock or 0) - self.towedAt)
+    if wait and wait > 0 then return 'Wait ' .. math.ceil(wait) .. ' seconds before towing again.' end
     local away = self:carDistance()
     if not away then return 'Could not find your car. Walk back to it and try again.' end
     if away > M.TOW_RANGE then
