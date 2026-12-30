@@ -13,7 +13,13 @@
 -- The insured damage is self.insured ({ id, damage }): the crash hits since the truck was last fixed.
 -- A crash is CRASH_DAMAGE of new damage within CRASH_SECONDS: a sudden hit. Damage that creeps up slowly, as a heavy
 -- truck's frame and springs settle under its load and trailers, is no crash (Hobo, 24 Dec: 7 crashes for one light
--- post on a road train). Dangerous contracts
+-- post on a road train). The hit must also come with an impact: the truck's speed changing by IMPACT_SPEED within
+-- IMPACT_SECONDS, harder than any braking. Damage with no impact, such as a loaded fifth wheel bending as a heavy
+-- trailer couples or as the rig drives, is no crash (JAGUZZ1, 30 Dec: 18 crashes, 30% of a $564,630 job, for
+-- hitching a trailer). It is a normal repair if anything. Hitching any trailer to the truck (attachHitchJolt) lets
+-- the truck settle for HITCH_SETTLE_SECONDS, as a trailer does: the jolt of coupling is never billed.
+-- One crash is one crash: hits that keep coming within INCIDENT_SECONDS of the last (a truck rolling down a bank,
+-- a trailer slamming into the cab) are insured with it but not counted again. Dangerous contracts
 -- (a job with a contract, the desert run included) keep their own rules: nothing here applies on one, and repairs are
 -- priced as before. attach(c) adds these methods to a controller made by core.new.
 local pricing = require('earthFreight/pricing')
@@ -23,6 +29,11 @@ local M = {}
 -- at their price and the insurance claim after a serious crash.
 M.ON = true
 M.CRASH_DAMAGE, M.CRASH_SECONDS = 1000, 2
+-- An impact: the truck's speed changing by this many metres a second (3 m/s is about 11 km/h or 7 mph) within this
+-- many seconds. Even a hard stop of a car takes about half a second to lose that much.
+M.IMPACT_SPEED, M.IMPACT_SECONDS = 3, 0.35
+M.INCIDENT_SECONDS = 5
+M.HITCH_SETTLE_SECONDS = 6
 M.JOB_SHARE, M.MAX_JOB_SHARE = 0.10, 0.30
 M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
 -- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
@@ -174,9 +185,19 @@ function M.attach(c)
     self:autoSaveSoon('your repair')
   end
 
-  -- Called every tick with the truck's damage reading (as vehicleDamage gives it): counts a crash when the damage rose
-  -- by CRASH_DAMAGE or more within the last CRASH_SECONDS. The readings of that window are kept; after a crash, or a
-  -- lower reading (a reset, a repair, a new car), it starts again from the reading now.
+  -- A trailer, dolly or another vehicle hitched to the truck or its rig (trailers.lua couplerChanged): the coupling
+  -- jolts the truck and its fifth wheel takes the trailer's weight, so it settles for HITCH_SETTLE_SECONDS, keeping
+  -- the damage it had. Only hitching: a trailer torn off in a crash must not hide the crash.
+  function c:attachHitchJolt()
+    if self.startSettle then self:startSettle(true, M.HITCH_SETTLE_SECONDS) end
+    self.crashWindow = nil
+  end
+
+  -- Called every tick with the truck's damage reading (as vehicleDamage gives it, with its speed): counts a crash
+  -- when the damage rose by CRASH_DAMAGE or more within the last CRASH_SECONDS and the truck took an impact in that
+  -- time. The readings of that window are kept; after a crash, or a lower reading (a reset, a repair, a new car), it
+  -- starts again from the reading now. A hit within INCIDENT_SECONDS of the last crash's last hit is part of it.
+  -- When the game gives no speed, any sudden hit counts, as before.
   function c:watchCrashes(raw)
     local owned = self.ownedParts
     if not raw or not owned or raw.id ~= owned.id or self.hire or self.onFoot or self.ourRespawn
@@ -187,26 +208,50 @@ function M.attach(c)
     local now = self.clock or 0
     local window = self.crashWindow
     if not window or window.id ~= raw.id then
-      self.crashWindow = { id = raw.id, readings = { { at = now, damage = raw.damage } } }
+      self.crashWindow = { id = raw.id, readings = { { at = now, damage = raw.damage, speed = raw.speed } } }
       return
     end
+    local keep = math.max(M.CRASH_SECONDS, M.IMPACT_SECONDS)
     local kept, lowest = {}, raw.damage
     for _, r in ipairs(window.readings) do
-      if now - r.at <= M.CRASH_SECONDS then
+      if now - r.at <= keep then
         kept[#kept + 1] = r
-        lowest = math.min(lowest, r.damage)
+        if now - r.at <= M.CRASH_SECONDS then lowest = math.min(lowest, r.damage) end
       end
     end
     local last = window.readings[#window.readings]
-    if last and raw.damage < last.damage then kept, lowest = {}, raw.damage end
-    kept[#kept + 1] = { at = now, damage = raw.damage }
+    -- A lower reading (a reset, a repair) ends any crash going on: the next hit is a new one.
+    if last and raw.damage < last.damage then kept, lowest, window.incidentUntil = {}, raw.damage, nil end
+    kept[#kept + 1] = { at = now, damage = raw.damage, speed = raw.speed }
     window.readings = kept
-    local hit = raw.damage - lowest
-    if hit >= M.CRASH_DAMAGE then
-      window.readings = { { at = now, damage = raw.damage } }
-      self.insured = { id = raw.id, damage = math.min(raw.damage, self:insuredFor(raw.id) + hit) }
-      self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
+    -- An impact: the speed changed by IMPACT_SPEED within IMPACT_SECONDS. No speed known: any hit is one.
+    if raw.speed ~= nil then
+      local slow, fast = raw.speed, raw.speed
+      for _, r in ipairs(kept) do
+        if r.speed ~= nil and now - r.at <= M.IMPACT_SECONDS then slow, fast = math.min(slow, r.speed), math.max(fast, r.speed) end
+      end
+      if fast - slow >= M.IMPACT_SPEED then window.impactAt = now end
     end
+    local hit = raw.damage - lowest
+    if hit < M.CRASH_DAMAGE then return end
+    local impact = raw.speed == nil or (window.impactAt ~= nil and now - window.impactAt <= M.CRASH_SECONDS)
+    if not impact then
+      -- Logged once a window, so a log shows damage the game gave with no crash behind it.
+      if not window.noImpactLogged then
+        window.noImpactLogged = true
+        self.diag:event('crash_ignored', string.format('%.0f in %gs with no impact, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
+      end
+      return
+    end
+    window.readings, window.noImpactLogged = { { at = now, damage = raw.damage, speed = raw.speed } }, nil
+    self.insured = { id = raw.id, damage = math.min(raw.damage, self:insuredFor(raw.id) + hit) }
+    if window.incidentUntil and now <= window.incidentUntil then
+      window.incidentUntil = now + M.INCIDENT_SECONDS
+      self.diag:event('crash_same', string.format('%.0f more in the same crash, %s', hit, tostring(owned.model)))
+      return
+    end
+    window.incidentUntil = now + M.INCIDENT_SECONDS
+    self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
   end
 
   -- For the Garage tab: what crash cover costs, or nil when it doesn't apply.

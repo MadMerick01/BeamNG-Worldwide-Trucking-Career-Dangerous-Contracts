@@ -152,7 +152,7 @@ function M.attach(c)
     end
     local base = self.settleBaseline
     local offset = base and base.id == vehicle.id and base.damage or 0
-    return { id = vehicle.id, damage = math.max(0, vehicle.damage - offset) }
+    return { id = vehicle.id, damage = math.max(0, vehicle.damage - offset), speed = vehicle.speed }
   end
 
   -- What the player's own car is worth, when vehicleId is that car: its price plus the parts

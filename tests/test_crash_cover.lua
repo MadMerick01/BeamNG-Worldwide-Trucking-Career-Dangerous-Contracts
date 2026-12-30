@@ -50,6 +50,10 @@ do
   T.check(c:view().flash.text:find('comes off this job', 1, true), 'that it comes off the pay')
   T.eq(c:view().crashes.cut, cover.jobCut(pay, 1), 'the job card shows the cut')
   T.eq(c:view().insurance, nil, 'no claim to make'); T.eq(c:view().repairOwed, nil, 'no repair owed')
+  -- Hits that keep coming straight after are the same crash (JAGUZZ1, 30 Dec: 18 crashes on one job).
+  g.damage = 3000; c:tick(0.5); g.damage = 4500; c:tick(1)
+  T.eq(c.load.crashes, 1, 'more hits within seconds are the same crash')
+  for _ = 1, 6 do c:tick(1) end
   -- One big crash counts once.
   g.damage = 40000; c:tick(0.1); c:tick(0.1)
   T.eq(c.load.crashes, 2, 'a big crash is one crash')
@@ -136,6 +140,56 @@ do
   g.damage = 5000; c:tick(0.1)
   T.eq(c:view().balance, 0, 'took what there was'); T.eq(c:insuranceOwed(), fee - 30, 'the rest is owed')
   T.check(c:view().insuranceDebt ~= nil, 'shown as insurance debt')
+end
+
+-- A crash needs an impact (JAGUZZ1, 30 Dec: 18 crashes, 30% of a $564,630 job, with no crash). Damage that jumps
+-- while the truck's speed barely changes, as on hitching a trailer, is no crash; hitching settles the truck.
+do
+  local c, _, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
+  g.speed = 20; for _ = 1, 3 do c:tick(0.1) end
+  -- Damage jumps at a steady speed, again and again: no crash.
+  for _ = 1, 18 do g.damage = g.damage + 1500; c:tick(0.1); c:tick(1); c:tick(1) end
+  T.eq(c.load.crashes, nil, 'damage with no impact is no crash')
+  local damage = g.damage
+  -- Hard braking is no impact either.
+  for i = 1, 10 do g.speed = 20 - i * 0.6; g.damage = g.damage + 150; c:tick(0.1) end
+  T.eq(c.load.crashes, nil, 'hard braking is no crash')
+  for _ = 1, 3 do c:tick(1) end
+  -- A real impact: the truck stops dead as the damage comes.
+  g.speed = 20; c:tick(0.1); c:tick(0.1)
+  g.speed = 2; g.damage = g.damage + 2500; c:tick(0.1)
+  T.eq(c.load.crashes, 1, 'an impact with damage is a crash')
+  -- The damage can come a moment after the impact.
+  for _ = 1, 8 do c:tick(1) end
+  g.speed = 15; c:tick(0.1); c:tick(0.1); g.speed = 9; c:tick(0.1)
+  g.damage = g.damage + 2000; c:tick(0.3)
+  T.eq(c.load.crashes, 2, 'damage just after an impact is a crash')
+  T.check(damage > 0, 'the jumps were real damage')
+  g.speed = nil
+end
+
+-- Hitching a trailer: the jolt is no crash, and the damage it gives is not billed.
+do
+  local c, _, _, g = F.controller({ settle = true })
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  for _ = 1, 8 do c:tick(1) end
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
+  for _ = 1, 8 do c:tick(1) end
+  g.speed = 0; c:tick(0.1)
+  c.load.crashes = 2
+  local before = c:vehicleDamage().damage
+  c:couplerChanged(1, 777, true)
+  g.speed = 3.5; c:tick(0.05); g.speed = 0; g.damage = g.damage + 3000; c:tick(0.05)
+  for _ = 1, 10 do c:tick(1) end
+  T.eq(c.load.crashes, 2, 'hitching is no crash')
+  T.eq(c:vehicleDamage().damage, before, 'and its damage is not billed')
+  -- Coming off the hitch settles nothing: a trailer torn off in a crash can't hide it.
+  c:couplerChanged(1, 777, false)
+  g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 4000; c:tick(0.1)
+  T.eq(c.load.crashes, 3, 'a crash as the trailer comes off counts')
+  g.speed = nil
 end
 
 -- Saved, the uninsured repair stays owed with the car; an older save's unpaid repairs are written off once.

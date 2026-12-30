@@ -148,8 +148,10 @@ function M.new(environment)
     return vehicle, id
   end
 
-  -- Returns { id, damage } for the player vehicle, or for the vehicle with carId (the parked car
-  -- while the player is on foot), or nil and a reason.
+  -- Returns { id, damage, speed } for the player vehicle, or for the vehicle with carId (the parked car
+  -- while the player is on foot), or nil and a reason. speed (metres a second) is the player vehicle's
+  -- own, from the game's physics, and nil for a parked car or when the game cannot say: crash cover
+  -- uses it to tell a real impact from damage that comes without one (crashCover.lua).
   function g:inspect(carId)
     local vehicle, id = current()
     if carId ~= nil then vehicle, id = true, carId end
@@ -158,7 +160,13 @@ function M.new(environment)
     local entry = ok and type(objects) == 'table' and objects[id] or nil
     local damage = type(entry) == 'table' and tonumber(entry.damage) or nil
     if not damage or damage ~= damage or damage == math.huge or damage < 0 then return nil, 'damage_unavailable' end
-    return { id = id, damage = damage }
+    local speed
+    if carId == nil then
+      local speedOK, value = pcall(function() return vehicle:getVelocity():length() end)
+      speed = speedOK and tonumber(value) or nil
+      if speed and (speed ~= speed or speed == math.huge or speed < 0) then speed = nil end
+    end
+    return { id = id, damage = damage, speed = speed }
   end
 
   local function vehicleData(id)
