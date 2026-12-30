@@ -2528,6 +2528,38 @@
     "fpl",
     "fpr"
    ],
+   [
+    "sbl",
+    "upl"
+   ],
+   [
+    "sbl",
+    "upr"
+   ],
+   [
+    "sbl",
+    "st"
+   ],
+   [
+    "sbl",
+    "pvl"
+   ],
+   [
+    "sbr",
+    "upl"
+   ],
+   [
+    "sbr",
+    "upr"
+   ],
+   [
+    "sbr",
+    "st"
+   ],
+   [
+    "sbr",
+    "pvr"
+   ],
    {
     "beamPrecompression": 1,
     "beamLongBound": 1,

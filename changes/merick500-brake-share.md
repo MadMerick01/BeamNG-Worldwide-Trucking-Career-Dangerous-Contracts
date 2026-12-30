@@ -1,2 +1,3 @@
 - **The Merick 500's brakes are now shared half and half between the wheels.** The front brake did two-thirds of the braking, which was too much. You can change it with the new Front brake share setting in the bike's Tuning.
 - The Riding help setting in Tuning now shows its three levels, 0, 1 and 2, instead of a percentage.
+- The back of the seat and the rear fender stay put now. Before, they could fold and swing around as if broken.

@@ -78,6 +78,12 @@ mirror('eb', (0.09, 0.04, 0.62), 3.5, F)
 mirror('fp', (0.19, 0.10, 0.40), 4.0, F)        # foot pegs, with the rider's boots
 FRAME = [n for n in nodes]
 pairs(RIGID, FRAME, 0.55)
+# The rear subframe: the fender's end (sb) only reached the seat rails, all four at one height, so the tail could
+# fold up and down like a flap and swing about (MadMerick, 30 Dec). Struts down to the uprights, the shock top and
+# the swingarm pivots make it a stiff box, the way the real subframe's lower tubes do.
+for side in 'lr':
+    for n in ('upl', 'upr', 'st', 'pv' + side):
+        beam(RIGID, 'sb' + side, n)
 
 # ---------------------------------------------------------------- forks: the turning part (triple clamps and bars)
 U_ = 'mx_forkupper'
