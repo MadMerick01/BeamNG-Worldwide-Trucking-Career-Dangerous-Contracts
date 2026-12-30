@@ -1,1 +1,0 @@
-- **The Merick 500 rider's goggles now really are black.** In the last build you could still see straight through the front of the helmet.

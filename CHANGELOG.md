@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 571 · 30 Dec 2026
+
+- **The Merick 500's tyres grip much better on dirt, grass and gravel.** They now behave like knobby motocross tyres, so slides are easier to catch and the back tyre bites harder out of corners. They have a little less grip on tarmac, as real motocross tyres do.
+- **The Merick 500 rider's goggles now really are black.** In the last build you could still see straight through the front of the helmet.
+
 ## Build 570 · 30 Dec 2026
 
 - **The Merick 500's goggles are black from every angle.** The lens used to mirror the sky, so from above it looked as if you could see through the helmet.
