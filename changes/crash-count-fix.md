@@ -1,0 +1,4 @@
+- **Crashes are only counted when you really crash.** Some players were getting a crash counted every few seconds with no crash at all, from hitching a trailer or just driving a loaded truck, and lost up to 30% of a job's pay for it. Now a crash has to be a hard hit that jolts the truck, and hitching a trailer never counts.
+- One accident now counts as one crash, even if the truck keeps hitting things for a few seconds, such as rolling down a bank.
+- Small, slow bumps that are no longer counted as crashes are a normal repair on the Garage tab, as other knocks already were.
+- Your saves still work. Crashes already counted on the job you're doing stay counted.

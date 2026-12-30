@@ -135,7 +135,7 @@ function F.garage()
   function g:inspect(id)
     if id ~= nil and self.trailers[id] then return { id = id, damage = self.trailers[id].damage } end
     if self.unreadable then return nil, 'damage_unavailable' end
-    return { id = self.vehicleId, damage = self.damage }
+    return { id = self.vehicleId, damage = self.damage, speed = self.speed }
   end
   function g:parts(id)
     if id ~= nil and self.trailers[id] then

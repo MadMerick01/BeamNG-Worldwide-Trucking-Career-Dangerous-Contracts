@@ -2144,8 +2144,24 @@ function M.attach(c)
     if self:storePhysicalTrailer(true) then self.depotParkingRestriction = nil end
   end
 
+  -- Whether a or b is the player's truck or a trailer of its rig (the lead, the road train or a trailer hitched to it
+  -- that isn't the mod's own).
+  function c:rigVehicle(a, b)
+    local ids = {}
+    if self.ownedParts then ids[#ids + 1] = self.ownedParts.id end
+    if self.trailerOut then ids[#ids + 1] = self.trailerOut.id end
+    if self.foreignTrailer then ids[#ids + 1] = self.foreignTrailer end
+    for _, el in ipairs(self.train or {}) do ids[#ids + 1] = el.out and el.out.id end
+    for _, id in ipairs(ids) do
+      if id ~= nil and (id == a or id == b) then return true end
+    end
+    return false
+  end
+
   -- Called by the game's coupler hooks: a and b are the two vehicles' ids.
   function c:couplerChanged(a, b, attached)
+    -- Hitching anything to the truck or its rig jolts the truck: never a crash (crashCover.lua).
+    if attached and a ~= b and self.attachHitchJolt and self:rigVehicle(a, b) then self:attachHitchJolt() end
     if a and b and a ~= b and not self.mp then
       self.depotConnections = self.depotConnections or {}
       local graph = self.depotConnections
