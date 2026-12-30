@@ -78,6 +78,18 @@ mirror('eb', (0.09, 0.04, 0.62), 3.5, F)
 mirror('fp', (0.19, 0.10, 0.40), 4.0, F)        # foot pegs, with the rider's boots
 FRAME = [n for n in nodes]
 pairs(RIGID, FRAME, 0.55)
+# Long crossed tubes from the wide pivot ends up to the top tubes and forward to the cradle: the frame's back half
+# could bend sideways about the engine, and the back wheel swung side to side with it (MadMerick, 30 Dec).
+for side, other in (('l', 'r'), ('r', 'l')):
+    for n in ('tt' + other, 'ca' + other, 'ht', 'dt'):
+        if not joined('pw' + side, n):
+            beam(RIGID, 'pw' + side, n)
+# The rear subframe: the fender's end (sb) only reached the seat rails, all four at one height, so the tail could
+# fold up and down like a flap and swing about (MadMerick, 30 Dec). Struts down to the uprights, the shock top and
+# the swingarm pivots make it a stiff box, the way the real subframe's lower tubes do.
+for side in 'lr':
+    for n in ('upl', 'upr', 'st', 'pv' + side):
+        beam(RIGID, 'sb' + side, n)
 
 # ---------------------------------------------------------------- forks: the turning part (triple clamps and bars)
 U_ = 'mx_forkupper'
@@ -284,11 +296,11 @@ for tag, sign in [('l', 1), ('r', -1)]:
     foot, boot = contact(tag, sign, 'boot', add(P('fp'+tag), (0,0,.11)),
                          ('fp'+tag, 'ca'+tag, 'pv'+tag, 'sa'+tag))
     arm, leg = 'mx_rider_arm'+tag, 'mx_rider_leg'+tag
-    node('reln'+tag, (.313*sign,.012,1.462), 1, arm, collision=False)
+    node('reln'+tag, (.313*sign,.012,1.462), 1.5, arm, collision=False)
     node('rk'+tag, (.17*sign,-.10,.96), 3, leg)
     # Two links set reach. Softer diagonals bias the bend without forcing
     # impossible reach at full steering lock or opposite lean.
-    for joint, root, end, pole, upper in [('reln'+tag,'rs'+tag,hand,'rh'+tag,60000),
+    for joint, root, end, pole, upper in [('reln'+tag,'rs'+tag,hand,'rh'+tag,150000),
                                            ('rk'+tag,'rh'+tag,foot,'rs'+tag,150000)]:
         beam(dict(BONE, beamSpring=upper), joint, root)
         beam(BONE, joint, end)
@@ -298,13 +310,18 @@ for tag, sign in [('l', 1), ('r', -1)]:
     # knee is. The grip lets go with the rest of the rider in a crash.
     beam(dict(GUIDE, beamSpring=12000, beamDamp=60), 'rk'+tag, 'rt')
     beam(dict(GUIDE, beamSpring=8000, beamDamp=50, breakGroup=R_), 'rk'+tag, 'tt'+tag)
+    # The elbow hung between shoulder and glove the same way, so the arms could roll round and end up in front of the
+    # body (MadMerick, 30 Dec). A firm upper arm, a guide back to the chest and one out to the other shoulder hold the
+    # elbows out and up, where a rider's are.
+    beam(dict(GUIDE, beamSpring=12000, beamDamp=60), 'reln'+tag, 'rt')
+    beam(dict(GUIDE, beamSpring=10000, beamDamp=60), 'reln'+tag, 'rs'+('r' if tag == 'l' else 'l'))
     RIDER_MESHES['arm'+tag] = [UPPER_BODY, arm, glove]
     RIDER_MESHES['leg'+tag] = [R_, leg, boot]
 
 
 # Lateral guides stop the knees folding through the tank or elbows collapsing inward.
 beam(dict(GUIDE, beamSpring=8000, beamDamp=50), 'rkl', 'rkr')
-beam(GUIDE, 'relnl', 'relnr')
+beam(dict(GUIDE, beamSpring=8000, beamDamp=50), 'relnl', 'relnr')
 
 LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
 POSE_RAM = {'beamSpring': 3.2e5, 'beamDamp': 700, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
@@ -364,12 +381,17 @@ WHEEL = {
     'frictionCoef': 1.35, 'slidingFrictionCoef': 1.0, 'treadCoef': 0.45, 'noLoadCoef': 1.5, 'loadSensitivitySlope': 0.00018,
     'fullLoadCoef': 0.55, 'softnessCoef': 0.6, 'enableBrakeThermals': False,
 }
+# Both brakes together, newton-metres, shared out by the Front brake share setting. It was two-thirds front, which
+# MadMerick found too much (30 Dec): half and half now, and the player can move it.
+BRAKES = 1350
 pressure = [['name', 'hubGroup', 'group', 'node1:', 'node2:', 'nodeS', 'nodeArm:', 'wheelDir'],
             {**WHEEL, 'radius': round(G.FRONT_TYRE_R, 4), 'tireWidth': G.FRONT_TYRE_W, 'hubRadius': round(G.FRONT_RIM_R, 4),
-             'hubWidth': 0.07, 'pressurePSI': 14, 'brakeTorque': 900, 'parkingTorque': 0},
+             'hubWidth': 0.07, 'pressurePSI': 14, 'brakeTorque': f'$={BRAKES}*$mx_frontbrake', 'parkingTorque': 0},
             ['F', 'mx_wheel_F', 'mx_tire_F', 'axl', 'axr', 9999, 'lwl', -1],
             {'radius': round(G.REAR_TYRE_R, 4), 'tireWidth': G.REAR_TYRE_W, 'hubRadius': round(G.REAR_RIM_R, 4),
-             'hubWidth': 0.09, 'pressurePSI': 13, 'brakeTorque': 450, 'parkingTorque': 450},
+             'hubWidth': 0.09, 'pressurePSI': 13,
+             # a firmer sidewall at the back, where the wheel felt loose side to side (MadMerick, 30 Dec)
+             'wheelSideBeamSpring': 60000, 'wheelSideReinfBeamSpring': 16000, 'brakeTorque': f'$={BRAKES}*(1-$mx_frontbrake)', 'parkingTorque': 450},
             ['R', 'mx_wheel_R', 'mx_tire_R', 'arl', 'arr', 9999, 'lk', -1]]
 
 # ---------------------------------------------------------------- engine: 491 cc two-stroke single, 64 PS, 72 Nm
@@ -425,9 +447,9 @@ def section():
         'refNodes': [['ref:', 'back:', 'left:', 'up:'], ['car', 'cbr', 'cal', 'ttr']],
         'cameraExternal': {'distance': 3.6, 'distanceMin': 1.8, 'offset': {'x': 0, 'y': 0.1, 'z': 0.8}, 'fov': 65},
         'variables': [['name', 'type', 'unit', 'category', 'default', 'min', 'max', 'title', 'description'],
-                      ['$mx_help', 'range', '', 'Riding', 1, 0, 2, 'Riding help',
-                       '0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.',
-                       {'stepDis': 1}]],
+                      ['$mx_frontbrake', 'range', '', 'Brakes', 0.5, 0.3, 0.8, 'Front brake share',
+                       'How much of the braking the front wheel does. More front stops harder but can tuck the front.',
+                       {'stepDis': 0.05}]],
         # Eye level near the front of the aperture, just behind the chin vent.
         # All four anchors move with the helmet, including after rider release.
         'camerasInternal': [
@@ -440,7 +462,7 @@ def section():
         # vehicleController is what turns the throttle, clutch, gears and ignition into the engine: without it the
         # game adds a dummy and the bike can't start or drive (MadMerick, 30 Dec)
         'controller': [['fileName'], ['vehicleController', {}], ['merick500Ride', {}]],
-        'merick500Ride': {'maxLeanDeg': 46, 'help': '$mx_help', 'steerSign': 1,
+        'merick500Ride': {'maxLeanDeg': 46, 'steerSign': 1,
                       'pose': {k: list(v) for k, v in POSE.items()},
                       'frame': {f: list(P(f)) for f in sorted({l['frame'] for l in LINKS})},
                       'move': {'standUp': STAND_UP, 'standFwd': STAND_FWD, 'hipFwd': HIP_FWD, 'chestFwd': CHEST_FWD,

@@ -8,8 +8,9 @@
 -- over: push it and the rider's body goes that way, in the air too. On the ground it also rides the bike: forward is
 -- the gas, back the brake, and a side steers that way (leanPedals). Each ram that holds the body over the bike gets its
 -- own length (make_jbeam.py's LINKS), so the weight really moves and the bike feels it.
--- Riding help (the jbeam's $mx_help, Shift+N in game): 0 Realistic has no invisible pushes beyond a foot down when
--- nearly stopped; 1 Assisted helps hold the lean and lets the rider pitch the bike in the air; 2 Arcade does more of both.
+-- The riding help (MadMerick, 30 Dec: one way to ride, the old Arcade): it holds the lean you steer for, puts a foot
+-- down when nearly stopped, lets the lean stick pitch and roll the bike in the air, and in the air the gas lifts the
+-- nose and the brake drops it.
 -- In a real crash (the bike on its side, or past vertical) the rider lets go and the engine stops. Ctrl+R puts it back.
 local M = {}
 M.type = 'auxiliary'
@@ -24,12 +25,7 @@ local PITCH_ARM, ROLL_ARM = 0.98, 0.81      -- metres: head tube to fender, head
 local CRASH_LEAN, CRASH_PITCH, CRASH_TIME = math.rad(72), math.rad(80), 0.35
 
 local cfg = { maxLean = math.rad(46), steerSign = 1, links = {}, pose = {}, frame = {}, move = {} }
-local HELP = {                       -- stability: how hard the lean is held; air: how much the rider can pitch and roll
-  [0] = { name = 'Realistic', stability = 0, foot = 0.6, air = 0, airRoll = 0 },
-  [1] = { name = 'Assisted', stability = 0.6, foot = 0.6, air = 0.45, airRoll = 0.6 },
-  [2] = { name = 'Arcade', stability = 1.0, foot = 0.8, air = 0.9, airRoll = 1.0 },
-}
-local help = 1
+local HELP = { stability = 1.0, foot = 0.8, air = 0.9, airRoll = 1.0 }
 local stand, fore, sideNow = 1, 0, 0            -- where the rider's body is now: the jbeam builds them standing
 local ids = {}                       -- node ids by name
 local mass = 0
@@ -162,11 +158,6 @@ local function placeRider()
   end
 end
 
-local function setHelp(level, tell)
-  help = clamp(math.floor((tonumber(level) or 1) + 0.5), 0, 2)
-  electrics.values.mx_help = help
-  if tell then say('riding help: ' .. HELP[help].name .. '.', 3) end
-end
 local function say(words, seconds) if gui and gui.message then gui.message('Merick 500: ' .. words, seconds or 4, 'merick500') end end
 
 local function world(name)
@@ -216,7 +207,6 @@ local function init(jbeamData)
   for _, k in ipairs({ 'standUp', 'standFwd', 'hipFwd', 'chestFwd', 'hipSide', 'chestSide' }) do
     cfg.move[k] = tonumber(cfg.move[k]) or 0
   end
-  setHelp(jbeamData.help or 1)
   addInput('mx_fore'); addInput('mx_side')
   hookPedals()
   ids, mass = {}, 0
@@ -260,7 +250,7 @@ local function updateGFX(dt)
   local v = math.abs(speed)
 
   local pFore, pSide = clamp(value('mx_fore_input'), -1, 1), clamp(value('mx_side_input'), -1, 1)
-  local h = HELP[help]
+  local h = HELP
   local front = onGround('axl', 'axr', 0.347)
   local rear = onGround('arl', 'arr', 0.339)
   local flying = not front and not rear
@@ -298,12 +288,12 @@ local function updateGFX(dt)
   local wantLean, wantSteer = 0, 0
   local autoStand, autoFore, autoSide = 0, 0, 0
   if flying then
-    -- In the air: bars straight, standing. The stick moves the rider; in Assisted and Arcade that pitches and rolls the
-    -- bike more than the body alone could, as a rider's legs and arms do. Arcade lets W and S pitch it too.
+    -- In the air: bars straight, standing. The stick moves the rider and pitches and rolls the bike more than the body
+    -- alone could, as a rider's legs and arms do. W and S pitch it too.
     -- Flex slightly on descent (about 4 cm). Ramp assistance in after liftoff.
     autoStand = airTime >= .15 and obj:getVelocity().z < -1 and .82 or 1
     local airBlend = clamp(airTime / .15, 0, 1)
-    local cmd = -pFore + (help == 2 and (throttle - brake) or 0)    -- + lifts the nose
+    local cmd = -pFore + throttle - brake                              -- + lifts the nose
     local reach = mass * airBlend                                    -- newton-metres per unit, about one g at a metre
     local pitchTorque = h.air * reach * (6 * cmd - 1.5 * clamp(pitchRate, -4, 4))
     local rollTorque = h.airRoll * reach * (-4 * lean - 1.2 * clamp(leanRate, -4, 4) + 3 * pSide)
@@ -335,7 +325,7 @@ local function updateGFX(dt)
     if not front then wantSteer = wantSteer * .35 end
     wantSteer = wantSteer * (.3 + .7 * recovery)
     if speed < -0.5 then wantSteer = -wantSteer * 0.5 end       -- rolling backwards
-    -- The helper: a foot down when nearly stopped; in Assisted and Arcade it also helps hold the lean at speed.
+    -- The helper: a foot down when nearly stopped, and it helps hold the lean at speed.
     local share = math.max(h.foot * (1 - clamp((v - 0.5) / 2.5, 0, 1)), h.stability * (1 - 0.75 * ride))
     local hold = mass * G * 0.9                                 -- newton-metres per radian, what gravity tips it with
     local torque = -share * (.5 + .5 * recovery) * (2.5 * hold * (lean - wantLean) + 0.35 * hold * leanRate)    -- + tips it right
@@ -366,12 +356,8 @@ local function updateGFX(dt)
   electrics.values.mx_air = flying and 1 or 0
 end
 
-local function cycleHelp() setHelp((help + 1) % 3, true) end
-
 M.setGaze = setGaze
 M.init = init
-M.cycleHelp = cycleHelp
-M.setHelp = setHelp
 M.reset = reset
 M.updateGFX = updateGFX
 return M

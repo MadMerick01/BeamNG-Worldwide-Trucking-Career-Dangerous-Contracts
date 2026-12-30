@@ -43,17 +43,17 @@
     "description"
    ],
    [
-    "$mx_help",
+    "$mx_frontbrake",
     "range",
     "",
-    "Riding",
-    1,
-    0,
-    2,
-    "Riding help",
-    "0 Realistic: only the rider and the physics. 1 Assisted. 2 Arcade. Shift+N changes it while riding.",
+    "Brakes",
+    0.5,
+    0.3,
+    0.8,
+    "Front brake share",
+    "How much of the braking the front wheel does. More front stops harder but can tuck the front.",
     {
-     "stepDis": 1
+     "stepDis": 0.05
     }
    ]
   ],
@@ -108,7 +108,6 @@
   ],
   "merick500Ride": {
    "maxLeanDeg": 46,
-   "help": "$mx_help",
    "steerSign": 1,
    "pose": {
     "rhl": [
@@ -1462,7 +1461,7 @@
     "group": "mx_rider_arml"
    },
    {
-    "nodeWeight": 1
+    "nodeWeight": 1.5
    },
    [
     "relnl",
@@ -1552,7 +1551,7 @@
     "group": "mx_rider_armr"
    },
    {
-    "nodeWeight": 1
+    "nodeWeight": 1.5
    },
    [
     "relnr",
@@ -2513,6 +2512,54 @@
    [
     "fpl",
     "fpr"
+   ],
+   [
+    "pwl",
+    "ttr"
+   ],
+   [
+    "pwl",
+    "ht"
+   ],
+   [
+    "pwr",
+    "ttl"
+   ],
+   [
+    "pwr",
+    "ht"
+   ],
+   [
+    "sbl",
+    "upl"
+   ],
+   [
+    "sbl",
+    "upr"
+   ],
+   [
+    "sbl",
+    "st"
+   ],
+   [
+    "sbl",
+    "pvl"
+   ],
+   [
+    "sbr",
+    "upl"
+   ],
+   [
+    "sbr",
+    "upr"
+   ],
+   [
+    "sbr",
+    "st"
+   ],
+   [
+    "sbr",
+    "pvr"
    ],
    {
     "beamPrecompression": 1,
@@ -3749,7 +3796,7 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 60000,
+    "beamSpring": 150000,
     "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
@@ -3897,6 +3944,46 @@
    [
     "rkl",
     "ttl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 12000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnl",
+    "rt"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 10000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnl",
+    "rsr"
    ],
    {
     "beamPrecompression": 1,
@@ -4093,7 +4180,7 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 60000,
+    "beamSpring": 150000,
     "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
@@ -4253,6 +4340,46 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
+    "beamSpring": 12000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnr",
+    "rt"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 10000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "relnr",
+    "rsl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
     "beamSpring": 8000,
     "beamDamp": 50,
     "beamDeform": "FLT_MAX",
@@ -4273,8 +4400,8 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 1200,
-    "beamDamp": 35,
+    "beamSpring": 8000,
+    "beamDamp": 50,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -4858,7 +4985,7 @@
     "hubRadius": 0.2667,
     "hubWidth": 0.07,
     "pressurePSI": 14,
-    "brakeTorque": 900,
+    "brakeTorque": "$=1350*$mx_frontbrake",
     "parkingTorque": 0
    },
    [
@@ -4877,7 +5004,9 @@
     "hubRadius": 0.2286,
     "hubWidth": 0.09,
     "pressurePSI": 13,
-    "brakeTorque": 450,
+    "wheelSideBeamSpring": 60000,
+    "wheelSideReinfBeamSpring": 16000,
+    "brakeTorque": "$=1350*(1-$mx_frontbrake)",
     "parkingTorque": 450
    },
    [

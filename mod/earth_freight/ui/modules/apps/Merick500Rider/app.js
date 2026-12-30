@@ -31,7 +31,6 @@ angular.module('beamng.apps').directive('merick500Rider', ['StreamsManager', fun
       var dot = el.querySelector('.mxr-dot')
       var pose = el.querySelector('.mxr-pose')
       var help = el.querySelector('.mxr-help')
-      var HELP = ['Realistic', 'Assisted', 'Arcade']
       scope.$on('streamsUpdate', function (event, data) {
         var e = data && data.electrics
         if (!e || e.mx_rstand === undefined) {
@@ -50,7 +49,7 @@ angular.module('beamng.apps').directive('merick500Rider', ['StreamsManager', fun
         var words = e.mx_crashed ? 'Crashed' : (stand > 0.5 ? 'Standing' : 'Sitting')
         if (!e.mx_crashed && e.mx_air) words += ', in the air'
         pose.textContent = words
-        help.textContent = 'Help: ' + (HELP[Math.round(e.mx_help || 0)] || '-') + ' (Shift+N)'
+        help.textContent = 'Lean: forward gas, back brake, sides steer'
       })
     }
   }
