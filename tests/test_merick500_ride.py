@@ -206,7 +206,8 @@ class Ride(unittest.TestCase):
         for action in ('mx_fore', 'mx_side', 'mx_fore_fwd', 'mx_fore_back', 'mx_side_left', 'mx_side_right'):
             self.assertIn('"' + action + '"', text)
         keys = json.loads((folder / 'inputmaps/keyboard.json').read_text())['bindings']
-        self.assertEqual({b['control'] for b in keys}, {'numpad8', 'numpad2', 'numpad4', 'numpad6'})
+        self.assertEqual({b['control'] for b in keys}, {'numpad8', 'numpad2', 'numpad4', 'numpad6', 'numpad5'})
+        self.assertIn('"mx_log"', text)
         self.assertNotIn('mx_help', text)          # one way to ride now (MadMerick, 30 Dec): no help levels
 
 

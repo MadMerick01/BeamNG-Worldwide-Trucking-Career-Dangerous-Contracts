@@ -474,7 +474,7 @@ def section():
         ],
         # vehicleController is what turns the throttle, clutch, gears and ignition into the engine: without it the
         # game adds a dummy and the bike can't start or drive (MadMerick, 30 Dec)
-        'controller': [['fileName'], ['vehicleController', {}], ['merick500Ride', {}]],
+        'controller': [['fileName'], ['vehicleController', {}], ['merick500Ride', {}], ['merick500Logger', {}]],
         'merick500Ride': {'maxLeanDeg': 46, 'steerSign': 1,
                       'pose': {k: list(v) for k, v in POSE.items()},
                       'frame': {f: list(P(f)) for f in sorted({l['frame'] for l in LINKS})},
