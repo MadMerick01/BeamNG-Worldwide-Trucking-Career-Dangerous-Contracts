@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 570 · 30 Dec 2026
+
+- **The Merick 500's goggles are black from every angle.** The lens used to mirror the sky, so from above it looked as if you could see through the helmet.
+- The front forks stay in line under braking and landings. Before, the lower legs could swing out of line with the fork tubes, as if they had come loose.
+
 ## Build 569 · 30 Dec 2026
 
 - **Resetting can no longer run up a huge bill.** When you reset with damage that isn't from a crash, all your resets together now charge at most 10% of your truck's value in 10 minutes, and the rest of the repair is free. Resetting again and again while stuck no longer adds to what you owe. Repair on the Garage tab still charges the full price.
