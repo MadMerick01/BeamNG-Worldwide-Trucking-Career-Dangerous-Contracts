@@ -11,6 +11,7 @@ local earthAdapter = require('earthFreight/earthAdapter')
 local garage = require('earthFreight/garage')
 local pricing = require('earthFreight/pricing')
 local crashCover = require('earthFreight/crashCover')
+local partBill = require('earthFreight/partBill')
 local odometer = require('earthFreight/odometer')
 local places = require('earthFreight/places')
 local goods = require('earthFreight/goods')
@@ -221,6 +222,7 @@ function M.new(deps)
   }
   workshop.attach(c)
   crashCover.attach(c)
+  partBill.attach(c)
   camera.attach(c, deps.io)
   flights.attach(c)
   require('earthFreight/rocketSite').attach(c)
@@ -4613,6 +4615,7 @@ function M.new(deps)
       crashCover = self:crashCoverView(),
       crashes = self.load and (self.load.crashes or 0) > 0 and self:crashCut() > 0 and { count = self.load.crashes, cut = self:crashCut(),
         percent = math.floor(crashCover.JOB_SHARE * 100 + 0.5), maxPercent = math.floor(crashCover.MAX_JOB_SHARE * 100 + 0.5) } or nil,
+      repairParts = self:partBillView(),
       repairOwed = self.owedDamage > 0 and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
       repairAllowed = quote ~= nil and not self.pendingParts and not self.pendingCar and not self.onFoot,
       repairFeedback = self.repairFeedback,
@@ -4740,7 +4743,7 @@ function M.new(deps)
       rocketAskSeconds = require('earthFreight/rocketSite').ASK_SECONDS,
       rocketCountSeconds = require('earthFreight/rocketSite').COUNT_SECONDS, rocketJobSeconds = require('earthFreight/rocketSite').JOB_SECONDS,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
-      crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE), resetCapShare = percent(crashCover.RESET_CAP_SHARE), resetCapMinutes = math.floor(crashCover.RESET_CAP_SECONDS / 60),
+      crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE), resetCapShare = percent(crashCover.RESET_CAP_SHARE), repairCallout = dollars(pricing.REPAIR_CALLOUT_FEE), resetCapMinutes = math.floor(crashCover.RESET_CAP_SECONDS / 60),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
       contractFee = dollars(contracts.FEE), relocateLearner = dollars(shipping.classFee(1)),
       relocateRoadTrain = dollars(shipping.classFee(#shipping.CLASS_FEES)), relocateKmStep = shipping.KM_STEP,
@@ -5847,6 +5850,12 @@ function M.setPlayerName(name) return safely(function() return ensure():setPlaye
 -- The player car's answers to fuel.lua's commands.
 function M.fuelReading(vehicleId, litres, capacity, fuelType)
   return safely(function() if active then active:fuelReading(vehicleId, litres, capacity, fuelType) end end)
+end
+-- A failed part reading never stops the career: the truck is then priced by damage points.
+function M.partsReading(serial, vehicleId, reading)
+  if not active then return end
+  local ok, why = pcall(active.partsReading, active, serial, vehicleId, reading)
+  if not ok and active.diag then active.diag:event('parts_reading_failed', tostring(why), 'W') end
 end
 function M.fuelSet(vehicleId, serial, before, after, capacity)
   return safely(function() if active then active:fuelSet(vehicleId, serial, before, after, capacity) end end)

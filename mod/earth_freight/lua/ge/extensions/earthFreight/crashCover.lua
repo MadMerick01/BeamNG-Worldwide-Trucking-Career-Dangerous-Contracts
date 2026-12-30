@@ -33,6 +33,9 @@ M.CRASH_DAMAGE, M.CRASH_SECONDS = 1000, 2
 -- many seconds. Even a hard stop of a car takes about half a second to lose that much.
 M.IMPACT_SPEED, M.IMPACT_SECONDS = 3, 0.35
 M.INCIDENT_SECONDS = 5
+-- The damage a crash insures is what went on the bill from CRASH_SECONDS before it was found until this long after
+-- its last hit: the parts it broke are known a moment later (partBill.lua).
+M.INSURE_GRACE_SECONDS = 3
 M.HITCH_SETTLE_SECONDS = 6
 -- Creep: damage that comes slowly, under CREEP_DAMAGE in any CREEP_SECONDS, with no impact, is not damage at all but
 -- the truck flexing, as a heavy rig's frame and coupler do when reversing or under a load. It is never billed
@@ -285,6 +288,43 @@ function M.attach(c)
     end
   end
 
+  local function addInsured(self, id, amount, cap)
+    if amount <= 0 or not self:repairCovered() then return end
+    self.insured = { id = id, damage = math.min(cap, self:insuredFor(id) + amount) }
+  end
+
+  -- Called every tick with the truck's bill (vehicleDamage, self.rawDamage): keeps the last CRASH_SECONDS of it, and
+  -- while a crash is being insured (self.insuring), what goes on the bill is insured.
+  function c:watchInsured(bill)
+    if not bill then self.billHistory = nil; return end
+    local now, history = self.clock or 0, self.billHistory
+    if not history or history.id ~= bill.id then
+      history = { id = bill.id, readings = {} }
+      self.billHistory = history
+    end
+    local last = history.readings[#history.readings]
+    if last and bill.damage < last.damage then history.readings, last = {}, nil end
+    local insuring = self.insuring
+    if insuring and (insuring.id ~= bill.id or now > insuring.untilAt) then self.insuring, insuring = nil, nil end
+    if insuring and last and bill.damage > last.damage then addInsured(self, bill.id, bill.damage - last.damage, bill.damage) end
+    local kept = {}
+    for _, r in ipairs(history.readings) do if now - r.at <= M.CRASH_SECONDS then kept[#kept + 1] = r end end
+    kept[#kept + 1] = { at = now, damage = bill.damage }
+    history.readings = kept
+  end
+
+  -- A crash was found: what went on the bill in the last CRASH_SECONDS is insured, and so is what goes on it until
+  -- untilAt. Within a crash already being insured, it just goes on longer.
+  function c:insureCrash(id, untilAt)
+    local insuring, history = self.insuring, self.billHistory
+    if not (insuring and insuring.id == id) and history and history.id == id and #history.readings > 0 then
+      local lowest, now = math.huge, history.readings[#history.readings].damage
+      for _, r in ipairs(history.readings) do lowest = math.min(lowest, r.damage) end
+      addInsured(self, id, now - lowest, now)
+    end
+    self.insuring = { id = id, untilAt = math.max(untilAt, insuring and insuring.id == id and insuring.untilAt or 0) }
+  end
+
   -- Called every tick with the truck's damage reading (as vehicleDamage gives it, with its speed): counts a crash
   -- when the damage rose by CRASH_DAMAGE or more within the last CRASH_SECONDS and the truck took an impact in that
   -- time. The readings of that window are kept; after a crash, or a lower reading (a reset, a repair, a new car), it
@@ -336,13 +376,13 @@ function M.attach(c)
       return
     end
     window.readings, window.noImpactLogged = { { at = now, damage = raw.damage, speed = raw.speed } }, nil
-    self.insured = { id = raw.id, damage = math.min(raw.damage, self:insuredFor(raw.id) + hit) }
-    if window.incidentUntil and now <= window.incidentUntil then
-      window.incidentUntil = now + M.INCIDENT_SECONDS
+    local same = window.incidentUntil and now <= window.incidentUntil
+    window.incidentUntil = now + M.INCIDENT_SECONDS
+    self:insureCrash(raw.id, window.incidentUntil + M.INSURE_GRACE_SECONDS)
+    if same then
       self.diag:event('crash_same', string.format('%.0f more in the same crash, %s', hit, tostring(owned.model)))
       return
     end
-    window.incidentUntil = now + M.INCIDENT_SECONDS
     self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
   end
 

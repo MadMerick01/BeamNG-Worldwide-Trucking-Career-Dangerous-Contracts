@@ -440,6 +440,17 @@ function M.new(environment)
     return true
   end
 
+  -- Asks the vehicle with this id which of its parts are damaged (lua/vehicle/earthFreight/partProbe.lua). The answer
+  -- comes back through earthFreight_core.partsReading(serial, id, reading). Returns true once asked.
+  function g:probeParts(id, serial)
+    local command = string.format([[
+local ok, reading = pcall(function() return require('earthFreight/partProbe')() end)
+if not ok then reading = { reason = 'probe failed: ' .. tostring(reading) } end
+obj:queueGameEngineLua('if earthFreight_core and earthFreight_core.partsReading then earthFreight_core.partsReading(%d, ' .. obj:getId() .. ', ' .. serialize(reading) .. ') end')
+]], math.floor(serial))
+    return self:vehicleLuaIn(id, command)
+  end
+
   -- Makes the player vehicle look used: the game's part condition is set to this many kilometres,
   -- with the paint faded to look (1 is new). Only the looks change. Returns true once queued.
   function g:wear(km, look)
