@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 568 · 30 Dec 2026
+
+- **Crashes are only counted when you really crash.** Some players were getting a crash counted every few seconds with no crash at all, from hitching a trailer or just driving a loaded truck, and lost up to 30% of a job's pay for it. Now a crash has to be a hard hit that jolts the truck, and hitching a trailer never counts.
+- One accident now counts as one crash, even if the truck keeps hitting things for a few seconds, such as rolling down a bank.
+- Small, slow bumps that are no longer counted as crashes are a normal repair on the Garage tab, as other knocks already were.
+- Your saves still work. Crashes already counted on the job you're doing stay counted.
+
 ## Build 567 · 30 Dec 2026
 
 - **The Merick 500's brakes are now shared half and half between the wheels.** The front brake did two-thirds of the braking, which was too much. You can change it with the new Front brake share setting in the bike's Tuning.
