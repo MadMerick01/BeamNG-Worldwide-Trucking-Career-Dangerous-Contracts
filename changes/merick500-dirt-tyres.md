@@ -1,0 +1,1 @@
+- **The Merick 500's tyres grip much better on dirt, grass and gravel.** They now behave like knobby motocross tyres, so slides are easier to catch and the back tyre bites harder out of corners. They have a little less grip on tarmac, as real motocross tyres do.
