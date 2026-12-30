@@ -991,7 +991,7 @@
     0.88
    ],
    {
-    "nodeWeight": 3.0
+    "nodeWeight": 3.5
    },
    [
     "dt",
@@ -1026,9 +1026,6 @@
     0.1,
     0.35
    ],
-   {
-    "nodeWeight": 3.0
-   },
    [
     "pvl",
     0.085,
@@ -1040,6 +1037,27 @@
     -0.085,
     0.12,
     0.44
+   ],
+   {
+    "nodeWeight": 3.0
+   },
+   [
+    "pwl",
+    0.15,
+    0.12,
+    0.44,
+    {
+     "collision": false
+    }
+   ],
+   [
+    "pwr",
+    -0.15,
+    0.12,
+    0.44,
+    {
+     "collision": false
+    }
    ],
    [
     "upl",
@@ -1607,8 +1625,8 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 650000.0,
-    "beamDamp": 55,
+    "beamSpring": 580000.0,
+    "beamDamp": 50,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -1702,6 +1720,10 @@
    ],
    [
     "ttl",
+    "pwl"
+   ],
+   [
+    "ttl",
     "upl"
    ],
    [
@@ -1746,6 +1768,10 @@
    ],
    [
     "ttr",
+    "pwr"
+   ],
+   [
+    "ttr",
     "upl"
    ],
    [
@@ -1794,6 +1820,14 @@
    ],
    [
     "sal",
+    "pwl"
+   ],
+   [
+    "sal",
+    "pwr"
+   ],
+   [
+    "sal",
     "upl"
    ],
    [
@@ -1835,6 +1869,14 @@
    [
     "sar",
     "pvr"
+   ],
+   [
+    "sar",
+    "pwl"
+   ],
+   [
+    "sar",
+    "pwr"
    ],
    [
     "sar",
@@ -1894,6 +1936,14 @@
    ],
    [
     "dt",
+    "pwl"
+   ],
+   [
+    "dt",
+    "pwr"
+   ],
+   [
+    "dt",
     "upl"
    ],
    [
@@ -1950,6 +2000,14 @@
    ],
    [
     "cal",
+    "pwl"
+   ],
+   [
+    "cal",
+    "pwr"
+   ],
+   [
+    "cal",
     "upl"
    ],
    [
@@ -1998,6 +2056,14 @@
    ],
    [
     "car",
+    "pwl"
+   ],
+   [
+    "car",
+    "pwr"
+   ],
+   [
+    "car",
     "upr"
    ],
    [
@@ -2042,6 +2108,14 @@
    ],
    [
     "cbl",
+    "pwl"
+   ],
+   [
+    "cbl",
+    "pwr"
+   ],
+   [
+    "cbl",
     "upl"
    ],
    [
@@ -2086,6 +2160,14 @@
    ],
    [
     "cbr",
+    "pwl"
+   ],
+   [
+    "cbr",
+    "pwr"
+   ],
+   [
+    "cbr",
     "upl"
    ],
    [
@@ -2126,6 +2208,14 @@
    ],
    [
     "pvl",
+    "pwl"
+   ],
+   [
+    "pvl",
+    "pwr"
+   ],
+   [
+    "pvl",
     "upl"
    ],
    [
@@ -2162,6 +2252,14 @@
    ],
    [
     "pvr",
+    "pwl"
+   ],
+   [
+    "pvr",
+    "pwr"
+   ],
+   [
+    "pvr",
     "upl"
    ],
    [
@@ -2194,6 +2292,82 @@
    ],
    [
     "pvr",
+    "fpr"
+   ],
+   [
+    "pwl",
+    "pwr"
+   ],
+   [
+    "pwl",
+    "upl"
+   ],
+   [
+    "pwl",
+    "upr"
+   ],
+   [
+    "pwl",
+    "st"
+   ],
+   [
+    "pwl",
+    "eal"
+   ],
+   [
+    "pwl",
+    "ear"
+   ],
+   [
+    "pwl",
+    "ebl"
+   ],
+   [
+    "pwl",
+    "ebr"
+   ],
+   [
+    "pwl",
+    "fpl"
+   ],
+   [
+    "pwl",
+    "fpr"
+   ],
+   [
+    "pwr",
+    "upl"
+   ],
+   [
+    "pwr",
+    "upr"
+   ],
+   [
+    "pwr",
+    "st"
+   ],
+   [
+    "pwr",
+    "eal"
+   ],
+   [
+    "pwr",
+    "ear"
+   ],
+   [
+    "pwr",
+    "ebl"
+   ],
+   [
+    "pwr",
+    "ebr"
+   ],
+   [
+    "pwr",
+    "fpl"
+   ],
+   [
+    "pwr",
     "fpr"
    ],
    [
@@ -2675,8 +2849,8 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 650000.0,
-    "beamDamp": 55,
+    "beamSpring": 580000.0,
+    "beamDamp": 50,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -2963,58 +3137,58 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 650000.0,
-    "beamDamp": 55,
+    "beamSpring": 580000.0,
+    "beamDamp": 50,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
     "arl",
-    "pvl"
+    "pwl"
    ],
    [
     "arl",
-    "pvr"
+    "pwr"
    ],
    [
     "arr",
-    "pvl"
+    "pwl"
    ],
    [
     "arr",
-    "pvr"
+    "pwr"
    ],
    [
     "lk",
-    "pvl"
+    "pwl"
    ],
    [
     "lk",
-    "pvr"
+    "pwr"
    ],
    [
     "am",
-    "pvl"
+    "pwl"
    ],
    [
     "am",
-    "pvr"
+    "pwr"
    ],
    [
     "abl",
-    "pvl"
+    "pwl"
    ],
    [
     "abl",
-    "pvr"
+    "pwr"
    ],
    [
     "abr",
-    "pvl"
+    "pwl"
    ],
    [
     "abr",
-    "pvr"
+    "pwr"
    ],
    {
     "beamPrecompression": 1,
@@ -3191,7 +3365,7 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 60000,
+    "beamSpring": 200000,
     "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
@@ -3211,8 +3385,28 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 1200,
-    "beamDamp": 35,
+    "beamSpring": 120000.0,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rsl",
+    "rhr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 120000.0,
+    "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -3220,6 +3414,22 @@
     "rt",
     "rhl"
    ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 80000.0,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
    [
     "rsp",
     "rhl"
@@ -3235,7 +3445,7 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 60000,
+    "beamSpring": 200000,
     "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
@@ -3255,8 +3465,28 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 1200,
-    "beamDamp": 35,
+    "beamSpring": 120000.0,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rsr",
+    "rhl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 120000.0,
+    "beamDamp": 105,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
@@ -3264,6 +3494,22 @@
     "rt",
     "rhr"
    ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 80000.0,
+    "beamDamp": 105,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
    [
     "rsp",
     "rhr"
@@ -4111,8 +4357,8 @@
     "rhl",
     "fpl",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4128,8 +4374,8 @@
     "rhl",
     "fpr",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4145,8 +4391,8 @@
     "rhl",
     "ttl",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4162,8 +4408,8 @@
     "rhl",
     "sbl",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4179,8 +4425,8 @@
     "rhr",
     "fpr",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4196,8 +4442,8 @@
     "rhr",
     "fpl",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4213,8 +4459,8 @@
     "rhr",
     "ttr",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4230,8 +4476,8 @@
     "rhr",
     "sbr",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4247,8 +4493,8 @@
     "rt",
     "ht",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4264,8 +4510,8 @@
     "rt",
     "sbl",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4281,8 +4527,8 @@
     "rt",
     "sbr",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4298,8 +4544,8 @@
     "rt",
     "ttl",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",
@@ -4315,8 +4561,8 @@
     "rt",
     "ttr",
     {
-     "beamSpring": 160000.0,
-     "beamDamp": 500,
+     "beamSpring": 320000.0,
+     "beamDamp": 700,
      "beamDeform": "FLT_MAX",
      "beamStrength": 16000,
      "breakGroup": "mx_rider",

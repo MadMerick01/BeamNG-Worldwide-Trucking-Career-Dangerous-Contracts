@@ -53,7 +53,7 @@ def mirror(name, p, kilos, group, **extra):
     node(name + 'r', (-abs(p[0]), p[1], p[2]), kilos, group, **extra)
 
 
-RIGID = {'beamType': '|NORMAL', 'beamSpring': 6.5e5, 'beamDamp': 55, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
+RIGID = {'beamType': '|NORMAL', 'beamSpring': 5.8e5, 'beamDamp': 50, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 JOINT = {'beamType': '|NORMAL', 'beamSpring': 1.0e6, 'beamDamp': 80, 'beamDeform': 'FLT_MAX', 'beamStrength': 'FLT_MAX'}
 
 
@@ -64,10 +64,13 @@ node('ht', on_axis(G.TOP_S), 4.0, F)
 mirror('tt', (0.08, -0.08, 0.93), 3.5, F)       # top tubes under the tank
 mirror('sa', (0.10, 0.28, 0.90), 3.0, F)        # seat rails
 mirror('sb', (0.09, 0.66, 0.88), 2.0, F)        # end of the rear fender
-node('dt', (0, -0.36, 0.62), 3.0, F)            # down tube
+node('dt', (0, -0.36, 0.62), 3.5, F)            # down tube
 mirror('ca', (0.07, -0.20, 0.36), 2.5, F)       # cradle, front bottom
 mirror('cb', (0.07, 0.10, 0.35), 2.5, F)        # cradle, rear bottom (330 mm ground clearance)
-mirror('pv', (0.085, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 3.0, F)   # swingarm pivots
+mirror('pv', (0.085, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 2.5, F)   # swingarm pivots
+# the outer ends of the pivot bolt: the same axis as pv, twice as wide, so the swingarm can't swing sideways or twist
+# about the frame (MadMerick, 30 Dec: the back wheel was too floppy and set off a wobble at speed)
+mirror('pw', (0.15, G.SWINGARM_PIVOT[1], G.SWINGARM_PIVOT[2]), 3.0, F, collision=False)
 mirror('up', (0.08, 0.10, 0.80), 3.0, F)        # uprights behind the engine
 node('st', (0, 0.04, 0.80), 6.0, F)             # top of the shock
 mirror('ea', (0.09, -0.08, 0.50), 3.5, F)       # the engine: 30 kg, low in the cradle
@@ -192,7 +195,7 @@ for side, sx in (('l', 1), ('r', -1)):
     node('ab' + side, add(pivot, mul(arm_dir, 0.55), (sx * 0.075, 0, -0.13)), 1.5, S_, collision=False)
 ARM = ['arl', 'arr', 'lk', 'am', 'abl', 'abr']
 for n in ARM:
-    for p in ('pvl', 'pvr'):
+    for p in ('pwl', 'pwr'):
         beam(RIGID, n, p)
 pairs(JOINT, ARM, 2.0)
 
@@ -241,6 +244,7 @@ GUIDE = dict(BONE, beamSpring=1200, beamDamp=35)
 CUFF = dict(BONE, beamSpring=180000, beamDamp=75)
 CONTACT = dict(CUFF, breakGroup=R_)
 UPPER_BODY = 'mx_rider_upper'
+SPINE = 200000
 RIDER_MESHES = {'body': [R_, UPPER_BODY]}
 
 for name in POSE:
@@ -250,9 +254,12 @@ beam(BONE, 'rhl', 'rhr')
 node('rsp', (0, .04, 1.53), 2, UPPER_BODY, collision=False)
 for tag, sign in [('l', 1), ('r', -1)]:
     node('rs'+tag, (.19*sign, -.10, 1.615), 2, UPPER_BODY, collision=False)
-    beam(dict(BONE, beamSpring=60000), 'rs'+tag, 'rh'+tag)
-    beam(GUIDE, 'rt', 'rh'+tag)
-    beam(GUIDE, 'rsp', 'rh'+tag)
+    # The spine: shoulders, chest and the back of the neck held firmly over both hips, crossed, so the upper body
+    # can't sway on its own and set the bike wobbling at speed (MadMerick, 30 Dec: too floppy).
+    beam(dict(BONE, beamSpring=SPINE), 'rs'+tag, 'rh'+tag)
+    beam(dict(BONE, beamSpring=SPINE * 0.6), 'rs'+tag, 'rh'+('r' if tag == 'l' else 'l'))
+    beam(dict(BONE, beamSpring=SPINE * 0.6), 'rt', 'rh'+tag)
+    beam(dict(BONE, beamSpring=SPINE * 0.4), 'rsp', 'rh'+tag)
 pairs(dict(BONE, beamSpring=230000), ['rt','rsp','rsl','rsr'], 1)
 
 
@@ -300,7 +307,7 @@ beam(dict(GUIDE, beamSpring=8000, beamDamp=50), 'rkl', 'rkr')
 beam(GUIDE, 'relnl', 'relnr')
 
 LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
-POSE_RAM = {'beamSpring': 1.6e5, 'beamDamp': 500, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
+POSE_RAM = {'beamSpring': 3.2e5, 'beamDamp': 700, 'beamDeform': 'FLT_MAX', 'beamStrength': 16000,
             'breakGroup': 'mx_rider', 'inRate': 6, 'outRate': 6}
 for r, frames in (('rhl', ('fpl', 'fpr', 'ttl', 'sbl')), ('rhr', ('fpr', 'fpl', 'ttr', 'sbr')),
                   ('rt', ('ht', 'sbl', 'sbr', 'ttl', 'ttr'))):
