@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 575 · 30 Dec 2026
+
+- **Repairs are now priced by part, like the game's own career.** Each part that's broken, bent or has failed (a flat tyre, a leaking radiator, a dead engine) goes on the bill once, at that part's price, plus the call-out fee. Hitting a part that's already wrecked adds nothing, so a damaged truck's bill no longer keeps climbing. The Repair drawer on the Garage tab lists each damaged part and its price.
+- Parts broken in a crash are still insured: on a job they're fixed free, as before.
+- If the game can't say which parts are damaged, repairs are priced the old way.
+- Trailers are still priced the old way for now.
+- Your saves still work. A repair you already owe stays at the same price.
+
 ## Build 574 · 30 Dec 2026
 
 - **Damage no longer creeps up while you drive or reverse without hitting anything.** On some big trucks the repair bill kept climbing just from reversing or driving, and came back after paying for Repair. Damage that builds up slowly with no hit is now never charged. A real knock or scrape is still a normal repair.
