@@ -61,7 +61,7 @@ MATS = {
     'merick500_gear_helmet_red': ((0.86, 0.055, 0.025), 0.48, 0.0, None, None),
     'merick500_gear_black': ((0.018, 0.020, 0.024), 0.76, 0.0, None, None),
     'merick500_gear_white': ((0.82, 0.84, 0.83), 0.72, 0.0, None, None),
-    'merick500_gear_lens': ((0.008, 0.008, 0.01), 0.06, 0.0, None, None),
+    'merick500_gear_lens': ((0.008, 0.008, 0.01), 0.3, 0.0, None, None),
     'merick500_gaiter': ((0.12, 0.25, 0.78), 0.55, 0.0, None, None),
     'merick500_steel': ((0.55, 0.56, 0.58), 0.35, 1.0, None, None),
     'merick500_chain': ((0.16, 0.15, 0.14), 0.55, 0.9, None, None),
@@ -712,14 +712,17 @@ def mx_helmet(part, red, black, white):
                for ring in rings], black, closed=False, caps=False, flip=True)
     for edge in (0,-1):
         part.tube([r[edge] for r in rings[5:11]], .006, black, 10)
-    # Full goggles across the opening (MadMerick, 30 Dec: you could see straight through the helmet): a dark glossy lens
-    # just inside the shell, from cheek to cheek, with a black rubber frame. It faces out only, so the helmet camera,
-    # which sits in front of it, never looks through it.
+    # Full goggles across the opening (MadMerick, 30 Dec: you could see straight through the helmet): a dark lens just
+    # inside the shell, from cheek to cheek, with a black rubber frame. The helmet camera sits in front of it.
     lens = []
     for z, y, w, d, limit in sections[5:12]:
         lens.append([Vector((.985*w*sin(a), .985*d*cos(a)-y, z))/1000
                      for a in (radians(95 + 170*j/24) for j in range(25))])
-    faces = part.grid(lens, 'merick500_gear_lens', closed=False, caps=False)
+    part.grid(lens, 'merick500_gear_lens', closed=False, caps=False)
+    # A matte black layer just behind it, facing the other way: in game the glossy lens alone mirrored the sky and
+    # read as clear from above (MadMerick, 30 Dec), and this way the opening is black from either side.
+    part.grid([[Vector((p.x*.97, (p.y+.20)*.97-.20, p.z)) for p in ring] for ring in lens], black,
+              closed=False, caps=False, flip=True)
     for edge in (lens[0], lens[-1]):
         part.tube(edge, .007, black, 8)
     # Arched peak sweeps out from the temples.

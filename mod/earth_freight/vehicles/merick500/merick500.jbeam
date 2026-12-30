@@ -1107,7 +1107,7 @@
     0.62
    ],
    {
-    "nodeWeight": 4.0
+    "nodeWeight": 3.0
    },
    [
     "fpl",
@@ -1152,7 +1152,7 @@
     0.9736
    ],
    {
-    "nodeWeight": 1.4
+    "nodeWeight": 2.0
    },
    [
     "rel",
@@ -1167,7 +1167,7 @@
     0.2937
    ],
    {
-    "nodeWeight": 1.0
+    "nodeWeight": 3.0
    },
    [
     "bm",
@@ -1190,6 +1190,9 @@
     -0.2234,
     1.2878
    ],
+   {
+    "nodeWeight": 3.0
+   },
    [
     "np",
     0.0,
@@ -1210,9 +1213,6 @@
    ],
    {
     "group": "mx_frame"
-   },
-   {
-    "nodeWeight": 3.0
    },
    [
     "hsl",
@@ -2572,6 +2572,150 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
+    "beamSpring": 2000000.0,
+    "beamDamp": 150,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "np",
+    "hb"
+   ],
+   [
+    "np",
+    "ht"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1000000.0,
+    "beamDamp": 100,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rel",
+    "np"
+   ],
+   [
+    "rer",
+    "np"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 2000000.0,
+    "beamDamp": 150,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "nf",
+    "hb"
+   ],
+   [
+    "nf",
+    "ht"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1000000.0,
+    "beamDamp": 100,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rel",
+    "nf"
+   ],
+   [
+    "rer",
+    "nf"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 2000000.0,
+    "beamDamp": 150,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "bm",
+    "hb"
+   ],
+   [
+    "bm",
+    "ht"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 1000000.0,
+    "beamDamp": 100,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rel",
+    "bm"
+   ],
+   [
+    "rer",
+    "bm"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
     "beamSpring": 400000.0,
     "beamDamp": 40,
     "beamDeform": "FLT_MAX",
@@ -2719,27 +2863,11 @@
    ],
    [
     "rel",
-    "bm"
-   ],
-   [
-    "rel",
     "brl"
    ],
    [
     "rel",
     "brr"
-   ],
-   [
-    "rel",
-    "np"
-   ],
-   [
-    "rel",
-    "nf"
-   ],
-   [
-    "rer",
-    "bm"
    ],
    [
     "rer",
@@ -2748,14 +2876,6 @@
    [
     "rer",
     "brr"
-   ],
-   [
-    "rer",
-    "np"
-   ],
-   [
-    "rer",
-    "nf"
    ],
    [
     "bm",
@@ -2846,14 +2966,6 @@
     "ht"
    ],
    [
-    "bm",
-    "hb"
-   ],
-   [
-    "bm",
-    "ht"
-   ],
-   [
     "brl",
     "hb"
    ],
@@ -2867,22 +2979,6 @@
    ],
    [
     "brr",
-    "ht"
-   ],
-   [
-    "np",
-    "hb"
-   ],
-   [
-    "np",
-    "ht"
-   ],
-   [
-    "nf",
-    "hb"
-   ],
-   [
-    "nf",
     "ht"
    ],
    {

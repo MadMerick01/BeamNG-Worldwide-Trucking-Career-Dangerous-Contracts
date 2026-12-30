@@ -75,7 +75,7 @@ mirror('up', (0.08, 0.10, 0.80), 3.0, F)        # uprights behind the engine
 node('st', (0, 0.04, 0.80), 6.0, F)             # top of the shock
 mirror('ea', (0.09, -0.08, 0.50), 3.5, F)       # the engine: 30 kg, low in the cradle
 mirror('eb', (0.09, 0.04, 0.62), 3.5, F)
-mirror('fp', (0.19, 0.10, 0.40), 4.0, F)        # foot pegs, with the rider's boots
+mirror('fp', (0.19, 0.10, 0.40), 3.0, F)        # foot pegs, with the rider's boots
 FRAME = [n for n in nodes]
 pairs(RIGID, FRAME, 0.55)
 # Long crossed tubes from the wide pivot ends up to the top tubes and forward to the cradle: the frame's back half
@@ -96,22 +96,34 @@ U_ = 'mx_forkupper'
 for s, tag, kg in ((G.TOP_S, 'ct', 1.5), (G.BOTTOM_S, 'cb_', 1.5)):
     mirror(tag.rstrip('_') + ('' if tag == 'ct' else 'm'), on_axis(s, G.OFFSET, G.FORK_HALF), kg, U_)
 # rail ends, just below the axle when the forks are fully out
-mirror('re', on_axis(G.AXLE_S - 0.06, G.OFFSET, G.FORK_HALF), 1.4, U_)
+mirror('re', on_axis(G.AXLE_S - 0.06, G.OFFSET, G.FORK_HALF), 2.0, U_)
 bar_mid = add(on_axis(G.TOP_S, G.OFFSET), (0, 0.06, 0.10))
-node('bm', bar_mid, 1.0, U_)
+node('bm', bar_mid, 3.0, U_)
 mirror('br', add(bar_mid, (0.40, 0.03, 0.02)), 1.5, U_)
 # The rail ends hang 0.6 m below the clamps, and every other fork node sits almost on the fork's own line, so the
 # forks could swing back like a door: 75 mm under a 15 kg push on each leg, which looked like the legs had come off the clamps
 # (MadMerick, 30 Dec). A node out in front at the number plate and one ahead of the bottom clamp give the forks a
 # wide base front to back, the way the clamps and stiff tubes do on the real bike.
-node('np', add(on_axis(G.TOP_S, G.OFFSET), mul(G.N, 0.30)), 1.5, U_, collision=False)
-node('nf', add(on_axis(G.BOTTOM_S, G.OFFSET), mul(G.N, 0.40)), 1.5, U_, collision=False)
+node('np', add(on_axis(G.TOP_S, G.OFFSET), mul(G.N, 0.30)), 3.0, U_, collision=False)
+node('nf', add(on_axis(G.BOTTOM_S, G.OFFSET), mul(G.N, 0.40)), 3.0, U_, collision=False)
 UPPER = ['ctl', 'ctr', 'cbml', 'cbmr', 'rel', 'rer', 'bm', 'brl', 'brr', 'np', 'nf']
 FORK = dict(JOINT, beamSpring=4.0e5, beamDamp=40)   # light nodes: firmer than this and they shake apart
+# The clamps meet the head tube side on, so on their own they barely stop the forks swinging back about it: under
+# braking and landings the lower legs came out of line with the tubes (MadMerick, 30 Dec, 9 mm under 15 kg a leg).
+# Firm bearings from the nodes ahead of and behind the head tube, and braces from them down to the rail ends, carry
+# that load instead: 3 mm under the same push.
+BEARING = dict(FORK, beamSpring=2.0e6, beamDamp=150)
+BRACE = dict(FORK, beamSpring=1.0e6, beamDamp=100)
+for n in ('np', 'nf', 'bm'):
+    beam(BEARING, n, 'hb')
+    beam(BEARING, n, 'ht')
+    for side in 'lr':
+        beam(BRACE, 're' + side, n)
 pairs(FORK, UPPER, 2.0)
 for n in UPPER:          # held to the head tube at two points: it can only turn about the steering axis
-    beam(FORK, n, 'hb')
-    beam(FORK, n, 'ht')
+    for head in ('hb', 'ht'):
+        if not joined(n, head):
+            beam(FORK, n, head)
 
 # steering rams: from the frame, square to the forks, to the top clamp
 STEER_ARM = 0.16
