@@ -230,6 +230,32 @@ do
   T.check(c:repairPrice(c.owedDamage, c:carValueOf(1)) <= cap, 'owed after a tow is capped too')
 end
 
+-- Slow damage with no hit, as a big truck's frame flexes while reversing, is never billed (stickman, 30 Dec: a
+-- $427,990 truck's repair went from $3,113 to $9,422 touching nothing, and came back after Repair).
+do
+  local c, _, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  g.speed = 1; c:tick(0.1)
+  for _ = 1, 120 do g.damage = g.damage + 6; c:tick(0.1) end
+  T.eq(g.damage, 720, 'the game reads 720 damage')
+  T.eq(c:vehicleDamage().damage, 0, 'none of it is billed')
+  T.check(not c:requestRepairQuote() or c.quote.cost <= 100, 'nothing to repair but the call-out')
+  c.quote = nil
+  -- A scrape is quick: a normal repair.
+  for _ = 1, 4 do g.damage = g.damage + 150; c:tick(0.25) end
+  for _ = 1, 3 do c:tick(1) end
+  local scraped = c:vehicleDamage().damage
+  T.check(scraped >= 400, 'a quick scrape is billed')
+  -- Creep on top of it still isn't, once the scrape is over.
+  for _ = 1, 50 do g.damage = g.damage + 6; c:tick(0.1) end
+  T.eq(c:vehicleDamage().damage, scraped, 'creep after the scrape is not billed')
+  -- After a reset the slate is clean: new damage shows in full.
+  g.damage = 0; for _ = 1, 3 do c:tick(0.6) end
+  g.damage = 600; c:tick(0.1)
+  T.eq(c:vehicleDamage().damage, 600, 'after a reset, a hit counts in full')
+  g.speed = nil
+end
+
 -- Saved, the uninsured repair stays owed with the car; an older save's unpaid repairs are written off once.
 do
   local c, io, _, g = F.controller()

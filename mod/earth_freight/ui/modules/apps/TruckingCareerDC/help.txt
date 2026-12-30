@@ -200,7 +200,7 @@ Finish your job before you add or park a trailer: the load is split between them
 # repair | Repairs, towing, insurance and fuel
 Your insurance pays to fix crash damage, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.
 With no job on, a crash costs {crashNoJob} of what your truck is worth, at least {crashNoJobMin}, paid straight away.
-A crash is a hard hit that jolts the truck, and one accident counts once, however many times you hit things in it. Hitching a trailer never counts as a crash, and nor does damage a heavy load picks up without a hit.
+A crash is a hard hit that jolts the truck, and one accident counts once, however many times you hit things in it. Hitching a trailer never counts as a crash, and nor does damage a heavy load picks up without a hit. Damage that builds up slowly with no hit, such as a big truck's frame flexing as you reverse, isn't charged at all.
 To fix crash damage, stop, then reset the truck, or press Condition and repairs on the Garage tab, then Repair. Both are free. A flat tyre is fixed the same way.
 Other damage, like small knocks or a part that breaks, such as the clutch, is a normal repair. Press Repair, then Get repair quote, then Repair to pay and fix it. Repairs at your base are {baseRepairOff} off. Resetting with that damage on the truck charges the same repair, but all your resets together charge at most {resetCapShare} of your truck's value in {resetCapMinutes} minutes. The rest is free.
 Resetting while you're moving counts as a crash, so pull up first.
