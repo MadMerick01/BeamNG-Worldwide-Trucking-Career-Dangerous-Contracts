@@ -39,6 +39,11 @@ M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
 -- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
 -- mod asked for) is that move's, not the player's.
 M.OWN_MOVE_SECONDS = 10
+-- What resets can charge for damage that isn't insured: at most RESET_CAP_SHARE of what the truck is worth (at least
+-- RESET_CAP_MIN) for all the resets within RESET_CAP_SECONDS, so resetting again and again, as when stuck, adds no
+-- more (MadMerick, 30 Dec, after tnmgaming's $227,234 insurance debt). The rest of that damage is written off: the
+-- reset has already mended it. The Garage tab's own Repair is never capped.
+M.RESET_CAP_SHARE, M.RESET_CAP_MIN, M.RESET_CAP_SECONDS = 0.10, 100, 600
 -- Saves written under these rules keep the uninsured repair owed with the car. An older save's damage was the old,
 -- unpaid repair bills, which are written off once (progression.damageRules).
 M.DAMAGE_RULES = 2
@@ -59,6 +64,13 @@ function M.noJobFee(worth)
 end
 
 local function percent(share) return math.floor(share * 100 + 0.5) end
+
+-- The most the resets of RESET_CAP_SECONDS can charge, for a truck worth this much.
+function M.resetCap(worth)
+  worth = tonumber(worth) or 0
+  if worth ~= worth or worth < 0 then worth = 0 end
+  return math.max(M.RESET_CAP_MIN, math.floor(worth * M.RESET_CAP_SHARE + 0.5))
+end
 
 function M.attach(c)
   -- Whether crash cover applies now: always, except on a dangerous contract.
@@ -160,27 +172,59 @@ function M.attach(c)
 
   -- The game reset the truck, mending damage that was not insured (watchResets). After the player's own reset once
   -- stopped, that repair is charged now (owed as insurance debt when short); after anything else, it stays owed.
+  -- What resets may still charge now (RESET_CAP_SHARE within RESET_CAP_SECONDS), in dollars.
+  function c:resetAllowance(value)
+    local now, kept, used = self.clock or 0, {}, 0
+    for _, charge in ipairs(self.resetCharges or {}) do
+      if now - charge.at < M.RESET_CAP_SECONDS then kept[#kept + 1] = charge; used = used + charge.cost end
+    end
+    self.resetCharges = kept
+    return math.max(0, M.resetCap(value or pricing.DEFAULT_CAR_PRICE) - used)
+  end
+
+  local function noteResetCharge(self, cost)
+    if cost <= 0 then return end
+    self.resetCharges = self.resetCharges or {}
+    self.resetCharges[#self.resetCharges + 1] = { at = self.clock or 0, cost = cost }
+  end
+
   function c:chargeReset(uninsured, vehicleId)
     local reset = self.lastReset
     local mine = reset and reset.id == vehicleId and not reset.moving and (self.clock or 0) - reset.at <= M.OWN_MOVE_SECONDS
     self.lastReset = nil
     if uninsured < pricing.REPAIR_MIN_DAMAGE then return end
     local value = self:carValueOf(vehicleId)
+    local allowance = self:resetAllowance(value)
+    if allowance <= 0 then
+      self.diag:event('reset_capped', string.format('%.1f uninsured damage written off', uninsured))
+      self:showFlash('cancelled', 'REPAIRED', 'Your recent resets have already been charged the most they can, so this one is free.')
+      return
+    end
     if not mine then
+      -- Owed as damage: only as much as the allowance pays for.
+      local before = self:repairPrice(self.owedDamage, value)
+      local rate = pricing.repairRate(value)
+      local fee = before > 0 and 0 or pricing.REPAIR_CALLOUT_FEE
+      if rate > 0 then uninsured = math.min(uninsured, math.max(0, allowance - fee) / rate) end
+      if uninsured <= 0 then return end
       self.owedDamage = self.owedDamage + uninsured
+      noteResetCharge(self, math.max(0, self:repairPrice(self.owedDamage, value) - before))
       self.quote = nil
       self.diag:event('reset_owed', string.format('%.1f uninsured damage', uninsured))
       self:showFlash('cancelled', 'REPAIR STILL OWED', 'Only crash damage is insured. '
         .. dollars(self:repairPrice(self.owedDamage, value)) .. ' of other damage is still owed on the Garage tab.')
       return
     end
-    local cost = self:repairPrice(uninsured, value)
+    local full = self:repairPrice(uninsured, value)
+    local cost = math.min(full, allowance)
+    noteResetCharge(self, cost)
     local paid = math.min(cost, self.profile.progression.balance)
     if paid > 0 then self:spend(paid, 'repair') end
     local short = cost - paid
     if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
     self.diag:event('reset_repair', string.format('%.1f uninsured damage, %d (%d owed)', uninsured, cost, short))
     self:showFlash('cancelled', 'REPAIRED: ' .. dollars(cost), 'Only crash damage is insured, so the reset charged the repair of the rest.'
+      .. (cost < full and (' Resets charge at most ' .. dollars(M.resetCap(value or pricing.DEFAULT_CAR_PRICE)) .. ' in ' .. math.floor(M.RESET_CAP_SECONDS / 60) .. ' minutes, so the rest is free.') or '')
       .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or ''))
     self:autoSaveSoon('your repair')
   end
