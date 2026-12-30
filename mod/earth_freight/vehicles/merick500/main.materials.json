@@ -374,6 +374,28 @@
    {}
   ]
  },
+ "merick500_gear_lens": {
+  "name": "merick500_gear_lens",
+  "mapTo": "merick500_gear_lens",
+  "class": "Material",
+  "version": 1.5,
+  "activeLayers": 1,
+  "Stages": [
+   {
+    "baseColorFactor": [
+     0.0,
+     0.0,
+     0.0,
+     1
+    ],
+    "roughnessFactor": 0.06,
+    "metallicFactor": 0.0
+   },
+   {},
+   {},
+   {}
+  ]
+ },
  "merick500_gaiter": {
   "name": "merick500_gaiter",
   "mapTo": "merick500_gaiter",
