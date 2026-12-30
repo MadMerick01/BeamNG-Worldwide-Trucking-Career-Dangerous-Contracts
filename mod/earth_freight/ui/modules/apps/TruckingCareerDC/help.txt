@@ -199,8 +199,8 @@ Finish your job before you add or park a trailer: the load is split between them
 
 # repair | Repairs, towing, insurance and fuel
 In single player with the Insurance tab, your rig has automatic cover. Press Repair on the HUD, in Garage or in Insurance to see the current bill. Saving keeps it even if you never open Repair. You can drive a damaged vehicle if it still works. After a reload or reset you can drive and hitch up with the bill still due. A red dot on Repair marks the unpaid bill.
-You start with 50 Insurance Points. Recover one daily and two per 100 km of eligible driving, up to 50. At zero, pay in full until a point returns. Your licence stays the same.
-Pay in Full keeps your points. A claim uses your held licence class excess and costs one Insurance Point only when the insurer contributes. In free roam you pay up to your available cash. Freight contributions come out at the end of the job and together cannot exceed half the original gross. Abandoning adds the usual fee. Any shortfall is waived.
+Recover Insurance Points each day and by driving. Check Insurance for your balance, recovery rates and distance to renewal. At zero, pay in full until a point returns. Your licence stays the same.
+Pay in Full keeps your points. A claim uses your held licence class excess and uses Insurance Points only when the insurer contributes. In free roam you pay up to your available cash. Freight contributions come out at the end of the job and are capped at the share of the original job pay shown in Insurance. Abandoning adds the usual fee. Any shortfall is waived.
 Repair before changing parts. You can take freight with a damaged, driveable rig. Existing damage qualifies for the job’s cover. At your base the discount applies before the excess. Selling as-is deducts the outstanding repair from the sale price. Tow and Recover rig keep your damage and job.
 The following crash rules apply to careers without the Insurance tab.
 Your insurance pays to fix crash damage, and you keep your job. Each crash costs you instead: {crashShare} of the job's pay, taken when you deliver, at most {crashMax} a job.

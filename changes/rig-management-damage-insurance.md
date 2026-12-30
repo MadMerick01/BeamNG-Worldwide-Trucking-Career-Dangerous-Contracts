@@ -1,0 +1,4 @@
+- **Your road train reconnects in single player.** Hitch it once, then stop after loading a save to let the trailers and dollies reconnect. Recover rig brings back loose units too. Tow moves only the connected vehicles, up to 100 m.
+- Review an itemised repair quote and keep your delivery. Each damaged part is charged once at its replacement price. Unpaid bills stay with the vehicle.
+- You start with 50 Insurance Points. A claim costs one point when the insurer contributes. At zero you can still pay in full and keep your licence. Recover one point daily and two per 100 km driven.
+- Existing careers can continue. Back up your save and replace the previous mod ZIP before playing.
