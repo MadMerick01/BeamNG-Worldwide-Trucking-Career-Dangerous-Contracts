@@ -364,7 +364,6 @@ Numpad 8 and 2 lean the rider forward and back, and 4 and 6 to the sides. A joys
 In the air, lean back to lift the front and forward to drop it, and W and S pitch it too.
 The bike helps you ride: it holds the lean you steer for and puts a foot down when you nearly stop. In the vehicle's Tuning, Front brake share sets how much of the braking the front wheel does (half to start with).
 Add the Merick 500 Rider app in UI Apps to see the exact rider-weight position: a dot that moves with them, a big ring when they stand and a small one when they sit.
-Numpad 5 starts and stops a ride log, to help tune the bike. While it records, the bike writes how it rides, its tyres and its suspension 50 times a second to a file in merick500_logs in your BeamNG user folder. Send that file to MadMerick after a ride. A log stops by itself after 20 minutes.
 
 # base | Bases, corps and turf
 Buy a base where you are parked for {basePrice}. Around its town grows a circle: your turf.
