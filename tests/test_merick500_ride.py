@@ -134,6 +134,12 @@ def main():
 
 
 class Ride(unittest.TestCase):
+    def test_engine_controls_load(self):
+        # Without vehicleController the game adds a dummy: no ignition, throttle or gears, so the bike can't go.
+        part = next(iter(json.loads(JBEAM.read_text()).values()))
+        names = [row[0] for row in part['controller'][1:]]
+        self.assertIn('vehicleController', names)
+
     def test_nothing_jumps_at_spawn(self):
         # The jbeam builds the rider standing: before the first frame every ram must ask for the length it was built at,
         # or the body lurches as the bike appears (MadMerick, 30 Dec: it came apart as it spawned).
@@ -145,6 +151,35 @@ class Ride(unittest.TestCase):
         e = lua.globals().electrics['values']
         for link in params['links']:
             self.assertAlmostEqual(e[link['e']], 0, places=3, msg=link['e'])
+
+    def test_leaning_rides_the_bike(self):
+        # MadMerick, 30 Dec: on the ground, lean forward is also the gas, back the brake, and a side steers that way.
+        # The player's own gas and brake still work, and whichever asks for more wins.
+        lua = LuaRuntime()
+        lua.execute(WORLD)
+        lua.execute('pedals = {}; input.event = function(kind, val) pedals[kind] = val end')
+        ride = lua.execute(LUA.read_text())
+        params = json.loads(JBEAM.read_text())['merick500']['merick500Ride']
+        ride.init(to_lua(lua, params))
+        pedals = lua.globals().pedals
+        calm = dict(steering_input=0, throttle_input=0, brake_input=0, mx_side_input=0)
+        run(lua, ride, lean=0.0, speed=12, height=0, mx_fore_input=0.8, **calm)
+        self.assertAlmostEqual(pedals['throttle'], 0.8)
+        self.assertAlmostEqual(pedals['brake'] or 0, 0)
+        run(lua, ride, lean=0.0, speed=12, height=0, mx_fore_input=-0.6, **calm)
+        self.assertAlmostEqual(pedals['throttle'], 0)
+        self.assertAlmostEqual(pedals['brake'], 0.6)
+        lua.globals().input.event('throttle', 1.0, 0)          # the player's own full gas beats a slight lean back
+        self.assertAlmostEqual(pedals['throttle'], 1.0)
+        lua.globals().input.event('throttle', 0.0, 0)
+        # leaning right at speed steers like the bars do: countersteer left first, then lean into it
+        e, _ = run(lua, ride, lean=0.0, speed=12, height=0, mx_fore_input=0, steering_input=0, throttle_input=0,
+                   brake_input=0, mx_side_input=1)
+        self.assertLess(e['mx_steer'], 0)
+        # in the air the lean only moves the rider: leaning back lifts the front without braking
+        run(lua, ride, lean=0.0, speed=12, height=2.0, mx_fore_input=-1, **calm)
+        self.assertAlmostEqual(pedals['brake'], 0)
+        self.assertAlmostEqual(pedals['throttle'], 0)
 
     def test_every_node_is_steady(self):
         # make_jbeam.py's own check: no node too stiff or too damped for its mass at the game's physics step.

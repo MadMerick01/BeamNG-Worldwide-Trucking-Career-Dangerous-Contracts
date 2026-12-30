@@ -5,7 +5,8 @@
 -- The visible rider follows the physical hips and chest, and moves the way the article on body position describes: standing on
 -- straights, bumps and jumps, sitting into tight corners and at low speed, forwards on the gas and up hills, back on the
 -- brakes and down hills, and over the outside peg in a turn. The lean stick (mx_fore and mx_side) adds to that, or takes
--- over: push it and the rider's body goes that way, in the air too. Each ram that holds the body over the bike gets its
+-- over: push it and the rider's body goes that way, in the air too. On the ground it also rides the bike: forward is
+-- the gas, back the brake, and a side steers that way (leanPedals). Each ram that holds the body over the bike gets its
 -- own length (make_jbeam.py's LINKS), so the weight really moves and the bike feels it.
 -- Riding help (the jbeam's $mx_help, Shift+N in game): 0 Realistic has no invisible pushes beyond a foot down when
 -- nearly stopped; 1 Assisted helps hold the lean and lets the rider pitch the bike in the air; 2 Arcade does more of both.
@@ -101,6 +102,40 @@ local function addInput(name)
                         smootherPAD = newTemporalSmoothing(12, 12, nil, 0), minLimit = -1, maxLimit = 1 }
 end
 
+-- Lean to ride (MadMerick, 30 Dec): on the ground, leaning forward is also the gas, leaning back the brake, and
+-- leaning to a side steers that way. The game's own gas and brake still work: whichever asks for more wins. Riding
+-- through the game's input keeps the gearbox, clutch and ignition doing what they always do.
+local own = { throttle = 0, brake = 0 }          -- what the player's own gas and brake ask for
+local sent = { throttle = 0, brake = 0 }         -- what was last passed on
+local filterOf = { throttle = 0, brake = 0 }
+local passOn = nil
+
+local function hookPedals()
+  if not (input and input.event) or passOn then return end
+  passOn = input.event
+  input.event = function(kind, val, filter, ...)
+    if own[kind] ~= nil then
+      own[kind], filterOf[kind] = tonumber(val) or 0, filter or filterOf[kind]
+      local mixed = math.max(own[kind], sent[kind .. 'Lean'] or 0)
+      sent[kind] = mixed
+      return passOn(kind, mixed, filter, ...)
+    end
+    return passOn(kind, val, filter, ...)
+  end
+end
+
+local function leanPedals(gas, brake)
+  if not passOn then return end
+  for kind, lean in pairs({ throttle = gas, brake = brake }) do
+    sent[kind .. 'Lean'] = lean
+    local mixed = math.max(own[kind], lean)
+    if math.abs(mixed - sent[kind]) > 0.002 then
+      sent[kind] = mixed
+      passOn(kind, mixed, filterOf[kind])
+    end
+  end
+end
+
 local function vec(t) return vec3(t[1] or 0, t[2] or 0, t[3] or 0) end
 
 -- Where a rider node goes, in the bike's own frame (make_jbeam.py's pose()). side +1 is right over.
@@ -183,6 +218,7 @@ local function init(jbeamData)
   end
   setHelp(jbeamData.help or 1)
   addInput('mx_fore'); addInput('mx_side')
+  hookPedals()
   ids, mass = {}, 0
   for _, n in pairs(v.data.nodes) do
     if n.name then ids[n.name] = n.cid end
@@ -200,6 +236,7 @@ local function reset()
   steerNow, airTime, downTime, crashFor = 0, 0, LANDING, 0
   crashed, toldAir = false, false
   stand, fore, sideNow = 1, 0, 0
+  leanPedals(0, 0)
   electrics.values.mx_steer, electrics.values.mx_crashed, electrics.values.mx_air = 0, 0, 0
   electrics.values.mx_rfore, electrics.values.mx_rside, electrics.values.mx_rstand = 0, 0, 1
   placeRider()
@@ -222,13 +259,17 @@ local function updateGFX(dt)
   local speed = obj:getVelocity():dot(f)
   local v = math.abs(speed)
 
-  local steer = clamp(value('steering_input'), -1, 1) * cfg.steerSign
-  local throttle, brake = clamp(value('throttle_input'), 0, 1), clamp(value('brake_input'), 0, 1)
   local pFore, pSide = clamp(value('mx_fore_input'), -1, 1), clamp(value('mx_side_input'), -1, 1)
   local h = HELP[help]
   local front = onGround('axl', 'axr', 0.347)
   local rear = onGround('arl', 'arr', 0.339)
   local flying = not front and not rear
+  -- Lean to ride: on the ground the lean is also the gas, the brake and the steering. In the air it only moves the
+  -- rider, so leaning back to lift the front doesn't also brake.
+  local leaning = not flying and not crashed
+  leanPedals(leaning and math.max(pFore, 0) or 0, leaning and math.max(-pFore, 0) or 0)
+  local steer = clamp(value('steering_input') * cfg.steerSign + (leaning and pSide or 0), -1, 1)
+  local throttle, brake = clamp(value('throttle_input'), 0, 1), clamp(value('brake_input'), 0, 1)
   -- Only arm recovery after sustained flight. A short bounce pauses the
   -- current recovery instead of restarting it or treating spawn as a jump.
   if flying then
@@ -281,7 +322,7 @@ local function updateGFX(dt)
   else
     toldAir = false
     local ride = clamp((v - 1.5) / 6, 0, 1)                    -- 0 nearly stopped, 1 from about 27 km/h
-    wantLean = clamp(steer + 0.35 * pSide, -1, 1) * cfg.maxLean * ride    -- leaning the body steers a little too
+    wantLean = steer * cfg.maxLean * ride                     -- steer already holds the rider's sideways lean
     if v < 2.5 then
       wantSteer = steer * 0.8 * STEER_LOCK                      -- walking pace: just turn the bars
     else
@@ -313,7 +354,7 @@ local function updateGFX(dt)
   local wantFore = clamp(autoFore * (1 - 0.7 * math.abs(pFore)) + pFore, -1, 1)
   local wantSide = clamp(autoSide * (1 - 0.7 * math.abs(pSide)) + pSide, -1, 1)
   -- Look into the intended turn even when the bars countersteer.
-  helmetPose(dt, flying and 0 or clamp(steer + .35*pSide, -1, 1))
+  helmetPose(dt, flying and 0 or steer)
   stand = toward(stand, autoStand, 2.5, dt)
   fore = toward(fore, wantFore, 4, dt)
   sideNow = toward(sideNow, wantSide, 4, dt)
