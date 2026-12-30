@@ -1,1 +1,0 @@
-- **The Merick 500 dirt bike no longer blows apart the moment it spawns.** The firmer bike in the last build had parts of its frame joined twice and its light handlebar and fork pieces held far too hard, so it shook itself to pieces straight away. It keeps the firmer ride and the braced swingarm from the last build.

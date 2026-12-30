@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 565 · 29 Dec 2026
+
+- **The Merick 500 dirt bike no longer blows apart the moment it spawns.** The firmer bike in the last build had parts of its frame joined twice and its light handlebar and fork pieces held far too hard, so it shook itself to pieces straight away. It keeps the firmer ride and the braced swingarm from the last build.
+
 ## Build 564 · 29 Dec 2026
 
 - **The Merick 500 dirt bike is firm again.** The last fix made it too soft: the back wheel could fold over and lie flat, the forks bent back and the rider slumped over the bars. The frame, forks and wheels are stiff again, the swingarm is braced so the back wheel stays upright, and the rider holds themselves up. It still spawns without falling apart.
