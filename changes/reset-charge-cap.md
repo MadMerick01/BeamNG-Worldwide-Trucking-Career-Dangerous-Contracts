@@ -1,2 +1,0 @@
-- **Resetting can no longer run up a huge bill.** When you reset with damage that isn't from a crash, all your resets together now charge at most 10% of your truck's value in 10 minutes, and the rest of the repair is free. Resetting again and again while stuck no longer adds to what you owe. Repair on the Garage tab still charges the full price.
-- Your saves still work. Money you already owe stays owed.

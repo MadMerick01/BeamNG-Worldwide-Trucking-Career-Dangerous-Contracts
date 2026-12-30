@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 569 · 30 Dec 2026
+
+- **Resetting can no longer run up a huge bill.** When you reset with damage that isn't from a crash, all your resets together now charge at most 10% of your truck's value in 10 minutes, and the rest of the repair is free. Resetting again and again while stuck no longer adds to what you owe. Repair on the Garage tab still charges the full price.
+- Your saves still work. Money you already owe stays owed.
+
 ## Build 568 · 30 Dec 2026
 
 - **Crashes are only counted when you really crash.** Some players were getting a crash counted every few seconds with no crash at all, from hitching a trailer or just driving a loaded truck, and lost up to 30% of a job's pay for it. Now a crash has to be a hard hit that jolts the truck, and hitching a trailer never counts.
