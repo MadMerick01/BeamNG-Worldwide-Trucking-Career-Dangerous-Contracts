@@ -61,7 +61,6 @@ MATS = {
     'merick500_gear_helmet_red': ((0.86, 0.055, 0.025), 0.48, 0.0, None, None),
     'merick500_gear_black': ((0.018, 0.020, 0.024), 0.76, 0.0, None, None),
     'merick500_gear_white': ((0.82, 0.84, 0.83), 0.72, 0.0, None, None),
-    'merick500_gear_lens': ((0.008, 0.008, 0.01), 0.25, 0.0, None, None),
     'merick500_gaiter': ((0.12, 0.25, 0.78), 0.55, 0.0, None, None),
     'merick500_steel': ((0.55, 0.56, 0.58), 0.35, 1.0, None, None),
     'merick500_chain': ((0.16, 0.15, 0.14), 0.55, 0.9, None, None),
@@ -703,7 +702,7 @@ def mx_helmet(part, red, black, white):
         row, col = divmod(i,40)
         opening = min(sections[row][4], sections[row+1][4])
         if abs(180*(col-19.5)/20) > opening:
-            f.material_index = part.mi('merick500_gear_lens')
+            f.material_index = part.mi(black)      # plain matte black, the same as the kit (MadMerick, 30 Dec)
         elif row == 0 or (2 <= row <= 10 and abs(col-19.5)<4):
             f.material_index = part.mi(black)
         elif row in (2,11) and 4 < abs(col-19.5) < 12:
