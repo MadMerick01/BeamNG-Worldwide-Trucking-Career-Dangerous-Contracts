@@ -296,4 +296,11 @@ T.eq(p.balance,cash-225,'retains contribution')
 T.eq(c:policyClose(true),0,'duplicate abandonment ignored')
 c.load=nil
 c.manualSave=manual
+-- BeamNG also resets the owned vehicle when placing the starter car.
+c.ownedParts={id=1,model=g.model}
+c.settleOff=false
+c.settleUntil,c.appliedWeight,c.respawned=nil,500,false
+c:vehicleReset(1)
+T.check(c.respawned and c.appliedWeight==nil,'insured reset restores load handling')
+T.check(c.settleUntil and c.settleUntil>c.clock,'insured reset starts settling')
 T.done('Insurance controller')

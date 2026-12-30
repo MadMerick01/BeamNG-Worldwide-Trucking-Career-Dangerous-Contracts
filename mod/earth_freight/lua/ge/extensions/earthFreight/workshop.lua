@@ -799,7 +799,6 @@ function M.attach(c)
       local key=require('earthFreight/rigSurvey').key(self)
       local live=r.live and r.live[key]
       if live and self:policyState().damage[key] then live.reset=true end
-      require('earthFreight/repairAssessment').event(self,key..' reset '..(r.pending and 'authorised' or 'external'))
     end
     self.appliedWeight, self.respawned = nil, true
     self:startSettle()

@@ -67,11 +67,10 @@ local function inject(object,key)
   object[key]=original
   T.check(broken.policyFault and not broken:policyActive(),'isolated '..key)
   T.check(not broken:manualSave(true) and not broken:canResetFinance(),'protect finances '..key)
-  local count=0
+  T.check(broken.policyFault:find('Saving paused',1,true),'player warned '..key)
   for _,message in ipairs(logs) do
-    if message:find('policy_error') and message:find('injected '..key) then count=count+1 end
+    T.check(not message:find('injected '..key,1,true),'no private error details '..key)
   end
-  T.eq(count,1,'one diagnostic '..key)
 end
 inject(policy,'attach')
 inject(C,'configure')
@@ -85,4 +84,16 @@ T.check(not healthy.policyFault and healthy.survey.problem=='Waiting for vehicle
 getObjectByID=lookup
 run(healthy)
 T.check(healthy.survey.polled and healthy:policyActive() and not healthy.policyFault,'subsequent clean controller')
+-- A missing input service must leave HUD recovery available without retrying every tick.
+local survey=require('earthFreight/rigSurvey')
+local r,attempts,blocked={},0,nil
+core_input_actionFilter={setGroup=function() end,addAction=function(_,_,on) blocked=on end}
+core_input_bindings={bindings={}}
+ActionMap=function() attempts=attempts+1 error('unavailable') end
+T.eq(survey.filter(r,true),false,'report unavailable shortcuts once')
+T.check(blocked and not r.inputMap and not r.inputError,'no partial map or private error in state')
+T.eq(survey.filter(r,true),nil,'no repeated warning')
+T.eq(attempts,1,'no retry until bindings change')
+survey.filter(r,false)
+T.eq(blocked,false,'release controls on exit')
 T.done('Insurance startup')

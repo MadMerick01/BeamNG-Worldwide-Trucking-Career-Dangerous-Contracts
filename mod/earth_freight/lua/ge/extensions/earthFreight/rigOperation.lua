@@ -20,7 +20,6 @@ function M.action(c,kind,fn)
   local ok,result=pcall(fn,c)
   c.rigRequest=nil
   if not ok then
-    c.diag:event('rig_request',tostring(result),'E')
     local msg='Rig request interrupted. Check the rig before retrying.'
     if kind=='tow' then c.repairFeedback=msg else c.recoverFeedback=msg end
     result=false
@@ -392,8 +391,7 @@ end
 
 function M.clearWaiting(c)
   for id in pairs(c.rigWaiting or {}) do
-    local ok,err=pcall(wake,c,id,true)
-    if not ok then c.diag:event('rig_wake_failed',id..' '..tostring(err),'W') end
+    if not pcall(wake,c,id,true) then c.recoverFeedback='Check the rig before driving. A vehicle may still be held.' end
   end
   c.rigWaiting,c.rigWaitingAt=nil,nil
 end
@@ -579,7 +577,7 @@ function M.settleStage(c)
   local dt=c.clock-op.last
   op.last,op.nextCheck=c.clock,c.clock+.1
   local ok,why,final,success=pcall(align,c,op,dt)
-  if not ok then c.diag:event('rig_operation',tostring(why),'E') why,final='assembly interrupted',true end
+  if not ok then why,final='assembly interrupted',true end
   if why~=op.reason then
     op.reason=why
   end
@@ -856,7 +854,7 @@ function M.tick(c)
   local op=c.rigOperation
   if not op then return end
   local ok,why=pcall(advance,c,op)
-  if not ok then c.diag:event('rig_operation',tostring(why),'E') why='Rig operation interrupted. Check the truck and retry.' end
+  if not ok then why='Rig operation interrupted. Check the truck and retry.' end
   if why then complete(c,op,why) end
 end
 

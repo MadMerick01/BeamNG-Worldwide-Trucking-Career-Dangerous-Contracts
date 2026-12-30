@@ -23,7 +23,6 @@ function M.save(c,units)
     return c:manualSave(true)
   end)
   r.committing=nil
-  if not ok then c.diag:event('repair_save',result,'E') end
   return ok and result
 end
 
@@ -134,7 +133,9 @@ function M.prove(c,tx)
     tx.proof={q=q,full=tx.full,home=tx.home,at=c.now(),remaining=remaining,total=total}
     s.repairProof=tx.proof
     local ok,saved=pcall(checkpoint,c,tx.proof)
-    if not ok or not saved then c.diag:event('repair_save','Could not checkpoint physical results','E') end
+    if (not ok or not saved) and c.toast then
+      c:toast('warning','Insurance','Repair progress could not be saved. Save again before leaving.',8)
+    end
   end
   return tx.proof
 end

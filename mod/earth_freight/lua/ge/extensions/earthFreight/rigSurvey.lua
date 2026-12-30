@@ -238,20 +238,15 @@ function M.filter(r,block)
   local bindings=block and core_input_bindings and core_input_bindings.bindings or nil
   if r.blocked==block and bindings==r.bindings then return end
   removeMap(r)
-  r.bindings,r.inputError=bindings,nil
-  if bindings then
-    local ok,why=pcall(mirror,r,bindings)
-    if not ok then
-      removeMap(r)
-      r.inputError=tostring(why)
-      if log then log('W','earthFreight','Recovery bindings: '..r.inputError) end
-    end
-  end
+  r.bindings=bindings
+  local mirrored=not bindings or pcall(mirror,r,bindings)
+  if not mirrored then removeMap(r) end
   local group='earthFreightPolicy'
   core_input_actionFilter.setGroup(group,{'reset_physics','reset_all_physics','recover_vehicle',
     'recover_vehicle_alt','recover_to_last_road','loadHome','reload_vehicle','reload_all_vehicles',
     'dropPlayerAtCamera','dropPlayerAtCameraNoReset'})
   core_input_actionFilter.addAction(0,group,block)
   r.blocked=block
+  return mirrored
 end
 return M

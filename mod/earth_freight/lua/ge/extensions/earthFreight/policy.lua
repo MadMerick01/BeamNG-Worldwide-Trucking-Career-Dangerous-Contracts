@@ -11,7 +11,6 @@ local function notify(c,line)
   c.survey.message=line
   c:toast('info','Insurance',line,4)
   c.survey.untilAt=c.clock+4
-  c.diag:event('policy',line)
 end
 local function save(c)
   c:saveNowOrSoon('insurance')
@@ -171,8 +170,7 @@ local function verify(c,s,units,interrupt)
     watchFuel(c,proof)
   end
   if resume and all and not interrupt and not c:policyIllegal() then
-    local ok,why=pcall(resume)
-    if not ok then c.diag:event('resume_parts',tostring(why),'W') end
+    if not pcall(resume) then c:toast('warning','Workshop','Reopen the parts menu to continue.',6) end
   end
 end
 
@@ -444,7 +442,9 @@ function M.attach(c)
       end
     else verify(self,s,units) end
     r.problem=check(self,units)
-    R.filter(r,C.filter and getPlayerVehicle(0)==getObjectByID(units[1].id))
+    if R.filter(r,C.filter and getPlayerVehicle(0)==getObjectByID(units[1].id))==false then
+      self:toast('warning','Recovery','Recovery shortcuts unavailable. Use the HUD to recover your rig.',6)
+    end
   end
   function c:policyAction(action)
     if action~='quote' and action~='claim' and action~='full' and action~='cancel' and action~='assess'
@@ -615,7 +615,6 @@ function M.attach(c)
       outstanding=outstanding,
       startExcess=C.excess[level],baseDiscount=math.floor(100*(1-require('earthFreight/home').REPAIR_SHARE)+.5),jobPercent=C.jobCap*100,jobLimit=j and math.floor(j.gross*C.jobCap),
       heldClass=(self.profile.progression.licence or {}).class or 'L',
-      inputError=r.inputError,
       class=class and licence.CLASSES[class].id,score=s.score,
       critical=s.score<=C.critical,red=s.score<=C.red,amber=s.score<=C.amber,
       clean=s.clean,cleanTarget=C.clean,accrued=s.accrued,owed=s.debt+s.repairs,

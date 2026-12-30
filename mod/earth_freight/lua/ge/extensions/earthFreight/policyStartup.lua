@@ -3,14 +3,10 @@
 local M={}
 local function unavailable() return false end
 local function inactive() end
-local function fail(c,stage,why)
+local function fail(c)
   if c.policyFault then return end
-  c.policyFault='Insurance unavailable. Saving paused. Check beamng.log and reload the extension.'
-  c.diag:event('policy_error',stage..': '..tostring(why),'E')
-  if c.policyRelease then
-    local ok,err=pcall(c.policyRelease,c)
-    if not ok then c.diag:event('policy_release_error',err,'E') end
-  end
+  c.policyFault='Insurance unavailable. Saving paused. Reload the level to try again.'
+  if c.policyRelease then pcall(c.policyRelease,c) end
   c.survey={}
   c.policyActive,c.policyAction,c.canResetFinance=unavailable,unavailable,unavailable
   c.policyDrive,c.policyStart,c.policyRelease,c.policyMove=inactive,inactive,inactive,inactive
@@ -24,12 +20,12 @@ local function guard(c,name)
   c[name]=function(self,...)
     local ok,result=pcall(action,self,...)
     if ok then return result end
-    fail(self,name,result)
+    fail(self)
   end
 end
 
 function M.attach(c)
-  local ok,why=pcall(function()
+  local ok=pcall(function()
     local config=require('earthFreight/policyConfig')
     require('earthFreight/policy').attach(c)
     function c:configurePolicy()
@@ -41,6 +37,6 @@ function M.attach(c)
       guard(c,name)
     end
   end)
-  if not ok then fail(c,'attach',why) end
+  if not ok then fail(c) end
 end
 return M
