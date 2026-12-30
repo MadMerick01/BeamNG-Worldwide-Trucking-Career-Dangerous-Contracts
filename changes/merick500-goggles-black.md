@@ -1,1 +1,0 @@
-- The rider's goggles are now plain matte black, the same as their kit.

@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 573 · 30 Dec 2026
+
+- The rider's goggles are now plain matte black, the same as their kit.
+
 ## Build 572 · 30 Dec 2026
 
 - **Recover rig now brings your whole rig back.** Every trailer and dolly within 100 m of your truck comes back behind you, even one that came loose in a crash, along with any trailer carrying part of your job. Stay stopped and each one hitches itself. A loose trailer further away stays where it is, or goes to your base or the depot if it was behind one that came back.
