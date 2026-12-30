@@ -6,6 +6,15 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 567 · 30 Dec 2026
+
+- **The Merick 500's brakes are now shared half and half between the wheels.** The front brake did two-thirds of the braking, which was too much. You can change it with the new Front brake share setting in the bike's Tuning.
+- **There is now one way to ride the Merick 500, the old Arcade help.** Realistic and Assisted are gone, along with Shift+N and the Riding help setting. The bike holds the lean you steer for, puts a foot down when you nearly stop, and in the air the lean, W and S pitch it.
+- The back of the seat and the rear fender stay put now. Before, they could fold and swing around as if broken.
+- The rider now wears full black goggles, so you can no longer see straight through the front of their helmet.
+- The back wheel is held more firmly side to side, with stiffer frame bracing and a firmer rear tyre sidewall.
+- The rider's arms no longer roll round and get stuck in front of their body. Their elbows stay out and up.
+
 ## Build 566 · 30 Dec 2026
 
 - **The Merick 500 dirt bike now starts and drives.** Its engine controls never loaded, so the gas, gears and ignition did nothing and the bike just sat there. The engine now starts by itself when the bike appears, W is the gas, and I switches the engine off and on.
