@@ -4738,7 +4738,7 @@ function M.new(deps)
       rocketAskSeconds = require('earthFreight/rocketSite').ASK_SECONDS,
       rocketCountSeconds = require('earthFreight/rocketSite').COUNT_SECONDS, rocketJobSeconds = require('earthFreight/rocketSite').JOB_SECONDS,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
-      crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE),
+      crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE), resetCapShare = percent(crashCover.RESET_CAP_SHARE), resetCapMinutes = math.floor(crashCover.RESET_CAP_SECONDS / 60),
       crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
       contractFee = dollars(contracts.FEE), relocateLearner = dollars(shipping.classFee(1)),
       relocateRoadTrain = dollars(shipping.classFee(#shipping.CLASS_FEES)), relocateKmStep = shipping.KM_STEP,

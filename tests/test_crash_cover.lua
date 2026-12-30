@@ -44,7 +44,7 @@ do
   T.eq(c.load.crashes, 1, 'a hit over half a second is a crash'); c.load.crashes = nil
   -- Start again from a mended truck for the rest.
   g.damage = 0; for _ = 1, 3 do c:tick(1) end
-  c.owedDamage, c.insured, c.flash = 0, nil, nil
+  c.owedDamage, c.insured, c.flash, c.resetCharges = 0, nil, nil, nil
   g.damage = 1600; c:tick(0.1)
   T.eq(c.load.crashes, 1, 'a crash'); T.eq(c:view().flash.title, 'CRASH', 'told so')
   T.check(c:view().flash.text:find('comes off this job', 1, true), 'that it comes off the pay')
@@ -81,7 +81,7 @@ do
   for _ = 1, 3 do c:tick(0.6) end
   c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
   for _ = 1, 10 do c:tick(0.6) end
-  T.eq(c:view().balance, balance2 - price, 'the reset charged the repair'); T.eq(c.load.crashes, 3, 'and is no crash')
+   T.eq(c:view().balance, balance2 - price, 'the reset charged the repair'); T.eq(c.load.crashes, 3, 'and is no crash')
   T.check(c:view().flash.title:find('REPAIRED', 1, true), 'told so')
   -- A tow's reset leaves them owed on the Garage tab instead.
   for _ = 1, 4 do g.damage = g.damage + 300; c:tick(1) end
@@ -190,6 +190,44 @@ do
   g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 4000; c:tick(0.1)
   T.eq(c.load.crashes, 3, 'a crash as the trailer comes off counts')
   g.speed = nil
+end
+
+-- Resets charge at most 10% of the truck's worth in 10 minutes, however many there are (tnmgaming's $227,234 debt).
+do
+  local c, _, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  local cap = cover.resetCap(c:carWorth())
+  T.eq(cap, 2000, 'a $20,000 truck: $2,000')
+  T.eq(cover.resetCap(nil), 100, 'worth unknown: the least')
+  c.profile.progression.balance = 100000
+  local function creepAndReset(points)
+    for _ = 1, points / 300 do g.damage = g.damage + 300; c:tick(1) end
+    for _ = 1, 3 do c:tick(0.6) end
+    local before = c:view().balance
+    c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+    for _ = 1, 10 do c:tick(0.6) end
+    return before - c:view().balance
+  end
+  local full = c:repairPrice(9000, c:carValueOf(1))
+  T.check(full > cap, 'the repair is dearer than the cap')
+  T.eq(creepAndReset(9000), cap, 'the first reset charges the cap')
+  T.check(c:view().flash.text:find('the rest is free', 1, true), 'told so')
+  T.eq(creepAndReset(3000), 0, 'another reset straight after is free')
+  T.eq(c.load and c.load.crashes or nil, nil, 'and no crash')
+  for _ = 1, 11 do c:tick(60) end
+  T.eq(creepAndReset(9000), cap, 'ten minutes on, a reset charges again')
+  -- A small repair is charged in full, and counts towards the cap.
+  for _ = 1, 11 do c:tick(60) end
+  local small = c:repairPrice(1200, c:carValueOf(1))
+  T.eq(creepAndReset(1200), small, 'a small repair in full')
+  T.eq(creepAndReset(9000), cap - small, 'then only what is left of the cap')
+  -- Owed after a tow: capped the same way.
+  for _ = 1, 11 do c:tick(60) end
+  for _ = 1, 30 do g.damage = g.damage + 300; c:tick(1) end
+  c.towedAt = c.clock; c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+  for _ = 1, 10 do c:tick(0.6) end
+  c.towedAt = nil
+  T.check(c:repairPrice(c.owedDamage, c:carValueOf(1)) <= cap, 'owed after a tow is capped too')
 end
 
 -- Saved, the uninsured repair stays owed with the car; an older save's unpaid repairs are written off once.
