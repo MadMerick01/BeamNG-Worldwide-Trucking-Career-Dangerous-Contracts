@@ -173,7 +173,9 @@ do
   T.check(service.view(c)~=nil,'the depot fuel station works online too')
   c.mp=nil
 end
-do
+-- Run the same load, crash, save, reload and delivery with each billing path.
+for _,insured in ipairs({false,true}) do
+  require('earthFreight/policyConfig').enabled = insured
   local c, io, a, g, w = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
   local car = c.ownedParts.id
@@ -215,7 +217,12 @@ do
   T.check(not c:takeFuelRun(run.id), 'one run at a time')
   -- A crash keeps the job: its pay stays as it was, and the insurance cut comes off at delivery (crashCover.lua).
   g.damage = 8000; c:tick(1)
-  T.eq(c:view().load.pay, run.pay, 'a crash does not change the pay'); T.eq(c:view().crashes.count, 1, 'it is counted')
+  T.eq(c:view().load.pay, run.pay, 'a crash does not change the pay')
+  if insured then
+    T.check(c:policyActive() and not c:view().crashes,'component insurance excludes the old crash fee')
+  else
+    T.eq(c:view().crashes.count, 1, 'it is counted')
+  end
   g.damage = 0; c:tick(1)
   -- Saved mid-run, and back after a reload.
   T.check(c:manualSave(), 'saved mid-run')
@@ -227,7 +234,7 @@ do
   local before = r.profile.progression.balance
   F.drive(r, a, places.get(r.load.to))
   T.check(r:deliver(), 'delivered')
-  T.eq(r.profile.progression.balance, before + run.pay - require('earthFreight/crashCover').jobCut(run.pay, 1), 'paid less the crash, kept by the save')
+  T.eq(r.profile.progression.balance, before + run.pay - (insured and 0 or require('earthFreight/crashCover').jobCut(run.pay, 1)), 'one billing path survives reload')
   T.check(r:view().flash.title:find('FUEL RUN DELIVERED') ~= nil, 'the message says so')
   -- No wait for the next one.
   local next = r:view().fuelRuns

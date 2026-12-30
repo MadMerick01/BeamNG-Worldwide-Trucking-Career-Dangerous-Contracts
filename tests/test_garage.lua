@@ -75,9 +75,10 @@ ok, why = G.new(env({ vehicles = function() return { replaceVehicle = function()
 T.check(not ok, 'respawn error contained'); T.eq(why, 'repair_failed', 'respawn error reported')
 -- Insurance: the recovery menu's teleport to the last road, guarded.
 do
-  local sent
-  local roads = G.new(env({ spawn = function() return { teleportToLastRoad = function(veh) sent = veh:getID() end } end }))
+  local sent,options
+  local roads = G.new(env({ spawn = function() return { teleportToLastRoad = function(veh,opts) sent,options = veh:getID(),opts end } end }))
   T.check(roads:toRoad(), 'sent back to the road'); T.eq(sent, 7, 'the player vehicle')
+  T.eq(options.resetVehicle,false,'road recovery keeps damage')
   T.eq(select(2, G.new(env()):toRoad()), 'road_unavailable', 'no spawn module, no move')
   T.eq(select(2, G.new(env({ spawn = function() return { teleportToLastRoad = function() error('x') end } end })):toRoad()), 'road_failed', 'errors contained')
 end
@@ -92,7 +93,7 @@ do
   local e = env({ vehicle = function() return walker end, objectById = function(id) return ({ [99] = walker, [7] = car })[id] end,
     objects = function() return { [7] = { damage = 500 }, [99] = { damage = 0 } } end,
     point = function(x, y, z) return { x = x, y = y, z = z } end, upright = function(dir) return { dir = dir } end,
-    spawn = function() return { safeTeleport = function(veh, pos, rot) teleported = { id = veh:getID(), pos = pos, rot = rot } end } end,
+    spawn = function() return { safeTeleport = function(veh, pos, rot, _, _, _, _, reset) teleported = { reset=reset, id = veh:getID(), pos = pos, rot = rot } end } end,
     walk = function() return { isWalking = function() return walking end, setWalkingMode = function(on) walking = on end,
       getInVehicle = function(veh) entered = veh:getID() end } end })
   local w = G.new(e)
@@ -101,8 +102,13 @@ do
   T.eq(w:inspect(7).damage, 500, 'the parked car is read by its id')
   T.near(w:carDistance(7), 50, 1e-9, 'how far the car is')
   T.check(w:towHere(7), 'towed'); T.eq(teleported.id, 7, 'the car')
+  T.eq(teleported.reset,false,'tow keeps damage')
   T.eq(teleported.pos.x, 10, 'in front of the player'); T.eq(teleported.pos.y, 4, '4 m ahead'); T.eq(teleported.rot.dir.y, 1, 'facing their way')
   T.eq(entered, 7, 'and the player is put back in it')
+  local fallback
+  local g=G.new(env({walk=function() return {getInVehicle=function() return false end} end,
+    enter=function(v) fallback=v end}))
+  T.check(g:enterTowed(car) and fallback==car,'explicit walking refusal falls back to the verified truck')
   walking = false; T.check(w:getOut(), 'getting out'); T.check(walking, 'asks walking mode')
   T.eq(select(2, G.new(env({ vehicle = function() return walker end, objectById = function() return car end })):towHere(7)), 'tow_unavailable', 'no spawn module, no tow')
   T.eq(select(2, G.new(env({ vehicle = function() return walker end, objectById = function() return nil end })):towHere(7)), 'vehicle_gone', 'no car, no tow')
@@ -298,6 +304,16 @@ do
   T.eq(spawned.options.config, 'vehicles/flatbed/long.pc', 'its config'); T.eq(spawned.options.autoEnterVehicle, false, 'the player stays in the car')
   T.near(teleported.y, -(2 + G.TRAILER_GAP + 4), 1e-9, 'nose up to the car tail'); T.eq(teleported.x, 0, 'straight behind')
   T.check(commands[1]:find('activateAutoCoupling') and commands[2]:find('activateAutoCoupling'), 'both asked to couple')
+  function car:getSpawnWorldOOBB()
+    return {getHalfExtents=function() return {x=1,y=2} end,getCenter=function() return {x=0,y=-1} end}
+  end
+  function trailer:getPosition() return {x=0,y=-12} end
+  function trailer:getSpawnWorldOOBB()
+    return {getHalfExtents=function() return {x=1,y=4} end,getCenter=function() return {x=.25,y=-10} end}
+  end
+  tg:spawnTrailer('flatbed','vehicles/flatbed/long.pc')
+  T.eq(teleported.y,-10,'offset reference nodes keep a one metre gap')
+  T.eq(teleported.x,-.25,'centre the trailer behind the truck')
   local storage = tg:cargoStorage(42)
   T.eq(#storage, 2, 'parcel and fluid containers kept'); T.eq(storage[1].kind, 'parcel', 'parcel'); T.eq(storage[2].capacity, 800, 'tank litres')
   T.check(tg:exists(42) and not tg:exists(43), 'knows which vehicles exist')

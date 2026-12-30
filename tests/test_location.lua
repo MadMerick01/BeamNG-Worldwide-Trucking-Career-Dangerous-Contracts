@@ -29,6 +29,8 @@ for _, patch in ipairs({ { 'resumeRadiusMetres',0 }, {'resumeRadiusMetres',math.
   cfg=F.config(); cfg[patch[1]]=patch[2]; T.eq(C.validate(cfg),nil,'unsafe config value rejected')
 end
 cfg=F.config(); cfg.resumeRadiusMetres=nil; cfg.stabilitySeconds=3
+T.eq(C.validate({rigStageSeconds=4}).rigStageSeconds,4,'custom assembly timeout')
+T.check(not C.validate({rigStageSeconds=0}),'invalid assembly timeout')
 local clean=C.validate(cfg); T.eq(clean.resumeRadiusMetres,50,'default radius'); T.eq(clean.stabilitySeconds,nil,'legacy stability setting ignored')
 local io=F.io()
 local defaults=C.load(io)

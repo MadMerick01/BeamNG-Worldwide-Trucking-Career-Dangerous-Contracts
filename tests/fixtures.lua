@@ -48,7 +48,7 @@ function F.io(files)
   io.write = function(path, data)
     io.writes = io.writes + 1
     if io.writeFails then io.files[path] = 'partial JSON'; return false end
-    io.files[path] = F.copy(data)
+    io.files[path] = io.compact and compactJson and compactJson(data) or F.copy(data)
     if io.writeMismatch then io.files[path].generation = 99 end
     if io.writeRounds then io.files[path].resume.latitude = io.files[path].resume.latitude + 1e-9 end
     if io.readbackFails then io.readFails = path end
@@ -384,5 +384,20 @@ function F.drive(c, a, to)
   end
   a.pose = F.copy(to); c:tick(2)
   c:tick(0.6); c:tick(0.6)
+end
+-- Seed historical dollar liabilities for controller/settlement tests.
+-- The current assessment tests supply actual component survey envelopes.
+function F.legacyBills(c,g)
+  local R=require('earthFreight/rigSurvey')
+  local s=c:policyState()
+  R.identify(c,s)
+  for _,u in ipairs(R.units(c)) do
+    local raw=u.out and g.trailers[u.id].damage or g.damage
+    local cost=require('earthFreight/pricing').repairCost(raw,u.worth or c:carValueOf(u.id))
+    if cost>0 then
+      s.damage[u.key]={cost=cost,model=u.model,plan=s.plan,raw=raw,job=s.job and s.job.id}
+      c.survey.dirty=true
+    end
+  end
 end
 return F

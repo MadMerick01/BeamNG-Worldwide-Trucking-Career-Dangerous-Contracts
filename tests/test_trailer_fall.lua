@@ -78,47 +78,38 @@ do
   T.check(not c.trailerReturning, 'not coming back by itself')
 end
 
--- If it cannot come back out, it waits at the depot and bringing it out is free; the job is kept.
+-- Failed respawn retains the active loaded record for a free recovery retry.
 do
   local c, _, _, g, _, id = rig()
   g.trailers[id] = nil; g.trailerFails = true
   F.advance(c, 4)
-  T.check(c.load ~= nil, 'the job is kept'); T.check(c.trailer.stored, 'stored'); T.eq(c.trailer.at, 'depot', 'at the depot')
-  T.eq(c:view().trailer.bringOutFee, 0, 'bringing it out is free')
+  T.check(c.load ~= nil, 'the job is kept'); T.check(not c.trailer.stored, 'active')
+  T.check(not c.trailerOut and not c.trailerReturning, 'no automatic spawn loop')
   g.trailerFails = false
   local balance = c:view().balance
-  T.check(c:bringOutTrailer(), 'brought out'); T.eq(c:view().balance, balance, 'for nothing')
+  c.trailerReturning=true
+  c:watchTrailer()
+  T.check(c.trailerOut, 'retry restores the owned lead'); T.eq(c:view().balance, balance, 'for nothing')
 end
 
--- Recover rig: the truck goes back to the road, free; the trailer comes off and back behind it.
+-- A missing native graph must never turn a connected recovery into a truck-only jump.
 do
-  local c, _, a, g, _, id = rig()
-  local balance, roadTrips = c:view().balance, g.roadTrips
-  T.check(c:view().recover ~= nil, 'shown on the Route tab'); T.eq(c:view().recover.problem, nil, 'and allowed')
-  T.check(c:recoverRig(), 'recovered'); T.eq(g.roadTrips, roadTrips + 1, 'the game put the truck on the last road')
-  T.eq(g.trailers[id], nil, 'the trailer came off'); T.check(c.trailerReturning, 'and is coming back')
-  T.check(c.recoverFeedback:find('back on the road', 1, true), 'the player is told')
-  -- The move back to the road is not a teleport: the job is kept.
-  a.pose = location.destination(a.pose, 180, 3000); c:tick(0.6)
-  T.check(c.load ~= nil, 'the job is kept after the jump'); T.eq(c.stranded, nil, 'not stranded')
-  T.check(c:view().recover.problem:find('Wait', 1, true), 'not again straight away')
-  T.check(not c:recoverRig(), 'refused')
-  F.advance(c, 3)
-  T.check(c.trailerOut ~= nil, 'the trailer is back behind the truck')
-  T.eq(c:view().balance, balance, 'all for free')
-  F.advance(c, TR.RECOVER_COOLDOWN_SECONDS)
-  T.eq(c:view().recover.problem, nil, 'allowed again later')
-  -- With no road to go to, nothing changes.
-  g.noRoad = true
-  local out = c.trailerOut.id
-  T.check(not c:recoverRig(), 'no road'); T.check(c.recoverFeedback:find('Could not', 1, true), 'told why')
-  T.check(g.trailers[out] ~= nil, 'the trailer stays where it is')
+  local c, _, _, g, _, id = rig()
+  local balance, trips = c:view().balance, g.roadTrips
+  T.check(not c:recoverRig(), 'missing native services')
+  T.eq(g.roadTrips, trips, 'no partial recovery')
+  T.check(g.trailers[id] and c.load and not c.trailerReturning,'same equipment and load')
+  T.eq(c:view().balance,balance,'free')
 end
 
 -- Recover rig with no trailer, and on foot.
 do
   local c, _, _, g = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  if c:policyActive() then
+    T.check(not c:recoverRig(), 'wait for confirmed standstill')
+    c.survey.still=c.clock-2 -- simulated stopped reading in the offline garage
+  end
   T.check(c:recoverRig(), 'recovered without a trailer'); T.eq(g.roadTrips, 1, 'once')
   T.check(not c.trailerReturning, 'no trailer to bring back')
 end

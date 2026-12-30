@@ -6,6 +6,8 @@ local F = require('fixtures')
 local places = require('earthFreight/places')
 local location = require('earthFreight/location')
 local cover = require('earthFreight/crashCover')
+-- Exercise upstream crash and reset billing when component insurance is inactive.
+require('earthFreight/policyConfig').enabled = false
 local P = require('earthFreight/persistence')
 
 local function placeNamed(name)

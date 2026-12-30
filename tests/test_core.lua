@@ -12,6 +12,7 @@ local workshop = require('earthFreight/workshop')
 -- These tests check the garage's own rules: repairs owed at their price and the insurance claim, which still apply on
 -- a dangerous contract. Crash cover, which replaces them everywhere else, is tested in test_crash_cover.lua.
 require('earthFreight/crashCover').ON = false
+require('earthFreight/policyConfig').enabled = false
 local A, B = P.DIRECTORY .. 'save-a.json', P.DIRECTORY .. 'save-b.json'
 -- The newer of the two save slots: the one the game loads.
 local function newest(io)
@@ -574,7 +575,7 @@ do
   T.eq(c:payDebtFrom(1000), ' $10 went to your insurance debt, which is now paid off.', 'paid off'); T.eq(c:insuranceOwed(), 0, 'cleared')
 end
 
--- Tow: get out, walk to within 50 m of the car and have it brought to you for $500. It keeps the
+-- Tow: get out, walk to within 100 m of the car and have it brought to you for $500. It keeps the
 -- job and fixes nothing: damage the game resets on the way stays owed. Short of $500, the fee is
 -- owed, and parts and cars cannot be bought until it is paid. Towing is free for now, so the fee is
 -- set here to test it.
@@ -586,7 +587,7 @@ do
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
   g.damage = 8000; c:tick(0.1)
   local tow = c:view().tow
-  T.check(tow ~= nil and not tow.onFoot, 'the Tow card shows in the car'); T.eq(tow.fee, 500, 'for $500'); T.eq(tow.range, 50, 'within 50 m')
+  T.check(tow ~= nil and not tow.onFoot, 'the Tow card shows in the car'); T.eq(tow.fee, 500, 'for $500'); T.eq(tow.range, 100, 'within 100 m')
   T.check(not tow.allowed and tow.getOutAllowed, 'get out first')
   T.check(not c:towHere(), 'not from inside the car'); T.eq(c:view().repairFeedback, 'Get out of your car first.', 'told so')
   -- Getting out spawns the unicycle: it is not a car being bought, and nothing about the car changes.
@@ -600,11 +601,11 @@ do
   a.pose = location.destination(c.lastSample, 90, 40); for _ = 1, 10 do c:tick(1) end
   T.eq(c.profile.progression.totalDistanceKm, km, 'walking is not driving')
   -- Too far, then close enough.
-  g.carAway = 80; c:tick(0.1)
-  T.check(not c:view().tow.allowed, 'too far'); T.eq(c:view().tow.distance, 80, 'the distance is shown')
-  T.check(not c:towHere(), 'refused'); T.check(c:view().repairFeedback:find('80 m away', 1, true), 'told how far')
-  g.carAway = 40; c:tick(0.1)
-  T.check(c:view().tow.allowed, 'within 50 m')
+  g.carAway = 101; c:tick(0.1)
+  T.check(not c:view().tow.allowed, 'too far'); T.eq(c:view().tow.distance, 101, 'the distance is shown')
+  T.check(not c:towHere(), 'refused'); T.check(c:view().repairFeedback:find('101 m away', 1, true), 'told how far')
+  g.carAway = 100; c:tick(0.1)
+  T.check(c:view().tow.allowed, 'within 100 m')
   local balance = c:view().balance
   T.check(not c:towHere(), 'asks first'); T.check(c:view().tow.armed, 'armed')
   -- The car was 1 in the fixture; the tow puts the player back in it, and the game resets it.
@@ -2525,9 +2526,9 @@ do
   T.near(w.trailerWeights[#w.trailerWeights].kg, 50 * 12.75, 1e-9, 'its weight on the trailer'); T.eq(w.trailerWeights[#w.trailerWeights].id, id, 'that trailer')
   T.eq(w.trailerWeights[#w.trailerWeights].hitchShare, 0.12, 'centred ahead of the axles for a ball hitch')
   T.near(w.weights[#w.weights].kg, 12.75, 1e-9, 'the rest in the car')
-  -- Save keeps it hitched, but not unhitched.
+  -- Active membership survives manual unhitching.
   c:couplerChanged(id, 1, false)
-  T.check(not c:manualSave(), 'no save unhitched'); T.check(c.feedback:find('Hitch your trailer'), 'told to hitch or store')
+  T.check(c:manualSave(), 'save active unhitched trailer')
   F.drive(c, a, stClair)
   T.check(not c:deliver(), 'not delivered unhitched'); T.check(c.tradeFeedback:find('Hitch your trailer'), 'told to hitch')
   c:couplerChanged(1, id, true)
@@ -2538,6 +2539,7 @@ do
   -- A reload brings it back out once the car is back.
   local r, _, ra, rg = F.controller({ io = io })
   ra.pose = F.copy(a.pose); r:tick(0.1); r:vehicleSpawned(); r:tick(0.1); r:tick(0.1)
+  F.advance(r, 1.2) -- ordinary stationary gate
   T.check(r.trailerOut ~= nil, 'trailer back out'); T.eq(rg.trailers[r.trailerOut.id].model, 'boxutility', 'the same trailer')
   T.eq(r.load.trailerUnits, 50, 'with its load')
   T.check(c:deliver(), 'delivered hitched')
@@ -2986,7 +2988,7 @@ do
   T.check(c:rigAddProblem(1), 'nor adding')
   c:couplerChanged(dolly, second, false)
   T.check(c:trailerDeliveryProblem(), 'no delivery with a loaded trailer unhitched')
-  T.check(not c:manualSave(), 'no save with it unhitched')
+  T.check(c:manualSave(), 'save open train link')
   c:couplerChanged(dolly, second, true)
   T.eq(c:trailerDeliveryProblem(), nil, 'delivers with all hitched')
   F.advance(c, TR.SETTLE_SECONDS + 0.2)
@@ -2996,6 +2998,7 @@ do
   -- After a reload it comes back behind the lead, one at a time, once each is hitched.
   local r, _, ra, rg = F.controller({ io = io, garage = (function() local x = F.garage(); x.fitted.hitch = 'semi_fifthwheel'; return x end)() })
   ra.pose = F.copy(a.pose); r:tick(0.1); r:vehicleSpawned(); r:tick(0.1); r:tick(0.1)
+  F.advance(r, 1.2) -- ordinary stationary gate
   T.check(r.trailerOut ~= nil, 'lead back out'); T.eq(#r.trainComing, 2, 'the road train waits')
   r:couplerChanged(1, r.trailerOut.id, true); F.advance(r, TR.SETTLE_SECONDS + 0.2)
   T.eq(#r.train, 1, 'the dolly comes back first'); T.eq(rg.trailers[r.train[1].out.id].model, 'semi_dolly', 'the dolly')

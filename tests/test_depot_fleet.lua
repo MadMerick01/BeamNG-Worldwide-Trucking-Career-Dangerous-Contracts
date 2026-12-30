@@ -237,7 +237,7 @@ driverAway = true
 a.pose = { latitude = home.latitude - 0.0025, longitude = home.longitude }
 controller.lastSample = a:sample()
 T.check(not controller:insideFleetDepot(), 'the truck crosses the depot boundary before the dwell completes')
-T.check(controller:trailerSaveProblem():find('Hitch your trailer'), 'save still blocks the unresolved trailer')
+T.check(not controller:trailerSaveProblem(), 'detached active trailer remains saveable until parked')
 controller.clock = controller.clock + 3
 controller:watchDepotTrailerParking()
 controller.clock = controller.clock + 5

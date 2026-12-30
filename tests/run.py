@@ -12,7 +12,24 @@ ROOT = Path(__file__).resolve().parents[1]
 def child(path: str) -> None:
     from lupa.luajit21 import LuaRuntime
     lua = LuaRuntime()
-    lua.globals().arg = lua.table_from({0: str(Path(path).resolve())})
+    # Simulate compact BeamNG writes for fixtures that opt into JSON readback.
+    def compact_json(data):
+        import json
+        from lupa.luajit21 import lua_type
+
+        def encode(x):
+            if lua_type(x) == 'table':
+                items = {k: encode(v) for k, v in x.items()}
+                if items and set(items) == set(range(1, len(items)+1)):
+                    return [items[i+1] for i in range(len(items))]
+                return items
+            return float(format(x, '.14g')) if isinstance(x, float) else x
+
+        raw = json.dumps(encode(data), allow_nan=False)
+        return lua.table_from(json.loads(raw), recursive=True)
+
+    lua.globals().compactJson = compact_json
+    lua.globals().arg = lua.table_from({0: Path(path).resolve().as_posix()})
     lua.execute('dofile(arg[0])')
 
 
