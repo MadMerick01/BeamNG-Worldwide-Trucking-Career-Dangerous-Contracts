@@ -1,0 +1,2 @@
+- **The Merick 500's goggles are black from every angle.** The lens used to mirror the sky, so from above it looked as if you could see through the helmet.
+- The front forks stay in line under braking and landings. Before, the lower legs could swing out of line with the fork tubes, as if they had come loose.
