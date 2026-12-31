@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 579 · 31 Dec 2026
+
+- **Repair now fixes your trailers too.** The trailers hitched behind your truck are repaired with it, each on its own line of the repair receipt, priced as Repair trailer prices them. After the repair your truck no longer ends up unhitched from its rig: every trailer hitches again by itself while you stand still.
+- **Tow car here and Recover rig only move your truck.** They no longer reset it as if it were new. Its damage and any repair it needs stay on the Garage tab, so you can keep driving and pay for the repair when you're ready.
+- Dollies hitch much more reliably when you load a save. Each trailer is now lined up on the hitch first and asked to couple a moment later, instead of both at once, which often dropped the dolly's drawbar.
+- Your saves still work.
+
 ## Build 578 · 31 Dec 2026
 
 - **Get repair quote now shows a receipt** in the same paper style as a vehicle bill. It lists each damaged part with its price, the parts a crash covers marked as insured, the call-out fee, any repair still owed, and the crash fee you already paid, so the total is easy to check.
