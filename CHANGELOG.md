@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 577 · 31 Dec 2026
+
+- **The Merick 500's ride log key is gone from the released game.** Numpad 5 recorded a ride log in the last build, but that was only meant for MadMerick's test versions, which still have it. Nothing else on the bike changes, and saves are not affected.
+
 ## Build 576 · 30 Dec 2026
 
 - **The Merick 500 can record a ride log.** Press numpad 5 on the bike to start recording and again to stop. The bike writes its speed, lean, your controls, how much each tyre spins and slides, how far the suspension moves, how much the back wheel and forks flex, how hard each landing hits and more, 50 times a second, to a file in `merick500_logs` in your BeamNG user folder. Share the file after a ride so the bike's tyres, suspension and balance can be tuned from real riding. Recording only starts when you press the key, and stops by itself after 20 minutes. Saves are not affected.
