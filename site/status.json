@@ -57,5 +57,24 @@
   "winners": [
     { "season": 1, "owner": "Hybrid", "town": "Wichita", "members": ["Kez"], "land": 50.4, "why": "land", "at": "2026-11-20T09:00:00Z",
       "podium": [{ "owner": "Sam", "town": "Perth", "land": 31.2 }, { "owner": "Ruby", "town": "Katoomba", "members": ["Jonno"], "land": 12.7 }] }
+  ],
+  "seasons": [
+    { "season": 1, "ended": "2026-11-20T09:00:00Z", "why": "land", "goal": 50, "truckers": 7,
+      "standings": [
+        { "place": 1, "name": "Hybrid", "wealth": 6120000, "deliveries": 412, "rescues": 3, "km": 88214, "licence": "RT", "corp": "Hybrid", "owner": true, "town": "Wichita", "land": 50.4 },
+        { "place": 2, "name": "Sam", "wealth": 4380000, "deliveries": 290, "rescues": 9, "km": 61530, "licence": "HC", "corp": "Sam", "owner": true, "town": "Perth", "land": 31.2 },
+        { "place": 3, "name": "Kez", "wealth": 2950000, "deliveries": 455, "rescues": 1, "km": 97402, "licence": "MC", "corp": "Hybrid", "town": "Wichita", "land": 50.4 },
+        { "place": 4, "name": "Ruby", "wealth": 1810000, "deliveries": 188, "rescues": 2, "km": 40177, "licence": "HR", "corp": "Ruby", "owner": true, "town": "Katoomba", "land": 12.7 },
+        { "place": 5, "name": "Jonno", "wealth": 920000, "deliveries": 140, "rescues": 4, "km": 35020, "licence": "MR", "corp": "Ruby", "town": "Katoomba", "land": 12.7 },
+        { "place": 6, "name": "Tess", "wealth": 310000, "deliveries": 61, "rescues": 0, "km": 12804, "licence": "LR" },
+        { "place": 7, "name": "Dev", "wealth": 42000, "deliveries": 9, "rescues": 0, "km": 2210, "licence": "C" }
+      ],
+      "corps": [
+        { "place": 1, "owner": "Hybrid", "town": "Wichita", "towns": ["Wichita", "Edmonton"], "members": ["Kez"], "land": 50.4, "worth": 9070000 },
+        { "place": 2, "owner": "Sam", "town": "Perth", "towns": ["Perth"], "land": 31.2, "worth": 4380000 },
+        { "place": 3, "owner": "Ruby", "town": "Katoomba", "towns": ["Katoomba"], "members": ["Jonno"], "land": 12.7, "worth": 2730000 }
+      ],
+      "records": { "wealth": { "name": "Hybrid", "value": 6120000 }, "deliveries": { "name": "Kez", "value": 455 },
+        "km": { "name": "Kez", "value": 97402 }, "rescues": { "name": "Sam", "value": 9 } } }
   ]
 }
