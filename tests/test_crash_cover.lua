@@ -143,7 +143,7 @@ do
   c:crashCoverReset(1); c:vehicleReset(1)
   T.eq(c:view().balance, balance, 'nothing charged at the crash itself')
   T.eq(c:view().flash.title, 'RESET WHILE MOVING', 'told why')
-  T.check(c:view().flash.text:find('at most $500', 1, true), 'told the limit')
+  T.check(c:view().flash.text:find('insurance pays above $500', 1, true), 'told the limit')
   T.eq(c:insurancePoints(), 19, 'one point used')
   g.damage = 0
   for _ = 1, 3 do c:tick(0.6) end

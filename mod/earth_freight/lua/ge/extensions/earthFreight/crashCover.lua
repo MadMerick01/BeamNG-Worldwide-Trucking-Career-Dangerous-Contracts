@@ -301,13 +301,13 @@ function M.attach(c)
         self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ': '
           .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay, taken at delivery', cut - before)
       end
-      self:showFlash('crash', title, first .. text .. ' Stop and reset to fix it free.' .. pointsLine(self))
+      self:showFlash('crash', title, first .. text .. ' Stop and reset: insurance fixes it.' .. pointsLine(self))
       self:autoSaveSoon('a crash')
       return
     end
     local limit = cover.limit or self:crashLimit()
     self.diag:event('crash', string.format('%s no job, limit %d', why, limit) .. (detail and (' (' .. detail .. ')') or ''))
-    self:showFlash('crash', title, first .. 'No job on: the repair costs at most ' .. dollars(limit) .. '. Stop and reset, or press Repair.'
+    self:showFlash('crash', title, first .. 'No job on: insurance pays above ' .. dollars(limit) .. '. Stop and reset, or press Repair.'
       .. pointsLine(self))
     self:autoSaveSoon('a crash')
   end
