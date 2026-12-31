@@ -270,9 +270,10 @@ function M.attach(c)
     return { kind = 'own', limit = limit }
   end
 
+  -- Crash flashes are kept to a line or two, as they cover the dash: the help page explains the rules.
   local function pointsLine(self)
     local left = self:insurancePoints()
-    return ' 1 insurance point used, ' .. left .. ' left.'
+    return ' ' .. left .. (left == 1 and ' point left.' or ' points left.')
   end
 
   -- Counts one crash: off the job's pay, or with no job on, its repair costs at most the licence limit. With no points
@@ -280,11 +281,10 @@ function M.attach(c)
   function c:countCrash(why, detail, cover)
     if not self.profile then return end
     local title = why == 'moving_reset' and 'RESET WHILE MOVING' or 'CRASH'
-    local first = why == 'moving_reset' and 'Resetting while moving counts as a crash. ' or ''
+    local first = why == 'moving_reset' and 'Resetting while moving is a crash. ' or ''
     if not cover then
       self.diag:event('crash', string.format('%s not covered, no insurance points', why) .. (detail and (' (' .. detail .. ')') or ''))
-      self:showFlash('crash', title, first .. 'You have no insurance points left, so this crash isn\'t covered: its repair is yours to pay in full. Points come back with each day and every '
-        .. M.POINTS_KM .. ' km you drive.')
+      self:showFlash('crash', title .. ': NOT COVERED', first .. 'No insurance points left, so you pay the full repair.')
       self:autoSaveSoon('a crash')
       return
     end
@@ -295,21 +295,20 @@ function M.attach(c)
       local cut = self:crashCut(load)
       self.diag:event('crash', string.format('%s job %d -> %d', why, before, cut) .. (detail and (' (' .. detail .. ')') or ''))
       local text = cut > before
-        and (dollars(cut - before) .. ' comes off this job\'s pay for insurance, ' .. dollars(cut) .. ' in all.')
-        or ('This job has already lost the most it can: ' .. dollars(cut) .. '.')
+        and (dollars(cut - before) .. ' comes off this job\'s pay.')
+        or ('This job has already lost the most it can (' .. dollars(cut) .. ').')
       if self.noteCrashFee and self.ownedParts then
         self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ': '
           .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay, taken at delivery', cut - before)
       end
-      self:showFlash('crash', title, first .. text .. pointsLine(self) .. ' Stop and reset to fix the truck for free.')
+      self:showFlash('crash', title, first .. text .. ' Stop and reset to fix it free.' .. pointsLine(self))
       self:autoSaveSoon('a crash')
       return
     end
     local limit = cover.limit or self:crashLimit()
     self.diag:event('crash', string.format('%s no job, limit %d', why, limit) .. (detail and (' (' .. detail .. ')') or ''))
-    self:showFlash('crash', title, first .. 'With no job on, this crash\'s repair costs you its price, at most '
-      .. dollars(limit) .. ' for this vehicle\'s licence class.' .. pointsLine(self)
-      .. ' Stop and reset, or press Repair, to pay it and fix the truck.')
+    self:showFlash('crash', title, first .. 'No job on: the repair costs at most ' .. dollars(limit) .. '. Stop and reset, or press Repair.'
+      .. pointsLine(self))
     self:autoSaveSoon('a crash')
   end
 
@@ -389,22 +388,21 @@ function M.attach(c)
         local short = uncovered - paid
         if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
         self.diag:event('reset_uncovered', string.format('%d charged (%d owed)', uncovered, short))
-        self:showFlash('cancelled', 'REPAIRED: ' .. dollars(uncovered), 'You had no insurance points for that crash, so the reset charged its parts in full.'
-          .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or ''))
+        self:showFlash('cancelled', 'REPAIRED: ' .. dollars(uncovered), 'Charged in full: no insurance points for that crash.'
+          .. (short > 0 and (' ' .. dollars(short) .. ' is owed from your next deliveries.') or ''))
         self:autoSaveSoon('your repair')
       else
         self.owedDamage = self.owedDamage + points
         self.quote = nil
         self.diag:event('reset_uncovered_owed', string.format('%d owed', uncovered))
-        self:showFlash('cancelled', 'REPAIR STILL OWED', 'You had no insurance points for that crash. Its repair, '
-          .. dollars(uncovered) .. ', is still owed on the Garage tab.')
+        self:showFlash('cancelled', 'REPAIR STILL OWED', dollars(uncovered) .. ' is owed on the Garage tab: no insurance points for that crash.')
       end
     end
     if uninsured < pricing.REPAIR_MIN_DAMAGE then return end
     local allowance = self:resetAllowance(value)
     if allowance <= 0 then
       self.diag:event('reset_capped', string.format('%.1f uninsured damage written off', uninsured))
-      self:showFlash('cancelled', 'REPAIRED', 'Your recent resets have already been charged the most they can, so this one is free.')
+      self:showFlash('cancelled', 'REPAIRED', 'Free: your recent resets were already charged the most they can be.')
       return
     end
     if not mine then
@@ -418,8 +416,7 @@ function M.attach(c)
       noteResetCharge(self, math.max(0, self:repairPrice(self.owedDamage, value) - before))
       self.quote = nil
       self.diag:event('reset_owed', string.format('%.1f uninsured damage', uninsured))
-      self:showFlash('cancelled', 'REPAIR STILL OWED', 'Only crash damage is insured. '
-        .. dollars(self:repairPrice(self.owedDamage, value)) .. ' of other damage is still owed on the Garage tab.')
+      self:showFlash('cancelled', 'REPAIR STILL OWED', dollars(self:repairPrice(self.owedDamage, value)) .. ' of non-crash damage is owed on the Garage tab.')
       return
     end
     local full = self:repairPrice(uninsured, value)
@@ -430,9 +427,9 @@ function M.attach(c)
     local short = cost - paid
     if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
     self.diag:event('reset_repair', string.format('%.1f uninsured damage, %d (%d owed)', uninsured, cost, short))
-    self:showFlash('cancelled', 'REPAIRED: ' .. dollars(cost), 'Only crash damage is insured, so the reset charged the repair of the rest.'
-      .. (cost < full and (' Resets charge at most ' .. dollars(M.resetCap(value or pricing.DEFAULT_CAR_PRICE)) .. ' in ' .. math.floor(M.RESET_CAP_SECONDS / 60) .. ' minutes, so the rest is free.') or '')
-      .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or ''))
+    self:showFlash('cancelled', 'REPAIRED: ' .. dollars(cost), 'For damage that wasn\'t a crash.'
+      .. (cost < full and (' Resets charge at most ' .. dollars(M.resetCap(value or pricing.DEFAULT_CAR_PRICE)) .. ' per ' .. math.floor(M.RESET_CAP_SECONDS / 60) .. ' minutes, so the rest is free.') or '')
+      .. (short > 0 and (' ' .. dollars(short) .. ' is owed from your next deliveries.') or ''))
     self:autoSaveSoon('your repair')
   end
 
