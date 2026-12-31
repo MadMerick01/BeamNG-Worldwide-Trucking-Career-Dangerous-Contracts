@@ -1,0 +1,5 @@
+- **Get repair quote now shows a receipt** in the same paper style as a vehicle bill. It lists each damaged part with its price, the parts a crash covers marked as insured, the call-out fee, any repair still owed, and the crash fee you already paid, so the total is easy to check.
+- Parts that only bend as a big truck flexes, such as an exhaust stack while reversing, with no hit, are no longer charged.
+- What a crash covers is now worked out part by part, the same way the receipt shows it, so a repair always charges exactly the parts that aren't covered.
+- The Garage tab no longer says "No damage" when the truck is damaged but a crash covers all of it. It says "Crash damage, insured" instead.
+- Your saves still work.

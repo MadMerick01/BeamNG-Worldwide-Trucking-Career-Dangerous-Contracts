@@ -18,6 +18,10 @@ M.POLL_SECONDS = 1
 M.TIMEOUT_SECONDS = 6
 -- A drop in the game's damage reading bigger than this mends the truck (a reset, a repair, a respawn).
 M.MEND_DROP = 1
+-- A part bent or broken with no hit in the last HIT_SECONDS (crashCover's watchCreep) was bent by the truck flexing,
+-- as an exhaust stack does while a heavy rig reverses: it is never billed, until the truck is mended (Hobo, 31 Dec:
+-- three exhaust parts billed $2,200 with no crash). A failure, such as a flat tyre, is always billed.
+M.HIT_SECONDS = 3
 
 -- Parts that are never billed: the car's base, paint, the driver and settings with nothing to replace. A failure
 -- (a flat tyre on a wheel's data part) is always billed.
@@ -67,13 +71,13 @@ function M.attach(c)
     local now, bill = self.clock or 0, self.partBill
     if not bill or bill.id ~= raw.id then
       bill = { id = raw.id, mode = self.garage.probeParts and 'pending' or 'points', since = now, lines = {}, total = 0,
-        raw = raw.damage, serial = self.partSerial or 0 }
+        raw = raw.damage, serial = self.partSerial or 0, flexed = {}, fees = {} }
       bill.from = bill.serial + 1
       self.partBill = bill
     end
     if raw.damage < bill.raw - M.MEND_DROP then
       -- Mended: answers asked before now describe the old damage.
-      bill.lines, bill.total, bill.from = {}, 0, (self.partSerial or 0) + 1
+      bill.lines, bill.total, bill.from, bill.flexed, bill.fees = {}, 0, (self.partSerial or 0) + 1, {}, {}
     end
     bill.raw = raw.damage
     if bill.mode == 'pending' and now - bill.since > M.TIMEOUT_SECONDS then
@@ -103,15 +107,47 @@ function M.attach(c)
     bill.mode = 'parts'
     -- Settling after a spawn, a reset or a hitch: what it shows is how it stands, not damage.
     if self.settleUntil and (self.clock or 0) < self.settleUntil then return end
-    local insuring = self.insuring and self.insuring.id == vehicleId and (self.clock or 0) <= self.insuring.untilAt or nil
+    local now = self.clock or 0
+    local insuring = self.insuring and self.insuring.id == vehicleId and now <= self.insuring.untilAt or nil
+    local hit = self.hitAt ~= nil and now - self.hitAt <= M.HIT_SECONDS
     for path, row in pairs(type(reading.parts) == 'table' and reading.parts or {}) do
-      if not bill.lines[path] and not M.excluded(row) then
-        local line = { name = M.name(row, path), price = M.price(row), why = row.why, insured = insuring }
+      local bent = row.why == 'bent' or row.why == 'broken'
+      if not bill.lines[path] and not bill.flexed[path] and not M.excluded(row) and bent and not hit and not insuring then
+        bill.flexed[path] = true
+        self.diag:event('part_flex_ignored', string.format('%s %s with no hit, not billed', M.name(row, path), tostring(row.why)))
+      elseif not bill.lines[path] and not bill.flexed[path] and not M.excluded(row) then
+        local line = { name = M.name(row, path), price = M.price(row), why = row.why, insured = insuring, at = now }
         bill.lines[path] = line
         bill.total = bill.total + line.price
         self.diag:event('part_damaged', string.format('%s %s $%d%s', line.name, tostring(row.why), line.price, insuring and ' (crash)' or ''))
       end
     end
+  end
+
+  -- A crash insures the parts that went on the bill since since (crashCover insureCrash), or all of them (a reset
+  -- while moving).
+  function c:insurePartLines(vehicleId, since)
+    local bill = self.partBill
+    if not bill or bill.id ~= vehicleId then return end
+    for _, line in pairs(bill.lines) do
+      if not line.insured and (since == nil or (line.at or 0) >= since) then line.insured = true end
+    end
+  end
+
+  -- What the crashes insure of the truck's bill, as points; nil when it is priced by points.
+  function c:partInsuredPoints(vehicleId, value)
+    local bill = self.partBill
+    if not M.ON or not bill or bill.id ~= vehicleId or bill.mode == 'points' then return nil end
+    local insured = 0
+    for _, line in pairs(bill.lines) do if line.insured then insured = insured + line.price end end
+    return M.points(insured, value)
+  end
+
+  -- A crash fee of the truck since it was last mended, for the receipt: { text, price }.
+  function c:noteCrashFee(vehicleId, text, price)
+    local bill = self.partBill
+    if not bill or bill.id ~= vehicleId then return end
+    bill.fees[#bill.fees + 1] = { text = text, price = price }
   end
 
   -- The bill of the truck with this id, priced by part, as points (M.points); nil when it is priced by points.
@@ -121,14 +157,25 @@ function M.attach(c)
     return M.points(bill.total, value)
   end
 
-  -- For the Garage tab: the parts on the bill now, dearest first, or nil.
+  -- For the Garage tab: the parts on the bill now, the ones to pay for first, dearest first, or nil.
   function c:partBillView()
     local bill, owned = self.partBill, self.ownedParts
     if not bill or not owned or bill.id ~= owned.id or bill.mode ~= 'parts' or bill.total <= 0 then return nil end
     local list = {}
-    for _, line in pairs(bill.lines) do list[#list + 1] = { name = line.name, price = line.price, insured = line.insured } end
-    table.sort(list, function(a, b) if a.price ~= b.price then return a.price > b.price end return a.name < b.name end)
+    for _, line in pairs(bill.lines) do list[#list + 1] = { name = line.name, price = line.price, insured = line.insured or nil } end
+    table.sort(list, function(a, b)
+      if (a.insured or false) ~= (b.insured or false) then return not a.insured end
+      if a.price ~= b.price then return a.price > b.price end
+      return a.name < b.name
+    end)
     return list
+  end
+
+  -- The crash fees of the truck since it was last mended, or nil.
+  function c:crashFeesView()
+    local bill, owned = self.partBill, self.ownedParts
+    if not bill or not owned or bill.id ~= owned.id or not bill.fees or #bill.fees == 0 then return nil end
+    return bill.fees
   end
 end
 

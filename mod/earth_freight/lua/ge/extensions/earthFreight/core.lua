@@ -4611,6 +4611,7 @@ function M.new(deps)
       flash = flashShown and { kind = self.flash.kind, title = self.flash.title, text = self.flash.text } or nil,
       repairQuoteAllowed = active and self.garage ~= nil and not self.hire and not self.onFoot and not (self.desertLoad and self:desertLoad()),
       repairQuote = quote and quote.cost or nil,
+      repairReceipt = quote and quote.lines and #quote.lines > 0 and quote.lines or nil,
       -- Crash cover (crashCover.lua): what it costs, and the crashes on the job on board.
       crashCover = self:crashCoverView(),
       crashes = self.load and (self.load.crashes or 0) > 0 and self:crashCut() > 0 and { count = self.load.crashes, cut = self:crashCut(),
