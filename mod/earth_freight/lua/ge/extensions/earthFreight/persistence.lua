@@ -86,6 +86,10 @@ local function progression(p)
   -- worked out again from the rigs it owns.
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
     contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed,
+    -- Insurance points (crashCover.lua): a bad value is dropped, which gives the full points back.
+    insurancePoints = integer(p.insurancePoints, 0) and p.insurancePoints < 1000 and p.insurancePoints or nil,
+    insurancePointsDay = integer(p.insurancePointsDay, 0) and p.insurancePointsDay or nil,
+    insurancePointsKm = location.finite(p.insurancePointsKm) and p.insurancePointsKm > 0 and p.insurancePointsKm < 1e6 and p.insurancePointsKm or nil,
     damageRules = integer(p.damageRules, 1) and p.damageRules or nil, licence = require('earthFreight/licence').clean(p.licence),
     pilot = p.pilot == true or nil,
     worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,

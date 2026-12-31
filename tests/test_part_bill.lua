@@ -119,11 +119,10 @@ do
   T.eq(c:vehicleDamage().damage, 0, 'the flexed exhaust is not on the bill')
   for _ = 1, 5 do c:tick(1); answer(c, g, { exhaust = exhaust }) end
   T.eq(c:vehicleDamage().damage, 0, 'nor later')
-  -- A crash with no job on: the fee is paid now, its parts are insured.
+  -- A crash with no job on: nothing is paid now; its parts cost at most the licence limit when repaired.
   local balance = c:view().balance
   g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 6000; c:tick(0.1)
-  local fee = balance - c:view().balance
-  T.check(fee > 0, 'the crash fee is paid')
+  T.eq(c:view().balance, balance, 'no fee at the crash')
   answer(c, g, { exhaust = exhaust, bumper = bumper }); c:tick(0.5)
   for _ = 1, 8 do c:tick(1) end
   -- A knock later: the headlight is charged.
@@ -134,9 +133,12 @@ do
   local lines, sum, kinds = c:view().repairReceipt, 0, {}
   for _, l in ipairs(lines) do kinds[l.kind] = (kinds[l.kind] or 0) + 1; if l.kind ~= 'fee' then sum = sum + l.price end end
   T.eq(sum, c.quote.cost, 'the receipt adds up to the quote')
-  T.eq(kinds.part, 1, 'the headlight is charged'); T.eq(kinds.insured, 1, 'the bumper is insured')
-  T.eq(kinds.fee, 1, 'the crash fee is shown'); T.eq(kinds.callout, 1, 'and the call-out')
-  for _, l in ipairs(lines) do if l.kind == 'fee' then T.eq(l.price, fee, 'at what was paid') end end
+  T.eq(kinds.part, 1, 'the headlight is charged'); T.eq(kinds.insured, 1, 'the bumper is covered')
+  T.eq(kinds.excess, 1, 'the off-job crash is a line'); T.eq(kinds.callout, 1, 'and the call-out')
+  for _, l in ipairs(lines) do
+    if l.kind == 'excess' then T.eq(l.price, math.min(650, c:crashLimit()), 'at its price, at most the licence limit') end
+  end
+  T.eq(c.profile.progression.insurancePoints, 19, 'the crash used a point')
   -- All of it a crash's: the Garage tab doesn't say "No damage".
   g.speed = nil
 end

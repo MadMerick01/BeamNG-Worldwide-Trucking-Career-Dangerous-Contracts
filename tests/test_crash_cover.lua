@@ -1,6 +1,7 @@
 -- Crash cover (crashCover.lua): each crash on a job takes 10% of its pay at delivery, at most 30%; with no job on, a
--- crash costs 2% of the truck's worth now (owed when short). Repairs are free, a reset once stopped fixes the truck
--- for free, and a reset while moving counts as a crash. Dangerous contracts keep their own rules.
+-- crash's repair costs its price, at most the licence limit of the vehicle (owed when short). Each crash uses one of
+-- 20 insurance points; with none, nothing is covered. Job repairs are free, a reset once stopped fixes the truck, and
+-- a reset while moving counts as a crash. Abandoning a job charges its crashes. Dangerous contracts keep their own rules.
 local T = dofile((arg[0]:match('^(.*)[/\\]') or '.') .. '/testlib.lua')
 local F = require('fixtures')
 local places = require('earthFreight/places')
@@ -21,9 +22,25 @@ do
   T.eq(cover.jobCut(10000, 3), 3000, 'three: 30%')
   T.eq(cover.jobCut(10000, 9), 3000, 'never more than 30%')
   T.eq(cover.jobCut(0, 3), 0, 'a job that pays nothing loses nothing')
-  T.eq(cover.noJobFee(3500), 100, 'a rust bucket: at least $100')
-  T.eq(cover.noJobFee(100000), 2000, 'a $100,000 rig: 2%')
-  T.eq(cover.noJobFee(nil), 100, 'worth unknown: the least')
+  -- Licence limits (Hobo's table, MadMerick 31 Dec).
+  T.eq(cover.licenceLimit('L'), 500, 'Learner: $500'); T.eq(cover.licenceLimit('C'), 1000, 'Car: $1,000')
+  T.eq(cover.licenceLimit('LC'), 2000, 'Large Car: $2,000'); T.eq(cover.licenceLimit('TrC'), 2000, 'Trailer: $2,000')
+  T.eq(cover.licenceLimit('LR'), 4000, 'Light Rigid'); T.eq(cover.licenceLimit('MR'), 7500, 'Medium Rigid')
+  T.eq(cover.licenceLimit('HR'), 15000, 'Heavy Rigid'); T.eq(cover.licenceLimit('HC'), 30000, 'Heavy Combination')
+  T.eq(cover.licenceLimit('MC'), 50000, 'Multi Combination'); T.eq(cover.licenceLimit(10), 50000, 'Road Train Master, by index')
+  T.eq(cover.licenceLimit(nil), 500, 'unknown: the least')
+  -- Points come back: 1 a day, 2 for every 100 km, never past 20.
+  local day = cover.DAY_SECONDS
+  local p, d, k = cover.recover(nil, nil, nil, 1000, 0)
+  T.eq(p, 20, 'a new career has 20'); T.eq(d, 1000, 'counting from now'); T.eq(k, 0, 'no km')
+  p, d = cover.recover(5, 0, 0, day * 3 + 50, 0)
+  T.eq(p, 8, 'three days: three points'); T.eq(d, day * 3, 'the part day carries on')
+  p, d, k = cover.recover(5, 0, 30, 10, 250)
+  T.eq(p, 9, '280 km: two lots of 2'); T.check(math.abs(k - 80) < 1e-9, '80 km toward the next')
+  p, d, k = cover.recover(19, 0, 0, day * 10, 500)
+  T.eq(p, 20, 'never past 20'); T.eq(k, 0, 'and full, km don\'t wait')
+  p = cover.recover(0, day * 5, 0, day, 0)
+  T.eq(p, 0, 'a clock set back gives nothing')
 end
 
 -- On a job: crashes are counted, the job is kept, repairs are free and the cut comes off at delivery.
@@ -109,37 +126,129 @@ do
   T.check(c:view().flash.text:find('Insurance took', 1, true), 'the message says why')
 end
 
--- A reset while moving is a crash; with no job on, a crash is paid now, and owed when short.
+-- A reset while moving is a crash; with no job on, a crash's repair costs at most the licence limit, paid by the
+-- reset or repair that fixes it, and owed when short.
 do
   local c, _, a, g = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
-  local worth = c:carWorth()
-  local fee = cover.noJobFee(worth)
-  -- Moving.
+  local limit = c:crashLimit()
+  T.eq(limit, 500, 'the starter car is a Learner\'s: $500')
+  T.eq(c:view().crashCover.limit, limit, 'the Garage tab shows the limit')
+  T.eq(c:view().crashCover.points, 20, 'and 20 points')
+  -- Moving, with damage on the truck: a crash, and the reset fixes it for its price, at most the limit.
+  for _ = 1, 4 do g.damage = g.damage + 300; c:tick(1) end
   for _ = 1, 5 do a.pose = location.destination(a.pose, 0, 20); c:tick(1) end
   T.check(not c.odometer:stopped(), 'moving')
   local balance = c:view().balance
   c:crashCoverReset(1); c:vehicleReset(1)
-  T.eq(c:view().balance, balance - fee, 'the reset while moving cost the no-job fee')
+  T.eq(c:view().balance, balance, 'nothing charged at the crash itself')
   T.eq(c:view().flash.title, 'RESET WHILE MOVING', 'told why')
-  -- Stopped: free.
+  T.check(c:view().flash.text:find('at most $500', 1, true), 'told the limit')
+  T.eq(c:insurancePoints(), 19, 'one point used')
+  g.damage = 0
+  for _ = 1, 3 do c:tick(0.6) end
+  local price = c:repairPrice(1200, c:carValueOf(1)) - require('earthFreight/pricing').REPAIR_CALLOUT_FEE
+  T.eq(c:view().balance, balance - math.min(price, limit), 'the reset charged the crash, at most the limit')
+  T.check(c:view().flash.title:find('CRASH REPAIRED', 1, true), 'told so')
+  -- Stopped: a reset of a clean truck is free.
   for _ = 1, 10 do c:tick(0.6) end
   T.check(c.odometer:stopped(), 'stopped')
   balance = c:view().balance
   c:crashCoverReset(1); c:vehicleReset(1)
+  for _ = 1, 3 do c:tick(0.6) end
   T.eq(c:view().balance, balance, 'a reset once stopped is free')
   -- A reset caused by the mod's own move (a tow, Recover rig) is not the player's.
   for _ = 1, 10 do c:tick(0.6) end
   for _ = 1, 5 do a.pose = location.destination(a.pose, 0, 20); c:tick(1) end
   c.towedAt = c.clock; balance = c:view().balance
   c:crashCoverReset(1); c:vehicleReset(1)
-  T.eq(c:view().balance, balance, 'a tow is not a crash'); c.towedAt = nil
-  -- A crash with no job, short of the fee: owed as insurance debt.
+  T.eq(c:view().balance, balance, 'a tow is not a crash'); T.eq(c:insurancePoints(), 19, 'and uses no point'); c.towedAt = nil
+  -- A big crash with no job: the repair costs the limit, not its price. Short of it, owed as insurance debt.
   for _ = 1, 10 do c:tick(0.6) end
+  g.damage = 20000; c:tick(0.1)
+  T.eq(c:insurancePoints(), 18, 'a point for the crash')
+  for _ = 1, 8 do c:tick(1) end
+  T.check(c:requestRepairQuote(), 'quoted'); T.eq(c.quote.cost, limit, 'the repair costs the limit')
   c.profile.progression.balance = 30
-  g.damage = 5000; c:tick(0.1)
-  T.eq(c:view().balance, 0, 'took what there was'); T.eq(c:insuranceOwed(), fee - 30, 'the rest is owed')
+  T.check(c:requestRepairQuote(), 'quoted short')
+  T.check(c:repairVehicle(), 'repaired even short of it')
+  T.eq(c:view().balance, 0, 'took what there was'); T.eq(c:insuranceOwed(), limit - 30, 'the rest is owed')
   T.check(c:view().insuranceDebt ~= nil, 'shown as insurance debt')
+end
+
+-- Insurance points: each crash uses one, the hits of one crash share it, and with none left nothing is covered.
+do
+  local c, io, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
+  c.profile.progression.insurancePoints = 2
+  g.damage = 1600; c:tick(0.1); g.damage = 3000; c:tick(0.5)
+  T.eq(c.load.crashes, 1, 'a crash'); T.eq(c:insurancePoints(), 1, 'one point for it, however many hits')
+  T.check(c:view().flash.text:find('1 left', 1, true), 'the flash says what is left')
+  for _ = 1, 8 do c:tick(1) end
+  g.damage = 6000; c:tick(0.1)
+  T.eq(c.load.crashes, 2, 'a second'); T.eq(c:insurancePoints(), 0, 'the last point')
+  for _ = 1, 8 do c:tick(1) end
+  T.check(c:requestRepairQuote(), 'quoted'); T.eq(c.quote.cost, 0, 'both covered: free')
+  -- None left: the crash is not covered, takes nothing off the pay, and its repair is paid in full.
+  local covered = c:vehicleDamage().damage
+  g.damage = 9000; c:tick(0.1)
+  T.eq(c.load.crashes, 2, 'not counted against the job'); T.eq(c:insurancePoints(), 0, 'still none')
+  T.check(c:view().flash.text:find('no insurance points left', 1, true), 'told why')
+  for _ = 1, 8 do c:tick(1) end
+  T.check(c:requestRepairQuote(), 'quoted')
+  T.eq(c.quote.cost, c:repairPrice(c:vehicleDamage().damage - covered, c:carValueOf(1)), 'the uncovered crash at its full price')
+  -- Points are saved, and come back with km driven.
+  T.check(c:manualSave(), 'saved')
+  local sa, sb = io.files[P.DIRECTORY .. 'save-a.json'], io.files[P.DIRECTORY .. 'save-b.json']
+  local newest = (not sa or (sb and sb.generation > sa.generation)) and sb or sa
+  T.eq(newest.progression.insurancePoints, 0, 'the save keeps them')
+  c:insurancePointsDrive(120)
+  T.eq(c:insurancePoints(), 2, '100 km gives 2 back')
+  T.check(math.abs(c.profile.progression.insurancePointsKm - 20) < 1e-6, '20 km toward the next')
+  c.profile.progression.insurancePointsDay = c.now() - cover.DAY_SECONDS * 2 - 5
+  T.eq(c:insurancePoints(), 4, 'two days give 2 more')
+end
+
+-- Abandoning a job charges what its crashes would have taken off the pay, as well as the fee; short, it is owed.
+do
+  local c = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
+  local pay = c.load.pay
+  c.load.crashes = 2
+  local cut = cover.jobCut(pay, 2)
+  T.check(cut > 0, 'the crashes cost something')
+  local balance = c:view().balance
+  T.eq(c:abandonJob(), false, 'asks first')
+  T.check(c.tradeFeedback:find(require('earthFreight/pricing').dollars(cut), 1, true), 'the warning names the crashes\' cost')
+  T.check(c:abandonJob(), 'abandoned')
+  T.eq(c:view().balance, balance - cut - require('earthFreight/jobs').ABANDON_FEE, 'the crashes and the fee are charged')
+  -- Short of it: the crashes become insurance debt.
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'another job')
+  c.load.crashes = 3
+  cut = cover.jobCut(c.load.pay, 3)
+  c.profile.progression.balance = 50
+  c:abandonJob(); T.check(c:abandonJob(), 'abandoned')
+  T.eq(c:insuranceOwed(), cut - 50, 'what could not be paid is owed')
+end
+
+-- A crash stays with the time it happened: an off-job crash still costs its limit when repaired on a job, and a job's
+-- crash is still free when repaired after delivery.
+do
+  local c, _, a, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  g.damage = 20000; c:tick(0.1)
+  for _ = 1, 8 do c:tick(1) end
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job after the crash')
+  T.check(c:requestRepairQuote(), 'quoted'); T.eq(c.quote.cost, c:crashLimit(), 'the off-job crash still costs its limit')
+  T.check(c:repairVehicle(), 'repaired'); c:vehicleSpawned(); g.damage = 0
+  for _ = 1, 3 do c:tick(0.6) end
+  g.damage = 20000; c:tick(0.1)
+  T.eq(c.load.crashes, 1, 'a job crash')
+  for _ = 1, 8 do c:tick(1) end
+  F.drive(c, a, stClair); T.check(c:deliver(), 'delivered')
+  T.check(c:requestRepairQuote(), 'quoted after delivery'); T.eq(c.quote.cost, 0, 'the job\'s crash is still free')
 end
 
 -- A crash needs an impact (JAGUZZ1, 30 Dec: 18 crashes, 30% of a $564,630 job, with no crash). Damage that jumps

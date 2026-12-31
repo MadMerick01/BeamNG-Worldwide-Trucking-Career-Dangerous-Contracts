@@ -2,8 +2,8 @@
 -- sensible choice, so players never paid them and learnt that crashes cost nothing. Now every crash costs a little,
 -- straight away or out of the job's pay, and the truck's repairs are covered:
 --  * On a job, each crash takes JOB_SHARE of that job's pay, at most MAX_JOB_SHARE in all, off the pay at delivery.
---  * With no job on, a crash costs NO_JOB_SHARE of what the truck is worth (at least NO_JOB_MIN), paid now. Short of
---    it, it is owed as insurance debt (workshop.lua), which comes out of the next deliveries.
+--  * With no job on, a crash's repair costs its price, at most the licence limit (below). Short of it, it is owed as
+--    insurance debt (workshop.lua), which comes out of the next deliveries.
 --  * A crash's damage is insured: reset once stopped, or press Repair, and it is fixed for free. Resetting while moving
 --    counts as a crash, so a reset can't save a bad corner. A flat tyre is fixed the same way.
 --  * Any other damage (small knocks, a part that failed, such as a clutch) is a normal repair, paid at the garage's
@@ -22,6 +22,19 @@
 -- a trailer slamming into the cab) are insured with it but not counted again. Dangerous contracts
 -- (a job with a contract, the desert run included) keep their own rules: nothing here applies on one, and repairs are
 -- priced as before. attach(c) adds these methods to a controller made by core.new.
+--
+-- Insurance points, licence limits and abandoned jobs (MadMerick, 31 Dec, after Hobo's pull request 575, whose
+-- points and licence table these follow; Hobo's points were per repair, these are per crash):
+--  * Every career has POINTS_MAX insurance points. Each crash the insurance covers uses one (a crash, not each hit
+--    in it). With none left, a crash is not covered: its damage is a normal repair at the full price, and it takes
+--    nothing off the job. Points come back, POINTS_PER_DAY a real day and POINTS_PER_STEP for every POINTS_KM driven.
+--  * With no job on, a covered crash costs no fee: its repair costs the price of the parts it broke or the limit of
+--    the licence class of the vehicle driven (LICENCE_LIMIT), whichever is lower, paid when it is repaired or reset.
+--  * A crash stays with the time it happened: an off-job crash still costs its limit when repaired on a job, and a
+--    job's crash is still free when repaired after it is delivered. Each covered crash's damage is tagged 'job' or
+--    'own' (off a job) on the bill.
+--  * Abandoning a job (or losing it) charges what its crashes would have taken off its pay, as well as the abandon
+--    fee, so walking away no longer clears them. What a player can't pay becomes insurance debt.
 local pricing = require('earthFreight/pricing')
 local M = {}
 
@@ -44,7 +57,12 @@ M.HITCH_SETTLE_SECONDS = 6
 M.CREEP_DAMAGE, M.CREEP_SECONDS = 200, 2
 M.CREEP_LOG_STEP = 100
 M.JOB_SHARE, M.MAX_JOB_SHARE = 0.10, 0.30
-M.NO_JOB_SHARE, M.NO_JOB_MIN = 0.02, 100
+-- Insurance points: the most a career holds (and starts with), and how they come back.
+M.POINTS_MAX = 20
+M.POINTS_PER_DAY, M.DAY_SECONDS = 1, 86400
+M.POINTS_PER_STEP, M.POINTS_KM = 2, 100
+-- The most a covered crash with no job on costs to repair, by the licence class of the vehicle driven (Hobo's table).
+M.LICENCE_LIMIT = { L = 500, C = 1000, LC = 2000, TrC = 2000, LR = 4000, MR = 7500, HR = 15000, HC = 30000, MC = 50000, RT = 50000 }
 -- A reset this soon after one of the mod's own moves of the car (a tow, Recover rig, an insurance claim, a teleport the
 -- mod asked for) is that move's, not the player's.
 M.OWN_MOVE_SECONDS = 10
@@ -65,11 +83,34 @@ function M.jobCut(pay, crashes)
   return math.floor(pay * math.min(M.MAX_JOB_SHARE, crashes * M.JOB_SHARE) + 0.5)
 end
 
--- What a crash with no job on costs, for a truck worth this much.
-function M.noJobFee(worth)
-  worth = tonumber(worth) or 0
-  if worth ~= worth or worth < 0 then worth = 0 end
-  return math.max(M.NO_JOB_MIN, math.floor(worth * M.NO_JOB_SHARE + 0.5))
+-- The most an off-job crash's repair costs in a vehicle of this licence class (an index of licence.CLASSES or an id).
+function M.licenceLimit(class)
+  local classes = require('earthFreight/licence').CLASSES
+  local id = type(class) == 'number' and classes[class] and classes[class].id or class
+  return M.LICENCE_LIMIT[id] or M.LICENCE_LIMIT.L
+end
+
+-- Points after the time and km since they were last counted: { points, day, km } from a career's saved values.
+-- day is the wall-clock second the last whole day was counted from; km is what was driven toward the next award.
+function M.recover(points, day, km, now, driven)
+  points = math.max(0, math.min(M.POINTS_MAX, math.floor(tonumber(points) or M.POINTS_MAX)))
+  now = tonumber(now) or 0
+  day = tonumber(day) or now
+  if day > now then day = now end
+  local days = math.floor((now - day) / M.DAY_SECONDS)
+  if days > 0 then
+    points = math.min(M.POINTS_MAX, points + days * M.POINTS_PER_DAY)
+    day = day + days * M.DAY_SECONDS
+  end
+  km = math.max(0, tonumber(km) or 0) + math.max(0, tonumber(driven) or 0)
+  local steps = math.floor(km / M.POINTS_KM)
+  if steps > 0 then
+    points = math.min(M.POINTS_MAX, points + steps * M.POINTS_PER_STEP)
+    km = km - steps * M.POINTS_KM
+  end
+  -- Full, km don't wait for the next point.
+  if points >= M.POINTS_MAX then km = 0 end
+  return points, day, km
 end
 
 local function percent(share) return math.floor(share * 100 + 0.5) end
@@ -82,6 +123,48 @@ function M.resetCap(worth)
 end
 
 function M.attach(c)
+  -- Insurance points (progression.insurancePoints, nil when full; insurancePointsDay and insurancePointsKm keep the
+  -- day and km counting toward the next ones). Counting them brings in the days gone by.
+  function c:insurancePoints()
+    local p = self.profile and self.profile.progression
+    if not p then return M.POINTS_MAX end
+    local points, day, km = M.recover(p.insurancePoints, p.insurancePointsDay, p.insurancePointsKm, self.now and self.now() or 0, 0)
+    p.insurancePoints = points < M.POINTS_MAX and points or nil
+    p.insurancePointsDay = math.floor(day)
+    p.insurancePointsKm = km > 0 and km or nil
+    return points
+  end
+
+  -- Uses one point for a crash: true when there was one, so the crash is covered.
+  function c:useInsurancePoint()
+    local points = self:insurancePoints()
+    if points <= 0 then return false end
+    self.profile.progression.insurancePoints = points - 1
+    return true
+  end
+
+  -- Km driven in the player's own vehicle, toward the next points (core's odometer).
+  function c:insurancePointsDrive(km)
+    local p = self.profile and self.profile.progression
+    if not p or self.hire or self.onFoot or type(km) ~= 'number' or km <= 0 then return end
+    local before = self:insurancePoints()
+    if before >= M.POINTS_MAX then return end
+    local points, day, left = M.recover(before, p.insurancePointsDay, p.insurancePointsKm, self.now and self.now() or 0, km)
+    p.insurancePoints = points < M.POINTS_MAX and points or nil
+    p.insurancePointsDay, p.insurancePointsKm = math.floor(day), left > 0 and left or nil
+    if points > before and self.diag then self.diag:event('insurance_points', string.format('%d -> %d for km driven', before, points)) end
+  end
+
+  -- The licence limit of the vehicle driven now: its class, or the player's licence when it has none (an aircraft).
+  function c:crashLimit()
+    local class = self.rigClass and self:rigClass() or nil
+    if not class then
+      local held = self.profile and self.profile.progression.licence
+      class = held and held.class or 'L'
+    end
+    return M.licenceLimit(class)
+  end
+
   -- Whether crash cover applies now: always, except on a dangerous contract.
   function c:repairCovered()
     local load = self.load
@@ -102,6 +185,40 @@ function M.attach(c)
       if held and held.id == id then return held.damage end
     end
     return 0
+  end
+
+  -- The price of the truck's covered damage from crashes with no job on: what its parts cost (or its points priced at
+  -- the garage's price), before the licence limit.
+  local function ownPrice(self, id)
+    local value = self:carValueOf(id)
+    local parts = self.partOwnPrice and self:partOwnPrice(id)
+    if parts then return parts end
+    local own = 0
+    for _, held in ipairs({ self.insured, self.insuredStash }) do
+      if held and held.id == id then own = math.max(own, held.own or 0) end
+    end
+    if own < pricing.REPAIR_MIN_DAMAGE then return 0 end
+    return math.max(0, math.floor(own * pricing.repairRate(value) + 0.5))
+  end
+
+  -- What fixing the off-job crash damage on the truck costs the player: its price or the licence limit of the
+  -- vehicle it crashed in, whichever is lower. Nothing on a dangerous contract, where the price is charged in full.
+  function c:ownExcess(id)
+    if not self:repairCovered() then return 0 end
+    local limit = self.ownLimit and self.ownLimit.id == id and self.ownLimit.limit
+    if not limit then return 0 end
+    return math.min(ownPrice(self, id), limit), limit
+  end
+
+  -- Charges an off-job crash's repair (ownExcess) now: what the player can't pay becomes insurance debt.
+  function c:chargeExcess(excess, why)
+    if not excess or excess <= 0 or not self.profile then return 0 end
+    local paid = math.min(excess, self.profile.progression.balance)
+    if paid > 0 then self:spend(paid, 'repair') end
+    local short = excess - paid
+    if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
+    self.diag:event('crash_excess', string.format('%s %d (%d owed)', tostring(why), excess, short))
+    return excess, short
   end
 
   -- The damage of the truck that is not insured: all of it when crash cover doesn't apply.
@@ -131,12 +248,35 @@ function M.attach(c)
     return M.jobCut(load.pay, load.crashes or 0)
   end
 
-  -- Counts one crash: off the job's pay, or paid now with no job on. why is 'damage' or 'moving_reset'.
-  function c:countCrash(why, detail)
+  -- Starts a crash's cover: uses an insurance point and says whose crash it is. Returns the cover, or nil with no
+  -- points left: { kind = 'job' or 'own' } with no job on, which also keeps the vehicle's licence limit.
+  function c:coverCrash(id)
+    if not self:useInsurancePoint() then return nil end
+    if coveredJob(self) then return { kind = 'job' } end
+    local limit = self:crashLimit()
+    if not (self.ownLimit and self.ownLimit.id == id and self.ownLimit.limit >= limit) then self.ownLimit = { id = id, limit = limit } end
+    return { kind = 'own', limit = limit }
+  end
+
+  local function pointsLine(self)
+    local left = self:insurancePoints()
+    return ' 1 insurance point used, ' .. left .. ' left.'
+  end
+
+  -- Counts one crash: off the job's pay, or with no job on, its repair costs at most the licence limit. With no points
+  -- left (cover nil), nothing is covered. why is 'damage' or 'moving_reset'.
+  function c:countCrash(why, detail, cover)
     if not self.profile then return end
     local title = why == 'moving_reset' and 'RESET WHILE MOVING' or 'CRASH'
     local first = why == 'moving_reset' and 'Resetting while moving counts as a crash. ' or ''
-    local load = coveredJob(self)
+    if not cover then
+      self.diag:event('crash', string.format('%s not covered, no insurance points', why) .. (detail and (' (' .. detail .. ')') or ''))
+      self:showFlash('crash', title, first .. 'You have no insurance points left, so this crash isn\'t covered: its repair is yours to pay in full. Points come back with each day and every '
+        .. M.POINTS_KM .. ' km you drive.')
+      self:autoSaveSoon('a crash')
+      return
+    end
+    local load = cover.kind == 'job' and coveredJob(self) or nil
     if load then
       local before = self:crashCut(load)
       load.crashes = (load.crashes or 0) + 1
@@ -149,23 +289,15 @@ function M.attach(c)
         self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ': '
           .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay, taken at delivery', cut - before)
       end
-      self:showFlash('crash', title, first .. text .. ' Stop and reset to fix the truck for free.')
+      self:showFlash('crash', title, first .. text .. pointsLine(self) .. ' Stop and reset to fix the truck for free.')
       self:autoSaveSoon('a crash')
       return
     end
-    local fee = M.noJobFee(self:carWorth())
-    local paid = math.min(fee, self.profile.progression.balance)
-    if paid > 0 then self:spend(paid, 'insurance') end
-    local short = fee - paid
-    if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
-    self.diag:event('crash', string.format('%s no job %d (%d owed)', why, fee, short) .. (detail and (' (' .. detail .. ')') or ''))
-    if self.noteCrashFee and self.ownedParts then
-      self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ' insurance, paid at the time'
-        .. (short > 0 and ' (part owed)' or ''), fee)
-    end
-    self:showFlash('crash', title, first .. 'The insurance cost ' .. dollars(fee) .. '.'
-      .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or '')
-      .. ' Stop and reset to fix the truck for free.')
+    local limit = cover.limit or self:crashLimit()
+    self.diag:event('crash', string.format('%s no job, limit %d', why, limit) .. (detail and (' (' .. detail .. ')') or ''))
+    self:showFlash('crash', title, first .. 'With no job on, this crash\'s repair costs you its price, at most '
+      .. dollars(limit) .. ' for this vehicle\'s licence class.' .. pointsLine(self)
+      .. ' Stop and reset, or press Repair, to pay it and fix the truck.')
     self:autoSaveSoon('a crash')
   end
 
@@ -187,10 +319,18 @@ function M.attach(c)
     if self.hire or self.onFoot or not self:repairCovered() or self:ownMove() then return end
     self.lastReset = { at = self.clock or 0, id = vehicleId, moving = self.odometer and not self.odometer:stopped() or false }
     if self.lastReset.moving then
-      local raw = self.rawDamage
-      if raw and raw.id == vehicleId then self.insured = { id = vehicleId, damage = raw.damage } end
-      if self.insurePartLines then self:insurePartLines(vehicleId, nil) end
-      self:countCrash('moving_reset')
+      local cover = self:coverCrash(vehicleId)
+      if cover then
+        local raw = self.rawDamage
+        if raw and raw.id == vehicleId then
+          local held = self.insured and self.insured.id == vehicleId and self.insured or nil
+          local before = held and held.damage or 0
+          self.insured = { id = vehicleId, damage = raw.damage,
+            own = math.min(raw.damage, (held and held.own or 0) + (cover.kind == 'own' and math.max(0, raw.damage - before) or 0)) }
+        end
+        if self.insurePartLines then self:insurePartLines(vehicleId, nil, cover.kind) end
+      end
+      self:countCrash('moving_reset', nil, cover)
     end
   end
 
@@ -304,9 +444,12 @@ function M.attach(c)
     end
   end
 
-  local function addInsured(self, id, amount, cap)
+  local function addInsured(self, id, amount, cap, kind)
     if amount <= 0 or not self:repairCovered() then return end
-    self.insured = { id = id, damage = math.min(cap, self:insuredFor(id) + amount) }
+    local held = self.insured and self.insured.id == id and self.insured or nil
+    local damage = math.min(cap, self:insuredFor(id) + amount)
+    local own = (held and held.own or 0) + (kind == 'own' and amount or 0)
+    self.insured = { id = id, damage = damage, own = math.min(damage, own) }
   end
 
   -- Called every tick with the truck's bill (vehicleDamage, self.rawDamage): keeps the last CRASH_SECONDS of it, and
@@ -322,7 +465,7 @@ function M.attach(c)
     if last and bill.damage < last.damage then history.readings, last = {}, nil end
     local insuring = self.insuring
     if insuring and (insuring.id ~= bill.id or now > insuring.untilAt) then self.insuring, insuring = nil, nil end
-    if insuring and last and bill.damage > last.damage then addInsured(self, bill.id, bill.damage - last.damage, bill.damage) end
+    if insuring and last and bill.damage > last.damage then addInsured(self, bill.id, bill.damage - last.damage, bill.damage, insuring.kind) end
     local kept = {}
     for _, r in ipairs(history.readings) do if now - r.at <= M.CRASH_SECONDS then kept[#kept + 1] = r end end
     kept[#kept + 1] = { at = now, damage = bill.damage }
@@ -331,15 +474,17 @@ function M.attach(c)
 
   -- A crash was found: what went on the bill in the last CRASH_SECONDS is insured, and so is what goes on it until
   -- untilAt. Within a crash already being insured, it just goes on longer.
-  function c:insureCrash(id, untilAt)
+  -- kind is the crash's cover: 'job' or 'own' (with no job on).
+  function c:insureCrash(id, untilAt, kind)
     local insuring, history = self.insuring, self.billHistory
-    if self.insurePartLines and not (insuring and insuring.id == id) then self:insurePartLines(id, (self.clock or 0) - M.CRASH_SECONDS) end
+    if self.insurePartLines and not (insuring and insuring.id == id) then self:insurePartLines(id, (self.clock or 0) - M.CRASH_SECONDS, kind) end
     if not (insuring and insuring.id == id) and history and history.id == id and #history.readings > 0 then
       local lowest, now = math.huge, history.readings[#history.readings].damage
       for _, r in ipairs(history.readings) do lowest = math.min(lowest, r.damage) end
-      addInsured(self, id, now - lowest, now)
+      addInsured(self, id, now - lowest, now, kind)
     end
-    self.insuring = { id = id, untilAt = math.max(untilAt, insuring and insuring.id == id and insuring.untilAt or 0) }
+    kind = insuring and insuring.id == id and insuring.kind or kind
+    self.insuring = { id = id, untilAt = math.max(untilAt, insuring and insuring.id == id and insuring.untilAt or 0), kind = kind }
   end
 
   -- Called every tick with the truck's damage reading (as vehicleDamage gives it, with its speed): counts a crash
@@ -395,20 +540,36 @@ function M.attach(c)
     window.readings, window.noImpactLogged = { { at = now, damage = raw.damage, speed = raw.speed } }, nil
     local same = window.incidentUntil and now <= window.incidentUntil
     window.incidentUntil = now + M.INCIDENT_SECONDS
-    self:insureCrash(raw.id, window.incidentUntil + M.INSURE_GRACE_SECONDS)
+    -- A new crash uses an insurance point; the hits of the same crash share its cover.
+    if not same then window.cover = self:coverCrash(raw.id) end
+    if window.cover then self:insureCrash(raw.id, window.incidentUntil + M.INSURE_GRACE_SECONDS, window.cover.kind) end
     if same then
       self.diag:event('crash_same', string.format('%.0f more in the same crash, %s', hit, tostring(owned.model)))
       return
     end
-    self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)))
+    self:countCrash('damage', string.format('%.0f in %gs, %s', hit, M.CRASH_SECONDS, tostring(owned.model)), window.cover)
   end
 
   -- For the Garage tab: what crash cover costs, or nil when it doesn't apply.
   function c:crashCoverView()
     if not self:repairCovered() then return nil end
     local owned = self.ownedParts
-    return { percent = percent(M.JOB_SHARE), maxPercent = percent(M.MAX_JOB_SHARE), noJobFee = M.noJobFee(self:carWorth()),
+    return { percent = percent(M.JOB_SHARE), maxPercent = percent(M.MAX_JOB_SHARE), limit = self:crashLimit(),
+      points = self:insurancePoints(), maxPoints = M.POINTS_MAX,
       insured = owned and self:insuredFor(owned.id) >= pricing.REPAIR_MIN_DAMAGE or nil }
+  end
+
+  -- A job given up or lost before delivery (core dropJob): what its crashes would have taken off its pay is charged now,
+  -- owed as insurance debt when short. Returns what it charged, and what of it is owed.
+  function c:chargeAbandonedCrashes(load)
+    local cut = M.ON and load and not load.contract and self:crashCut(load) or 0
+    if cut <= 0 then return 0, 0 end
+    local paid = math.min(cut, self.profile.progression.balance)
+    if paid > 0 then self:spend(paid, 'insurance') end
+    local short = cut - paid
+    if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
+    self.diag:event('crash_abandon', string.format('%d crashes, %d (%d owed)', load.crashes or 0, cut, short))
+    return cut, short
   end
 
   -- A delivery's pay after its crashes, and a line for the delivery message ('' when none).

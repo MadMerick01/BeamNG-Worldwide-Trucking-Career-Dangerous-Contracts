@@ -301,20 +301,27 @@ function M.attach(c)
       if self.atHome and self:atHome() then cost = math.floor(cost * require('earthFreight/home').REPAIR_SHARE + 0.5) end
     end
     local lines = self:repairLines(vehicle, cost)
+    -- Off-job crash damage costs its price, at most the vehicle's licence limit (crashCover.lua). What the player
+    -- can't pay of it becomes insurance debt.
+    local excess, limit = self:ownExcess(vehicle.id)
+    if excess and excess > 0 then
+      lines[#lines + 1] = { name = 'Crash with no job on: its parts, at most ' .. dollars(limit) .. ' for this licence class', price = excess, kind = 'excess' }
+      cost = cost + excess
+    end
     -- The rig's damaged trailers are fixed with it, each its own line after the truck's (trailers.lua).
     if self.rigRepairLines then
       local more, extra = self:rigRepairLines()
       for _, line in ipairs(more) do lines[#lines + 1] = line end
       cost = cost + extra
     end
-    return vehicle, cost, lines
+    return vehicle, cost, lines, excess or 0
   end
 
   -- The receipt of a repair costing cost: { name, price, kind } lines whose priced kinds add up to cost. kind is
   -- 'part' (a damaged part, at its price), 'insured' (a crash's part, free), 'owed' (the repair still owed from
   -- before), 'damage' (damage priced by points, when the game gives no part data), 'callout', 'cap' (the most a
   -- repair costs), 'discount' (at the base), or 'fee' (a crash's insurance, already paid or taken from the job: shown,
-  -- not in the total).
+  -- not in the total). priceRepair adds 'excess' (an off-job crash's repair, up to the licence limit) and 'trailer'.
   function c:repairLines(vehicle, cost)
     local lines, value = {}, self:carValueOf(vehicle.id)
     local parts = self.partBillView and self:partBillView()
@@ -367,7 +374,7 @@ function M.attach(c)
   end
 
   function c:requestRepairQuote()
-    local vehicle, cost, lines = self:priceRepair()
+    local vehicle, cost, lines, excess = self:priceRepair()
     if not vehicle then
       self.quote, self.repairFeedback = nil, repairProblem(cost)
       self.diag:event('repair_quote_failed', tostring(cost), 'W')
@@ -384,8 +391,14 @@ function M.attach(c)
     local fixed = 0
     for _, line in ipairs(lines or {}) do if line.kind == 'trailer' then fixed = fixed + 1 end end
     local trailers = fixed > 0 and (' Your ' .. (fixed == 1 and 'trailer is' or 'trailers are') .. ' fixed with it.') or ''
-    local insured = self:insuredFor(vehicle.id) >= pricing.REPAIR_MIN_DAMAGE and ' Your crash damage is free: this is the rest.' or ''
-    self.repairFeedback = self:canAfford(cost) and ('Press Repair to fix every damaged part'
+    local insured = (excess or 0) > 0 and ' A crash with no job on costs its parts, at most your licence class\'s limit.'
+      or self:insuredFor(vehicle.id) >= pricing.REPAIR_MIN_DAMAGE and ' Your crash damage is free: this is the rest.' or ''
+    -- Short of the off-job crash's part, it is owed as insurance debt.
+    local short = cost - self.profile.progression.balance
+    if short > 0 and short <= (excess or 0) then
+      insured = insured .. ' You are ' .. dollars(short) .. ' short: that becomes insurance debt, taken from your next deliveries.'
+    end
+    self.repairFeedback = self:canAfford(cost - (excess or 0)) and ('Press Repair to fix every damaged part'
       .. (vehicle.damage < pricing.REPAIR_MIN_DAMAGE and ', and any part that has failed, such as the clutch.' or '.'))
       or ('Not enough money yet. You need ' .. dollars(cost - self.profile.progression.balance) .. ' more.')
     self.repairFeedback = self.repairFeedback .. insured .. trailers
@@ -415,7 +428,7 @@ function M.attach(c)
       self.repairFeedback = 'Get a repair quote first.'
       return false
     end
-    local vehicle, cost = self:priceRepair()
+    local vehicle, cost, _, excess = self:priceRepair()
     if not vehicle then
       self.quote, self.repairFeedback = nil, repairProblem(cost)
       self.diag:event('repair_rejected', tostring(cost), 'W')
@@ -429,8 +442,8 @@ function M.attach(c)
       end
       return false
     end
-    if not self:canAfford(cost) then
-      self.repairFeedback = 'Not enough money. You need ' .. dollars(cost - self.profile.progression.balance) .. ' more.'
+    if not self:canAfford(cost - (excess or 0)) then
+      self.repairFeedback = 'Not enough money. You need ' .. dollars(cost - (excess or 0) - self.profile.progression.balance) .. ' more.'
       self.diag:event('repair_rejected', 'insufficient_funds', 'W')
       return false
     end
@@ -444,10 +457,15 @@ function M.attach(c)
       self.diag:event('repair_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'E')
       return false
     end
-    if cost > 0 then self:spend(cost, 'repair') end
+    local paid = math.min(cost, math.max(0, self.profile.progression.balance))
+    if paid > 0 then self:spend(paid, 'repair') end
+    -- Only the off-job crash's part can be short (checked above): it is owed as insurance debt.
+    local short = cost - paid
+    if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
     local trailersFixed = self.repairRig and self:repairRig() or 0
-    self.quote, self.owedDamage, self.insured = nil, 0, nil
+    self.quote, self.owedDamage, self.insured, self.ownLimit = nil, 0, nil, nil
     self.repairFeedback = (cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.')
+      .. (short > 0 and (' ' .. dollars(short) .. ' of it is insurance debt, taken from your next deliveries.') or '')
       .. (trailersFixed > 0 and ((trailersFixed == 1 and ' Your trailer was' or ' Your trailers were') .. ' fixed too, and'
         .. (trailersFixed == 1 and ' hitches' or ' hitch') .. ' again by itself while you stand still.') or '')
     self:autoSaveSoon('your repair')
@@ -838,8 +856,18 @@ function M.attach(c)
     -- Under crash cover a reset fixes a crash's damage for free; the rest is a repair, charged or owed (crashCover.lua).
     if self:repairCovered() then
       local uninsured = self:uninsuredDamage(before.damage - raw.damage, raw.id)
-      self.insured = nil
+      -- An off-job crash's repair (its price, at most the licence limit) is charged by any reset that mends it, as it
+      -- stood before the reset (the bill may already be cleared this tick).
+      local seen = self.excessSeen
+      local excess = seen and seen.id == raw.id and seen.amount or self:ownExcess(raw.id) or 0
+      self.insured, self.ownLimit, self.excessSeen = nil, nil, nil
       self:chargeReset(uninsured, raw.id)
+      if excess > 0 then
+        local _, short = self:chargeExcess(excess, 'reset')
+        self:showFlash('cancelled', 'CRASH REPAIRED: ' .. dollars(excess), 'A crash with no job on costs its parts, at most your licence class\'s limit.'
+          .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or ''))
+        self:autoSaveSoon('your repair')
+      end
       return
     end
     self.owedDamage = self.owedDamage + before.damage - raw.damage
@@ -1563,6 +1591,9 @@ function M.attach(c)
     self:watchResets()
     self:watchInsured(self.rawDamage)
     self:watchCrashes(self.rawDamage and self:beamDamage() or nil)
+    -- What the off-job crash damage costs now, for a reset that mends it next tick (watchResets).
+    local owned = self.ownedParts
+    self.excessSeen = owned and self.ownLimit and self.ownLimit.id == owned.id and { id = owned.id, amount = self:ownExcess(owned.id) or 0 } or nil
     self:watchPhoto()
     local inspected = self:inspectDamage()
     if inspected then self.lastDamage = inspected end
@@ -1768,7 +1799,12 @@ function M.attach(c)
     elseif self.garage and self.ownedParts then
       local inspected = self:inspectDamage()
       -- A crash's insured damage is not owed (crashCover.lua).
-      if inspected and inspected.id == self.ownedParts.id then damage = self:uninsuredDamage(inspected.damage, inspected.id) end
+      if inspected and inspected.id == self.ownedParts.id then
+        damage = self:uninsuredDamage(inspected.damage, inspected.id)
+        -- An off-job crash's repair is owed: kept as the damage that prices to it.
+        local excess = self:ownExcess(inspected.id) or 0
+        if excess > 0 then damage = damage + require('earthFreight/partBill').points(excess, self:carValueOf(inspected.id)) end
+      end
     end
     return damage > 0 and math.min(9007199254740991, damage) or nil
   end
