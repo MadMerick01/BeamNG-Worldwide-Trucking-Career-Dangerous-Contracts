@@ -36,6 +36,13 @@ function M.excluded(row)
     or id:find('_cosmetic_metadata') ~= nil
 end
 
+-- Tags a part line with a crash's cover (crashCover.lua): kind 'job' (load is the job), 'own' or 'none'.
+function M.tag(line, kind, load)
+  if kind == 'none' then line.uncovered = true; return end
+  line.insured = kind or true
+  if kind == 'job' then line.load = load end
+end
+
 -- What replacing a part costs, in whole dollars.
 function M.price(row)
   local value = modPrices.part(row.id, tonumber(row.value))
@@ -108,7 +115,8 @@ function M.attach(c)
     -- Settling after a spawn, a reset or a hitch: what it shows is how it stands, not damage.
     if self.settleUntil and (self.clock or 0) < self.settleUntil then return end
     local now = self.clock or 0
-    local insuring = self.insuring and self.insuring.id == vehicleId and now <= self.insuring.untilAt or nil
+    -- A crash's part is insured as 'job' or 'own' (no job on), as the crash was (crashCover.lua).
+    local insuring = self.insuring and self.insuring.id == vehicleId and now <= self.insuring.untilAt and self.insuring or nil
     local hit = self.hitAt ~= nil and now - self.hitAt <= M.HIT_SECONDS
     for path, row in pairs(type(reading.parts) == 'table' and reading.parts or {}) do
       local bent = row.why == 'bent' or row.why == 'broken'
@@ -116,7 +124,8 @@ function M.attach(c)
         bill.flexed[path] = true
         self.diag:event('part_flex_ignored', string.format('%s %s with no hit, not billed', M.name(row, path), tostring(row.why)))
       elseif not bill.lines[path] and not bill.flexed[path] and not M.excluded(row) then
-        local line = { name = M.name(row, path), price = M.price(row), why = row.why, insured = insuring, at = now }
+        local line = { name = M.name(row, path), price = M.price(row), why = row.why, at = now }
+        if insuring then M.tag(line, insuring.kind, insuring.load) end
         bill.lines[path] = line
         bill.total = bill.total + line.price
         self.diag:event('part_damaged', string.format('%s %s $%d%s', line.name, tostring(row.why), line.price, insuring and ' (crash)' or ''))
@@ -125,13 +134,41 @@ function M.attach(c)
   end
 
   -- A crash insures the parts that went on the bill since since (crashCover insureCrash), or all of them (a reset
-  -- while moving).
-  function c:insurePartLines(vehicleId, since)
+  -- while moving), as kind: 'job' (of load) or 'own' (no job on); 'none', a crash with no points, leaves them
+  -- uninsured but charged in full by a reset.
+  function c:insurePartLines(vehicleId, since, kind, load)
     local bill = self.partBill
     if not bill or bill.id ~= vehicleId then return end
     for _, line in pairs(bill.lines) do
-      if not line.insured and (since == nil or (line.at or 0) >= since) then line.insured = true end
+      if not line.insured and not line.uncovered and (since == nil or (line.at or 0) >= since) then M.tag(line, kind, load) end
     end
+  end
+
+  -- An abandoned job's crash parts still on the truck: no longer insured, a normal repair.
+  function c:uncoverJobLines(vehicleId, load)
+    local bill = self.partBill
+    if not bill or bill.id ~= vehicleId then return end
+    for _, line in pairs(bill.lines) do
+      if line.insured == 'job' and line.load == load then line.insured, line.load = nil, nil end
+    end
+  end
+
+  -- What the parts of crashes with no points left cost, in dollars; nil when the truck is priced by points.
+  function c:partUncoveredPrice(vehicleId)
+    local bill = self.partBill
+    if not M.ON or not bill or bill.id ~= vehicleId or bill.mode == 'points' then return nil end
+    local total = 0
+    for _, line in pairs(bill.lines) do if line.uncovered then total = total + line.price end end
+    return total
+  end
+
+  -- What the parts insured by crashes with no job on cost, in dollars; nil when the truck is priced by points.
+  function c:partOwnPrice(vehicleId)
+    local bill = self.partBill
+    if not M.ON or not bill or bill.id ~= vehicleId or bill.mode == 'points' then return nil end
+    local own = 0
+    for _, line in pairs(bill.lines) do if line.insured == 'own' then own = own + line.price end end
+    return own
   end
 
   -- What the crashes insure of the truck's bill, as points; nil when it is priced by points.
@@ -162,7 +199,7 @@ function M.attach(c)
     local bill, owned = self.partBill, self.ownedParts
     if not bill or not owned or bill.id ~= owned.id or bill.mode ~= 'parts' or bill.total <= 0 then return nil end
     local list = {}
-    for _, line in pairs(bill.lines) do list[#list + 1] = { name = line.name, price = line.price, insured = line.insured or nil } end
+    for _, line in pairs(bill.lines) do list[#list + 1] = { name = line.name, price = line.price, insured = line.insured and true or nil, own = line.insured == 'own' or nil } end
     table.sort(list, function(a, b)
       if (a.insured or false) ~= (b.insured or false) then return not a.insured end
       if a.price ~= b.price then return a.price > b.price end

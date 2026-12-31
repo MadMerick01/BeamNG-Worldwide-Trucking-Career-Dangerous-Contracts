@@ -86,6 +86,10 @@ local function progression(p)
   -- worked out again from the rigs it owns.
   return { balance = p.balance, totalDistanceKm = p.totalDistanceKm, jobsDone = p.jobsDone, rolledAt = rolledAt,
     contractsDone = done, towOwed = p.towOwed, insuranceOwed = p.insuranceOwed,
+    -- Insurance points (crashCover.lua): a bad value is dropped, which gives the full points back.
+    insurancePoints = integer(p.insurancePoints, 0) and p.insurancePoints < 1000 and p.insurancePoints or nil,
+    insurancePointsDay = integer(p.insurancePointsDay, 0) and p.insurancePointsDay or nil,
+    insurancePointsKm = location.finite(p.insurancePointsKm) and p.insurancePointsKm > 0 and p.insurancePointsKm < 1e6 and p.insurancePointsKm or nil,
     damageRules = integer(p.damageRules, 1) and p.damageRules or nil, licence = require('earthFreight/licence').clean(p.licence),
     pilot = p.pilot == true or nil,
     worldTour = p.worldTour and require('earthFreight/worldTour').clean(p.worldTour) or nil,
@@ -209,7 +213,10 @@ local function load(l)
     -- A town job's measured road km, or the estimate it was taken at while its road is still to be measured.
     roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil,
     -- Crashes on this job so far (crashCover.lua): each takes a share of its pay at delivery. Dropped if odd.
-    crashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil }
+    crashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil,
+    -- A save keeps no covered crash damage, so the truck comes back without it: the crashes count as repaired, which
+    -- an abandon charges for (crashCover.lua).
+    repairedCrashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil }
 end
 
 -- A "don't ask questions" job found and not yet picked up: its pickup and drop spots, which line

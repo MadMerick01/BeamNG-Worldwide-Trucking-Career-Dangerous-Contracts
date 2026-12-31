@@ -1290,6 +1290,7 @@ function M.new(deps)
     if progression.worldTour then self:tourDrive(before, sample, metres) end
     progression.totalDistanceKm = progression.totalDistanceKm + metres / 1000
     if self.licenceDrive then self:licenceDrive(metres / 1000, sample) end
+    if self.insurancePointsDrive then self:insurancePointsDrive(metres / 1000) end
     -- Away chasing a thief, the job waits where it was left (thief.lua).
     if self.load and not self:awayFromJob() then self.load.drivenKm = self.load.drivenKm + metres / 1000 end
   end
@@ -3218,11 +3219,13 @@ function M.new(deps)
       return 0
     end
     if why == 'abandoned' and load.contract and not load.started and (load.fee or 0) > 0 then self:addMoney(load.fee) end
+    -- The job's crashes are charged as delivering would have (crashCover.lua): walking away doesn't clear them.
+    local crashes = self.chargeAbandonedCrashes and self:chargeAbandonedCrashes(load) or 0
     local fee = math.min(jobs.ABANDON_FEE, self.profile.progression.balance)
     if fee > 0 then self:spend(fee, 'abandon') end
     self.diag:event('job_abandoned', tostring(why) .. ':' .. load.good .. ':' .. fee)
     self:finishJob()
-    return fee
+    return fee + crashes
   end
 
   -- Abandons the job anywhere, for the abandon fee. Asks once first.
@@ -3233,7 +3236,11 @@ function M.new(deps)
     if not self.abandonArmed then
       self.abandonArmed = true
       local refund = load.contract and not load.started and (load.fee or 0) > 0
+      local crashes = not load.contract and crashCover.jobCut(load.pay, load.repairedCrashes or 0) or 0
+      local unrepaired = not load.contract and (load.crashes or 0) > (load.repairedCrashes or 0)
       self.tradeFeedback = 'Press Confirm abandon to give up this job. It costs ' .. dollars(jobs.ABANDON_FEE)
+        .. (crashes > 0 and (', and the crashes you had repaired still cost the ' .. dollars(crashes) .. ' they would have taken off the pay') or '')
+        .. (unrepaired and (', and crash damage not yet repaired stops being covered: it becomes a normal repair') or '')
         .. (refund and (', and your ' .. dollars(self.load.fee) .. ' relocation is paid back.') or '.')
       return false
     end
@@ -4745,7 +4752,10 @@ function M.new(deps)
       rocketCountSeconds = require('earthFreight/rocketSite').COUNT_SECONDS, rocketJobSeconds = require('earthFreight/rocketSite').JOB_SECONDS,
       beaconPay = dollars(beacons.PAY), beaconInsurance = dollars(beacons.INSURANCE_FEE),
       crashShare = percent(crashCover.JOB_SHARE), crashMax = percent(crashCover.MAX_JOB_SHARE), resetCapShare = percent(crashCover.RESET_CAP_SHARE), repairCallout = dollars(pricing.REPAIR_CALLOUT_FEE), resetCapMinutes = math.floor(crashCover.RESET_CAP_SECONDS / 60),
-      crashNoJob = percent(crashCover.NO_JOB_SHARE), crashNoJobMin = dollars(crashCover.NO_JOB_MIN),
+      insurancePoints = crashCover.POINTS_MAX, pointsPerDay = crashCover.POINTS_PER_DAY, pointsPerStep = crashCover.POINTS_PER_STEP, pointsKm = crashCover.POINTS_KM,
+      limitL = dollars(crashCover.LICENCE_LIMIT.L), limitC = dollars(crashCover.LICENCE_LIMIT.C), limitLC = dollars(crashCover.LICENCE_LIMIT.LC),
+      limitLR = dollars(crashCover.LICENCE_LIMIT.LR), limitMR = dollars(crashCover.LICENCE_LIMIT.MR), limitHR = dollars(crashCover.LICENCE_LIMIT.HR),
+      limitHC = dollars(crashCover.LICENCE_LIMIT.HC), limitMC = dollars(crashCover.LICENCE_LIMIT.MC),
       contractFee = dollars(contracts.FEE), relocateLearner = dollars(shipping.classFee(1)),
       relocateRoadTrain = dollars(shipping.classFee(#shipping.CLASS_FEES)), relocateKmStep = shipping.KM_STEP,
       relocateKmShare = math.floor(shipping.KM_SHARE * 100 + 0.5) .. '%', relocateMaxTimes = shipping.MAX_TIMES,
@@ -4879,7 +4889,9 @@ function M.new(deps)
       base = self.profile.base, resume = self:careerSavePose(fresh),
       progression = { balance = progression.balance, totalDistanceKm = progression.totalDistanceKm,
         jobsDone = progression.jobsDone, rolledAt = progression.rolledAt, contractsDone = copy(progression.contractsDone),
-        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed, damageRules = crashCover.ON and crashCover.DAMAGE_RULES or progression.damageRules, licence = copy(progression.licence),
+        towOwed = progression.towOwed, insuranceOwed = progression.insuranceOwed,
+        insurancePoints = progression.insurancePoints, insurancePointsDay = progression.insurancePointsDay, insurancePointsKm = progression.insurancePointsKm,
+        damageRules = crashCover.ON and crashCover.DAMAGE_RULES or progression.damageRules, licence = copy(progression.licence),
         worldTour = copy(progression.worldTour),
         licenceRules = progression.licenceRules, pilot = progression.pilot or nil },
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),
