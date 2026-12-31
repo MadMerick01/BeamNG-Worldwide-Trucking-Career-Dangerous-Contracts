@@ -53,6 +53,9 @@ M.RECOVER_RIG_METRES = 100
 -- after it comes out, at most RECONNECT_TRIES times, RECONNECT_GAP_SECONDS apart. If it doesn't couple, the
 -- player backs up to it as before.
 M.RECONNECT_FIRST_SECONDS, M.RECONNECT_TRIES, M.RECONNECT_GAP_SECONDS = 2, 3, 3
+-- Each try lines the trailer up on the hitch first and asks it to couple this long after: asked in the same moment,
+-- a dolly's drawbar usually dropped instead of coupling (Hobo, 31 Dec: a 50 ms wait fixed nearly all of them).
+M.COUPLE_DELAY_SECONDS = 0.2
 -- How long a trailer has to spawn after Buy or Bring out before it counts as failed.
 M.SPAWN_SECONDS = 5
 -- After the mod respawns the trailer, for this long a player the game put in it is put back in their car.
@@ -646,6 +649,9 @@ function M.attach(c)
     local justOff = out.detachedAt and now - out.detachedAt <= M.RESPAWN_UNHITCH_SECONDS
     if not out.hitched and not justOff then return nil end
     self:settleTrailer(out, M.CAR_RESPAWN_SETTLE_SECONDS, true)
+    -- The respawn drops the truck off the fifth wheel (Repair, or a part change): the lead trailer couples again by
+    -- itself (watchReconnect), as after a reload. The road train behind it stays hitched to it.
+    out.reconnect = { tries = 0, at = now + M.RECONNECT_FIRST_SECONDS }
     for _, el in ipairs(self.train or {}) do
       if not el.out.hitched then break end
       self:settleTrailer(el.out, M.CAR_RESPAWN_SETTLE_SECONDS, true)
@@ -1735,8 +1741,18 @@ function M.attach(c)
   local function reconnect(self, out, parent)
     local r = out and out.reconnect
     if not r then return false end
-    if out.hitched or self.insideDepotRigHold then out.reconnect = nil; return false end
-    if (self.clock or 0) < r.at then return true end
+    if self.insideDepotRigHold then out.reconnect = nil; return false end
+    local now = self.clock or 0
+    -- Lined up: now asked to couple.
+    if r.coupleAt then
+      if now < r.coupleAt then return true end
+      r.coupleAt = nil
+      if not out.hitched and self.garage.hitch then self.garage:hitch(out.id, parent) end
+      return true
+    end
+    if now < r.at then return true end
+    -- Checked only once it is due: just after the truck respawns the trailer can still read as hitched.
+    if out.hitched then out.reconnect = nil; return false end
     local vehicle = self.lastSample and self.lastSample.valid and self.lastSample.vehicle
     if not vehicle or not self.ownedParts or vehicle.id ~= self.ownedParts.id then return true end
     if self.odometer and self.odometer.stopped and not self.odometer:stopped() then return true end
@@ -1746,12 +1762,11 @@ function M.attach(c)
       self.diag:event('reconnect_failed', tostring(out.id), 'W')
       return false
     end
-    r.tries, r.at = r.tries + 1, self.clock + M.RECONNECT_GAP_SECONDS
-    -- First lined up on the hitch, as the game puts a coupled trailer, then asked to couple.
-    if r.tries == 1 and self.garage.alignDepotCouplers then
-      self.diag:event('reconnect', tostring(out.id) .. ': ' .. tostring(self.garage:alignDepotCouplers(parent, out.id)))
+    r.tries, r.at, r.coupleAt = r.tries + 1, now + M.RECONNECT_GAP_SECONDS, now + M.COUPLE_DELAY_SECONDS
+    -- Lined up on the hitch, as the game puts a coupled trailer, then asked to couple a moment later.
+    if self.garage.alignDepotCouplers then
+      self.diag:event('reconnect', tostring(out.id) .. ' try ' .. r.tries .. ': ' .. tostring(self.garage:alignDepotCouplers(parent, out.id)))
     end
-    if self.garage.hitch then self.garage:hitch(out.id, parent) end
     return true
   end
 
@@ -1763,7 +1778,7 @@ function M.attach(c)
   local function keepArmed(self, out, parent)
     if not out or out.hitched or not out.awaitingHitch or not self.garage.hitch then return end
     local now = self.clock or 0
-    if now - (out.at or now) > M.HITCH_GRACE_SECONDS or now < (out.armedAt or -math.huge) + M.RECONNECT_GAP_SECONDS then return end
+    if now - (out.at or now) > M.HITCH_GRACE_SECONDS or now < (out.armedAt or (out.at or now) - M.RECONNECT_GAP_SECONDS + 1) + M.RECONNECT_GAP_SECONDS then return end
     out.armedAt = now
     self.garage:hitch(out.id, parent)
   end
@@ -2002,6 +2017,59 @@ function M.attach(c)
     local t = self.trailer
     if not t then return 0 end
     return self.repairPrice and self:repairPrice(t.damage or 0, t.paid) or pricing.repairCost(t.damage or 0, t.paid)
+  end
+
+  -- The trailers Repair fixes with the truck: the lead trailer while it is out and hitched, and each of the road
+  -- train hitched all the way to it, that has damage (Hobo, 31 Dec: Repair fixed only the truck). Each is
+  -- { out, t, damage, price, name }, priced as Repair trailer prices it (half at the base).
+  local function rigRepairs(self)
+    local list, out = {}, self.trailerOut
+    if not out or not out.hitched or not self.trailer then return list end
+    local function add(o, t, damage)
+      if damage <= 0 then return end
+      local price = self.repairPrice and self:repairPrice(damage, t.paid) or pricing.repairCost(damage, t.paid)
+      list[#list + 1] = { out = o, t = t, damage = damage, price = price, name = t.name }
+    end
+    add(out, self.trailer, self:trailerDamage())
+    for _, el in ipairs(self.train or {}) do
+      if not el.out.hitched then break end
+      add(el.out, el.t, (el.t.damage or 0) + (el.out.damage or 0))
+    end
+    return list
+  end
+
+  -- What fixing the rig's trailers adds to the truck's repair: receipt lines ({ name, price, kind = 'trailer' })
+  -- and their total.
+  function c:rigRepairLines()
+    local lines, total = {}, 0
+    for _, r in ipairs(rigRepairs(self)) do
+      lines[#lines + 1] = { name = r.name, price = r.price, kind = 'trailer' }
+      total = total + r.price
+    end
+    return lines, total
+  end
+
+  -- After the truck's repair: each damaged trailer of the rig is respawned where it stands, which leaves it as
+  -- new, and its damage is cleared. A respawn drops its couplers, so every trailer of the rig couples again by
+  -- itself (watchReconnect), front first. Returns how many were fixed.
+  function c:repairRig()
+    local list = rigRepairs(self)
+    if #list == 0 or not self.garage.repair then return 0 end
+    local fixed = 0
+    for _, r in ipairs(list) do
+      r.t.damage, r.out.damage, r.out.mends = nil, 0, nil
+      -- Until the respawn lands the game still shows the old damage: while it settles that is not billed.
+      self:settleTrailer(r.out, M.CAR_RESPAWN_SETTLE_SECONDS)
+      local ok, why, detail = self.garage:repair(nil, r.out.id)
+      if ok then fixed = fixed + 1
+      else self.diag:event('trailer_repair_failed', tostring(why) .. (detail and (': ' .. detail) or ''), 'W') end
+    end
+    local now = self.clock or 0
+    self.trailerOut.reconnect = { tries = 0, at = now + M.RECONNECT_FIRST_SECONDS }
+    for _, el in ipairs(self.train or {}) do el.out.reconnect = { tries = 0, at = now + M.RECONNECT_FIRST_SECONDS } end
+    self.appliedWeight = nil
+    self.diag:event('rig_repaired', tostring(fixed))
+    return fixed
   end
 
   -- Repair trailer: pays for the damage it had when stored or saved. Damage it picks up while out

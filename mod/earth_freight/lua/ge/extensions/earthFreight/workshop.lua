@@ -300,7 +300,14 @@ function M.attach(c)
       cost = pricing.REPAIR_CALLOUT_FEE
       if self.atHome and self:atHome() then cost = math.floor(cost * require('earthFreight/home').REPAIR_SHARE + 0.5) end
     end
-    return vehicle, cost, self:repairLines(vehicle, cost)
+    local lines = self:repairLines(vehicle, cost)
+    -- The rig's damaged trailers are fixed with it, each its own line after the truck's (trailers.lua).
+    if self.rigRepairLines then
+      local more, extra = self:rigRepairLines()
+      for _, line in ipairs(more) do lines[#lines + 1] = line end
+      cost = cost + extra
+    end
+    return vehicle, cost, lines
   end
 
   -- The receipt of a repair costing cost: { name, price, kind } lines whose priced kinds add up to cost. kind is
@@ -374,11 +381,14 @@ function M.attach(c)
       return true
     end
     self.quote = { vehicleId = vehicle.id, cost = cost, lines = lines }
+    local fixed = 0
+    for _, line in ipairs(lines or {}) do if line.kind == 'trailer' then fixed = fixed + 1 end end
+    local trailers = fixed > 0 and (' Your ' .. (fixed == 1 and 'trailer is' or 'trailers are') .. ' fixed with it.') or ''
     local insured = self:insuredFor(vehicle.id) >= pricing.REPAIR_MIN_DAMAGE and ' Your crash damage is free: this is the rest.' or ''
     self.repairFeedback = self:canAfford(cost) and ('Press Repair to fix every damaged part'
       .. (vehicle.damage < pricing.REPAIR_MIN_DAMAGE and ', and any part that has failed, such as the clutch.' or '.'))
       or ('Not enough money yet. You need ' .. dollars(cost - self.profile.progression.balance) .. ' more.')
-    self.repairFeedback = self.repairFeedback .. insured
+    self.repairFeedback = self.repairFeedback .. insured .. trailers
     return true
   end
 
@@ -435,8 +445,11 @@ function M.attach(c)
       return false
     end
     if cost > 0 then self:spend(cost, 'repair') end
+    local trailersFixed = self.repairRig and self:repairRig() or 0
     self.quote, self.owedDamage, self.insured = nil, 0, nil
-    self.repairFeedback = cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.'
+    self.repairFeedback = (cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.')
+      .. (trailersFixed > 0 and ((trailersFixed == 1 and ' Your trailer was' or ' Your trailers were') .. ' fixed too, and'
+        .. (trailersFixed == 1 and ' hitches' or ' hitch') .. ' again by itself while you stand still.') or '')
     self:autoSaveSoon('your repair')
     -- The bay's photo showed the dents: take it again of the mended truck.
     self:photoSoon()
