@@ -731,14 +731,27 @@ obj:queueGameEngineLua('if earthFreight_core and earthFreight_core.partsReading 
     return ok
   end
 
-  -- Puts the player vehicle back on the road it was last on, as the game's recovery menu does.
-  -- Returns true once the game was asked; the move happens a moment later.
+  -- The game's safe teleport takes, last, whether to reset the vehicle (spawn.safeTeleport(veh, pos, rot,
+  -- checkOnlyStatics, visibilityPoint, removeTraffic, centeredPosition, resetVehicle)). A reset mends it, so a
+  -- tow or Recover rig moves it with that off: it stays as damaged as it was (Hobo, 31 Dec).
+  local KEEP_DAMAGE = false
+
+  -- Puts the player vehicle back on the road it was last on, as the game's recovery menu does, without
+  -- mending it. The game's teleportToLastRoad uses its safe teleport, which is asked not to reset the
+  -- vehicle while it runs. Returns true once the game was asked; the move happens a moment later.
   function g:toRoad()
     local vehicle = current()
     if not vehicle then return false, 'vehicle_required' end
     local ok, spawn = pcall(env.spawn)
     if not ok or type(spawn) ~= 'table' or type(spawn.teleportToLastRoad) ~= 'function' then return false, 'road_unavailable' end
-    local moved, why = pcall(spawn.teleportToLastRoad, vehicle)
+    local safe = spawn.safeTeleport
+    if type(safe) == 'function' then
+      spawn.safeTeleport = function(veh, pos, rot, statics, visibility, traffic, centered)
+        return safe(veh, pos, rot, statics, visibility, traffic, centered, KEEP_DAMAGE)
+      end
+    end
+    local moved, why = pcall(spawn.teleportToLastRoad, vehicle, { resetVehicle = KEEP_DAMAGE })
+    if type(safe) == 'function' then spawn.safeTeleport = safe end
     if not moved then return false, 'road_failed', tostring(why) end
     return true
   end
@@ -804,7 +817,7 @@ obj:queueGameEngineLua('if earthFreight_core and earthFreight_core.partsReading 
       if length < 1e-3 then dx, dy, length = 0, 1, 1 end
       dx, dy = dx / length, dy / length
       spawn.safeTeleport(car, env.point(at.x + dx * M.TOW_AHEAD, at.y + dy * M.TOW_AHEAD, at.z),
-        env.upright(env.point(dx, dy, 0)))
+        env.upright(env.point(dx, dy, 0)), nil, nil, nil, nil, KEEP_DAMAGE)
     end)
     if not placed then return false, 'tow_failed', tostring(why) end
     -- Back in the car: walking mode's own way in first, as it also puts the unicycle away.

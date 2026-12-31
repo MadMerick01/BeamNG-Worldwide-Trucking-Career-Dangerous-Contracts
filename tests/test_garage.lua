@@ -80,6 +80,15 @@ do
   T.check(roads:toRoad(), 'sent back to the road'); T.eq(sent, 7, 'the player vehicle')
   T.eq(select(2, G.new(env()):toRoad()), 'road_unavailable', 'no spawn module, no move')
   T.eq(select(2, G.new(env({ spawn = function() return { teleportToLastRoad = function() error('x') end } end })):toRoad()), 'road_failed', 'errors contained')
+  -- Without the game's reset, so the truck stays as damaged as it was; the safe teleport is put back after.
+  local reset, options
+  local s = {}
+  s.safeTeleport = function(veh, pos, rot, a, b, c, d, resetVehicle) reset = resetVehicle end
+  local own = s.safeTeleport
+  s.teleportToLastRoad = function(veh, o) options = o; s.safeTeleport(veh, {}, {}) end
+  T.check(G.new(env({ spawn = function() return s end })):toRoad(), 'sent')
+  T.eq(reset, false, 'the safe teleport is asked not to reset it'); T.eq(options.resetVehicle, false, 'and so is the road teleport')
+  T.eq(s.safeTeleport, own, 'the safe teleport is put back')
 end
 -- Walking mode and the tow: the car is brought 4 m in front of the player, upright, and they are put back in.
 do
@@ -92,7 +101,7 @@ do
   local e = env({ vehicle = function() return walker end, objectById = function(id) return ({ [99] = walker, [7] = car })[id] end,
     objects = function() return { [7] = { damage = 500 }, [99] = { damage = 0 } } end,
     point = function(x, y, z) return { x = x, y = y, z = z } end, upright = function(dir) return { dir = dir } end,
-    spawn = function() return { safeTeleport = function(veh, pos, rot) teleported = { id = veh:getID(), pos = pos, rot = rot } end } end,
+    spawn = function() return { safeTeleport = function(veh, pos, rot, a, b, c, d, reset) teleported = { id = veh:getID(), pos = pos, rot = rot, reset = reset } end } end,
     walk = function() return { isWalking = function() return walking end, setWalkingMode = function(on) walking = on end,
       getInVehicle = function(veh) entered = veh:getID() end } end })
   local w = G.new(e)
@@ -102,7 +111,7 @@ do
   T.near(w:carDistance(7), 50, 1e-9, 'how far the car is')
   T.check(w:towHere(7), 'towed'); T.eq(teleported.id, 7, 'the car')
   T.eq(teleported.pos.x, 10, 'in front of the player'); T.eq(teleported.pos.y, 4, '4 m ahead'); T.eq(teleported.rot.dir.y, 1, 'facing their way')
-  T.eq(entered, 7, 'and the player is put back in it')
+  T.eq(entered, 7, 'and the player is put back in it'); T.eq(teleported.reset, false, 'without the reset that would mend it')
   walking = false; T.check(w:getOut(), 'getting out'); T.check(walking, 'asks walking mode')
   T.eq(select(2, G.new(env({ vehicle = function() return walker end, objectById = function() return car end })):towHere(7)), 'tow_unavailable', 'no spawn module, no tow')
   T.eq(select(2, G.new(env({ vehicle = function() return walker end, objectById = function() return nil end })):towHere(7)), 'vehicle_gone', 'no car, no tow')

@@ -298,7 +298,14 @@ function M.attach(c)
       cost = pricing.REPAIR_CALLOUT_FEE
       if self.atHome and self:atHome() then cost = math.floor(cost * require('earthFreight/home').REPAIR_SHARE + 0.5) end
     end
-    return vehicle, cost
+    -- The rig's damaged trailers are fixed with it, each its own line (trailers.lua).
+    local lines = {}
+    if self.rigRepairLines then
+      local more, extra = self:rigRepairLines()
+      for _, line in ipairs(more) do lines[#lines + 1] = line end
+      cost = cost + extra
+    end
+    return vehicle, cost, lines
   end
 
   local repairMessages = {
@@ -313,7 +320,7 @@ function M.attach(c)
   end
 
   function c:requestRepairQuote()
-    local vehicle, cost = self:priceRepair()
+    local vehicle, cost, lines = self:priceRepair()
     if not vehicle then
       self.quote, self.repairFeedback = nil, repairProblem(cost)
       self.diag:event('repair_quote_failed', tostring(cost), 'W')
@@ -322,16 +329,17 @@ function M.attach(c)
     self.diag:event('repair_quote', string.format('%.1f damage, %d', vehicle.damage, cost))
     -- Always a quote, even with no damage showing: a failed part such as a clutch is put right by the repair too.
     if cost == 0 then
-      self.quote = { vehicleId = vehicle.id, cost = 0 }
+      self.quote = { vehicleId = vehicle.id, cost = 0, lines = lines }
       self.repairFeedback = 'Crash damage: your insurance covers it. Press Repair to fix it for free, or stop and reset the car.'
       return true
     end
-    self.quote = { vehicleId = vehicle.id, cost = cost }
+    self.quote = { vehicleId = vehicle.id, cost = cost, lines = lines }
+    local trailers = lines and #lines > 0 and (' Your ' .. (#lines == 1 and 'trailer is' or 'trailers are') .. ' fixed with it.') or ''
     local insured = self:insuredFor(vehicle.id) >= pricing.REPAIR_MIN_DAMAGE and ' Your crash damage is free: this is the rest.' or ''
     self.repairFeedback = self:canAfford(cost) and ('Press Repair to fix every damaged part'
       .. (vehicle.damage < pricing.REPAIR_MIN_DAMAGE and ', and any part that has failed, such as the clutch.' or '.'))
       or ('Not enough money yet. You need ' .. dollars(cost - self.profile.progression.balance) .. ' more.')
-    self.repairFeedback = self.repairFeedback .. insured
+    self.repairFeedback = self.repairFeedback .. insured .. trailers
     return true
   end
 
@@ -388,8 +396,11 @@ function M.attach(c)
       return false
     end
     if cost > 0 then self:spend(cost, 'repair') end
+    local trailersFixed = self.repairRig and self:repairRig() or 0
     self.quote, self.owedDamage, self.insured = nil, 0, nil
-    self.repairFeedback = cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.'
+    self.repairFeedback = (cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.')
+      .. (trailersFixed > 0 and ((trailersFixed == 1 and ' Your trailer was' or ' Your trailers were') .. ' fixed too, and'
+        .. (trailersFixed == 1 and ' hitches' or ' hitch') .. ' again by itself while you stand still.') or '')
     self:autoSaveSoon('your repair')
     -- The bay's photo showed the dents: take it again of the mended truck.
     self:photoSoon()

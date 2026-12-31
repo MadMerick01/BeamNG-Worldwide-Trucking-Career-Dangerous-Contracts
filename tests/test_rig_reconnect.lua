@@ -155,4 +155,48 @@ do
   T.eq(#g.hitches, asks, 'left alone once it has hitched')
 end
 
+-- Repair fixes the rig's trailers with the truck, each its own line on the quote, and every one couples again.
+do
+  local c, _, _, g, lead, dolly, second = roadTrain()
+  g.damage = 3000; g.trailers[lead].damage = 2000; g.trailers[second].damage = 1500
+  F.advance(c, 1.2)
+  local balance = c:view().balance
+  T.check(c:requestRepairQuote(), 'quoted')
+  local lines = c.quote.lines
+  T.eq(#lines, 2, 'a line for each damaged trailer'); T.eq(lines[1].kind, 'trailer', 'marked as trailers')
+  T.eq(lines[1].name, c.trailer.name, 'the lead first'); T.eq(lines[2].name, 'Second', 'then the second trailer')
+  local trailers = lines[1].price + lines[2].price
+  T.check(trailers > 0, 'priced'); T.check(c.repairFeedback:find('fixed with it', 1, true), 'the player is told')
+  local cost = c.quote.cost
+  T.check(c:repairVehicle(), 'repaired')
+  T.eq(c:view().balance, balance - cost, 'charged the whole quote, trailers included')
+  T.eq(g.trailerRepairs, 2, 'both damaged trailers respawned as new')
+  T.eq(c:trailerDamage(), 0, 'the lead owes nothing'); T.eq(c.train[2].out.damage, 0, 'nor the second')
+  T.check(c.trailerOut.reconnect and c.train[1].out.reconnect and c.train[2].out.reconnect, 'every trailer couples again')
+  T.check(c.repairFeedback:find('fixed too', 1, true), 'told the trailers were fixed')
+end
+
+-- The truck's respawn (Repair, or a part change) drops it off the fifth wheel: the lead trailer couples again.
+do
+  local c, _, _, g, lead = roadTrain()
+  T.eq(c.trailerOut.reconnect, nil, 'nothing to do while hitched')
+  c:vehicleSpawned(1)
+  T.check(c.trailerOut.reconnect, 'set to couple again after the respawn')
+  c:couplerChanged(1, lead, false)
+  local aligned, hitches = #g.alignments, #g.hitches
+  F.advance(c, TR.RECONNECT_FIRST_SECONDS + 0.05)
+  T.eq(#g.alignments, aligned + 1, 'lined up on the hitch'); T.eq(#g.hitches, hitches, 'not asked to couple in the same moment')
+  F.advance(c, TR.COUPLE_DELAY_SECONDS + 0.1)
+  T.eq(#g.hitches, hitches + 1, 'asked to couple a moment later'); T.eq(g.hitches[#g.hitches].id, lead, 'the lead')
+end
+
+-- Still hitched when it is due (the respawn kept the coupling): nothing is done.
+do
+  local c, _, _, g = roadTrain()
+  c:vehicleSpawned(1)
+  local aligned = #g.alignments
+  F.advance(c, TR.RECONNECT_FIRST_SECONDS + 0.5)
+  T.eq(c.trailerOut.reconnect, nil, 'dropped'); T.eq(#g.alignments, aligned, 'not moved')
+end
+
 T.done('Keeping the trailers with the truck')
