@@ -81,6 +81,7 @@ do
   for _ = 1, 10 do c:tick(1) end
   -- A part that breaks later, with no crash, is a normal repair.
   local lamp = { id = 'pickup_headlight', name = 'Headlight', value = 120, why = 'broken' }
+  g.damage = g.damage + 400; c:tick(0.1)
   answer(c, g, { bumper = bumper, radiator = radiator, lamp = lamp }); c:tick(0.1)
   T.check(c:requestRepairQuote(), 'quoted')
   T.eq(c.quote.cost, pricing.repairCost(bill.points(120, c:carValueOf(1)), c:carValueOf(1)), 'only the headlight is charged')
@@ -104,6 +105,50 @@ do
   for _ = 1, 4 do g.damage = g.damage + 300; c:tick(1) end
   T.eq(c.partBill.mode, 'points', 'no answer: points')
   T.check(c:requestRepairQuote(), 'quoted'); T.eq(c.quote.cost, c:repairPrice(1200, c:carValueOf(1)), 'priced by points')
+end
+
+-- A part bent by the truck flexing, with no hit, is never billed (Hobo, 31 Dec: three exhaust parts, $2,200).
+-- The receipt lists what is charged and what the crash covers, and the crash fee already paid.
+do
+  local c, _, _, g = controller()
+  answer(c, g, {})
+  g.speed = 2; c:tick(0.1)
+  local exhaust = { id = 'us_semi_exhaust', name = 'Dual Exhaust', value = 800, why = 'bent' }
+  for _ = 1, 20 do g.damage = g.damage + 10; c:tick(0.5) end
+  answer(c, g, { exhaust = exhaust }); c:tick(0.1)
+  T.eq(c:vehicleDamage().damage, 0, 'the flexed exhaust is not on the bill')
+  for _ = 1, 5 do c:tick(1); answer(c, g, { exhaust = exhaust }) end
+  T.eq(c:vehicleDamage().damage, 0, 'nor later')
+  -- A crash with no job on: the fee is paid now, its parts are insured.
+  local balance = c:view().balance
+  g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 6000; c:tick(0.1)
+  local fee = balance - c:view().balance
+  T.check(fee > 0, 'the crash fee is paid')
+  answer(c, g, { exhaust = exhaust, bumper = bumper }); c:tick(0.5)
+  for _ = 1, 8 do c:tick(1) end
+  -- A knock later: the headlight is charged.
+  local lamp = { id = 'us_semi_headlight', name = 'Headlight', value = 270, why = 'broken' }
+  g.damage = g.damage + 400; c:tick(0.1)
+  answer(c, g, { exhaust = exhaust, bumper = bumper, lamp = lamp }); c:tick(0.1)
+  T.check(c:requestRepairQuote(), 'quoted')
+  local lines, sum, kinds = c:view().repairReceipt, 0, {}
+  for _, l in ipairs(lines) do kinds[l.kind] = (kinds[l.kind] or 0) + 1; if l.kind ~= 'fee' then sum = sum + l.price end end
+  T.eq(sum, c.quote.cost, 'the receipt adds up to the quote')
+  T.eq(kinds.part, 1, 'the headlight is charged'); T.eq(kinds.insured, 1, 'the bumper is insured')
+  T.eq(kinds.fee, 1, 'the crash fee is shown'); T.eq(kinds.callout, 1, 'and the call-out')
+  for _, l in ipairs(lines) do if l.kind == 'fee' then T.eq(l.price, fee, 'at what was paid') end end
+  -- All of it a crash's: the Garage tab doesn't say "No damage".
+  g.speed = nil
+end
+do
+  local c, _, _, g = controller()
+  answer(c, g, {})
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
+  g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 6000; c:tick(0.1)
+  answer(c, g, { bumper = bumper }); c:tick(0.5); c:tick(0.6)
+  local card = c:carCard()
+  T.eq(card.repair, 0, 'nothing to pay'); T.check(card.insured, 'but it is damaged, insured')
+  g.speed = nil
 end
 
 T.done('part bill')

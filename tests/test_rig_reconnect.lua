@@ -162,7 +162,10 @@ do
   F.advance(c, 1.2)
   local balance = c:view().balance
   T.check(c:requestRepairQuote(), 'quoted')
-  local lines = c.quote.lines
+  -- After the truck's own receipt lines.
+  local lines = {}
+  for _, line in ipairs(c.quote.lines) do if line.kind == 'trailer' then lines[#lines + 1] = line end end
+  T.eq(c.quote.lines[#c.quote.lines].kind, 'trailer', 'the trailers come last')
   T.eq(#lines, 2, 'a line for each damaged trailer'); T.eq(lines[1].kind, 'trailer', 'marked as trailers')
   T.eq(lines[1].name, c.trailer.name, 'the lead first'); T.eq(lines[2].name, 'Second', 'then the second trailer')
   local trailers = lines[1].price + lines[2].price

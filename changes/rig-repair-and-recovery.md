@@ -1,4 +1,4 @@
-- **Repair now fixes your trailers too.** The trailers hitched behind your truck are repaired with it, each on its own line of the repair quote, priced as Repair trailer prices them. After the repair your truck no longer ends up unhitched from its rig: every trailer hitches again by itself while you stand still.
+- **Repair now fixes your trailers too.** The trailers hitched behind your truck are repaired with it, each on its own line of the repair receipt, priced as Repair trailer prices them. After the repair your truck no longer ends up unhitched from its rig: every trailer hitches again by itself while you stand still.
 - **Tow car here and Recover rig only move your truck.** They no longer reset it as if it were new. Its damage and any repair it needs stay on the Garage tab, so you can keep driving and pay for the repair when you're ready.
 - Dollies hitch much more reliably when you load a save. Each trailer is now lined up on the hitch first and asked to couple a moment later, instead of both at once, which often dropped the dolly's drawbar.
 - Your saves still work.
