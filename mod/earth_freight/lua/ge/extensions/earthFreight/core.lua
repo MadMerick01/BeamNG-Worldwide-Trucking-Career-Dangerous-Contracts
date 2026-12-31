@@ -3236,9 +3236,11 @@ function M.new(deps)
     if not self.abandonArmed then
       self.abandonArmed = true
       local refund = load.contract and not load.started and (load.fee or 0) > 0
-      local crashes = not load.contract and self:crashCut(load) or 0
+      local crashes = not load.contract and crashCover.jobCut(load.pay, load.repairedCrashes or 0) or 0
+      local unrepaired = not load.contract and (load.crashes or 0) > (load.repairedCrashes or 0)
       self.tradeFeedback = 'Press Confirm abandon to give up this job. It costs ' .. dollars(jobs.ABANDON_FEE)
-        .. (crashes > 0 and (', and its crashes still cost the ' .. dollars(crashes) .. ' they would have taken off the pay') or '')
+        .. (crashes > 0 and (', and the crashes you had repaired still cost the ' .. dollars(crashes) .. ' they would have taken off the pay') or '')
+        .. (unrepaired and (', and crash damage not yet repaired stops being covered: it becomes a normal repair') or '')
         .. (refund and (', and your ' .. dollars(self.load.fee) .. ' relocation is paid back.') or '.')
       return false
     end

@@ -36,6 +36,13 @@ function M.excluded(row)
     or id:find('_cosmetic_metadata') ~= nil
 end
 
+-- Tags a part line with a crash's cover (crashCover.lua): kind 'job' (load is the job), 'own' or 'none'.
+function M.tag(line, kind, load)
+  if kind == 'none' then line.uncovered = true; return end
+  line.insured = kind or true
+  if kind == 'job' then line.load = load end
+end
+
 -- What replacing a part costs, in whole dollars.
 function M.price(row)
   local value = modPrices.part(row.id, tonumber(row.value))
@@ -109,7 +116,7 @@ function M.attach(c)
     if self.settleUntil and (self.clock or 0) < self.settleUntil then return end
     local now = self.clock or 0
     -- A crash's part is insured as 'job' or 'own' (no job on), as the crash was (crashCover.lua).
-    local insuring = self.insuring and self.insuring.id == vehicleId and now <= self.insuring.untilAt and (self.insuring.kind or true) or nil
+    local insuring = self.insuring and self.insuring.id == vehicleId and now <= self.insuring.untilAt and self.insuring or nil
     local hit = self.hitAt ~= nil and now - self.hitAt <= M.HIT_SECONDS
     for path, row in pairs(type(reading.parts) == 'table' and reading.parts or {}) do
       local bent = row.why == 'bent' or row.why == 'broken'
@@ -117,7 +124,8 @@ function M.attach(c)
         bill.flexed[path] = true
         self.diag:event('part_flex_ignored', string.format('%s %s with no hit, not billed', M.name(row, path), tostring(row.why)))
       elseif not bill.lines[path] and not bill.flexed[path] and not M.excluded(row) then
-        local line = { name = M.name(row, path), price = M.price(row), why = row.why, insured = insuring, at = now }
+        local line = { name = M.name(row, path), price = M.price(row), why = row.why, at = now }
+        if insuring then M.tag(line, insuring.kind, insuring.load) end
         bill.lines[path] = line
         bill.total = bill.total + line.price
         self.diag:event('part_damaged', string.format('%s %s $%d%s', line.name, tostring(row.why), line.price, insuring and ' (crash)' or ''))
@@ -126,13 +134,32 @@ function M.attach(c)
   end
 
   -- A crash insures the parts that went on the bill since since (crashCover insureCrash), or all of them (a reset
-  -- while moving), as kind: 'job' or 'own' (no job on).
-  function c:insurePartLines(vehicleId, since, kind)
+  -- while moving), as kind: 'job' (of load) or 'own' (no job on); 'none', a crash with no points, leaves them
+  -- uninsured but charged in full by a reset.
+  function c:insurePartLines(vehicleId, since, kind, load)
     local bill = self.partBill
     if not bill or bill.id ~= vehicleId then return end
     for _, line in pairs(bill.lines) do
-      if not line.insured and (since == nil or (line.at or 0) >= since) then line.insured = kind or true end
+      if not line.insured and not line.uncovered and (since == nil or (line.at or 0) >= since) then M.tag(line, kind, load) end
     end
+  end
+
+  -- An abandoned job's crash parts still on the truck: no longer insured, a normal repair.
+  function c:uncoverJobLines(vehicleId, load)
+    local bill = self.partBill
+    if not bill or bill.id ~= vehicleId then return end
+    for _, line in pairs(bill.lines) do
+      if line.insured == 'job' and line.load == load then line.insured, line.load = nil, nil end
+    end
+  end
+
+  -- What the parts of crashes with no points left cost, in dollars; nil when the truck is priced by points.
+  function c:partUncoveredPrice(vehicleId)
+    local bill = self.partBill
+    if not M.ON or not bill or bill.id ~= vehicleId or bill.mode == 'points' then return nil end
+    local total = 0
+    for _, line in pairs(bill.lines) do if line.uncovered then total = total + line.price end end
+    return total
   end
 
   -- What the parts insured by crashes with no job on cost, in dollars; nil when the truck is priced by points.

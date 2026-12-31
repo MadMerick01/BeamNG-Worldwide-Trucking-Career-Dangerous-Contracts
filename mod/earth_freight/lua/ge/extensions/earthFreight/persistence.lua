@@ -213,7 +213,10 @@ local function load(l)
     -- A town job's measured road km, or the estimate it was taken at while its road is still to be measured.
     roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil,
     -- Crashes on this job so far (crashCover.lua): each takes a share of its pay at delivery. Dropped if odd.
-    crashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil }
+    crashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil,
+    -- A save keeps no covered crash damage, so the truck comes back without it: the crashes count as repaired, which
+    -- an abandon charges for (crashCover.lua).
+    repairedCrashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil }
 end
 
 -- A "don't ask questions" job found and not yet picked up: its pickup and drop spots, which line

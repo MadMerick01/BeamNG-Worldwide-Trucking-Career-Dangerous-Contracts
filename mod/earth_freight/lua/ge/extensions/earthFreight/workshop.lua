@@ -463,7 +463,8 @@ function M.attach(c)
     local short = cost - paid
     if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
     local trailersFixed = self.repairRig and self:repairRig() or 0
-    self.quote, self.owedDamage, self.insured, self.ownLimit = nil, 0, nil, nil
+    self.quote, self.owedDamage = nil, 0
+    self:crashDamageMended()
     self.repairFeedback = (cost > 0 and ('Repaired for ' .. dollars(cost) .. '.') or 'Repaired, covered by your insurance.')
       .. (short > 0 and (' ' .. dollars(short) .. ' of it is insurance debt, taken from your next deliveries.') or '')
       .. (trailersFixed > 0 and ((trailersFixed == 1 and ' Your trailer was' or ' Your trailers were') .. ' fixed too, and'
@@ -859,9 +860,12 @@ function M.attach(c)
       -- An off-job crash's repair (its price, at most the licence limit) is charged by any reset that mends it, as it
       -- stood before the reset (the bill may already be cleared this tick).
       local seen = self.excessSeen
-      local excess = seen and seen.id == raw.id and seen.amount or self:ownExcess(raw.id) or 0
-      self.insured, self.ownLimit, self.excessSeen = nil, nil, nil
-      self:chargeReset(uninsured, raw.id)
+      -- (A reset while moving makes its crash a moment before, so what is known now counts too.)
+      local excess = math.max(seen and seen.id == raw.id and seen.amount or 0, self:ownExcess(raw.id) or 0)
+      -- A crash with no points left: its parts are charged in full, past the reset cap.
+      local uncovered = math.max(seen and seen.id == raw.id and seen.uncovered or 0, self:uncoveredPrice(raw.id) or 0)
+      self:crashDamageMended()
+      self:chargeReset(uninsured, raw.id, uncovered)
       if excess > 0 then
         local _, short = self:chargeExcess(excess, 'reset')
         self:showFlash('cancelled', 'CRASH REPAIRED: ' .. dollars(excess), 'A crash with no job on costs its parts, at most your licence class\'s limit.'
@@ -1593,7 +1597,7 @@ function M.attach(c)
     self:watchCrashes(self.rawDamage and self:beamDamage() or nil)
     -- What the off-job crash damage costs now, for a reset that mends it next tick (watchResets).
     local owned = self.ownedParts
-    self.excessSeen = owned and self.ownLimit and self.ownLimit.id == owned.id and { id = owned.id, amount = self:ownExcess(owned.id) or 0 } or nil
+    self.excessSeen = owned and { id = owned.id, amount = self:ownExcess(owned.id) or 0, uncovered = self:uncoveredPrice(owned.id) } or nil
     self:watchPhoto()
     local inspected = self:inspectDamage()
     if inspected then self.lastDamage = inspected end

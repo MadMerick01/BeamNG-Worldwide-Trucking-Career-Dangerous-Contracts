@@ -210,27 +210,66 @@ do
   T.eq(c:insurancePoints(), 4, 'two days give 2 more')
 end
 
--- Abandoning a job charges what its crashes would have taken off the pay, as well as the fee; short, it is owed.
+-- Abandoning a job charges what its repaired crashes would have taken off the pay, as well as the fee; short, it is
+-- owed. A crash not yet repaired is not charged: its damage stays on the truck as a normal repair (Hobo's rule).
 do
-  local c = F.controller()
+  local c, _, _, g = F.controller()
   c:tick(0.1); c:tick(0.6); c:tick(0.6)
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
   local pay = c.load.pay
-  c.load.crashes = 2
+  -- Two crashes, repaired for free.
+  g.damage = 3000; c:tick(0.1); for _ = 1, 8 do c:tick(1) end
+  g.damage = 6000; c:tick(0.1); for _ = 1, 8 do c:tick(1) end
+  T.eq(c.load.crashes, 2, 'two crashes')
+  T.check(c:requestRepairQuote(), 'quoted'); T.eq(c.quote.cost, 0, 'free on the job')
+  T.check(c:repairVehicle(), 'repaired'); c:vehicleSpawned(); g.damage = 0
+  for _ = 1, 3 do c:tick(0.6) end
+  T.eq(c.load.repairedCrashes, 2, 'both count as repaired')
+  -- A third, not repaired.
+  g.damage = 4000; c:tick(0.1); for _ = 1, 8 do c:tick(1) end
+  T.eq(c.load.crashes, 3, 'a third crash')
+  T.check(c:requestRepairQuote(), 'quoted'); T.eq(c.quote.cost, 0, 'covered while the job is on')
   local cut = cover.jobCut(pay, 2)
-  T.check(cut > 0, 'the crashes cost something')
   local balance = c:view().balance
   T.eq(c:abandonJob(), false, 'asks first')
-  T.check(c.tradeFeedback:find(require('earthFreight/pricing').dollars(cut), 1, true), 'the warning names the crashes\' cost')
+  T.check(c.tradeFeedback:find(require('earthFreight/pricing').dollars(cut), 1, true), 'the warning names the repaired crashes\' cost')
+  T.check(c.tradeFeedback:find('normal repair', 1, true), 'and says the rest becomes a normal repair')
   T.check(c:abandonJob(), 'abandoned')
-  T.eq(c:view().balance, balance - cut - require('earthFreight/jobs').ABANDON_FEE, 'the crashes and the fee are charged')
+  T.eq(c:view().balance, balance - cut - require('earthFreight/jobs').ABANDON_FEE, 'the two repaired crashes and the fee are charged')
+  T.check(c:requestRepairQuote(), 'quoted after')
+  T.eq(c.quote.cost, c:repairPrice(4000, c:carValueOf(1)), 'the third crash\'s damage is a normal repair now')
   -- Short of it: the crashes become insurance debt.
+  c.quote = nil
   T.check(c:takeJob(F.offer(c, stClair, 'food')), 'another job')
-  c.load.crashes = 3
+  c.load.crashes, c.load.repairedCrashes = 3, 3
   cut = cover.jobCut(c.load.pay, 3)
   c.profile.progression.balance = 50
   c:abandonJob(); T.check(c:abandonJob(), 'abandoned')
   T.eq(c:insuranceOwed(), cut - 50, 'what could not be paid is owed')
+end
+
+-- No points left: a reset charges the crash's damage in full, past the reset cap; the cap still holds for the rest.
+do
+  local c, _, _, g = F.controller()
+  c:tick(0.1); c:tick(0.6); c:tick(0.6)
+  c.profile.progression.insurancePoints = 0
+  c.profile.progression.balance = 100000
+  local value = c:carValueOf(1)
+  g.damage = 9000; c:tick(0.1); for _ = 1, 8 do c:tick(1) end
+  local full = c:repairPrice(9000, value) - require('earthFreight/pricing').REPAIR_CALLOUT_FEE
+  T.check(full > cover.resetCap(c:carWorth()), 'dearer than the reset cap')
+  local balance = c:view().balance
+  c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+  for _ = 1, 10 do c:tick(0.6) end
+  T.eq(balance - c:view().balance, full, 'the reset charged the uncovered crash in full')
+  T.check(c:view().flash.text:find('no insurance points', 1, true), 'told why')
+  -- Knocks that are no crash are still capped.
+  for _ = 1, 11 do c:tick(60) end
+  for _ = 1, 30 do g.damage = g.damage + 300; c:tick(1) end
+  balance = c:view().balance
+  c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+  for _ = 1, 10 do c:tick(0.6) end
+  T.eq(balance - c:view().balance, cover.resetCap(c:carWorth()), 'other damage is capped as before')
 end
 
 -- A crash stays with the time it happened: an off-job crash still costs its limit when repaired on a job, and a job's

@@ -153,4 +153,22 @@ do
   g.speed = nil
 end
 
+-- No insurance points left: the crash's parts are charged in full by a reset, past the reset cap.
+do
+  local c, _, _, g = controller()
+  answer(c, g, {})
+  c.profile.progression.insurancePoints = 0
+  c.profile.progression.balance = 100000
+  local engine = { id = 'pickup_engine', name = 'Engine', value = 9000, why = 'broken' }
+  g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 6000; c:tick(0.1)
+  answer(c, g, { engine = engine }); c:tick(0.5)
+  for _ = 1, 8 do c:tick(1) end
+  T.check(9000 > require('earthFreight/crashCover').resetCap(c:carWorth()), 'dearer than the cap')
+  local balance = c:view().balance
+  c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0
+  for _ = 1, 10 do c:tick(0.6) end
+  T.eq(balance - c:view().balance, 9000, 'the engine is charged in full')
+  g.speed = nil
+end
+
 T.done('part bill')
