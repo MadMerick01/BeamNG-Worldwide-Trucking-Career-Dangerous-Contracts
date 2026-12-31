@@ -133,10 +133,13 @@ do
   local lines, sum, kinds = c:view().repairReceipt, 0, {}
   for _, l in ipairs(lines) do kinds[l.kind] = (kinds[l.kind] or 0) + 1; if l.kind ~= 'fee' then sum = sum + l.price end end
   T.eq(sum, c.quote.cost, 'the receipt adds up to the quote')
-  T.eq(kinds.part, 1, 'the headlight is charged'); T.eq(kinds.insured, 1, 'the bumper is covered')
-  T.eq(kinds.excess, 1, 'the off-job crash is a line'); T.eq(kinds.callout, 1, 'and the call-out')
+  T.eq(kinds.part, 1, 'the headlight is charged'); T.eq(kinds.own, 1, 'the bumper shows its price')
+  T.eq(kinds.callout, 1, 'and the call-out')
+  local limit = c:crashLimit()
+  T.check(limit < 650, 'the bumper costs more than the limit')
+  T.eq(kinds.excess, 1, 'so the insurance pays the rest')
   for _, l in ipairs(lines) do
-    if l.kind == 'excess' then T.eq(l.price, math.min(650, c:crashLimit()), 'at its price, at most the licence limit') end
+    if l.kind == 'excess' then T.eq(l.price, limit - 650, 'everything above the licence limit') end
   end
   T.eq(c.profile.progression.insurancePoints, 19, 'the crash used a point')
   -- All of it a crash's: the Garage tab doesn't say "No damage".

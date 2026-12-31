@@ -184,7 +184,7 @@ do
   c.profile.progression.insurancePoints = 2
   g.damage = 1600; c:tick(0.1); g.damage = 3000; c:tick(0.5)
   T.eq(c.load.crashes, 1, 'a crash'); T.eq(c:insurancePoints(), 1, 'one point for it, however many hits')
-  T.check(c:view().flash.text:find('1 left', 1, true), 'the flash says what is left')
+  T.check(c:view().flash.text:find('1 point left', 1, true), 'the flash says what is left')
   for _ = 1, 8 do c:tick(1) end
   g.damage = 6000; c:tick(0.1)
   T.eq(c.load.crashes, 2, 'a second'); T.eq(c:insurancePoints(), 0, 'the last point')
@@ -194,7 +194,7 @@ do
   local covered = c:vehicleDamage().damage
   g.damage = 9000; c:tick(0.1)
   T.eq(c.load.crashes, 2, 'not counted against the job'); T.eq(c:insurancePoints(), 0, 'still none')
-  T.check(c:view().flash.text:find('no insurance points left', 1, true), 'told why')
+  T.check(c:view().flash.text:find('No insurance points left', 1, true), 'told why')
   for _ = 1, 8 do c:tick(1) end
   T.check(c:requestRepairQuote(), 'quoted')
   T.eq(c.quote.cost, c:repairPrice(c:vehicleDamage().damage - covered, c:carValueOf(1)), 'the uncovered crash at its full price')

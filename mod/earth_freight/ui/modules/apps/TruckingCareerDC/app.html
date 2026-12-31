@@ -189,6 +189,14 @@
     :where(.bngApp, .ef-start, .ef-help, .ef-desk) input[type=text], :where(.bngApp, .ef-start, .ef-help, .ef-desk) input:not([type]) { padding: 4px 8px; color: #f2f6f5; background: #111a22; border: 1px solid #4d6f86; border-radius: 5px }
     .ef-dash { border-color: #f5c542; border-width: 1px; background: rgba(10,15,21,.93) }
     .ef-dbtn.ef-desk-btn { box-shadow: 0 0 10px rgba(245,197,66,.35) }
+    .ef-ins { margin: 2px 0 6px; padding: 6px 8px; background: rgba(111,207,151,.07); border: 1px solid rgba(111,207,151,.3); border-radius: 6px }
+    .ef-ins-top { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #c9d6d2 }
+    .ef-ins-top b { font-size: 14px }
+    .ef-ins-pips { display: flex; gap: 2px; flex: 1; max-width: 220px }
+    .ef-ins-pips i { flex: 1; height: 6px; border-radius: 2px; background: #2a3a40 }
+    .ef-ins-pips i.on { background: #6fcf97 }
+    .ef-ins-sub { margin-top: 3px; font-size: 12px; color: #c9d6d2 }
+    .ef-ins-sub b { color: #f2f6f5 }
     .ef-rail { width: 196px; gap: 6px; padding: 16px 12px; border-right: 1px solid rgba(245,197,66,.3) }
     .ef-rail > button { padding: 8px 12px; border: 1px solid rgba(77,111,134,.6); border-radius: 8px; background: rgba(20,31,41,.8); color: #c9d6d2; font: bold 15px sans-serif }
     .ef-rail > button:hover { color: #f2f6f5; border-color: #9ccbe8; background: rgba(20,31,41,.8) }
@@ -1083,7 +1091,7 @@
             <div style="margin-top:8px;font-size:20px;font-weight:bold;overflow-wrap:anywhere;">{{data.car.name}}</div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-top:10px;">
               <div ng-if="data.car.value != null"><div style="color:#c9d6d2;">Worth</div><div style="font-weight:bold;font-size:17px;">${{data.car.value | number:0}}</div></div>
-              <div><div style="color:#c9d6d2;">Condition</div><div style="font-weight:bold;font-size:17px;" ng-style="{color: data.car.repair > 0 ? '#eb5757' : '#6fcf97'}">{{data.car.repair > 0 ? 'Repair $' + (data.car.repair | number:0) : (data.car.insured ? 'Crash damage, insured' : 'No damage')}}</div></div>
+              <div><div style="color:#c9d6d2;">Condition</div><div style="font-weight:bold;font-size:17px;" ng-style="{color: data.car.repair > 0 ? '#eb5757' : '#6fcf97'}">{{data.car.repair > 0 ? 'Repair $' + (data.car.repair | number:0) : (data.car.insured ? 'Crash, free to fix' : 'No damage')}}</div></div>
               <div ng-if="data.fuel"><div style="color:#c9d6d2;">Fuel in the tank <span ng-if="data.fuel.consumption">&middot; {{consumption(data.fuel.consumption)}}</span></div><div style="font-weight:bold;font-size:17px;">{{volume(data.fuel.litres)}} of {{volume(data.fuel.capacity)}}</div></div>
               <div ng-if="data.space"><div style="color:#c9d6d2;">Cargo space</div><div style="font-weight:bold;font-size:17px;">{{data.space.slots}} slots, {{mass(data.space.kg)}}</div><div ng-if="data.space.boot" style="font-size:12px;color:#c9d6d2;">boot only</div><div ng-if="data.space.litres > 0" style="font-size:12px;color:#c9d6d2;">tank {{volume(data.space.litres)}}</div></div>
               <div ng-if="data.trailer.owned" style="grid-column:1 / -1;"><div style="color:#c9d6d2;">Trailer</div><div style="font-weight:bold;font-size:17px;overflow-wrap:anywhere;">{{data.trailer.owned.name}}</div><div style="font-size:12px;color:#c9d6d2;">{{data.trailer.owned.stored ? (data.trailer.owned.at === 'base' ? 'at your base' : 'at the depot') : (data.trailer.owned.returning ? 'coming back' : (data.trailer.owned.hitched ? 'hitched' : 'out, not hitched'))}}</div></div>
@@ -1843,7 +1851,7 @@
             <div class="ef-gauges">
               <div ng-if="data.car" class="ef-gauge" role="button" tabindex="0" ng-click="gTool('repair')" data-ef-cab="tap" title="Condition and repairs" ng-class="{'ef-gauge-red': data.repairOwed > 0 || data.car.repair > 0, 'ef-gauge-on': gToolOpen('repair')}">
                 <div class="ef-gauge-l">Condition and repairs</div>
-                <div class="ef-gauge-v" ng-style="{color: carHurt(data) ? '#eb5757' : '#6fcf97'}">{{data.car.repair > 0 ? 'Repair $' + (data.car.repair | number:0) : (data.car.insured ? 'Crash damage, insured' : 'No damage')}}</div>
+                <div class="ef-gauge-v" ng-style="{color: carHurt(data) ? '#eb5757' : '#6fcf97'}">{{data.car.repair > 0 ? 'Repair $' + (data.car.repair | number:0) : (data.car.insured ? 'Crash, free to fix' : 'No damage')}}</div>
                 <div class="ef-gauge-bar"><i ng-style="{width: (carCondition(data) * 100) + '%', background: carHurt(data) ? '#eb5757' : '#6fcf97'}"></i></div>
                 <span class="ef-gauge-go"><span ng-if="data.repairOwed > 0">Pay ${{data.repairOwed | number:0}} owed</span><span ng-if="!(data.repairOwed > 0) && data.repairQuote != null">Repair {{data.repairQuote > 0 ? '$' + (data.repairQuote | number:0) : 'free'}}</span><span ng-if="!(data.repairOwed > 0) && data.repairQuote == null">Get a quote</span></span>
               </div>
@@ -1870,17 +1878,20 @@
         <div ng-if="((!data.carChange && !data.partsChange) || data.repairOwed > 0 || (data.partsChange && data.balance < data.partsChange.cost) || (data.carChange && data.balance < data.carChange.cost)) && gToolOpen('repair', data.repairOwed > 0)" class="ef-drawer">
           <div class="ef-drawer-h"><span>Repair</span><button type="button" class="ef-drawer-x" ng-click="gTool('repair')" data-ef-cab="tap" aria-label="Close">&times;</button></div>
             <div ng-if="data.repairOwed > 0">Repair still owed: ${{data.repairOwed | number:0}}</div>
-            <div ng-if="data.crashCover" style="font-size:13px;color:#6fcf97;">Insurance points: {{data.crashCover.points}} of {{data.crashCover.maxPoints}}. Each crash uses one, and with none left a crash isn't covered. On a job, crash damage is fixed for free when you stop and reset or press Repair, and each crash costs {{data.crashCover.percent}}% of the job's pay at delivery (at most {{data.crashCover.maxPercent}}%). With no job on, a crash's repair costs its parts, at most ${{data.crashCover.limit | number:0}} for this vehicle. Other damage, like small knocks or a broken clutch, is a normal repair you pay for, and resetting with it on the truck charges that repair.</div>
+            <div ng-if="data.crashCover" class="ef-ins">
+              <div class="ef-ins-top"><span>Insurance points</span><span class="ef-ins-pips" aria-hidden="true"><i ng-repeat="n in pips(data.crashCover.maxPoints) track by $index" ng-class="{on: $index < data.crashCover.points}"></i></span><b ng-style="{color: data.crashCover.points > 0 ? '#6fcf97' : '#eb5757'}">{{data.crashCover.points}}/{{data.crashCover.maxPoints}}</b><button type="button" class="ef-q" ng-click="help('repair')" data-ef-cab="open" title="How repairs and insurance work" aria-label="How repairs and insurance work">?</button></div>
+              <div class="ef-ins-sub">Crash repairs: <b>free</b> on a job &middot; up to <b>${{data.crashCover.limit | number:0}}</b> with no job</div>
+            </div>
             <div ng-if="data.repairQuote != null && data.repairReceipt" class="ef-invoice" style="margin:6px 0 8px;">
-              <div style="font-weight:bold;color:#f2c94c;">Repair quote &middot; each damaged part charged once</div>
-              <div ng-repeat="l in data.repairReceipt" ng-if="l.kind != 'fee'" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">{{l.name}}</span><span ng-if="l.kind == 'insured'" style="color:#6fcf97;">crash, insured</span><span ng-if="l.kind != 'insured'">{{l.price < 0 ? '&minus;$' + (-l.price | number:0) : '$' + (l.price | number:0)}}</span></div>
+              <div style="font-weight:bold;color:#f2c94c;">Repair quote</div>
+              <div ng-repeat="l in data.repairReceipt" ng-if="l.kind != 'fee'" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">{{l.name}}</span><span ng-if="l.kind == 'insured'" style="color:#6fcf97;">free</span><span ng-if="l.kind != 'insured'">{{l.price < 0 ? '&minus;$' + (-l.price | number:0) : '$' + (l.price | number:0)}}</span></div>
               <div style="display:flex;gap:8px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(242,201,76,.5);font-weight:bold;"><span style="flex:1;">Total to pay</span><span>${{data.repairQuote | number:0}}</span></div>
               <div ng-repeat="l in data.repairReceipt" ng-if="l.kind == 'fee'" style="display:flex;gap:8px;font-size:13px;color:#c9d6d2;"><span style="flex:1;min-width:0;">{{l.name}}</span><span>${{l.price | number:0}}</span></div>
             </div>
             <div ng-if="data.repairQuote != null && !data.repairReceipt">Repair quote: ${{data.repairQuote | number:0}}</div>
-            <div ng-if="data.repairParts && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;"><div>Damaged parts, each charged once:</div><div ng-repeat="p in data.repairParts" class="ef-line">{{p.name}}: <span ng-if="!p.insured">${{p.price | number:0}}</span><span ng-if="p.insured" style="color:#6fcf97;">crash, insured</span></div></div>
+            <div ng-if="data.repairParts && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;"><div>Damaged parts:</div><div ng-repeat="p in data.repairParts" class="ef-line">{{p.name}}: <span ng-if="!p.insured">${{p.price | number:0}}</span><span ng-if="p.insured && !p.own" style="color:#6fcf97;">free</span><span ng-if="p.own">${{p.price | number:0}}</span></div></div>
             <div ng-if="data.repairAtHome" style="font-size:13px;color:#6fcf97;">You are at your base: repairs are half price.</div>
-            <div ng-if="!(data.repairOwed > 0) && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;">Get a quote to price the damage to the car you are in.</div>
+            <div ng-if="!(data.repairOwed > 0) && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;">Get a quote to see the price.</div>
             <div style="display:flex;gap:8px;margin-top:4px;">
               <button type="button" ng-click="requestRepairQuote()" ng-disabled="!data.repairQuoteAllowed" style="padding:5px 12px;">Get repair quote</button>
               <button type="button" ng-click="repairVehicle()" ng-disabled="!data.repairAllowed" style="padding:5px 12px;">Repair</button>

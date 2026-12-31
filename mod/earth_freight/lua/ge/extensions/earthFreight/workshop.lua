@@ -195,7 +195,7 @@ function M.attach(c)
     local d, worth = self.lastDamage, pricing.carWorth(owned)
     return { name = owned.name or owned.model, value = worth,
       preview = self:carPicture(owned.model, owned.configFile),
-      repair = d and d.id == owned.id and self:carRepairPrice(d.damage, worth, owned.id) or 0,
+      repair = d and d.id == owned.id and (self:carRepairPrice(d.damage, worth, owned.id) + (self:ownExcess(owned.id) or 0)) or 0,
       -- Damaged, but all of it a crash's, insured: not "No damage".
       insured = d and d.id == owned.id and self:insuredFor(owned.id) >= pricing.REPAIR_MIN_DAMAGE or nil,
       climb = M.climb(worth) }
@@ -305,7 +305,13 @@ function M.attach(c)
     -- can't pay of it becomes insurance debt.
     local excess, limit = self:ownExcess(vehicle.id)
     if excess and excess > 0 then
-      lines[#lines + 1] = { name = 'Crash with no job on: its parts, at most ' .. dollars(limit) .. ' for this licence class', price = excess, kind = 'excess' }
+      local shown = 0
+      for _, line in ipairs(lines) do if line.kind == 'own' then shown = shown + line.price end end
+      if shown == 0 then
+        lines[#lines + 1] = { name = 'Crash with no job on', price = excess, kind = 'excess' }
+      elseif shown > excess then
+        lines[#lines + 1] = { name = 'Insurance pays above your ' .. dollars(limit) .. ' limit', price = excess - shown, kind = 'excess' }
+      end
       cost = cost + excess
     end
     -- The rig's damaged trailers are fixed with it, each its own line after the truck's (trailers.lua).
@@ -328,7 +334,10 @@ function M.attach(c)
     local priced = 0
     if parts then
       for _, p in ipairs(parts) do
-        lines[#lines + 1] = { name = p.name, price = p.insured and 0 or p.price, kind = p.insured and 'insured' or 'part' }
+        -- A crash's part with no job on shows its price: priceRepair takes off what the insurance pays above the
+        -- licence limit (kind 'own', not in this repair's priced total).
+        if p.own then lines[#lines + 1] = { name = p.name, price = p.price, kind = 'own' }
+        else lines[#lines + 1] = { name = p.name, price = p.insured and 0 or p.price, kind = p.insured and 'insured' or 'part' } end
         if not p.insured then priced = priced + p.price end
       end
     end
@@ -868,8 +877,8 @@ function M.attach(c)
       self:chargeReset(uninsured, raw.id, uncovered)
       if excess > 0 then
         local _, short = self:chargeExcess(excess, 'reset')
-        self:showFlash('cancelled', 'CRASH REPAIRED: ' .. dollars(excess), 'A crash with no job on costs its parts, at most your licence class\'s limit.'
-          .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or ''))
+        self:showFlash('cancelled', 'CRASH REPAIRED: ' .. dollars(excess), 'Your share of a crash with no job on.'
+          .. (short > 0 and (' ' .. dollars(short) .. ' is owed from your next deliveries.') or ''))
         self:autoSaveSoon('your repair')
       end
       return

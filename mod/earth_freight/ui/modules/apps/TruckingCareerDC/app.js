@@ -1345,6 +1345,13 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         }))
       }
       scope.helpOpen = function () { return !!kept.help.at }
+      // The insurance points bar on the Garage tab's Repair drawer: one pip a point.
+      var pipLists = {}
+      scope.pips = function (n) {
+        n = Math.max(0, Math.min(50, n | 0))
+        if (!pipLists[n]) { pipLists[n] = []; for (var i = 0; i < n; i++) pipLists[n].push(i) }
+        return pipLists[n]
+      }
       scope.help = function (id) {
         var sections = kept.help.sections
         var known = sections.some(function (s) { return s.id === id })
@@ -1657,7 +1664,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
             scope.clock(s.secondsLeft) + (s.distanceMetres > 0 ? ' \u00b7 \u2248 ' + scope.dist(s.distanceMetres) : ''), '#f2c94c', 'route')
         }
         if (d.insuranceDebt && d.insuranceDebt.owed > 0) {
-          return note('Insurance debt:', dollars(d.insuranceDebt.owed) + ', paid from your deliveries. Pay it off on the Garage page.', '#f2c94c', 'garage')
+          return note('Insurance debt:', dollars(d.insuranceDebt.owed) + ', taken from deliveries.', '#f2c94c', 'garage')
         }
         var n = scope.notice(d)
         if (n && !n.flash && n.title) return note(n.title, n.text || '', '#a7e5c9', 'route')
