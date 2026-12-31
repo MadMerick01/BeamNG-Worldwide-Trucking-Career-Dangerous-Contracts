@@ -1,0 +1,1 @@
+- **The Merick 500's ride log key is gone from the released game.** Numpad 5 recorded a ride log in the last build, but that was only meant for MadMerick's test versions, which still have it. Nothing else on the bike changes, and saves are not affected.

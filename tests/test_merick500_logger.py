@@ -5,6 +5,8 @@ a wobble and a jump, checks the game side writes the CSV, and checks tools/meric
     python -m unittest tests/test_merick500_logger.py
 """
 import importlib.util
+import json
+import zipfile
 import math
 import tempfile
 import unittest
@@ -17,8 +19,8 @@ except ImportError:
 
 REPO = Path(__file__).resolve().parents[1]
 ROOT = REPO / 'mod' / 'earth_freight'
-LOGGER = ROOT / 'vehicles/merick500/lua/controller/merick500Logger.lua'
-WRITER = ROOT / 'lua/ge/extensions/merick500Log.lua'
+LOGGER = REPO / 'tools/merick500/logger/merick500Logger.lua'
+WRITER = REPO / 'tools/merick500/logger/merick500Log.lua'
 JBEAM = ROOT / 'vehicles/merick500/merick500.jbeam'
 
 WORLD = r'''
@@ -129,8 +131,26 @@ class Logger(unittest.TestCase):
         self.assertIn('axleFlex: strongest shake', report)
         self.assertIn('Landings: 1', report)
 
-    def test_the_bike_carries_the_logger(self):
-        self.assertIn('"merick500Logger"', JBEAM.read_text())
+    def test_only_test_zips_carry_the_logger(self):
+        self.assertNotIn('merick500Logger', JBEAM.read_text())          # not in the released bike
+        self.assertFalse((ROOT / 'lua/ge/extensions/merick500Log.lua').exists())
+        spec = importlib.util.spec_from_file_location('make_test_zip', REPO / 'tools/merick500/make_test_zip.py')
+        maker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(maker)
+        with tempfile.TemporaryDirectory() as folder:
+            out = maker.build(Path(folder) / 'test.zip')
+            with zipfile.ZipFile(out) as z:
+                names = set(z.namelist())
+                jbeam = json.loads(z.read('vehicles/merick500/merick500.jbeam'))
+                keys = json.loads(z.read('vehicles/merick500/inputmaps/keyboard.json'))
+                actions = z.read('vehicles/merick500/input_actions_merick500.json').decode()
+        self.assertIn('vehicles/merick500/lua/controller/merick500Logger.lua', names)
+        self.assertIn('vehicles/merick500/lua/controller/merick500Ride.lua', names)
+        self.assertIn('lua/ge/extensions/merick500Log.lua', names)
+        self.assertIn(['merick500Logger', {}], jbeam['merick500']['controller'])
+        self.assertIn({'action': 'mx_log', 'control': 'numpad5'}, keys['bindings'])
+        body = '\n'.join(l for l in actions.splitlines() if not l.startswith('//'))
+        self.assertIn('mx_log', json.loads(body))
 
 
 if __name__ == '__main__':

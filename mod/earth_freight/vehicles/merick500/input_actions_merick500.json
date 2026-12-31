@@ -7,6 +7,5 @@
 "mx_fore_fwd"   :{"order": 0.03, "onChange":"input.event('mx_fore', VALUE, FILTERTYPE)", "title":"Merick 500: lean forward", "desc":"Rider's weight forward. In the air, drops the front"},
 "mx_fore_back"  :{"order": 0.04, "onChange":"input.event('mx_fore', -VALUE, FILTERTYPE)", "title":"Merick 500: lean back", "desc":"Rider's weight back. In the air, lifts the front"},
 "mx_side_left"  :{"order": 0.05, "onChange":"input.event('mx_side', -VALUE, FILTERTYPE)", "title":"Merick 500: lean left", "desc":"Rider's weight to the left"},
-"mx_side_right" :{"order": 0.06, "onChange":"input.event('mx_side', VALUE, FILTERTYPE)", "title":"Merick 500: lean right", "desc":"Rider's weight to the right"},
-"mx_log"        :{"order": 0.07, "onDown":"local c = controller.getController('merick500Logger') if c then c.toggle() end", "title":"Merick 500: ride logger", "desc":"Start or stop a ride log in merick500_logs in the user folder"}
+"mx_side_right" :{"order": 0.06, "onChange":"input.event('mx_side', VALUE, FILTERTYPE)", "title":"Merick 500: lean right", "desc":"Rider's weight to the right"}
 }
