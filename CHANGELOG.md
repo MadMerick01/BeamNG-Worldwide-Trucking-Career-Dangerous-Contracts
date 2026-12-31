@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 578 · 31 Dec 2026
+
+- **Get repair quote now shows a receipt** in the same paper style as a vehicle bill. It lists each damaged part with its price, the parts a crash covers marked as insured, the call-out fee, any repair still owed, and the crash fee you already paid, so the total is easy to check.
+- Parts that only bend as a big truck flexes, such as an exhaust stack while reversing, with no hit, are no longer charged.
+- What a crash covers is now worked out part by part, the same way the receipt shows it, so a repair always charges exactly the parts that aren't covered.
+- The Garage tab no longer says "No damage" when the truck is damaged but a crash covers all of it. It says "Crash damage, insured" instead.
+- Your saves still work.
+
 ## Build 577 · 31 Dec 2026
 
 - **The Merick 500's ride log key is gone from the released game.** Numpad 5 recorded a ride log in the last build, but that was only meant for MadMerick's test versions, which still have it. Nothing else on the bike changes, and saves are not affected.
