@@ -1880,16 +1880,16 @@
             <div ng-if="data.repairOwed > 0">Repair still owed: ${{data.repairOwed | number:0}}</div>
             <div ng-if="data.crashCover" class="ef-ins">
               <div class="ef-ins-top"><span>Insurance points</span><span class="ef-ins-pips" aria-hidden="true"><i ng-repeat="n in pips(data.crashCover.maxPoints) track by $index" ng-class="{on: $index < data.crashCover.points}"></i></span><b ng-style="{color: data.crashCover.points > 0 ? '#6fcf97' : '#eb5757'}">{{data.crashCover.points}}/{{data.crashCover.maxPoints}}</b><button type="button" class="ef-q" ng-click="help('repair')" data-ef-cab="open" title="How repairs and insurance work" aria-label="How repairs and insurance work">?</button></div>
-              <div class="ef-ins-sub">Crash repairs: <b>free</b> on a job &middot; up to <b>${{data.crashCover.limit | number:0}}</b> with no job</div>
+              <div class="ef-ins-sub">Insurance pays crash repairs: <b>all</b> on a job &middot; <b>above ${{data.crashCover.limit | number:0}}</b> with no job</div>
             </div>
             <div ng-if="data.repairQuote != null && data.repairReceipt" class="ef-invoice" style="margin:6px 0 8px;">
               <div style="font-weight:bold;color:#f2c94c;">Repair quote</div>
-              <div ng-repeat="l in data.repairReceipt" ng-if="l.kind != 'fee'" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">{{l.name}}</span><span ng-if="l.kind == 'insured'" style="color:#6fcf97;">free</span><span ng-if="l.kind != 'insured'">{{l.price < 0 ? '&minus;$' + (-l.price | number:0) : '$' + (l.price | number:0)}}</span></div>
+              <div ng-repeat="l in data.repairReceipt" ng-if="l.kind != 'fee'" style="display:flex;gap:8px;"><span style="flex:1;min-width:0;">{{l.name}}</span><span ng-if="l.kind == 'insured'" style="color:#6fcf97;">insurance</span><span ng-if="l.kind != 'insured'">{{l.price < 0 ? '&minus;$' + (-l.price | number:0) : '$' + (l.price | number:0)}}</span></div>
               <div style="display:flex;gap:8px;margin-top:4px;padding-top:4px;border-top:1px solid rgba(242,201,76,.5);font-weight:bold;"><span style="flex:1;">Total to pay</span><span>${{data.repairQuote | number:0}}</span></div>
               <div ng-repeat="l in data.repairReceipt" ng-if="l.kind == 'fee'" style="display:flex;gap:8px;font-size:13px;color:#c9d6d2;"><span style="flex:1;min-width:0;">{{l.name}}</span><span>${{l.price | number:0}}</span></div>
             </div>
             <div ng-if="data.repairQuote != null && !data.repairReceipt">Repair quote: ${{data.repairQuote | number:0}}</div>
-            <div ng-if="data.repairParts && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;"><div>Damaged parts:</div><div ng-repeat="p in data.repairParts" class="ef-line">{{p.name}}: <span ng-if="!p.insured">${{p.price | number:0}}</span><span ng-if="p.insured && !p.own" style="color:#6fcf97;">free</span><span ng-if="p.own">${{p.price | number:0}}</span></div></div>
+            <div ng-if="data.repairParts && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;"><div>Damaged parts:</div><div ng-repeat="p in data.repairParts" class="ef-line">{{p.name}}: <span ng-if="!p.insured">${{p.price | number:0}}</span><span ng-if="p.insured && !p.own" style="color:#6fcf97;">insurance</span><span ng-if="p.own">${{p.price | number:0}}</span></div></div>
             <div ng-if="data.repairAtHome" style="font-size:13px;color:#6fcf97;">You are at your base: repairs are half price.</div>
             <div ng-if="!(data.repairOwed > 0) && data.repairQuote == null" style="font-size:13px;color:#c9d6d2;">Get a quote to see the price.</div>
             <div style="display:flex;gap:8px;margin-top:4px;">
