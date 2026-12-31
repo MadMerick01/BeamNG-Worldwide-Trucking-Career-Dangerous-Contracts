@@ -1,1 +1,0 @@
-- The repair quote, crash pop-ups and the Repair drawer now say it's your insurance that pays. A job crash's parts say "insurance" instead of "free", and a crash with no job on says "insurance pays above $500" (or your licence's limit). Your saves still work.
