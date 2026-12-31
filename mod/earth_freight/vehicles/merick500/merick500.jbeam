@@ -4005,21 +4005,21 @@
     "beamPrecompression": 1,
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "breakGroup": "",
+    "breakGroup": "mx_rider",
     "beamDampRebound": 0,
     "beamDampFast": 0,
     "beamDampReboundFast": 0,
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 12000,
+    "beamSpring": 120000,
     "beamDamp": 60,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
     "rkl",
-    "rt"
+    "ttl"
    ],
    {
     "beamPrecompression": 1,
@@ -4032,14 +4032,74 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 8000,
-    "beamDamp": 50,
+    "beamSpring": 120000,
+    "beamDamp": 60,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
     "rkl",
-    "ttl"
+    "ttr"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 80000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkl",
+    "sal"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 80000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkl",
+    "sar"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 2000,
+    "beamDamp": 30,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkl",
+    "rt"
    ],
    {
     "beamPrecompression": 1,
@@ -4389,21 +4449,21 @@
     "beamPrecompression": 1,
     "beamLongBound": 1,
     "beamShortBound": 1,
-    "breakGroup": "",
+    "breakGroup": "mx_rider",
     "beamDampRebound": 0,
     "beamDampFast": 0,
     "beamDampReboundFast": 0,
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 12000,
+    "beamSpring": 120000,
     "beamDamp": 60,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
     "rkr",
-    "rt"
+    "ttr"
    ],
    {
     "beamPrecompression": 1,
@@ -4416,14 +4476,74 @@
     "beamLimitSpring": 0,
     "beamLimitDamp": 0,
     "beamType": "|NORMAL",
-    "beamSpring": 8000,
-    "beamDamp": 50,
+    "beamSpring": 120000,
+    "beamDamp": 60,
     "beamDeform": "FLT_MAX",
     "beamStrength": "FLT_MAX"
    },
    [
     "rkr",
-    "ttr"
+    "ttl"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 80000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkr",
+    "sar"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "mx_rider",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 80000,
+    "beamDamp": 60,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkr",
+    "sal"
+   ],
+   {
+    "beamPrecompression": 1,
+    "beamLongBound": 1,
+    "beamShortBound": 1,
+    "breakGroup": "",
+    "beamDampRebound": 0,
+    "beamDampFast": 0,
+    "beamDampReboundFast": 0,
+    "beamLimitSpring": 0,
+    "beamLimitDamp": 0,
+    "beamType": "|NORMAL",
+    "beamSpring": 2000,
+    "beamDamp": 30,
+    "beamDeform": "FLT_MAX",
+    "beamStrength": "FLT_MAX"
+   },
+   [
+    "rkr",
+    "rt"
    ],
    {
     "beamPrecompression": 1,
@@ -4464,26 +4584,6 @@
    [
     "relnr",
     "rsl"
-   ],
-   {
-    "beamPrecompression": 1,
-    "beamLongBound": 1,
-    "beamShortBound": 1,
-    "breakGroup": "",
-    "beamDampRebound": 0,
-    "beamDampFast": 0,
-    "beamDampReboundFast": 0,
-    "beamLimitSpring": 0,
-    "beamLimitDamp": 0,
-    "beamType": "|NORMAL",
-    "beamSpring": 8000,
-    "beamDamp": 50,
-    "beamDeform": "FLT_MAX",
-    "beamStrength": "FLT_MAX"
-   },
-   [
-    "rkl",
-    "rkr"
    ],
    {
     "beamPrecompression": 1,

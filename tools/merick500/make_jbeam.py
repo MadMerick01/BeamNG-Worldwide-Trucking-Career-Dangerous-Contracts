@@ -317,22 +317,25 @@ for tag, sign in [('l', 1), ('r', -1)]:
         beam(dict(BONE, beamSpring=upper), joint, root)
         beam(BONE, joint, end)
         beam(GUIDE, joint, pole)
-    # The knee hangs between hip and boot, so on the guides alone it swung freely around that line and the thighs
-    # flopped (MadMerick, 30 Dec). A firm thigh, a firmer pole and a light grip on the tank hold it where a rider's
-    # knee is. The grip lets go with the rest of the rider in a crash.
-    beam(dict(GUIDE, beamSpring=12000, beamDamp=60), 'rk'+tag, 'rt')
-    beam(dict(GUIDE, beamSpring=8000, beamDamp=50, breakGroup=R_), 'rk'+tag, 'tt'+tag)
+    # The knee hangs between hip and boot, so on its own it swings round that line. It was held to the chest, which
+    # dragged it across the tank when the rider leaned, and a leg vanished into the bike (MadMerick, 31 Dec). Now it
+    # is held to the bike: the top tubes and seat rails on both sides, crossed, keep each knee on its own side of the
+    # tank whichever way the rider leans. These let go with the rest of the rider in a crash; a light link to the
+    # chest then keeps the legs from flopping.
+    other = 'r' if tag == 'l' else 'l'
+    for anchor, k in (('tt'+tag, 120000), ('tt'+other, 120000), ('sa'+tag, 80000), ('sa'+other, 80000)):
+        beam(dict(GUIDE, beamSpring=k, beamDamp=60, breakGroup=R_), 'rk'+tag, anchor)
+    beam(dict(GUIDE, beamSpring=2000, beamDamp=30), 'rk'+tag, 'rt')
     # The elbow hung between shoulder and glove the same way, so the arms could roll round and end up in front of the
     # body (MadMerick, 30 Dec). A firm upper arm, a guide back to the chest and one out to the other shoulder hold the
     # elbows out and up, where a rider's are.
     beam(dict(GUIDE, beamSpring=12000, beamDamp=60), 'reln'+tag, 'rt')
-    beam(dict(GUIDE, beamSpring=10000, beamDamp=60), 'reln'+tag, 'rs'+('r' if tag == 'l' else 'l'))
+    beam(dict(GUIDE, beamSpring=10000, beamDamp=60), 'reln'+tag, 'rs'+other)
     RIDER_MESHES['arm'+tag] = [UPPER_BODY, arm, glove]
     RIDER_MESHES['leg'+tag] = [R_, leg, boot]
 
 
-# Lateral guides stop the knees folding through the tank or elbows collapsing inward.
-beam(dict(GUIDE, beamSpring=8000, beamDamp=50), 'rkl', 'rkr')
+# A lateral guide stops the elbows collapsing inward.
 beam(dict(GUIDE, beamSpring=8000, beamDamp=50), 'relnl', 'relnr')
 
 LINKS = []                           # for the controller: electric, rider node, frame node, rest length, k
