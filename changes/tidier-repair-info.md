@@ -1,4 +1,0 @@
-- **Repair information is shorter and easier to read.** The Repair drawer on the Garage tab replaces its long paragraph with an insurance points bar and one line: crash repairs are free on a job, and cost up to your licence's limit with no job on. The **?** next to it opens the full rules in Help.
-- The repair quote is tidier. Parts a job's crash broke say "free". With no job on, a crash's parts show their real prices, followed by one line taking off what the insurance pays above your limit, so you can see how the total adds up.
-- Crash and repair pop-ups are a line or two instead of a paragraph, so they no longer cover the dash. The Condition box says "Crash, free to fix" when the damage costs nothing, and shows the real price after a crash with no job on.
-- Your saves still work.
