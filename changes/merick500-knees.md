@@ -1,1 +1,0 @@
-- **The Merick 500 rider's legs stay on.** When the rider leaned hard, a knee could get dragged across the tank and the leg disappeared into the bike, leaving a boot on its own on the peg. The knees now grip the bike and stay on their own side, whichever way the rider leans.

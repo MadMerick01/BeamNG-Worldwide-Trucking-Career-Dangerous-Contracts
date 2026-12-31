@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 583 · 31 Dec 2026
+
+- **The Merick 500 rider's legs stay on.** When the rider leaned hard, a knee could get dragged across the tank and the leg disappeared into the bike, leaving a boot on its own on the peg. The knees now grip the bike and stay on their own side, whichever way the rider leans.
+
 ## Build 582 · 31 Dec 2026
 
 - The repair quote, crash pop-ups and the Repair drawer now say it's your insurance that pays. A job crash's parts say "insurance" instead of "free", and a crash with no job on says "insurance pays above $500" (or your licence's limit). Your saves still work.
