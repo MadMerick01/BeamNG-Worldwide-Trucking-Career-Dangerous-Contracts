@@ -426,6 +426,7 @@ Every season's winner goes in the Hall of Fame on the Land Race tab and the serv
 The winning base's owner gets a S1 CHAMP licence plate on every car they drive on the server, the rest of their corp S1 CORP, and the corps that came 2nd and 3rd S1 2ND and S1 3RD. The number is the season. Everyone on the server sees them.
 Winners get a trophy next to their name on the leaderboard, in Relocate to a player and on the server page, and the server says so in chat when they join.
 Prizes are only for show: everyone starts the next season with the same starter car and money.
+When a season ends, everyone's final standing is kept. The server page's Past seasons shows each season's final leaderboard, its corps by land, and its records: the most wealth, deliveries, km driven and rescues.
 
 # watchlive | Player Street View | online
 On the live server page, press Street View next to a player under Driving now to see Google Street View of the road they're on, updated every few seconds.

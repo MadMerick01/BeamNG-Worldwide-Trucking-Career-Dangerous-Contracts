@@ -39,6 +39,21 @@ class SiteTest(unittest.TestCase):
         self.assertIn("'https://raw.githubusercontent.com/' + repo + '/main/status.json'", self.html)
         self.assertIn("'status.json'", self.html, 'with the sample as the fallback')
 
+    def test_past_seasons_show_final_standings_and_records(self):
+        self.assertIn('id="past"', self.html)
+        script = self.html[self.html.rindex('<script>'):]
+        for field in ('stats.seasons', 'standings', 'records', 'corps', 'renderPast()'):
+            self.assertIn(field, script)
+        season = self.stats['seasons'][0]
+        for key in ('season', 'ended', 'why', 'truckers', 'standings', 'corps', 'records'):
+            self.assertIn(key, season)
+        for t in season['standings']:
+            self.assertNotIn('key', t, 'names only, never career keys')
+            for key in ('place', 'name', 'wealth', 'deliveries', 'km'):
+                self.assertIn(key, t)
+        for key in ('wealth', 'deliveries', 'km', 'rescues'):
+            self.assertIn(key, season['records'])
+
     def test_server_name_is_shown_without_colour_codes(self):
         script = self.html[self.html.rindex('<script>'):]
         self.assertIn("$('join-name').textContent = plainName(s.server.name)", script)
