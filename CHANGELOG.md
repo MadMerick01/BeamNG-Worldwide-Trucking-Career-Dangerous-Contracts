@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 584 · 31 Dec 2026
+
+- **The server page has a new Past seasons section.** Once a season ends, it shows that season's final leaderboard (the top 20 by wealth, with deliveries, km driven and land share), every corp by the land it held, and the season's records: the most wealth, deliveries, km driven and rescues. Each season gets its own tab. It stays hidden until the first season ends, and nothing changes in the game or your save.
+
 ## Build 583 · 31 Dec 2026
 
 - **The Merick 500 rider's legs stay on.** When the rider leaned hard, a knee could get dragged across the tank and the leg disappeared into the bike, leaving a boot on its own on the peg. The knees now grip the bike and stay on their own side, whichever way the rider leans.
