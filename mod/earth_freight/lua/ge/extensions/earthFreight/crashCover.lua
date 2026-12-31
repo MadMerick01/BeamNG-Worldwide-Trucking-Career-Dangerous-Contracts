@@ -92,6 +92,12 @@ function M.attach(c)
   -- the respawn opens (insuredStash), until the parts are checked.
   function c:insuredFor(id)
     if not self:repairCovered() then return 0 end
+    -- Priced by part, a crash insures the parts it broke (partBill.lua).
+    local parts = self.partInsuredPoints and self:partInsuredPoints(id, self:carValueOf(id))
+    if parts then
+      local stash = self.insuredStash
+      return math.max(parts, stash and stash.id == id and stash.damage or 0)
+    end
     for _, held in ipairs({ self.insured, self.insuredStash }) do
       if held and held.id == id then return held.damage end
     end
@@ -139,6 +145,10 @@ function M.attach(c)
       local text = cut > before
         and (dollars(cut - before) .. ' comes off this job\'s pay for insurance, ' .. dollars(cut) .. ' in all.')
         or ('This job has already lost the most it can: ' .. dollars(cut) .. '.')
+      if self.noteCrashFee and self.ownedParts then
+        self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ': '
+          .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay, taken at delivery', cut - before)
+      end
       self:showFlash('crash', title, first .. text .. ' Stop and reset to fix the truck for free.')
       self:autoSaveSoon('a crash')
       return
@@ -149,6 +159,10 @@ function M.attach(c)
     local short = fee - paid
     if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
     self.diag:event('crash', string.format('%s no job %d (%d owed)', why, fee, short) .. (detail and (' (' .. detail .. ')') or ''))
+    if self.noteCrashFee and self.ownedParts then
+      self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ' insurance, paid at the time'
+        .. (short > 0 and ' (part owed)' or ''), fee)
+    end
     self:showFlash('crash', title, first .. 'The insurance cost ' .. dollars(fee) .. '.'
       .. (short > 0 and (' You were ' .. dollars(short) .. ' short: that comes out of your next deliveries.') or '')
       .. ' Stop and reset to fix the truck for free.')
@@ -175,6 +189,7 @@ function M.attach(c)
     if self.lastReset.moving then
       local raw = self.rawDamage
       if raw and raw.id == vehicleId then self.insured = { id = vehicleId, damage = raw.damage } end
+      if self.insurePartLines then self:insurePartLines(vehicleId, nil) end
       self:countCrash('moving_reset')
     end
   end
@@ -278,6 +293,7 @@ function M.attach(c)
     window.readings = kept
     local rise = raw.damage - window.last
     window.last = raw.damage
+    if rise > 0 and (impact or raw.damage - lowest >= M.CREEP_DAMAGE) then self.hitAt = now end
     if rise <= 0 or impact or raw.damage - lowest >= M.CREEP_DAMAGE then return end
     local creep = self.creep and self.creep.id == raw.id and self.creep or { id = raw.id, damage = 0, logged = 0 }
     creep.damage = creep.damage + rise
@@ -317,6 +333,7 @@ function M.attach(c)
   -- untilAt. Within a crash already being insured, it just goes on longer.
   function c:insureCrash(id, untilAt)
     local insuring, history = self.insuring, self.billHistory
+    if self.insurePartLines and not (insuring and insuring.id == id) then self:insurePartLines(id, (self.clock or 0) - M.CRASH_SECONDS) end
     if not (insuring and insuring.id == id) and history and history.id == id and #history.readings > 0 then
       local lowest, now = math.huge, history.readings[#history.readings].damage
       for _, r in ipairs(history.readings) do lowest = math.min(lowest, r.damage) end

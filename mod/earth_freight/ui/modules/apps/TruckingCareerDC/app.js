@@ -2542,7 +2542,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.garageBill = function (d) {
         return !!(d && (d.carChange || d.partsChange || (d.trailer && d.trailer.bill) || d.trailerPartsChange))
       }
-      scope.carHurt = function (d) { return !!(d && ((d.car && d.car.repair > 0) || d.repairOwed > 0)) }
+      scope.carHurt = function (d) { return !!(d && ((d.car && (d.car.repair > 0 || d.car.insured)) || d.repairOwed > 0)) }
       // The Condition gauge: how much of the car's worth the repair would cost, as a bar from full (no damage) down.
       scope.carCondition = function (d) {
         var car = d && d.car

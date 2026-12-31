@@ -196,6 +196,8 @@ function M.attach(c)
     return { name = owned.name or owned.model, value = worth,
       preview = self:carPicture(owned.model, owned.configFile),
       repair = d and d.id == owned.id and self:carRepairPrice(d.damage, worth, owned.id) or 0,
+      -- Damaged, but all of it a crash's, insured: not "No damage".
+      insured = d and d.id == owned.id and self:insuredFor(owned.id) >= pricing.REPAIR_MIN_DAMAGE or nil,
       climb = M.climb(worth) }
   end
 
@@ -298,7 +300,52 @@ function M.attach(c)
       cost = pricing.REPAIR_CALLOUT_FEE
       if self.atHome and self:atHome() then cost = math.floor(cost * require('earthFreight/home').REPAIR_SHARE + 0.5) end
     end
-    return vehicle, cost
+    return vehicle, cost, self:repairLines(vehicle, cost)
+  end
+
+  -- The receipt of a repair costing cost: { name, price, kind } lines whose priced kinds add up to cost. kind is
+  -- 'part' (a damaged part, at its price), 'insured' (a crash's part, free), 'owed' (the repair still owed from
+  -- before), 'damage' (damage priced by points, when the game gives no part data), 'callout', 'cap' (the most a
+  -- repair costs), 'discount' (at the base), or 'fee' (a crash's insurance, already paid or taken from the job: shown,
+  -- not in the total).
+  function c:repairLines(vehicle, cost)
+    local lines, value = {}, self:carValueOf(vehicle.id)
+    local parts = self.partBillView and self:partBillView()
+    local priced = 0
+    if parts then
+      for _, p in ipairs(parts) do
+        lines[#lines + 1] = { name = p.name, price = p.insured and 0 or p.price, kind = p.insured and 'insured' or 'part' }
+        if not p.insured then priced = priced + p.price end
+      end
+    end
+    local rate = pricing.repairRate(value)
+    local owed = math.floor((self.owedDamage or 0) * rate + 0.5)
+    if owed > 0 and self.owedDamage >= pricing.REPAIR_MIN_DAMAGE then
+      lines[#lines + 1] = { name = 'Repair still owed from before', price = owed, kind = 'owed' }
+      priced = priced + owed
+    end
+    if cost > 0 then
+      local callout = pricing.REPAIR_CALLOUT_FEE
+      -- Damage that isn't on the parts list: priced by points (no part data from the game).
+      local rest = math.floor(self:uninsuredDamage(vehicle.damage, vehicle.id) * rate + 0.5) - priced
+      if not parts and rest > 0 then
+        lines[#lines + 1] = { name = 'Damage repair', price = rest, kind = 'damage' }
+        priced = priced + rest
+      end
+      lines[#lines + 1] = { name = 'Call-out', price = callout, kind = 'callout' }
+      priced = priced + callout
+      local atHome = self.atHome and self:atHome()
+      local beforeDiscount = atHome and math.floor(cost / require('earthFreight/home').REPAIR_SHARE + 0.5) or cost
+      if beforeDiscount < priced then
+        lines[#lines + 1] = { name = 'Most a repair costs: ' .. math.floor(pricing.MAX_REPAIR_SHARE * 100 + 0.5) .. '% of the truck\'s worth', price = beforeDiscount - priced, kind = 'cap' }
+        priced = beforeDiscount
+      end
+      if cost ~= priced then lines[#lines + 1] = { name = atHome and 'At your base: half price' or 'Adjustment', price = cost - priced, kind = 'discount' } end
+    end
+    for _, fee in ipairs(self.crashFeesView and self:crashFeesView() or {}) do
+      lines[#lines + 1] = { name = fee.text, price = fee.price, kind = 'fee' }
+    end
+    return lines
   end
 
   local repairMessages = {
@@ -313,7 +360,7 @@ function M.attach(c)
   end
 
   function c:requestRepairQuote()
-    local vehicle, cost = self:priceRepair()
+    local vehicle, cost, lines = self:priceRepair()
     if not vehicle then
       self.quote, self.repairFeedback = nil, repairProblem(cost)
       self.diag:event('repair_quote_failed', tostring(cost), 'W')
@@ -322,11 +369,11 @@ function M.attach(c)
     self.diag:event('repair_quote', string.format('%.1f damage, %d', vehicle.damage, cost))
     -- Always a quote, even with no damage showing: a failed part such as a clutch is put right by the repair too.
     if cost == 0 then
-      self.quote = { vehicleId = vehicle.id, cost = 0 }
+      self.quote = { vehicleId = vehicle.id, cost = 0, lines = lines }
       self.repairFeedback = 'Crash damage: your insurance covers it. Press Repair to fix it for free, or stop and reset the car.'
       return true
     end
-    self.quote = { vehicleId = vehicle.id, cost = cost }
+    self.quote = { vehicleId = vehicle.id, cost = cost, lines = lines }
     local insured = self:insuredFor(vehicle.id) >= pricing.REPAIR_MIN_DAMAGE and ' Your crash damage is free: this is the rest.' or ''
     self.repairFeedback = self:canAfford(cost) and ('Press Repair to fix every damaged part'
       .. (vehicle.damage < pricing.REPAIR_MIN_DAMAGE and ', and any part that has failed, such as the clutch.' or '.'))
