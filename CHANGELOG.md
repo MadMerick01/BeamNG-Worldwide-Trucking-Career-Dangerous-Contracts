@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 587 · 1 Jan 2027
+
+- **The Buy MadMerick a coffee button on the dash no longer overlaps the World Tour line above it.** The "Free to play, always" words beside it are gone, so that row is just the button.
+
 ## Build 586 · 1 Jan 2027
 
 - **The land race now shows every corp's share of Earth's land to two decimal places**, such as 14.87% instead of 14.9%, so a close race is easy to follow. This is on the Land Race tab, the Base tab, the Base map and the server's live page. Your saves still work.
