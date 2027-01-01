@@ -152,7 +152,8 @@
     .ef-power-full b, .ef-power-full em { color: #eb5757 }
     .ef-flight b { display: inline-block; margin: 0 4px; padding: 1px 8px; border-radius: 4px; font-size: 16px; text-transform: uppercase; color: #0a0f15; background: #6fcf97 } .ef-flight b.ef-own { background: #f2c94c }
     .ef-dtop { display: flex; align-items: center; gap: 4px 10px }
-    .ef-dsupport { display: flex; align-items: center; gap: 8px; margin: -2px 0 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,173,95,.25); font-size: 12px; color: #8fa39d }
+    div + .ef-dsupport { margin-top: 4px }
+    .ef-dsupport { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; padding-bottom: 4px; border-bottom: 1px solid rgba(201,173,95,.25); font-size: 12px; color: #8fa39d }
     .ef-dash > .ef-lic { margin-top: 3px; cursor: pointer } .ef-dash .ef-lic-badge { min-width: 24px; padding: 1px 4px; font-size: 12px }
     .ef-dline.ef-dgoal { margin-top: 7px; padding: 7px 9px; border-top: none; border-radius: 6px; background: #121b24 }
     .ef-dacts { display: flex; align-items: stretch; gap: 6px; margin-top: 7px }
@@ -401,7 +402,7 @@
       </div>
     </div>
     <div class="ef-dsupport">
-      <span class="ef-line" style="flex:1;min-width:0;" ng-attr-role="{{hud.supportCopied ? 'status' : undefined}}">{{hud.supportCopied ? 'Paste it into your web browser. Thank you!' : 'Free to play, always'}}</span>
+      <span class="ef-line" style="flex:1;min-width:0;" ng-attr-role="{{hud.supportCopied ? 'status' : undefined}}">{{hud.supportCopied ? 'Paste it into your web browser. Thank you!' : ''}}</span>
       <button type="button" ng-click="copySupport()" class="ef-coffee" title="Copies ko-fi.com/madmerick so you can paste it into your web browser. This mod will always be free to play.">{{hud.supportCopied ? 'Ko-fi link copied' : '☕ Buy MadMerick a coffee'}}</button>
     </div>
     <div ng-if="flightMode.name && flightMode.height" class="ef-height"><span>HEIGHT</span> <b>{{flightMode.height}}</b> <span>{{flightMode.way}}</span></div>
