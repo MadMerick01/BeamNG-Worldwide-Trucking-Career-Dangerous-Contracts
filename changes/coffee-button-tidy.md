@@ -1,0 +1,1 @@
+- **The Buy MadMerick a coffee button on the dash no longer overlaps the World Tour line above it.** The "Free to play, always" words beside it are gone, so that row is just the button.
