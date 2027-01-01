@@ -14,8 +14,11 @@
 -- against 36:00, both early with minutes to spare (98 and 118 km/h). At 105 km/h plus 1:30 they get 14:18 and 25:30:
 -- the Indianapolis run is on time but misses the bonus, and Buriram's 118 km/h only just makes it. Arrive in EARLY_SHARE of the time or less for BONUS_SHARE more pay; late by up to
 -- LATE_SHARE of the time pays LATE_PAY_SHARE; later than that the VIP has missed their flight or the session and
--- nothing is paid. The pay is PAY_PER_KM of road, whatever the pace (set when the pace was 70 km/h: about $4,000 a
--- minute then, what the best big-truck fuel runs earn).
+-- nothing is paid. The pay is PAY_PER_MINUTE for every minute of the time to beat, so a minute pays the same whatever
+-- the pace. It was $3,400 a km of road, set when the pace was 70 km/h (about $4,000 a minute), which became about $5,950
+-- a minute at 105 km/h and more as the server's pace rose: the best money in the game, in any car. MadMerick (31 Dec)
+-- wants VIP runs to be the reason to build a quick car, attractive to a low to mid player but well below big-rig work:
+-- $1,200 a minute, over twice a starter town job, so a 30 km run at 105 km/h pays about $22,400 ($26,900 early).
 --
 -- ROUTES: every airport with airline flights within 50 km of a well-known circuit (OurAirports, F1DB and Wikipedia
 -- for where they are; OpenStreetMap routing for km, the road distance). Each point is on the road nearest the airport's
@@ -29,7 +32,7 @@ local M = {}
 -- One-line settings. Tune these after testing in game.
 M.AVERAGE_KMH, M.MIN_KMH, M.MAX_KMH, M.START_SECONDS = 105, 90, 150, 90
 M.EARLY_SHARE, M.BONUS_SHARE, M.LATE_SHARE, M.LATE_PAY_SHARE = 0.9, 0.2, 1.1, 0.5
-M.PAY_PER_KM = 3400
+M.PAY_PER_MINUTE = 1200
 -- Jobs on offer at a time, and how long after one is done another takes its place.
 M.BOARD_SIZE, M.REPLACE_SECONDS = 2, 180
 -- Teleport to pickup lands this far from the pickup spot, in a random direction, so two players picking up the same
@@ -317,16 +320,18 @@ function M.targetSeconds(km, kmh, start)
   return math.floor(M.startAllowance(start) + km / kmh * 3600 + 0.5)
 end
 
--- What a run of km road km pays on time: PAY_PER_KM a km, to the $100.
-function M.pay(km)
-  return math.floor(math.max(0, tonumber(km) or 0) * M.PAY_PER_KM / 100 + 0.5) * 100
+-- What a run with target seconds to beat pays on time: PAY_PER_MINUTE a minute of the target, to the $100.
+function M.pay(target)
+  target = tonumber(target)
+  if not location.finite(target) then return 0 end
+  return math.floor(math.max(0, target) / 60 * M.PAY_PER_MINUTE / 100 + 0.5) * 100
 end
 
--- How a time went against the target on a run of km road km: 'early' (pays the bonus), 'on_time', 'late' (half pay)
--- or 'failed', with what it pays.
-function M.grade(time, target, km)
+-- How a time went against the target: 'early' (pays the bonus), 'on_time', 'late' (half pay) or 'failed', with what
+-- it pays.
+function M.grade(time, target)
   if not (location.finite(time) and location.finite(target)) or target <= 0 or time < 0 then return 'failed', 0 end
-  local pay = M.pay(km)
+  local pay = M.pay(target)
   if time <= target * M.EARLY_SHARE then return 'early', math.floor(pay * (1 + M.BONUS_SHARE) + 0.5) end
   if time <= target then return 'on_time', pay end
   if time <= target * M.LATE_SHARE then return 'late', math.floor(pay * M.LATE_PAY_SHARE + 0.5) end
@@ -364,7 +369,7 @@ function M.job(d, kmh, start)
       .. route.airport .. '.'
   end
   return { id = d.id, route = route.id, dir = d.dir, vip = vip, from = from, to = to, km = route.km,
-    country = route.country, target = target, pay = M.pay(route.km), bonusPay = select(2, M.grade(0, target, route.km)),
+    country = route.country, target = target, pay = M.pay(target), bonusPay = select(2, M.grade(0, target)),
     early = early, last = last, line = line, done = d.state == 'done' or nil,
     left = location.finite(d.left) and math.max(0, d.left) or nil }
 end

@@ -296,7 +296,7 @@ function M.attach(c)
     local run = self.vipRun
     local j = run.job
     local time = run.elapsed
-    local grade, pay = vip.grade(time, j.target, j.km)
+    local grade, pay = vip.grade(time, j.target)
     if run.online then
       run.claim = { at = self.clock, time = time }
       self.mp:vipDone(j.id, math.floor(time * 10 + 0.5) / 10)

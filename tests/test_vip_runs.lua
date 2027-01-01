@@ -30,7 +30,7 @@ do
   T.eq(v.kmh, 105, 'at 105 km/h in single player'); T.eq(v.startSeconds, 90, 'with 90 seconds to get going')
   local job = v.jobs[1]
   T.check(job.line:find('Sydney Motorsport Park', 1, true) ~= nil, 'the job says where')
-  T.eq(job.pay, vip.pay(ROUTE.km), 'and what it pays')
+  T.eq(job.pay, vip.pay(vip.targetSeconds(ROUTE.km)), 'and what it pays')
   T.check(job.teleportAllowed and not job.pickUpAllowed, 'away from the pickup: teleport, not pick up')
   T.check(not c:vipPickUp(1), 'no pick up from Penrith'); T.check(c:view().vip.feedback:find('150 m', 1, true) ~= nil, 'drive there first')
   -- Teleport to pickup: free, a little off the pickup spot.
@@ -68,7 +68,7 @@ do
   F.drive(c, a, ROUTE.circuit)
   F.advance(c, 3)
   T.eq(c.vipRun, nil, 'dropped off')
-  local pay = select(2, vip.grade(1, vip.targetSeconds(ROUTE.km), ROUTE.km))
+  local pay = select(2, vip.grade(1, vip.targetSeconds(ROUTE.km)))
   T.eq(c.profile.progression.balance, 5000 + pay, 'paid with the bonus')
   T.eq(c:view().flash.title, 'VIP DELIVERED: +' .. require('earthFreight/pricing').dollars(pay), 'told so')
   local done = c:view().vip.jobs[1]

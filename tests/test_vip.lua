@@ -36,37 +36,44 @@ do
   T.eq(vip.targetSeconds(buriram.km, 70, 0), 2160, 'Buriram was 36:00 to beat')
   T.eq(vip.clock(vip.targetSeconds(indy.km)), '14:18', 'Indianapolis is now 14:18')
   T.eq(vip.clock(vip.targetSeconds(buriram.km)), '25:30', 'Buriram is now 25:30')
-  T.eq(select(1, vip.grade(823, vip.targetSeconds(indy.km), indy.km)), 'on_time', '13:43 at Indianapolis: on time, no bonus')
-  T.eq(select(1, vip.grade(1276, vip.targetSeconds(buriram.km), buriram.km)), 'early', '21:16 at Buriram (118 km/h): still the bonus')
-  T.eq(select(1, vip.grade(1400, vip.targetSeconds(buriram.km), buriram.km)), 'on_time', 'but 23:20 is not')
+  T.eq(select(1, vip.grade(823, vip.targetSeconds(indy.km))), 'on_time', '13:43 at Indianapolis: on time, no bonus')
+  T.eq(select(1, vip.grade(1276, vip.targetSeconds(buriram.km))), 'early', '21:16 at Buriram (118 km/h): still the bonus')
+  T.eq(select(1, vip.grade(1400, vip.targetSeconds(buriram.km))), 'on_time', 'but 23:20 is not')
 end
 
--- Pay: $3,400 a km, 20% more for 10% early, half pay up to 10% late, nothing after.
+-- Pay: $1,200 a minute of the time to beat, 20% more for 10% early, half pay up to 10% late, nothing after.
 do
   local target = 1191
-  local pay = vip.pay(32.1)
-  T.eq(pay, 109100, 'Monaco from Nice pays $109,100')
-  local g, p = vip.grade(target * 0.9, target, 32.1)
+  local pay = vip.pay(target)
+  T.eq(pay, 23800, 'Monaco from Nice (19:51 to beat) pays $23,800')
+  local g, p = vip.grade(target * 0.9, target)
   T.eq(g, 'early', '10% early'); T.eq(p, math.floor(pay * 1.2 + 0.5), 'gets the 20% bonus')
-  g, p = vip.grade(target * 0.95, target, 32.1)
+  g, p = vip.grade(target * 0.95, target)
   T.eq(g, 'on_time', 'inside the time'); T.eq(p, pay, 'pays the fee')
-  g, p = vip.grade(target * 1.05, target, 32.1)
+  g, p = vip.grade(target * 1.05, target)
   T.eq(g, 'late', 'a little late'); T.eq(p, math.floor(pay / 2 + 0.5), 'pays half')
-  g, p = vip.grade(target * 1.1 + 1, target, 32.1)
+  g, p = vip.grade(target * 1.1 + 1, target)
   T.eq(g, 'failed', 'over 10% late fails'); T.eq(p, 0, 'and pays nothing')
-  T.eq(select(1, vip.grade(0 / 0, target, 32.1)), 'failed', 'a broken time fails')
-  -- At 70 km/h about $4,000 a minute, what the best big-truck fuel runs earn.
-  T.near(vip.PAY_PER_KM * 70 / 60, 4000, 100, 'about $4,000 a minute at 70 km/h')
+  T.eq(select(1, vip.grade(0 / 0, target)), 'failed', 'a broken time fails')
+  T.eq(vip.pay(0 / 0), 0, 'a broken target pays nothing'); T.eq(vip.pay(nil), 0, 'and so does none')
+  -- A minute pays the same whatever the pace: a faster pace means a shorter time and less pay for the same road.
+  T.eq(vip.pay(600), 12000, '10 minutes pays $12,000')
+  T.check(vip.pay(vip.targetSeconds(30, 150)) < vip.pay(vip.targetSeconds(30, 105)), 'a faster pace pays less for the same road')
+  -- A 30 km run at 105 km/h: about $22,400, $26,900 early.
+  local t30 = vip.targetSeconds(30)
+  T.eq(vip.pay(t30), 22400, '30 km at 105 km/h pays $22,400')
+  T.eq(select(2, vip.grade(0, t30)), 26880, 'and $26,880 early')
 end
 
--- The pace: 105 km/h to start, the server's between 90 and 150, and the pay stays the same.
+-- The pace: 105 km/h to start, the server's between 90 and 150, and the pay a minute stays the same.
 do
   T.eq(vip.pace(nil), 105, 'no pace from the server: 105 km/h')
   T.eq(vip.pace(96), 96, "the server's pace"); T.eq(vip.pace(500), 150, 'at most 150'); T.eq(vip.pace(20), 90, 'at least 90')
   T.eq(vip.targetSeconds(32, 96), 1290, '32 km at 96 km/h is 20:00, and 1:30 to get going')
   local slow = vip.job({ id = 1, route = 'circuit_de_monaco_nce', dir = vip.TO_TRACK, kind = 'driver', who = 0 })
   local fast = vip.job({ id = 1, route = 'circuit_de_monaco_nce', dir = vip.TO_TRACK, kind = 'driver', who = 0 }, 130)
-  T.check(fast.target < slow.target, 'a faster pace gives less time'); T.eq(fast.pay, slow.pay, 'for the same pay')
+  T.check(fast.target < slow.target, 'a faster pace gives less time'); T.eq(fast.pay, vip.pay(fast.target), 'paid by the minute')
+  T.check(fast.pay < slow.pay, 'so less pay for the same road')
   T.eq(vip.clean({ kmh = 101, jobs = {} }).kmh, 101, 'the board brings the pace')
   -- An older server: 70 km/h and no start allowance, shown as the server grades it.
   local old = vip.clean({ kmh = 70, jobs = {} })
@@ -81,7 +88,7 @@ do
   T.check(j ~= nil, 'a job on a known route')
   T.eq(j.from.short, 'NCE', 'airport to track starts at the airport'); T.check(j.from.airport, 'marked as the airport')
   T.eq(j.to.name, 'Circuit de Monaco', 'and ends at the track')
-  T.eq(j.pay, 109100, 'its pay'); T.eq(j.bonusPay, math.floor(109100 * 1.2 + 0.5), 'and with the bonus')
+  T.eq(j.pay, 23800, 'its pay'); T.eq(j.bonusPay, math.floor(23800 * 1.2 + 0.5), 'and with the bonus')
   T.check(j.line:find('first practice', 1, true) ~= nil, 'the line says why: first practice')
   local back = vip.job({ id = 8, route = 'circuit_de_monaco_nce', dir = vip.TO_AIRPORT, kind = 'family', who = 3 })
   T.eq(back.to.short, 'NCE', 'track to airport ends at the airport')

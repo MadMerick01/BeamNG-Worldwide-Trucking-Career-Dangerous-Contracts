@@ -4718,7 +4718,7 @@ function M.new(deps)
       -- VIP Race Transit (vip.lua).
       vipKmh = require('earthFreight/vip').AVERAGE_KMH, vipStart = require('earthFreight/vip').START_SECONDS .. ' seconds',
       vipCircle = require('earthFreight/vip').ARRIVE_METRES,
-      vipPerKm = dollars(require('earthFreight/vip').PAY_PER_KM), vipMaxKmh = require('earthFreight/vip').MAX_KMH,
+      vipPerMinute = dollars(require('earthFreight/vip').PAY_PER_MINUTE), vipMaxKmh = require('earthFreight/vip').MAX_KMH,
       vipEarly = percent(1 - require('earthFreight/vip').EARLY_SHARE), vipBonus = percent(require('earthFreight/vip').BONUS_SHARE),
       vipLate = percent(require('earthFreight/vip').LATE_SHARE - 1),
       vipNextMinutes = math.floor(require('earthFreight/vip').REPLACE_SECONDS / 60 + 0.5),
