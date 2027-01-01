@@ -16,8 +16,12 @@ M.ON = true
 M.POLL_SECONDS = 1
 -- No answer from the vehicle in this long: price this truck by points.
 M.TIMEOUT_SECONDS = 6
--- A drop in the game's damage reading bigger than this mends the truck (a reset, a repair, a respawn).
+-- A drop in the game's damage reading bigger than this mends the truck (a reset, a repair, a respawn), when it leaves
+-- at most MEND_LEFT of what the truck had: a reset or a repair takes it to nothing or near it. A small dip in the
+-- reading, as while the terrain or physics reload, is not a mend, and keeps the bill and its crash marks (Hobo, 1 Jan:
+-- a $500 crash repair charged $3,900 after the crash's parts came back as other damage).
 M.MEND_DROP = 1
+M.MEND_LEFT = 0.25
 -- A part bent or broken with no hit in the last HIT_SECONDS (crashCover's watchCreep) was bent by the truck flexing,
 -- as an exhaust stack does while a heavy rig reverses: it is never billed, until the truck is mended (Hobo, 31 Dec:
 -- three exhaust parts billed $2,200 with no crash). A failure, such as a flat tyre, is always billed.
@@ -82,7 +86,7 @@ function M.attach(c)
       bill.from = bill.serial + 1
       self.partBill = bill
     end
-    if raw.damage < bill.raw - M.MEND_DROP then
+    if raw.damage < bill.raw - M.MEND_DROP and raw.damage <= bill.raw * M.MEND_LEFT then
       -- Mended: answers asked before now describe the old damage.
       bill.lines, bill.total, bill.from, bill.flexed, bill.fees = {}, 0, (self.partSerial or 0) + 1, {}, {}
     end
@@ -162,6 +166,15 @@ function M.attach(c)
     return total
   end
 
+  -- What the parts insured by a job's crashes cost, in dollars; nil when the truck is priced by points.
+  function c:partJobPrice(vehicleId)
+    local bill = self.partBill
+    if not M.ON or not bill or bill.id ~= vehicleId or bill.mode == 'points' then return nil end
+    local job = 0
+    for _, line in pairs(bill.lines) do if line.insured and line.insured ~= 'own' then job = job + line.price end end
+    return job
+  end
+
   -- What the parts insured by crashes with no job on cost, in dollars; nil when the truck is priced by points.
   function c:partOwnPrice(vehicleId)
     local bill = self.partBill
@@ -199,7 +212,12 @@ function M.attach(c)
     local bill, owned = self.partBill, self.ownedParts
     if not bill or not owned or bill.id ~= owned.id or bill.mode ~= 'parts' or bill.total <= 0 then return nil end
     local list = {}
-    for _, line in pairs(bill.lines) do list[#list + 1] = { name = line.name, price = line.price, insured = line.insured and true or nil, own = line.insured == 'own' or nil } end
+    -- Priced for paying in full (workshop.lua), no part is the insurance's.
+    local full = self.pricingInFull
+    for _, line in pairs(bill.lines) do
+      local insured = not full and line.insured
+      list[#list + 1] = { name = line.name, price = line.price, insured = insured and true or nil, own = insured == 'own' or nil }
+    end
     table.sort(list, function(a, b)
       if (a.insured or false) ~= (b.insured or false) then return not a.insured end
       if a.price ~= b.price then return a.price > b.price end

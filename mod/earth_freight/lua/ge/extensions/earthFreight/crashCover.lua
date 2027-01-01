@@ -25,16 +25,20 @@
 --
 -- Insurance points, licence limits and abandoned jobs (MadMerick, 31 Dec, after Hobo's pull request 575, whose
 -- points and licence table these follow; Hobo's points were per repair, these are per crash):
---  * Every career has POINTS_MAX insurance points. Each crash the insurance covers uses one (a crash, not each hit
---    in it). With none left, a crash is not covered: its damage is a normal repair at the full price, and it takes
---    nothing off the job. A reset charges its parts in full too, past the reset cap (kind 'none' on the bill). Points
---    come back, POINTS_PER_DAY a real day and POINTS_PER_STEP for every POINTS_KM driven.
---  * With no job on, a covered crash costs no fee: its repair costs the price of the parts it broke or the limit of
---    the licence class of the vehicle driven (LICENCE_LIMIT), whichever is lower, paid when it is repaired or reset.
+--  * Every career has POINTS_MAX insurance points. A point is used when the player claims on the insurance for a
+--    repair (MadMerick and Hobo, 1 Jan: points are claims, not collisions): the Repair drawer offers Use insurance
+--    (1 point) or Pay in full, and a reset claims by itself when that saves money and a point is left. However many
+--    crashes one repair fixes, a claim is one point. Paid in full, crash damage costs its whole price (past the reset
+--    cap), and a job's crashes take nothing off its pay. Points come back, POINTS_PER_DAY a real day and
+--    POINTS_PER_STEP for every POINTS_KM driven.
+--  * With no job on, a crash claimed on the insurance costs the price of the parts it broke or the limit of the
+--    licence class of the vehicle driven (LICENCE_LIMIT), whichever is lower.
+--  * On a job, a claim fixes the job's crash damage free, and each of its crashes takes JOB_SHARE of the pay at
+--    delivery (at most MAX_JOB_SHARE). Crashes not yet repaired at delivery count as claimed.
 --  * A crash stays with the time it happened: an off-job crash still costs its limit when repaired on a job, and a
 --    job's crash is still free when repaired after it is delivered. Each covered crash's damage is tagged 'job' or
 --    'own' (off a job) on the bill.
---  * Abandoning a job (or losing it) charges what its crashes already repaired would have taken off its pay, as well
+--  * Abandoning a job (or losing it) charges what its crashes already claimed would have taken off its pay, as well
 --    as the abandon fee, and the job's crash damage not yet repaired stops being covered: it stays on the truck as a
 --    normal repair (Hobo's rule; each crash is paid for once). What a player can't pay becomes insurance debt.
 local pricing = require('earthFreight/pricing')
@@ -124,6 +128,14 @@ function M.resetCap(worth)
   return math.max(M.RESET_CAP_MIN, math.floor(worth * M.RESET_CAP_SHARE + 0.5))
 end
 
+-- The crashes of a job that its pay loses JOB_SHARE for: those repaired on the insurance (claimedCrashes), and those
+-- not repaired yet (after repairedCrashes), which would be claimed. Crashes paid for in full cost the job nothing.
+function M.cutCrashes(load)
+  if type(load) ~= 'table' then return 0 end
+  local crashes, repaired = load.crashes or 0, math.min(load.crashes or 0, load.repairedCrashes or 0)
+  return math.min(crashes, (load.claimedCrashes or 0) + crashes - repaired)
+end
+
 function M.attach(c)
   -- Insurance points (progression.insurancePoints, nil when full; insurancePointsDay and insurancePointsKm keep the
   -- day and km counting toward the next ones). Counting them brings in the days gone by.
@@ -175,32 +187,143 @@ function M.attach(c)
 
   -- How much of this truck's damage is insured: the crash hits since it was last fixed. A respawn keeps it for the bill
   -- the respawn opens (insuredStash), until the parts are checked.
+  -- A save keeps the crash damage not yet repaired with the car (savedClaim: its price in dollars, job and own, and the
+  -- licence limit), so a reload can't mend it for nothing: it is part of the repair owed, and can still be claimed.
+  local function savedClaimFor(self, id)
+    local saved, owned = self.savedClaim, self.ownedParts
+    if not saved or not owned or id == nil then return nil end
+    -- It belongs to the car the save brought back: the first one asked about.
+    saved.id = saved.id or owned.id
+    if saved.id ~= id or owned.id ~= id then return nil end
+    return saved
+  end
+
   function c:insuredFor(id)
-    if not self:repairCovered() then return 0 end
+    if not self:repairCovered() or self.pricingInFull then return 0 end
+    local saved = savedClaimFor(self, id)
+    local extra = saved and require('earthFreight/partBill').points((saved.job or 0) + (saved.own or 0), self:carValueOf(id)) or 0
     -- Priced by part, a crash insures the parts it broke (partBill.lua).
     local parts = self.partInsuredPoints and self:partInsuredPoints(id, self:carValueOf(id))
     if parts then
       local stash = self.insuredStash
-      return math.max(parts, stash and stash.id == id and stash.damage or 0)
+      return math.max(parts, stash and stash.id == id and stash.damage or 0) + extra
     end
     for _, held in ipairs({ self.insured, self.insuredStash }) do
-      if held and held.id == id then return held.damage end
+      if held and held.id == id then return held.damage + extra end
     end
-    return 0
+    return extra
   end
 
   -- The price of the truck's covered damage from crashes with no job on: what its parts cost (or its points priced at
   -- the garage's price), before the licence limit.
   local function ownPrice(self, id)
     local value = self:carValueOf(id)
+    local saved = savedClaimFor(self, id)
+    saved = saved and saved.own or 0
     local parts = self.partOwnPrice and self:partOwnPrice(id)
-    if parts then return parts end
+    if parts then return parts + saved end
     local own = 0
     for _, held in ipairs({ self.insured, self.insuredStash }) do
       if held and held.id == id then own = math.max(own, held.own or 0) end
     end
-    if own < pricing.REPAIR_MIN_DAMAGE then return 0 end
-    return math.max(0, math.floor(own * pricing.repairRate(value) + 0.5))
+    if own < pricing.REPAIR_MIN_DAMAGE then return saved end
+    return math.max(0, math.floor(own * pricing.repairRate(value) + 0.5)) + saved
+  end
+
+  -- The price of the truck's crash damage from a job: a claim fixes it free.
+  local function jobPrice(self, id)
+    local value = self:carValueOf(id)
+    local saved = savedClaimFor(self, id)
+    saved = saved and saved.job or 0
+    local parts = self.partJobPrice and self:partJobPrice(id)
+    if parts then return parts + saved end
+    local job = 0
+    for _, held in ipairs({ self.insured, self.insuredStash }) do
+      if held and held.id == id then job = math.max(job, (held.damage or 0) - (held.own or 0)) end
+    end
+    if job < pricing.REPAIR_MIN_DAMAGE then return saved end
+    return math.max(0, math.floor(job * pricing.repairRate(value) + 0.5)) + saved
+  end
+
+  -- What a claim on the insurance would save on the truck's repair now, in dollars, and the parts of it: the job's
+  -- crash damage (all of it) and the off-job crash damage above the licence limit. 0 when nothing can be claimed.
+  function c:claimSavings(id)
+    if not self:repairCovered() then return 0, 0, 0, 0 end
+    local job, own = jobPrice(self, id), ownPrice(self, id)
+    local excess = self:ownExcess(id) or 0
+    return math.max(0, job + own - excess), job, own, excess
+  end
+
+  -- The crash damage on the truck itself, for a reset (which mends only that, not a save's crash damage still owed):
+  -- { id, job, own, excess, uncovered } in dollars, uncovered being crash parts charged in full from before.
+  function c:liveClaim(id)
+    local saved = self.savedClaim
+    self.savedClaim = nil
+    local ok, _, job, own, excess = pcall(self.claimSavings, self, id)
+    self.savedClaim = saved
+    if not ok then error(job, 0) end
+    local _, limit = self:ownExcess(id)
+    return { id = id, job = job, own = own, excess = excess, uncovered = self:uncoveredPrice(id) or 0, limit = limit }
+  end
+
+  -- A reset mended the truck's crash damage (liveClaim, as it stood before the reset): it claims on the insurance by
+  -- itself when a point is left and the claim saves money, and otherwise charges the crash damage in full, past the
+  -- reset cap. uninsured is the rest of the damage the reset mended, charged as any reset's (capped).
+  function c:resetClaim(claim, uninsured, vehicleId)
+    local job, own, excess = claim.job or 0, claim.own or 0, claim.excess or 0
+    local savings = math.max(0, job + own - excess)
+    local saved = self.savedClaim
+    if savings > 0 and self:useInsurancePoint() then
+      self:crashDamageMended(true)
+      self.savedClaim = saved
+      self.diag:event('reset_claim', string.format('job %d own %d, %d charged', job, own, excess))
+      self:chargeReset(uninsured, vehicleId, claim.uncovered)
+      if excess > 0 then
+        local _, short = self:chargeExcess(excess, 'reset')
+        self:showFlash('cancelled', 'CRASH REPAIRED: ' .. dollars(excess), 'Insurance paid the rest, for 1 point: '
+          .. self:insurancePoints() .. ' left.' .. (short > 0 and (' ' .. dollars(short) .. ' is owed from your next deliveries.') or ''))
+      else
+        self:showFlash('cancelled', 'CRASH REPAIRED', 'Insurance paid, for 1 point: ' .. self:insurancePoints() .. ' left.'
+          .. (job > 0 and self.load and not self.load.contract and ' The job loses its crash share at delivery.' or ''))
+      end
+      self:autoSaveSoon('your repair')
+      return
+    end
+    -- Paid in full: the crash parts are charged at their price, not capped (what the player can't pay is owed).
+    self:crashDamageMended(false)
+    self.savedClaim = saved
+    local crash = job + own
+    self:chargeReset(uninsured, vehicleId, claim.uncovered)
+    if crash > 0 then
+      local _, short = self:chargeExcess(crash, 'reset')
+      self.diag:event('reset_full', string.format('job %d own %d', job, own))
+      self:showFlash('cancelled', 'CRASH REPAIRED: ' .. dollars(crash), 'Charged in full: '
+        .. (savings > 0 and 'no insurance points left.' or 'it cost less than your ' .. dollars(claim.limit or self:crashLimit()) .. ' insurance limit.')
+        .. (short > 0 and (' ' .. dollars(short) .. ' is owed from your next deliveries.') or ''))
+      self:autoSaveSoon('your repair')
+    end
+  end
+
+  -- The saved crash damage (savedClaim) as damage points, which are part of owedDamage.
+  function c:savedClaimPoints(id)
+    local saved = savedClaimFor(self, id)
+    if not saved then return 0 end
+    return require('earthFreight/partBill').points((saved.job or 0) + (saved.own or 0), self:carValueOf(id))
+  end
+
+  -- Whether the player can claim now: a point left and a claim that saves money.
+  function c:claimAllowed(id)
+    return self:insurancePoints() > 0 and self:claimSavings(id) > 0
+  end
+
+  -- For a save: the crash damage still on the truck, priced, to keep with the car (savedClaim), or nil.
+  function c:savedVehicleClaim()
+    local owned = self.ownedParts
+    if not owned or not self:repairCovered() then return nil end
+    local _, job, own = self:claimSavings(owned.id)
+    if job <= 0 and own <= 0 then return nil end
+    local _, limit = self:ownExcess(owned.id)
+    return { job = job > 0 and job or nil, own = own > 0 and own or nil, limit = own > 0 and (limit or self:crashLimit()) or nil }
   end
 
   -- The price of the truck's damage from crashes with no insurance points left: a reset charges it in full.
@@ -215,8 +338,10 @@ function M.attach(c)
   -- What fixing the off-job crash damage on the truck costs the player: its price or the licence limit of the
   -- vehicle it crashed in, whichever is lower. Nothing on a dangerous contract, where the price is charged in full.
   function c:ownExcess(id)
-    if not self:repairCovered() then return 0 end
+    if not self:repairCovered() or self.pricingInFull then return 0 end
     local limit = self.ownLimit and self.ownLimit.id == id and self.ownLimit.limit
+    local saved = savedClaimFor(self, id)
+    if saved and saved.limit then limit = math.max(limit or 0, saved.limit) end
     if not limit then return 0 end
     return math.min(ownPrice(self, id), limit), limit
   end
@@ -256,13 +381,12 @@ function M.attach(c)
   function c:crashCut(load)
     load = load or self.load
     if not load or load.contract then return 0 end
-    return M.jobCut(load.pay, load.crashes or 0)
+    return M.jobCut(load.pay, M.cutCrashes(load))
   end
 
-  -- Starts a crash's cover: uses an insurance point and says whose crash it is. Returns the cover, or nil with no
-  -- points left: { kind = 'job' or 'own' } with no job on, which also keeps the vehicle's licence limit.
+  -- Starts a crash's cover: says whose crash it is, so a claim later knows its terms. Uses no point: the claim does.
+  -- Returns { kind = 'job', load } or { kind = 'own', limit } with no job on, which also keeps the licence limit.
   function c:coverCrash(id)
-    if not self:useInsurancePoint() then return nil end
     local job = coveredJob(self)
     if job then return { kind = 'job', load = job } end
     local limit = self:crashLimit()
@@ -276,12 +400,22 @@ function M.attach(c)
     return ' ' .. left .. (left == 1 and ' point left.' or ' points left.')
   end
 
-  -- Counts one crash: off the job's pay, or with no job on, its repair costs at most the licence limit. With no points
-  -- left (cover nil), nothing is covered. why is 'damage' or 'moving_reset'.
+  -- Counts one crash: on a job, toward what the job's pay loses if it is claimed; with no job on, a claim costs at most
+  -- the licence limit. With no points left the flash says a claim can't help. why is 'damage' or 'moving_reset'.
   function c:countCrash(why, detail, cover)
     if not self.profile then return end
     local title = why == 'moving_reset' and 'RESET WHILE MOVING' or 'CRASH'
     local first = why == 'moving_reset' and 'Resetting while moving is a crash. ' or ''
+    if cover and self:insurancePoints() <= 0 then
+      if cover.kind == 'job' and coveredJob(self) then
+        local load = coveredJob(self)
+        load.crashes, load.claimedCrashes = (load.crashes or 0) + 1, load.claimedCrashes or 0
+      end
+      self.diag:event('crash', string.format('%s %s, no insurance points', why, cover.kind) .. (detail and (' (' .. detail .. ')') or ''))
+      self:showFlash('crash', title .. ': NO POINTS', first .. 'No insurance points left, so you pay the full repair.')
+      self:autoSaveSoon('a crash')
+      return
+    end
     if not cover then
       self.diag:event('crash', string.format('%s not covered, no insurance points', why) .. (detail and (' (' .. detail .. ')') or ''))
       self:showFlash('crash', title .. ': NOT COVERED', first .. 'No insurance points left, so you pay the full repair.')
@@ -291,23 +425,23 @@ function M.attach(c)
     local load = cover.kind == 'job' and coveredJob(self) or nil
     if load then
       local before = self:crashCut(load)
-      load.crashes = (load.crashes or 0) + 1
+      load.crashes, load.claimedCrashes = (load.crashes or 0) + 1, load.claimedCrashes or 0
       local cut = self:crashCut(load)
       self.diag:event('crash', string.format('%s job %d -> %d', why, before, cut) .. (detail and (' (' .. detail .. ')') or ''))
       local text = cut > before
-        and (dollars(cut - before) .. ' comes off this job\'s pay.')
-        or ('This job has already lost the most it can (' .. dollars(cut) .. ').')
+        and ('Insurance fixes it for 1 point and ' .. dollars(cut - before) .. ' of the pay.')
+        or ('Insurance fixes it for 1 point.')
       if self.noteCrashFee and self.ownedParts then
         self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ': '
-          .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay, taken at delivery', cut - before)
+          .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay with insurance, taken at delivery', cut - before)
       end
-      self:showFlash('crash', title, first .. text .. ' Stop and reset: insurance fixes it.' .. pointsLine(self))
+      self:showFlash('crash', title, first .. text .. pointsLine(self))
       self:autoSaveSoon('a crash')
       return
     end
     local limit = cover.limit or self:crashLimit()
     self.diag:event('crash', string.format('%s no job, limit %d', why, limit) .. (detail and (' (' .. detail .. ')') or ''))
-    self:showFlash('crash', title, first .. 'No job on: insurance pays above ' .. dollars(limit) .. '. Stop and reset, or press Repair.'
+    self:showFlash('crash', title, first .. 'No job on: insurance pays above ' .. dollars(limit) .. ', for 1 point.'
       .. pointsLine(self))
     self:autoSaveSoon('a crash')
   end
@@ -331,7 +465,7 @@ function M.attach(c)
     self.lastReset = { at = self.clock or 0, id = vehicleId, moving = self.odometer and not self.odometer:stopped() or false }
     if self.lastReset.moving then
       local cover = self:coverCrash(vehicleId)
-      if cover then
+      do
         local raw = self.rawDamage
         if raw and raw.id == vehicleId then
           local held = self.insured and self.insured.id == vehicleId and self.insured or nil
@@ -343,11 +477,6 @@ function M.attach(c)
             jobLoad = cover.load or (held and held.jobLoad), job = cover.kind == 'job' and job + added or (held and held.job) }
         end
         if self.insurePartLines then self:insurePartLines(vehicleId, nil, cover.kind, cover.load) end
-      else
-        -- No points: everything the reset mends from this crash is charged in full.
-        if self.insurePartLines then self:insurePartLines(vehicleId, nil, 'none') end
-        local raw = self.rawDamage
-        if raw and raw.id == vehicleId then self.uncovered = { id = vehicleId, damage = self:uninsuredDamage(raw.damage, vehicleId) } end
       end
       self:countCrash('moving_reset', nil, cover)
     end
@@ -373,7 +502,8 @@ function M.attach(c)
 
   -- uncovered is the price of the parts broken in crashes with no insurance points left: charged in full, never
   -- capped (owed on the Garage tab after a reset that isn't the player's own). The cap is for everything else.
-  function c:chargeReset(uninsured, vehicleId, uncovered)
+  function c:chargeReset(uninsured, vehicleId, uncovered, why)
+    why = why or 'no insurance points for that crash'
     local reset = self.lastReset
     local mine = reset and reset.id == vehicleId and not reset.moving and (self.clock or 0) - reset.at <= M.OWN_MOVE_SECONDS
     self.lastReset = nil
@@ -388,14 +518,14 @@ function M.attach(c)
         local short = uncovered - paid
         if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
         self.diag:event('reset_uncovered', string.format('%d charged (%d owed)', uncovered, short))
-        self:showFlash('cancelled', 'REPAIRED: ' .. dollars(uncovered), 'Charged in full: no insurance points for that crash.'
+        self:showFlash('cancelled', 'REPAIRED: ' .. dollars(uncovered), 'Crash damage charged in full: ' .. why .. '.'
           .. (short > 0 and (' ' .. dollars(short) .. ' is owed from your next deliveries.') or ''))
         self:autoSaveSoon('your repair')
       else
         self.owedDamage = self.owedDamage + points
         self.quote = nil
         self.diag:event('reset_uncovered_owed', string.format('%d owed', uncovered))
-        self:showFlash('cancelled', 'REPAIR STILL OWED', dollars(uncovered) .. ' is owed on the Garage tab: no insurance points for that crash.')
+        self:showFlash('cancelled', 'REPAIR STILL OWED', dollars(uncovered) .. ' is owed on the Garage tab: ' .. why .. '.')
       end
     end
     if uninsured < pricing.REPAIR_MIN_DAMAGE then return end
@@ -625,29 +755,36 @@ function M.attach(c)
         self.insured = { id = held.id, damage = math.max(0, held.damage - (held.job or 0)), own = held.own }
       end
     end
-    local cut = M.jobCut(load.pay, load.repairedCrashes or 0)
+    -- A reloaded job's crash damage, kept by the save, is owed in full the same way.
+    if self.savedClaim then self.savedClaim.job = nil end
+    local cut = M.jobCut(load.pay, load.claimedCrashes or 0)
     if cut <= 0 then return 0, 0 end
     local paid = math.min(cut, self.profile.progression.balance)
     if paid > 0 then self:spend(paid, 'insurance') end
     local short = cut - paid
     if short > 0 then self.profile.progression.insuranceOwed = self:insuranceOwed() + short end
-    self.diag:event('crash_abandon', string.format('%d repaired crashes, %d (%d owed)', load.repairedCrashes or 0, cut, short))
+    self.diag:event('crash_abandon', string.format('%d claimed crashes, %d (%d owed)', load.claimedCrashes or 0, cut, short))
     return cut, short
   end
 
-  -- The truck was mended (a repair or a reset): the crashes of the job on board are repaired, so abandoning it charges
-  -- for them; and nothing of the old damage is held apart any more.
-  function c:crashDamageMended()
+  -- The truck was mended (a repair or a reset), claimed on the insurance or not: the crashes of the job on board are
+  -- repaired, and counted as claimed when they were (delivering or abandoning takes JOB_SHARE for those only). Nothing
+  -- of the old damage is held apart any more.
+  function c:crashDamageMended(claimed)
     local load = self.load
-    if load and (load.crashes or 0) > 0 then load.repairedCrashes = load.crashes end
-    self.insured, self.ownLimit, self.excessSeen, self.uncovered = nil, nil, nil, nil
+    if load and (load.crashes or 0) > 0 then
+      local fresh = load.crashes - math.min(load.crashes, load.repairedCrashes or 0)
+      if claimed then load.claimedCrashes = (load.claimedCrashes or 0) + fresh end
+      load.repairedCrashes = load.crashes
+    end
+    self.insured, self.ownLimit, self.excessSeen, self.uncovered, self.savedClaim = nil, nil, nil, nil, nil
   end
 
   -- A delivery's pay after its crashes, and a line for the delivery message ('' when none).
   function c:payAfterCrashes(load)
     local cut = self:crashCut(load)
     if cut <= 0 then return load.pay, '' end
-    local n = load.crashes or 0
+    local n = M.cutCrashes(load)
     return math.max(0, load.pay - cut), ' Insurance took ' .. dollars(cut) .. ' for ' .. n .. (n == 1 and ' crash.' or ' crashes.')
   end
 end

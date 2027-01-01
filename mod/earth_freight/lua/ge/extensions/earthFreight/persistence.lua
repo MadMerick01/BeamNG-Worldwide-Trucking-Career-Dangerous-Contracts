@@ -146,6 +146,21 @@ local function endpoint(value, id)
     boost = location.finite(value.boost) and value.boost or nil }
 end
 
+-- A count of a job's crashes (at most its crashes), or nil.
+local function crashCount(l, n)
+  if not (integer(l.crashes, 1) and l.crashes <= 1000) or not integer(n, 0) then return nil end
+  return math.min(n, l.crashes)
+end
+
+-- A saved car's unrepaired crash damage, { job, own, limit } in dollars, or nil.
+function M.cleanClaim(c)
+  if type(c) ~= 'table' then return nil end
+  local function dollars(n) return amount(n) and n and n > 0 and n <= 1e9 and math.floor(n) or nil end
+  local job, own, limit = dollars(c.job), dollars(c.own), dollars(c.limit)
+  if not job and not own then return nil end
+  return { job = job, own = own, limit = own and limit or nil }
+end
+
 local function load(l)
   if type(l) ~= 'table' or type(l.good) ~= 'string' or not optionalString(l.good) or not integer(l.slots, 1)
       or not amount(l.kg) or type(l.from) ~= 'string' or not optionalString(l.from)
@@ -214,9 +229,10 @@ local function load(l)
     roadKm = km(l.roadKm), estimateKm = not km(l.roadKm) and km(l.estimateKm) or nil,
     -- Crashes on this job so far (crashCover.lua): each takes a share of its pay at delivery. Dropped if odd.
     crashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil,
-    -- A save keeps no covered crash damage, so the truck comes back without it: the crashes count as repaired, which
-    -- an abandon charges for (crashCover.lua).
-    repairedCrashes = integer(l.crashes, 1) and l.crashes <= 1000 and l.crashes or nil }
+    -- How many of them were repaired, and how many of those on the insurance (what delivering or abandoning takes a
+    -- share for). Saves from before claims kept no crash damage: their crashes count as repaired on the insurance.
+    repairedCrashes = crashCount(l, l.claimedCrashes == nil and l.crashes or l.repairedCrashes),
+    claimedCrashes = crashCount(l, l.claimedCrashes == nil and l.crashes or l.claimedCrashes) }
 end
 
 -- A "don't ask questions" job found and not yet picked up: its pickup and drop spots, which line
@@ -316,6 +332,8 @@ function M.validate(s)
   end
   -- Damage the saved car had and nobody has paid to repair, and the fuel in its tank.
   if not amount(s.vehicle.damage) or not amount(s.vehicle.fuelLitres) then return nil, 'invalid_vehicle' end
+  -- The crash damage in it not yet repaired, in dollars, which a claim can still fix (crashCover.lua). Dropped if odd.
+  local claim = M.cleanClaim(s.vehicle.claim)
   -- A second-hand car keeps what was paid for it (its value) and the kilometres it came with.
   if not amount(s.vehicle.value) or not amount(s.vehicle.km) then return nil, 'invalid_vehicle' end
   -- What the car was worth when saved, for a server's leaderboard.
@@ -527,7 +545,7 @@ function M.validate(s)
     base = location.copy(s.base), resume = resume, progression = p,
     vehicle = { model = s.vehicle.model, configuration = s.vehicle.configuration, config = vehicleConfig, name = carName(s.vehicle.name),
       damage = s.vehicle.damage, fuelLitres = s.vehicle.fuelLitres, value = s.vehicle.value, km = s.vehicle.km,
-      worth = s.vehicle.worth, assetId = depotFleet.identity(s.vehicle.assetId), parking = depotFleet.clean(s.vehicle.parking) },
+      worth = s.vehicle.worth, claim = claim, assetId = depotFleet.identity(s.vehicle.assetId), parking = depotFleet.clean(s.vehicle.parking) },
     atStart = s.atStart, load = cargo, offer = offer, playerName = s.playerName, needs = recent, beacon = found,
     trailer = trailer, spareTrailers = spareTrailers, train = train, extraTrailerSlot = s.extraTrailerSlot, property = home, infrastructure = infra, storedCars = stored, commissionId = s.commissionId, rewardId = s.rewardId,
     corp = member, extraCarSlot = s.extraCarSlot, noRobbers = s.noRobbers, robbersOff = s.robbersOff, thiefClock = thiefClock,

@@ -1,0 +1,7 @@
+- **Insurance points are now used when you claim, not when you crash.** A crash costs no points. When you get a repair quote after a crash, the Repair drawer offers **Use insurance (1 point)** or **Pay in full**. One claim takes one point, however many crashes it fixes.
+- The **Use insurance** button only shows when it saves you money and you have a point left: always for crash damage from a job, and with no job on only when the parts cost more than your licence limit.
+- Paying in full keeps your points and takes nothing off the job's pay. Only crashes the insurance pays for take their 10% at delivery. Crash damage you haven't repaired when you deliver still counts as paid by the insurance.
+- Resetting the truck after a crash uses the insurance by itself when that saves you money and you have a point left. Otherwise the crash damage is charged at its full price.
+- Saving and loading now keeps crash damage you haven't repaired, so a reload no longer fixes it for free. You can still use the insurance for it after loading.
+- **Fixed:** a crash repair could cost far more than your licence limit, such as $3,900 instead of $500. A small dip in the game's damage reading, as the map reloads, made the game forget which parts the crash broke and charge them in full.
+- Your saves still work.

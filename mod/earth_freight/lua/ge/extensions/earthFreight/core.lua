@@ -446,6 +446,8 @@ function M.new(deps)
     if self.refunded then self.savedBalance = self.savedBalance - self.refunded end
     -- A restored car looks new, but the repair it needed when saved is still owed.
     self.owedDamage = self.profile and self.profile.vehicle and self.profile.vehicle.damage or 0
+    -- Of that, the crash damage not yet repaired, which a claim can still fix (crashCover.lua).
+    self.savedClaim = self.profile and self.profile.vehicle and copy(self.profile.vehicle.claim) or nil
     -- The name typed on the start page; like money, a changed name is kept by Save.
     self.playerName = self.profile and self.profile.playerName or nil
     self.savedName = self.playerName
@@ -3236,11 +3238,11 @@ function M.new(deps)
     if not self.abandonArmed then
       self.abandonArmed = true
       local refund = load.contract and not load.started and (load.fee or 0) > 0
-      local crashes = not load.contract and crashCover.jobCut(load.pay, load.repairedCrashes or 0) or 0
+      local crashes = not load.contract and crashCover.jobCut(load.pay, load.claimedCrashes or 0) or 0
       local unrepaired = not load.contract and (load.crashes or 0) > (load.repairedCrashes or 0)
       self.tradeFeedback = 'Press Confirm abandon to give up this job. It costs ' .. dollars(jobs.ABANDON_FEE)
-        .. (crashes > 0 and (', and the crashes you had repaired still cost the ' .. dollars(crashes) .. ' they would have taken off the pay') or '')
-        .. (unrepaired and (', and crash damage not yet repaired stops being covered: it becomes a normal repair') or '')
+        .. (crashes > 0 and (', and the crashes insurance repaired still cost the ' .. dollars(crashes) .. ' they would have taken off the pay') or '')
+        .. (unrepaired and (', and crash damage not yet repaired can\'t be claimed any more: it becomes a normal repair') or '')
         .. (refund and (', and your ' .. dollars(self.load.fee) .. ' relocation is paid back.') or '.')
       return false
     end
@@ -4619,12 +4621,14 @@ function M.new(deps)
       repairQuoteAllowed = active and self.garage ~= nil and not self.hire and not self.onFoot and not (self.desertLoad and self:desertLoad()),
       repairQuote = quote and quote.cost or nil,
       repairReceipt = quote and quote.lines and #quote.lines > 0 and quote.lines or nil,
+      -- A claim on offer: the price with insurance (1 point) and in full (crashCover.lua).
+      repairChoice = quote and quote.claim and { insurance = quote.insurance, full = quote.full } or nil,
       -- Crash cover (crashCover.lua): what it costs, and the crashes on the job on board.
       crashCover = self:crashCoverView(),
-      crashes = self.load and (self.load.crashes or 0) > 0 and self:crashCut() > 0 and { count = self.load.crashes, cut = self:crashCut(),
+      crashes = self.load and (self.load.crashes or 0) > 0 and self:crashCut() > 0 and { count = crashCover.cutCrashes(self.load), cut = self:crashCut(),
         percent = math.floor(crashCover.JOB_SHARE * 100 + 0.5), maxPercent = math.floor(crashCover.MAX_JOB_SHARE * 100 + 0.5) } or nil,
       repairParts = self:partBillView(),
-      repairOwed = self.owedDamage > 0 and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
+      repairOwed = self:owedRepairView(),
       repairAllowed = quote ~= nil and not self.pendingParts and not self.pendingCar and not self.onFoot,
       repairFeedback = self.repairFeedback,
       insurance = self:insuranceView(),
@@ -4897,7 +4901,7 @@ function M.new(deps)
       vehicle = { model = fresh.vehicle and fresh.vehicle.model, config = self:savedVehicleConfig(),
         -- The car's name, for the start page before the car is back and for the car once it is.
         name = self:savedVehicleName(),
-        damage = self:savedVehicleDamage(), fuelLitres = fuelLitres,
+        damage = self:savedVehicleDamage(true), claim = self.savedVehicleClaim and self:savedVehicleClaim() or nil, fuelLitres = fuelLitres,
         value = (self:savedVehicleUsed() or (self.ownedParts and self.ownedParts.paid)) and self.ownedParts.value or nil, km = self:savedVehicleUsed() and self.ownedParts.km or nil,
         -- What the car is worth now with its parts (the Your truck card's value), for a server's
         -- leaderboard and the card before the car is back. Worked out again once it is.
@@ -5365,7 +5369,11 @@ function M.save() return safely(function()
   return saved
 end) end
 function M.requestRepairQuote() return safely(function() return ensure():requestRepairQuote() end) end
-function M.repairVehicle() return cabAction('workshop', function() return ensure():repairVehicle() end, 'repair') end
+-- choice: 'insurance' (a claim, 1 point) or 'full'; anything else repairs as quoted (crashCover.lua).
+function M.repairVehicle(choice)
+  if choice ~= 'insurance' and choice ~= 'full' then choice = nil end
+  return cabAction('workshop', function() return ensure():repairVehicle(choice) end, 'repair')
+end
 function M.buyParts() return safely(function() return ensure():buyParts() end) end
 function M.tourTravel(op)
   return safely(function() return ensure():tourTravel(op) end)
