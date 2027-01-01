@@ -2169,7 +2169,7 @@ test('Land Race and Leaderboard tab: copies the live page address, shows the rac
   for (const gone of ['Ship Day', 'Driving now', 'Live feed']) assert.ok(!panel.includes(gone), gone + ' is not on this tab')
   assert.ok(!panel.includes('fetch') && !panel.includes('checkServer'), 'nothing is fetched from the web')
   const st = { race: { win: 50, leader: 'Sam', leaderLand: 1.6 }, board: [{ rank: 1, name: 'Sam', wealth: 550950 }, { rank: 2, name: 'Me', wealth: 530800, mine: true }] }
-  assert.equal(a.scope.raceSummary(st), 'Sam leads with 1.6% of 50%')
+  assert.equal(a.scope.raceSummary(st), 'Sam leads with 1.60% of 50%')
   assert.equal(a.scope.boardSummary(st), "you're 2nd, $20,150 behind Sam")
   assert.equal(a.scope.boardSummary({ board: [{ rank: 1, name: 'Sam', wealth: 1000 }], me: { rank: 14, wealth: 400, mine: true } }), "you're 14th, $600 behind Sam")
   assert.equal(a.scope.boardSummary({ board: [{ rank: 1, name: 'Sam', wealth: 1000 }] }), 'Sam leads, $1,000')

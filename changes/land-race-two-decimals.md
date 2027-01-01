@@ -1,0 +1,1 @@
+- **The land race now shows every corp's share of Earth's land to two decimal places**, such as 14.87% instead of 14.9%, so a close race is easy to follow. This is on the Land Race tab, the Base tab, the Base map and the server's live page. Your saves still work.

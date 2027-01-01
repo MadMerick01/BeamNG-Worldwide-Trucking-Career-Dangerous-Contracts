@@ -2684,7 +2684,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.raceSummary = function (st) {
         var r = st && st.race
         if (!r || !r.leader) return 'nobody holds land yet'
-        return r.leader + ' leads with ' + r.leaderLand + '% of ' + r.win + '%'
+        return r.leader + ' leads with ' + Number(r.leaderLand || 0).toFixed(2) + '% of ' + r.win + '%'
       }
       // A land bar's width: the share against what wins, so the bar fills at the win.
       scope.landWidth = function (land, win) { return Math.max(1, Math.min(100, win > 0 ? land / win * 100 : 0)) + '%' }

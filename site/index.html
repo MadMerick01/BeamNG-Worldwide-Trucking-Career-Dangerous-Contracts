@@ -667,7 +667,7 @@ function renderRace() {
     var own = each[b.name] || []
     if (own.length > 1) {
       box2.appendChild(el('div', 'small muted', own.slice().sort(function (x, y) { return y.own - x.own })
-        .map(function (o) { return (text(o.town) || 'A town') + ' ' + o.own.toFixed(1) + '%' }).join(' \u00b7 ')))
+        .map(function (o) { return (text(o.town) || 'A town') + ' ' + o.own.toFixed(2) + '%' }).join(' \u00b7 ')))
     }
     var bar = el('div', 'bar')
     var fill = el('span')
@@ -676,7 +676,7 @@ function renderRace() {
     box2.appendChild(bar)
     li.appendChild(box2)
     // Each corp's land against the goal: "7.9% of 15%".
-    var share = el('span', 'num gold', b.land.toFixed(1) + '%')
+    var share = el('span', 'num gold', b.land.toFixed(2) + '%')
     if (win > 0) share.appendChild(el('span', 'muted', ' of ' + win + '%'))
     li.appendChild(share)
     list.appendChild(li)
@@ -694,12 +694,12 @@ function renderRace() {
       top.appendChild(el('span', 'plate', 'S' + count(w.season) + ' CHAMP'))
       box3.appendChild(top)
       box3.appendChild(el('div', 'small muted', [Array.isArray(w.members) && w.members.length ? 'with ' + w.members.map(text).join(', ') : '',
-        text(w.town), num(w.land) !== null ? w.land.toFixed(1) + '% of the land' + (w.why === 'time' ? ' when time ran out' : '') : '',
+        text(w.town), num(w.land) !== null ? w.land.toFixed(2) + '% of the land' + (w.why === 'time' ? ' when time ran out' : '') : '',
         w.at ? new Date(w.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : ''].filter(Boolean).join(' \u00b7 ')))
       var podium = Array.isArray(w.podium) ? w.podium.slice(0, 2) : []
       if (podium.length) {
         box3.appendChild(el('div', 'small', podium.map(function (q, i) {
-          return (i === 0 ? '2nd ' : '3rd ') + text(q.owner) + (Array.isArray(q.members) && q.members.length ? "'s corp" : '') + (num(q.land) !== null ? ' (' + q.land.toFixed(1) + '%)' : '')
+          return (i === 0 ? '2nd ' : '3rd ') + text(q.owner) + (Array.isArray(q.members) && q.members.length ? "'s corp" : '') + (num(q.land) !== null ? ' (' + q.land.toFixed(2) + '%)' : '')
         }).join(' \u00b7 ')))
       }
       li.appendChild(box3)
@@ -734,7 +734,7 @@ function renderPast() {
   var winner = corps[0]
   $('past-sub').textContent = [ended ? 'Ended ' + ended : '',
     winner ? 'won by ' + text(winner.owner) + (Array.isArray(winner.members) && winner.members.length ? "'s corp" : '')
-      + (num(winner.land) !== null ? ' with ' + winner.land.toFixed(1) + '% of the land' : '') + (shown.why === 'time' ? ' when time ran out' : '') : '',
+      + (num(winner.land) !== null ? ' with ' + winner.land.toFixed(2) + '% of the land' : '') + (shown.why === 'time' ? ' when time ran out' : '') : '',
     num(shown.truckers) ? count(shown.truckers) + (shown.truckers === 1 ? ' trucker' : ' truckers') : ''].filter(Boolean).join(' \u00b7 ')
   var records = $('past-records')
   clear(records)
@@ -766,7 +766,7 @@ function renderPast() {
     tr.appendChild(el('td', 'num wealth', money(t.wealth)))
     tr.appendChild(el('td', 'num', count(t.deliveries)))
     tr.appendChild(el('td', 'num hide-s', num(t.km) !== null ? count(t.km) : '\u2013'))
-    tr.appendChild(el('td', 'num hide-s gold', num(t.land) !== null ? t.land.toFixed(1) + '%' : '\u2013'))
+    tr.appendChild(el('td', 'num hide-s gold', num(t.land) !== null ? t.land.toFixed(2) + '%' : '\u2013'))
     body.appendChild(tr)
   })
   var list = $('past-corps')
@@ -781,7 +781,7 @@ function renderPast() {
       Array.isArray(c.towns) && c.towns.length ? c.towns.map(text).join(', ') : text(c.town),
       num(c.worth) ? money(c.worth) + (Array.isArray(c.members) && c.members.length ? ' together' : '') : ''].filter(Boolean).join(' \u00b7 ')))
     li.appendChild(box2)
-    li.appendChild(el('span', 'num gold', num(c.land) !== null ? c.land.toFixed(1) + '%' : '\u2013'))
+    li.appendChild(el('span', 'num gold', num(c.land) !== null ? c.land.toFixed(2) + '%' : '\u2013'))
     list.appendChild(li)
   })
   $('past-note').textContent = num(shown.truckers) > standings.length ? 'The top ' + standings.length + ' of ' + count(shown.truckers) + ' truckers, by wealth when the season ended.' : 'By wealth when the season ended.'
@@ -872,9 +872,9 @@ function renderMap() {
     if (Array.isArray(b.members) && b.members.length) pop.appendChild(el('div', '', 'Corp: ' + b.members.map(text).join(', ')))
     // This base's own land, and its corp's when it has more than one base.
     var several = counts[b.name] > 1
-    if (num(b.own) !== null) pop.appendChild(el('div', '', (several ? 'This base holds ' : 'Holds ') + b.own.toFixed(1) + "% of Earth's land"))
+    if (num(b.own) !== null) pop.appendChild(el('div', '', (several ? 'This base holds ' : 'Holds ') + b.own.toFixed(2) + "% of Earth's land"))
     if (land[b.name] !== undefined && (several || num(b.own) === null)) {
-      pop.appendChild(el('div', '', (several ? 'Corp total, ' + counts[b.name] + ' bases: ' : 'Holds ') + land[b.name].toFixed(1) + (several ? '%' : "% of Earth's land")))
+      pop.appendChild(el('div', '', (several ? 'Corp total, ' + counts[b.name] + ' bases: ' : 'Holds ') + land[b.name].toFixed(2) + (several ? '%' : "% of Earth's land")))
     }
     L.circle([b.latitude, b.longitude], { radius: baseKm(b) * 1000, color: turfColour(b.colour), weight: b.radiusKm >= 1599.5 ? 2 : 1, opacity: 0.35, dashArray: '3 5', fill: false, className: 'turf' }).bindPopup(pop).addTo(layer)
     L.circle([b.latitude, b.longitude], { radius: CORE_KM * 1000, stroke: false, fillColor: turfColour(b.colour), fillOpacity: 0.35 }).bindPopup(pop).addTo(layer)
