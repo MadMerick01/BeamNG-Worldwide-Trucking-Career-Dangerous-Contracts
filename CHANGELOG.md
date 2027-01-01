@@ -6,6 +6,14 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 590 · 1 Jan 2027
+
+- **The server page's map is now the centrepiece.** "Where everyone is" fills the width of the page, much taller, with a Full screen button. Zoom from the whole world to a region to a town, and more shows the closer you get: corp names and their land across the world, bases and borders in a region, and truckers' names and what they're doing in a town. Place names are now in English.
+- **The Truckers table lives inside the map.** It sits in a panel on the left, with its Wealth, World Tour, Jobs & licences and Driving now tabs. Click anyone to fly to them and open their card: wealth and rank, licence, cash, trucks, deliveries, rescues, World Tour progress, their corp, the nearest base and whose land they're on. Press the arrow to widen the panel for every column. The top three truckers wear a gold, silver or bronze badge on the map.
+- **The World Tour is on the map.** Its 23 checkpoints show as a route, with sea crossings dashed, and every trucker on the tour sits at their real progress. Click a dot for where they've got to, what's next, the road still to go and what the sponsor has paid.
+- **Click a base or anyone's land** to see the corp, its land share against the winning line, its members and the bases pushing on its border. The **Land race** tab beside Truckers lists every corp and flies to it, fading the others.
+- Buttons along the top show or hide Players, Land race, World Tour and Live feed, and recent deliveries pulse where they happened. Nothing changes in the game itself, and saves are untouched.
+
 ## Build 589 · 1 Jan 2027
 
 - **Insurance points are now used when you claim, not when you crash.** A crash costs no points. When you get a repair quote after a crash, the Repair drawer offers **Use insurance (1 point)** or **Pay in full**. One claim takes one point, however many crashes it fixes.
