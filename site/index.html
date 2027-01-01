@@ -248,6 +248,28 @@
   #map-scale i { display: block; height: 6px; border: 2px solid var(--muted); border-top: 0; margin-top: 2px; }
   #side:not(.shut) ~ #map-scale { left: 384px; }
   #side.wide:not(.shut) ~ #map-scale { display: none; }
+  #map-replay { position: absolute; left: 12px; right: 66px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; transition: left .35s, right .3s; }
+  #map-replay[hidden] { display: none; }
+  #side:not(.shut) ~ #map-replay { left: 384px; }
+  #side.wide:not(.shut) ~ #map-replay { left: min(704px, calc(100% - 330px)); }
+  #map-card:not([hidden]) ~ #map-replay { right: 354px; }
+  #mapbox.has-replay #map-scale { bottom: 92px; }
+  #mapbox.has-replay #map-card { max-height: calc(100% - 176px); }
+  #replay-play { flex: none; background: rgba(167, 229, 201, .14); color: var(--accent); }
+  #replay-play svg { fill: currentColor; stroke: none; }
+  #replay-play:disabled, #replay-slider:disabled { opacity: .35; cursor: default; }
+  #replay-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rp-top { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .rp-top b { font: 700 18px/1 'Barlow Condensed', Barlow, var(--font); color: var(--text); }
+  #replay-lead { overflow: hidden; text-overflow: ellipsis; }
+  #replay-lead em { font-style: normal; font-weight: 700; }
+  #replay-season { font: 600 14px Barlow, var(--font); color: var(--text); background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; min-height: 32px; cursor: pointer; }
+  #replay-season:focus-visible, #replay-now:focus-visible, #replay-slider:focus-visible { outline: 2px solid var(--accent); }
+  #replay-spark { height: 20px; width: 100%; display: block; }
+  #replay-slider { width: 100%; margin: 0; accent-color: var(--accent); height: 20px; cursor: pointer; }
+  #replay-now { flex: none; border: 1px solid var(--line); background: none; color: var(--text); border-radius: 9px; padding: 0 12px; min-height: 40px; font: 600 14px Barlow, var(--font); cursor: pointer; }
+  #replay-now:hover { border-color: var(--accent); }
+  #replay-now.on { border-color: var(--accent); color: var(--accent); background: rgba(167, 229, 201, .12); }
   #map-tip { position: absolute; z-index: 5; pointer-events: none; padding: 7px 11px; font-size: 14px; max-width: 280px; opacity: 0; transition: opacity .12s; transform: translate(-50%, calc(-100% - 14px)); }
   #map-tip.show { opacity: 1; }
   #map-tip small { display: block; color: var(--muted); font-size: 12.5px; }
@@ -266,6 +288,15 @@
     #map-zoom { bottom: auto; top: 176px; right: 8px; }
     #map-scale, #side:not(.shut) ~ #map-scale { left: 10px; }
     #side-wide { display: none; }
+    #map-replay, #side:not(.shut) ~ #map-replay, #map-card:not([hidden]) ~ #map-replay { left: 8px; right: 8px; bottom: 8px; padding: 6px 8px 6px 6px; gap: 8px; }
+    #side:not(.shut) ~ #map-replay, #map-card:not([hidden]) ~ #map-replay { display: none; }
+    #mapbox.has-replay #map-scale { bottom: 86px; }
+    #mapbox.has-replay #map-card { max-height: 60%; }
+    #replay-lead { display: none; }
+    .rp-top { gap: 6px; }
+    #replay-season { font-size: 13px; padding: 3px 2px; max-width: 116px; }
+    .rp-top b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
+    #replay-now { font-size: 13px; padding: 0 8px; }
   }
   @media (prefers-reduced-motion: reduce) { #side, #map-card, #map-tip, #map-toast { transition: none; } }
 </style>
@@ -320,10 +351,10 @@
         </div>
         <div class="seg glass" role="group" aria-label="Show on the map">
           <button type="button" class="lay" data-k="players" aria-pressed="true" title="Players: show or hide"><i></i><span class="tx">Players</span></button>
-          <button type="button" class="lay" data-k="race" aria-pressed="true" title="Land race: show or hide"><i></i><span class="tx">Land race</span></button>
-          <button type="button" class="lay" data-k="tour" aria-pressed="true" title="World Tour: show or hide" hidden><i></i><span class="tx">World Tour</span></button>
-          <button type="button" class="lay" data-k="trials" aria-pressed="true" title="Time trials: show or hide" hidden><i></i><span class="tx">Time trials</span></button>
-          <button type="button" class="lay" data-k="live" aria-pressed="true" title="Live feed: show or hide"><i></i><span class="tx">Live feed</span></button>
+          <button type="button" class="lay" data-k="race" aria-pressed="true" title="Land race: show or hide"><i></i><span class="tx">Land</span></button>
+          <button type="button" class="lay" data-k="tour" aria-pressed="true" title="World Tour: show or hide" hidden><i></i><span class="tx">Tour</span></button>
+          <button type="button" class="lay" data-k="trials" aria-pressed="true" title="Time trials: show or hide" hidden><i></i><span class="tx">Trials</span></button>
+          <button type="button" class="lay" data-k="live" aria-pressed="true" title="Live news: show or hide"><i></i><span class="tx">News</span></button>
         </div>
         <span class="map-sp"></span>
         <div class="map-tools glass">
@@ -369,6 +400,15 @@
       <div id="map-card" class="glass" role="dialog" aria-label="Details" hidden>
         <button type="button" class="mico" id="map-card-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         <div id="map-card-body"></div>
+      </div>
+      <div id="map-replay" class="glass" hidden>
+        <button type="button" class="mico" id="replay-play" aria-label="Play the season" title="Play the season"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="replay-play-icon" d="M8 5v14l11-7z"/></svg></button>
+        <div id="replay-mid">
+          <div class="rp-top"><select id="replay-season" aria-label="Season to replay"></select><b id="replay-day"></b><span id="replay-lead"></span></div>
+          <canvas id="replay-spark" aria-hidden="true"></canvas>
+          <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="Day of the season">
+        </div>
+        <button type="button" id="replay-now">Now</button>
       </div>
       <div id="map-tip" class="glass"></div>
       <div id="map-toast" class="glass" role="status"></div>
@@ -451,15 +491,19 @@
 // GitHub's API first: it has the newest copy as soon as the server sends it. It allows each visitor 60 reads an hour,
 // but asks again with the copy's version (no-cache), and an unchanged answer doesn't count. Past the limit, the raw
 // file, which GitHub can serve up to 5 minutes old.
-function statsUrls(repo, sample) {
+function statsUrls(repo, sample, file) {
+  file = file || 'status.json'
   return [
-    { url: 'https://api.github.com/repos/' + repo + '/contents/status.json?ref=main',
+    { url: 'https://api.github.com/repos/' + repo + '/contents/' + file + '?ref=main',
       headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-cache' },
-    { url: 'https://raw.githubusercontent.com/' + repo + '/main/status.json', bust: true },
+    { url: 'https://raw.githubusercontent.com/' + repo + '/main/' + file, bust: true },
     { url: sample, bust: true }
   ]
 }
 var STATS_URLS = statsUrls('MadMerick01/trucking-server-stats', 'status.json')
+var STATS_REPO = 'MadMerick01/trucking-server-stats'
+// The season replay's history.json comes from the same place (the sample beside the page only with the sample stats).
+var HISTORY_SAMPLE = 'history.json'
 // The map's own data beside the page (a guest's folder reads MadMerick's copy one level up).
 var MAP_DIR = 'map/'
 
@@ -485,7 +529,9 @@ var GUEST = (function () {
   if (!id) return null
   var g = GUESTS[id], inFolder = id === folder
   var here = function (file) { return inFolder ? file : id + '/' + file }
+  STATS_REPO = g.stats
   STATS_URLS = statsUrls(g.stats, inFolder ? '../status.json' : 'status.json')
+  HISTORY_SAMPLE = inFolder ? '../history.json' : 'history.json'
   if (inFolder) MAP_DIR = '../map/'
   document.title = g.name + ' · Worldwide Trucking Server'
   var hero = document.querySelector('.hero')
@@ -1151,7 +1197,8 @@ fromHash()
 // glance), Region (borders and bases) and Town (who's there and what's nearby). Players show by town only.
 var MAP = { ready: false, W: 0, H: 0, dpr: 1, T: null, paths: {}, feats: {}, coast: null, roads: null, places: [],
   layers: { players: true, race: true, trials: true, tour: true, live: true }, sel: null, hits: [], boxes: [], tags: [],
-  corps: [], bases: [], players: [], tour: [], tracks: [], pings: [], selCorp: null, fitted: false }
+  corps: [], liveCorps: [], bases: [], players: [], tour: [], tracks: [], pings: [], selCorp: null, fitted: false, fast: false,
+  shown: { tour: 0, tracks: 0 } }
 var CORE_KM = 100, EARTH_KM = 6371, RAD = Math.PI / 180
 var TURF_COLOURS = ['#f2c94c', '#56ccf2', '#f2994a', '#bb6bd9', '#6fcf97', '#eb5757', '#9b8cff', '#f78fb3', '#2d9cdb', '#27ae60']
 var TOUR_COLOUR = '#fb923c', SEA_COLOUR = '#56ccf2', PLAYER_COLOUR = '#6fcf97'
@@ -1204,12 +1251,22 @@ function mapData() {
   })
   corps.sort(function (a, b) { return b.land - a.land })
   corps.forEach(function (c, i) { c.rank = i + 1; c.colour = TURF_COLOURS[i % TURF_COLOURS.length]; c.rgb = hexRgb(c.colour) })
-  MAP.corps = corps
-  MAP.bases = [].concat.apply([], corps.map(function (c) { return c.bases }))
+  MAP.liveCorps = corps
   MAP.players = (Array.isArray(s.players) ? s.players : []).filter(validPoint)
   MAP.tour = hasTour() ? s.tour.filter(function (r) { return r && tourStop(text(r.stop)) >= 0 }).map(tourSpot) : []
   MAP.tracks = (s.trials && Array.isArray(s.trials.tracks) ? s.trials.tracks : []).filter(validPoint)
   MAP.pings = (Array.isArray(s.feed) ? s.feed : []).filter(function (e) { return e && e.kind !== 'mayday' && validPoint(e) }).slice(0, 12)
+  MAP.shown = { tour: MAP.tour.length, tracks: MAP.tracks.length }
+  // A day of the season replay: its corps instead, each in its colour for the season, and only the land race.
+  var frame = replayFrame()
+  if (frame) {
+    corps = replayCorps(frame)
+    corps.sort(function (a, b) { return b.land - a.land })
+    corps.forEach(function (c, i) { c.rank = i + 1; c.colour = REPLAY.colours[c.owner] || TURF_COLOURS[i % TURF_COLOURS.length]; c.rgb = hexRgb(c.colour) })
+    MAP.players = []; MAP.tour = []; MAP.tracks = []; MAP.pings = []
+  }
+  MAP.corps = corps
+  MAP.bases = [].concat.apply([], corps.map(function (c) { return c.bases }))
 }
 function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
 function corpOf(name) { return MAP.corps.filter(function (c) { return c.owner === name || c.members.indexOf(name) >= 0 })[0] || null }
@@ -1327,7 +1384,7 @@ function drawBase() {
   g.fillStyle = '#16232a'; fillGeo(g, close ? P.coast : P.land, close ? F.coast : F.land)
   g.shadowBlur = 0
   if (MAP.layers.race && MAP.bases.length) {
-    if (turfStale || !turfT) computeTurf(2)
+    if (turfStale || !turfT) computeTurf(MAP.fast ? 4 : 2)
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     var s = T.k / turfT.k
     g.drawImage(turfCanvas, T.x - turfT.x * s, T.y - turfT.y * s, turfCanvas.width * turfT.step * s, turfCanvas.height * turfT.step * s)
@@ -1776,8 +1833,10 @@ function renderSide() {
   var race = stats && stats.race, win = race && num(race.win)
   var head = $('side-race-head'), list = $('side-race-list')
   clear(list)
-  head.textContent = !MAP.corps.length ? 'No bases yet this season. Buy one for $250,000 and your corp\u2019s land shows here.'
-    : (win > 0 ? 'First corp to ' + win + '% of Earth\u2019s land wins. ' : '') + 'Leader: ' + MAP.corps[0].owner + '.'
+  var frame = replayFrame(), rs = replaySeason()
+  if (frame) win = seasonGoal(rs)
+  head.textContent = (frame ? 'Season ' + rs.season + ', day ' + frame.day + '. ' : '') + (!MAP.corps.length ? (frame ? 'No bases yet that day.' : 'No bases yet this season. Buy one for $250,000 and your corp\u2019s land shows here.')
+    : (win > 0 ? 'First corp to ' + win + '% of Earth\u2019s land wins. ' : '') + (frame && !isCurrentSeason(rs) && frame === rs.days[rs.days.length - 1] ? 'Winner: ' : 'Leader: ') + MAP.corps[0].owner + '.')
   MAP.corps.forEach(function (c) {
     var b = sideRow(list, function () { openCard({ type: 'corp', c: c }); mapFit(c.bases) }, MAP.selCorp === c)
     var l1 = el('div', 'l1'), sw = el('span', 'sw'); sw.style.color = c.colour
@@ -1792,7 +1851,11 @@ function renderSide() {
   $('side-tracks-head').textContent = !tracks.length ? 'No tracks this week yet.' : 'This week\u2019s tracks. Best three times when the week ends win prizes.'
   tracks.forEach(function (t) {
     var here = validPoint(t)
-    var b = sideRow(tl, function () { if (here) openCard({ type: 'track', key: text(t.name), t: t }, true); else mapToast('This track\u2019s place on the map comes with a server update.') }, isSel('track', text(t.name)))
+    var b = sideRow(tl, function () {
+      if (!here) return mapToast('This track doesn\u2019t say where it is on the map yet.')
+      if (replaying()) replayLive()
+      openCard({ type: 'track', key: text(t.name), t: t }, true)
+    }, isSel('track', text(t.name)))
     var l1 = el('div', 'l1'); l1.style.color = 'var(--gold)'; l1.appendChild(el('span', 'nm', text(t.name) || 'A track')); b.appendChild(l1)
     var best = Array.isArray(t.board) && t.board[0]
     b.appendChild(el('div', 'l2', (t.type === 'circuit' ? 'Circuit' : 'Sprint') + (num(t.km) !== null ? ' · ' + t.km.toFixed(1) + ' km' : '') + ' · ' + (best ? 'best ' + lapTime(best.time) + ' by ' + (text(best.name) || 'a trucker') : 'no times yet')))
@@ -1962,12 +2025,197 @@ function startMap() {
   }).catch(function () { $('map-load-text').textContent = 'The map could not load.' })
 }
 
+// ----- The season replay: the land race day by day, this season and past ones -----
+// The server keeps a picture of the land race each day and sends history.json beside status.json: { seasons: [ {
+// season, started, days: [ { day, corps: [ { owner, town, land, circles: [[latitude, longitude, km, town]] } ] } ] } ] },
+// the season now first. The bar under the map plays it; its last step for the season now is the live map.
+var REPLAY = { data: null, at: 0, season: null, i: 0, playing: false, timer: 0, colours: {} }
+var HISTORY_MS = 30 * 60 * 1000
+function loadHistory() {
+  if (!stats || Date.now() - REPLAY.at < HISTORY_MS) return
+  REPLAY.at = Date.now()
+  var urls = statsUrls(STATS_REPO, HISTORY_SAMPLE, 'history.json')
+  if (stats.sample !== true) urls = urls.slice(0, 2)
+  var tryAt = function (i) {
+    if (i >= urls.length) return
+    var source = urls[i]
+    var url = source.bust ? source.url + (source.url.indexOf('?') < 0 ? '?t=' : '&t=') + Date.now() : source.url
+    fetch(url, { cache: source.cache || 'no-store', headers: source.headers || {} })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json() })
+      .then(function (data) {
+        var seasons = cleanHistory(data)
+        if (!seasons.length) throw new Error('no history')
+        // Still at the end of the season being watched: stay at its end as new days come.
+        var was = replaySeason(), atEnd = !was || REPLAY.i >= replaySteps(was) - 1
+        REPLAY.data = seasons
+        var s = replaySeason()
+        if (s && atEnd && !REPLAY.playing) REPLAY.i = replaySteps(s) - 1
+        if (s) REPLAY.colours = replayColours(s)
+        renderMap()
+      })
+      .catch(function () { tryAt(i + 1) })
+  }
+  tryAt(0)
+}
+// Only what looks right: seasons by number, each day's corps with their circles.
+function cleanHistory(data) {
+  var out = []
+  ;(data && Array.isArray(data.seasons) ? data.seasons : []).forEach(function (s) {
+    if (!s || num(s.season) === null || !Array.isArray(s.days)) return
+    var days = s.days.filter(function (d) { return d && num(d.day) !== null && Array.isArray(d.corps) }).map(function (d) {
+      return { day: d.day, corps: d.corps.filter(function (c) { return c && Array.isArray(c.circles) }).map(function (c) {
+        return { owner: text(c.owner) || 'A trucker', town: text(c.town), land: num(c.land) || 0,
+          circles: c.circles.filter(function (p) { return Array.isArray(p) && validPoint({ latitude: p[0], longitude: p[1] }) && num(p[2]) > 0 }) }
+      }) }
+    })
+    if (days.length) out.push({ season: s.season, days: days })
+  })
+  return out
+}
+function replaySeason() { return REPLAY.data && REPLAY.data.filter(function (s) { return s.season === REPLAY.season })[0] || null }
+function isCurrentSeason(s) { return !!(s && stats && stats.season && s.season === num(stats.season.number)) }
+// The steps of a season: its days, then for the season now the live map.
+function replaySteps(s) { return s ? s.days.length + (isCurrentSeason(s) ? 1 : 0) : 0 }
+function replayFrame() {
+  var s = replaySeason()
+  return s && REPLAY.i < s.days.length && !(isCurrentSeason(s) && REPLAY.i === s.days.length) ? s.days[REPLAY.i] : null
+}
+function replaying() { return !!replayFrame() }
+// The corps of the day shown, shaped as mapData makes them from the live stats.
+function replayCorps(frame) {
+  return frame.corps.map(function (src) {
+    var c = { owner: src.owner, members: [], land: src.land, worth: null, bases: [] }
+    src.circles.forEach(function (p, j) {
+      var km = Math.min(20000, p[2])
+      c.bases.push({ corp: c, town: text(p[3]) || (j === 0 ? src.town : '') || 'A town', latitude: p[0], longitude: p[1], km: km, full: km >= 1599.5,
+        own: null, outpost: j > 0, u: unitVec(p[0], p[1]), cosR: Math.cos(Math.max(km, CORE_KM) / EARTH_KM) })
+    })
+    return c
+  }).filter(function (c) { return c.bases.length })
+}
+// Each corp keeps one colour all through a season's replay: its colour by land on the season's last day.
+function replayColours(s) {
+  var last = s.days[s.days.length - 1], list = isCurrentSeason(s) ? MAP.liveCorps.map(function (c) { return c.owner }) : last.corps.map(function (c) { return c.owner })
+  var out = {}
+  list.forEach(function (o, i) { out[o] = TURF_COLOURS[i % TURF_COLOURS.length] })
+  s.days.forEach(function (d) { d.corps.forEach(function (c) { if (!out[c.owner]) out[c.owner] = TURF_COLOURS[Object.keys(out).length % TURF_COLOURS.length] }) })
+  return out
+}
+function seasonGoal(s) {
+  if (isCurrentSeason(s)) return stats.race ? num(stats.race.win) : null
+  var past = (Array.isArray(stats.seasons) ? stats.seasons : []).filter(function (e) { return e && e.season === s.season })[0]
+  return past ? num(past.goal) : null
+}
+function renderReplay() {
+  var bar = $('map-replay'), seasons = REPLAY.data || []
+  bar.hidden = !seasons.length
+  $('mapbox').classList.toggle('has-replay', !bar.hidden)
+  if (!seasons.length) return
+  var pick = $('replay-season')
+  clear(pick)
+  seasons.forEach(function (s) {
+    var o = el('option', '', 'Season ' + s.season + (isCurrentSeason(s) ? ' · now' : ' · ended'))
+    o.value = String(s.season); pick.appendChild(o)
+  })
+  if (!replaySeason()) { REPLAY.season = seasons[0].season; REPLAY.i = replaySteps(seasons[0]) - 1; REPLAY.colours = replayColours(seasons[0]) }
+  pick.value = String(REPLAY.season)
+  var s = replaySeason()
+  REPLAY.i = Math.max(0, Math.min(REPLAY.i, replaySteps(s) - 1))
+  replayControls()
+}
+function replayControls() {
+  var s = replaySeason()
+  if (!s) return
+  var steps = replaySteps(s), frame = replayFrame(), live = !frame, lastDay = s.days[s.days.length - 1]
+  var slider = $('replay-slider')
+  slider.max = String(Math.max(0, steps - 1)); slider.value = String(REPLAY.i); slider.disabled = steps < 2
+  $('replay-play').disabled = steps < 2
+  var now = $('replay-now')
+  now.textContent = isCurrentSeason(s) ? 'Live' : 'Final day'
+  now.classList.toggle('on', REPLAY.i === steps - 1)
+  var day = live ? num(stats.season && stats.season.day) || lastDay.day : frame.day
+  $('replay-day').textContent = 'Day ' + day + (live ? ' · live' : !isCurrentSeason(s) && frame === lastDay ? ' · final day' : '')
+  var lead = $('replay-lead'), top = MAP.corps[0]
+  clear(lead)
+  if (!top) lead.textContent = 'No bases yet'
+  else {
+    lead.appendChild(document.createTextNode((!isCurrentSeason(s) && frame === lastDay ? 'Winner ' : 'Leader ')))
+    var who = el('em', '', top.owner); who.style.color = top.colour; lead.appendChild(who)
+    lead.appendChild(document.createTextNode(' ' + top.land.toFixed(1) + '%'))
+  }
+  drawSpark()
+}
+// The leader's share of the land each day, with the win line.
+function drawSpark() {
+  var s = replaySeason(), c = $('replay-spark'), w = c.clientWidth, h = c.clientHeight
+  if (!s || !w) return
+  var dpr = Math.min(2, window.devicePixelRatio || 1), g = c.getContext('2d')
+  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  var values = s.days.map(function (d) { return d.corps.reduce(function (m, x) { return Math.max(m, x.land) }, 0) })
+  if (isCurrentSeason(s)) values.push(MAP.liveCorps.length ? MAP.liveCorps[0].land : values[values.length - 1] || 0)
+  var goal = seasonGoal(s), top = Math.max(goal > 0 ? goal * 1.15 : 0, d3.max(values) * 1.15 || 1)
+  var x = function (i) { return 8 + (values.length < 2 ? 0 : i / (values.length - 1)) * (w - 16) }, y = function (v) { return h - 2 - v / top * (h - 4) }
+  if (goal > 0) { g.strokeStyle = 'rgba(242,201,76,.6)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, y(goal)); g.lineTo(w, y(goal)); g.stroke(); g.setLineDash([]) }
+  g.lineWidth = 1.5; g.strokeStyle = 'rgba(167,229,201,.35)'; g.beginPath()
+  values.forEach(function (v, i) { if (i) g.lineTo(x(i), y(v)); else g.moveTo(x(i), y(v)) }); g.stroke()
+  g.lineWidth = 2; g.strokeStyle = '#a7e5c9'; g.beginPath()
+  values.slice(0, REPLAY.i + 1).forEach(function (v, i) { if (i) g.lineTo(x(i), y(v)); else g.moveTo(x(i), y(v)) }); g.stroke()
+  g.fillStyle = '#a7e5c9'; g.beginPath(); g.arc(x(REPLAY.i), y(values[REPLAY.i] || 0), 3, 0, 7); g.fill()
+}
+function replayTo(i) {
+  var s = replaySeason()
+  if (!s) return
+  REPLAY.i = Math.max(0, Math.min(i, replaySteps(s) - 1))
+  renderMap()
+}
+// Back to the live map: the season now, at its end.
+function replayLive() {
+  replayStop()
+  var s = (REPLAY.data || []).filter(isCurrentSeason)[0]
+  if (s) { REPLAY.season = s.season; REPLAY.i = replaySteps(s) - 1; REPLAY.colours = replayColours(s) }
+  renderMap()
+}
+function replayStop() {
+  REPLAY.playing = false; clearInterval(REPLAY.timer)
+  $('replay-play-icon').setAttribute('d', 'M8 5v14l11-7z')
+  $('replay-play').setAttribute('aria-label', 'Play the season')
+  if (MAP.fast) { MAP.fast = false; turfStale = true; drawBase() }
+}
+function replayPlay() {
+  var s = replaySeason()
+  if (REPLAY.playing) return replayStop()
+  if (!s || replaySteps(s) < 2) return
+  REPLAY.playing = true; MAP.fast = true
+  $('replay-play-icon').setAttribute('d', 'M7 5h4v14H7zM13 5h4v14h-4z')
+  $('replay-play').setAttribute('aria-label', 'Pause')
+  if (REPLAY.i >= replaySteps(s) - 1) replayTo(0)
+  var wait = Math.max(120, Math.min(700, 9000 / replaySteps(s)))
+  REPLAY.timer = setInterval(function () {
+    if (REPLAY.i >= replaySteps(replaySeason()) - 1) return replayStop()
+    replayTo(REPLAY.i + 1)
+  }, wait)
+}
+$('replay-play').addEventListener('click', replayPlay)
+$('replay-slider').addEventListener('input', function () { MAP.fast = true; replayTo(+this.value) })
+$('replay-slider').addEventListener('change', function () { if (!REPLAY.playing && MAP.fast) replayStop() })
+$('replay-now').addEventListener('click', function () { replayStop(); var s = replaySeason(); if (s) replayTo(replaySteps(s) - 1) })
+$('replay-season').addEventListener('change', function () {
+  replayStop()
+  REPLAY.season = +this.value
+  var s = replaySeason()
+  REPLAY.i = replaySteps(s) - 1
+  REPLAY.colours = replayColours(s)
+  closeCard()
+  renderMap()
+  if (!isCurrentSeason(s)) mapToast('Season ' + s.season + ': press play to watch its land race grow, or drag the bar to any day.')
+})
+
 // Each refresh: new stats on the map, the list and any open card, keeping where the viewer has moved to.
 function renderMap() {
   mapData()
   var trackButton = document.querySelector('#mapbox .lay[data-k="trials"]'), tourButton = document.querySelector('#mapbox .lay[data-k="tour"]')
-  trackButton.hidden = !MAP.tracks.length
-  tourButton.hidden = !MAP.tour.length
+  trackButton.hidden = !MAP.shown.tracks
+  tourButton.hidden = !MAP.shown.tour
   if (MAP.sel) {
     var s = MAP.sel
     if (s.type === 'base' || s.type === 'corp') {
@@ -1979,11 +2227,14 @@ function renderMap() {
     } else if (s.type === 'tour') MAP.sel.t = MAP.tour.filter(function (t) { return t.name === s.key })[0]
     else if (s.type === 'player') MAP.sel.p = MAP.players.filter(function (p) { return text(p.name) === s.key })[0] || null
     if (MAP.sel && MAP.sel.type === 'tour' && !MAP.sel.t) closeCard()
+    if (MAP.sel && replaying() && (MAP.sel.type === 'tour' || MAP.sel.type === 'track')) closeCard()
   }
   turfStale = true
   startMap()
   if (MAP.ready) { drawBase(); if (MAP.sel) openCard(MAP.sel) }
   renderSide()
+  renderReplay()
+  loadHistory()
 }
 
 function render() {
