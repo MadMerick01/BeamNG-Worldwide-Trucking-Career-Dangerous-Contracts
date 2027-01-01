@@ -41,6 +41,8 @@ class SiteTest(unittest.TestCase):
 
     def test_past_seasons_show_final_standings_and_records(self):
         self.assertIn('id="past"', self.html)
+        self.assertIn('id="past-link" href="#past" hidden', self.html, 'a Past seasons link beside Truckers')
+        self.assertGreater(self.html.index('id="past"'), self.html.index('id="join"'), 'the card is at the bottom of the page')
         script = self.html[self.html.rindex('<script>'):]
         for field in ('stats.seasons', 'standings', 'records', 'corps', 'renderPast()'):
             self.assertIn(field, script)
