@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Worldwide Trucking Server</title>
 <meta name="description" content="What's happening on MadMerick's Worldwide Trucking Career multiplayer server for BeamNG.Earth: who's driving, the season leaderboard, the World Tour, deliveries and the land race.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@1,800&display=swap">
 <style>
   :root {
     --bg: #0c1318; --panel: #121c22; --line: #24343c; --text: #f2f6f5; --muted: #9fb0ac; --faint: #6f7f7b;
@@ -83,7 +84,6 @@
   .trials .standings .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .muted { color: var(--muted); }
   .small { font-size: 13px; }
-  #map { height: 340px; border-radius: 8px; background: #0a1014; }
   ul.list { list-style: none; margin: 0; padding: 0; }
   ul.list li { padding: 7px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: baseline; }
   ul.list li:last-child { border-bottom: none; }
@@ -162,13 +162,112 @@
      stay easy to read. The panels keep their solid colours over it. */
   body.photo { background: #0c1318; }
   body.photo::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(8, 12, 16, .55) 0%, rgba(8, 12, 16, .72) 45%, rgba(8, 12, 16, .85) 100%), var(--page-photo) center / cover no-repeat; }
-  #map.far .base-tag { display: none; }
-  .leaflet-container { font: inherit; background: #1b2226; }
-  .turf { filter: drop-shadow(0 0 3px rgba(242, 201, 76, .7)); }
-  .leaflet-tooltip.base-tag { background: var(--tag); color: #fff; border: 1.5px solid var(--gold); border-radius: 6px; padding: 3px 9px; font: 700 13px/1.4 var(--font); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); white-space: nowrap; }
-  .leaflet-tooltip.base-tag::before { border-top-color: var(--gold); }
-  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85); }
-  .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
+  /* The map: full width, drawn on the page, with glass panels over it. */
+  .where { padding: 0; overflow: hidden; }
+  #mapbox { position: relative; height: min(80vh, 780px); min-height: 540px; background: #081116; user-select: none; -webkit-user-select: none; touch-action: none; font-family: Barlow, var(--font); }
+  #mapbox.big { position: fixed; inset: 0; height: auto; min-height: 0; z-index: 50; border-radius: 0; }
+  #map-base, #map-over { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #map-over { cursor: grab; }
+  #map-over.drag { cursor: grabbing; }
+  #map-over.hand { cursor: pointer; }
+  .glass { background: rgba(12, 20, 25, .8); backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3); border: 1px solid rgba(167, 229, 201, .18); border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+  #map-top { position: absolute; left: 12px; right: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; pointer-events: none; z-index: 3; }
+  #map-top > * { pointer-events: auto; }
+  #map-title { padding: 9px 14px; }
+  #map-title h2 { margin: 0; font: italic 800 22px/1 'Barlow Condensed', var(--head); letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+  .seg { display: flex; padding: 4px; gap: 2px; }
+  .seg button { border: 0; background: none; padding: 6px 12px; min-height: 36px; border-radius: 8px; font: 600 14px/1 Barlow, var(--font); color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 7px; }
+  .seg button:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
+  .seg button:focus-visible, .mico:focus-visible, #side .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .seg .lv.on { background: rgba(167, 229, 201, .16); color: var(--accent); }
+  .lay i { width: 10px; height: 10px; border-radius: 3px; border: 2px solid currentColor; opacity: .5; }
+  .lay[aria-pressed="true"] i { background: currentColor; opacity: 1; }
+  .lay[data-k=players] { --c: #6fcf97; } .lay[data-k=race] { --c: #56ccf2; } .lay[data-k=trials] { --c: #f2c94c; } .lay[data-k=tour] { --c: #fb923c; } .lay[data-k=live] { --c: #f78fb3; }
+  .lay[aria-pressed="true"] { color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+  .lay[hidden] { display: none; }
+  .map-sp { flex: 1; }
+  .mico { width: 44px; height: 44px; border: 0; border-radius: 10px; display: grid; place-items: center; cursor: pointer; background: none; color: var(--text); }
+  .mico:hover, .mico[aria-pressed="true"] { background: rgba(255, 255, 255, .08); }
+  .mico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .map-tools { display: flex; padding: 2px; }
+  #side { position: absolute; left: 12px; top: 76px; bottom: 12px; width: 360px; display: flex; flex-direction: column; z-index: 2; transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .35s, width .3s; }
+  #side.wide { width: min(680px, calc(100% - 100px)); }
+  #side.shut { transform: translateX(-110%); opacity: 0; pointer-events: none; }
+  #side:not(.wide) .hide-s { display: none; }
+  #side:not(.wide) .tour-bar { min-width: 0; }
+  #side:not(.wide) .tour-bar .bar { display: none; }
+  .side-tabs { display: flex; gap: 4px; padding: 8px 8px 0; align-items: center; }
+  .side-tabs button[data-side] { flex: 1; border: 0; background: none; padding: 8px 4px; border-radius: 8px; min-height: 40px; font: 700 15px/1 Barlow, var(--font); color: var(--muted); cursor: pointer; }
+  .side-tabs button[aria-selected="true"] { background: rgba(255, 255, 255, .07); color: var(--text); }
+  .side-pane { flex: 1; overflow: auto; padding: 8px 10px 10px; scrollbar-width: thin; min-height: 0; }
+  .side-pane[hidden] { display: none; }
+  #truckers .tabs { margin-bottom: 6px; }
+  #truckers .tab { padding: 3px 10px; }
+  #truckers .find { width: 100%; margin: 4px 0 0; font-size: 16px; padding: 6px 12px; }
+  #truckers table { font-size: 14px; }
+  #truckers tr.pick { cursor: pointer; }
+  #truckers tr.pick:hover td, #truckers tr.sel td { background: rgba(255, 255, 255, .05); }
+  #truckers .note { font-size: 12px; }
+  .side-head { font-size: 13px; color: var(--muted); padding: 2px 2px 8px; }
+  #side .past-link { margin: 0 0 0 4px; }
+  #side .row { display: block; width: 100%; text-align: left; border: 0; background: none; color: var(--text); padding: 9px 10px; border-radius: 9px; cursor: pointer; font: inherit; }
+  #side .row:hover, #side .row.sel { background: rgba(255, 255, 255, .06); }
+  .row .l1 { display: flex; align-items: center; gap: 8px; font-weight: 600; white-space: nowrap; }
+  .row .l1 .nm { overflow: hidden; text-overflow: ellipsis; }
+  .row .l1 em { font-style: normal; margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .row .l2 { font-size: 13px; color: var(--muted); margin-top: 1px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 4px; flex: none; background: currentColor; box-shadow: 0 0 10px currentColor; }
+  .mbar { position: relative; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); margin-top: 7px; }
+  .mbar b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: currentColor; box-shadow: 0 0 8px currentColor; }
+  .mbar s { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--gold); border-radius: 2px; }
+  .mbar i { position: absolute; top: -3px; bottom: -3px; width: 1px; background: #fb923c; opacity: .7; }
+  #map-card { position: absolute; right: 12px; top: 76px; width: 330px; max-height: calc(100% - 100px); overflow: auto; z-index: 4; padding: 16px 16px 14px; }
+  #map-card[hidden] { display: none; }
+  #map-card-close { position: absolute; right: 6px; top: 6px; }
+  #map-card h3 { margin: 0 40px 2px 0; font: 700 26px/1.05 'Barlow Condensed', Barlow, var(--font); display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+  #map-card h3 .on-dot { margin: 0; }
+  #map-card .sub { color: var(--muted); font-size: 14px; }
+  #map-card .sub.gap { margin-top: 6px; }
+  #map-card .big { display: flex; align-items: flex-end; gap: 10px; margin-top: 12px; }
+  #map-card .big b { font: 700 42px/1 'Barlow Condensed', Barlow, var(--font); font-variant-numeric: tabular-nums; }
+  #map-card .big span { color: var(--muted); font-size: 14px; padding-bottom: 5px; }
+  #map-card .kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 14px 0 4px; font-size: 15px; }
+  #map-card .kv dt { color: var(--muted); }
+  #map-card .kv dd { margin: 0; font-weight: 600; text-align: right; }
+  #map-card h4 { margin: 14px 0 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
+  #map-card .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  #map-card .chips button { border: 1px solid var(--line); background: rgba(255, 255, 255, .03); color: var(--text); border-radius: 99px; padding: 5px 11px; font: 13px Barlow, var(--font); cursor: pointer; min-height: 32px; }
+  #map-card .chips button:hover { border-color: var(--accent); }
+  #map-card .act { display: flex; gap: 8px; margin-top: 14px; }
+  #map-card .act button { flex: 1; min-height: 42px; border-radius: 9px; border: 1px solid var(--accent); background: rgba(167, 229, 201, .12); color: var(--accent); font: 700 15px Barlow, var(--font); cursor: pointer; }
+  #map-card .act button.alt { border-color: var(--line); background: none; color: var(--text); }
+  #map-card .act button:hover { background: rgba(167, 229, 201, .22); }
+  #map-card .samp { margin-top: 12px; font-size: 12.5px; color: var(--faint); }
+  #map-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; z-index: 2; padding: 2px; }
+  #map-scale { position: absolute; left: 12px; bottom: 14px; z-index: 1; font-size: 12px; color: var(--muted); pointer-events: none; transition: left .35s; }
+  #map-scale i { display: block; height: 6px; border: 2px solid var(--muted); border-top: 0; margin-top: 2px; }
+  #side:not(.shut) ~ #map-scale { left: 384px; }
+  #side.wide:not(.shut) ~ #map-scale { display: none; }
+  #map-tip { position: absolute; z-index: 5; pointer-events: none; padding: 7px 11px; font-size: 14px; max-width: 280px; opacity: 0; transition: opacity .12s; transform: translate(-50%, calc(-100% - 14px)); }
+  #map-tip.show { opacity: 1; }
+  #map-tip small { display: block; color: var(--muted); font-size: 12.5px; }
+  #map-toast { position: absolute; left: 50%; top: 80px; transform: translate(-50%, -10px); z-index: 6; padding: 10px 16px; font-size: 14px; opacity: 0; transition: .25s; pointer-events: none; max-width: 90%; }
+  #map-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #map-load { position: absolute; inset: 0; display: grid; place-items: center; z-index: 7; background: #081116; color: var(--muted); }
+  #map-load[hidden] { display: none; }
+  .map-foot { padding: 8px 14px 10px; }
+  @media (max-width: 1100px) { .seg .lay .tx { display: none; } }
+  @media (max-width: 760px) {
+    #mapbox { height: 82vh; }
+    .seg .lv { padding: 6px 9px; }
+    #side, #side.wide { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; height: 55%; }
+    #side.shut { transform: translateY(120%); }
+    #map-card { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 60%; }
+    #map-zoom { bottom: auto; top: 176px; right: 8px; }
+    #map-scale, #side:not(.shut) ~ #map-scale { left: 10px; }
+    #side-wide { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #side, #map-card, #map-tip, #map-toast { transition: none; } }
 </style>
 </head>
 <body>
@@ -208,24 +307,75 @@
     <div class="tile"><div class="label">Season</div><div class="value" id="t-season">&ndash;</div></div>
   </div>
 
-  <section id="truckers">
-    <h2 class="head-row">Truckers <a class="past-link" id="past-link" href="#past" hidden>Past seasons &darr;</a></h2>
-    <div class="tabs">
-      <div class="tab-row" role="tablist" aria-label="Show truckers by">
-        <button type="button" class="btn tab" role="tab" data-tab="wealth" aria-selected="true">Wealth</button>
-        <button type="button" class="btn tab" role="tab" data-tab="tour" aria-selected="false" hidden>World Tour</button>
-        <button type="button" class="btn tab" role="tab" data-tab="jobs" aria-selected="false">Jobs &amp; licences</button>
-        <button type="button" class="btn tab" role="tab" data-tab="online" aria-selected="false">Driving now</button>
+  <section class="where" id="where">
+    <div id="mapbox" aria-label="World map of where the truckers are, the land race, the World Tour and the time trial tracks">
+      <canvas id="map-base"></canvas>
+      <canvas id="map-over"></canvas>
+      <div id="map-top">
+        <div id="map-title" class="glass"><h2>Where everyone is</h2></div>
+        <div class="seg glass" role="group" aria-label="Zoom level">
+          <button type="button" class="lv on" data-lv="0">World</button>
+          <button type="button" class="lv" data-lv="1">Region</button>
+          <button type="button" class="lv" data-lv="2">Town</button>
+        </div>
+        <div class="seg glass" role="group" aria-label="Show on the map">
+          <button type="button" class="lay" data-k="players" aria-pressed="true" title="Players: show or hide"><i></i><span class="tx">Players</span></button>
+          <button type="button" class="lay" data-k="race" aria-pressed="true" title="Land race: show or hide"><i></i><span class="tx">Land race</span></button>
+          <button type="button" class="lay" data-k="tour" aria-pressed="true" title="World Tour: show or hide" hidden><i></i><span class="tx">World Tour</span></button>
+          <button type="button" class="lay" data-k="trials" aria-pressed="true" title="Time trials: show or hide" hidden><i></i><span class="tx">Time trials</span></button>
+          <button type="button" class="lay" data-k="live" aria-pressed="true" title="Live feed: show or hide"><i></i><span class="tx">Live feed</span></button>
+        </div>
+        <span class="map-sp"></span>
+        <div class="map-tools glass">
+          <button type="button" class="mico" id="side-toggle" title="Show or hide the list" aria-label="Show or hide the list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+          <button type="button" class="mico" id="map-full" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
       </div>
-      <input type="search" class="find" id="find" placeholder="Find a trucker" aria-label="Find a trucker by name" autocomplete="off">
+      <aside id="side" class="glass">
+        <div class="side-tabs" role="tablist" aria-label="List">
+          <button type="button" role="tab" data-side="truckers" aria-selected="true">Truckers</button>
+          <button type="button" role="tab" data-side="race" aria-selected="false">Land race</button>
+          <button type="button" role="tab" data-side="tracks" aria-selected="false">Tracks</button>
+          <button type="button" class="mico" id="side-wide" title="More columns" aria-label="Show more columns" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6M4 6v12"/></svg></button>
+        </div>
+        <div class="side-pane" id="side-truckers">
+          <a class="past-link" id="past-link" href="#past" hidden>Past seasons &darr;</a>
+      <div id="truckers">
+        <div class="tabs">
+          <div class="tab-row" role="tablist" aria-label="Show truckers by">
+            <button type="button" class="btn tab" role="tab" data-tab="wealth" aria-selected="true">Wealth</button>
+            <button type="button" class="btn tab" role="tab" data-tab="tour" aria-selected="false" hidden>World Tour</button>
+            <button type="button" class="btn tab" role="tab" data-tab="jobs" aria-selected="false">Jobs &amp; licences</button>
+            <button type="button" class="btn tab" role="tab" data-tab="online" aria-selected="false">Driving now</button>
+          </div>
+          <input type="search" class="find" id="find" placeholder="Find a trucker" aria-label="Find a trucker by name" autocomplete="off">
+        </div>
+        <div class="board-wrap"><table>
+          <thead id="truckers-head"></thead>
+          <tbody id="truckers-body"><tr><td class="empty">No careers yet.</td></tr></tbody>
+        </table></div>
+        <p class="note" id="truckers-note"></p>
+      </div>
+        </div>
+        <div class="side-pane" id="side-race" hidden><div class="side-head" id="side-race-head"></div><div id="side-race-list"></div></div>
+        <div class="side-pane" id="side-tracks" hidden><div class="side-head" id="side-tracks-head"></div><div id="side-tracks-list"></div></div>
+      </aside>
+      <div id="map-scale"><span id="map-scale-text"></span><i id="map-scale-bar"></i></div>
+      <div id="map-zoom" class="glass">
+        <button type="button" class="mico" id="map-in" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button type="button" class="mico" id="map-out" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <button type="button" class="mico" id="map-home" aria-label="Whole world" title="Whole world"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c3 3 3 13 0 16M12 4c-3 3-3 13 0 16"/></svg></button>
+      </div>
+      <div id="map-card" class="glass" role="dialog" aria-label="Details" hidden>
+        <button type="button" class="mico" id="map-card-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div id="map-card-body"></div>
+      </div>
+      <div id="map-tip" class="glass"></div>
+      <div id="map-toast" class="glass" role="status"></div>
+      <div id="map-load"><span id="map-load-text">Loading the map&hellip;</span></div>
     </div>
-    <div class="board-wrap"><table>
-      <thead id="truckers-head"></thead>
-      <tbody id="truckers-body"><tr><td class="empty">No careers yet.</td></tr></tbody>
-    </table></div>
-    <p class="note" id="truckers-note"></p>
+    <div class="map-foot small muted">Towns only, never exact positions. Scroll or pinch to zoom, drag to move, and click anyone or anything for details. Map data from Natural Earth.</div>
   </section>
-
   <div class="grid">
     <div>
       <section class="watch" id="watch-card" hidden aria-live="polite">
@@ -241,11 +391,6 @@
           <a class="small" id="watch-google" target="_blank" rel="noopener">Open in Google Maps</a>
         </div>
         <div class="note">Updates every 6 seconds while they drive.</div>
-      </section>
-      <section>
-        <h2>Where everyone is</h2>
-        <div id="map" role="img" aria-label="World map of the towns where players are driving and the player bases"></div>
-        <div class="small muted" style="margin-top:6px;">Towns only, never exact positions. Press Street View under Driving now to see the road a player is on.</div>
       </section>
       <section>
         <h2>Live feed</h2>
@@ -297,7 +442,8 @@
   <footer>Updated <span id="updated">&ndash;</span> &middot; Refreshes every minute &middot; <a id="footer-mod" href="https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts">Worldwide Trucking Career</a> by MadMerick</footer>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script>
 'use strict'
 // Where the live stats come from: the server sends status.json to the trucking-server-stats repo (its own repo, so the
@@ -314,6 +460,8 @@ function statsUrls(repo, sample) {
   ]
 }
 var STATS_URLS = statsUrls('MadMerick01/trucking-server-stats', 'status.json')
+// The map's own data beside the page (a guest's folder reads MadMerick's copy one level up).
+var MAP_DIR = 'map/'
 
 // Guest servers: other owners' servers that run the career, each with a page of its own in a folder named after it
 // (site/hammerlane/, which the Server page workflow fills with a copy of this page). The page keeps MadMerick's coffee
@@ -338,6 +486,7 @@ var GUEST = (function () {
   var g = GUESTS[id], inFolder = id === folder
   var here = function (file) { return inFolder ? file : id + '/' + file }
   STATS_URLS = statsUrls(g.stats, inFolder ? '../status.json' : 'status.json')
+  if (inFolder) MAP_DIR = '../map/'
   document.title = g.name + ' · Worldwide Trucking Server'
   var hero = document.querySelector('.hero')
   hero.classList.remove('wide')
@@ -358,7 +507,6 @@ var STALE_MS = 15 * 60000
 var stats = null
 // Sample data is replayed as if it were sent just now, so its countdown and times read naturally.
 var shift = 0
-var map = null, layer = null
 
 function $(id) { return document.getElementById(id) }
 function text(value) { return value === null || value === undefined ? '' : String(value) }
@@ -796,123 +944,6 @@ function renderPast() {
   if (first && location.hash === '#past') box.scrollIntoView()
 }
 
-// Turf, the same rule as the game: a spot inside several circles belongs to the base with the smallest distance ÷ radius,
-// so the bigger circle pushes the shared border towards the smaller one, and everything within CORE_KM of a base is
-// always its own. Circles reach thousands of km, so the map is shaded square by square with real distances on the globe.
-var CORE_KM = 100
-var TURF_COLOURS = ['#f2c94c', '#56ccf2', '#f2994a', '#bb6bd9', '#6fcf97', '#eb5757', '#9b8cff', '#f78fb3', '#2d9cdb', '#27ae60']
-function baseKm(b) { return Math.min(20000, Number(b.radiusKm)) }
-function kmBetween(a, b) {
-  var r = Math.PI / 180, dLat = (b.latitude - a.latitude) * r, dLon = (b.longitude - a.longitude) * r
-  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.latitude * r) * Math.cos(b.latitude * r) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
-  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)))
-}
-function turfOf(bases, p) {
-  var best = -1, bestScore = Infinity
-  for (var i = 0; i < bases.length; i++) {
-    var km = kmBetween(bases[i], p), r = baseKm(bases[i])
-    if (km <= CORE_KM) return i
-    if (km <= r && km / r < bestScore) { best = i; bestScore = km / r }
-  }
-  return best
-}
-function turfColour(i) { return TURF_COLOURS[i % TURF_COLOURS.length] }
-// A map layer shading every 2 px square in the colour of whose turf its middle is. A square on the edge of its turf (next
-// to another base's turf or nobody's) is drawn solid, so each base's real border, after its neighbours push it back,
-// is a bright line and the turf inside it a light shade.
-function turfLayer(bases) {
-  var Shade = L.GridLayer.extend({
-    createTile: function (coords) {
-      var tile = document.createElement('canvas'), size = this.getTileSize(), step = 2
-      tile.width = size.x; tile.height = size.y
-      var g = tile.getContext('2d'), origin = coords.scaleBy(size)
-      // Whose turf each square is, with one square more all round so borders on the tile's edge are found too.
-      var w = size.x / step + 2, h = size.y / step + 2, own = new Int16Array(w * h)
-      for (var j = 0; j < h; j++) {
-        for (var k = 0; k < w; k++) {
-          var ll = map.unproject(origin.add([(k - 1) * step + step / 2, (j - 1) * step + step / 2]), coords.z)
-          own[j * w + k] = turfOf(bases, { latitude: ll.lat, longitude: ll.lng })
-        }
-      }
-      for (j = 1; j < h - 1; j++) {
-        for (k = 1; k < w - 1; k++) {
-          var i = own[j * w + k]
-          if (i < 0) continue
-          var edge = own[j * w + k - 1] !== i || own[j * w + k + 1] !== i || own[(j - 1) * w + k] !== i || own[(j + 1) * w + k] !== i
-          g.globalAlpha = edge ? 1 : 0.22
-          g.fillStyle = turfColour(bases[i].colour)
-          g.fillRect((k - 1) * step, (j - 1) * step, step, step)
-        }
-      }
-      return tile
-    }
-  })
-  return new Shade({ zIndex: 2 })
-}
-
-function renderMap() {
-  if (typeof L === 'undefined') { $('map').textContent = 'The map could not load.'; return }
-  if (!map) {
-    map = L.map('map', { worldCopyJump: true, scrollWheelZoom: false }).setView([20, 0], 2)
-    // OpenStreetMap's own tiles: no key or account (CARTO's now ask for one), credited as its tile policy asks.
-    // They are light; the .leaflet-tile-pane filter above darkens them to match the page.
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 12,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    }).addTo(map)
-    layer = L.layerGroup().addTo(map)
-    // Base tags only once zoomed in on a region: across the whole world they'd pile up on each other.
-    var far = function () { $('map').classList.toggle('far', map.getZoom() < 5) }
-    map.on('zoomend', far); far()
-  }
-  layer.clearLayers()
-  var points = []
-  // Bases of operations: each owner's turf shaded in their colour with its real border bright (a bigger neighbour
-  // pushes the border), the full circle as a faint dashed line, and its 100 km core.
-  var bases = (stats && Array.isArray(stats.bases) ? stats.bases : []).filter(function (b) { return validPoint(b) && Number(b.radiusKm) > 0 })
-  // One colour for each owner: a corp's further bases (outposts, the land race) share it.
-  var owners = {}
-  bases.forEach(function (b) { if (owners[b.name] === undefined) owners[b.name] = Object.keys(owners).length; b.colour = owners[b.name] })
-  var land = {}, counts = {}
-  bases.forEach(function (b) { if (num(b.land) !== null) land[b.name] = b.land; counts[b.name] = (counts[b.name] || 0) + 1 })
-  if (bases.length) turfLayer(bases).addTo(layer)
-  bases.forEach(function (b) {
-    var pop = el('div'); pop.appendChild(el('b', '', text(b.name) + "'s base")); pop.appendChild(el('div', '', (text(b.town) || 'A town') + ', ' + Math.round(b.radiusKm).toLocaleString('en') + ' km circle' + (b.radiusKm >= 1599.5 ? ' (full size)' : '')))
-    if (Array.isArray(b.members) && b.members.length) pop.appendChild(el('div', '', 'Corp: ' + b.members.map(text).join(', ')))
-    // This base's own land, and its corp's when it has more than one base.
-    var several = counts[b.name] > 1
-    if (num(b.own) !== null) pop.appendChild(el('div', '', (several ? 'This base holds ' : 'Holds ') + b.own.toFixed(2) + "% of Earth's land"))
-    if (land[b.name] !== undefined && (several || num(b.own) === null)) {
-      pop.appendChild(el('div', '', (several ? 'Corp total, ' + counts[b.name] + ' bases: ' : 'Holds ') + land[b.name].toFixed(2) + (several ? '%' : "% of Earth's land")))
-    }
-    L.circle([b.latitude, b.longitude], { radius: baseKm(b) * 1000, color: turfColour(b.colour), weight: b.radiusKm >= 1599.5 ? 2 : 1, opacity: 0.35, dashArray: '3 5', fill: false, className: 'turf' }).bindPopup(pop).addTo(layer)
-    L.circle([b.latitude, b.longitude], { radius: CORE_KM * 1000, stroke: false, fillColor: turfColour(b.colour), fillOpacity: 0.35 }).bindPopup(pop).addTo(layer)
-    // A dark tag with a gold edge over each base: "Sam's base · 41 km", as on the Magnate update banner.
-    var tag = el('span', '', text(b.name) + "'s base · "); tag.appendChild(el('span', 'gold', Math.round(b.radiusKm).toLocaleString('en') + ' km'))
-    L.circleMarker([b.latitude, b.longitude], { radius: 4, stroke: false, fillColor: '#f2c94c', fillOpacity: 1 })
-      .bindTooltip(tag, { permanent: true, direction: 'top', offset: [0, -6], className: 'base-tag' }).bindPopup(pop).addTo(layer)
-    points.push([b.latitude, b.longitude])
-  })
-  var players = stats && Array.isArray(stats.players) ? stats.players : []
-  // Players in the same town share one marker.
-  var towns = {}
-  players.forEach(function (p) {
-    if (!validPoint(p)) return
-    var key = p.latitude.toFixed(2) + ',' + p.longitude.toFixed(2)
-    if (!towns[key]) towns[key] = { latitude: p.latitude, longitude: p.longitude, town: p.town, names: [] }
-    towns[key].names.push(text(p.name) + (num(p.wins) > 0 ? ' \u{1F3C6}' : ''))
-  })
-  Object.keys(towns).forEach(function (k) {
-    var t = towns[k]
-    var m = L.circleMarker([t.latitude, t.longitude], { radius: 7, color: '#6fcf97', weight: 2, fillOpacity: 0.7 })
-    var pop = el('div'); pop.appendChild(el('b', '', t.town || 'A town')); pop.appendChild(el('div', '', t.names.join(', ')))
-    m.bindPopup(pop).addTo(layer)
-    points.push([t.latitude, t.longitude])
-  })
-  if (points.length > 1) map.fitBounds(points, { padding: [30, 30], maxZoom: 6 })
-  else if (points.length === 1) map.setView(points[0], 5)
-}
-
 // ----- Truckers: one table, a tab for each way of ranking them -------------------------------------------------------
 // Wealth (the season leaderboard), World Tour (from the server's tour list; hidden until a server sends one), Jobs &
 // licences, and Driving now (with Street View). The tab shows in the address (#tour), so a link can open it. A green dot
@@ -1039,7 +1070,7 @@ var VIEWS = {
   online: {
     head: [['Trucker'], ['Where'], ['Doing', 'hide-s'], ['']],
     empty: 'Nobody on right now.',
-    note: 'Towns only, never exact positions. Street View shows the road a player is on, for those who allow it.',
+    note: 'Towns only, never exact positions. Street View shows the road a player is on, for those who allow it. Click anyone to find them on the map.',
     rows: function () { return stats && Array.isArray(stats.players) ? stats.players : [] },
     ranked: false,   // no place numbers: they're in name order
     row: function (tr, p, on) {
@@ -1080,9 +1111,12 @@ function renderTruckers() {
   var shown = 0
   rows.forEach(function (r, i) {
     if (find && text(r.name).toLowerCase().indexOf(find) < 0) return
-    var tr = el('tr')
+    var tr = el('tr', 'pick')
     if (view.ranked !== false) tr.appendChild(el('td', '', i + 1))
     view.row(tr, r, on)
+    // Click a trucker to find them on the map.
+    tr.addEventListener('click', function (e) { if (!e.target.closest('button, a')) pickTrucker(text(r.name)) })
+    if (MAP.sel && MAP.sel.key === text(r.name) && (MAP.sel.type === 'player' || MAP.sel.type === 'tour')) tr.classList.add('sel')
     body.appendChild(tr)
     shown++
   })
@@ -1110,6 +1144,847 @@ function fromHash() {
 }
 window.addEventListener('hashchange', fromHash)
 fromHash()
+
+// ----- The map: where everyone is, the land race, the World Tour and the tracks ----------------------------------------
+// Drawn on the page from Natural Earth's open map data (site/map/, made with tools/site_map.sh), so it needs no map
+// service or key, and place names are in English. Three levels show more the closer you get: World (the season at a
+// glance), Region (borders and bases) and Town (who's there and what's nearby). Players show by town only.
+var MAP = { ready: false, W: 0, H: 0, dpr: 1, T: null, paths: {}, feats: {}, coast: null, roads: null, places: [],
+  layers: { players: true, race: true, trials: true, tour: true, live: true }, sel: null, hits: [], boxes: [], tags: [],
+  corps: [], bases: [], players: [], tour: [], tracks: [], pings: [], selCorp: null, fitted: false }
+var CORE_KM = 100, EARTH_KM = 6371, RAD = Math.PI / 180
+var TURF_COLOURS = ['#f2c94c', '#56ccf2', '#f2994a', '#bb6bd9', '#6fcf97', '#eb5757', '#9b8cff', '#f78fb3', '#2d9cdb', '#27ae60']
+var TOUR_COLOUR = '#fb923c', SEA_COLOUR = '#56ccf2', PLAYER_COLOUR = '#6fcf97'
+var mapProj = null
+function unitVec(lat, lon) { return [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)] }
+function kmApart(a, b) {
+  var u = unitVec(a.latitude, a.longitude), v = unitVec(b.latitude, b.longitude)
+  return EARTH_KM * Math.acos(Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))
+}
+function baseKm(b) { return Math.min(20000, Number(b.radiusKm)) }
+// Turf, the same rule as the game: a spot inside several circles belongs to the base with the smallest distance ÷ radius,
+// so the bigger circle pushes the shared border towards the smaller one, and everything within CORE_KM of a base is
+// always its own.
+function turfIndex(u) {
+  var best = -1, score = Infinity, bases = MAP.bases
+  for (var i = 0; i < bases.length; i++) {
+    var b = bases[i], dot = u[0] * b.u[0] + u[1] * b.u[1] + u[2] * b.u[2]
+    if (dot < b.cosR) continue
+    var d = EARTH_KM * Math.acos(Math.min(1, dot))
+    if (d <= CORE_KM) return i
+    if (d / b.km < score) { score = d / b.km; best = i }
+  }
+  return best
+}
+function turfAt(p) { var i = turfIndex(unitVec(p.latitude, p.longitude)); return i < 0 ? null : MAP.bases[i] }
+function nearestBase(p) {
+  var best = null
+  MAP.bases.forEach(function (b) { var d = kmApart(p, b); if (!best || d < best.d) best = { b: b, d: d } })
+  return best
+}
+
+// The stats, shaped for the map: corps (by land, each with its colour and bases), players by town, the World Tour with
+// each trucker's place on the route, tracks that say where they are, and news with a place.
+function mapData() {
+  var s = stats || {}
+  var byOwner = {}, corps = []
+  ;(Array.isArray(s.bases) ? s.bases : []).forEach(function (b) {
+    if (!validPoint(b) || !(Number(b.radiusKm) > 0)) return
+    var c = byOwner[b.name]
+    if (!c) { c = byOwner[b.name] = { owner: text(b.name), members: [], land: null, worth: null, bases: [] }; corps.push(c) }
+    if (Array.isArray(b.members) && b.members.length) c.members = b.members.map(text)
+    if (num(b.land) !== null) c.land = b.land
+    if (num(b.worth) !== null) c.worth = b.worth
+    c.bases.push({ corp: c, town: text(b.town) || 'A town', latitude: b.latitude, longitude: b.longitude, km: baseKm(b), full: b.radiusKm >= 1599.5,
+      own: num(b.own), outpost: !!b.outpost, u: unitVec(b.latitude, b.longitude), cosR: Math.cos(Math.max(baseKm(b), CORE_KM) / EARTH_KM) })
+  })
+  corps.forEach(function (c) {
+    if (c.land === null) c.land = c.bases.reduce(function (t, b) { return t + (b.own || 0) }, 0)
+    c.bases.sort(function (a, b) { return (b.own || 0) - (a.own || 0) || b.km - a.km })
+  })
+  corps.sort(function (a, b) { return b.land - a.land })
+  corps.forEach(function (c, i) { c.rank = i + 1; c.colour = TURF_COLOURS[i % TURF_COLOURS.length]; c.rgb = hexRgb(c.colour) })
+  MAP.corps = corps
+  MAP.bases = [].concat.apply([], corps.map(function (c) { return c.bases }))
+  MAP.players = (Array.isArray(s.players) ? s.players : []).filter(validPoint)
+  MAP.tour = hasTour() ? s.tour.filter(function (r) { return r && tourStop(text(r.stop)) >= 0 }).map(tourSpot) : []
+  MAP.tracks = (s.trials && Array.isArray(s.trials.tracks) ? s.trials.tracks : []).filter(validPoint)
+  MAP.pings = (Array.isArray(s.feed) ? s.feed : []).filter(function (e) { return e && e.kind !== 'mayday' && validPoint(e) }).slice(0, 12)
+}
+function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
+function corpOf(name) { return MAP.corps.filter(function (c) { return c.owner === name || c.members.indexOf(name) >= 0 })[0] || null }
+function wealthRank(name) {
+  var rows = wealthRows()
+  for (var i = 0; i < rows.length; i++) if (text(rows[i].name) === name) return { i: i, r: rows[i], raw: (stats.leaderboard || []).filter(function (x) { return text(x.name) === name })[0] || {} }
+  return null
+}
+
+// The World Tour on the map, the way the game counts progress: road legs by straight-line distance, sea crossings as
+// nothing, and tenths as the share of that total. TOUR_PLACES holds each checkpoint's place (a test checks the mod's).
+var TOUR_PLACES = {
+  invercargill: [-46.4132, 168.3538], picton: [-41.2906, 174.0010], wellington: [-41.2865, 174.7762], auckland: [-36.8485, 174.7633],
+  sydney: [-33.8688, 151.2093], darwin: [-12.4634, 130.8456], singapore: [1.2903, 103.8519], bangkok: [13.7563, 100.5018],
+  kunming: [25.0389, 102.7183], delhi: [28.6139, 77.2090], baghdad: [33.3152, 44.3661], mersin: [36.8121, 34.6415],
+  istanbul: [41.0082, 28.9784], vienna: [48.2082, 16.3738], calais: [50.9513, 1.8587], dover: [51.1279, 1.3134],
+  liverpool: [53.4084, -2.9916], belfast: [54.5973, -5.9301], cork: [51.8985, -8.4756], 'new-york': [40.7128, -74.0060],
+  'los-angeles': [34.0522, -118.2437], 'auckland-return': [-36.8485, 174.7633], homecoming: [-41.2865, 174.7762]
+}
+var TOUR_ROUTE = (function () {
+  var total = 0
+  var route = TOUR_STOPS.map(function (s) { var p = TOUR_PLACES[s[0]]; return { id: s[0], name: s[1], sea: !!s[2], latitude: p[0], longitude: p[1] } })
+  route.forEach(function (s, i) {
+    var n = route[i + 1]
+    s.at = total
+    s.leg = n && !n.sea ? kmApart(s, n) : 0
+    total += s.leg
+  })
+  route.total = total
+  return route
+})()
+function tourSpot(r) {
+  var tenths = Math.max(0, Math.min(TOUR_STEPS, num(r.tenths) || 0)), done = r.done === true
+  var reached = tourStop(text(r.stop)), want = (done ? 1 : tenths / TOUR_STEPS) * TOUR_ROUTE.total, i = Math.max(0, reached)
+  while (i < TOUR_ROUTE.length - 2 && TOUR_ROUTE[i].leg && TOUR_ROUTE[i + 1].at <= want) i++
+  var a = TOUR_ROUTE[i], b = TOUR_ROUTE[Math.min(i + 1, TOUR_ROUTE.length - 1)]
+  var f = done ? 1 : a.leg ? Math.max(0, Math.min(1, (want - a.at) / a.leg)) : 0
+  var ll = d3.geoInterpolate([a.longitude, a.latitude], [b.longitude, b.latitude])(f)
+  return { name: text(r.name), licence: text(r.licence), wins: r.wins, tenths: tenths, done: done, km: num(r.km), paused: !!r.paused, port: !!r.port,
+    reached: reached, longitude: ll[0], latitude: ll[1], left: Math.max(0, TOUR_ROUTE.total - want) }
+}
+function tourWhere(t) {
+  if (t.done) return 'Finished round the world'
+  var next = TOUR_ROUTE[t.reached + 1]
+  return 'Reached ' + TOUR_ROUTE[t.reached].name + ' (' + (t.reached + 1) + '/' + TOUR_ROUTE.length + ')' +
+    (t.paused ? ' · paused, off the route' : !next ? '' : t.port ? ' · waiting to sail to ' + next.name : ' · next ' + next.name)
+}
+
+// ----- Drawing -----
+function mapP(lat, lon) { var p = mapProj([lon, lat]); return [MAP.T.x + p[0] * MAP.T.k, MAP.T.y + p[1] * MAP.T.k] }
+function mapZ() { return Math.log2(MAP.T.k) }
+function mapLevel() { var z = mapZ(); return z < 4 ? 0 : z < 6.6 ? 1 : 2 }
+function toPath(geo) { return new Path2D(d3.geoPath(mapProj)(geo) || '') }
+function withBoxes(fc) {
+  var bp = d3.geoPath(mapProj)
+  fc.features = fc.features.filter(function (f) { return d3.geoArea(f) < 2 * Math.PI })
+  fc.features.forEach(function (f) { f.bb = bp.bounds(f) })
+  return fc
+}
+// Far out a shape is filled in one go. Close in, browsers skip filling a shape that reaches far off screen, so only
+// the pieces in view are drawn, cut to the screen's edge.
+function fillGeo(g, path2d, fc) {
+  var T = MAP.T
+  if (T.k < 24) { g.fill(path2d); return }
+  var x0 = -T.x / T.k, y0 = -T.y / T.k, x1 = (MAP.W - T.x) / T.k, y1 = (MAP.H - T.y) / T.k
+  var pv = d3.geoMercator().scale(mapProj.scale() * T.k).translate([128 * T.k + T.x, 128 * T.k + T.y]).clipExtent([[-10, -10], [MAP.W + 10, MAP.H + 10]])
+  g.save(); g.setTransform(MAP.dpr, 0, 0, MAP.dpr, 0, 0); g.beginPath()
+  var path = d3.geoPath(pv, g)
+  fc.features.forEach(function (f) { var b = f.bb; if (b[1][0] < x0 || b[0][0] > x1 || b[1][1] < y0 || b[0][1] > y1) return; path(f) })
+  g.fill(); g.restore()
+}
+var turfCanvas = document.createElement('canvas'), turfT = null, turfStale = true, turfTimer = 0
+function computeTurf(step) {
+  var W = MAP.W, H = MAP.H, T = MAP.T, tg = turfCanvas.getContext('2d')
+  var w = Math.ceil(W / step) + 2, h = Math.ceil(H / step) + 2
+  turfCanvas.width = w - 2; turfCanvas.height = h - 2
+  var own = new Int16Array(w * h), img = tg.createImageData(w - 2, h - 2), px = img.data
+  for (var j = 0; j < h; j++) {
+    for (var i = 0; i < w; i++) {
+      var ll = mapProj.invert([((i - 1) * step + step / 2 - T.x) / T.k, ((j - 1) * step + step / 2 - T.y) / T.k])
+      own[j * w + i] = ll && ll[1] > -60 && MAP.bases.length ? turfIndex(unitVec(ll[1], ll[0])) : -1
+    }
+  }
+  for (j = 1; j < h - 1; j++) {
+    for (i = 1; i < w - 1; i++) {
+      var o = own[j * w + i]
+      if (o < 0) continue
+      var edge = own[j * w + i - 1] !== o || own[j * w + i + 1] !== o || own[(j - 1) * w + i] !== o || own[(j + 1) * w + i] !== o
+      var c = MAP.bases[o].corp, dim = MAP.selCorp && MAP.selCorp !== c, k = ((j - 1) * (w - 2) + (i - 1)) * 4
+      px[k] = c.rgb[0]; px[k + 1] = c.rgb[1]; px[k + 2] = c.rgb[2]
+      px[k + 3] = edge ? (dim ? 90 : 255) : (dim ? 18 : MAP.selCorp ? 95 : 62)
+    }
+  }
+  tg.putImageData(img, 0, 0)
+  // Keep only the land: the land's own shape, projected for this view, cuts the sea out.
+  var pz = d3.geoMercator().scale(mapProj.scale() * T.k / step).translate([(128 * T.k + T.x) / step, (128 * T.k + T.y) / step]).clipExtent([[-2, -2], [w, h]])
+  tg.globalCompositeOperation = 'destination-in'; tg.fillStyle = '#000'
+  tg.beginPath(); d3.geoPath(pz, tg)(mapZ() >= 6 && MAP.coast ? MAP.feats.coast : MAP.feats.land); tg.fill()
+  tg.globalCompositeOperation = 'source-over'
+  turfT = { x: T.x, y: T.y, k: T.k, step: step }
+  turfStale = false
+}
+function drawBase() {
+  if (!MAP.ready) return
+  var g = $('map-base').getContext('2d'), T = MAP.T, k = T.k, z = mapZ(), W = MAP.W, H = MAP.H, dpr = MAP.dpr, P = MAP.paths, F = MAP.feats
+  var close = z >= 6 && MAP.coast
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  var sea = g.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.75)
+  sea.addColorStop(0, '#0c1b22'); sea.addColorStop(1, '#060c10')
+  g.fillStyle = sea; g.fillRect(0, 0, W, H)
+  g.setTransform(dpr * k, 0, 0, dpr * k, dpr * T.x, dpr * T.y)
+  if (z < 4.5) { g.strokeStyle = 'rgba(167,229,201,0.05)'; g.lineWidth = 1 / k; g.stroke(P.grid) }
+  // A soft shadow under the land, only far out: browsers skip a blur over a huge zoomed shape.
+  if (z < 5) { g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 18 }
+  g.fillStyle = '#16232a'; fillGeo(g, close ? P.coast : P.land, close ? F.coast : F.land)
+  g.shadowBlur = 0
+  if (MAP.layers.race && MAP.bases.length) {
+    if (turfStale || !turfT) computeTurf(2)
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    var s = T.k / turfT.k
+    g.drawImage(turfCanvas, T.x - turfT.x * s, T.y - turfT.y * s, turfCanvas.width * turfT.step * s, turfCanvas.height * turfT.step * s)
+    g.setTransform(dpr * k, 0, 0, dpr * k, dpr * T.x, dpr * T.y)
+  }
+  g.fillStyle = '#0a161c'; fillGeo(g, close ? P.coastLakes : P.lakes, close ? F.coastLakes : F.lakes)
+  g.strokeStyle = 'rgba(167,229,201,0.16)'; g.lineWidth = 0.8 / k; g.stroke(close ? P.coast : P.land)
+  if (z >= 3.6) { g.strokeStyle = 'rgba(200,220,215,0.10)'; g.lineWidth = 0.7 / k; g.setLineDash([3 / k, 3 / k]); g.stroke(P.states); g.setLineDash([]) }
+  g.strokeStyle = 'rgba(200,220,215,0.28)'; g.lineWidth = (z < 4 ? 0.6 : 1) / k; g.stroke(close ? P.coastBorders : P.borders)
+  if (MAP.roads && z >= 4.2) {
+    var a = Math.min(1, (z - 4.2) / 1.5)
+    g.strokeStyle = 'rgba(242,201,76,' + 0.10 * a + ')'; g.lineWidth = 0.8 / k; g.stroke(P.minor)
+    g.strokeStyle = 'rgba(242,201,76,' + 0.28 * a + ')'; g.lineWidth = 1.3 / k; g.stroke(P.major)
+  }
+  // Each circle's full reach as a faint dashed ring, from the region view in.
+  if (MAP.layers.race && z >= 3) {
+    g.lineWidth = 1.2 / k; g.setLineDash([4 / k, 5 / k])
+    MAP.bases.forEach(function (b) {
+      if (!b.ring) b.ring = toPath(d3.geoCircle().center([b.longitude, b.latitude]).radius(b.km / EARTH_KM / RAD).precision(2)())
+      g.strokeStyle = b.corp.colour; g.globalAlpha = MAP.selCorp && MAP.selCorp !== b.corp ? 0.12 : 0.45; g.stroke(b.ring)
+    })
+    g.setLineDash([]); g.globalAlpha = 1
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  drawScale()
+}
+function drawScale() {
+  var T = MAP.T, ll = mapProj.invert([(MAP.W / 2 - T.x) / T.k, (MAP.H / 2 - T.y) / T.k])
+  var kmPerPx = 40075 * Math.cos(ll[1] * RAD) / (256 * T.k), target = kmPerPx * 110, v = 1
+  for (var e = 0; e < 6; e++) [1, 2, 5].forEach(function (n) { if (n * Math.pow(10, e) <= target) v = n * Math.pow(10, e) })
+  $('map-scale-text').textContent = v.toLocaleString('en-US') + ' km'
+  $('map-scale-bar').style.width = Math.round(v / kmPerPx) + 'px'
+}
+function roomFor(x, y, w, h) {
+  for (var i = 0; i < MAP.boxes.length; i++) { var b = MAP.boxes[i]; if (x < b[0] + b[2] && x + w > b[0] && y < b[1] + b[3] && y + h > b[1]) return false }
+  MAP.boxes.push([x, y, w, h]); return true
+}
+function inView(p, m) { m = m === undefined ? 40 : m; return p[0] > -m && p[0] < MAP.W + m && p[1] > -m && p[1] < MAP.H + m }
+// A dark tag with a coloured edge: "Townsville · hobostick", "#2 Sam · $550,950".
+function mapTag(g, label, x, y, colour, opt) {
+  opt = opt || {}
+  g.font = opt.font || '600 13px Barlow, Arial, sans-serif'
+  var w = g.measureText(label).width + 16, h = 24, lx = x - w / 2, ly = y - h - (opt.up === undefined ? 10 : opt.up)
+  if (!opt.force && !roomFor(lx, ly, w, h)) return
+  g.fillStyle = 'rgba(10,16,20,0.88)'; g.strokeStyle = colour; g.lineWidth = 1.5
+  g.beginPath(); if (g.roundRect) g.roundRect(lx, ly, w, h, 7); else g.rect(lx, ly, w, h); g.fill(); g.stroke()
+  g.fillStyle = opt.ink || '#eef4f2'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText(label, x, ly + h / 2 + 1)
+}
+function clusters(pts, dist) {
+  var out = []
+  pts.forEach(function (p) {
+    var c = out.filter(function (o) { return Math.hypot(o.x - p.x, o.y - p.y) < dist })[0]
+    if (c) { c.items.push(p.item); c.x = (c.x * (c.items.length - 1) + p.x) / c.items.length; c.y = (c.y * (c.items.length - 1) + p.y) / c.items.length }
+    else out.push({ x: p.x, y: p.y, items: [p.item] })
+  })
+  return out
+}
+function dot(g, x, y, r, colour, glow) {
+  g.fillStyle = colour; g.shadowColor = colour; g.shadowBlur = glow === false ? 0 : 14
+  g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.shadowBlur = 0
+}
+function ring(g, x, y, r, now) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + Math.sin(now / 300) * 2, 0, 7); g.stroke() }
+function isSel(type, key) { return MAP.sel && MAP.sel.type === type && MAP.sel.key === key }
+var tourPaths = null
+function drawOver(now) {
+  var g = $('map-over').getContext('2d'), z = mapZ(), lv = mapLevel(), T = MAP.T
+  g.setTransform(MAP.dpr, 0, 0, MAP.dpr, 0, 0); g.clearRect(0, 0, MAP.W, MAP.H)
+  if (!MAP.ready) return
+  MAP.boxes = []; MAP.hits = []; MAP.tags = []
+  var baseTags = []
+  if (MAP.layers.race) {
+    MAP.bases.forEach(function (b) {
+      var p = mapP(b.latitude, b.longitude)
+      if (!inView(p)) return
+      var c = b.corp
+      g.globalAlpha = MAP.selCorp && MAP.selCorp !== c ? 0.35 : 1
+      var coreR = CORE_KM / (40075 * Math.cos(b.latitude * RAD) / 256) * T.k
+      if (coreR > 6) { g.fillStyle = c.colour + '33'; g.beginPath(); g.arc(p[0], p[1], coreR, 0, 7); g.fill() }
+      var s = b.outpost ? 5 : 7
+      g.shadowColor = c.colour; g.shadowBlur = 14; g.fillStyle = c.colour; g.beginPath()
+      g.moveTo(p[0], p[1] - s); g.lineTo(p[0] + s, p[1]); g.lineTo(p[0], p[1] + s); g.lineTo(p[0] - s, p[1]); g.closePath(); g.fill()
+      g.shadowBlur = 0; g.strokeStyle = '#0a1014'; g.lineWidth = 1.5; g.stroke()
+      if (MAP.sel && MAP.sel.type === 'base' && MAP.sel.b === b) ring(g, p[0], p[1], 13, now)
+      MAP.hits.push({ x: p[0], y: p[1], r: 12, type: 'base', b: b })
+      baseTags.push([b, p])
+      g.globalAlpha = 1
+    })
+  }
+  // The World Tour: road legs in orange, sea crossings dashed blue, checkpoints, and each trucker's place on it.
+  if (MAP.layers.tour && MAP.tour.length) {
+    if (!tourPaths) tourPaths = TOUR_ROUTE.slice(0, -1).map(function (a, i) { var b = TOUR_ROUTE[i + 1]; return { sea: b.sea, p: toPath({ type: 'LineString', coordinates: [[a.longitude, a.latitude], [b.longitude, b.latitude]] }) } })
+    g.save(); g.setTransform(MAP.dpr * T.k, 0, 0, MAP.dpr * T.k, MAP.dpr * T.x, MAP.dpr * T.y); g.lineCap = 'round'
+    tourPaths.forEach(function (l) {
+      if (l.sea) { g.strokeStyle = 'rgba(86,204,242,.75)'; g.lineWidth = 1.6 / T.k; g.setLineDash([5 / T.k, 6 / T.k]); g.lineDashOffset = -now / 60 / T.k }
+      else { g.setLineDash([]); g.strokeStyle = 'rgba(251,146,60,.28)'; g.lineWidth = 6 / T.k; g.stroke(l.p); g.strokeStyle = TOUR_COLOUR; g.lineWidth = 2 / T.k }
+      g.stroke(l.p)
+    })
+    g.restore(); g.setLineDash([])
+    TOUR_ROUTE.forEach(function (t, i) {
+      if (i && t.name === TOUR_ROUTE[i - 1].name) return
+      if (i === TOUR_ROUTE.length - 1) return
+      var p = mapP(t.latitude, t.longitude)
+      if (!inView(p)) return
+      g.fillStyle = '#0a1014'; g.strokeStyle = t.sea ? SEA_COLOUR : TOUR_COLOUR; g.lineWidth = 2
+      g.beginPath(); g.arc(p[0], p[1], lv ? 5 : 3.5, 0, 7); g.fill(); g.stroke()
+      MAP.hits.push({ x: p[0], y: p[1], r: 9, type: 'stop', t: t, i: i })
+    })
+    var tp = MAP.tour.map(function (r) { var q = mapP(r.latitude, r.longitude); return { x: q[0], y: q[1], item: r } }).filter(function (q) { return inView([q.x, q.y]) })
+    clusters(tp, lv === 2 ? 14 : lv === 1 ? 22 : 26).forEach(function (cl) {
+      var one = cl.items.length === 1, r = one ? 7 : 10 + Math.min(6, cl.items.length)
+      dot(g, cl.x, cl.y, r, TOUR_COLOUR)
+      g.strokeStyle = '#0a1014'; g.lineWidth = 2; g.stroke()
+      if (!one) { g.fillStyle = '#1a0d04'; g.font = '700 13px Barlow, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cl.items.length, cl.x, cl.y + 1) }
+      if (one && isSel('tour', cl.items[0].name)) ring(g, cl.x, cl.y, 13, now)
+      MAP.boxes.push([cl.x - r, cl.y - r, r * 2, r * 2])
+      MAP.hits.push(one ? { x: cl.x, y: cl.y, r: 12, type: 'tour', t: cl.items[0] } : { x: cl.x, y: cl.y, r: r + 4, type: 'group', items: cl.items })
+      if (one && lv >= 1) MAP.tags.push(['tour', cl.items[0], cl.x, cl.y])
+    })
+  }
+  var groups = []
+  if (MAP.layers.players) {
+    var pts = MAP.players.map(function (p) { var q = mapP(p.latitude, p.longitude); return { x: q[0], y: q[1], item: p } }).filter(function (q) { return inView([q.x, q.y]) })
+    groups = clusters(pts, lv === 2 ? 14 : 30)
+    groups.forEach(function (cl) {
+      var pulse = (now / 1600) % 1
+      g.strokeStyle = 'rgba(111,207,151,' + 0.6 * (1 - pulse) + ')'; g.lineWidth = 2
+      g.beginPath(); g.arc(cl.x, cl.y, 8 + pulse * 16, 0, 7); g.stroke()
+      if (cl.items.length > 1) {
+        var r = 11 + Math.min(6, cl.items.length)
+        dot(g, cl.x, cl.y, r, PLAYER_COLOUR)
+        g.fillStyle = '#07120c'; g.font = '700 14px Barlow, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
+        g.fillText(cl.items.length, cl.x, cl.y + 1)
+        MAP.boxes.push([cl.x - r, cl.y - r, r * 2, r * 2])
+        MAP.hits.push({ x: cl.x, y: cl.y, r: r + 4, type: 'group', items: cl.items })
+      } else {
+        var p = cl.items[0], rk = wealthRank(text(p.name))
+        dot(g, cl.x, cl.y, 7, PLAYER_COLOUR)
+        g.strokeStyle = '#07120c'; g.lineWidth = 2; g.stroke()
+        if (rk && rk.i < 3) {
+          dot(g, cl.x + 8, cl.y - 8, 7, ['#f2c94c', '#d5dde0', '#d49a6a'][rk.i], false)
+          g.fillStyle = '#0a1014'; g.font = '800 11px Barlow, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rk.i + 1, cl.x + 8, cl.y - 7.5)
+        }
+        if (isSel('player', text(p.name))) ring(g, cl.x, cl.y, 13, now)
+        MAP.boxes.push([cl.x - 8, cl.y - 8, 16, 16])
+        MAP.hits.push({ x: cl.x, y: cl.y, r: 14, type: 'player', p: p })
+        if (lv >= 1) MAP.tags.push(['player', p, cl.x, cl.y])
+      }
+    })
+  }
+  // The selected trucker's nearest base, from the region view in.
+  var sp = MAP.sel && MAP.sel.type === 'player' && MAP.sel.p
+  if (sp && MAP.layers.race && lv >= 1) {
+    var nb = nearestBase(sp)
+    if (nb) {
+      var a = mapP(sp.latitude, sp.longitude), b2 = mapP(nb.b.latitude, nb.b.longitude)
+      g.strokeStyle = nb.b.corp.colour; g.lineWidth = 1.5; g.setLineDash([6, 6]); g.lineDashOffset = -now / 40
+      g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b2[0], b2[1]); g.stroke(); g.setLineDash([])
+      if (Math.hypot(a[0] - b2[0], a[1] - b2[1]) > 120) mapTag(g, Math.round(nb.d).toLocaleString('en-US') + ' km to ' + nb.b.town, (a[0] + b2[0]) / 2, (a[1] + b2[1]) / 2 + 12, nb.b.corp.colour, { force: true, font: '600 12px Barlow, Arial, sans-serif' })
+    }
+  }
+  // Time trial tracks that say where they are: a gold flag.
+  if (MAP.layers.trials) {
+    MAP.tracks.forEach(function (t) {
+      var p = mapP(t.latitude, t.longitude)
+      if (!inView(p)) return
+      g.fillStyle = '#f2c94c'; g.shadowColor = '#f2c94c'; g.shadowBlur = 12
+      g.beginPath(); g.moveTo(p[0] - 1, p[1]); g.lineTo(p[0] - 1, p[1] - 18); g.lineTo(p[0] + 11, p[1] - 13); g.lineTo(p[0] - 1, p[1] - 8); g.fill(); g.shadowBlur = 0
+      g.fillRect(p[0] - 2, p[1] - 18, 2, 18)
+      MAP.boxes.push([p[0] - 3, p[1] - 20, 16, 22])
+      MAP.hits.push({ x: p[0] + 4, y: p[1] - 10, r: 14, type: 'track', t: t })
+      if (isSel('track', text(t.name))) ring(g, p[0] + 3, p[1] - 9, 16, now)
+      if (lv === 2) mapTag(g, text(t.name), p[0] + 4, p[1] - 20, '#f2c94c', { ink: '#f2c94c', up: 2 })
+    })
+  }
+  // News with a place: a pink ring where a delivery just finished.
+  if (MAP.layers.live) {
+    MAP.pings.forEach(function (f, i) {
+      var p = mapP(f.latitude, f.longitude)
+      if (!inView(p)) return
+      for (var w = 0; w < 2; w++) {
+        var t = ((now / 2200) + i * 0.27 + w * 0.5) % 1
+        g.strokeStyle = 'rgba(247,143,179,' + 0.8 * (1 - t) + ')'; g.lineWidth = 2
+        g.beginPath(); g.arc(p[0], p[1], 3 + t * 22, 0, 7); g.stroke()
+      }
+      dot(g, p[0], p[1], 3.5, '#f78fb3', false)
+      MAP.hits.push({ x: p[0], y: p[1], r: 12, type: 'feed', f: f })
+    })
+  }
+  // Labels: truckers' names close in, base tags in the region view, corp names across the world.
+  MAP.tags.forEach(function (t) {
+    var rk = wealthRank(text(t[1].name))
+    if (t[0] === 'tour') mapTag(g, '#' + (MAP.tour.indexOf(t[1]) + 1) + ' ' + t[1].name + ' · ' + (t[1].done ? 'finished' : (t[1].tenths / 10).toFixed(1) + '%'), t[2], t[3], TOUR_COLOUR)
+    else mapTag(g, (rk ? '#' + (rk.i + 1) + ' ' : '') + text(t[1].name) + (lv === 2 && t[1].doing ? ' · ' + text(t[1].doing) : rk ? ' · ' + money(rk.r.wealth) : ''), t[2], t[3], PLAYER_COLOUR)
+  })
+  if (MAP.layers.race) {
+    if (lv === 0) {
+      MAP.corps.forEach(function (c) {
+        var b = c.bases[0], p = mapP(b.latitude, b.longitude)
+        if (!inView(p)) return
+        g.globalAlpha = MAP.selCorp && MAP.selCorp !== c ? 0.4 : 1
+        mapTag(g, c.owner + '  ' + c.land.toFixed(1) + '%', p[0], p[1], c.colour, { font: '700 13px Barlow, Arial, sans-serif' })
+        g.globalAlpha = 1
+      })
+    } else {
+      baseTags.sort(function (a, b) { return b[0].km - a[0].km }).forEach(function (t) {
+        g.globalAlpha = MAP.selCorp && MAP.selCorp !== t[0].corp ? 0.4 : 1
+        mapTag(g, t[0].town + ' · ' + t[0].corp.owner, t[1][0], t[1][1], t[0].corp.colour)
+        g.globalAlpha = 1
+      })
+    }
+  }
+  if (MAP.layers.tour && MAP.tour.length && lv >= 1) {
+    TOUR_ROUTE.forEach(function (t, i) {
+      if ((i && t.name === TOUR_ROUTE[i - 1].name) || i === TOUR_ROUTE.length - 1) return
+      var p = mapP(t.latitude, t.longitude)
+      if (inView(p)) mapTag(g, (i + 1) + ' ' + t.name, p[0], p[1], t.sea ? SEA_COLOUR : TOUR_COLOUR, { font: '600 12px Barlow, Arial, sans-serif', up: 8 })
+    })
+  }
+  // English place names last, wherever there's room, more of them the closer you get.
+  var maxRank = z < 3 ? 1 : z < 4 ? 2 : z < 5 ? 3 : z < 6 ? 5 : z < 7 ? 6 : z < 8 ? 7 : 10
+  g.textAlign = 'left'; g.textBaseline = 'middle'
+  for (var n = 0; n < MAP.places.length; n++) {
+    var pl = MAP.places[n]
+    if (pl[3] > maxRank) break
+    var q = mapP(pl[1], pl[2])
+    if (!inView(q, 0)) continue
+    var big = pl[3] <= 2
+    g.font = (big ? '600 13px' : '500 12px') + ' Barlow, Arial, sans-serif'
+    var tw = g.measureText(pl[0]).width
+    if (!roomFor(q[0] - 3, q[1] - 8, tw + 10, 16)) continue
+    g.fillStyle = 'rgba(200,220,215,0.5)'; g.beginPath(); g.arc(q[0], q[1], big ? 2 : 1.5, 0, 7); g.fill()
+    g.lineWidth = 3; g.strokeStyle = 'rgba(6,12,16,0.85)'; g.strokeText(pl[0], q[0] + 6, q[1])
+    g.fillStyle = big ? 'rgba(225,235,232,0.78)' : 'rgba(190,205,200,0.62)'; g.fillText(pl[0], q[0] + 6, q[1])
+  }
+}
+
+// ----- Moving about -----
+var mapZoom = null, mapSel = null
+function mapFitK() { return Math.min((MAP.W - (MAP.W > 760 ? 360 : 0)) / 230, (MAP.H - 110) / 150) }
+function mapResize() {
+  var r = $('mapbox').getBoundingClientRect()
+  MAP.W = r.width; MAP.H = r.height; MAP.dpr = Math.min(2, window.devicePixelRatio || 1)
+  ;['map-base', 'map-over'].forEach(function (id) { var c = $(id); c.width = Math.round(MAP.W * MAP.dpr); c.height = Math.round(MAP.H * MAP.dpr) })
+  mapZoom.scaleExtent([mapFitK() * 0.9, 8192]).translateExtent([[-40, 22], [296, 200]])
+  turfStale = true; drawBase()
+}
+function mapMoved() {
+  drawBase()
+  clearTimeout(turfTimer); turfTimer = setTimeout(function () { computeTurf(2); drawBase() }, 90)
+  var lv = mapLevel()
+  Array.prototype.forEach.call(document.querySelectorAll('#mapbox .lv'), function (b) { b.classList.toggle('on', +b.getAttribute('data-lv') === lv) })
+}
+function freeMiddle() {
+  var l = 0, r = MAP.W
+  if (MAP.W > 760) {
+    if (!$('side').classList.contains('shut')) l = $('side').offsetWidth + 12
+    if (!$('map-card').hidden) r = MAP.W - $('map-card').offsetWidth - 12
+  }
+  return (l + r) / 2
+}
+function mapFly(lat, lon, z, ms) {
+  var p = mapProj([lon, lat]), k = Math.pow(2, z)
+  var t = d3.zoomIdentity.translate(freeMiddle() - p[0] * k, MAP.H / 2 + 20 - p[1] * k).scale(k)
+  mapSel.transition().duration(matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms === undefined ? 1400 : ms).ease(d3.easeCubicInOut).call(mapZoom.transform, t)
+}
+function mapHome(ms) {
+  var k = mapFitK(), t = d3.zoomIdentity.translate(freeMiddle() - 128 * k, MAP.H / 2 + 10 - mapProj([0, 22])[1] * k).scale(k)
+  mapSel.transition().duration(ms === undefined ? 1200 : ms).ease(d3.easeCubicInOut).call(mapZoom.transform, t)
+}
+function mapFit(pts) {
+  if (!pts.length) return
+  var xy = pts.map(function (p) { return mapProj([p.longitude, p.latitude]) })
+  var xs = d3.extent(xy, function (d) { return d[0] }), ys = d3.extent(xy, function (d) { return d[1] })
+  var k = Math.min(256, 0.6 * Math.min(MAP.W / Math.max(xs[1] - xs[0], 1e-3), MAP.H / Math.max(ys[1] - ys[0], 1e-3)))
+  var ll = mapProj.invert([(xs[0] + xs[1]) / 2, (ys[0] + ys[1]) / 2])
+  mapFly(ll[1], ll[0], Math.log2(k))
+}
+
+// ----- Cards: a trucker, a base and its corp, a World Tour trucker or a track -----
+function kv(dl, label, value, colour) {
+  dl.appendChild(el('dt', '', label))
+  var dd = el('dd', '', value)
+  if (colour) dd.style.color = colour
+  dl.appendChild(dd)
+}
+function cardHead(box, name, sub, swatch, badge, online) {
+  var h = el('h3')
+  if (online) h.appendChild(el('span', 'on-dot'))
+  if (swatch) { var s = el('span', 'sw'); s.style.color = swatch; h.appendChild(s) }
+  h.appendChild(document.createTextNode(name))
+  if (badge) h.appendChild(badge)
+  box.appendChild(h)
+  box.appendChild(el('div', 'sub', sub))
+}
+function bigLine(box, value, label, colour) {
+  var d = el('div', 'big'), b = el('b', '', value)
+  if (colour) b.style.color = colour
+  d.appendChild(b); d.appendChild(el('span', '', label)); box.appendChild(d)
+}
+function meter(box, share, colour, line) {
+  var m = el('div', 'mbar'), f = el('b')
+  m.style.color = colour; f.style.width = Math.max(1, Math.min(100, share)) + '%'
+  m.appendChild(f)
+  if (line !== undefined) { var s = el('s'); s.style.left = line + '%'; m.appendChild(s) }
+  box.appendChild(m)
+  return m
+}
+function actions(box, list) {
+  var row = el('div', 'act')
+  list.forEach(function (a) {
+    var b = el('button', a[2] ? 'alt' : '', a[0]); b.type = 'button'
+    b.addEventListener('click', a[1]); row.appendChild(b)
+  })
+  box.appendChild(row)
+}
+function chips(box, title, list) {
+  if (!list.length) return
+  box.appendChild(el('h4', '', title))
+  var row = el('div', 'chips')
+  list.forEach(function (c) { var b = el('button', '', c[0]); b.type = 'button'; if (c[2]) b.style.color = c[2]; b.addEventListener('click', c[1]); row.appendChild(b) })
+  box.appendChild(row)
+}
+function truckerCard(box, name) {
+  var p = MAP.players.filter(function (x) { return text(x.name) === name })[0], w = wealthRank(name), t = MAP.tour.filter(function (x) { return x.name === name })[0]
+  var c = corpOf(name), lic = w ? w.r.licence : p ? p.licence : t ? t.licence : ''
+  cardHead(box, name, p ? 'Driving in ' + [p.town, p.region].filter(Boolean).join(', ') : 'Not driving now', null, licenceBadge(lic), !!p)
+  if (w) { bigLine(box, money(w.r.wealth), 'wealth · #' + (w.i + 1) + ' of ' + wealthRows().length + ' this season'); meter(box, w.r.wealth / Math.max(1, wealthRows()[0].wealth) * 100, PLAYER_COLOUR) }
+  var dl = el('dl', 'kv')
+  if (p && p.doing) kv(dl, 'Doing', text(p.doing))
+  if (LICENCE_NAMES[text(lic)]) kv(dl, 'Licence', LICENCE_NAMES[text(lic)])
+  if (w) { kv(dl, 'Cash', money(w.r.balance)); kv(dl, 'Trucks and trailers', money(w.r.truckValue + (Number(w.raw.trailerValue) || 0))); kv(dl, 'Deliveries', count(w.r.deliveries)) }
+  if (w && num(w.raw.rescues) !== null) kv(dl, 'Mayday rescues', count(w.raw.rescues))
+  if (w && num(w.r.wins) > 0) kv(dl, 'Seasons won', count(w.r.wins), 'var(--gold)')
+  if (t) kv(dl, 'World Tour', t.done ? 'Finished' : (t.tenths / 10).toFixed(1) + '% · ' + TOUR_ROUTE[t.reached].name, TOUR_COLOUR)
+  if (c) kv(dl, 'Corp', c.owner + '\u2019s' + (c.owner === name ? ' (owner)' : ''), c.colour)
+  if (p) {
+    var nb = nearestBase(p), held = turfAt(p)
+    if (nb) kv(dl, 'Nearest base', nb.b.town + ', ' + Math.round(nb.d).toLocaleString('en-US') + ' km')
+    if (MAP.bases.length) kv(dl, 'Land here', held ? held.corp.owner + '\u2019s' : 'Nobody\u2019s', held ? held.corp.colour : '')
+  }
+  box.appendChild(dl)
+  var act = []
+  if (p && liveUrl() && WATCH_ID.test(text(p.watch))) act.push(['Street View', function () { startWatching(p) }])
+  if (p) act.push(['Zoom to town', function () { mapFly(p.latitude, p.longitude, 8.5) }, true])
+  else if (t && MAP.layers.tour) act.push(['Show on the World Tour', function () { openCard({ type: 'tour', key: t.name, t: t }, true) }, true])
+  if (c) act.push(['Show their corp', function () { openCard({ type: 'corp', c: c }); mapFit(c.bases) }, true])
+  if (act.length) actions(box, act.slice(0, 2))
+}
+function baseCard(box, c, b) {
+  var race = stats && stats.race, win = race && num(race.win)
+  cardHead(box, b ? b.town : c.owner + '\u2019s corp', b ? c.owner + '\u2019s corp' + (b.outpost ? ' · outpost' : '') : c.bases.length + (c.bases.length === 1 ? ' base' : ' bases'), c.colour)
+  bigLine(box, c.land.toFixed(2) + '%', 'of Earth\u2019s land · #' + c.rank + ' of ' + MAP.corps.length, c.colour)
+  if (win > 0) {
+    meter(box, c.land / (win * 1.15) * 100, c.colour, 100 / 1.15)
+    box.appendChild(el('div', 'sub gap', c.land >= win ? 'Past the ' + win + '% win line' : (win - c.land).toFixed(2) + ' points short of the ' + win + '% win'))
+  }
+  var dl = el('dl', 'kv')
+  kv(dl, 'Owner', c.owner)
+  if (c.members.length) kv(dl, 'Members', c.members.join(', '))
+  if (b) { kv(dl, 'Circle', Math.round(b.km).toLocaleString('en-US') + ' km' + (b.full ? ' (full size)' : '')); if (b.own !== null) kv(dl, 'This base holds', b.own.toFixed(2) + '%') }
+  if (num(c.worth)) kv(dl, 'Worth', money(c.worth))
+  box.appendChild(dl)
+  if (b) chips(box, 'Pushing on its border', MAP.bases.filter(function (o) { return o.corp !== c && kmApart(o, b) < o.km + b.km }).map(function (o) { return [o.town, function () { openCard({ type: 'base', b: o }, true) }, o.corp.colour] }))
+  chips(box, b ? 'All its bases' : 'Bases', c.bases.map(function (o) { return [o.town, function () { openCard({ type: 'base', b: o }, true) }] }))
+  actions(box, [['Show the whole corp', function () { mapFit(c.bases) }]])
+}
+function tourCard(box, t) {
+  var next = TOUR_ROUTE[t.reached + 1]
+  cardHead(box, t.name, 'World Tour · ' + (t.done ? 'finished' : t.paused ? 'paused, off the route' : 'on the road'), TOUR_COLOUR, licenceBadge(t.licence))
+  bigLine(box, t.done ? '100%' : (t.tenths / 10).toFixed(1) + '%', 'round the world · #' + (MAP.tour.indexOf(t) + 1) + ' of ' + MAP.tour.length, TOUR_COLOUR)
+  var m = meter(box, t.done ? 100 : t.tenths / 10, TOUR_COLOUR)
+  TOUR_ROUTE.forEach(function (s) { if (!s.leg && !s.sea) return; var tick = el('i'); tick.style.left = s.at / TOUR_ROUTE.total * 100 + '%'; if (s.sea) tick.style.background = SEA_COLOUR; m.appendChild(tick) })
+  var dl = el('dl', 'kv')
+  kv(dl, 'Reached', TOUR_ROUTE[t.reached].name + ', ' + (t.reached + 1) + ' of ' + TOUR_ROUTE.length)
+  if (next && !t.done) kv(dl, 'Next', next.name + (next.sea ? ' (by ship)' : ''))
+  if (t.km !== null) kv(dl, 'Driven on tour', count(t.km) + ' km')
+  if (!t.done) kv(dl, 'Road still to go', Math.round(t.left).toLocaleString('en-US') + ' km')
+  kv(dl, 'Sponsor paid', money(t.tenths * TOUR_REWARD))
+  kv(dl, 'Finish prize', money(TOUR_PRIZE), 'var(--gold)')
+  box.appendChild(dl)
+  actions(box, [['Zoom in', function () { mapFly(t.latitude, t.longitude, 6) }], ['Whole route', function () { mapFit(TOUR_ROUTE) }, true]])
+  box.appendChild(el('div', 'samp', 'As of their last save. The dot sits at the same share of the route as the sponsor pays on.'))
+}
+function trackCard(box, t) {
+  var tr = stats.trials || {}
+  cardHead(box, text(t.name) || 'A track', (t.type === 'circuit' ? 'Circuit, one lap' : 'Sprint') + (num(t.km) !== null ? ' · ' + t.km.toFixed(1) + ' km' : ''), '#f2c94c')
+  if (tr.endsAt) bigLine(box, until(tr.endsAt, Date.now()), 'left this week', '#f2c94c')
+  var dl = el('dl', 'kv'), board = Array.isArray(t.board) ? t.board.slice(0, 3) : []
+  if (!board.length) kv(dl, 'Best time', 'No times yet. Be the first.')
+  board.forEach(function (e, i) { kv(dl, PLACES[i] + ' ' + (text(e && e.name) || 'A trucker'), lapTime(e && e.time)) })
+  if (Array.isArray(tr.prizes) && tr.prizes.length >= 3) kv(dl, 'Prizes', tr.prizes.slice(0, 3).map(money).join(' · '))
+  box.appendChild(dl)
+  actions(box, [['Zoom in', function () { mapFly(t.latitude, t.longitude, 11) }, true]])
+}
+function openCard(s, fly) {
+  MAP.sel = s
+  if (s.type === 'player') s.key = s.key || text(s.name || (s.p && s.p.name))
+  var c = s.type === 'base' ? s.b.corp : s.type === 'corp' ? s.c : null
+  if (c !== MAP.selCorp) { MAP.selCorp = c; turfStale = true; drawBase() }
+  var box = $('map-card-body')
+  clear(box)
+  if (s.type === 'player') truckerCard(box, s.key)
+  else if (s.type === 'tour') tourCard(box, s.t)
+  else if (s.type === 'track') trackCard(box, s.t)
+  else baseCard(box, c, s.b)
+  $('map-card').hidden = false
+  if (MAP.W <= 760) $('side').classList.add('shut')
+  if (fly) {
+    var p = s.type === 'base' ? s.b : s.type === 'player' ? s.p : s.type === 'tour' ? s.t : s.type === 'track' ? s.t : null
+    if (p) mapFly(p.latitude, p.longitude, s.type === 'tour' ? 5.5 : s.type === 'player' ? 7.5 : s.type === 'track' ? 11 : 5.2)
+  }
+  renderSide()
+}
+function closeCard() {
+  MAP.sel = null; $('map-card').hidden = true
+  if (MAP.selCorp) { MAP.selCorp = null; turfStale = true; drawBase() }
+  renderSide()
+}
+// A trucker picked in the Truckers table: their town if they're driving, their place on the World Tour on that tab, or
+// just their card.
+function pickTrucker(name) {
+  var p = MAP.players.filter(function (x) { return text(x.name) === name })[0]
+  var t = MAP.tour.filter(function (x) { return x.name === name })[0]
+  if (tab === 'tour' && t) return openCard({ type: 'tour', key: name, t: t }, true)
+  openCard({ type: 'player', name: name, p: p || null }, !!p)
+}
+var toastTimer = 0
+function mapToast(message) {
+  var t = $('map-toast'); t.textContent = message; t.classList.add('show')
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show') }, 4000)
+}
+
+// ----- The side panel: the Truckers table, the land race and the tracks -----
+var sideTab = 'truckers'
+function sideRow(list, onClick, selected) {
+  var b = el('button', 'row' + (selected ? ' sel' : '')); b.type = 'button'
+  b.addEventListener('click', onClick); list.appendChild(b); return b
+}
+function renderSide() {
+  ;['truckers', 'race', 'tracks'].forEach(function (id) {
+    $('side-' + id).hidden = sideTab !== id
+    var b = document.querySelector('#side .side-tabs [data-side="' + id + '"]')
+    b.setAttribute('aria-selected', sideTab === id ? 'true' : 'false')
+  })
+  var race = stats && stats.race, win = race && num(race.win)
+  var head = $('side-race-head'), list = $('side-race-list')
+  clear(list)
+  head.textContent = !MAP.corps.length ? 'No bases yet this season. Buy one for $250,000 and your corp\u2019s land shows here.'
+    : (win > 0 ? 'First corp to ' + win + '% of Earth\u2019s land wins. ' : '') + 'Leader: ' + MAP.corps[0].owner + '.'
+  MAP.corps.forEach(function (c) {
+    var b = sideRow(list, function () { openCard({ type: 'corp', c: c }); mapFit(c.bases) }, MAP.selCorp === c)
+    var l1 = el('div', 'l1'), sw = el('span', 'sw'); sw.style.color = c.colour
+    l1.appendChild(sw); l1.appendChild(el('span', 'nm', c.owner))
+    var pct = el('em', '', c.land.toFixed(2) + '%'); pct.style.color = c.colour; l1.appendChild(pct)
+    b.appendChild(l1)
+    b.appendChild(el('div', 'l2', c.bases.length + (c.bases.length === 1 ? ' base' : ' bases') + (c.members.length ? ' · with ' + c.members.join(', ') : '')))
+    meter(b, win > 0 ? c.land / (win * 1.15) * 100 : c.land, c.colour, win > 0 ? 100 / 1.15 : undefined)
+  })
+  var tl = $('side-tracks-list'), tracks = stats && stats.trials && Array.isArray(stats.trials.tracks) ? stats.trials.tracks.slice(0, 6) : []
+  clear(tl)
+  $('side-tracks-head').textContent = !tracks.length ? 'No tracks this week yet.' : 'This week\u2019s tracks. Best three times when the week ends win prizes.'
+  tracks.forEach(function (t) {
+    var here = validPoint(t)
+    var b = sideRow(tl, function () { if (here) openCard({ type: 'track', key: text(t.name), t: t }, true); else mapToast('This track\u2019s place on the map comes with a server update.') }, isSel('track', text(t.name)))
+    var l1 = el('div', 'l1'); l1.style.color = 'var(--gold)'; l1.appendChild(el('span', 'nm', text(t.name) || 'A track')); b.appendChild(l1)
+    var best = Array.isArray(t.board) && t.board[0]
+    b.appendChild(el('div', 'l2', (t.type === 'circuit' ? 'Circuit' : 'Sprint') + (num(t.km) !== null ? ' · ' + t.km.toFixed(1) + ' km' : '') + ' · ' + (best ? 'best ' + lapTime(best.time) + ' by ' + (text(best.name) || 'a trucker') : 'no times yet')))
+  })
+}
+Array.prototype.forEach.call(document.querySelectorAll('#side .side-tabs [data-side]'), function (b) {
+  b.addEventListener('click', function () { sideTab = b.getAttribute('data-side'); renderSide() })
+})
+
+// ----- Hover and click -----
+function hitAt(x, y) {
+  var best = null, bd = Infinity
+  MAP.hits.forEach(function (h) { var d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h } })
+  return best
+}
+function landOwnerAt(x, y) {
+  if (!MAP.layers.race || !MAP.bases.length) return null
+  var T = MAP.T, px = (x - T.x) / T.k, py = (y - T.y) / T.k, ll = mapProj.invert([px, py])
+  var g = $('map-base').getContext('2d')
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0)
+  var onLand = g.isPointInPath(mapZ() >= 6 && MAP.coast ? MAP.paths.coast : MAP.paths.land, px, py)
+  g.restore()
+  return onLand && ll ? turfAt({ latitude: ll[1], longitude: ll[0] }) : null
+}
+function tipLines(h) {
+  if (h.type === 'player') { var rk = wealthRank(text(h.p.name)); return [(rk ? '#' + (rk.i + 1) + ' ' : '') + text(h.p.name), [rk ? money(rk.r.wealth) : '', text(h.p.town), text(h.p.doing)].filter(Boolean).join(' · ')] }
+  if (h.type === 'group') return [h.items.length + (h.items[0].tenths !== undefined ? ' on the World Tour' : ' truckers'), h.items.map(function (p) { return text(p.name) }).join(', ')]
+  if (h.type === 'base') return [h.b.town, h.b.corp.owner + '\u2019s corp · ' + Math.round(h.b.km).toLocaleString('en-US') + ' km circle']
+  if (h.type === 'tour') return [h.t.name + ' · ' + (h.t.done ? 'finished' : (h.t.tenths / 10).toFixed(1) + '%'), 'World Tour · ' + tourWhere(h.t)]
+  if (h.type === 'stop') return [(h.i + 1) + '. ' + h.t.name, 'World Tour checkpoint' + (h.t.sea ? ', reached by ship' : '') + ' · ' + Math.round(h.t.at).toLocaleString('en-US') + ' road km in']
+  if (h.type === 'track') return [text(h.t.name), 'Time trial · ' + (num(h.t.km) !== null ? h.t.km.toFixed(1) + ' km' : '')]
+  if (h.type === 'feed') return [ago(h.f.at, Date.now()), text(h.f.text)]
+  return null
+}
+function showTip(lines, x, y, colour) {
+  var tip = $('map-tip')
+  clear(tip)
+  if (!lines) { tip.classList.remove('show'); return }
+  var b = el('b', '', lines[0]); if (colour) b.style.color = colour
+  tip.appendChild(b); tip.appendChild(el('small', '', lines[1]))
+  tip.style.left = x + 'px'; tip.style.top = y + 'px'; tip.classList.add('show')
+}
+function mapPoint(e) { var r = $('map-over').getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+function setupMapInput() {
+  var over = $('map-over'), down = null
+  over.addEventListener('pointermove', function (e) {
+    var q = mapPoint(e), h = hitAt(q[0], q[1])
+    over.classList.toggle('hand', !!h)
+    if (e.buttons) return showTip(null)
+    if (h) return showTip(tipLines(h), q[0], q[1])
+    var b = mapZ() >= 2.5 ? landOwnerAt(q[0], q[1]) : null
+    showTip(b ? [b.corp.owner + '\u2019s land', 'Held from ' + b.town] : null, q[0], q[1], b && b.corp.colour)
+  })
+  over.addEventListener('pointerleave', function () { showTip(null) })
+  over.addEventListener('pointerdown', function (e) { down = [e.clientX, e.clientY] })
+  over.addEventListener('click', function (e) {
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return
+    var q = mapPoint(e), h = hitAt(q[0], q[1])
+    showTip(null)
+    if (!h) { var b = landOwnerAt(q[0], q[1]); return b ? openCard({ type: 'base', b: b }) : closeCard() }
+    if (h.type === 'group') return mapFit(h.items)
+    if (h.type === 'feed') return mapToast(text(h.f.text))
+    if (h.type === 'stop') return mapToast('World Tour checkpoint ' + (h.i + 1) + ' of ' + TOUR_ROUTE.length + ': ' + h.t.name + (h.t.sea ? ', reached by ship.' : '.'))
+    if (h.type === 'player') return openCard({ type: 'player', p: h.p })
+    if (h.type === 'base') return openCard({ type: 'base', b: h.b })
+    if (h.type === 'tour') return openCard({ type: 'tour', key: h.t.name, t: h.t })
+    if (h.type === 'track') return openCard({ type: 'track', key: text(h.t.name), t: h.t })
+  })
+  over.addEventListener('dblclick', function (e) { var q = mapPoint(e); mapSel.transition().duration(450).call(mapZoom.scaleBy, 2.5, q) })
+  Array.prototype.forEach.call(document.querySelectorAll('#mapbox .lv'), function (b) {
+    b.addEventListener('click', function () {
+      var lv = +b.getAttribute('data-lv')
+      if (lv === 0) return mapHome()
+      var s = MAP.sel, p = s && (s.type === 'base' ? s.b : s.type === 'player' ? s.p : s.t)
+      if (!p) { var ll = mapProj.invert([(MAP.W / 2 - MAP.T.x) / MAP.T.k, (MAP.H / 2 - MAP.T.y) / MAP.T.k]); p = { latitude: ll[1], longitude: ll[0] } }
+      mapFly(p.latitude, p.longitude, lv === 1 ? 5 : 8.5)
+    })
+  })
+  Array.prototype.forEach.call(document.querySelectorAll('#mapbox .lay'), function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-k')
+      MAP.layers[k] = !MAP.layers[k]; b.setAttribute('aria-pressed', MAP.layers[k] ? 'true' : 'false')
+      turfStale = true; drawBase()
+    })
+  })
+  $('map-in').addEventListener('click', function () { mapSel.transition().duration(350).call(mapZoom.scaleBy, 2) })
+  $('map-out').addEventListener('click', function () { mapSel.transition().duration(350).call(mapZoom.scaleBy, 0.5) })
+  $('map-home').addEventListener('click', function () { mapHome() })
+  $('map-card-close').addEventListener('click', closeCard)
+  $('side-toggle').addEventListener('click', function () { $('side').classList.toggle('shut') })
+  $('side-wide').addEventListener('click', function () {
+    var wide = $('side').classList.toggle('wide')
+    this.setAttribute('aria-pressed', wide ? 'true' : 'false')
+  })
+  $('map-full').addEventListener('click', function () {
+    var box = $('mapbox')
+    var fallback = function () { box.classList.toggle('big'); setTimeout(mapResize, 50) }
+    try {
+      if (document.fullscreenElement) document.exitFullscreen()
+      else if (box.requestFullscreen) box.requestFullscreen().catch(fallback)
+      else fallback()
+    } catch (e) { fallback() }
+  })
+  document.addEventListener('fullscreenchange', function () { setTimeout(mapResize, 50) })
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return
+    if ($('mapbox').classList.contains('big')) { $('mapbox').classList.remove('big'); setTimeout(mapResize, 50) } else closeCard()
+  })
+}
+
+// ----- Loading the map data, with progress -----
+function mapJson(file, onBytes) {
+  return fetch(MAP_DIR + file).then(function (res) {
+    if (!res.ok) throw new Error(file)
+    if (!res.body || !res.body.getReader || !onBytes) return res.json()
+    var reader = res.body.getReader(), parts = [], n = 0
+    var pump = function () {
+      return reader.read().then(function (r) {
+        if (r.done) { var all = new Uint8Array(n), o = 0; parts.forEach(function (p) { all.set(p, o); o += p.length }); return JSON.parse(new TextDecoder().decode(all)) }
+        parts.push(r.value); n += r.value.length; onBytes(r.value.length); return pump()
+      })
+    }
+    return pump()
+  })
+}
+var mapStarted = false
+function startMap() {
+  if (mapStarted) return
+  mapStarted = true
+  if (typeof d3 === 'undefined' || typeof topojson === 'undefined') { $('map-load-text').textContent = 'The map could not load.'; return }
+  mapProj = d3.geoMercator().scale(256 / (2 * Math.PI)).translate([128, 128]).precision(0.05)
+  MAP.T = d3.zoomIdentity
+  mapZoom = d3.zoom().on('zoom', function (e) { MAP.T = e.transform; mapMoved() })
+    .on('start', function () { $('map-over').classList.add('drag') }).on('end', function () { $('map-over').classList.remove('drag') })
+  mapSel = d3.select($('map-over')).call(mapZoom).on('dblclick.zoom', null)
+  var got = 0, bump = function (n) { got += n; $('map-load-text').textContent = 'Loading the map\u2026 ' + Math.round(got / 1024).toLocaleString('en-US') + ' KB' }
+  Promise.all([mapJson('world.json', bump), mapJson('places.json', bump)]).then(function (r) {
+    var w = r[0]
+    MAP.places = r[1]
+    MAP.feats.land = withBoxes(topojson.feature(w, w.objects.land)); MAP.paths.land = toPath(MAP.feats.land)
+    MAP.feats.lakes = withBoxes(topojson.feature(w, w.objects.lakes)); MAP.paths.lakes = toPath(MAP.feats.lakes)
+    MAP.paths.borders = toPath(topojson.mesh(w, w.objects.borders))
+    MAP.paths.states = toPath(topojson.mesh(w, w.objects.states))
+    MAP.paths.grid = toPath(d3.geoGraticule().step([20, 20])())
+    MAP.ready = true
+    setupMapInput()
+    if (window.innerWidth <= 760) $('side').classList.add('shut')
+    mapResize()
+    mapSel.call(mapZoom.transform, d3.zoomIdentity.translate(freeMiddle() - 128 * mapFitK(), MAP.H / 2 + 10 - mapProj([0, 22])[1] * mapFitK()).scale(mapFitK()))
+    $('map-load').hidden = true
+    new ResizeObserver(function () { mapResize() }).observe($('mapbox'))
+    var frame = function (t) { drawOver(t); requestAnimationFrame(frame) }
+    requestAnimationFrame(frame)
+    // The finer coast and the highways come after, for the closer views.
+    mapJson('coast.json').then(function (c) {
+      MAP.feats.coast = withBoxes(topojson.feature(c, c.objects.land)); MAP.paths.coast = toPath(MAP.feats.coast)
+      MAP.feats.coastLakes = withBoxes(topojson.feature(c, c.objects.lakes)); MAP.paths.coastLakes = toPath(MAP.feats.coastLakes)
+      MAP.paths.coastBorders = toPath(topojson.mesh(c, c.objects.borders))
+      MAP.coast = c; turfStale = true; drawBase()
+    }).catch(function () {})
+    mapJson('roads.json').then(function (rd) {
+      var all = topojson.feature(rd, rd.objects.roads)
+      MAP.paths.major = toPath({ type: 'FeatureCollection', features: all.features.filter(function (f) { return f.properties.m }) })
+      MAP.paths.minor = toPath({ type: 'FeatureCollection', features: all.features.filter(function (f) { return !f.properties.m }) })
+      MAP.roads = rd; drawBase()
+    }).catch(function () {})
+  }).catch(function () { $('map-load-text').textContent = 'The map could not load.' })
+}
+
+// Each refresh: new stats on the map, the list and any open card, keeping where the viewer has moved to.
+function renderMap() {
+  mapData()
+  var trackButton = document.querySelector('#mapbox .lay[data-k="trials"]'), tourButton = document.querySelector('#mapbox .lay[data-k="tour"]')
+  trackButton.hidden = !MAP.tracks.length
+  tourButton.hidden = !MAP.tour.length
+  if (MAP.sel) {
+    var s = MAP.sel
+    if (s.type === 'base' || s.type === 'corp') {
+      var c = corpOf(s.type === 'base' ? s.b.corp.owner : s.c.owner)
+      if (!c) closeCard()
+      else if (s.type === 'corp') MAP.sel.c = c
+      else MAP.sel.b = c.bases.filter(function (b) { return b.town === s.b.town })[0] || c.bases[0]
+      if (MAP.selCorp) MAP.selCorp = c
+    } else if (s.type === 'tour') MAP.sel.t = MAP.tour.filter(function (t) { return t.name === s.key })[0]
+    else if (s.type === 'player') MAP.sel.p = MAP.players.filter(function (p) { return text(p.name) === s.key })[0] || null
+    if (MAP.sel && MAP.sel.type === 'tour' && !MAP.sel.t) closeCard()
+  }
+  turfStale = true
+  startMap()
+  if (MAP.ready) { drawBase(); if (MAP.sel) openCard(MAP.sel) }
+  renderSide()
+}
 
 function render() {
   var now = Date.now()

@@ -67,7 +67,7 @@ class SiteTest(unittest.TestCase):
 
     def test_outside_scripts_are_pinned(self):
         for src in re.findall(r'<script src="([^"]+)"', self.html):
-            self.assertRegex(src, r'^https://unpkg\.com/[a-z-]+@\d+\.\d+\.\d+/')
+            self.assertRegex(src, r'^https://unpkg\.com/[a-z0-9-]+@\d+\.\d+\.\d+/')
 
     def test_mayday_and_the_radio_are_gone(self):
         script = self.html[self.html.rindex('<script>'):]
@@ -112,6 +112,38 @@ class SiteTest(unittest.TestCase):
         workflow = (ROOT / '.github' / 'workflows' / 'pages.yml').read_text(encoding='utf-8')
         self.assertIn('path: site', workflow)
         self.assertIn('actions/deploy-pages', workflow)
+
+    def test_the_map_is_drawn_from_its_own_data(self):
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertNotIn('leaflet', self.html.lower(), 'no Leaflet and no map tiles')
+        self.assertNotIn('tile.openstreetmap.org', self.html)
+        for name in ('world.json', 'places.json', 'coast.json', 'roads.json'):
+            self.assertTrue((SITE / 'map' / name).exists(), name + ' is beside the page')
+            self.assertIn("'" + name + "'", script)
+        world = json.loads((SITE / 'map' / 'world.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(world['objects']), {'land', 'borders', 'lakes', 'states'})
+        places = json.loads((SITE / 'map' / 'places.json').read_text(encoding='utf-8'))
+        self.assertGreater(len(places), 1000, 'English place names for every level')
+        self.assertIn("if (inFolder) MAP_DIR = '../map/'", script, "a guest's folder reads the map one level up")
+        self.assertIn('Map data from Natural Earth', self.html)
+
+    def test_the_truckers_table_is_inside_the_map(self):
+        where, side = self.html.index('id="mapbox"'), self.html.index('id="side"')
+        self.assertLess(where, side)
+        self.assertLess(side, self.html.index('id="truckers"'))
+        self.assertLess(self.html.index('id="truckers"'), self.html.index('id="map-scale"'), 'the table sits in the side panel')
+        for layer in ('players', 'race', 'tour', 'trials', 'live'):
+            self.assertIn('data-k="%s"' % layer, self.html, 'each layer can be shown or hidden')
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertIn('pickTrucker(text(r.name))', script, 'a row finds the trucker on the map')
+
+    def test_world_tour_places_match_the_mod(self):
+        script = self.html[self.html.rindex('<script>'):]
+        lua = (ROOT / 'mod/earth_freight/lua/ge/extensions/earthFreight/worldTourRoute.lua').read_text(encoding='utf-8')
+        route = {i: (float(a), float(b)) for i, a, b in re.findall(r"\{ '([a-z-]+)', '[^']+', ([-\d.]+), ([-\d.]+)", lua)}
+        block = script[script.index('var TOUR_PLACES'):script.index('var TOUR_ROUTE')]
+        page = {i.strip("'"): (float(a), float(b)) for i, a, b in re.findall(r"('?[a-z-]+'?): \[([-\d.]+), ([-\d.]+)\]", block)}
+        self.assertEqual(page, route, "the map's checkpoints are where the mod puts them")
 
 
 if __name__ == '__main__':
