@@ -1,1 +1,0 @@
-- **Past seasons has moved to the bottom of the server page.** A gold **Past seasons** button next to the Truckers heading takes you down to it. The button only shows once a season has ended.

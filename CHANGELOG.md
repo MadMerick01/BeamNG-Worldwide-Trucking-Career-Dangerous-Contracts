@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 588 · 1 Jan 2027
+
+- **Past seasons has moved to the bottom of the server page.** A gold **Past seasons** button next to the Truckers heading takes you down to it. The button only shows once a season has ended.
+
 ## Build 587 · 1 Jan 2027
 
 - **The Buy MadMerick a coffee button on the dash no longer overlaps the World Tour line above it.** The "Free to play, always" words beside it are gone, so that row is just the button.
