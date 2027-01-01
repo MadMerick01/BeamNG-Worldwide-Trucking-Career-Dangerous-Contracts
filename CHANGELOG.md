@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 586 · 1 Jan 2027
+
+- **The land race now shows every corp's share of Earth's land to two decimal places**, such as 14.87% instead of 14.9%, so a close race is easy to follow. This is on the Land Race tab, the Base tab, the Base map and the server's live page. Your saves still work.
+
 ## Build 585 · 1 Jan 2027
 
 - **VIP Race Transit now pays $1,200 for every minute of the time to beat**, instead of $3,400 a km. It was paying more than any truck work, in any car. A typical 30 km run now pays about $22,400, or about $26,900 if you arrive early, where it used to pay $102,000. That's still over twice what a starter town job earns, so a quick car is worth building for it. The early bonus, half pay when a little late and the time to beat all work as before. Online, the server pays the new amount once it is updated. Your save still works.
