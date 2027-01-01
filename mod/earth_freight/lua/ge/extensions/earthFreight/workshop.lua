@@ -433,9 +433,11 @@ function M.attach(c)
       self.repairFeedback = 'Pay for your part changes or undo them first. Their bill includes the repair.'
       return false
     end
+    -- With no quote yet, the first press gets one. A free repair (a crash's insured damage) goes ahead at once; one
+    -- that costs money shows its price, and the next press pays it (MadMerick, 1 Jan).
     if not self.quote then
-      self.repairFeedback = 'Get a repair quote first.'
-      return false
+      if not self:requestRepairQuote() then return false end
+      if self.quote.cost > 0 then return false end
     end
     local vehicle, cost, _, excess = self:priceRepair()
     if not vehicle then

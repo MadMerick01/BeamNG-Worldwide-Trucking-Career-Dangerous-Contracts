@@ -88,6 +88,33 @@ do
   g.speed = nil
 end
 
+-- Repair with no quote yet (MadMerick, 1 Jan): a free crash repair is done on the first press; one that costs money
+-- shows its price first, and the second press pays.
+do
+  local c, _, _, g = controller()
+  answer(c, g, {})
+  T.check(c:takeJob(F.offer(c, stClair, 'food')), 'a job')
+  g.speed = 20; c:tick(0.1); c:tick(0.1)
+  g.speed = 0; g.damage = g.damage + 4000; c:tick(0.1)
+  answer(c, g, { bumper = bumper, radiator = radiator }); c:tick(0.5)
+  for _ = 1, 5 do c:tick(1) end
+  T.check(c:view().repairAllowed, 'Repair can be pressed before a quote')
+  T.check(c:repairVehicle(), 'free: repaired on the first press')
+  T.eq(c.repairFeedback, 'Repaired, covered by your insurance.', 'says it was free')
+  for _ = 1, 10 do c:tick(1) end
+  local lamp = { id = 'pickup_headlight', name = 'Headlight', value = 120, why = 'broken' }
+  g.damage = g.damage + 400; c:tick(0.1)
+  answer(c, g, { lamp = lamp }); c:tick(0.1)
+  local before = c.profile.progression.balance
+  T.check(not c:repairVehicle(), 'costs money: the first press only quotes')
+  T.check(c.quote ~= nil and c.quote.cost > 0, 'the price is shown')
+  T.eq(c.profile.progression.balance, before, 'nothing paid yet')
+  local cost = c.quote.cost
+  T.check(c:repairVehicle(), 'the second press repairs')
+  T.eq(c.profile.progression.balance, before - cost, 'paid the quote')
+  g.speed = nil
+end
+
 -- No part data: priced by points, as before.
 do
   local c, _, _, g = controller()

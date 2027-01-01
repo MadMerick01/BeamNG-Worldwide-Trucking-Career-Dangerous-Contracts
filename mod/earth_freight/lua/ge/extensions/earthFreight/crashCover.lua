@@ -301,7 +301,7 @@ function M.attach(c)
         self:noteCrashFee(self.ownedParts.id, (why == 'moving_reset' and 'Reset while moving' or 'Crash') .. ': '
           .. math.floor(M.JOB_SHARE * 100 + 0.5) .. '% of the job\'s pay, taken at delivery', cut - before)
       end
-      self:showFlash('crash', title, first .. text .. ' Stop and reset: insurance fixes it.' .. pointsLine(self))
+      self:showFlash('crash', title, first .. text .. ' Stop and reset, or press Repair: insurance fixes it.' .. pointsLine(self))
       self:autoSaveSoon('a crash')
       return
     end

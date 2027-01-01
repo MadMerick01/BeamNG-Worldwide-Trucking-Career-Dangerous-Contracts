@@ -4625,7 +4625,7 @@ function M.new(deps)
         percent = math.floor(crashCover.JOB_SHARE * 100 + 0.5), maxPercent = math.floor(crashCover.MAX_JOB_SHARE * 100 + 0.5) } or nil,
       repairParts = self:partBillView(),
       repairOwed = self.owedDamage > 0 and pricing.repairCost(self.owedDamage, self:carValueOf(self.ownedParts and self.ownedParts.id)) or nil,
-      repairAllowed = quote ~= nil and not self.pendingParts and not self.pendingCar and not self.onFoot,
+      repairAllowed = (quote ~= nil or (active and self.garage ~= nil and not self.hire)) and not self.pendingParts and not self.pendingCar and not self.onFoot,
       repairFeedback = self.repairFeedback,
       insurance = self:insuranceView(),
       tow = self:towView(),

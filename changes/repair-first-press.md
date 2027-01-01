@@ -1,0 +1,3 @@
+- **Repair now works on the first press.** When the repair is free, such as crash damage on a job, pressing Repair fixes the truck straight away, with no need to get a quote first. When it costs money, the first press shows the price and pressing Repair again pays and fixes it.
+- The crash message on a job now says "Stop and reset, or press Repair", so you know the Repair button fixes crash damage for free too.
+- Your saves still work.
