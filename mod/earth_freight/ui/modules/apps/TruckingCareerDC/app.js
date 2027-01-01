@@ -2291,7 +2291,11 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.openRadio = function () { if (scope.data.radio) core('openRadio()') }
       scope.stopStreetView = function () { if (scope.data.streetView && scope.data.streetView.on) core('stopStreetView()') }
       scope.requestRepairQuote = function () { if (scope.data.repairQuoteAllowed) core('requestRepairQuote()') }
-      scope.repairVehicle = function () { if (scope.data.repairAllowed) core('repairVehicle()') }
+      // choice: 'insurance' (a claim, 1 point) or 'full'; none repairs as quoted.
+      scope.repairVehicle = function (choice) {
+        if (!scope.data.repairAllowed) return
+        core(choice === 'insurance' || choice === 'full' ? "repairVehicle('" + choice + "')" : 'repairVehicle()')
+      }
       scope.towHere = function () { if (scope.data.tow && scope.data.tow.allowed) core('towHere()') }
       scope.payTow = function () { if (scope.data.tow && scope.data.tow.payAllowed) core('payTow()') }
       scope.payInsurance = function () { if (scope.data.insuranceDebt && scope.data.insuranceDebt.payAllowed) core('payInsurance()') }

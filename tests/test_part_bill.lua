@@ -141,7 +141,7 @@ do
   for _, l in ipairs(lines) do
     if l.kind == 'excess' then T.eq(l.price, limit - 650, 'everything above the licence limit') end
   end
-  T.eq(c.profile.progression.insurancePoints, 19, 'the crash used a point')
+  T.check(c.quote.claim, 'a claim is on offer'); T.eq(c:insurancePoints(), 20, 'the crash used no point')
   -- All of it a crash's: the Garage tab doesn't say "No damage".
   g.speed = nil
 end
@@ -157,6 +157,7 @@ do
 end
 
 -- No insurance points left: the crash's parts are charged in full by a reset, past the reset cap.
+-- (A small dip in the damage reading, as the terrain reloads, is no mend: the crash's parts stay marked.)
 do
   local c, _, _, g = controller()
   answer(c, g, {})
@@ -166,6 +167,10 @@ do
   g.speed = 20; c:tick(0.1); c:tick(0.1); g.speed = 0; g.damage = g.damage + 6000; c:tick(0.1)
   answer(c, g, { engine = engine }); c:tick(0.5)
   for _ = 1, 8 do c:tick(1) end
+  local dipped = g.damage
+  g.damage = dipped - 300; c:tick(0.1); g.damage = dipped; c:tick(0.1)
+  local parts = c:partBillView()
+  T.check(parts and parts[1].own, 'a dip in the reading keeps the crash\'s parts marked')
   T.check(9000 > require('earthFreight/crashCover').resetCap(c:carWorth()), 'dearer than the cap')
   local balance = c:view().balance
   c:crashCoverReset(1); c:vehicleReset(1); g.damage = 0

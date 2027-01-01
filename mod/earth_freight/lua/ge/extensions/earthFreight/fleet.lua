@@ -237,6 +237,7 @@ function M.attach(c)
     self.storedCars[index] = outgoing
     -- The parked car owes the repair it was parked with; nothing the other car needed carries over.
     self.owedDamage = stored.damage or 0
+    self.savedClaim = nil
     self.lastDamage, self.rawDamage, self.quote, self.repairFeedback = nil, nil, nil, nil
     -- Each photo is of one car: both are taken again as the car stands still.
     if self.garage.removePhoto then
