@@ -36,7 +36,8 @@ class SiteTest(unittest.TestCase):
                       'trials', 'endsAt', 'lastWeek', 'paused', 'licence'):
             self.assertIn(field, self.html)
         self.assertIn("statsUrls('MadMerick01/trucking-server-stats'", self.html, 'live stats come from the stats repo')
-        self.assertIn("'https://raw.githubusercontent.com/' + repo + '/main/status.json'", self.html)
+        self.assertIn("'https://raw.githubusercontent.com/' + repo + '/main/' + file", self.html)
+        self.assertIn("file = file || 'status.json'", self.html)
         self.assertIn("'status.json'", self.html, 'with the sample as the fallback')
 
     def test_past_seasons_show_final_standings_and_records(self):
@@ -136,6 +137,33 @@ class SiteTest(unittest.TestCase):
             self.assertIn('data-k="%s"' % layer, self.html, 'each layer can be shown or hidden')
         script = self.html[self.html.rindex('<script>'):]
         self.assertIn('pickTrucker(text(r.name))', script, 'a row finds the trucker on the map')
+
+    def test_the_season_replay_reads_the_servers_history(self):
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertIn('id="map-replay"', self.html)
+        self.assertIn('id="replay-season"', self.html, 'a season picker')
+        self.assertIn("statsUrls(STATS_REPO, HISTORY_SAMPLE, 'history.json')", script, 'history.json comes from the stats repo')
+        self.assertIn("if (stats.sample !== true) urls = urls.slice(0, 2)", script, 'the sample history only with the sample stats')
+        self.assertIn("STATS_REPO = g.stats", script, "a guest's page reads its own server's history")
+        history = json.loads((SITE / 'history.json').read_text(encoding='utf-8'))
+        self.assertIs(history['sample'], True)
+        seasons = history['seasons']
+        self.assertEqual(seasons[0]['season'], self.stats['season']['number'], 'the season now comes first')
+        self.assertGreater(len(seasons), 1, 'and a past season to pick')
+        for season in seasons:
+            for day in season['days']:
+                self.assertIsInstance(day['day'], int)
+                for corp in day['corps']:
+                    self.assertIn('owner', corp)
+                    self.assertIn('land', corp)
+                    for circle in corp['circles']:
+                        self.assertEqual(len(circle), 4, 'latitude, longitude, km and town')
+
+    def test_tracks_that_say_where_they_are_go_on_the_map(self):
+        placed = [t for t in self.stats['trials']['tracks'] if 'latitude' in t and 'longitude' in t]
+        self.assertTrue(placed, 'the sample has tracks with a place')
+        script = self.html[self.html.rindex('<script>'):]
+        self.assertIn('s.trials.tracks : []).filter(validPoint)', script)
 
     def test_world_tour_places_match_the_mod(self):
         script = self.html[self.html.rindex('<script>'):]
