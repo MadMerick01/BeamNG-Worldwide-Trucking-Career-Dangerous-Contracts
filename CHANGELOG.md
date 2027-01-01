@@ -6,6 +6,13 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 591 · 1 Jan 2027
+
+- **The server page's map can now replay the land race day by day.** A bar under the map has a season picker, a play button and a slider: pick this season or a past one, press play and watch each corp's land grow, or drag to any day. The little line above the slider shows the leader's share of the land each day against the win line. Press **Live** to go back to the map as it is now, or **Final day** to see how a past season ended. The replay fills in from the server's next update, which starts keeping a picture of the land race each day.
+- **Time trial tracks now show on the map** as gold flags where each track starts, with the **Trials** button to show or hide them. Click a flag or a track in the **Tracks** list for its best times.
+- The map's layer buttons have shorter names (Players, Land, Tour, Trials, News) so they all fit on one line.
+- Nothing to do in the game, and saves are not affected.
+
 ## Build 590 · 1 Jan 2027
 
 - **The server page's map is now the centrepiece.** "Where everyone is" fills the width of the page, much taller, with a Full screen button. Zoom from the whole world to a region to a town, and more shows the closer you get: corp names and their land across the world, bases and borders in a region, and truckers' names and what they're doing in a town. Place names are now in English.
