@@ -38,7 +38,7 @@ Each slot runs a **3-hour auction**. Stagger the slots by an hour, for example c
 
 Three hours gives players time to see an outbid alert and come back, and it fits a server of 20 to 30 players: 24 closes a day, or 72 across one 72-hour contract. If the server grows, shorten the auctions.
 
-Aim for one affordable, one mid-priced and one large investment. Rotate eligible businesses fairly. If a bracket is empty, borrow from another. If no eligible supply remains, show the next availability time. Unsold lots return to the rotation without creating a contract.
+The three auctions carry no size labels: each card shows its share, price and forecast, and the player decides what's worth it. Behind the scenes, aim one lot at about half a typical job, one at about one job and one at about three jobs (see **Shares sized to the trucker**), so there is always a real choice. Rotate eligible businesses fairly. If no business fits a target, use the nearest. If no eligible supply remains, show the next availability time. Unsold lots return to the rotation without creating a contract.
 
 ### Bidding and the final minute
 
@@ -74,31 +74,35 @@ Money on the server grows about thirty-fold between the start and the end of a s
 | Top earners | DaRealAndy01 $443,000, hobostick $331,000 | xXmorsXx $3.6 million, JAGURS $2.9 million a week |
 | Cash in hand | Middle player $13,800, richest $213,000 | Richest $12.8 million |
 
-### Stake size grows through the season
+### Shares sized to the trucker
 
-A 1% stake in a top earner's next three days is worth about $10,000 to $13,000 on day one, nearly everything a typical player owns. By the last week the same stake is worth about $15,000 to players holding millions. So the offered percentage rises as the season goes on:
+A flat 1% is worth very different amounts: about $13,000 of a top earner's next three days on day one, but only $600 of a middling trucker's, which is less than a tenth of one delivery and not worth logging in for. So each auction sells whatever share of that trucker makes the forecast land on a target tied to the **typical job pay** at the time (the median freight payment in the ledger):
 
-| Season weeks | 1–2 | 3–4 | 5–6 | 7–8 | 9 onward |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Stake per contract | 1% | 2% | 3% | 4% | 5% |
+| Lot | Forecast aims at | Day one (typical job $7,000) | Last week (typical job $8,600) |
+| --- | --- | ---: | ---: |
+| One | About half a job | $3,500 | $4,300 |
+| Two | About one job | $7,000 | $8,600 |
+| Three | About three jobs | $21,000 | $25,800 |
 
-**Example, day one at 1%.** DaRealAndy01 took in about $443,000 on the first day, so three days forecast about $1.33 million and 1% is a $13,300 dividend. The opening bid is $3,300.
+The share is the target divided by 1% of the trucker's forecast three days, rounded, and kept between **1% and 10%**. The card shows the percentage.
 
-**Example, last week at 5%.** xXmorsXx took in $3.6 million in a week, so three days forecast about $1.55 million and 5% is a $77,000 dividend. The opening bid is $19,300.
+**Example, day one.** A trucker who earns $1.4 million in three days: 1% is already $14,000, so the "three jobs" lot sells 1% or 2%. A trucker who earns $100,000 in three days: the "one job" lot sells 7%. A trucker who earns $35,000: 10%, the most allowed, forecasting about $3,500.
+
+Because typical job pay only rises a little through the season, a good pick is always worth roughly a delivery or three, early or late. That keeps investing worth doing on day one and stops late-season stakes handing new players a huge bump, without a stake-growth table.
 
 ### Limits that protect new players
 
-Bigger late-season stakes must not give a player who joins late a jump ahead of their own progress:
+Investing must not give a player who joins late a jump ahead of their own progress:
 
-- **Wealth cap:** reserved bids plus the purchase prices of active contracts may not exceed **25% of the investor's wealth**. Count potential wins toward it. A new player worth $10,000 can commit $2,500, so they can only win small lots. hobostick, worth $17 million, can commit millions, so late stakes still matter to the rich.
+- **Wealth cap:** reserved bids plus the purchase prices of active contracts may not exceed **25% of the investor's wealth**. Count potential wins toward it. A new player worth $10,000 can commit $2,500, so they can only win small lots.
 - **Earned entry:** bidding opens after **10 deliveries in the current season, or in the last season for returning players**. A brand-new account can't bid on day one. Counting last season matters at the start: on Season 2's first day only one player had 10 deliveries, but nine had 10 or more in Season 1.
-- **Licence for the large bracket:** bidding on the large lot needs a **Light Rigid licence or higher**. On Season 2's first day only DaRealAndy01 and hobostick had one, so a higher gate would leave the large lot unsold early on. Revisit this with real figures.
+- **No licence gate:** with no size labels there is no large lot to gate. The wealth cap already keeps a new player to lots they can afford.
 
 ### Supply
 
-Start simulations with a **combined cap per business of three times the current stake size** across active contracts and listed lots, such as 3% in the first fortnight and 15% from week 9. Never dilute an existing contract to fill a slot. Rotate businesses fairly and rank them by projected dividend so a productive solo driver can reach the top bracket.
+Start simulations with a **combined cap of 20% per business** across active contracts and listed lots. Never dilute an existing contract to fill a slot. Rotate businesses fairly.
 
-Before launch, measure active independents and corporations, daily freight pay, weekend activity, player cash and likely bidder numbers. Use those figures to tune the stake sizes, the wealth cap, the entry count, price bands and increments. Test limits of five active investments, one per business and two leading bids per investor.
+Before launch, measure active independents and corporations, daily freight pay, weekend activity, player cash and likely bidder numbers. Use those figures to tune the job targets, the 1% to 10% range, the wealth cap, the entry count, price bands and increments. Test limits of five active investments, one per business and two leading bids per investor.
 
 ### For the driver
 

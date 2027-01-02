@@ -1,0 +1,1 @@
+- No changes in the game. The Trucking Boss design now sizes each auction's share to the trucker so every auction is worth bidding on, and drops the size labels.
