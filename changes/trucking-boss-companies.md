@@ -1,0 +1,1 @@
+- No changes in the game. The Trucking Boss design now shows businesses as haulage companies instead of player names, and keeps the map to one scouting page.
