@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 596 · 2 Jan 2027
+
+- No changes in the game. The Trucking Boss design now shows businesses as haulage companies instead of player names, and keeps the map to one scouting page.
+- The design also gives Trucking Boss a navy and white finance look, graphs of your cash and every investor's profit, and a simpler first page with more detail a click away.
+
 ## Build 595 · 2 Jan 2027
 
 - **Truckers on the map are now arrows that look like they're driving.** Each one points its own way, turns a little now and then and creeps along, so you can see at a glance who is on the road. They still show the town only, never exact positions or directions.
