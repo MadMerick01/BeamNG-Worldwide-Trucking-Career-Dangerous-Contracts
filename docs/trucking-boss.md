@@ -8,7 +8,7 @@ A Friday afternoon win runs until Monday afternoon, even if the investor closes 
 
 The first version is **Trucking Boss Office v0.1**, and the office shows its version number. A **Trucking Boss** button at the right of the live map's top row swaps the map square for the office, the same size, with **Back to the map** to leave it. Everything stays inside that square.
 
-Trucking Boss has four pages. Only one of them has a map, because a map on every page is confusing. It looks like a finance site rather than the live map: navy, white and one gold accent for auctions, with green for gains and red for losses. Keep the town-level location privacy.
+Trucking Boss has five pages. Only one of them has a map, because a map on every page is confusing. It looks like a finance site rather than the live map: navy, white and one gold accent for auctions, with green for gains and red for losses. Keep the town-level location privacy.
 
 Detail comes in layers: each page shows the few things a new player needs, and the rest opens on a click.
 
@@ -17,6 +17,7 @@ Detail comes in layers: each page shows the few things a new player needs, and t
 | Office | The first page, with no map, kept simple for new players. Three numbers (cash, invested now, paid back), one **Next step** telling the player what to do, a graph of their cash and a paid-against-paid-back bar for each share. Live auctions, the inbox, live deliveries and a short how-it-works list sit behind headings the player clicks to open. |
 | Auction house | Compare the three live auctions. Show the stake, projected dividend, break-even freight, current high bid, leader, bid count, countdown and next legal bid. Offer **Bid**, **Auto bid** and **Watch**. |
 | Scout map | The only map. Select a company to see recent freight earnings, active days, delivery count, whether it's driving now and any open auction. Reuse the [live map](../site/index.html) and its territory replay to study expansion. |
+| Wholesale | Buy and sell shares in the fuel, power and goods wholesalers, long term (see below). Each region shows its share price, last week's dividend and a graph of its runs. |
 | Investors | A graph of profit so far for the leading investors and the player, over time, then a table of every investor's holdings, mix, paid, paid back and profit so far. Clicking a row picks out that investor on the graph. |
 
 Anyone can spectate. To bid, link the browser to a multiplayer career using a short-lived, single-use code generated in game. The player can revoke access later. Each server has its own market and balances.
@@ -38,7 +39,7 @@ Each slot runs a **3-hour auction**. Stagger the slots by an hour, for example c
 
 Three hours gives players time to see an outbid alert and come back, and it fits a server of 20 to 30 players: 24 closes a day, or 72 across one 72-hour contract. If the server grows, shorten the auctions.
 
-Aim for one affordable, one mid-priced and one large investment. Rotate eligible businesses fairly. If a bracket is empty, borrow from another. If no eligible supply remains, show the next availability time. Unsold lots return to the rotation without creating a contract.
+The three auctions carry no size labels: each card shows its share, price and forecast, and the player decides what's worth it. Behind the scenes, aim one lot at about half a typical job, one at about one job and one at about three jobs (see **Shares sized to the trucker**), so there is always a real choice. Rotate eligible businesses fairly. If no business fits a target, use the nearest. If no eligible supply remains, show the next availability time. Unsold lots return to the rotation without creating a contract.
 
 ### Bidding and the final minute
 
@@ -57,6 +58,7 @@ Count only server-confirmed freight delivery pay earned during the contract, inc
 - Attribute each delivery once, either to an independent driver or to their corporation. Never pay both on the same freight.
 - Proposed membership rule: if a driver joins a corporation with solo contracts outstanding, stop issuing solo lots and keep their deliveries in the solo pool until the last contract expires. On leaving a corporation, future deliveries count independently. Explain changes in the business history.
 - Block bids on yourself and your own corporation. Recheck eligibility at settlement. Exclude the investor’s own deliveries if they later join a business they hold.
+- **Cap each contract's dividends at three times its forecast.** A great week still pays well, but a driver can't team up with a friend who holds their share and drive flat out to hand them a huge win. Show the cap on the auction card.
 - Keep contracts inside one season. Stop offering lots that cannot run for a full 72 hours. If extensions push a close past that cutoff, release all bids without charging anyone.
 
 ## Pricing and supply — open for balancing
@@ -74,41 +76,81 @@ Money on the server grows about thirty-fold between the start and the end of a s
 | Top earners | DaRealAndy01 $443,000, hobostick $331,000 | xXmorsXx $3.6 million, JAGURS $2.9 million a week |
 | Cash in hand | Middle player $13,800, richest $213,000 | Richest $12.8 million |
 
-### Stake size grows through the season
+### Shares sized to the trucker
 
-A 1% stake in a top earner's next three days is worth about $10,000 to $13,000 on day one, nearly everything a typical player owns. By the last week the same stake is worth about $15,000 to players holding millions. So the offered percentage rises as the season goes on:
+A flat 1% is worth very different amounts: about $13,000 of a top earner's next three days on day one, but only $600 of a middling trucker's, which is less than a tenth of one delivery and not worth logging in for. So each auction sells whatever share of that trucker makes the forecast land on a target tied to the **typical job pay** at the time (the median freight payment in the ledger):
 
-| Season weeks | 1–2 | 3–4 | 5–6 | 7–8 | 9 onward |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Stake per contract | 1% | 2% | 3% | 4% | 5% |
+| Lot | Forecast aims at | Day one (typical job $7,000) | Last week (typical job $8,600) |
+| --- | --- | ---: | ---: |
+| One | About half a job | $3,500 | $4,300 |
+| Two | About one job | $7,000 | $8,600 |
+| Three | About three jobs | $21,000 | $25,800 |
 
-**Example, day one at 1%.** DaRealAndy01 took in about $443,000 on the first day, so three days forecast about $1.33 million and 1% is a $13,300 dividend. The opening bid is $3,300.
+The share is the target divided by 1% of the trucker's forecast three days, rounded, and kept between **1% and 10%**. The card shows the percentage.
 
-**Example, last week at 5%.** xXmorsXx took in $3.6 million in a week, so three days forecast about $1.55 million and 5% is a $77,000 dividend. The opening bid is $19,300.
+**Example, day one.** A trucker who earns $1.4 million in three days: 1% is already $14,000, so the "three jobs" lot sells 1% or 2%. A trucker who earns $100,000 in three days: the "one job" lot sells 7%. A trucker who earns $35,000: 10%, the most allowed, forecasting about $3,500.
+
+Because typical job pay only rises a little through the season, a good pick is always worth roughly a delivery or three, early or late. That keeps investing worth doing on day one and stops late-season stakes handing new players a huge bump, without a stake-growth table.
 
 ### Limits that protect new players
 
-Bigger late-season stakes must not give a player who joins late a jump ahead of their own progress:
+Investing must not give a player who joins late a jump ahead of their own progress:
 
-- **Wealth cap:** reserved bids plus the purchase prices of active contracts may not exceed **25% of the investor's wealth**. Count potential wins toward it. A new player worth $10,000 can commit $2,500, so they can only win small lots. hobostick, worth $17 million, can commit millions, so late stakes still matter to the rich.
+- **Wealth cap:** reserved bids plus the purchase prices of active contracts may not exceed **25% of the investor's wealth**. Count potential wins toward it. A new player worth $10,000 can commit $2,500, so they can only win small lots.
 - **Earned entry:** bidding opens after **10 deliveries in the current season, or in the last season for returning players**. A brand-new account can't bid on day one. Counting last season matters at the start: on Season 2's first day only one player had 10 deliveries, but nine had 10 or more in Season 1.
-- **Licence for the large bracket:** bidding on the large lot needs a **Light Rigid licence or higher**. On Season 2's first day only DaRealAndy01 and hobostick had one, so a higher gate would leave the large lot unsold early on. Revisit this with real figures.
+- **No licence gate:** with no size labels there is no large lot to gate. The wealth cap already keeps a new player to lots they can afford.
 
 ### Supply
 
-Start simulations with a **combined cap per business of three times the current stake size** across active contracts and listed lots, such as 3% in the first fortnight and 15% from week 9. Never dilute an existing contract to fill a slot. Rotate businesses fairly and rank them by projected dividend so a productive solo driver can reach the top bracket.
+Start simulations with a **combined cap of 20% per business** across active contracts and listed lots. Never dilute an existing contract to fill a slot. Rotate businesses fairly.
 
-Before launch, measure active independents and corporations, daily freight pay, weekend activity, player cash and likely bidder numbers. Use those figures to tune the stake sizes, the wealth cap, the entry count, price bands and increments. Test limits of five active investments, one per business and two leading bids per investor.
+Before launch, measure active independents and corporations, daily freight pay, weekend activity, player cash and likely bidder numbers. Use those figures to tune the job targets, the 1% to 10% range, the wealth cap, the entry count, price bands and increments. Test limits of five active investments, one per business and two leading bids per investor.
 
 ### For the driver
 
 Drivers who are invested in don't have to do anything. The game can tell them, as a compliment rather than a duty, for example "4 investors backed you this weekend". It never shows how much they stand to lose.
+
+## Wholesalers
+
+**Planned for v0.2.** The auctions are short bets on one trucker. The wholesalers are the long-term side: shares in three made-up companies that earn from the server's freight, which players can hold for weeks.
+
+- **The fuel wholesaler** earns from every **fuel run** on the server.
+- **The power supply company** earns from every **Power run**.
+- **The goods wholesaler** earns from every **town job and long haul**: parts, bricks, grain, gravel, water and the towns' fuel, all as one.
+
+There are thousands of real petrol stations, power plants and towns, far too many to auction one at a time with a handful of deliveries to each. So each company is split into four regions by where the run is delivered: **Oceania**, **the Americas**, **Europe**, and **Asia and Africa**. That makes twelve holdings, and the strategy is guessing which region's runs will be busiest. It follows where players really drive, without asking anyone to drive anywhere.
+
+### How a share pays
+
+- Each region's company pays its shareholders **2% of the pay** of every run delivered there, shared out every day. Like the auctions, this is new money from the server: drivers keep their full pay.
+- Each region has **1,000 shares**. Example: drivers earn $6,000,000 from fuel runs in Oceania in a week, so $120,000 goes to its shareholders, $120 a share.
+- Only freight counts. Dangerous contracts, off-road drops, special deliveries, time trials and Mayday Rescues don't.
+
+### Buying and selling
+
+- The office buys and sells shares at a price that follows the region's last 7 days of dividends: **eight times last week's dividend a share**. A busy week raises the price and a quiet one lowers it, so buying before a region gets busy and selling before it goes quiet is the skill.
+- A **2% fee** on each buy and sell keeps it a long-term holding, not something to flip every hour.
+- When all 1,000 shares of a region are held, it shows **Sold out** until someone sells.
+- The **25% wealth cap** covers wholesaler shares as well as auctions, and no investor may hold more than **250 shares** of one region.
+- Holding shares and driving the same runs yourself is fine: with 250 shares you get back a quarter of 2%, half a percent of your own pay, which is too small to be worth gaming.
+- Wholesaler gains and losses count towards profit so far on the **investment leaderboard**.
+
+### Open for balancing
+
+- The price multiple (eight weeks), the 2% cut and the share count need tuning against real run figures before release.
+- Rough pay per hour from the game's pay rules, with the same truck and load: town jobs 1×, fuel runs about 1.3 to 1.6×, Power runs about 1.6×. Fuel runs earn their extra with a tanker, a drive out to a depot and long steep roads. Power runs load in any town with cargo boxes, so they pay as well for less trouble; about 20% less pay would put them level.
+- The goods wholesaler will see far more runs than the other two, because most players haul boxes in town, so its price may need a different multiple.
+- **Already recording:** the game now tells the server whether each job was a fuel run, a Power run or goods, and the server keeps each day's pay and runs for every wholesaler and region. The live stats carry the last 7 days, so the real figures will be there to balance against before v0.2.
 
 ## Public portfolio history
 
 Show each investor’s holdings, prices paid, dividends received, expiry times and completed gains or losses. Keep maximum bids, cash reservations and watchlists private.
 
 **Portfolio totals** opens one graph with a line for every investor. Sum each active contract’s purchase price multiplied by its fraction of time remaining. Label this as remaining cost, an estimate that reaches zero at expiry. Keep projected dividends separate. A second view shows cumulative dividends less purchase costs of expired contracts and the elapsed cost of active contracts.
+
+### Investment leaderboard
+
+Rank investors for the season by **profit so far**: dividends received, minus the price of finished contracts and the used-up part of active ones. Don't rank by money spent or dividends alone, which would reward the richest bidder. With five investments and two leading bids at most, everyone holds the same number of shares, so the board rewards picking well and not overpaying. Each row lists the companies that investor has backed this season, so a pattern of backing one friend again and again is easy to see.
 
 Record hourly totals per investor and season, including zero when the last holding expires. Offer 24 hours, 7 days, 30 days and season views. Tap a line to isolate a player, compare rivals or restore everyone. Archive finished seasons.
 
