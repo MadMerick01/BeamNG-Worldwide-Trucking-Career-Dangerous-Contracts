@@ -19,9 +19,11 @@ Anyone can spectate. To bid, link the browser to a multiplayer career using a sh
 
 ## Three auctions at a time
 
-Each slot runs a **30-minute auction**. Stagger the first closes by ten minutes, for example 12:00, 12:10 and 12:20. Start the next auction in a slot only after its current auction settles. An extension delays that slot alone. Never open a fourth auction.
+Each slot runs a **3-hour auction**. Stagger the slots by an hour, for example closing at 12:00, 13:00 and 14:00, so one auction closes every hour. Start the next auction in a slot only after its current auction settles. An extension delays that slot alone. Never open a fourth auction.
 
-Aim for one affordable, one mid-priced and one large investment. Rank by projected dividend so a productive solo driver can reach the top bracket. Rotate eligible businesses fairly. If a bracket is empty, borrow from another. If no eligible supply remains, show the next availability time. Unsold lots return to the rotation without creating a contract.
+Three hours gives players time to see an outbid alert and come back, and it fits a server of 20 to 30 players: 24 closes a day, or 72 across one 72-hour contract. If the server grows, shorten the auctions.
+
+Aim for one affordable, one mid-priced and one large investment. Rotate eligible businesses fairly. If a bracket is empty, borrow from another. If no eligible supply remains, show the next availability time. Unsold lots return to the rotation without creating a contract.
 
 ### Bidding and the final minute
 
@@ -44,21 +46,48 @@ Count only server-confirmed freight delivery pay earned during the contract, inc
 
 ## Pricing and supply — open for balancing
 
-Use the last seven complete days of eligible earnings, including inactive days, to estimate three days of income. Multiply by the offered percentage. Show the forecast and the freight pay needed to break even before confirmation. An opening price of 25% of forecast is a starting point for testing.
+Use the last seven complete days of eligible earnings, including inactive days, to estimate three days of income. In the first week of a season, use the days so far. Multiply by the offered percentage. Show the forecast and the freight pay needed to break even before confirmation. An opening price of 25% of forecast is a starting point for testing.
 
-| Example at 1% | Affordable | Mid-priced | Large |
-| --- | ---: | ---: | ---: |
-| Average daily freight pay | $10,000 | $80,000 | $400,000 |
-| Projected 72-hour dividend | $300 | $2,400 | $12,000 |
-| Suggested opening bid | $75 | $600 | $3,000 |
+### What the server pays out
 
-A winning bid of $1,800 at 1% needs $180,000 of freight to break even. If the business earns $240,000, the investor clears $600. At $100,000, the investor loses $800.
+Money on the server grows about thirty-fold between the start and the end of a season, so every price comes from each business's own recent earnings. Fixed prices would be far too high at the start or meaningless at the end. These figures come from the server's money ledger. "Money in" is every rise in a player's cash: mostly deliveries, but also sales and prizes, so freight pay alone is a little lower.
 
-**Auction supply is the main unresolved decision.** Three half-hour slots can close 144 times per day, or 432 times in 72 hours before extensions. With 20 businesses offering five 1% contracts each, only 100 contracts can run together. Selling every slot would exhaust that supply quickly.
+| | Season 2, first day | Season 1, last 7 days |
+| --- | ---: | ---: |
+| Typical payment | $7,000 to $10,000 | $8,600 |
+| Best jobs | $18,000 to $28,000 | $200,000 to $280,000 |
+| Top earners | DaRealAndy01 $443,000, hobostick $331,000 | xXmorsXx $3.6 million, JAGURS $2.9 million a week |
+| Cash in hand | Middle player $13,800, richest $213,000 | Richest $12.8 million |
 
-Start simulations with a **5% combined cap per business** across active contracts and listed lots. Split that allowance into smaller stakes only if the resulting dividends are worthwhile. Never dilute an existing contract to fill a slot. Compare fewer meaningful lots against more frequent small lots using real server figures.
+### Stake size grows through the season
 
-Before launch, measure active independents and corporations, daily freight pay, weekend activity, player cash and likely bidder numbers. Use those figures to set eligibility, share sizes, price bands and increments. Test limits of five active investments, one per business and two leading bids per investor. Count potential wins toward ownership limits.
+A 1% stake in a top earner's next three days is worth about $10,000 to $13,000 on day one, nearly everything a typical player owns. By the last week the same stake is worth about $15,000 to players holding millions. So the offered percentage rises as the season goes on:
+
+| Season weeks | 1–2 | 3–4 | 5–6 | 7–8 | 9 onward |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stake per contract | 1% | 2% | 3% | 4% | 5% |
+
+**Example, day one at 1%.** DaRealAndy01 took in about $443,000 on the first day, so three days forecast about $1.33 million and 1% is a $13,300 dividend. The opening bid is $3,300.
+
+**Example, last week at 5%.** xXmorsXx took in $3.6 million in a week, so three days forecast about $1.55 million and 5% is a $77,000 dividend. The opening bid is $19,300.
+
+### Limits that protect new players
+
+Bigger late-season stakes must not give a player who joins late a jump ahead of their own progress:
+
+- **Wealth cap:** reserved bids plus the purchase prices of active contracts may not exceed **25% of the investor's wealth**. Count potential wins toward it. A new player worth $10,000 can commit $2,500, so they can only win small lots. hobostick, worth $17 million, can commit millions, so late stakes still matter to the rich.
+- **Earned entry:** bidding opens after **10 deliveries in the current season**. A brand-new account can't bid on day one.
+- **Licence for the large bracket:** bidding on the large lot needs a **Light Combination licence or higher**. Early in Season 2 no one has Medium Combination yet, so a higher gate would leave the large lot unsold. Revisit this with real figures.
+
+### Supply
+
+Start simulations with a **combined cap per business of three times the current stake size** across active contracts and listed lots, such as 3% in the first fortnight and 15% from week 9. Never dilute an existing contract to fill a slot. Rotate businesses fairly and rank them by projected dividend so a productive solo driver can reach the top bracket.
+
+Before launch, measure active independents and corporations, daily freight pay, weekend activity, player cash and likely bidder numbers. Use those figures to tune the stake sizes, the wealth cap, the entry count, price bands and increments. Test limits of five active investments, one per business and two leading bids per investor.
+
+### For the driver
+
+Drivers who are invested in don't have to do anything. The game can tell them, as a compliment rather than a duty, for example "4 investors backed you this weekend". It never shows how much they stand to lose.
 
 ## Public portfolio history
 
