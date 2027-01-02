@@ -17,7 +17,7 @@ Detail comes in layers: each page shows the few things a new player needs, and t
 | Office | The first page, with no map, kept simple for new players. Three numbers (cash, invested now, paid back), one **Next step** telling the player what to do, a graph of their cash and a paid-against-paid-back bar for each share. Live auctions, the inbox, live deliveries and a short how-it-works list sit behind headings the player clicks to open. |
 | Auction house | Compare the three live auctions. Show the stake, projected dividend, break-even freight, current high bid, leader, bid count, countdown and next legal bid. Offer **Bid**, **Auto bid** and **Watch**. |
 | Scout map | The only map. Select a company to see recent freight earnings, active days, delivery count, whether it's driving now and any open auction. Reuse the [live map](../site/index.html) and its territory replay to study expansion. |
-| Wholesale | Buy and sell shares in the fuel, power and goods wholesalers, long term (see below). Each region shows its share price, its last 3 days' dividend and a stock-style chart of price and dividends over 3 days, 2 weeks or 30 days. |
+| Wholesale | Buy and sell shares in the fuel, power and goods wholesalers, long term (see below). A ticker of prices, a market board of all twelve holdings tinted by their 3-day change, and for the one picked a stock-style chart (line or candles, 3 or 30 days) with daily dividends, markers on the runs that moved it, its biggest runs and "leaving the window" alerts. |
 | Investors | A graph of profit so far for the leading investors and the player, over time, then a table of every investor's holdings, mix, paid, paid back and profit so far. Clicking a row picks out that investor on the graph. |
 
 Anyone can spectate. To bid, link the browser to a multiplayer career using a short-lived, single-use code generated in game. The player can revoke access later. Each server has its own market and balances.
@@ -130,12 +130,19 @@ There are thousands of real petrol stations, power plants and towns, far too man
 
 - Everything runs on a **3-day cycle**, the same 72 hours as a trucker auction. The office buys and sells shares at **20 times the last 3 days' dividend a share**, worked out again every hour. With $60 a share in 3 days, a share costs $1,200. Busy days push the price up and quiet ones pull it down, so the price always lags the driving a little: buying before a region gets busy and selling before it goes quiet is the skill.
 - **Selling pays the price back.** A share isn't used up like an auction contract: whenever you sell, the office pays that day's price, less the fee. Your return is the dividends plus the change in price. At a steady level the dividends come to about 5% of the price every 3 days, so a share held through a busy spell can gain on both.
+- **A price floor:** a price never falls below **a quarter of its region's season average**, worked out from the season so far. Without it a region with no runs for 3 days would cost almost nothing, and one player could buy it up for pennies and lift it with a single run of their own.
 - **At the end of the season the office buys every share back** at its last price, with no fee, and the dividends for the final day are paid with it. Nobody loses what they hold when the season rolls over, and every region starts the next season with all 1,000 shares for sale.
 - A **2% fee** on each buy and sell keeps it a long-term holding, not something to flip every hour.
 - When all 1,000 shares of a region are held, it shows **Sold out** until someone sells.
 - The **25% wealth cap** covers wholesaler shares as well as auctions, and no investor may hold more than **250 shares** of one region.
-- Holding shares and driving the same runs yourself is fine: with 250 shares you get back a quarter of 2%, half a percent of your own pay, which is too small to be worth gaming.
+- **Holding shares and driving the same runs yourself is allowed.** The dividend on your own runs is tiny (with 250 shares, half a percent of your own pay), but your driving also lifts the price. A big driver who holds 250 shares and sells at the peak earns roughly an extra 10% on their own runs. That's accepted as a reward for playing smart (MadMerick, 3 Jan), and it lifts every other holder of that region too.
 - Wholesaler gains and losses count towards profit so far on the **investment leaderboard**.
+
+### What the page shows
+
+- **Ticker and market board:** every holding's price and 3-day change at a glance, with tags for the shares you hold, **Sold out**, **Floor** and **Drop due**.
+- **Run markers:** the chart marks the runs that moved the price most in the last 3 days, with the company that drove them, so the market ties back to people on the server.
+- **Leaving the window:** when a busy spell is about to drop out of a holding's 3 days, the page warns everyone how far the price would fall with no new runs. The maths is public, so this keeps it from being an edge for whoever works it out first.
 
 ### Open for balancing
 
