@@ -1,0 +1,1 @@
+- No changes you'll notice in the game. Online, the game now tells the server whether each job was a fuel run, a Power run or a town job, so the server can start keeping figures for the planned Trucking Boss wholesalers. Your save still works.

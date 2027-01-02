@@ -933,12 +933,13 @@ function M.new(deps)
     if load and load.rockets then load.pay, load.toll = 0, nil end
   end
 
-  -- Tells the server a delivery happened, for its live feed, today's totals and base owners' commission.
-  function c:reportDelivery(kind, good, units, from, to, pay, ends, toll, rocketsFitted)
+  -- Tells the server a delivery happened, for its live feed, today's totals and base owners' commission. A job also
+  -- says which run it was, 'fuel', 'power' or 'goods' (a town job or long haul), for Trucking Boss's wholesalers.
+  function c:reportDelivery(kind, good, units, from, to, pay, ends, toll, rocketsFitted, run)
     self:tourDelivery(pay)
     if not self.mp or self.mp.state ~= 'server' then return end
     self.mp:delivered({ kind = kind, what = good and amount(good, units) or nil, from = from, to = to, pay = pay, ends = ends,
-      toll = toll and toll.amount or nil, rockets = rocketsFitted or nil })
+      toll = toll and toll.amount or nil, rockets = rocketsFitted or nil, run = run })
   end
 
   -- The turf toll (magnate.lua): a delivery whose drop-off town is in someone else's turf pays them part of its pay.
@@ -3191,7 +3192,8 @@ function M.new(deps)
     if economicTown then jobs.delivered(self.needs, economicTown, good, self.now()) end
     self:finishJob()
     local from = load.origin or places.get(load.from)
-    self:reportDelivery('job', good, load.units, from and from.name or nil, load.powerRun and load.business and load.business.name or place.name, load.pay, townEnds(from, place), load.toll, load.rockets)
+    self:reportDelivery('job', good, load.units, from and from.name or nil, load.powerRun and load.business and load.business.name or place.name, load.pay, townEnds(from, place), load.toll, load.rockets,
+      load.fuelRun and 'fuel' or load.powerRun and 'power' or 'goods')
     local refund = ''
     if self.offer and shipping.offerPays(place, self.offer) then
       self:addMoney(self.offer.fee)

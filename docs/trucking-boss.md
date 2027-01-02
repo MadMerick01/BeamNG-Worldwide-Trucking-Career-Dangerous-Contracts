@@ -17,7 +17,7 @@ Detail comes in layers: each page shows the few things a new player needs, and t
 | Office | The first page, with no map, kept simple for new players. Three numbers (cash, invested now, paid back), one **Next step** telling the player what to do, a graph of their cash and a paid-against-paid-back bar for each share. Live auctions, the inbox, live deliveries and a short how-it-works list sit behind headings the player clicks to open. |
 | Auction house | Compare the three live auctions. Show the stake, projected dividend, break-even freight, current high bid, leader, bid count, countdown and next legal bid. Offer **Bid**, **Auto bid** and **Watch**. |
 | Scout map | The only map. Select a company to see recent freight earnings, active days, delivery count, whether it's driving now and any open auction. Reuse the [live map](../site/index.html) and its territory replay to study expansion. |
-| Wholesale | Buy and sell shares in the fuel and power wholesalers, long term (see below). Each region shows its share price, last week's dividend and a graph of its runs. |
+| Wholesale | Buy and sell shares in the fuel, power and goods wholesalers, long term (see below). Each region shows its share price, last week's dividend and a graph of its runs. |
 | Investors | A graph of profit so far for the leading investors and the player, over time, then a table of every investor's holdings, mix, paid, paid back and profit so far. Clicking a row picks out that investor on the graph. |
 
 Anyone can spectate. To bid, link the browser to a multiplayer career using a short-lived, single-use code generated in game. The player can revoke access later. Each server has its own market and balances.
@@ -110,20 +110,21 @@ Before launch, measure active independents and corporations, daily freight pay, 
 
 Drivers who are invested in don't have to do anything. The game can tell them, as a compliment rather than a duty, for example "4 investors backed you this weekend". It never shows how much they stand to lose.
 
-## Fuel and power wholesalers
+## Wholesalers
 
-**Planned for v0.2.** The auctions are short bets on one trucker. The wholesalers are the long-term side: shares in two made-up companies that earn from the most popular late-game work, which players can hold for weeks.
+**Planned for v0.2.** The auctions are short bets on one trucker. The wholesalers are the long-term side: shares in three made-up companies that earn from the server's freight, which players can hold for weeks.
 
 - **The fuel wholesaler** earns from every **fuel run** on the server.
 - **The power supply company** earns from every **Power run**.
+- **The goods wholesaler** earns from every **town job and long haul**: parts, bricks, grain, gravel, water and the towns' fuel, all as one.
 
-There are thousands of real petrol stations and power plants, far too many to auction one at a time with a handful of deliveries to each. So each company is split into four regions by where the run is delivered: **Oceania**, **the Americas**, **Europe**, and **Asia and Africa**. That makes eight holdings, and the strategy is guessing which region's runs will be busiest. It follows where players really drive, without asking anyone to drive anywhere.
+There are thousands of real petrol stations, power plants and towns, far too many to auction one at a time with a handful of deliveries to each. So each company is split into four regions by where the run is delivered: **Oceania**, **the Americas**, **Europe**, and **Asia and Africa**. That makes twelve holdings, and the strategy is guessing which region's runs will be busiest. It follows where players really drive, without asking anyone to drive anywhere.
 
 ### How a share pays
 
 - Each region's company pays its shareholders **2% of the pay** of every run delivered there, shared out every day. Like the auctions, this is new money from the server: drivers keep their full pay.
 - Each region has **1,000 shares**. Example: drivers earn $6,000,000 from fuel runs in Oceania in a week, so $120,000 goes to its shareholders, $120 a share.
-- Only fuel runs and Power runs count. Town jobs, time trials and Mayday Rescues don't.
+- Only freight counts. Dangerous contracts, off-road drops, special deliveries, time trials and Mayday Rescues don't.
 
 ### Buying and selling
 
@@ -138,7 +139,8 @@ There are thousands of real petrol stations and power plants, far too many to au
 
 - The price multiple (eight weeks), the 2% cut and the share count need tuning against real run figures before release.
 - Rough pay per hour from the game's pay rules, with the same truck and load: town jobs 1×, fuel runs about 1.3 to 1.6×, Power runs about 1.6×. Fuel runs earn their extra with a tanker, a drive out to a depot and long steep roads. Power runs load in any town with cargo boxes, so they pay as well for less trouble; about 20% less pay would put them level.
-- The server can't yet tell a fuel run or Power run from a town job, because the game reports all three as jobs. The game must say which kind each delivery was and where it was delivered, in both the mod and the server. That also gives real pay figures to check the balance against.
+- The goods wholesaler will see far more runs than the other two, because most players haul boxes in town, so its price may need a different multiple.
+- **Already recording:** the game now tells the server whether each job was a fuel run, a Power run or goods, and the server keeps each day's pay and runs for every wholesaler and region. The live stats carry the last 7 days, so the real figures will be there to balance against before v0.2.
 
 ## Public portfolio history
 
