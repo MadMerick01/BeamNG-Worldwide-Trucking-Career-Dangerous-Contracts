@@ -1030,6 +1030,17 @@
             <input id="earthFreightName" type="text" ng-model="intro.name" maxlength="20" placeholder="What should we call you?" autocomplete="off" ng-focus="typing(true)" ng-blur="typing(false)" style="box-sizing:border-box;width:100%;margin-top:4px;" />
           </form>
           <div style="margin-top:2px;font-size:12px;color:#7d8b88;">Kept with your game when you press Save.</div>
+          <div ng-if="data.company" style="margin-top:12px;">
+            <form ng-submit="renameCompany()">
+              <label style="display:block;font-weight:bold;color:#9ccbe8;" for="earthFreightCompany">Your company</label>
+              <div style="display:flex;gap:6px;margin-top:4px;">
+                <input id="earthFreightCompany" type="text" ng-model="intro.company" maxlength="{{data.rules.companyMax || 28}}" placeholder="{{data.company.name}}" autocomplete="off" ng-disabled="data.company.renames < 1" ng-focus="typing(true)" ng-blur="typing(false)" style="box-sizing:border-box;width:100%;min-width:0;flex:1;" />
+                <button type="submit" ng-disabled="!canRenameCompany(data)" ng-style="{opacity: canRenameCompany(data) ? 1 : 0.5}" style="padding:4px 12px;">Rename</button>
+              </div>
+            </form>
+            <div style="margin-top:2px;font-size:12px;color:#7d8b88;">{{companyNote(data.company)}}</div>
+            <div ng-if="data.company.why" role="status" style="margin-top:2px;font-size:13px;color:#f2994a;">{{data.company.why}}</div>
+          </div>
           <label style="display:block;margin:12px 0;line-height:1.5;white-space:normal;"><input type="checkbox" ng-checked="autoHud" ng-click="toggleAutoHud()" data-ef-cab="tap"> Automatically open HUD at interaction locations</label>
           <div style="margin-top:12px;font-weight:bold;color:#9ccbe8;">How to play</div>
           <button type="button" ng-if="!firstLaunch(data)" ng-click="intro.steps = !intro.steps" aria-expanded="{{!!intro.steps}}" style="margin-top:4px;padding:2px 8px;">{{intro.steps ? 'Hide the steps' : 'Show the steps'}}</button>

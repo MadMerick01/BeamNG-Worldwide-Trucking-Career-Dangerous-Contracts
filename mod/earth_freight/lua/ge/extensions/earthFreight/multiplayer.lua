@@ -586,6 +586,15 @@ function M.new(deps)
       if not d then return false end
       self.outpostDone = { ok = d.ok == true, why = M.cleanText(d.why, 20), by = M.cleanText(d.by, 32), town = M.cleanText(d.town, 40) }
       return true
+    elseif event == 'wwtcCompany' then
+      -- This player's haulage company (Trucking Boss): its name, their corp's Group, renames left this season, and after
+      -- renameCompany() whether it worked and why not.
+      local d = decode(data)
+      local name = d and M.cleanText(d.name, 40)
+      if not name then return false end
+      self.company = { name = name, group = M.cleanText(d.group, 48), renames = tonumber(d.renames) == 1 and 1 or 0,
+        asked = M.cleanText(d.asked, 60), ok = d.asked ~= nil and d.ok == true or nil, why = M.cleanText(d.why, 160) }
+      return true
     elseif event == 'wwtcCorpDone' then
       -- The answer to corp(): { do, ok, why, wait }.
       local d = decode(data)
@@ -807,6 +816,11 @@ function M.new(deps)
   function s:claimBase(t) return shipEvent('wwtcBaseClaim', t) end
   -- The land race: opens the corp's next base in this town, once its newest circle is full size.
   function s:openBase(t) return shipEvent('wwtcOutpost', t) end
+  -- Renames this player's haulage company, once a season: the server checks the name and answers with wwtcCompany.
+  function s:renameCompany(name)
+    if type(name) ~= 'string' then return false end
+    return shipEvent('wwtcCompanyName', { name = name:sub(1, 60) })
+  end
   -- Corps: ask to join a base (base = its number), cancel, leave, or as its owner accept, refuse or remove (who).
   function s:corp(what, t)
     t = t or {}
@@ -883,7 +897,7 @@ function M.game()
         'wwtcPlayers', 'wwtcLocate', 'wwtcFound', 'wwtcWatch', 'wwtcBases', 'wwtcBaseClaimed', 'wwtcCommission', 'wwtcRejoined',
         'wwtcCorpDone', 'wwtcAway', 'wwtcOutpostDone', 'wwtcBoard', 'wwtcAdmin', 'wwtcAdminSpot', 'wwtcAdminState', 'wwtcRobAsk',
         'wwtcRob', 'wwtcTrials', 'wwtcTrialResult', 'wwtcTrackAdded', 'wwtcCommunity', 'wwtcTrackDef', 'wwtcTrialAdmin', 'wwtcTrialGhost',
-        'wwtcVip', 'wwtcVipResult' }) do
+        'wwtcVip', 'wwtcVipResult', 'wwtcCompany' }) do
       AddEventHandler(event, function(data) handler(event, data) end, 'earthFreight')
     end
     listening = true

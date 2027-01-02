@@ -1053,6 +1053,13 @@ function M.new(deps)
   end
 
   -- Online, the name the player joined the BeamMP server with; nil offline or where BeamMP doesn't say.
+  -- Online: the player's haulage company for the start page, or nil.
+  function c:companyView()
+    local mp = self.mp
+    local co = mp and mp.state == 'server' and mp.company
+    if not co then return nil end
+    return { name = co.name, group = co.group, renames = co.renames, ok = co.ok, why = co.why, asked = co.asked, waiting = co.waiting }
+  end
   function c:onlineName()
     if not self.mp then return nil end
     local mp = rawget(_G, 'MPConfig')
@@ -1075,6 +1082,17 @@ function M.new(deps)
     end
     self.playerName = name
     return true
+  end
+
+  -- Online: renames the player's haulage company (once a season; the server checks it and answers).
+  function c:renameCompany(name)
+    local mp = self.mp
+    if type(name) ~= 'string' or not mp or mp.state ~= 'server' or not mp.company then return false end
+    name = name:gsub('%s+', ' '):match('^ ?(.-) ?$')
+    if name == '' or name == mp.company.name then return false end
+    mp.company.why, mp.company.ok, mp.company.asked = nil, nil, nil
+    mp.company.waiting = true
+    return mp:renameCompany(name)
   end
 
   -- The cargo space of the car the player owns, from its paid-for parts. Once the car has said how
@@ -4559,6 +4577,7 @@ function M.new(deps)
       playerName = self.playerName,
       -- Online, with no name typed yet: the name the player joined the server with, to fill in the name box.
       onlineName = not self.playerName and self:onlineName() or nil,
+      company = self:companyView(),
       nameUnsaved = self.playerName ~= self.savedName,
       newGameAllowed = self:newGameAllowed(),
       newGameArmed = self.newGameArmed,
@@ -4711,6 +4730,8 @@ function M.new(deps)
     local percent = function(share) return math.floor(share * 100 + 0.5) .. '%' end
     local rules = {
       online = self.mp ~= nil and self.mp.state == 'server',
+      -- The longest company name the server takes (Trucking Boss).
+      companyMax = 28,
       -- Backups on the start page (persistence.lua).
       backups = persistence.BACKUPS, backupMinutes = math.floor(persistence.BACKUP_EVERY / 60 + 0.5),
       -- How long a part change under a hitched trailer is not billed as damage (trailers.lua).
@@ -5868,6 +5889,7 @@ end
 function M.setFindable(on) return safely(function() return ensure():setFindable(on == true) end) end
 function M.cancelShipping() return safely(function() return ensure():cancelShipping() end) end
 function M.setPlayerName(name) return safely(function() return ensure():setPlayerName(name) end) end
+function M.renameCompany(name) return safely(function() return ensure():renameCompany(name) end) end
 -- The player car's answers to fuel.lua's commands.
 function M.fuelReading(vehicleId, litres, capacity, fuelType)
   return safely(function() if active then active:fuelReading(vehicleId, litres, capacity, fuelType) end end)

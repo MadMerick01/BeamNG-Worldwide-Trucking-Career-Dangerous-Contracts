@@ -424,6 +424,12 @@ Bases grow into turf, and the first corp to cover the server's goal wins the sea
 The season leaderboard ranks everyone by what they're worth.
 Follow the race on the live server page, on your phone or a second screen. Its address is at the top of this page.
 
+# company | Your company | online
+Online, every career trades as a haulage company, such as Glacier Freight. The server names yours the first time you join, and you keep it every season.
+Other players see your company, not your name, when they invest in Trucking Boss on the server page.
+You can rename it once a season under Your name on the start page: up to {companyMax} characters, with letters, numbers, spaces and & ' - . only. Rude names are refused. Ask MadMerick if it needs changing again.
+A corp trades as its owner's company with Group in place of the last word, such as Glacier Group. Only corps can use the word Group.
+
 # halloffame | Hall of Fame and champion plates | online
 Every season's winner goes in the Hall of Fame on the Land Race tab and the server page, with the corps that came 2nd and 3rd.
 The winning base's owner gets a S1 CHAMP licence plate on every car they drive on the server, the rest of their corp S1 CORP, and the corps that came 2nd and 3rd S1 2ND and S1 3RD. The number is the season. Everyone on the server sees them.
