@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 599 · 2 Jan 2027
+
+- No changes in the game. The Trucking Boss design's wholesaler shares now run on a 3-day cycle, like the trucker auctions: a share costs 20 times its last 3 days' dividend. At the end of a season the office buys every share back at its last price.
+
 ## Build 598 · 2 Jan 2027
 
 - No changes you'll notice in the game. Online, the game now tells the server whether each job was a fuel run, a Power run or a town job, so the server can start keeping figures for the planned Trucking Boss wholesalers. Your save still works.
