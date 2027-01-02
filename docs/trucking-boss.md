@@ -76,8 +76,8 @@ A 1% stake in a top earner's next three days is worth about $10,000 to $13,000 o
 Bigger late-season stakes must not give a player who joins late a jump ahead of their own progress:
 
 - **Wealth cap:** reserved bids plus the purchase prices of active contracts may not exceed **25% of the investor's wealth**. Count potential wins toward it. A new player worth $10,000 can commit $2,500, so they can only win small lots. hobostick, worth $17 million, can commit millions, so late stakes still matter to the rich.
-- **Earned entry:** bidding opens after **10 deliveries in the current season**. A brand-new account can't bid on day one.
-- **Licence for the large bracket:** bidding on the large lot needs a **Light Combination licence or higher**. Early in Season 2 no one has Medium Combination yet, so a higher gate would leave the large lot unsold. Revisit this with real figures.
+- **Earned entry:** bidding opens after **10 deliveries in the current season, or in the last season for returning players**. A brand-new account can't bid on day one. Counting last season matters at the start: on Season 2's first day only one player had 10 deliveries, but nine had 10 or more in Season 1.
+- **Licence for the large bracket:** bidding on the large lot needs a **Light Rigid licence or higher**. On Season 2's first day only DaRealAndy01 and hobostick had one, so a higher gate would leave the large lot unsold early on. Revisit this with real figures.
 
 ### Supply
 
