@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 594 · 2 Jan 2027
+
+- No changes in the game. The Trucking Boss design now sets its money from real server figures: auctions last 3 hours, stakes grow from 1% to 5% through the season, and new players can only invest up to a quarter of their own wealth.
+
 ## Build 593 · 2 Jan 2027
 
 - **The server page under the map is tidier.** The **Live feed** and **Time Trials this week** now sit side by side at the same height when the screen is wide enough, with **How to join** and **Past seasons** under them. Past seasons is folded up until you click it (the Past seasons link in the Truckers list opens it for you).

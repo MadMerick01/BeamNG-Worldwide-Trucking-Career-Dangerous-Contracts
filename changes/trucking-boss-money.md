@@ -1,1 +1,0 @@
-- No changes in the game. The Trucking Boss design now sets its money from real server figures: auctions last 3 hours, stakes grow from 1% to 5% through the season, and new players can only invest up to a quarter of their own wealth.
