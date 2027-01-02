@@ -1,0 +1,1 @@
+- No changes in the game. The Trucking Boss design's wholesaler shares now run on a 3-day cycle, like the trucker auctions: a share costs 20 times its last 3 days' dividend.
