@@ -6,6 +6,8 @@ A Friday afternoon win runs until Monday afternoon, even if the investor closes 
 
 ## The office pages
 
+The first version is **Trucking Boss Office v0.1**, and the office shows its version number. A **Trucking Boss** button at the right of the live map's top row swaps the map square for the office, the same size, with **Back to the map** to leave it. Everything stays inside that square.
+
 Trucking Boss has four pages. Only one of them has a map, because a map on every page is confusing. It looks like a finance site rather than the live map: navy, white and one gold accent for auctions, with green for gains and red for losses. Keep the town-level location privacy.
 
 Detail comes in layers: each page shows the few things a new player needs, and the rest opens on a click.
@@ -23,10 +25,11 @@ Anyone can spectate. To bid, link the browser to a multiplayer career using a sh
 
 Bidding on a person by name feels too personal, so Trucking Boss shows businesses as haulage companies.
 
-- **Every career gets a company name** when it starts, made from two word lists: a name word and a trucking word, such as "Ironbark Haulage", "Red Gum Freight" or "Southern Cross Transport". The same career always gets the same name, and no two companies on a server share the first word.
-- **The owner can rename it once in game,** through a word filter and a length limit.
-- **A corp trades under a group name** taken from its owner's company, such as "Ironbark Group".
-- **Auction cards, the scout map, alerts and the Investors page show company names.** Investors appear as their own companies too.
+- **Every career gets a company name** the first time it joins the server, made from two word lists: a first word from nature, animals or stone ("Glacier", "Condor", "Granite", with a few Australian ones) and a trucking word ("Freight", "Haulage", "Logistics"). The server keeps it for good, every season, whatever the player calls themselves in BeamMP. No two companies on a server share a first word while the list lasts.
+- **The owner can rename it once a season** in the **Your company** box under **Your name** on the start page. Names are up to 28 characters, with letters, numbers, spaces and `& ' - .` only. The server refuses rude words, including ones disguised with numbers, dots or spaces, names that copy another company, and names that pretend to be MadMerick or an admin.
+- **MadMerick can rename anyone's company** with `!company player: New Name` in chat, which doesn't use up the player's rename. `!company! player: New Name` skips the word filter for a real name it gets wrong.
+- **"Group" is kept for corps.** A corp trades as its owner's company with "Group" in place of the trucking word, such as "Glacier Group". Members keep their own company names.
+- **Auction cards, the scout map, alerts and the Investors page show company names.** Investors appear as their own companies too. The live page's Truckers list shows each company on a small line under the player's name.
 - **The owner is one click away** on the company's register line, like a public company register. That keeps rivalries and lets players spot friends propping each other up, without putting a person's name on every card.
 
 ## Three auctions at a time

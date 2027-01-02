@@ -1243,6 +1243,7 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
         // The name the player typed before, or online the name they joined the server with, kept when they close the page.
         var known = d || scope.data || {}
         scope.intro.name = known.playerName || scope.cleanName(known.onlineName) || ''
+        scope.intro.company = (known.company && known.company.name) || ''
         scope.intro.open = true
         title.owner = me
         syncMusic()
@@ -1255,6 +1256,29 @@ angular.module('beamng.apps').directive('earthFreightHud', ['$rootScope', '$comp
       scope.cleanName = function (text) {
         var name = String(text == null ? '' : text).replace(notInName, '').replace(/\s+/g, ' ').trim()
         return Array.from(name).slice(0, 20).join('').trim()
+      }
+      // Online: the player's haulage company, renamed once a season. Only the characters the server takes, so the
+      // name can go to Lua in double quotes.
+      scope.cleanCompany = function (text) {
+        return String(text == null ? '' : text).replace(/[^A-Za-z0-9 &'.-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 28)
+      }
+      scope.canRenameCompany = function (d) {
+        var co = d && d.company
+        if (!co || co.renames < 1 || co.waiting) return false
+        var name = scope.cleanCompany(scope.intro.company)
+        return name.length >= 3 && name !== co.name
+      }
+      scope.renameCompany = function () {
+        if (!scope.canRenameCompany(scope.data)) return
+        core('renameCompany("' + scope.cleanCompany(scope.intro.company) + '")')
+      }
+      scope.companyNote = function (co) {
+        if (!co) return ''
+        var group = co.group ? ' Your corp trades as ' + co.group + '.' : ''
+        if (co.waiting) return 'Checking the name with the server\u2026'
+        if (co.ok) return 'Renamed. Other players now see ' + co.name + '.' + group
+        if (co.renames < 1) return 'Renamed this season. Ask MadMerick if it needs changing again.' + group
+        return 'How other players see you in Trucking Boss. You can rename it once a season.' + group
       }
       scope.closeIntro = function () {
         var name = scope.cleanName(scope.intro.name)

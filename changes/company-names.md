@@ -1,0 +1,5 @@
+- **Every online career now has a haulage company,** such as Glacier Freight. The server names yours the first time you join and you keep it every season. Other players will see your company, not your name, in Trucking Boss.
+- Rename your company once a season in the new **Your company** box under **Your name** on the start page. Names can be up to 28 characters, and rude names are refused. Ask MadMerick if yours needs changing again.
+- A corp trades as its owner's company with Group on the end, such as Glacier Group. Only corps can use the word Group.
+- The server page's Truckers list shows each trucker's company under their name, and the Land race list shows each corp's Group.
+- The help page has a new Your company section. Your saves still work, and there's nothing to do but update the mod as usual.
