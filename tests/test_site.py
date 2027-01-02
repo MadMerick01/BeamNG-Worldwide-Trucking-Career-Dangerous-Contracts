@@ -44,6 +44,11 @@ class SiteTest(unittest.TestCase):
         self.assertIn('id="past"', self.html)
         self.assertIn('id="past-link" href="#past" hidden', self.html, 'a Past seasons link beside Truckers')
         self.assertGreater(self.html.index('id="past"'), self.html.index('id="join"'), 'the card is at the bottom of the page')
+        self.assertIn('<details id="past-fold">', self.html, 'folded up until someone opens it')
+        self.assertGreater(self.html.index('id="join"'), self.html.index('id="trials-card"'), 'under the live feed and time trials')
+        self.assertNotIn('id="race-title"', self.html, 'the land race is on the map, not in a card of its own')
+        side = self.html[self.html.index('id="side-race"'):self.html.index('id="side-tracks"')]
+        self.assertIn('id="winners"', side, "the Hall of Fame is in the map's Land race list")
         script = self.html[self.html.rindex('<script>'):]
         for field in ('stats.seasons', 'standings', 'records', 'corps', 'renderPast()'):
             self.assertIn(field, script)

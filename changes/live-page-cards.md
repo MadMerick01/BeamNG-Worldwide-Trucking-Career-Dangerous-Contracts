@@ -1,0 +1,3 @@
+- **The server page under the map is tidier.** The **Live feed** and **Time Trials this week** now sit side by side at the same height when the screen is wide enough, with **How to join** and **Past seasons** under them. Past seasons is folded up until you click it (the Past seasons link in the Truckers list opens it for you).
+- The separate Land race card is gone, because the map's **Land race** list already shows every corp's land. That list now also says how many days the season has left and has the **Hall of Fame** of past winners under it.
+- Nothing to do in the game, and saves are not affected.

@@ -69,8 +69,9 @@
   .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
   .tile .label { color: var(--muted); font-size: 13px; }
   .tile .value { font: 800 30px/1.15 var(--head); letter-spacing: .5px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 14px; }
-  .grid > div { min-width: 0; }
+  /* Under the map: the live feed and this week's time trials side by side, the same height, when they fit. */
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; margin-bottom: 14px; }
+  .grid > section { min-width: 0; margin-bottom: 0; }
   @media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 480px) { th, td { padding: 6px 3px; font-size: 13px; } }
   section { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; min-width: 0; }
@@ -114,6 +115,13 @@
   .tour-bar.done .bar span { background: var(--gold); }
   .tour-bar .pct { flex: none; min-width: 3.4em; text-align: right; }
   .more { display: block; margin: 8px auto 0; }
+  #past summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
+  #past summary::-webkit-details-marker { display: none; }
+  #past summary h2 { margin: 0; }
+  #past summary::after { content: '\25BE'; color: var(--muted); }
+  #past details[open] summary { margin-bottom: 10px; }
+  #past details[open] summary::after { content: '\25B4'; }
+  #side #winners .hof-title { margin-top: 16px; }
   #join summary { display: flex; align-items: baseline; gap: 10px; cursor: pointer; list-style: none; }
   #join summary::-webkit-details-marker { display: none; }
   #join summary h2 { margin: 0; }
@@ -388,7 +396,7 @@
         <p class="note" id="truckers-note"></p>
       </div>
         </div>
-        <div class="side-pane" id="side-race" hidden><div class="side-head" id="side-race-head"></div><div id="side-race-list"></div></div>
+        <div class="side-pane" id="side-race" hidden><div class="side-head" id="side-race-head"></div><div id="side-race-list"></div><div id="winners"></div></div>
         <div class="side-pane" id="side-tracks" hidden><div class="side-head" id="side-tracks-head"></div><div id="side-tracks-list"></div></div>
       </aside>
       <div id="map-scale"><span id="map-scale-text"></span><i id="map-scale-bar"></i></div>
@@ -416,56 +424,47 @@
     </div>
     <div class="map-foot small muted">Towns only, never exact positions. Scroll or pinch to zoom, drag to move, and click anyone or anything for details. Map data from Natural Earth.</div>
   </section>
+  <section class="watch" id="watch-card" hidden aria-live="polite">
+    <h2><span class="live-tag" id="watch-tag">STREET VIEW</span><span class="grow" id="watch-name">Player Street View</span><button type="button" class="btn" id="watch-stop">Close</button></h2>
+    <div class="frame">
+      <iframe id="watch-frame" title="Google Street View of where the player's truck is" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <div class="cover" id="watch-cover">Connecting&hellip;</div>
+    </div>
+    <div class="bar-row">
+      <span class="speed" id="watch-speed"></span>
+      <span class="grow small muted" id="watch-where"></span>
+      <button type="button" class="btn" id="watch-map" aria-pressed="false">Map</button>
+      <a class="small" id="watch-google" target="_blank" rel="noopener">Open in Google Maps</a>
+    </div>
+    <div class="note">Updates every 6 seconds while they drive.</div>
+  </section>
   <div class="grid">
-    <div>
-      <section class="watch" id="watch-card" hidden aria-live="polite">
-        <h2><span class="live-tag" id="watch-tag">STREET VIEW</span><span class="grow" id="watch-name">Player Street View</span><button type="button" class="btn" id="watch-stop">Close</button></h2>
-        <div class="frame">
-          <iframe id="watch-frame" title="Google Street View of where the player's truck is" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-          <div class="cover" id="watch-cover">Connecting&hellip;</div>
-        </div>
-        <div class="bar-row">
-          <span class="speed" id="watch-speed"></span>
-          <span class="grow small muted" id="watch-where"></span>
-          <button type="button" class="btn" id="watch-map" aria-pressed="false">Map</button>
-          <a class="small" id="watch-google" target="_blank" rel="noopener">Open in Google Maps</a>
-        </div>
-        <div class="note">Updates every 6 seconds while they drive.</div>
-      </section>
-      <section>
-        <h2>Live feed</h2>
-        <ul class="list" id="feed"><li class="empty">Nothing yet.</li></ul>
-        <button type="button" class="btn more" id="feed-more" hidden>Show more</button>
-      </section>
-    </div>
-    <div>
-      <section>
-        <h2 id="race-title">Land race</h2>
-        <div id="race" class="small muted">No bases yet.</div>
-        <ul class="list" id="land"></ul>
-        <div id="winners"></div>
-      </section>
-      <section class="trials" id="trials-card">
-        <h2>Time Trials this week</h2>
-        <div id="trials-body" class="empty">No times yet this week.</div>
-      </section>
-      <section id="join">
-        <details id="join-steps">
-        <summary><h2>How to join</h2><span class="small muted">4 steps</span></summary>
-        <ol class="steps">
-          <li>Install <b>BeamNG.drive</b> and <a href="https://beammp.com">BeamMP</a>, and sign in to BeamMP. Signed-in players keep their career on any PC.</li>
-          <li>Download the <a href="https://github.com/TecnaGamer/BeamNG.Earth/releases/latest">BeamNG.Earth app</a>, the same version as the server (<span id="earth-version">the newest one</span>), and keep it running while you play.</li>
-          <li>In the BeamMP server browser, open the BeamNG.Earth tab and join <b id="join-name">A Trucking Career by MM</b>. The trucking mod downloads by itself.</li>
-          <li>First time on the server: when the pop-up asks, press <b>Add the HUD</b>. No pop-up? Press Esc, go to System &gt; HUD Apps &gt; BeamMP (edit layout) &gt; + Add app, pick <b>Worldwide Trucking HUD</b>, then + Add to layout and Save. Added it in single player already? The server uses its own layout, so it needs adding there too. Type <b>!hud</b> in chat to see this again.</li>
-        </ol>
-        <p class="small muted" style="margin:8px 0 0;">Your money and trucks are kept on the server, separate from single player. Press Save in the HUD to keep your progress. Want the mod for single player? Get it from the <a href="https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/releases/latest">latest release</a>.</p>
-        </details>
-      </section>
-    </div>
+    <section class="feed">
+      <h2>Live feed</h2>
+      <ul class="list" id="feed"><li class="empty">Nothing yet.</li></ul>
+      <button type="button" class="btn more" id="feed-more" hidden>Show more</button>
+    </section>
+    <section class="trials" id="trials-card">
+      <h2>Time Trials this week</h2>
+      <div id="trials-body" class="empty">No times yet this week.</div>
+    </section>
   </div>
+  <section id="join">
+    <details id="join-steps">
+    <summary><h2>How to join</h2><span class="small muted">4 steps</span></summary>
+    <ol class="steps">
+      <li>Install <b>BeamNG.drive</b> and <a href="https://beammp.com">BeamMP</a>, and sign in to BeamMP. Signed-in players keep their career on any PC.</li>
+      <li>Download the <a href="https://github.com/TecnaGamer/BeamNG.Earth/releases/latest">BeamNG.Earth app</a>, the same version as the server (<span id="earth-version">the newest one</span>), and keep it running while you play.</li>
+      <li>In the BeamMP server browser, open the BeamNG.Earth tab and join <b id="join-name">A Trucking Career by MM</b>. The trucking mod downloads by itself.</li>
+      <li>First time on the server: when the pop-up asks, press <b>Add the HUD</b>. No pop-up? Press Esc, go to System &gt; HUD Apps &gt; BeamMP (edit layout) &gt; + Add app, pick <b>Worldwide Trucking HUD</b>, then + Add to layout and Save. Added it in single player already? The server uses its own layout, so it needs adding there too. Type <b>!hud</b> in chat to see this again.</li>
+    </ol>
+    <p class="small muted" style="margin:8px 0 0;">Your money and trucks are kept on the server, separate from single player. Press Save in the HUD to keep your progress. Want the mod for single player? Get it from the <a href="https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts/releases/latest">latest release</a>.</p>
+    </details>
+  </section>
 
   <section id="past" hidden>
-    <h2>Past seasons</h2>
+    <details id="past-fold">
+    <summary><h2>Past seasons</h2><span class="small muted" id="past-count"></span></summary>
     <div class="tabs"><div class="tab-row" role="tablist" aria-label="Show the season" id="past-tabs"></div></div>
     <div class="small muted" id="past-sub"></div>
     <div class="records" id="past-records"></div>
@@ -477,6 +476,7 @@
     <h3>Corps by land</h3>
     <ul class="list" id="past-corps"></ul>
     <p class="note" id="past-note"></p>
+    </details>
   </section>
 
   <footer>Updated <span id="updated">&ndash;</span> &middot; Refreshes every minute &middot; <a id="footer-mod" href="https://github.com/MadMerick01/BeamNG-Worldwide-Trucking-Career-Dangerous-Contracts">Worldwide Trucking Career</a> by MadMerick</footer>
@@ -837,51 +837,12 @@ $('feed-more').addEventListener('click', function () { feedAll = !feedAll; rende
 
 // The land race: each base's corp by the share of Earth's land it holds, what wins and the time left, then the
 // winners of past seasons.
+// The Hall of Fame, under the map's Land race list: each season's winner, with 2nd and 3rd place and the plates they
+// carry on the server.
 function renderRace() {
-  var race = stats && stats.race, box = $('race'), list = $('land'), past = $('winners')
-  clear(list); clear(past)
-  var win = race && num(race.win), left = race && num(race.left)
-  var days = left !== null && left !== undefined ? Math.max(1, Math.ceil(left / 86400)) : null
-  // The goal in the heading, so nobody misses it: "Land race · first to 15% wins".
-  $('race-title').textContent = win > 0 ? 'Land race \u00b7 first to ' + win + '% wins' : 'Land race'
-  box.textContent = win === null ? 'No land race on this server yet.'
-    : 'The first base to cover ' + win + '% of Earth\'s land (Antarctica left out) with its corp wins the season'
-      + (days !== null ? ', or whoever holds the most when time runs out (' + days + (days === 1 ? ' day' : ' days') + ' left)' : '') + '. Then everyone starts over.'
-  var bases = (stats && Array.isArray(stats.bases) ? stats.bases : []).filter(function (b) { return !b.outpost && num(b.land) !== null })
-  var counts = {}
-  ;(stats && Array.isArray(stats.bases) ? stats.bases : []).forEach(function (b) { counts[b.name] = (counts[b.name] || 0) + 1 })
-  // Each base's own land, by owner, for a corp of several bases: "Kaminoyama 9.1% · Sapporo 5.3%".
-  var each = {}
-  ;(stats && Array.isArray(stats.bases) ? stats.bases : []).forEach(function (b) {
-    if (num(b.own) !== null) (each[b.name] = each[b.name] || []).push(b)
-  })
-  bases.sort(function (a, b) { return b.land - a.land })
-  bases.slice(0, 10).forEach(function (b) {
-    var li = el('li')
-    var box2 = el('div', 'grow')
-    box2.appendChild(el('div', 'who', text(b.name) + (Array.isArray(b.members) && b.members.length ? "'s corp" : '')))
-    box2.appendChild(el('div', 'small muted', (counts[b.name] || 1) + ((counts[b.name] || 1) === 1 ? ' base' : ' bases')
-      + (Array.isArray(b.members) && b.members.length ? ' · with ' + b.members.map(text).join(', ') : '')
-      + (num(b.worth) ? ' · ' + money(b.worth) + (Array.isArray(b.members) && b.members.length ? ' together' : '') : '')))
-    var own = each[b.name] || []
-    if (own.length > 1) {
-      box2.appendChild(el('div', 'small muted', own.slice().sort(function (x, y) { return y.own - x.own })
-        .map(function (o) { return (text(o.town) || 'A town') + ' ' + o.own.toFixed(2) + '%' }).join(' \u00b7 ')))
-    }
-    var bar = el('div', 'bar')
-    var fill = el('span')
-    fill.style.width = Math.max(0, Math.min(100, b.land / (win || 100) * 100)) + '%'
-    bar.appendChild(fill)
-    box2.appendChild(bar)
-    li.appendChild(box2)
-    // Each corp's land against the goal: "7.9% of 15%".
-    var share = el('span', 'num gold', b.land.toFixed(2) + '%')
-    if (win > 0) share.appendChild(el('span', 'muted', ' of ' + win + '%'))
-    li.appendChild(share)
-    list.appendChild(li)
-  })
+  var past = $('winners')
+  clear(past)
   var winners = stats && Array.isArray(stats.winners) ? stats.winners : []
-  // The Hall of Fame: each season's winner, with 2nd and 3rd place and the plates they carry on the server.
   if (winners.length) {
     past.appendChild(el('h3', 'hof-title', 'Hall of Fame'))
     var ul = el('ul', 'list hof')
@@ -917,6 +878,8 @@ function renderPast() {
   box.hidden = !seasons.length
   $('past-link').hidden = !seasons.length
   if (!seasons.length) return
+  $('past-count').textContent = seasons.length === 1 ? '1 season' : seasons.length + ' seasons'
+  if (location.hash === '#past') $('past-fold').open = true
   // A link to …/#past scrolls down once the card has something in it.
   var first = pastSeason === null
   var shown = seasons.filter(function (e) { return e.season === pastSeason })[0] || seasons[0]
@@ -1187,7 +1150,9 @@ function fromHash() {
   var id = location.hash.slice(1)
   if (TABS.indexOf(id) >= 0) { tab = id; if (stats) renderTruckers() }
   if (id === 'join') $('join-steps').open = true
+  if (id === 'past' && $('past-fold')) $('past-fold').open = true
 }
+$('past-link').addEventListener('click', function () { $('past-fold').open = true })
 window.addEventListener('hashchange', fromHash)
 fromHash()
 
@@ -1833,10 +1798,12 @@ function renderSide() {
   var race = stats && stats.race, win = race && num(race.win)
   var head = $('side-race-head'), list = $('side-race-list')
   clear(list)
-  var frame = replayFrame(), rs = replaySeason()
+  var frame = replayFrame(), rs = replaySeason(), left = race && num(race.left)
+  var days = !frame && left !== null && left !== undefined ? Math.max(1, Math.ceil(left / 86400)) : null
   if (frame) win = seasonGoal(rs)
   head.textContent = (frame ? 'Season ' + rs.season + ', day ' + frame.day + '. ' : '') + (!MAP.corps.length ? (frame ? 'No bases yet that day.' : 'No bases yet this season. Buy one for $250,000 and your corp\u2019s land shows here.')
     : (win > 0 ? 'First corp to ' + win + '% of Earth\u2019s land wins. ' : '') + (frame && !isCurrentSeason(rs) && frame === rs.days[rs.days.length - 1] ? 'Winner: ' : 'Leader: ') + MAP.corps[0].owner + '.')
+    + (days !== null ? ' ' + days + (days === 1 ? ' day' : ' days') + ' left, then whoever holds the most wins.' : '')
   MAP.corps.forEach(function (c) {
     var b = sideRow(list, function () { openCard({ type: 'corp', c: c }); mapFit(c.bases) }, MAP.selCorp === c)
     var l1 = el('div', 'l1'), sw = el('span', 'sw'); sw.style.color = c.colour
