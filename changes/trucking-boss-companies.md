@@ -1,0 +1,2 @@
+- No changes in the game. The Trucking Boss design now shows businesses as haulage companies instead of player names, and keeps the map to one scouting page.
+- The design also gives Trucking Boss a navy and white finance look, graphs of your cash and every investor's profit, and a simpler first page with more detail a click away.

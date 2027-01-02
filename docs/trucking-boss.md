@@ -4,18 +4,30 @@
 
 A Friday afternoon win runs until Monday afternoon, even if the investor closes the browser and leaves BeamNG. A busy weekend could pay for the investment. If the operator parks up, the investor could lose the entire purchase price.
 
-## From the live map to the office
+## The office pages
 
-Add **Auctions**, **My Office** and **Investors** alongside the [live map](../site/index.html). Keep the existing dark panels, mint highlights and town-level location privacy.
+Trucking Boss has four pages. Only one of them has a map, because a map on every page is confusing. It looks like a finance site rather than the live map: navy, white and one gold accent for auctions, with green for gains and red for losses. Keep the town-level location privacy.
 
-| View | What players can do |
+Detail comes in layers: each page shows the few things a new player needs, and the rest opens on a click.
+
+| Page | What players can do |
 | --- | --- |
-| Live map | Select a trucker or base to see recent freight earnings, active days, delivery count, corporation membership and any open auction. Use the existing territory replay to study expansion. |
-| Auctions | Compare three cards side by side on desktop or stacked on mobile. Show the stake, projected dividend, current high bid, leader, bid count, countdown and next legal bid. Offer **Bid**, **Auto bid** and **Watch**. |
-| My Office | See spendable cash, reserved funds, bids, active contracts, time remaining and dividends earned while away. Review outbid, win and expiry alerts. |
-| Investors | Open any player’s public portfolio and compare all investors on one performance graph. |
+| Office | The first page, with no map, kept simple for new players. Three numbers (cash, invested now, paid back), one **Next step** telling the player what to do, a graph of their cash and a paid-against-paid-back bar for each share. Live auctions, the inbox, live deliveries and a short how-it-works list sit behind headings the player clicks to open. |
+| Auction house | Compare the three live auctions. Show the stake, projected dividend, break-even freight, current high bid, leader, bid count, countdown and next legal bid. Offer **Bid**, **Auto bid** and **Watch**. |
+| Scout map | The only map. Select a company to see recent freight earnings, active days, delivery count, whether it's driving now and any open auction. Reuse the [live map](../site/index.html) and its territory replay to study expansion. |
+| Investors | A graph of profit so far for the leading investors and the player, over time, then a table of every investor's holdings, mix, paid, paid back and profit so far. Clicking a row picks out that investor on the graph. |
 
 Anyone can spectate. To bid, link the browser to a multiplayer career using a short-lived, single-use code generated in game. The player can revoke access later. Each server has its own market and balances.
+
+## Companies, not player names
+
+Bidding on a person by name feels too personal, so Trucking Boss shows businesses as haulage companies.
+
+- **Every career gets a company name** when it starts, made from two word lists: a name word and a trucking word, such as "Ironbark Haulage", "Red Gum Freight" or "Southern Cross Transport". The same career always gets the same name, and no two companies on a server share the first word.
+- **The owner can rename it once in game,** through a word filter and a length limit.
+- **A corp trades under a group name** taken from its owner's company, such as "Ironbark Group".
+- **Auction cards, the scout map, alerts and the Investors page show company names.** Investors appear as their own companies too.
+- **The owner is one click away** on the company's register line, like a public company register. That keeps rivalries and lets players spot friends propping each other up, without putting a person's name on every card.
 
 ## Three auctions at a time
 
