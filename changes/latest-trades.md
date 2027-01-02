@@ -1,0 +1,1 @@
+- No changes in the game. The Trucking Boss design adds a Latest trades list: the last 10 share trades and auction wins on the server, opening to the last 30.

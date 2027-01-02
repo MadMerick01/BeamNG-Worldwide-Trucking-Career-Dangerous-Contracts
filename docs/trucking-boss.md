@@ -155,6 +155,8 @@ There are thousands of real petrol stations, power plants and towns, far too man
 
 Show each investor’s holdings, prices paid, dividends received, expiry times and completed gains or losses. Keep maximum bids, cash reservations and watchlists private.
 
+**Latest trades** lists the newest trades on the server, by company: wholesale shares bought and sold (how many, which holding, at what price) and auction wins (what share, of which company, for how much). It shows the last 10, and opens to the last 30. It sits on the Wholesale page and behind a heading on the Office page, so players can see what others are doing. Bids that didn't win stay out of it.
+
 **Portfolio totals** opens one graph with a line for every investor. Sum each active contract’s purchase price multiplied by its fraction of time remaining. Label this as remaining cost, an estimate that reaches zero at expiry. Keep projected dividends separate. A second view shows cumulative dividends less purchase costs of expired contracts and the elapsed cost of active contracts.
 
 ### Investment leaderboard
