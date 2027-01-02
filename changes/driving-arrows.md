@@ -1,0 +1,2 @@
+- **Truckers on the map are now arrows that look like they're driving.** Each one points its own way, turns a little now and then and creeps along, so you can see at a glance who is on the road. They still show the town only, never exact positions or directions.
+- News on the map (where a delivery just finished) is now a faint pink ripple, so it no longer draws attention away from the truckers.

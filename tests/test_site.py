@@ -150,6 +150,9 @@ class SiteTest(unittest.TestCase):
         self.assertIn("statsUrls(STATS_REPO, HISTORY_SAMPLE, 'history.json')", script, 'history.json comes from the stats repo')
         self.assertIn("if (stats.sample !== true) urls = urls.slice(0, 2)", script, 'the sample history only with the sample stats')
         self.assertIn("STATS_REPO = g.stats", script, "a guest's page reads its own server's history")
+        self.assertIn("d.corps && typeof d.corps === 'object'", script, 'a day with no corps yet, sent as {}, still counts')
+        self.assertIn("$('replay-now').addEventListener('click', replayLive)", script, 'Live goes back to the season now')
+        self.assertNotIn('data-lv=', self.html, 'zooming is done with the + and - buttons')
         history = json.loads((SITE / 'history.json').read_text(encoding='utf-8'))
         self.assertIs(history['sample'], True)
         seasons = history['seasons']

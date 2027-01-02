@@ -187,7 +187,6 @@
   .seg button { border: 0; background: none; padding: 6px 12px; min-height: 36px; border-radius: 8px; font: 600 14px/1 Barlow, var(--font); color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 7px; }
   .seg button:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
   .seg button:focus-visible, .mico:focus-visible, #side .row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .seg .lv.on { background: rgba(167, 229, 201, .16); color: var(--accent); }
   .lay i { width: 10px; height: 10px; border-radius: 3px; border: 2px solid currentColor; opacity: .5; }
   .lay[aria-pressed="true"] i { background: currentColor; opacity: 1; }
   .lay[data-k=players] { --c: #6fcf97; } .lay[data-k=race] { --c: #56ccf2; } .lay[data-k=trials] { --c: #f2c94c; } .lay[data-k=tour] { --c: #fb923c; } .lay[data-k=live] { --c: #f78fb3; }
@@ -256,26 +255,22 @@
   #map-scale i { display: block; height: 6px; border: 2px solid var(--muted); border-top: 0; margin-top: 2px; }
   #side:not(.shut) ~ #map-scale { left: 384px; }
   #side.wide:not(.shut) ~ #map-scale { display: none; }
-  #map-replay { position: absolute; left: 12px; right: 66px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 8px 12px 8px 8px; transition: left .35s, right .3s; }
+  /* The season replay: one slim line at the foot of the map. */
+  #map-replay { position: absolute; left: 12px; right: 66px; bottom: 12px; max-width: 640px; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px; border-radius: 10px; transition: left .35s, right .3s; }
   #map-replay[hidden] { display: none; }
   #side:not(.shut) ~ #map-replay { left: 384px; }
   #side.wide:not(.shut) ~ #map-replay { left: min(704px, calc(100% - 330px)); }
   #map-card:not([hidden]) ~ #map-replay { right: 354px; }
-  #mapbox.has-replay #map-scale { bottom: 92px; }
-  #mapbox.has-replay #map-card { max-height: calc(100% - 176px); }
-  #replay-play { flex: none; background: rgba(167, 229, 201, .14); color: var(--accent); }
-  #replay-play svg { fill: currentColor; stroke: none; }
+  #mapbox.has-replay #map-scale { bottom: 60px; }
+  #mapbox.has-replay #map-card { max-height: calc(100% - 140px); }
+  #replay-play { flex: none; width: 32px; height: 32px; border-radius: 8px; background: rgba(167, 229, 201, .14); color: var(--accent); }
+  #replay-play svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
   #replay-play:disabled, #replay-slider:disabled { opacity: .35; cursor: default; }
-  #replay-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .rp-top { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--muted); white-space: nowrap; overflow: hidden; }
-  .rp-top b { font: 700 18px/1 'Barlow Condensed', Barlow, var(--font); color: var(--text); }
-  #replay-lead { overflow: hidden; text-overflow: ellipsis; }
-  #replay-lead em { font-style: normal; font-weight: 700; }
-  #replay-season { font: 600 14px Barlow, var(--font); color: var(--text); background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; min-height: 32px; cursor: pointer; }
+  #replay-season { flex: none; font: 600 13px Barlow, var(--font); color: var(--text); background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 7px; padding: 2px 4px; height: 30px; cursor: pointer; }
+  #replay-day { flex: none; min-width: 4.2em; font: 600 13px Barlow, var(--font); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #replay-season:focus-visible, #replay-now:focus-visible, #replay-slider:focus-visible { outline: 2px solid var(--accent); }
-  #replay-spark { height: 20px; width: 100%; display: block; }
-  #replay-slider { width: 100%; margin: 0; accent-color: var(--accent); height: 20px; cursor: pointer; }
-  #replay-now { flex: none; border: 1px solid var(--line); background: none; color: var(--text); border-radius: 9px; padding: 0 12px; min-height: 40px; font: 600 14px Barlow, var(--font); cursor: pointer; }
+  #replay-slider { flex: 1; min-width: 60px; margin: 0; accent-color: var(--accent); height: 18px; cursor: pointer; }
+  #replay-now { flex: none; border: 1px solid var(--line); background: none; color: var(--text); border-radius: 7px; padding: 0 10px; height: 30px; font: 600 13px Barlow, var(--font); cursor: pointer; }
   #replay-now:hover { border-color: var(--accent); }
   #replay-now.on { border-color: var(--accent); color: var(--accent); background: rgba(167, 229, 201, .12); }
   #map-tip { position: absolute; z-index: 5; pointer-events: none; padding: 7px 11px; font-size: 14px; max-width: 280px; opacity: 0; transition: opacity .12s; transform: translate(-50%, calc(-100% - 14px)); }
@@ -289,22 +284,18 @@
   @media (max-width: 1100px) { .seg .lay .tx { display: none; } }
   @media (max-width: 760px) {
     #mapbox { height: 82vh; }
-    .seg .lv { padding: 6px 9px; }
     #side, #side.wide { top: auto; bottom: 8px; left: 8px; right: 8px; width: auto; height: 55%; }
     #side.shut { transform: translateY(120%); }
     #map-card { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 60%; }
-    #map-zoom { bottom: auto; top: 176px; right: 8px; }
+    #map-zoom { bottom: auto; top: 128px; right: 8px; }
     #map-scale, #side:not(.shut) ~ #map-scale { left: 10px; }
     #side-wide { display: none; }
-    #map-replay, #side:not(.shut) ~ #map-replay, #map-card:not([hidden]) ~ #map-replay { left: 8px; right: 8px; bottom: 8px; padding: 6px 8px 6px 6px; gap: 8px; }
+    #map-replay, #side:not(.shut) ~ #map-replay, #map-card:not([hidden]) ~ #map-replay { left: 8px; right: 8px; bottom: 8px; max-width: none; gap: 6px; }
     #side:not(.shut) ~ #map-replay, #map-card:not([hidden]) ~ #map-replay { display: none; }
-    #mapbox.has-replay #map-scale { bottom: 86px; }
+    #mapbox.has-replay #map-scale { bottom: 54px; }
     #mapbox.has-replay #map-card { max-height: 60%; }
-    #replay-lead { display: none; }
-    .rp-top { gap: 6px; }
-    #replay-season { font-size: 13px; padding: 3px 2px; max-width: 116px; }
-    .rp-top b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; }
-    #replay-now { font-size: 13px; padding: 0 8px; }
+    #replay-season { max-width: 104px; }
+    #replay-day { min-width: 0; }
   }
   @media (prefers-reduced-motion: reduce) { #side, #map-card, #map-tip, #map-toast { transition: none; } }
 </style>
@@ -352,11 +343,6 @@
       <canvas id="map-over"></canvas>
       <div id="map-top">
         <div id="map-title" class="glass"><h2>Where everyone is</h2></div>
-        <div class="seg glass" role="group" aria-label="Zoom level">
-          <button type="button" class="lv on" data-lv="0">World</button>
-          <button type="button" class="lv" data-lv="1">Region</button>
-          <button type="button" class="lv" data-lv="2">Town</button>
-        </div>
         <div class="seg glass" role="group" aria-label="Show on the map">
           <button type="button" class="lay" data-k="players" aria-pressed="true" title="Players: show or hide"><i></i><span class="tx">Players</span></button>
           <button type="button" class="lay" data-k="race" aria-pressed="true" title="Land race: show or hide"><i></i><span class="tx">Land</span></button>
@@ -411,11 +397,9 @@
       </div>
       <div id="map-replay" class="glass" hidden>
         <button type="button" class="mico" id="replay-play" aria-label="Play the season" title="Play the season"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="replay-play-icon" d="M8 5v14l11-7z"/></svg></button>
-        <div id="replay-mid">
-          <div class="rp-top"><select id="replay-season" aria-label="Season to replay"></select><b id="replay-day"></b><span id="replay-lead"></span></div>
-          <canvas id="replay-spark" aria-hidden="true"></canvas>
-          <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="Day of the season">
-        </div>
+        <select id="replay-season" aria-label="Season to replay"></select>
+        <span id="replay-day"></span>
+        <input id="replay-slider" type="range" min="0" max="0" value="0" aria-label="Day of the season">
         <button type="button" id="replay-now">Now</button>
       </div>
       <div id="map-tip" class="glass"></div>
@@ -1412,6 +1396,23 @@ function dot(g, x, y, r, colour, glow) {
   g.fillStyle = colour; g.shadowColor = colour; g.shadowBlur = glow === false ? 0 : 14
   g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.shadowBlur = 0
 }
+// A trucker on the map: an arrow that points and creeps as if driving, turning a little now and then. Towns only, so
+// the heading is made up: each trucker gets their own from their name, and it sways slowly either side of it.
+function nameSeed(name) { var h = 2166136261; for (var i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296 }
+function driving(g, x, y, name, now) {
+  var seed = nameSeed(name), ph = seed * 40
+  var a = seed * Math.PI * 2 + 0.32 * Math.sin(now / 5200 + ph) + 0.12 * Math.sin(now / 2300 + ph * 1.7)
+  var creep = 2.5 * Math.sin(now / 3100 + ph)
+  x += Math.sin(a) * creep; y -= Math.cos(a) * creep
+  g.save(); g.translate(x, y); g.rotate(a)
+  var trail = g.createLinearGradient(0, 4, 0, 22)
+  trail.addColorStop(0, 'rgba(111,207,151,.45)'); trail.addColorStop(1, 'rgba(111,207,151,0)')
+  g.fillStyle = trail; g.beginPath(); g.moveTo(-4, 5); g.lineTo(4, 5); g.lineTo(1.5, 22); g.lineTo(-1.5, 22); g.closePath(); g.fill()
+  g.shadowColor = PLAYER_COLOUR; g.shadowBlur = 12; g.fillStyle = PLAYER_COLOUR
+  g.beginPath(); g.moveTo(0, -11); g.lineTo(7.5, 8); g.lineTo(0, 4); g.lineTo(-7.5, 8); g.closePath(); g.fill()
+  g.shadowBlur = 0; g.strokeStyle = '#07120c'; g.lineWidth = 1.5; g.stroke()
+  g.restore()
+}
 function ring(g, x, y, r, now) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r + Math.sin(now / 300) * 2, 0, 7); g.stroke() }
 function isSel(type, key) { return MAP.sel && MAP.sel.type === type && MAP.sel.key === key }
 var tourPaths = null
@@ -1475,10 +1476,10 @@ function drawOver(now) {
     var pts = MAP.players.map(function (p) { var q = mapP(p.latitude, p.longitude); return { x: q[0], y: q[1], item: p } }).filter(function (q) { return inView([q.x, q.y]) })
     groups = clusters(pts, lv === 2 ? 14 : 30)
     groups.forEach(function (cl) {
-      var pulse = (now / 1600) % 1
-      g.strokeStyle = 'rgba(111,207,151,' + 0.6 * (1 - pulse) + ')'; g.lineWidth = 2
-      g.beginPath(); g.arc(cl.x, cl.y, 8 + pulse * 16, 0, 7); g.stroke()
       if (cl.items.length > 1) {
+        var pulse = (now / 1600) % 1
+        g.strokeStyle = 'rgba(111,207,151,' + 0.6 * (1 - pulse) + ')'; g.lineWidth = 2
+        g.beginPath(); g.arc(cl.x, cl.y, 8 + pulse * 16, 0, 7); g.stroke()
         var r = 11 + Math.min(6, cl.items.length)
         dot(g, cl.x, cl.y, r, PLAYER_COLOUR)
         g.fillStyle = '#07120c'; g.font = '700 14px Barlow, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'
@@ -1487,8 +1488,7 @@ function drawOver(now) {
         MAP.hits.push({ x: cl.x, y: cl.y, r: r + 4, type: 'group', items: cl.items })
       } else {
         var p = cl.items[0], rk = wealthRank(text(p.name))
-        dot(g, cl.x, cl.y, 7, PLAYER_COLOUR)
-        g.strokeStyle = '#07120c'; g.lineWidth = 2; g.stroke()
+        driving(g, cl.x, cl.y, text(p.name), now)
         if (rk && rk.i < 3) {
           dot(g, cl.x + 8, cl.y - 8, 7, ['#f2c94c', '#d5dde0', '#d49a6a'][rk.i], false)
           g.fillStyle = '#0a1014'; g.font = '800 11px Barlow, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(rk.i + 1, cl.x + 8, cl.y - 7.5)
@@ -1525,17 +1525,15 @@ function drawOver(now) {
       if (lv === 2) mapTag(g, text(t.name), p[0] + 4, p[1] - 20, '#f2c94c', { ink: '#f2c94c', up: 2 })
     })
   }
-  // News with a place: a pink ring where a delivery just finished.
+  // News with a place: a faint pink ripple where a delivery just finished, quieter than the truckers.
   if (MAP.layers.live) {
     MAP.pings.forEach(function (f, i) {
       var p = mapP(f.latitude, f.longitude)
       if (!inView(p)) return
-      for (var w = 0; w < 2; w++) {
-        var t = ((now / 2200) + i * 0.27 + w * 0.5) % 1
-        g.strokeStyle = 'rgba(247,143,179,' + 0.8 * (1 - t) + ')'; g.lineWidth = 2
-        g.beginPath(); g.arc(p[0], p[1], 3 + t * 22, 0, 7); g.stroke()
-      }
-      dot(g, p[0], p[1], 3.5, '#f78fb3', false)
+      var t = ((now / 3200) + i * 0.27) % 1
+      g.strokeStyle = 'rgba(247,143,179,' + 0.35 * (1 - t) + ')'; g.lineWidth = 1.2
+      g.beginPath(); g.arc(p[0], p[1], 2.5 + t * 11, 0, 7); g.stroke()
+      g.globalAlpha = 0.6; dot(g, p[0], p[1], 2.2, '#f78fb3', false); g.globalAlpha = 1
       MAP.hits.push({ x: p[0], y: p[1], r: 12, type: 'feed', f: f })
     })
   }
@@ -1600,8 +1598,6 @@ function mapResize() {
 function mapMoved() {
   drawBase()
   clearTimeout(turfTimer); turfTimer = setTimeout(function () { computeTurf(2); drawBase() }, 90)
-  var lv = mapLevel()
-  Array.prototype.forEach.call(document.querySelectorAll('#mapbox .lv'), function (b) { b.classList.toggle('on', +b.getAttribute('data-lv') === lv) })
 }
 function freeMiddle() {
   var l = 0, r = MAP.W
@@ -1892,15 +1888,6 @@ function setupMapInput() {
     if (h.type === 'track') return openCard({ type: 'track', key: text(h.t.name), t: h.t })
   })
   over.addEventListener('dblclick', function (e) { var q = mapPoint(e); mapSel.transition().duration(450).call(mapZoom.scaleBy, 2.5, q) })
-  Array.prototype.forEach.call(document.querySelectorAll('#mapbox .lv'), function (b) {
-    b.addEventListener('click', function () {
-      var lv = +b.getAttribute('data-lv')
-      if (lv === 0) return mapHome()
-      var s = MAP.sel, p = s && (s.type === 'base' ? s.b : s.type === 'player' ? s.p : s.t)
-      if (!p) { var ll = mapProj.invert([(MAP.W / 2 - MAP.T.x) / MAP.T.k, (MAP.H / 2 - MAP.T.y) / MAP.T.k]); p = { latitude: ll[1], longitude: ll[0] } }
-      mapFly(p.latitude, p.longitude, lv === 1 ? 5 : 8.5)
-    })
-  })
   Array.prototype.forEach.call(document.querySelectorAll('#mapbox .lay'), function (b) {
     b.addEventListener('click', function () {
       var k = b.getAttribute('data-k')
@@ -2029,8 +2016,9 @@ function cleanHistory(data) {
   var out = []
   ;(data && Array.isArray(data.seasons) ? data.seasons : []).forEach(function (s) {
     if (!s || num(s.season) === null || !Array.isArray(s.days)) return
-    var days = s.days.filter(function (d) { return d && num(d.day) !== null && Array.isArray(d.corps) }).map(function (d) {
-      return { day: d.day, corps: d.corps.filter(function (c) { return c && Array.isArray(c.circles) }).map(function (c) {
+    // An empty list can come as {} (the server's JSON writer can't tell an empty list from an empty object).
+    var days = s.days.filter(function (d) { return d && num(d.day) !== null && d.corps && typeof d.corps === 'object' }).map(function (d) {
+      return { day: d.day, corps: (Array.isArray(d.corps) ? d.corps : []).filter(function (c) { return c && Array.isArray(c.circles) }).map(function (c) {
         return { owner: text(c.owner) || 'A trucker', town: text(c.town), land: num(c.land) || 0,
           circles: c.circles.filter(function (p) { return Array.isArray(p) && validPoint({ latitude: p[0], longitude: p[1] }) && num(p[2]) > 0 }) }
       }) }
@@ -2098,36 +2086,12 @@ function replayControls() {
   slider.max = String(Math.max(0, steps - 1)); slider.value = String(REPLAY.i); slider.disabled = steps < 2
   $('replay-play').disabled = steps < 2
   var now = $('replay-now')
-  now.textContent = isCurrentSeason(s) ? 'Live' : 'Final day'
-  now.classList.toggle('on', REPLAY.i === steps - 1)
+  now.textContent = 'Live'
+  now.title = 'Back to the map as it is now'
+  now.classList.toggle('on', live && isCurrentSeason(s))
   var day = live ? num(stats.season && stats.season.day) || lastDay.day : frame.day
-  $('replay-day').textContent = 'Day ' + day + (live ? ' · live' : !isCurrentSeason(s) && frame === lastDay ? ' · final day' : '')
-  var lead = $('replay-lead'), top = MAP.corps[0]
-  clear(lead)
-  if (!top) lead.textContent = 'No bases yet'
-  else {
-    lead.appendChild(document.createTextNode((!isCurrentSeason(s) && frame === lastDay ? 'Winner ' : 'Leader ')))
-    var who = el('em', '', top.owner); who.style.color = top.colour; lead.appendChild(who)
-    lead.appendChild(document.createTextNode(' ' + top.land.toFixed(1) + '%'))
-  }
-  drawSpark()
-}
-// The leader's share of the land each day, with the win line.
-function drawSpark() {
-  var s = replaySeason(), c = $('replay-spark'), w = c.clientWidth, h = c.clientHeight
-  if (!s || !w) return
-  var dpr = Math.min(2, window.devicePixelRatio || 1), g = c.getContext('2d')
-  c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0)
-  var values = s.days.map(function (d) { return d.corps.reduce(function (m, x) { return Math.max(m, x.land) }, 0) })
-  if (isCurrentSeason(s)) values.push(MAP.liveCorps.length ? MAP.liveCorps[0].land : values[values.length - 1] || 0)
-  var goal = seasonGoal(s), top = Math.max(goal > 0 ? goal * 1.15 : 0, d3.max(values) * 1.15 || 1)
-  var x = function (i) { return 8 + (values.length < 2 ? 0 : i / (values.length - 1)) * (w - 16) }, y = function (v) { return h - 2 - v / top * (h - 4) }
-  if (goal > 0) { g.strokeStyle = 'rgba(242,201,76,.6)'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(0, y(goal)); g.lineTo(w, y(goal)); g.stroke(); g.setLineDash([]) }
-  g.lineWidth = 1.5; g.strokeStyle = 'rgba(167,229,201,.35)'; g.beginPath()
-  values.forEach(function (v, i) { if (i) g.lineTo(x(i), y(v)); else g.moveTo(x(i), y(v)) }); g.stroke()
-  g.lineWidth = 2; g.strokeStyle = '#a7e5c9'; g.beginPath()
-  values.slice(0, REPLAY.i + 1).forEach(function (v, i) { if (i) g.lineTo(x(i), y(v)); else g.moveTo(x(i), y(v)) }); g.stroke()
-  g.fillStyle = '#a7e5c9'; g.beginPath(); g.arc(x(REPLAY.i), y(values[REPLAY.i] || 0), 3, 0, 7); g.fill()
+  $('replay-day').textContent = 'Day ' + day
+  $('replay-slider').title = live ? 'Day ' + day + ', live' : 'Day ' + day + (MAP.corps[0] ? ', ' + (!isCurrentSeason(s) && frame === lastDay ? 'won by ' : 'led by ') + MAP.corps[0].owner + ' ' + MAP.corps[0].land.toFixed(1) + '%' : '')
 }
 function replayTo(i) {
   var s = replaySeason()
@@ -2165,7 +2129,7 @@ function replayPlay() {
 $('replay-play').addEventListener('click', replayPlay)
 $('replay-slider').addEventListener('input', function () { MAP.fast = true; replayTo(+this.value) })
 $('replay-slider').addEventListener('change', function () { if (!REPLAY.playing && MAP.fast) replayStop() })
-$('replay-now').addEventListener('click', function () { replayStop(); var s = replaySeason(); if (s) replayTo(replaySteps(s) - 1) })
+$('replay-now').addEventListener('click', replayLive)
 $('replay-season').addEventListener('change', function () {
   replayStop()
   REPLAY.season = +this.value
@@ -2174,7 +2138,8 @@ $('replay-season').addEventListener('change', function () {
   REPLAY.colours = replayColours(s)
   closeCard()
   renderMap()
-  if (!isCurrentSeason(s)) mapToast('Season ' + s.season + ': press play to watch its land race grow, or drag the bar to any day.')
+  if (!isCurrentSeason(s)) mapToast(s.days.length < 2 ? 'Season ' + s.season + ' ended before the server kept a picture each day, so it shows how the season ended. Press Live to come back.'
+    : 'Season ' + s.season + ': press play to watch its land race grow, or drag the bar to any day. Press Live to come back.')
 })
 
 // Each refresh: new stats on the map, the list and any open card, keeping where the viewer has moved to.
