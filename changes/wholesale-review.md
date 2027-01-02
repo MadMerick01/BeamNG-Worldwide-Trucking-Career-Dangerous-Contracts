@@ -1,1 +1,0 @@
-- No changes in the game. The Trucking Boss design adds a price floor for wholesaler shares, a market board, run markers and "leaving the window" alerts on the Wholesale page.

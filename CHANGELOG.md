@@ -6,6 +6,10 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 600 · 2 Jan 2027
+
+- No changes in the game. The Trucking Boss design adds a price floor for wholesaler shares, a market board, run markers and "leaving the window" alerts on the Wholesale page.
+
 ## Build 599 · 2 Jan 2027
 
 - No changes in the game. The Trucking Boss design's wholesaler shares now run on a 3-day cycle, like the trucker auctions: a share costs 20 times its last 3 days' dividend. At the end of a season the office buys every share back at its last price.
