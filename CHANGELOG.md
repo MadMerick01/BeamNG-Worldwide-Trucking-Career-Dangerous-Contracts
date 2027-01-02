@@ -6,6 +6,11 @@ Every change to BeamNG Worldwide Trucking Career: Dangerous Contracts (formerly 
 
 Changes that are finished but not in a download yet. They move into a numbered build as soon as it's published.
 
+## Build 598 · 2 Jan 2027
+
+- No changes you'll notice in the game. Online, the game now tells the server whether each job was a fuel run, a Power run or a town job, so the server can start keeping figures for the planned Trucking Boss wholesalers. Your save still works.
+- No changes in the game. The Trucking Boss design now sizes each auction's share to the trucker so every auction is worth bidding on, drops the size labels, caps each contract's dividends at three times its forecast, ranks investors by profit, and plans fuel, power and goods wholesalers: long-term shares that earn from fuel runs, Power runs and town jobs.
+
 ## Build 597 · 2 Jan 2027
 
 - **Every online career now has a haulage company,** such as Glacier Freight. The server names yours the first time you join and you keep it every season. Other players will see your company, not your name, in Trucking Boss.

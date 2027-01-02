@@ -1,1 +1,0 @@
-- No changes in the game. The Trucking Boss design now sizes each auction's share to the trucker so every auction is worth bidding on, drops the size labels, caps each contract's dividends at three times its forecast, ranks investors by profit, and plans fuel, power and goods wholesalers: long-term shares that earn from fuel runs, Power runs and town jobs.
