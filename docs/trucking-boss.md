@@ -57,6 +57,7 @@ Count only server-confirmed freight delivery pay earned during the contract, inc
 - Attribute each delivery once, either to an independent driver or to their corporation. Never pay both on the same freight.
 - Proposed membership rule: if a driver joins a corporation with solo contracts outstanding, stop issuing solo lots and keep their deliveries in the solo pool until the last contract expires. On leaving a corporation, future deliveries count independently. Explain changes in the business history.
 - Block bids on yourself and your own corporation. Recheck eligibility at settlement. Exclude the investor’s own deliveries if they later join a business they hold.
+- **Cap each contract's dividends at three times its forecast.** A great week still pays well, but a driver can't team up with a friend who holds their share and drive flat out to hand them a huge win. Show the cap on the auction card.
 - Keep contracts inside one season. Stop offering lots that cannot run for a full 72 hours. If extensions push a close past that cutoff, release all bids without charging anyone.
 
 ## Pricing and supply — open for balancing
@@ -113,6 +114,10 @@ Drivers who are invested in don't have to do anything. The game can tell them, a
 Show each investor’s holdings, prices paid, dividends received, expiry times and completed gains or losses. Keep maximum bids, cash reservations and watchlists private.
 
 **Portfolio totals** opens one graph with a line for every investor. Sum each active contract’s purchase price multiplied by its fraction of time remaining. Label this as remaining cost, an estimate that reaches zero at expiry. Keep projected dividends separate. A second view shows cumulative dividends less purchase costs of expired contracts and the elapsed cost of active contracts.
+
+### Investment leaderboard
+
+Rank investors for the season by **profit so far**: dividends received, minus the price of finished contracts and the used-up part of active ones. Don't rank by money spent or dividends alone, which would reward the richest bidder. With five investments and two leading bids at most, everyone holds the same number of shares, so the board rewards picking well and not overpaying. Each row lists the companies that investor has backed this season, so a pattern of backing one friend again and again is easy to see.
 
 Record hourly totals per investor and season, including zero when the last holding expires. Offer 24 hours, 7 days, 30 days and season views. Tap a line to isolate a player, compare rivals or restore everyone. Archive finished seasons.
 
