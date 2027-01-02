@@ -1,4 +1,0 @@
-- **The season replay bar is now one slim line** at the foot of the map, so it covers much less of the map: play, the season, the day, the slider and **Live**.
-- **This season is back in the replay's season menu.** Before, only past seasons showed there while this season had no bases yet. Pick a past season to watch it, and press **Live** (or pick this season) to come back to the map as it is now.
-- The World, Region and Town buttons are gone. Use **+**, **−** and the globe button to zoom.
-- Nothing to do in the game, and saves are not affected.
