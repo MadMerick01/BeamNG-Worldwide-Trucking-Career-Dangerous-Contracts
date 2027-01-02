@@ -129,7 +129,8 @@ There are thousands of real petrol stations, power plants and towns, far too man
 ### Buying and selling
 
 - Everything runs on a **3-day cycle**, the same 72 hours as a trucker auction. The office buys and sells shares at **20 times the last 3 days' dividend a share**, worked out again every hour. With $60 a share in 3 days, a share costs $1,200. Busy days push the price up and quiet ones pull it down, so the price always lags the driving a little: buying before a region gets busy and selling before it goes quiet is the skill.
-- At a steady level a share pays back its price in about 60 days, roughly 12% a week, before the fee.
+- **Selling pays the price back.** A share isn't used up like an auction contract: whenever you sell, the office pays that day's price, less the fee. Your return is the dividends plus the change in price. At a steady level the dividends come to about 5% of the price every 3 days, so a share held through a busy spell can gain on both.
+- **At the end of the season the office buys every share back** at its last price, with no fee, and the dividends for the final day are paid with it. Nobody loses what they hold when the season rolls over, and every region starts the next season with all 1,000 shares for sale.
 - A **2% fee** on each buy and sell keeps it a long-term holding, not something to flip every hour.
 - When all 1,000 shares of a region are held, it shows **Sold out** until someone sells.
 - The **25% wealth cap** covers wholesaler shares as well as auctions, and no investor may hold more than **250 shares** of one region.
