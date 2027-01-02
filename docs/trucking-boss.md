@@ -6,14 +6,16 @@ A Friday afternoon win runs until Monday afternoon, even if the investor closes 
 
 ## The office pages
 
-Trucking Boss has four pages. Only one of them has a map, because a map on every page is confusing. Keep the existing dark panels, mint highlights and town-level location privacy.
+Trucking Boss has four pages. Only one of them has a map, because a map on every page is confusing. It looks like a finance site rather than the live map: navy, white and one gold accent for auctions, with green for gains and red for losses. Keep the town-level location privacy.
+
+Detail comes in layers: each page shows the few things a new player needs, and the rest opens on a click.
 
 | Page | What players can do |
 | --- | --- |
-| Office | The first page, with no map. See spendable cash, reserved funds, the wealth cap, live auctions at a glance, active contracts with time remaining and progress to break even, dividends earned while away, outbid, win and expiry alerts, and the latest deliveries. |
+| Office | The first page, with no map, kept simple for new players. Three numbers (cash, invested now, paid back), one **Next step** telling the player what to do, a graph of their cash and a paid-against-paid-back bar for each share. Live auctions, the inbox, live deliveries and a short how-it-works list sit behind headings the player clicks to open. |
 | Auction house | Compare the three live auctions. Show the stake, projected dividend, break-even freight, current high bid, leader, bid count, countdown and next legal bid. Offer **Bid**, **Auto bid** and **Watch**. |
 | Scout map | The only map. Select a company to see recent freight earnings, active days, delivery count, whether it's driving now and any open auction. Reuse the [live map](../site/index.html) and its territory replay to study expansion. |
-| Investors | Open any company's public portfolio and compare all investors on one performance graph. |
+| Investors | A graph of profit so far for the leading investors and the player, over time, then a table of every investor's holdings, mix, paid, paid back and profit so far. Clicking a row picks out that investor on the graph. |
 
 Anyone can spectate. To bid, link the browser to a multiplayer career using a short-lived, single-use code generated in game. The player can revoke access later. Each server has its own market and balances.
 
